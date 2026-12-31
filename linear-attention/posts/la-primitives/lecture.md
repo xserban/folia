@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/linear-attention/posts/la-primitives/ · Version 0.31 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [MHLA, 2026, Section 5.3 Video Generation], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how attention can be replaced by a memory of fixed size, what this memory loses, and how newer rules write into it. Choose a depth at the top of the page: Intuition (a short summary before each section, with the figures and without equations), Mechanism (the default, with equations and worked numbers), or Research (adds the computation in chunks, with a code listing). Closed boxes hold details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes that you know transformers, and it explains recurrent models where they are needed. Vectors are columns, and all formulas are for one attention head.*
+Text in square brackets, such as [MHLA, 2026, Section 5.3 Video Generation], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how attention can be replaced by a memory of fixed size, what this memory loses, and how newer rules write into it. The lecture assumes that you know transformers, and it explains recurrent models where they are needed. Vectors are columns, and all formulas are for one attention head.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ This lecture asks what exactly is lost, and how much of it can be recovered by a
 
 **Outline.** The background section reviews attention and the softmax. §1 to §3 explain the cost of softmax attention and how linear attention avoids it. §4 and §5 describe the memory and its limits. §6 introduces the three operations, and §7 to §9 build the update rules from them. §10 reports what has been measured, almost all of it on text. The Research level adds §11, on training with these rules. How an image should be read by such a memory, and how focused its attention is, are the subjects of Lecture 2.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Linear attention replaces the comparison of all pairs of tokens with a memory of fixed size. This lowers the cost, and it limits what can be recalled.
+**To remember.** Linear attention replaces the comparison of all pairs of tokens with a memory of fixed size. This lowers the cost, and it limits what can be recalled.
 
 ## Background: attention and the softmax
 
@@ -47,7 +46,7 @@ The weights are then positive and add up to one. The exponential also enlarges d
 
 **Figure 1.** The softmax decides how far attention spreads. One patch of the house picture is the query, and the less weight another patch receives, the more it is veiled. *Try:* select the sun, then raise the temperature until its attention spreads over more than half of the picture, and lower it until only a few similar patches remain. *Simplified:* the scores come from the colour and position of each patch. A trained model computes queries and keys instead.
 
-The weights depend only on the differences between scores. A token can focus on a few others only if their scores are well above the rest, or if the temperature is low.
+**To remember.** The weights depend only on the differences between scores. A token can focus on a few others only if their scores are well above the rest, or if the temperature is low.
 
 ## 1. Token counts in vision
 
@@ -67,7 +66,7 @@ The first row is the usual setting for classification. The other rows are typica
 
 A linear mixer is not the only remedy. Larger patches or crops reduce the number of tokens, at the price of detail or context. Local windows, as in the Swin Transformer (Liu et al. 2021), restrict each token to its neighbourhood. FlashAttention computes the same softmax attention without storing all scores (Dao et al. 2022). This lecture is about the remaining option: a different mixer that still connects every token with every other.
 
-Count the tokens before choosing a mixer. At about 200 tokens the cost of attention is rarely the problem, whereas at tens of thousands it usually is.
+**To remember.** Count the tokens before choosing a mixer. At about 200 tokens the cost of attention is rarely the problem, whereas at tens of thousands it usually is.
 
 ## 2. The cost of softmax attention
 
@@ -75,7 +74,9 @@ Count the tokens before choosing a mixer. At about 200 tokens the cost of attent
 
 Softmax attention computes one score for every pair of tokens. To avoid the scores, one has to know which step makes them necessary, because only that step has to change.
 
-The house picture has 64 patches, so attention computes 64 × 64 = 4,096 scores. The large image has 65,536 tokens and needs about 4.3 billion scores, for one head in one layer. If each score is stored with two bytes, the table occupies 8.6 GB.Size of the score table \| 65,536 × 65,536 = 4.3×10⁹ scores \| At 2 bytes per score: 8.6 GB Doubling the side of an image multiplies the tokens by four and the scores by sixteen.
+The house picture has 64 patches, so attention computes 64 × 64 = 4,096 scores. The large image has 65,536 tokens and needs about 4.3 billion scores, for one head in one layer. If each score is stored with two bytes, the table occupies 8.6 GB. Doubling the side of an image multiplies the tokens by four and the scores by sixteen.
+
+> **Calculation.** Size of the score table: 65,536 × 65,536 = 4.3×10⁹ scores; At 2 bytes per score: 8.6 GB
 
 Let the rows of the matrices $\mathbf{Q}$, $\mathbf{K}$, and $\mathbf{V}$ be the queries, keys, and values of all tokens. Softmax attention is then
 
@@ -91,7 +92,7 @@ The division is not responsible. It only needs one sum for each query, and §3 d
 
 FlashAttention changes none of this. It processes the table in blocks and does not store it, so the 8.6 GB are avoided, but all 4.3 billion scores are still computed.
 
-When a method promises cheaper attention between all tokens, ask whether it gives up the exponential or only avoids storing the scores. In the second case, twice the side length of an image still requires 16 times as many scores.
+**To remember.** When a method promises cheaper attention between all tokens, ask whether it gives up the exponential or only avoids storing the scores. In the second case, twice the side length of an image still requires 16 times as many scores.
 
 ## 3. Linear attention
 
@@ -107,7 +108,9 @@ $$
 \big(\mathbf{Q}\mathbf{K}^\top\big)\,\mathbf{V} \;=\; \mathbf{Q}\,\big(\mathbf{K}^\top\mathbf{V}\big) .
 $$
 
-On the left, all queries first meet all keys, and the intermediate result has $N \times N$ entries. On the right, keys and values are combined first, and the intermediate result has only $d_k \times d_v$ entries, where $d_v$ is the size of a value. It is a summary of all tokens, and its size does not depend on their number. The result is the same. For the house picture with a head size of 16, the first order needs a table of 4,096 numbers and the second a summary of 256.The house picture with head size 16 \| Score table: 64 × 64 = 4,096 numbers \| Summary: 16 × 16 = 256 numbers \| 4,096 ÷ 256 = 16 Figure 2 draws both to scale.
+On the left, all queries first meet all keys, and the intermediate result has $N \times N$ entries. On the right, keys and values are combined first, and the intermediate result has only $d_k \times d_v$ entries, where $d_v$ is the size of a value. It is a summary of all tokens, and its size does not depend on their number. The result is the same. For the house picture with a head size of 16, the first order needs a table of 4,096 numbers and the second a summary of 256. Figure 2 draws both to scale.
+
+> **Calculation.** The house picture with head size 16: Score table: 64 × 64 = 4,096 numbers; Summary: 16 × 16 = 256 numbers; 4,096 ÷ 256 = 16
 
 **Figure 2.** The order of the products decides the size of the intermediate result. All matrices are drawn to scale, for a head size of 16. The opening state shows the 64 tokens of the house picture, where the table of scores is 16 times larger than the summary. *Try:* set 16 tokens, where the two are equal, and then 256 tokens, where the table is 256 times larger. *Simplified:* the feature map and the normalisation are left out.
 
@@ -125,7 +128,7 @@ Both brackets in the second line are sums over all tokens and do not contain the
 
 The paper that introduced this form uses $\phi(x) = \operatorname{elu}(x) + 1$, applied to each entry. This function is always positive, so all weights are positive too. It is a different model and not an approximation of softmax attention. The weights no longer grow exponentially with the score, which makes it harder for a token to focus on a few others. Lecture 2 §6 examines this effect on images. There are also feature maps built to approximate the exponential [Dao and Gu 2024, Section 4.1 The Attention Framework, ‘4.1.3 Kernel Attention’], as in the Performer, but the methods of this lecture do not use them.
 
-To see whether a form of attention can have linear cost, check whether its similarity splits into a function of the query times a function of the key. Only then can keys and values be summarised before any query arrives.
+**To remember.** To see whether a form of attention can have linear cost, check whether its similarity splits into a function of the query times a function of the key. Only then can keys and values be summarised before any query arrives.
 
 ### Operations for the large image
 
@@ -136,7 +139,9 @@ The number of operations can be counted from the sizes of the matrices. The prod
 
 The ratio of the two is $N/d$. This is the main calculation of the first half of the lecture, here for the large image.
 
-**Running example.** The large image has $N = 65{,}536$ tokens, and the head size is $d = 64$. Softmax attention takes $4 \times 65{,}536^2 \times 64$, about 1.1 × 10¹² operations. Linear attention takes $4 \times 65{,}536 \times 64^2$, about 1.1 × 10⁹. The ratio is 65,536 ÷ 64 = 1,024.Operations for the large image, one head in one layer \| Softmax attention: 4 × 65,536² × 64 = 1.10×10¹² \| Linear attention: 4 × 65,536 × 64² = 1.07×10⁹ \| Ratio: 65,536 ÷ 64 = 1,024
+**Running example.** The large image has $N = 65{,}536$ tokens, and the head size is $d = 64$. Softmax attention takes $4 \times 65{,}536^2 \times 64$, about 1.1 × 10¹² operations. Linear attention takes $4 \times 65{,}536 \times 64^2$, about 1.1 × 10⁹. The ratio is 65,536 ÷ 64 = 1,024.
+
+> **Calculation.** Operations for the large image, one head in one layer: Softmax attention: 4 × 65,536² × 64 = 1.10×10¹²; Linear attention: 4 × 65,536 × 64² = 1.07×10⁹; Ratio: 65,536 ÷ 64 = 1,024
 
 For the photograph with 196 tokens the same ratio is only about 3, and for 4,096 tokens it is 64. Figure 3 shows the two costs side by side.
 
@@ -144,7 +149,7 @@ For the photograph with 196 tokens the same ratio is only about 3, and for 4,096
 
 These are counts of operations. A ratio of 3 need not appear in a measured time, because implementations of softmax attention are highly optimised. The projections and the MLP of a layer also cost the same for both mixers, so the ratio for an entire model is smaller. In one vision model whose first stage has as many tokens as the large image, softmax attention was even faster than a linear mixer (see Lecture 2 §10).
 
-Divide the number of tokens by the head size. The result estimates how many times more operations softmax attention needs than linear attention. If it is only 2 or 3, expect little gain.
+**To remember.** Divide the number of tokens by the head size. The result estimates how many times more operations softmax attention needs than linear attention. If it is only 2 or 3, expect little gain.
 
 ### Memory, and what each token sees
 
@@ -158,9 +163,11 @@ A count of operations hides two differences between the options: how much has to
 | Linear, all tokens at once      | $4Nd^2$    | $d \times d$ summary                         | all tokens                |
 | Linear, one token after another | $4Nd^2$    | $d \times d$ summary                         | itself and earlier tokens |
 
-Local windows of 7 × 7 tokens would need slightly fewer operations for the large image than linear attention.Windows of 7 × 7 tokens in the large image \| 4 × 65,536 × 49 × 64 = 8.22×10⁸ operations \| Against linear attention: 49 ÷ 64 = 0.77 Cost alone is therefore no argument for linear attention over windows. The argument is its reach: in a single layer, information can pass between any two tokens. The last row reads the tokens in an order, and the next section shows why this form is useful.
+Local windows of 7 × 7 tokens would need slightly fewer operations for the large image than linear attention. Cost alone is therefore no argument for linear attention over windows. The argument is its reach: in a single layer, information can pass between any two tokens. The last row reads the tokens in an order, and the next section shows why this form is useful.
 
-Compare mixers by operations, memory, and reach together. Local windows are as cheap as linear attention, but each token then sees only its window.
+> **Calculation.** Windows of 7 × 7 tokens in the large image: 4 × 65,536 × 49 × 64 = 8.22×10⁸ operations; Against linear attention: 49 ÷ 64 = 0.77
+
+**To remember.** Compare mixers by operations, memory, and reach together. Local windows are as cheap as linear attention, but each token then sees only its window.
 
 ## 4. The state as a memory
 
@@ -182,13 +189,15 @@ A model that reads its input one element at a time and carries a state of fixed 
 
 An image has no such order, and a vision model can use the complete sum for all tokens at once. The update rules of §7 to §9, however, are recurrences and need an order. Its choice is the subject of Lecture 2 §1 to §5.
 
-Causal linear attention is a recurrent network. Its state is one matrix, and each token adds one outer product to it.
+**To remember.** Causal linear attention is a recurrent network. Its state is one matrix, and each token adds one outer product to it.
 
 ### Pairs of keys and values
 
 The state stores pairs. A write adds the value $\bm{v}$ under the key $\bm{k}$, and a read with the query $\bm{q}$ returns $\mathbf{S}\bm{q}$. In the house picture, a patch of roof could write a description of the roof under a key that stands for “roof”. A wall patch that needs this information then reads with a query close to that key.
 
-A small example shows when this works. Let all keys have length one, and let each value be a single number. The number 5 is stored under a first key and the number 3 under a second key perpendicular to it. Reading with the first key returns 5 × 1 + 3 × 0 = 5, because the dot product of a key with itself is 1 and that of perpendicular keys is 0. Both values are returned exactly. Now let the second key instead form an angle of 45° with the first. Reading with the first key then returns 5 plus about 0.71 times 3, which is 7.12.Reading the first key after a write under the key at 45° \| Overlap of the two keys: cos 45° = 0.707 \| Read: 5 + 3 × 0.707 = 7.12 The read is contaminated by the second value. This is called *interference*.
+A small example shows when this works. Let all keys have length one, and let each value be a single number. The number 5 is stored under a first key and the number 3 under a second key perpendicular to it. Reading with the first key returns 5 × 1 + 3 × 0 = 5, because the dot product of a key with itself is 1 and that of perpendicular keys is 0. Both values are returned exactly. Now let the second key instead form an angle of 45° with the first. Reading with the first key then returns 5 plus about 0.71 times 3, which is 7.12. The read is contaminated by the second value. This is called *interference*.
+
+> **Calculation.** Reading the first key after a write under the key at 45°: Overlap of the two keys: cos 45° = 0.707; Read: 5 + 3 × 0.707 = 7.12
 
 In general, a read with a stored key $\bm{k}_i$ of length one returns
 
@@ -200,7 +209,7 @@ The second sum is the interference. It vanishes only if all other keys are perpe
 
 **Figure 4.** A small memory blends its content as soon as keys overlap, and addition cannot replace a value. Four colours have been written under three keys. The table compares the last colour stored under each key with the colour that is read back. *Try:* go back to step 2, where the two keys are perpendicular and both colours are exact, then to step 3, where a third key between them blends every read. In step 4 the first key receives a new colour. Compare linear attention with the delta rule (§8). *Simplified:* the keys have two entries, and keys and colours are set by hand, whereas a model computes both from each token. A sum that is brighter than the screen can show is drawn as bright as possible, and the error uses the exact value.
 
-If a stored value is recalled badly, look for other keys that overlap with its own. Each of them adds its value, multiplied by the overlap.
+**To remember.** If a stored value is recalled badly, look for other keys that overlap with its own. Each of them adds its value, multiplied by the overlap.
 
 ## 5. Limits of the memory
 
@@ -214,13 +223,15 @@ The rule of §4 adds a contribution for every token and never takes one away [Ga
 
 The second limit is the size. At most $d_k$ keys can be perpendicular to one another, because a key has only $d_k$ entries. Beyond this number, some keys overlap, and reads are no longer all exact. More tokens do not make the state larger. The limit holds for one head. A layer with several heads has one such state for each of them.
 
-**Running example.** For the large image, the keys and values of one head contain 65,536 × 2 × 64, about 8.4 million numbers. The state holds 64 × 64 = 4,096 numbers, about 2,000 times fewer.What enters the memory, and what it holds \| Keys and values: 65,536 tokens × 2 × 64 = 8,388,608 numbers \| State: 64 × 64 = 4,096 numbers \| 8,388,608 ÷ 4,096 = 2,048 Softmax attention keeps access to all of them.
+**Running example.** For the large image, the keys and values of one head contain 65,536 × 2 × 64, about 8.4 million numbers. The state holds 64 × 64 = 4,096 numbers, about 2,000 times fewer. Softmax attention keeps access to all of them.
+
+> **Calculation.** What enters the memory, and what it holds: Keys and values: 65,536 tokens × 2 × 64 = 8,388,608 numbers; State: 64 × 64 = 4,096 numbers; 8,388,608 ÷ 4,096 = 2,048
 
 The size of the state therefore influences how much a model can recall. In a synthetic test of associative recall, where a model sees many pairs and must return the value for a given key, the authors of Mamba-2 found that larger states gave consistently better results [Dao and Gu 2024, Section 9.1 Synthetics: Associative Recall]. An update rule cannot remove this limit. It can only make better use of the available space.
 
 Not all of this is a loss. Neighbouring patches of an image are often similar, so their keys and values can be summarised without much damage. How much an image needs beyond this is an empirical question.
 
-A state with $d_k$ key directions keeps at most $d_k$ independent values exactly. If a task needs more, increase the state or keep some softmax attention.
+**To remember.** A state with $d_k$ key directions keeps at most $d_k$ independent values exactly. If a task needs more, increase the state or keep some softmax attention.
 
 ### The normaliser
 
@@ -230,7 +241,7 @@ The papers disagree on whether to keep this division. In language models, the au
 
 The rules in the rest of this lecture leave the division out. Several of them scale queries and keys to length one instead, which is called L2 normalisation. These rules also no longer use a feature map that is always positive. The entries of queries and keys can therefore be negative, and so can the weights. The output is no longer an average, only a weighted sum.
 
-Do not assume that the normaliser can be removed. It caused instabilities in most language-model variants of one study and was important in one image classifier.
+**To remember.** Do not assume that the normaliser can be removed. It caused instabilities in most language-model variants of one study and was important in one image classifier.
 
 ## 6. Three operations
 
@@ -263,7 +274,7 @@ The rules differ only in the three quantities on the right.
 
 Plain linear attention is the simplest case. It has no decay ($\mathbf{D}_t = \mathbf{I}$), erases nothing ($\bm{e}_t = \bm{0}$), and writes the value as it is ($\bm{z}_t = \bm{v}_t$). This gives the 7 and 3 of the example.
 
-To understand a new update rule, ask three questions: what fades, what is erased, and what is written.
+**To remember.** To understand a new update rule, ask three questions: what fades, what is erased, and what is written.
 
 ## 7. Decay
 
@@ -282,13 +293,19 @@ $$
 \end{aligned}
 $$
 
-A value written $m$ tokens ago has been multiplied by $m$ decays. With a constant decay $\alpha$, its remaining share is $\alpha^m$. At 0.9, about 35% remains after ten tokens.What remains after m further tokens \| Decay 0.9, 10 tokens: 0.9¹⁰ = 0.35 \| Decay 0.9, 63 tokens: 0.9⁶³ = 0.0013 \| Decay 0.99, 63 tokens: 0.99⁶³ = 0.53 A convenient summary is the half-life, the number of tokens after which half remains. It is about 7 tokens at 0.9, 69 at 0.99, and 693 at 0.999.Half-life of a decay \| 0.9: ln 0.5 ÷ ln 0.9 = 6.6 tokens \| 0.99: ln 0.5 ÷ ln 0.99 = 69 tokens \| 0.999: ln 0.5 ÷ ln 0.999 = 693 tokens
+A value written $m$ tokens ago has been multiplied by $m$ decays. With a constant decay $\alpha$, its remaining share is $\alpha^m$. At 0.9, about 35% remains after ten tokens. A convenient summary is the half-life, the number of tokens after which half remains. It is about 7 tokens at 0.9, 69 at 0.99, and 693 at 0.999.
 
-**Running example.** The 64 patches of the house picture are read one after another. With a constant decay of 0.9, about 0.1% of the first patch remains in the state at the end, and with 0.99 about 53%. For the large image to keep half of its first token until the last, the decay would have to be 0.99999.A half-life of the whole large image \| The first token is followed by 65,535 others \| Decay per token: 0.5 to the power 1 ÷ 65,535 = 1 − 0.000011
+> **Calculation.** What remains after m further tokens: Decay 0.9, 10 tokens: 0.9¹⁰ = 0.35; Decay 0.9, 63 tokens: 0.9⁶³ = 0.0013; Decay 0.99, 63 tokens: 0.99⁶³ = 0.53
+
+> **Calculation.** Half-life of a decay: 0.9: ln 0.5 ÷ ln 0.9 = 6.6 tokens; 0.99: ln 0.5 ÷ ln 0.99 = 69 tokens; 0.999: ln 0.5 ÷ ln 0.999 = 693 tokens
+
+**Running example.** The 64 patches of the house picture are read one after another. With a constant decay of 0.9, about 0.1% of the first patch remains in the state at the end, and with 0.99 about 53%. For the large image to keep half of its first token until the last, the decay would have to be 0.99999.
+
+> **Calculation.** A half-life of the whole large image: The first token is followed by 65,535 others; Decay per token: 0.5 to the power 1 ÷ 65,535 = 1 − 0.000011
 
 Read as attention, the decay multiplies each score by a product of the decays between the two tokens [Dao and Gu 2024, Section 10.3 (Linear) Attention]. Mamba-2 was in fact not derived from linear attention but from state-space models, a family of recurrent models. Its paper shows that the two descriptions are equivalent for state-space models whose decay is a single number, as in Mamba-2 (Dao and Gu 2024). For its predecessor Mamba, a study of vision models reached a similar conclusion: it can be seen as a variant of linear attention [Han et al. 2024, Section 4.1 Interpreting Selective State Space Model as Linear Attention].
 
-Convert a decay to its half-life and compare it with the number of tokens. One rate fades everything alike, whether it is still needed or not.
+**To remember.** Convert a decay to its half-life and compare it with the number of tokens. One rate fades everything alike, whether it is still needed or not.
 
 ### One rate for each key channel
 
@@ -305,7 +322,7 @@ Mamba-2’s rule is the special case in which all entries of $\bm{a}_t$ are equa
 
 In an experiment on text, both steps helped. The GLA authors trained variants of a language model with 340 million parameters in short runs and compared their perplexity on the training text, where lower is better. A perplexity of 23 means that the model is on average as uncertain as in a choice among 23 equally likely tokens. It was 23.2 without decay [Yang et al. 2023, Table 4], 15.6 with one decay computed from the token [Yang et al. 2023, Table 4], and 14.8 with one decay per channel [Yang et al. 2023, Table 4]. The first step was by far the larger. Most of it does not depend on computing the decay from the token, because a fixed decay already gave 16.6 [Yang et al. 2023, Table 4].
 
-Decay per channel lets some directions of the memory last while others are cleared. It does not replace the value under a key.
+**To remember.** Decay per channel lets some directions of the memory last while others are cleared. It does not replace the value under a key.
 
 ## 8. The delta rule
 
@@ -317,7 +334,9 @@ Decay makes room by weakening everything. The delta rule, used in DeltaNet, make
 
 Before the token writes, the layer reads the state with the key of this token. The difference between the result and the new value is the error, and the write corrects it. This is the main calculation of the second half of the lecture.
 
-The memory returns 5 for the current key, and the new value is 2. Addition gives 5 + 2 = 7. The delta rule computes the error 5 − 2 = 3 and subtracts it, and the key then returns 2. If the *write strength* $\beta_t$ is 0.5 instead of 1, half of the error is subtracted and the key returns 3.5, halfway between the old and the new value.One write under a key that holds 5 \| Addition: 5 + 2 = 7 \| Error: 5 − 2 = 3 \| Strength 1: 5 − 1 × 3 = 2 \| Strength 0.5: 5 − 0.5 × 3 = 3.5 The second key, perpendicular to the first, still returns 3.
+The memory returns 5 for the current key, and the new value is 2. Addition gives 5 + 2 = 7. The delta rule computes the error 5 − 2 = 3 and subtracts it, and the key then returns 2. If the *write strength* $\beta_t$ is 0.5 instead of 1, half of the error is subtracted and the key returns 3.5, halfway between the old and the new value. The second key, perpendicular to the first, still returns 3.
+
+> **Calculation.** One write under a key that holds 5: Addition: 5 + 2 = 7; Error: 5 − 2 = 3; Strength 1: 5 − 1 × 3 = 2; Strength 0.5: 5 − 0.5 × 3 = 3.5
 
 In the two steps of §6, nothing decays, and the correction contains the old content:
 
@@ -337,23 +356,27 @@ $$
 \end{aligned}
 $$
 
-For a key of length one, the result is an average of the old value, with weight $1-\beta_t$, and the new value, with weight $\beta_t$. With $\beta_t = 1$ the old value is replaced exactly [Gated DeltaNet-2, 2026, Section 2.2 Forgetting and overwriting]. The length of the key matters. With a key of length 1.5 and strength 1, the read in our example would be −1.75 instead of 2.The same write with a key of length 1.5 \| The square of the length is 2.25 \| Read: (1 − 2.25) × 5 + 2.25 × 2 = −1.75 This is one reason why these models scale their keys to length one. An ablation of Gated DeltaNet, on language models with 400 million parameters [Yang et al. 2024a, Table in B.2 Ablation Study], found this step essential [Yang et al. 2024a, B.2 Ablation Study].
+For a key of length one, the result is an average of the old value, with weight $1-\beta_t$, and the new value, with weight $\beta_t$. With $\beta_t = 1$ the old value is replaced exactly [Gated DeltaNet-2, 2026, Section 2.2 Forgetting and overwriting]. The length of the key matters. With a key of length 1.5 and strength 1, the read in our example would be −1.75 instead of 2. This is one reason why these models scale their keys to length one. An ablation of Gated DeltaNet, on language models with 400 million parameters [Yang et al. 2024a, Table in B.2 Ablation Study], found this step essential [Yang et al. 2024a, B.2 Ablation Study].
 
-The effective strength of a write is $\beta_t$ times the squared length of the key. Keep keys at length one, so that $\beta_t$ alone decides how much of the old value is replaced.
+> **Calculation.** The same write with a key of length 1.5: The square of the length is 2.25; Read: (1 − 2.25) × 5 + 2.25 × 2 = −1.75
+
+**To remember.** The effective strength of a write is $\beta_t$ times the squared length of the key. Keep keys at length one, so that $\beta_t$ alone decides how much of the old value is replaced.
 
 ### Side effects on other keys
 
-The correction acts along the entire key $\bm{k}_t$, so it also changes what overlapping keys return. In the example, a third key at 45° between the two directions receives a contribution of 3.54 from the first value before the write, and of 1.41 afterwards.Contribution of the first key to a read at 45° \| Before: 5 × 0.707 = 3.54 \| After: 2 × 0.707 = 1.41 If something had been stored under this third key, its read would have changed although nobody wrote to it. The delta rule solves the problem of replacement, not that of interference. Step 4 of Figure 4 shows this for colours.
+The correction acts along the entire key $\bm{k}_t$, so it also changes what overlapping keys return. In the example, a third key at 45° between the two directions receives a contribution of 3.54 from the first value before the write, and of 1.41 afterwards. If something had been stored under this third key, its read would have changed although nobody wrote to it. The delta rule solves the problem of replacement, not that of interference. Step 4 of Figure 4 shows this for colours.
+
+> **Calculation.** Contribution of the first key to a read at 45°: Before: 5 × 0.707 = 3.54; After: 2 × 0.707 = 1.41
 
 The rule also changes only what lies along the keys it receives. Content whose key does not return stays in the memory indefinitely. The authors of Gated DeltaNet observed the consequence in synthetic tests of retrieval from long texts, where DeltaNet deteriorated because it could not clear its memory [Yang et al. 2024a, Section 3.2 Case study: Single Needle in a Haystack (S-NIAH), ‘Gating facilitates filteri…].
 
-A correction disturbs every key that overlaps the current one, and it never clears content whose key does not return.
+**To remember.** A correction disturbs every key that overlaps the current one, and it never clears content whose key does not return.
 
 ### Correction as learning
 
 The same equation is known from another field. Consider the state as the weights of a small linear model that should predict the value $\bm{v}_t$ from the key $\bm{k}_t$. Its squared error is $\tfrac12\lVert\mathbf{S}\bm{k}_t - \bm{v}_t\rVert^2$. One step of gradient descent on this error, with learning rate $\beta_t$, is exactly the delta rule [Yang et al. 2024b, Section 2.2 DeltaNet: Linear Transformers with the Delta Update Rule]. The state thus consists of fast weights, which are trained while the input is being read. Work on *test-time training* starts from this view, and §10 describes an image model of this kind.
 
-The delta rule is one step of gradient descent on the error of the memory. Methods of test-time training whose memory is linear can therefore be compared with it directly.
+**To remember.** The delta rule is one step of gradient descent on the error of the memory. Methods of test-time training whose memory is linear can therefore be compared with it directly.
 
 ## 9. Combined rules
 
@@ -363,7 +386,9 @@ Decay can clear the memory but not replace a value. The delta rule can replace a
 
 ### Gated DeltaNet and Kimi Delta Attention
 
-Gated DeltaNet first applies the decay of Mamba-2 and then the delta rule (Yang et al. 2024a). In the small memory, with decay 0.9 and strength 1, the first key holds 4.5 after the decay. The error is 2.5, and after the correction the key returns exactly 2. The second key returns 2.7.Decay 0.9, then correction with strength 1 \| Second key: 0.9 × 3 = 2.7 \| First key after the decay: 0.9 × 5 = 4.5 \| Error: 4.5 − 2 = 2.5 \| First key after the correction: 4.5 − 2.5 = 2
+Gated DeltaNet first applies the decay of Mamba-2 and then the delta rule (Yang et al. 2024a). In the small memory, with decay 0.9 and strength 1, the first key holds 4.5 after the decay. The error is 2.5, and after the correction the key returns exactly 2. The second key returns 2.7.
+
+> **Calculation.** Decay 0.9, then correction with strength 1: Second key: 0.9 × 3 = 2.7; First key after the decay: 0.9 × 5 = 4.5; Error: 4.5 − 2 = 2.5; First key after the correction: 4.5 − 2.5 = 2
 
 $$
 \begin{aligned}
@@ -385,7 +410,7 @@ $$
 
 Some channels can thus keep content for a long time while others change quickly. KDA is the linear layer of Kimi Linear, a large language model that also keeps some layers of softmax attention. Lecture 2 §8 discusses such hybrids.
 
-Decay clears and correction replaces, and neither can do the task of the other. A decay for each channel is a reasonable choice if some content should last longer than the rest, but in the tests of §10 it was not always better than one common decay.
+**To remember.** Decay clears and correction replaces, and neither can do the task of the other. A decay for each channel is a reasonable choice if some content should last longer than the rest, but in the tests of §10 it was not always better than one common decay.
 
 ### Gated DeltaNet-2: separate gates for erasing and writing
 
@@ -400,11 +425,13 @@ $$
 
 The symbol $\odot$ denotes multiplication entry by entry. The write gate selects which entries of the value enter the memory. The erase gate selects the key channels through which the old content is read [Gated DeltaNet-2, 2026, Section 3.1 Decoupling erase and write] before it is subtracted. The subtraction itself still acts along the entire key.
 
-Separate gates allow a token to erase without writing and to write without erasing. A single strength ties the two decisions together.
+**To remember.** Separate gates allow a token to erase without writing and to write without erasing. A single strength ties the two decisions together.
 
 ### The family in one table
 
-The table lists all seven rules by the three quantities of §6. The last two columns give the result for the small memory, which held 5 and 3 before the token wrote 2 under the first key. All decays are 0.9, except that the second channel of GLA, KDA, and GDN-2 has 0.5. The strength is 1, and the write gate of GDN-2 is 0.5.The seven rows \| Linear attention: 5 + 2 = 7, and 3 \| Mamba-2: 0.9 × 5 + 2 = 6.5, and 0.9 × 3 = 2.7 \| GLA: 0.9 × 5 + 2 = 6.5, and 0.5 × 3 = 1.5 \| DeltaNet: 5 − 5 + 2 = 2, and 3 \| Gated DeltaNet: 4.5 − 4.5 + 2 = 2, and 2.7 \| KDA: 4.5 − 4.5 + 2 = 2, and 1.5 \| Gated DeltaNet-2: 4.5 − 4.5 + 0.5 × 2 = 1, and 1.5
+The table lists all seven rules by the three quantities of §6. The last two columns give the result for the small memory, which held 5 and 3 before the token wrote 2 under the first key. All decays are 0.9, except that the second channel of GLA, KDA, and GDN-2 has 0.5. The strength is 1, and the write gate of GDN-2 is 0.5.
+
+> **Calculation.** The seven rows: Linear attention: 5 + 2 = 7, and 3; Mamba-2: 0.9 × 5 + 2 = 6.5, and 0.9 × 3 = 2.7; GLA: 0.9 × 5 + 2 = 6.5, and 0.5 × 3 = 1.5; DeltaNet: 5 − 5 + 2 = 2, and 3; Gated DeltaNet: 4.5 − 4.5 + 2 = 2, and 2.7; KDA: 4.5 − 4.5 + 2 = 2, and 1.5; Gated DeltaNet-2: 4.5 − 4.5 + 0.5 × 2 = 1, and 1.5
 
 | Rule             | Decay $\mathbf{D}_t$ | Erase $\bm{e}_t$ | Write $\bm{z}_t$ | First key | Second key |
 |:-----------------|:---------------|:---------------|:---------------|----------:|-----------:|
@@ -426,7 +453,7 @@ Figure 5 applies the rules to the colour memory of §4. At the Research level, F
 
 **Figure 5b (research level).** No rule keeps more pairs exactly than the state has key directions, here 16. Pairs of random values are written one after another, and some keys are used again with a new value. The upper chart shows the error of each key, the lower one the mean error for every rule on the same pairs. *Try:* raise the number of pairs from 20 to 48. The mean error of the delta rule rises from 0 to about 1, as large as if nothing had been stored, and that of linear attention from 0.25 to about 1.5. *Simplified:* the values are random numbers, so nothing can be summarised, unlike in an image. A faded value counts as an error here. GDN-2 is left out, because with both gates set to the same number it is identical to KDA.
 
-Read the table by columns. The first key shows whether a rule replaces, and the second how its memory fades.
+**To remember.** Read the table by columns. The first key shows whether a rule replaces, and the second how its memory fades.
 
 Gates in practice
 
@@ -440,7 +467,7 @@ The published models compute all gates from the current token $\bm{x}_t$ alone, 
 
 **A wider range.** GDN-2 can also let the erase gate range from 0 to 2. The erasure can then reverse the sign of the old content. This helped in the authors’ synthetic tests of tracking a changing state, in which a model follows a sequence of permutations that is longer than in training. With three objects, the accuracy rose from 18% to 74%, but with five objects only from 0.9% to 2.8% [Gated DeltaNet-2, 2026, Table in Appendix I State tracking on permutation composition]. In language models with 1.3 billion parameters, the wider range brought no gain in language modelling or retrieval [Gated DeltaNet-2, 2026, Appendix I State tracking on permutation composition].
 
-Gates depend only on the current token, not on the content of the memory. To learn how long a trained model remembers, measure its decays, because the formula only limits them to values between 0 and 1.
+**To remember.** Gates depend only on the current token, not on the content of the memory. To learn how long a trained model remembers, measure its decays, because the formula only limits them to values between 0 and 1.
 
 ## 10. Evidence from retrieval
 
@@ -458,7 +485,7 @@ In a needle-in-a-haystack test, a short fact, the needle, is hidden in a long te
 
 A fourth version, MK-NIAH-1, hides several facts, of which one is requested.
 
-A retrieval score is meaningful only together with its haystack. Repetitive filler tests retention, and real text tests how a full memory is managed.
+**To remember.** A retrieval score is meaningful only together with its haystack. Repetitive filler tests retention, and real text tests how a full memory is managed.
 
 ### Decay and correction compared
 
@@ -472,7 +499,7 @@ The paper on Gated DeltaNet compares the three rules directly. The table shows a
 
 The first two columns show opposite weaknesses. Mamba-2 loses the passkey over long distances. The authors explain this by a decay that discards old information too early [Yang et al. 2024a, Section 3.2 Case study: Single Needle in a Haystack (S-NIAH), ‘Decay hurts memory retenti…]. DeltaNet retains the passkey but fails among essays, because nothing removes the irrelevant content [Yang et al. 2024a, Section 3.2 Case study: Single Needle in a Haystack (S-NIAH), ‘Gating facilitates filteri…]. Gated DeltaNet avoids both failures. On the passkey it is somewhat weaker than DeltaNet, which has no decay. With 8,000 tokens of essays all three rules fail most of the time. Two causes are possible, the fixed size of the memory and the length of the text, because the models were trained on texts of 4,000 tokens [Yang et al. 2024a, Section 4 Experiments, ‘Setup’]. The table cannot separate them.
 
-Decay alone loses old items, and correction alone fails in a full memory. If a model must do both, use a rule with both operations.
+**To remember.** Decay alone loses old items, and correction alone fails in a full memory. If a model must do both, use a rule with both operations.
 
 ### More gates
 
@@ -494,11 +521,11 @@ Tests by the authors of KDA, and large hybrid models
 
 The authors of KDA found their rule ahead in tests of their own. They trained small models of two layers on three synthetic tasks, among them associative recall, with sequences of 256 to 2,048 tokens. There, KDA reached the highest accuracy on all three [Kimi Team 2025, Section 5.1 Synthetic tests, ‘Stack’], measured during training [Kimi Team 2025, Section 5.1 Synthetic tests], ahead of Gated DeltaNet, and Mamba-2 failed on all of them. Both papers also compare much larger models that contain some softmax attention, mostly on general benchmarks. Again each finds its own rule ahead on most of them: KDA ahead of Gated DeltaNet [Kimi Team 2025, Section 5.5 Main results, ‘Pretrain results’] in one, and GDN-2 ahead of KDA and Mamba-2 [Gated DeltaNet-2, 2026, Section 4 Experiments, ‘Scaling to a global-attention hybrid’] in the other.
 
-When the authors of two methods each find their own ahead, look for a test by a third group before relying on the order.
+**To remember.** When the authors of two methods each find their own ahead, look for a test by a third group before relying on the order.
 
 One control experiment in the GDN-2 paper separates the effect of the correction from that of the gates. A model with the same projections for the gates [Gated DeltaNet-2, 2026, Section 4 Experiments, ‘Removing the delta-rule correction’] and the same number of parameters, but without the correction, was 7.6, 17.7, and 6.9 points worse [Gated DeltaNet-2, 2026, Section 4 Experiments, ‘Removing the delta-rule correction’] on the number at 4,000 tokens, the identifier at 2,000, and several facts at 4,000 [Gated DeltaNet-2, 2026, Table 6]. Since nothing is erased without a correction, the erase gate was applied to the query [Gated DeltaNet-2, 2026, Section 4 Experiments, ‘Removing the delta-rule correction’] instead. In language modelling, the control remained competitive [Gated DeltaNet-2, 2026, Section 4 Experiments, ‘Removing the delta-rule correction’].
 
-Correction accounts for a measurable part of the gain in retrieval, and additional gates helped on most tests but not on all. Test the candidate rules on your own task before choosing the most general one.
+**To remember.** Correction accounts for a measurable part of the gain in retrieval, and additional gates helped on most tests but not on all. Test the candidate rules on your own task before choosing the most general one.
 
 ### Language tasks and the size of the state
 
@@ -508,7 +535,7 @@ The same six tasks also show how much the results vary between training runs. Th
 
 The size of the state can matter more than the rule. At 340 million parameters and equal state size, DeltaNet recalled more than GLA. At 1.3 billion parameters it fell behind GLA [Yang et al. 2024b, Section 4.2 Language Modeling, ‘Results’], whose state was larger.
 
-Compare update rules at equal state size. On real documents, the rules were closer to one another than to softmax attention.
+**To remember.** Compare update rules at equal state size. On real documents, the rules were closer to one another than to softmax attention.
 
 ### Images
 
@@ -516,11 +543,13 @@ None of these comparisons used images. The combined rules, Gated DeltaNet, KDA, 
 
 One image model does use a correcting rule. Vision-TTT describes its layer as a memory that is trained while the image is read (Kong et al. 2026). For each token, the state is adjusted to reduce the error between $\mathbf{S}\bm{k}_t$ and $\bm{v}_t$ [Kong et al. 2026, Section 4.1 TTT as a Vision Learner]. As the paper writes its equations, with a linear memory, this is the delta rule of §8 without decay, although the paper text does not name DeltaNet, and the comparison is ours. The layer nevertheless differs from DeltaNet in several respects. Its memory starts from a learned state [Kong et al. 2026, Appendix 0.B Implementation Details of Vittt Block, ‘0.B.1 Vittt Block Algorithm’] and not from an empty one, and the image is read in both directions [Kong et al. 2026, Section 4.3 Design of Vittt Block], with the two outputs added. The implementation also departs from the equations when it reads: the result, with an offset, passes through a layer normalisation and is added to the query [Kong et al. 2026, Appendix 0.B Implementation Details of Vittt Block, ‘0.B.1 Vittt Block Algorithm’]. For the errors, the description of the algorithm follows the equations [Kong et al. 2026, Appendix 0.B Implementation Details of Vittt Block, ‘0.B.1 Vittt Block Algorithm’], but the authors say that the algorithm simplifies some details [Kong et al. 2026, Appendix 0.B Implementation Details of Vittt Block, ‘0.B.1 Vittt Block Algorithm’]. The comparison with the delta rule is therefore certain only for the equations. One difference concerns the correction itself. For speed, the tokens are processed in groups of 16 [Kong et al. 2026, Section 4.1 TTT as a Vision Learner]. All errors within a group are computed from the state at its start, so tokens of the same group do not correct each other.
 
-The smallest model reached 77.7% on ImageNet [Kong et al. 2026, Section 5.1 Image Classification], against 76.1% [Kong et al. 2026, Table 1] for the comparable model of Vision Mamba and 76.5% [Kong et al. 2026, Table 1] for ViT3, a model that makes a single step for the whole image. In the two larger sizes, the lead over Vision Mamba was 1.5 and 0.8 points [Kong et al. 2026, Table 1], but that over ViT3 was only 0.2 and 0.1 points [Kong et al. 2026, Table 1], although Vision-TTT has more parameters than ViT3 in each size.Lead of Vision-TTT on ImageNet, in points, from the smallest to the largest size \| Over Vision Mamba: 77.7 − 76.1 = 1.6, 81.8 − 80.3 = 1.5, 82.7 − 81.9 = 0.8 \| Over ViT3: 77.7 − 76.5 = 1.2, 81.8 − 81.6 = 0.2, 82.7 − 82.6 = 0.1 On detection and segmentation, the lead over ViT3 did not shrink in this way [Kong et al. 2026, Table 2] (see Lecture 2 §4). This shows that a correcting rule can be used in a competitive image model. It does not show that the correction is the cause, because the models also differ in other parts and in size. The size of the groups also had an effect that is not simple. Accuracy was high for groups of 4 to 16 tokens, lowest at 64, and slightly higher again for the whole image [Kong et al. 2026, Section 5.4 Ablation Study].
+The smallest model reached 77.7% on ImageNet [Kong et al. 2026, Section 5.1 Image Classification], against 76.1% [Kong et al. 2026, Table 1] for the comparable model of Vision Mamba and 76.5% [Kong et al. 2026, Table 1] for ViT3, a model that makes a single step for the whole image. In the two larger sizes, the lead over Vision Mamba was 1.5 and 0.8 points [Kong et al. 2026, Table 1], but that over ViT3 was only 0.2 and 0.1 points [Kong et al. 2026, Table 1], although Vision-TTT has more parameters than ViT3 in each size. On detection and segmentation, the lead over ViT3 did not shrink in this way [Kong et al. 2026, Table 2] (see Lecture 2 §4). This shows that a correcting rule can be used in a competitive image model. It does not show that the correction is the cause, because the models also differ in other parts and in size. The size of the groups also had an effect that is not simple. Accuracy was high for groups of 4 to 16 tokens, lowest at 64, and slightly higher again for the whole image [Kong et al. 2026, Section 5.4 Ablation Study].
+
+> **Calculation.** Lead of Vision-TTT on ImageNet, in points, from the smallest to the largest size: Over Vision Mamba: 77.7 − 76.1 = 1.6, 81.8 − 80.3 = 1.5, 82.7 − 81.9 = 0.8; Over ViT3: 77.7 − 76.5 = 1.2, 81.8 − 81.6 = 0.2, 82.7 − 82.6 = 0.1
 
 Whether decay is useful on images is a question of Lecture 2 §4, because it cannot be separated from the order in which the patches are read.
 
-For images there is evidence that a correcting rule works, but not that it is better than plain addition or decay. Do not transfer the ranking from text to images.
+**To remember.** For images there is evidence that a correcting rule works, but not that it is better than plain addition or decay. Do not transfer the ranking from text to images.
 
 #### 11. Computation in chunks (research level)
 
@@ -530,7 +559,9 @@ The recurrences of §7 to §9 have a linear number of operations, but each step 
 
 ### Two forms, and a form between them
 
-The same output can be computed in two ways. The recurrent form updates the state token by token. The parallel form computes the causal attention matrix, with its $N^2$ entries, in one step. The chunkwise form combines them. The sequence is divided into chunks of $C$ tokens. Within a chunk, the interactions are computed in parallel as attention, and the state carries everything from earlier chunks. $C = 1$ gives the recurrent form and $C = N$ the parallel one. In practice $C$ is 64 or 128 [Yang et al. 2024b, Section 2.1 Linear Transformer: Transformers with Linear Attention, ‘Chunkwise parallel f…]. The large image then needs 1,024 sequential steps instead of 65,536.Chunks in the large image \| 65,536 ÷ 64 = 1,024 chunks
+The same output can be computed in two ways. The recurrent form updates the state token by token. The parallel form computes the causal attention matrix, with its $N^2$ entries, in one step. The chunkwise form combines them. The sequence is divided into chunks of $C$ tokens. Within a chunk, the interactions are computed in parallel as attention, and the state carries everything from earlier chunks. $C = 1$ gives the recurrent form and $C = N$ the parallel one. In practice $C$ is 64 or 128 [Yang et al. 2024b, Section 2.1 Linear Transformer: Transformers with Linear Attention, ‘Chunkwise parallel f…]. The large image then needs 1,024 sequential steps instead of 65,536.
+
+> **Calculation.** Chunks in the large image: 65,536 ÷ 64 = 1,024 chunks
 
 For plain linear attention, let $\mathbf{Q}$, $\mathbf{K}$, and $\mathbf{V}$ now hold only the $C$ rows of one chunk, let $\mathbf{S}$ be the state at its start and $\mathbf{S}'$ the state at its end, and let $\mathbf{M}_C$ be the $C \times C$ causal mask, with ones on and below the diagonal. Then
 
@@ -543,7 +574,7 @@ $$
 
 The first term reads the state from earlier chunks, and the second is attention within the chunk.
 
-A chunk is computed as attention, and the state connects the chunks. The chunk size trades additional operations for fewer sequential steps.
+**To remember.** A chunk is computed as attention, and the state connects the chunks. The chunk size trades additional operations for fewer sequential steps.
 
 ### Decay within a chunk
 
@@ -561,7 +592,7 @@ $$
 
 This follows from unrolling the recurrence of §7. The logarithms are needed for numerical precision. The product of many decays becomes extremely small, and dividing one such product by another is numerically unstable [Yang et al. 2023, Section 4.1 Recurrent and Parallel Form of GLA, ‘Parallel form’]. A difference of sums avoids the division. For the same reason, GDN-2 computes its decays in 32-bit precision [Gated DeltaNet-2, 2026, Section 3.1 Decoupling erase and write]. With one decay per channel, the matrix $\mathbf{L}$ would differ for each channel, so an ordinary matrix product no longer suffices. GLA divides each chunk again for this reason.
 
-Accumulate logarithms of decays and exponentiate their differences. Products of many decays underflow, and dividing them fails.
+**To remember.** Accumulate logarithms of decays and exponentiate their differences. Products of many decays underflow, and dividing them fails.
 
 ### Correction within a chunk
 
@@ -590,13 +621,17 @@ $$
 
 This is the form of plain linear attention with $\mathbf{V}$ replaced by $\mathbf{R}$, the new content minus what the incoming state already returns. The equations are those of the DeltaNet paper in our notation. The two recursions for $\bm{p}_r$ and $\bm{u}_r$ are small triangular systems and depend only on the current chunk, so they can be solved for all chunks at the same time. Only $\mathbf{S}$ has to be passed on in order. With decay, the same steps apply after the decay has been absorbed into the two vectors of each erasure [Gated DeltaNet-2, 2026, Section 3.3 Chunkwise parallel training], the key $\bm{k}_r$ and the vector $\bm{e}_r$ of §6. For each channel, the key is divided by the decay accumulated since the start of the chunk, and $\bm{e}_r$ is multiplied by it [Gated DeltaNet-2, 2026, Section 3.3 Chunkwise parallel training]. Each query is multiplied by the accumulated decay as well [Gated DeltaNet-2, 2026, Section 3.3 Chunkwise parallel training], and the state at the end by the decay of the whole chunk [Gated DeltaNet-2, 2026, Section 3.3 Chunkwise parallel training]. In the products, the accumulated decays then appear only as quotients or alone, so they can be computed from the sums of logarithms as above, without a division.
 
-In a chunk, the delta rule equals plain linear attention with corrected values. The corrections come from a small triangular system.
+**To remember.** In a chunk, the delta rule equals plain linear attention with corrected values. The corrections come from a small triangular system.
 
 ### Cost of the correction
 
-In a loop over tokens, the correction adds one read of the state for each token, which makes the rule 1.5 times as expensive as plain linear attention.Cost of the correction in a loop over tokens \| Read under the key, write, and read under the query: 3 × 2d² = 6d² operations per token \| Without the correction: 4d² \| 6 ÷ 4 = 1.5 The chunkwise form costs more operations and runs faster. KDA’s authors count $6Nd^2 + 3NCd + NC^2$ for one head [Kimi Team 2025, Section 6.3 Complexity Analysis, ‘Training flops’] and $2N^2d$ for softmax attention. With $d = C = 64$ the first is $10Nd^2$. The paper does not state its convention, but the term $6Nd^2$ equals the $6d^2$ operations per token of the loop, in which multiplications and additions are counted separately, as in §3. On this reading, the kernel takes 2.5 times the $4Nd^2$ of plain linear attention. The two formulas of the paper are equal at 320 tokens. Their $2N^2d$ is half of the $4N^2d$ of §3, which suffices if each token attends only to itself and earlier tokens. If the full table of scores is computed, the two mixers need equal numbers of operations at 160 tokens.The KDA kernel at d = C = 64 \| 6Nd² + 3NCd + NC² = 10Nd² \| Against 4Nd² for plain linear attention: 2.5 times \| Equal to 2N²d, half of the table, at N = 5d = 320 tokens \| Equal to 4N²d, the full table, at N = 2.5d = 160 tokens Both numbers are far below the token counts of large images. In a measurement with language models of 1.3 billion parameters, DeltaNet trained almost as fast as GLA [Yang et al. 2024b, Section 4.2 Language Modeling, ‘Training throughput’], although its authors name the remaining difference as a limitation [Yang et al. 2024b, Section 5.3 Limitations and Future Work].
+In a loop over tokens, the correction adds one read of the state for each token, which makes the rule 1.5 times as expensive as plain linear attention. The chunkwise form costs more operations and runs faster. KDA’s authors count $6Nd^2 + 3NCd + NC^2$ for one head [Kimi Team 2025, Section 6.3 Complexity Analysis, ‘Training flops’] and $2N^2d$ for softmax attention. With $d = C = 64$ the first is $10Nd^2$. The paper does not state its convention, but the term $6Nd^2$ equals the $6d^2$ operations per token of the loop, in which multiplications and additions are counted separately, as in §3. On this reading, the kernel takes 2.5 times the $4Nd^2$ of plain linear attention. The two formulas of the paper are equal at 320 tokens. Their $2N^2d$ is half of the $4N^2d$ of §3, which suffices if each token attends only to itself and earlier tokens. If the full table of scores is computed, the two mixers need equal numbers of operations at 160 tokens. Both numbers are far below the token counts of large images. In a measurement with language models of 1.3 billion parameters, DeltaNet trained almost as fast as GLA [Yang et al. 2024b, Section 4.2 Language Modeling, ‘Training throughput’], although its authors name the remaining difference as a limitation [Yang et al. 2024b, Section 5.3 Limitations and Future Work].
 
-The correction raises the cost by a constant factor and leaves it linear in the number of tokens. In operations, the break-even point with softmax attention moves to a few hundred tokens. In time, it can lie at much larger numbers, as measurements with vision models show (see Lecture 2 §10).
+> **Calculation.** Cost of the correction in a loop over tokens: Read under the key, write, and read under the query: 3 × 2d² = 6d² operations per token; Without the correction: 4d²; 6 ÷ 4 = 1.5
+
+> **Calculation.** The KDA kernel at d = C = 64: 6Nd² + 3NCd + NC² = 10Nd²; Against 4Nd² for plain linear attention: 2.5 times; Equal to 2N²d, half of the table, at N = 5d = 320 tokens; Equal to 4N²d, the full table, at N = 2.5d = 160 tokens
+
+**To remember.** The correction raises the cost by a constant factor and leaves it linear in the number of tokens. In operations, the break-even point with softmax attention moves to a few hundred tokens. In time, it can lie at much larger numbers, as measurements with vision models show (see Lecture 2 §10).
 
 Code listing: the loop and the two chunkwise forms
 
@@ -647,7 +682,7 @@ def chunked_delta(q, k, v, beta, C=64):
 
 The loop over `n` remains in both chunkwise functions because each chunk needs the state of the previous one. In a trained system, the matrices that depend on one chunk only would be computed for all chunks together.
 
-Test a chunkwise implementation against the simple loop on short random inputs. The two must agree up to rounding.
+**To remember.** Test a chunkwise implementation against the simple loop on short random inputs. The two must agree up to rounding.
 
 ## 12. Summary
 
@@ -728,7 +763,7 @@ The lecture contains two kinds of statements. The costs, the behaviour of the me
 
 The descriptions of attention, matrix products, and operation counts that carry no numbered note are general knowledge or our own derivations. The small numerical examples and the reading of Vision-TTT as a delta rule are ours. This reading rests on the equations of the paper, from which the implementation departs in part (§10).
 
-Trust the equations for what a rule can do. For what it achieves on your data, treat the published rankings as hypotheses.
+**To remember.** Trust the equations for what a rule can do. For what it achieves on your data, treat the published rankings as hypotheses.
 
 Table of evidence
 

@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm6-tissue-and-electrophysiology/ · Version 0.15 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Margara et al. 2021, Experimental data], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture describes how the pull of the heart’s muscle fibres becomes the pressure in a ventricle. It explains how the fibres are arranged, how stiff the resting muscle is, how contraction enters the equations, which tension a heartbeat needs, and how the motion acts back on the muscle. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. Lecture 1 §4 on the wall and Lecture 3 §4 on the heart are enough to follow this lecture. The electrical activation is the subject of Lecture 6. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Margara et al. 2021, Experimental data], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture describes how the pull of the heart’s muscle fibres becomes the pressure in a ventricle. It explains how the fibres are arranged, how stiff the resting muscle is, how contraction enters the equations, which tension a heartbeat needs, and how the motion acts back on the muscle. Lecture 1 §4 on the wall and Lecture 3 §4 on the heart are enough to follow this lecture. The electrical activation is the subject of Lecture 6. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -11,15 +12,17 @@ Thin strips of muscle from the left ventricle of human hearts, held at a fixed l
 
 Three things are needed on the way: the direction of the fibres in the wall, the stiffness of the resting muscle, and a description of its active pull. Together they form the model of the heart wall that stands inside most simulations of the beating heart. Lecture 3 §4 described the ventricle by one number, its elastance, that rises and falls with each beat. Here we look at the muscle from which this number arises.
 
-**Running example.** The adult of this series is made up, and the values come from different groups of people. The left ventricle holds 134 mL when it is full and 64 mL at the end of the ejection, as calculated in Lecture 3 §4. Its wall contains 140 mL of muscle, a value of our choice. For estimates by hand the ventricle is a sphere with a wall of even thickness.Sphere of our adult \| Full: inner radius (3 × 134 ÷ 4π)^(1/3) = 3.17 cm, outer radius with 274 mL 4.03 cm, wall 8.5 mm \| Emptied: 2.48 cm, with 204 mL 3.65 cm, wall 11.7 mm
+**Running example.** The adult of this series is made up, and the values come from different groups of people. The left ventricle holds 134 mL when it is full and 64 mL at the end of the ejection, as calculated in Lecture 3 §4. Its wall contains 140 mL of muscle, a value of our choice. For estimates by hand the ventricle is a sphere with a wall of even thickness.
 
-As a sphere, the full ventricle has an inner radius of 32 mm and a wall of 8.5 mm. The emptied one has 25 mm and 11.7 mm. The wall thickens because its muscle keeps its volume. A fibre in the middle of the wall is 15% longer in the full heart than in the emptied one.Fibre in the middle of the wall \| Half of the muscle, 70 mL, lies inside its layer \| Volume inside this layer: 134 + 70 = 204 mL when full, 64 + 70 = 134 mL when emptied \| Lengths go with the cube root of the volume: (204 ÷ 134)^(1/3) = 1.15 This stretch of 1.15 is used throughout the lecture.
+> **Calculation.** Sphere of our adult: Full: inner radius (3 × 134 ÷ 4π)^(1/3) = 3.17 cm, outer radius with 274 mL 4.03 cm, wall 8.5 mm; Emptied: 2.48 cm, with 204 mL 3.65 cm, wall 11.7 mm
+
+As a sphere, the full ventricle has an inner radius of 32 mm and a wall of 8.5 mm. The emptied one has 25 mm and 11.7 mm. The wall thickens because its muscle keeps its volume. A fibre in the middle of the wall is 15% longer in the full heart than in the emptied one. This stretch of 1.15 is used throughout the lecture.
+
+> **Calculation.** Fibre in the middle of the wall: Half of the muscle, 70 mL, lies inside its layer; Volume inside this layer: 134 + 70 = 204 mL when full, 64 + 70 = 134 mL when emptied; Lengths go with the cube root of the volume: (204 ÷ 134)^(1/3) = 1.15
 
 **Outline.** §1 describes how the direction of the fibres turns through the wall. §2 asks how stiff the resting muscle is and why two published sets of constants give answers that differ by a factor of more than 18. §3 adds the contraction, for which two descriptions are in use. §4 calculates the tension that a heartbeat needs and compares it with measured values. §5 places the muscle between the electrical activation and the motion of the wall, and asks which effects of the motion on the muscle a model must contain.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A pressure and a tension with the same number of kPa are not the same load. Between them stand the size of the chamber, the thickness of the wall, and the direction of the fibres.
+**To remember.** A pressure and a tension with the same number of kPa are not the same load. Between them stand the size of the chamber, the thickness of the wall, and the direction of the fibres.
 
 ## Background
 
@@ -35,7 +38,7 @@ A pressure and a tension with the same number of kPa are not the same load. Betw
 
 **Twitch.** A *twitch* is a single contraction after one stimulus. If the ends of the muscle are held so that its length stays the same, the contraction is *isometric*. A muscle that shortens during the contraction develops less force.
 
-Before using a stiffness or a tension from a paper, note two things: the length that counts as unloaded, and the area by which the force was divided. Both change the number.
+**To remember.** Before using a stiffness or a tension from a paper, note two things: the length that counts as unloaded, and the area by which the force was divided. Both change the number.
 
 ## 1. Fibres in the wall
 
@@ -51,7 +54,9 @@ This angle is positive at the inner surface, where the fibres point towards the 
 
 A closed chamber under pressure is loaded in two directions: around its axis and along it. Fibres pull only along themselves. If all of them ran around the heart, nothing but the soft tissue between them would hold the ventricle together from base to apex.
 
-The turn solves this. A fibre at an angle to the direction around the heart contributes to both directions, in proportion to the squared cosine and the squared sine of its angle. Averaged over angles from +60° to −60°, 71% of the pull acts around the heart and 29% along it, if every fibre carries the same tension.Share of the pull that acts around the heart \| Average of the squared cosine of the angle, for angles that run evenly from +60° to −60° \| ½ + sin 120° ÷ (4 × 1.047) = 0.71 For comparison, a thin closed tube under pressure needs 67% and 33%, because the stress around it is twice the stress along it. A real ventricle is neither thin nor a tube, so the closeness of the two pairs does not prove an optimal design.
+The turn solves this. A fibre at an angle to the direction around the heart contributes to both directions, in proportion to the squared cosine and the squared sine of its angle. Averaged over angles from +60° to −60°, 71% of the pull acts around the heart and 29% along it, if every fibre carries the same tension. For comparison, a thin closed tube under pressure needs 67% and 33%, because the stress around it is twice the stress along it. A real ventricle is neither thin nor a tube, so the closeness of the two pairs does not prove an optimal design.
+
+> **Calculation.** Share of the pull that acts around the heart: Average of the squared cosine of the angle, for angles that run evenly from +60° to −60°; ½ + sin 120° ÷ (4 × 1.047) = 0.71
 
 **Figure 1.** **The turn shares the pull between two directions.** The sheets are layers of the wall, with the fibres of one layer in colour. The line gives the angle against depth. In the bar, the lower part is the share of the pull around the heart and the upper part the share along it. The dashed line marks what a thin closed tube needs. *Try:* set the angle at the inner surface to 0. All the pull then acts around the heart. *Simplified:* flat layers, an even turn, and the same tension in every fibre. Our calculation.
 
@@ -63,7 +68,7 @@ A rule gives a smooth and regular pattern, and the result depends on the angles 
 
 The sign of the angle is a possible source of errors. Another paper describes the same turn with +60° at the outer and −60° at the inner surface [Africa et al. 2022, Cardiac fibers: physiology and modeling]. The text does not say whether the angle is counted the other way there, and the example settings in the same paper have the usual signs [Africa et al. 2022, Generating fibers, ‘Complete left ventricle’]. An angle taken from a paper is usable only together with the direction in which it is counted.
 
-Treat the fibre directions as an input that was assumed, unless a paper says how they were measured. Repeat the simulation with angles 10° or 20° smaller before trusting a result that depends on motion along the axis of the heart.
+**To remember.** Treat the fibre directions as an input that was assumed, unless a paper says how they were measured. Repeat the simulation with angles 10° or 20° smaller before trusting a result that depends on motion along the axis of the heart.
 
 ## 2. The resting muscle
 
@@ -108,7 +113,11 @@ $$
 
 Constants from two papers, stresses calculated by us. Species and test differ between the columns.
 
-The first set gives 83 kPaStress with the first set, cut cubes \| First measure: 1.15² + 2 ÷ 1.15 = 3.0616. Second measure less 1: 1.15² − 1 = 0.3225 \| Soft part: 0.059 × e^(8.023 × 0.0616) × (1.3225 − 0.8696) = 0.04 kPa \| Fibres: 2 × 18.472 × 1.3225 × 0.3225 × e^(16.026 × 0.3225²) = 83.4 kPa and the second 4.5 kPa.Stress with the second set, living heart \| Soft part: 0.1348 × e^(3.243 × 0.0616) × (1.3225 − 0.8696) = 0.07 kPa \| Fibres: 2 × 3.1762 × 1.3225 × 0.3225 × e^(4.7435 × 0.3225²) = 4.4 kPa In both the fibres carry at least 98% of the stress, and the two answers differ by a factor of 18.5. This factor itself depends on the stretch. It is 6 at a stretch of 1.05, 9 at 1.10, and 51 at 1.20, because the larger exponent takes over.
+The first set gives 83 kPa and the second 4.5 kPa. In both the fibres carry at least 98% of the stress, and the two answers differ by a factor of 18.5. This factor itself depends on the stretch. It is 6 at a stretch of 1.05, 9 at 1.10, and 51 at 1.20, because the larger exponent takes over.
+
+> **Calculation.** Stress with the first set, cut cubes: First measure: 1.15² + 2 ÷ 1.15 = 3.0616. Second measure less 1: 1.15² − 1 = 0.3225; Soft part: 0.059 × e^(8.023 × 0.0616) × (1.3225 − 0.8696) = 0.04 kPa; Fibres: 2 × 18.472 × 1.3225 × 0.3225 × e^(16.026 × 0.3225²) = 83.4 kPa
+
+> **Calculation.** Stress with the second set, living heart: Soft part: 0.1348 × e^(3.243 × 0.0616) × (1.3225 − 0.8696) = 0.07 kPa; Fibres: 2 × 3.1762 × 1.3225 × 0.3225 × e^(4.7435 × 0.3225²) = 4.4 kPa
 
 **Figure 2.** **The same law gives two groups of answers.** Stress against stretch along the fibre, with free sides. Ochre: constants fitted to cubes from pig hearts. Teal: constants fitted to images of living human hearts. Thin lines: further published fits of each kind. The scale of the stress is logarithmic, so each line of the grid means a factor of 10. *Try:* move the stretch from 1.05 to 1.20 and compare the factors. *Simplified:* elastic muscle of constant volume without active pull. A pull lies outside the shear tests to which the ochre lines were fitted. Our calculation.
 
@@ -124,7 +133,9 @@ The species is not the only possible cause. In another study, excised human tiss
 
 ### What a set of constants can be used for
 
-A pull along the fibre says nothing about sheets and shear, because the last four constants do not appear in it. Even the first four are not determined. A larger exponent $b_f$ with a smaller constant $a_f$ passes through the same stress at 1.15 and gives twice the stress at 1.25.Two pairs that one test cannot separate \| Exponent 8 in place of 4.74, constant 2.26 in place of 3.18 kPa: both give 4.5 kPa at a stretch of 1.15 \| At 1.25: 25 and 50 kPa The authors of the second study expected from their tests that the eight constants cannot be determined unambiguously [Gao et al. 2015, Section 2.3.1 Sensitivity analysis]. The curve of stress against stretch is better determined than its constants. Seven further fits to the same heart, with other starting values or with added noise, gave different constants and similar curves [Gao et al. 2015, Section 3.2 In vivo estimation]. At a stretch of 1.15, all eight fits give 4.2 to 5.1 kPa by our calculation. All of them assume the same filling pressure of 8 mmHg, so this agreement does not include the error of the pressure. How stiffness and pressure are separated in a patient is explained in §1 of the lecture “Heart muscle, valves, and the pumping heart” in the series on physics-informed learning. Lecture 11 treats the general question of which parameters data can determine.
+A pull along the fibre says nothing about sheets and shear, because the last four constants do not appear in it. Even the first four are not determined. A larger exponent $b_f$ with a smaller constant $a_f$ passes through the same stress at 1.15 and gives twice the stress at 1.25. The authors of the second study expected from their tests that the eight constants cannot be determined unambiguously [Gao et al. 2015, Section 2.3.1 Sensitivity analysis]. The curve of stress against stretch is better determined than its constants. Seven further fits to the same heart, with other starting values or with added noise, gave different constants and similar curves [Gao et al. 2015, Section 3.2 In vivo estimation]. At a stretch of 1.15, all eight fits give 4.2 to 5.1 kPa by our calculation. All of them assume the same filling pressure of 8 mmHg, so this agreement does not include the error of the pressure. How stiffness and pressure are separated in a patient is explained in §1 of the lecture “Heart muscle, valves, and the pumping heart” in the series on physics-informed learning. Lecture 11 treats the general question of which parameters data can determine.
+
+> **Calculation.** Two pairs that one test cannot separate: Exponent 8 in place of 4.74, constant 2.26 in place of 3.18 kPa: both give 4.5 kPa at a stretch of 1.15; At 1.25: 25 and 50 kPa
 
 What the law leaves out
 
@@ -137,9 +148,9 @@ The law is elastic, keeps the volume of the muscle constant, and starts from an 
 
 **A digit lost in copying.** One table lists an exponent $b$ of an earlier set as 0.810 [Balaban et al. 2016, Table 4]. A paper that uses what appears to be the same set prints 10.81 [Gao et al. 2015, Section 3.1 Synthetic model]. The first value is probably a misprint. We used 10.81 in the figure.
 
-Look for the original table before entering a constant, and compare one calculated stress with a curve in the paper. A single lost digit passes unnoticed in a list of eight numbers.
+**To remember.** Look for the original table before entering a constant, and compare one calculated stress with a curve in the paper. A single lost digit passes unnoticed in a list of eight numbers.
 
-Constants belong to their test. For a ventricle that fills, choose a set that was fitted to a filling heart, and state the pressure and the unloaded shape that were assumed with it. Do not combine constants of different sets.
+**To remember.** Constants belong to their test. For a ventricle that fills, choose a set that was fitted to a filling heart, and state the pressure and the unloaded shape that were assumed with it. Do not combine constants of different sets.
 
 ## 3. The contracting muscle
 
@@ -200,23 +211,25 @@ $$ For a shear $\kappa$ that tilts the fibres, the fibre stretch is $\lambda = \
 \end{aligned}
 $$ $P_{fn}$ depends on what happens in the third direction. The study leaves this direction free of stress [Giantesio et al. 2017, 4. A quantitative example].
 
-Compare models of contraction in a deformation to which they were not fitted. Agreement in the fitted one was built in.
+**To remember.** Compare models of contraction in a deformation to which they were not fitted. Agreement in the fitted one was built in.
 
 Two measures of the same tension
 
 A tension can refer to the area of the deformed muscle, as $T_a$ does in this lecture. Many programs use the second Piola–Kirchhoff stress instead, written $S_a$ here, which refers to the unloaded shape. For muscle of constant volume, $T_a = \lambda_f^2\,S_a$.
 
-A set of test problems for heart mechanics prescribes 60 kPa in the second measure [Land et al. 2015, Problem 3: inflation and active contraction of a ventricle]. If the fibre has shortened to 0.85 of its unloaded length, this is a tension of 43 kPa in the first.One tension in two measures \| Fibre shortened to 0.85 of its unloaded length, constant volume \| 60 × 0.85² = 43 kPa per area of the deformed muscle, 28% less
+A set of test problems for heart mechanics prescribes 60 kPa in the second measure [Land et al. 2015, Problem 3: inflation and active contraction of a ventricle]. If the fibre has shortened to 0.85 of its unloaded length, this is a tension of 43 kPa in the first.
 
-A maximal tension without the name of its measure is incomplete. In shortened muscle the difference reaches a quarter and more.
+> **Calculation.** One tension in two measures: Fibre shortened to 0.85 of its unloaded length, constant volume; 60 × 0.85² = 43 kPa per area of the deformed muscle, 28% less
+
+**To remember.** A maximal tension without the name of its measure is incomplete. In shortened muscle the difference reaches a quarter and more.
 
 Stability of the equations
 
 If the active stress falls when the fibre is stretched, the total stress can fall as well. The equations may then have no equilibrium, and no numerical method can repair this [Ambrosi and Pezzuto 2011, Section 4.1 Examples from the literature]. An active stress along the fibres is safe if its value in the second measure of the previous box increases with the stretch [Ambrosi and Pezzuto 2011, Section 4.1 Examples from the literature]. This condition is sufficient. If it fails, the stiffness of the resting tissue can still keep the sum stable.
 
-If a simulation of the contraction stops without converging, examine how the active stress depends on the stretch before refining the mesh. A finer mesh does not restore a lost equilibrium.
+**To remember.** If a simulation of the contraction stops without converging, examine how the active stress depends on the stretch before refining the mesh. A finer mesh does not restore a lost equilibrium.
 
-A paper that validates its model of contraction with a pull along the fibre has not tested its shear. Ask for a comparison of twisting or shear strain if the conclusions depend on them.
+**To remember.** A paper that validates its model of contraction with a pull along the fibre has not tested its shear. Ask for a comparison of twisting or shear strain if the conclusions depend on them.
 
 ## 4. The tension that a heartbeat needs
 
@@ -240,7 +253,9 @@ $$
 
 Only the ratio of the two radii matters. A layer near the inside contributes more than one of equal thickness near the outside, because its radius is smaller. The formula also shows what limits a large ventricle: with the same muscle and a wider chamber, the logarithm is smaller and each fibre has to pull harder for the same pressure.
 
-**Running example.** At the end of the ejection the chamber of our adult holds 64 mL. The outer radius is 1.47 times the inner one, and the logarithm is 0.386. A pressure of 110 mmHg is 14.7 kPa. The fibres need 14.7 ÷ 0.386 = 38 kPa. At the beginning of the ejection the chamber is full and its wall is thinner. The logarithm is only 0.238, and 80 mmHg already require 45 kPa.Tension that the pressure needs \| Emptied: 110 mmHg = 14.7 kPa, ln(3.65 ÷ 2.48) = 0.386, 14.7 ÷ 0.386 = 38 kPa \| Full: 80 mmHg = 10.7 kPa, ln(4.03 ÷ 3.17) = 0.238, 10.7 ÷ 0.238 = 45 kPa Both pressures are round values. In the loop of Lecture 3 §4 the lowest pressure in the arteries is 72 mmHg, and the valve closes at 104 mmHg, which gives 40 and 36 kPa.
+**Running example.** At the end of the ejection the chamber of our adult holds 64 mL. The outer radius is 1.47 times the inner one, and the logarithm is 0.386. A pressure of 110 mmHg is 14.7 kPa. The fibres need 14.7 ÷ 0.386 = 38 kPa. At the beginning of the ejection the chamber is full and its wall is thinner. The logarithm is only 0.238, and 80 mmHg already require 45 kPa. Both pressures are round values. In the loop of Lecture 3 §4 the lowest pressure in the arteries is 72 mmHg, and the valve closes at 104 mmHg, which gives 40 and 36 kPa.
+
+> **Calculation.** Tension that the pressure needs: Emptied: 110 mmHg = 14.7 kPa, ln(3.65 ÷ 2.48) = 0.386, 14.7 ÷ 0.386 = 38 kPa; Full: 80 mmHg = 10.7 kPa, ln(4.03 ÷ 3.17) = 0.238, 10.7 ÷ 0.238 = 45 kPa
 
 In our adult the fibres therefore have to pull harder at the beginning of the ejection than at its end, although the pressure is lower at the beginning. This holds as long as the pressure at the end is less than 1.62 times the pressure at the beginning. The largest tension is needed in between, when the pressure has risen and the chamber is still wide: in the loop of Lecture 3 it is 56 kPa, at 111 mmHg and 115 mL (our calculation).
 
@@ -257,9 +272,13 @@ The following tensions were measured in human tissue at 37 °C, at a fixed lengt
 
 Measured tensions, and our calculation of the pressure. In the first three rows ± is the standard error of the mean, which says how well the mean is known. In the last one it is the standard deviation, which says how much the single cells differ.
 
-At the rate of our adult, 1.2 beats per second, the strips reach 66 mmHg where 110 mmHg are needed.Pressure that a measured tension reaches \| Pressure = tension × 0.386 × 7.5 mmHg per kPa, emptied heart \| 13.7 kPa: 40 mmHg \| 16.7 kPa: 48 mmHg \| 22.8 kPa: 66 mmHg \| 30.3 kPa: 88 mmHg Even the largest value, obtained at a fast rate in the right ventricle, stays below. At the end of the ejection, when the need is smallest, the needed tension is 1.3 to 2.8 times the measured ones. At its largest, 56 kPa, it is about two to four times as high.
+At the rate of our adult, 1.2 beats per second, the strips reach 66 mmHg where 110 mmHg are needed. Even the largest value, obtained at a fast rate in the right ventricle, stays below. At the end of the ejection, when the need is smallest, the needed tension is 1.3 to 2.8 times the measured ones. At its largest, 56 kPa, it is about two to four times as high.
 
-The cells seem to do better, with 40.5 kPa on average. This is not the tension of a heartbeat. The membrane of these cells was dissolved [Land et al. 2017, Section 2.2 Cell preparation], so that calcium could be supplied from outside until all of the contractile proteins were switched on. In the model of the same authors a twitch reaches between one third and one half of the maximal tension [Land et al. 2017, Section 3.2.2 Crossbridge model]. For 40.5 kPa this would be 14 to 20 kPa, about as much as the strips.Single beat of the cells \| One third to one half of 40.5 kPa \| 13.5 to 20.2 kPa Cells and strips do not contradict each other. Both are too weak for our sphere.
+> **Calculation.** Pressure that a measured tension reaches: Pressure = tension × 0.386 × 7.5 mmHg per kPa, emptied heart; 13.7 kPa: 40 mmHg; 16.7 kPa: 48 mmHg; 22.8 kPa: 66 mmHg; 30.3 kPa: 88 mmHg
+
+The cells seem to do better, with 40.5 kPa on average. This is not the tension of a heartbeat. The membrane of these cells was dissolved [Land et al. 2017, Section 2.2 Cell preparation], so that calcium could be supplied from outside until all of the contractile proteins were switched on. In the model of the same authors a twitch reaches between one third and one half of the maximal tension [Land et al. 2017, Section 3.2.2 Crossbridge model]. For 40.5 kPa this would be 14 to 20 kPa, about as much as the strips. Cells and strips do not contradict each other. Both are too weak for our sphere.
+
+> **Calculation.** Single beat of the cells: One third to one half of 40.5 kPa; 13.5 to 20.2 kPa
 
 **Figure 3.** **The tension that a ventricle needs lies above what strips give.** The ring is a cut through the sphere of our adult, with the thickness of the wall to scale. Beside or below it, tensions are compared. The vertical line is the tension that the chosen pressure needs, the dots are the four twitch tensions of the table, and the open mark is the twitch of the model of an intact cell. *Try:* start at 64 mL and 110 mmHg, and increase the volume to 134 mL at the same pressure. The line moves from 38 to 62 kPa. *Simplified:* a sphere with 140 mL of muscle, fibres in all directions of the surface, the same tension everywhere, no stress of the resting tissue. Our calculation.
 
@@ -271,7 +290,9 @@ The study with the five cells shows how a model of a heart is made strong enough
 2.  **The first rate of the motor proteins.** The molecules that pull attach, turn, and detach. One rate of this cycle was raised threefold to fit twitches of intact muscle [Land et al. 2017, Section 3.5 Isometric twitch response in intact muscle].
 3.  **The second rate.** The twitches could not determine it [Land et al. 2017, Section 3.5 Isometric twitch response in intact muscle]. The authors chose a factor of 7 because the ejection fraction of their simulated hearts, with the shapes of three patients, rose steeply up to about this value [Land et al. 2017, Section 3.6.1 Whole organ simulations].
 
-With the original rates, the simulated hearts ejected only 20 to 25% of their volume [Land et al. 2017, Section 3.6.1 Whole organ simulations]. The final cell model has a twitch of 51 kPa [Land et al. 2017, Section 3.5 Isometric twitch response in intact muscle], which reaches 148 mmHg in our sphere when it is emptied and 91 mmHg when it is full, as long as the fibres do not shorten.Pressure with the tension of the model \| 51 × 0.386 × 7.5 = 148 mmHg in the emptied heart \| 51 × 0.238 × 7.5 = 91 mmHg in the full one
+With the original rates, the simulated hearts ejected only 20 to 25% of their volume [Land et al. 2017, Section 3.6.1 Whole organ simulations]. The final cell model has a twitch of 51 kPa [Land et al. 2017, Section 3.5 Isometric twitch response in intact muscle], which reaches 148 mmHg in our sphere when it is emptied and 91 mmHg when it is full, as long as the fibres do not shorten.
+
+> **Calculation.** Pressure with the tension of the model: 51 × 0.386 × 7.5 = 148 mmHg in the emptied heart; 51 × 0.238 × 7.5 = 91 mmHg in the full one
 
 This is enough at both ends of the ejection. In its middle, at 115 mL, the sphere would reach 101 mmHg where the loop of Lecture 3 has 111 mmHg (calculated with the unrounded volume of the loop).
 
@@ -298,9 +319,11 @@ For their cells the authors themselves name compliance of the glue [Land et al. 
 
 The pressure of the resting sphere
 
-The sphere also gives a rough check of the two sets of constants from §2. If the emptied heart counts as unloaded, the middle layer of the full heart is stretched to 1.15. With the 4.5 kPa of the second set the resting sphere holds a pressure of 8 mmHg, and with the 83 kPa of the first set 149 mmHg.Pressure of the resting, full sphere \| Tension of the middle layer at a stretch of 1.15, all fibres alike: 4.5 × 0.238 × 7.5 = 8 mmHg \| With the first set: 83.5 × 0.238 × 7.5 = 149 mmHg \| Every layer with its own stretch, 1.10 outside to 1.28 inside, second set: 19 mmHg No ventricle fills against such a pressure. The good agreement of the 8 mmHg should not be overrated, because this set was fitted to an assumed pressure of 8 mmHg. In addition, the inner layers are stretched more than the middle one. If each layer has its own stretch, the second set gives 19 mmHg and the first one about 2,900 mmHg. The result also depends on the volume that counts as unloaded: with 75 mL in place of 64, the second set gives 8 mmHg again (see §1 of the lecture on the pumping heart in the series on physics-informed learning).
+The sphere also gives a rough check of the two sets of constants from §2. If the emptied heart counts as unloaded, the middle layer of the full heart is stretched to 1.15. With the 4.5 kPa of the second set the resting sphere holds a pressure of 8 mmHg, and with the 83 kPa of the first set 149 mmHg. No ventricle fills against such a pressure. The good agreement of the 8 mmHg should not be overrated, because this set was fitted to an assumed pressure of 8 mmHg. In addition, the inner layers are stretched more than the middle one. If each layer has its own stretch, the second set gives 19 mmHg and the first one about 2,900 mmHg. The result also depends on the volume that counts as unloaded: with 75 mL in place of 64, the second set gives 8 mmHg again (see §1 of the lecture on the pumping heart in the series on physics-informed learning).
 
-Whenever a simulated heart pumps normally, look for the maximal tension and for its origin. If it was adjusted until the heart pumped, the normal stroke volume confirms the adjustment and nothing else. A test needs a quantity that was not used for it.
+> **Calculation.** Pressure of the resting, full sphere: Tension of the middle layer at a stretch of 1.15, all fibres alike: 4.5 × 0.238 × 7.5 = 8 mmHg; With the first set: 83.5 × 0.238 × 7.5 = 149 mmHg; Every layer with its own stretch, 1.10 outside to 1.28 inside, second set: 19 mmHg
+
+**To remember.** Whenever a simulated heart pumps normally, look for the maximal tension and for its origin. If it was adjusted until the heart pumped, the normal stroke volume confirms the adjustment and nothing else. A test needs a quantity that was not used for it.
 
 ## 5. From voltage to motion and back
 
@@ -318,7 +341,9 @@ The tension enters the balance of forces in the wall as in §3. For each moment 
 
 **Length.** A stretched fibre pulls harder, which is the origin of the Frank–Starling mechanism [Brown et al. 2025, Section 6.1 Electrophysiology and cellular contraction]: a heart that is filled more ejects more. In single heart cells the active force grew linearly with the stretch up to 1.3 times the original length [Ambrosi and Pezzuto 2011, Section 3 Physiological facts]. This paper reports it from another study and does not name the species.
 
-The formula of §4 shows why this is necessary. For the same pressure, the full ventricle of our adult needs 1.62 times the tension of the emptied one.Same pressure, full against emptied \| Tension = pressure ÷ logarithm, so the ratio is 0.386 ÷ 0.238 = 1.62 The fibres in the middle of its wall are 15% longer. If tension did not depend on length, a fuller heart would reach a lower pressure. In Lecture 3 §4 a fuller chamber at the same moment of the beat has a higher pressure, which is the meaning of an elastance. The tension must therefore rise with the length by more than the factor that the geometry takes away. Elastance is not a property of the fibre alone. It combines the length dependence of the fibres with the size and the thickness of the chamber.
+The formula of §4 shows why this is necessary. For the same pressure, the full ventricle of our adult needs 1.62 times the tension of the emptied one. The fibres in the middle of its wall are 15% longer. If tension did not depend on length, a fuller heart would reach a lower pressure. In Lecture 3 §4 a fuller chamber at the same moment of the beat has a higher pressure, which is the meaning of an elastance. The tension must therefore rise with the length by more than the factor that the geometry takes away. Elastance is not a property of the fibre alone. It combines the length dependence of the fibres with the size and the thickness of the chamber.
+
+> **Calculation.** Same pressure, full against emptied: Tension = pressure ÷ logarithm, so the ratio is 0.386 ÷ 0.238 = 1.62
 
 **Speed.** A fibre that shortens quickly pulls less than one that is held. In a simulation of a whole heart the calculated flow through the outlet valves was at first too high. The authors then made the pull more sensitive to the speed, by reducing two characteristic speeds of the muscle to one quarter [Zingaro et al. 2023b, Section 4.2 Calibration of the RDQ20 active contraction model to achieve physiological fl…]. With this change and a slower development of the force, volumes, pressures, and flows all lay in the normal range [Zingaro et al. 2023b, Section 4.2 Calibration of the RDQ20 active contraction model to achieve physiological fl…]. Their explanation is that regions which shorten rapidly lose force, so the shortening becomes more even in space and time [Zingaro et al. 2023b, Section 4.2 Calibration of the RDQ20 active contraction model to achieve physiological fl…]. This is one simulated heart, adjusted to normal values. It shows that the effect is large enough to matter, not how large it is in a person.
 
@@ -336,7 +361,7 @@ Many studies calculate the electrical part first and pass it on to the mechanics
 
 Three ways in which the motion acts back. The last column is our conclusion from the sources of this section, not a tested rule. A model built from fibres calculates the pressure from their tension, whereas the elastance of Lecture 3 §4 contains the effect of the length already.
 
-One-way coupling concerns the voltage only. Length and speed belong to the law of the pull itself. A simulation that prescribes the tension as a fixed curve in time omits both, and its answer to a changed filling or a changed load is then not reliable.
+**To remember.** One-way coupling concerns the voltage only. Length and speed belong to the law of the pull itself. A simulation that prescribes the tension as a fixed curve in time omits both, and its answer to a changed filling or a changed load is then not reliable.
 
 ## 6. Summary
 
@@ -432,9 +457,9 @@ The table lists the main published results on which the lecture rests, with the 
 | 230 to 290 ms                                         | Balakina-Vikulova et al. 2020                         | cell model                                                       | none                                                                 |
 | Numbers without a source in the text or in this table | ours                                                  | choices and calculations                                         | made-up adult, and examples with constants from papers               |
 
-Only two rows contain an active force that was measured in human heart muscle, and one of them reports it second-hand. Everything that is said about the strength of the living heart is calculated from pressure and shape.
+**To remember.** Only two rows contain an active force that was measured in human heart muscle, and one of them reports it second-hand. Everything that is said about the strength of the living heart is calculated from pressure and shape.
 
-Read a tension or a stiffness of heart muscle together with its species, its temperature, its length, and the state of the tissue. If one of them is missing, the number supports an order of magnitude at most.
+**To remember.** Read a tension or a stiffness of heart muscle together with its species, its temperature, its length, and the state of the tissue. If one of them is missing, the number supports an order of magnitude at most.
 
 ## Further reading
 

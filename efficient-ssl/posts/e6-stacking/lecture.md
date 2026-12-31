@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/efficient-ssl/posts/e6-stacking/ · Version 0.25 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Andersen et al. 2026, 4.1. Pipeline Latency Differs Across Domains], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture asks where the time of a training step goes, how much a faster part is worth for the whole, and what remains of the savings of the earlier lectures when they are combined. It ends with a plan for one week of computing time. Choose a depth at the top of the page: Intuition (a short summary of each section, without equations), Mechanism (the default, with worked numbers for one group and its week), or Research (as Mechanism, with one additional derivation among the exercises). Closed boxes hold further examples and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture is the sixth and last of the series. It explains the parts of a computer that it needs, and recalls the results of Lectures 1 to 5 where they are used.*
+Text in square brackets, such as [Andersen et al. 2026, 4.1. Pipeline Latency Differs Across Domains], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture asks where the time of a training step goes, how much a faster part is worth for the whole, and what remains of the savings of the earlier lectures when they are combined. It ends with a plan for one week of computing time. The lecture is the sixth and last of the series. It explains the parts of a computer that it needs, and recalls the results of Lectures 1 to 5 where they are used.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ Both halves of the lecture rest on one idea. **A gain in one part helps only in 
 
 **Outline.** §1 follows one batch of images through a training step and shows which part has to wait for which. §2 calculates how much a gain in one part is worth for the whole step. §3 to §5 apply this to three measures that are offered as a faster step or fewer steps: faster loading of the images, numbers of 8 bits, and other optimisers. §6 combines savings, first by calculation and then with the few combinations that were measured. §7 orders the decisions of the whole series and fills the week of the group. §8 asks what a cheap run does not show.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Whenever you read that something has become faster, ask two questions: which part became faster, and which share of the whole time did this part have before?
+**To remember.** Whenever you read that something has become faster, ask two questions: which part became faster, and which share of the whole time did this part have before?
 
 ## 1. What happens in a training step
 
@@ -45,7 +44,7 @@ A training computer contains two kinds of processors. The *ordinary processor*, 
 
 Stations 2 and 3 are often underestimated. A study that measured eleven models found that, in its vision models, preparing took longer than decoding, with 42 to 45% of the time against 34 to 35% [Andersen et al. 2026, 4.1. Pipeline Latency Differs Across Domains]. These shares hold for one process that does all stations one after the other. This is not how training normally runs, but it shows how much work an image causes before the network sees it. The vision models of the study were classifiers with labels.
 
-The network is only one of seven stations. Before you make it faster, find out whether the other stations can keep up.
+**To remember.** The network is only one of seven stations. Before you make it faster, find out whether the other stations can keep up.
 
 ### One after the other, or at the same time
 
@@ -57,13 +56,15 @@ $$
 
 With “loading” we mean stations 1 to 4 together, and with “the GPU” stations 5 to 7. The authors of the study compare this with a pipeline, which moves only as fast as its slowest stage [Andersen et al. 2026, 2.4. Bottleneck Classification]. If the slowest stage lies before the GPU, the GPU has nothing to do for a part of the time. This is called a *data stall*.
 
-Take a batch that needs 160 ms for loading and 100 ms on the GPU. The step takes 160 ms, and the GPU waits for 38% of the time. If a clever method now halves the work of the GPU, the step still takes 160 ms.Waiting in the example \| Loading 160 ms, GPU 100 ms: the step takes 160 ms \| The GPU waits 60 of 160 ms: 38% \| GPU 50 ms: the step still takes 160 ms, and the GPU waits 110 of 160 ms: 69% The method has saved half of the work and no time at all. Figure 1 shows the two stages.
+Take a batch that needs 160 ms for loading and 100 ms on the GPU. The step takes 160 ms, and the GPU waits for 38% of the time. If a clever method now halves the work of the GPU, the step still takes 160 ms. The method has saved half of the work and no time at all. Figure 1 shows the two stages.
+
+> **Calculation.** Waiting in the example: Loading 160 ms, GPU 100 ms: the step takes 160 ms; The GPU waits 60 of 160 ms: 38%; GPU 50 ms: the step still takes 160 ms, and the GPU waits 110 of 160 ms: 69%
 
 **Figure 1.** When loading takes longer than the calculation, the GPU waits, and a faster network does not shorten the run. The upper row shows the batches in the processors, the lower row the same batches on the GPU, with the waiting time hatched. *Try:* halve the time of the GPU, and the steps keep their length. Then shorten the loading to 80 ms. The GPU no longer waits at its old speed, but the faster network waits again. *Simplified:* every batch takes equally long, and the numbers are made up. In a real run, a small stock of prepared batches hides short delays.
 
 This explains a part of an observation from Lecture 3 §6: savings in work often arrive only partly as savings in time.
 
-Two stages that overlap do not add their times. The slower one sets the pace. Work on the slower stage, and expect nothing from a gain in the faster one.
+**To remember.** Two stages that overlap do not add their times. The slower one sets the pace. Work on the slower stage, and expect nothing from a gain in the faster one.
 
 ### Three measurements that find the slowest part
 
@@ -77,7 +78,7 @@ If the first and the second measurement agree, the loading is fast enough. The s
 
 **For the group** these three measurements are the ten GPU-hours that Lecture 2 §7 reserves before any long run. They replace the assumed 35% by a number of its own.
 
-Measure the speed with and without loading before you plan. The ratio of the two numbers is the most that faster loading can bring, and it costs a few minutes to know it.
+**To remember.** Measure the speed with and without loading before you plan. The ratio of the two numbers is the most that faster loading can bring, and it costs a few minutes to know it.
 
 ## 2. The gain from one faster part
 
@@ -94,9 +95,13 @@ Take a step in which the GPU calculates for 100 ms and never waits for images. W
 - 20 ms for the exchange between the GPUs, which here begins only after the calculation,
 - 10 ms for the update of the weights and everything else.
 
-Now three quarters of the tokens are left out, as in Lecture 3 §2. The products in the layers become four times shorter, since they are done for each token. The attention becomes 16 times shorter, since it is done for each pair of tokens. Exchange and update stay as they are, because they depend on the size of the network and not on the number of tokens. The step takes 44.7 ms.A quarter of the tokens in the example \| Matrix products: 55 ÷ 4 = 13.75 ms \| Attention: 15 ÷ 16 = 0.94 ms \| Exchange and rest: 30 ms, unchanged \| 13.75 + 0.94 + 30 = 44.7 ms \| 100 ÷ 44.7 = 2.24 The GPU has about a quarter of the work, and the step is not four times but 2.24 times as fast.
+Now three quarters of the tokens are left out, as in Lecture 3 §2. The products in the layers become four times shorter, since they are done for each token. The attention becomes 16 times shorter, since it is done for each pair of tokens. Exchange and update stay as they are, because they depend on the size of the network and not on the number of tokens. The step takes 44.7 ms. The GPU has about a quarter of the work, and the step is not four times but 2.24 times as fast.
 
-What would an even stronger measure bring? If products and attention took no time at all, 30 ms would remain, and the step would be 3.3 times as fast.Largest gain in the example \| Matrix products and attention without any time: 30 ms remain \| 100 ÷ 30 = 3.3 The untouched 30% are a limit that no measure on the other parts can exceed.
+> **Calculation.** A quarter of the tokens in the example: Matrix products: 55 ÷ 4 = 13.75 ms; Attention: 15 ÷ 16 = 0.94 ms; Exchange and rest: 30 ms, unchanged; 13.75 + 0.94 + 30 = 44.7 ms; 100 ÷ 44.7 = 2.24
+
+What would an even stronger measure bring? If products and attention took no time at all, 30 ms would remain, and the step would be 3.3 times as fast. The untouched 30% are a limit that no measure on the other parts can exceed.
+
+> **Calculation.** Largest gain in the example: Matrix products and attention without any time: 30 ms remain; 100 ÷ 30 = 3.3
 
 ### The general rule
 
@@ -118,17 +123,21 @@ Read the first row from left to right. If a part has a share of 20%, it hardly m
 
 The rule holds for parts that follow each other. If a report gives the shares of a step, check first whether some of its parts overlap.
 
-Look first at the share and then at the factor. Doubling the speed of a part with 80% of the time is worth more than making a part with 20% infinitely fast.
+**To remember.** Look first at the share and then at the factor. Doubling the speed of a part with 80% of the time is worth more than making a part with 20% infinitely fast.
 
 ### A measured case
 
-The effect can be seen in a report on LoongForge-Embodied, a program for training models that control robots from camera images and instructions (Team 2026). The authors replaced numbers of 16 bits by numbers of 8 bits (§4) in the matrix products of one such model, on eight GPUs. A record of selected products showed that their time fell from 427.56 to 190.62 ms [Team 2026, A.1 π 0.5 pi0.5, ‘FP8 computation efficiency and numerical behavior’]. They were 2.24 times as fast. The training as a whole went from 24.19 to 27.43 examples per second on each GPU, with equal batches, an improvement of 13.37% [Team 2026, A.1 π 0.5 pi0.5, ‘FP8 computation efficiency and numerical behavior’], or a factor of 1.13.Gain in the products and in the training \| Selected products: 427.56 ÷ 190.62 = 2.24 \| Whole training: 27.4301 ÷ 24.1948 = 1.134
+The effect can be seen in a report on LoongForge-Embodied, a program for training models that control robots from camera images and instructions (Team 2026). The authors replaced numbers of 16 bits by numbers of 8 bits (§4) in the matrix products of one such model, on eight GPUs. A record of selected products showed that their time fell from 427.56 to 190.62 ms [Team 2026, A.1 π 0.5 pi0.5, ‘FP8 computation efficiency and numerical behavior’]. They were 2.24 times as fast. The training as a whole went from 24.19 to 27.43 examples per second on each GPU, with equal batches, an improvement of 13.37% [Team 2026, A.1 π 0.5 pi0.5, ‘FP8 computation efficiency and numerical behavior’], or a factor of 1.13.
 
-The authors explain the difference by other calculations, the conversion of the numbers, and the exchange between the GPUs [Team 2026, A.1 π 0.5 pi0.5, ‘FP8 computation efficiency and numerical behavior’]. The rule above can be turned around to ask which share fits both numbers. The answer is about 21%.Share that fits both numbers \| Time saved in the whole: 1 − 1 ÷ 1.134 = 11.8% \| Time saved in the products: 1 − 1 ÷ 2.24 = 55.4% \| 11.8% ÷ 55.4% = 21% This is our estimate and not a measured share. The conversion of the numbers costs time as well, so the true share of the products was probably higher. The program was also run for only 200 steps, which says nothing about the quality of the finished model.
+> **Calculation.** Gain in the products and in the training: Selected products: 427.56 ÷ 190.62 = 2.24; Whole training: 27.4301 ÷ 24.1948 = 1.134
+
+The authors explain the difference by other calculations, the conversion of the numbers, and the exchange between the GPUs [Team 2026, A.1 π 0.5 pi0.5, ‘FP8 computation efficiency and numerical behavior’]. The rule above can be turned around to ask which share fits both numbers. The answer is about 21%. This is our estimate and not a measured share. The conversion of the numbers costs time as well, so the true share of the products was probably higher. The program was also run for only 200 steps, which says nothing about the quality of the finished model.
+
+> **Calculation.** Share that fits both numbers: Time saved in the whole: 1 − 1 ÷ 1.134 = 11.8%; Time saved in the products: 1 − 1 ÷ 2.24 = 55.4%; 11.8% ÷ 55.4% = 21%
 
 The same report shows how the exchange between the GPUs hides a gain. For another model, FastWAM, a set of improvements to the calculation made the training 23.6% faster on one GPU, but only 9.5% on eight [Team 2026, A.5 FastWAM, ‘Computation ablation and training fidelity’]. The authors conclude that the exchange, which does not become faster, limits what arrives.
 
-The gain of one operation is an upper limit for the whole step that contains it, and a gain on one GPU does not show what remains on eight. Neither is a forecast for your run, whose shares are different. Ask for the time of whole steps on as many GPUs as you will use.
+**To remember.** The gain of one operation is an upper limit for the whole step that contains it, and a gain on one GPU does not show what remains on eight. Neither is a forecast for your run, whose shares are different. Ask for the time of whole steps on as many GPUs as you will use.
 
 ## 3. Loading the images
 
@@ -138,7 +147,9 @@ Loading is easily overlooked because it does not appear in any count of operatio
 
 ### How fast the images have to come
 
-At 35% of its peak, one A100 processes 1,902 images per second with MAE. Eight of them need about 15,200.Images per second in the MAE run of the group \| One GPU: 35% of 312 TFLOP/s ÷ 57.4 GFLOP = 1,902 images \| Eight GPUs: 15,217 Can the processors of one computer prepare so many photographs? The group has no measurement of its own yet, but there is a published one for almost the same case.
+At 35% of its peak, one A100 processes 1,902 images per second with MAE. Eight of them need about 15,200. Can the processors of one computer prepare so many photographs? The group has no measurement of its own yet, but there is a published one for almost the same case.
+
+> **Calculation.** Images per second in the MAE run of the group: One GPU: 35% of 312 TFLOP/s ÷ 57.4 GFLOP = 1,902 images; Eight GPUs: 15,217
 
 DailyMAE is a program by a group of researchers who wanted to train an MAE of the size ViT-B/16 in one day on a single machine with eight A100 GPUs (Wu et al. 2024). They measured how many images of ImageNet-1K their machine, with 64 cores [Wu et al. 2024, Table 3], could load in each second. They then trained with each kind of file and fine-tuned the encoder with labels.
 
@@ -151,27 +162,43 @@ DailyMAE is a program by a group of researchers who wanted to train an MAE of th
 
 The large files are read by a faster program, to which the authors added their own improvement: only the needed section of an image is decoded. A part of the gain therefore belongs to the program and not to the form of the files.
 
-With ordinary files at 4,428 images per second, the 3 billion images of the MAE run would take 188 hours. The week has 168. The eight GPUs would be occupied for 1,506 GPU-hours, more than three times the 438 of the plan, and they would wait for most of this time.The MAE run of the group with images in ordinary files \| 300 × 10 million = 3 billion images \| 3 billion ÷ 4,428 per second = 677,507 s = 188 hours \| On eight GPUs: 1,506 GPU-hours, against 438 \| 15,217 ÷ 4,428 = 3.4 With the compact files, the loading alone would be faster than the GPUs need on the machine of the study. The margin of a whole run is much smaller.
+With ordinary files at 4,428 images per second, the 3 billion images of the MAE run would take 188 hours. The week has 168. The eight GPUs would be occupied for 1,506 GPU-hours, more than three times the 438 of the plan, and they would wait for most of this time. With the compact files, the loading alone would be faster than the GPUs need on the machine of the study. The margin of a whole run is much smaller.
 
-That the compact format really carries such a run is shown by the complete training of the study. It processed ImageNet-1K 800 times in 19 hours and 56 minutes [Wu et al. 2024, Table 1], or about 14,300 images per second.Speed of the published run \| 1,281,167 images × 800 epochs ÷ 19 h 56 min = 14,283 images per second This is slightly less than the 15,200 that the group needs. In another table of the paper, a benchmark that includes the last operations before the transfer reached, with the more strongly compressed files, only 15,440 images per second [Wu et al. 2024, Table 13], about what the group needs. The complete training was not much slower than this, so the loading may have set its pace as well (our reading).
+> **Calculation.** The MAE run of the group with images in ordinary files: 300 × 10 million = 3 billion images; 3 billion ÷ 4,428 per second = 677,507 s = 188 hours; On eight GPUs: 1,506 GPU-hours, against 438; 15,217 ÷ 4,428 = 3.4
 
-Divide the images per second that the GPUs need by the images per second that the loading delivers. If the result is above 1, this is the factor by which the run becomes longer than planned.
+That the compact format really carries such a run is shown by the complete training of the study. It processed ImageNet-1K 800 times in 19 hours and 56 minutes [Wu et al. 2024, Table 1], or about 14,300 images per second. This is slightly less than the 15,200 that the group needs. In another table of the paper, a benchmark that includes the last operations before the transfer reached, with the more strongly compressed files, only 15,440 images per second [Wu et al. 2024, Table 13], about what the group needs. The complete training was not much slower than this, so the loading may have set its pace as well (our reading).
+
+> **Calculation.** Speed of the published run: 1,281,167 images × 800 epochs ÷ 19 h 56 min = 14,283 images per second
+
+**To remember.** Divide the images per second that the GPUs need by the images per second that the loading delivers. If the result is above 1, this is the factor by which the run becomes longer than planned.
 
 ### What helps
 
-**Prepare once what is needed often.** A photograph of twelve million pixels has to be decoded in every epoch, only to be reduced to 224 pixels each time. If it is stored at about 500 pixels, this is done once. A random part can still be cut out in each epoch. The study found a loss of 0.10 points with this size and of 0.85 with 256 pixels, each apparently measured in one run.Loss with small files \| Size 500: 82.75 − 82.65 = 0.10 points \| Size 256: 82.75 − 81.90 = 0.85 points The first is smaller than what repeated runs can differ by (see Lecture 1 §2). The second is close to one point and costs detail that small objects need.
+**Prepare once what is needed often.** A photograph of twelve million pixels has to be decoded in every epoch, only to be reduced to 224 pixels each time. If it is stored at about 500 pixels, this is done once. A random part can still be cut out in each epoch. The study found a loss of 0.10 points with this size and of 0.85 with 256 pixels, each apparently measured in one run. The first is smaller than what repeated runs can differ by (see Lecture 1 §2). The second is close to one point and costs detail that small objects need.
+
+> **Calculation.** Loss with small files: Size 500: 82.75 − 82.65 = 0.10 points; Size 256: 82.75 − 81.90 = 0.85 points
 
 **Decode only what is used.** If the random part covers a third of the photograph, the rest need not be decoded. In DailyMAE, this made the loading alone 27.6% faster [Wu et al. 2024, Section 4.1 Crop Decode] than decoding whole images of 500 pixels.
 
 **Avoid many small files.** A few large files are read in one go. This matters most if the collection does not fit into the memory of the computer. ImageNet-1K does, and its files are read from the disk only once.
 
-**The files of the group.** Its collection is about eight times as large as ImageNet-1K. At the same size for each image, it has about 790 GB, more than the 512 GB of memory in the machine of the study. It must therefore be read from the disk in every epoch, for the MAE run at about 1.2 GB per second.Storage and reading speed \| 101 GB ÷ 1.28 million images = 79 KB for each image \| 10 million images: 788 GB \| 15,217 images per second × 79 KB = 1.2 GB per second The file system of that machine delivered 998 MB per second [Wu et al. 2024, Table 3], slightly too little. With the stronger compression it would be enough, and faster disks exist: another study used one with 6.7 GB per second [Andersen et al. 2026, 3. EXPERIMENTAL METHODOLOGY].
+**The files of the group.** Its collection is about eight times as large as ImageNet-1K. At the same size for each image, it has about 790 GB, more than the 512 GB of memory in the machine of the study. It must therefore be read from the disk in every epoch, for the MAE run at about 1.2 GB per second. The file system of that machine delivered 998 MB per second [Wu et al. 2024, Table 3], slightly too little. With the stronger compression it would be enough, and faster disks exist: another study used one with 6.7 GB per second [Andersen et al. 2026, 3. EXPERIMENTAL METHODOLOGY].
 
-**The preparation** is done once, but it can take long. If the originals are as small as those of ImageNet-1K, writing the small files takes less than an hour.Writing the small files \| 10 million ÷ 4,428 per second = 38 minutes, if this takes as long as loading Photographs of twelve million pixels are much larger. At an assumed 5 MB for each, reading them once at 998 MB per second would take 14 hours.Reading large originals once \| 10 million × 5 MB = 50 TB \| 50 TB ÷ 998 MB per second = 13.9 hours The group therefore times this step with a few thousand photographs, and lets it run while the open encoders are tested. The embedding of Lecture 5 §2, which also has to read every photograph, is done in the same pass.
+> **Calculation.** Storage and reading speed: 101 GB ÷ 1.28 million images = 79 KB for each image; 10 million images: 788 GB; 15,217 images per second × 79 KB = 1.2 GB per second
 
-**The main run of the group** is the DINO type with small images first. It needs fewer photographs than MAE, because the GPU works longer on each: about 2,000 per second with images of full size,Photographs per second for the DINO type \| 35% of 312 TFLOP/s ÷ 431.2 GFLOP = 253.2 on each GPU \| Eight GPUs: 2,026 photographs, or 20,259 views \| Phase with small images, 110 GFLOP (see Lecture 3 §3), at the same used share: 7,942 photographs, or 79,418 views and about 2,900 in the phase with small images, if the plan of 850 GPU-hours is right.Photographs per second in the plan of 850 GPU-hours \| 25 epochs of full size: 25 × 10.97 = 274 GPU-hours \| 75 epochs with small images: 850 − 274 = 576 GPU-hours, or 72 hours on eight GPUs \| 750 million photographs ÷ 72 hours = 2,900 per second Ordinary files at 4,428 per second would suffice for this. If the whole saving in work arrived as a saving in time, the small images would need up to 7,900, and only compact files would be fast enough. In addition, ten views have to be cut out of each photograph, which makes 20,000 to 79,000 views per second. We found no measurement of the loading for such a recipe.
+**The preparation** is done once, but it can take long. If the originals are as small as those of ImageNet-1K, writing the small files takes less than an hour. Photographs of twelve million pixels are much larger. At an assumed 5 MB for each, reading them once at 998 MB per second would take 14 hours. The group therefore times this step with a few thousand photographs, and lets it run while the open encoders are tested. The embedding of Lecture 5 §2, which also has to read every photograph, is done in the same pass.
 
-Write the photographs once in a moderate size into a few large files, and look at the smallest objects before you choose the size. This is needed only once, and it can decide whether the run fits. Time it with a few thousand photographs first, because its duration depends on the size of the originals.
+> **Calculation.** Writing the small files: 10 million ÷ 4,428 per second = 38 minutes, if this takes as long as loading
+
+> **Calculation.** Reading large originals once: 10 million × 5 MB = 50 TB; 50 TB ÷ 998 MB per second = 13.9 hours
+
+**The main run of the group** is the DINO type with small images first. It needs fewer photographs than MAE, because the GPU works longer on each: about 2,000 per second with images of full size, and about 2,900 in the phase with small images, if the plan of 850 GPU-hours is right. Ordinary files at 4,428 per second would suffice for this. If the whole saving in work arrived as a saving in time, the small images would need up to 7,900, and only compact files would be fast enough. In addition, ten views have to be cut out of each photograph, which makes 20,000 to 79,000 views per second. We found no measurement of the loading for such a recipe.
+
+> **Calculation.** Photographs per second for the DINO type: 35% of 312 TFLOP/s ÷ 431.2 GFLOP = 253.2 on each GPU; Eight GPUs: 2,026 photographs, or 20,259 views; Phase with small images, 110 GFLOP (see Lecture 3 §3), at the same used share: 7,942 photographs, or 79,418 views
+
+> **Calculation.** Photographs per second in the plan of 850 GPU-hours: 25 epochs of full size: 25 × 10.97 = 274 GPU-hours; 75 epochs with small images: 850 − 274 = 576 GPU-hours, or 72 hours on eight GPUs; 750 million photographs ÷ 72 hours = 2,900 per second
+
+**To remember.** Write the photographs once in a moderate size into a few large files, and look at the smallest objects before you choose the size. This is needed only once, and it can decide whether the run fits. Time it with a few thousand photographs first, because its duration depends on the size of the originals.
 
 ### When loading does not matter
 
@@ -187,9 +214,9 @@ This box collects three measurements that help with the settings, all from one s
 - **Each process needs memory.** With the usual loading program and JPEG files, it took about 2.7 GiB for each process [Andersen et al. 2026, 4.4. Worker Count Is a Host-Memory Decision], and 137 GiB with 48 of them (1 GiB is 1.07 GB). FFCV, which uses threads in place of processes, stayed at about 20 GiB [Andersen et al. 2026, 4.4. Worker Count Is a Host-Memory Decision].
 - **The end of an epoch causes a pause.** The program starts to prepare the first batch of the next epoch only when the last one has ended. With ResNet-50, the GPU waited 5.6 seconds [Andersen et al. 2026, 4.6. Epoch Boundaries Cause Data Stalls]. This is unimportant with long epochs, and noticeable if a small collection is repeated thousands of times.
 
-Raise the number of loading processes until the speed no longer rises, and stop there. For small collections, let the program treat many epochs as one long one.
+**To remember.** Raise the number of loading processes until the speed no longer rises, and stop there. For small collections, let the program treat many epochs as one long one.
 
-Loading is a threshold and no gradual gain. Below the needed speed, it lengthens the run in full proportion. Above it, further improvement brings nothing.
+**To remember.** Loading is a threshold and no gradual gain. Below the needed speed, it lengthens the run in full proportion. Above it, further improvement brings nothing.
 
 ## 4. Shorter numbers and memory
 
@@ -212,7 +239,9 @@ The data sheet of the H100 gives twice the peak speed for the 8-bit format FP8 [
 | Language model, manual of the manufacturer (NVIDIA NeMo AutoModel documentation, FP8 training) | H100                      |    over 1.2 [NVIDIA NeMo AutoModel documentation, FP8 training, Speed and Convergence] | equal batch, as far as stated                                                                                           |
 | CLIP with ViT-H, whole numbers of 8 bits (int8) (Wortsman et al. 2023)                         | A100                      |                                          1.13 to 1.25 [Wortsman et al. 2023, Abstract] | equal batch. 1.13 against the ordinary layer of PyTorch, 1.25 against a slower one written by the authors (our reading) |
 
-The second to the fourth row come from the same table. In it, the exchange between the GPUs also uses 8 bits. The program of the manufacturer, which used 8 bits only in the products [Peng et al. 2023, FP8 LLMs], was 1.41 [Peng et al. 2023, Table 5] and 1.28 [Peng et al. 2023, Table 5] times as fast in the same two cases at equal batch. The factor of 1.75 contains a larger *micro-batch*, the number of examples that pass through the network at once, which was possible because 8 bits need less memory. A step can consist of several micro-batches, and the table does not say whether the batch of a whole step grew as well.FP8 at equal and at larger micro-batch \| Equal micro-batch: 27.1 ÷ 22.4 = 1.21 \| Four times the micro-batch: 39.3 ÷ 22.4 = 1.75 This is a real advantage for whoever needs the memory. It is not the speed of 8-bit arithmetic.
+The second to the fourth row come from the same table. In it, the exchange between the GPUs also uses 8 bits. The program of the manufacturer, which used 8 bits only in the products [Peng et al. 2023, FP8 LLMs], was 1.41 [Peng et al. 2023, Table 5] and 1.28 [Peng et al. 2023, Table 5] times as fast in the same two cases at equal batch. The factor of 1.75 contains a larger *micro-batch*, the number of examples that pass through the network at once, which was possible because 8 bits need less memory. A step can consist of several micro-batches, and the table does not say whether the batch of a whole step grew as well. This is a real advantage for whoever needs the memory. It is not the speed of 8-bit arithmetic.
+
+> **Calculation.** FP8 at equal and at larger micro-batch: Equal micro-batch: 27.1 ÷ 22.4 = 1.21; Four times the micro-batch: 39.3 ÷ 22.4 = 1.75
 
 For the language models and CLIP, the quality was compared after equal numbers of steps, by the makers of the methods. In the language models, the curves of the error almost coincided [Peng et al. 2023, Section 3.2 Main Results, ‘3.2.1 Model Performance’], and the accuracy of the CLIP model differed by at most 0.1 points [Wortsman et al. 2023, Abstract].
 
@@ -232,7 +261,7 @@ The sums inside each product, the update of the weights, and a master copy of th
 
 The formats, the scales for blocks, and even shorter numbers are treated in the lecture `f3-4-low-precision-kernels` of the series on frontier systems.
 
-If you train with 8 bits, watch the largest values, and use scales for rows or blocks if a single scale is not stable. A run that is stable for 200 steps can still fail later.
+**To remember.** If you train with 8 bits, watch the largest values, and use scales for rows or blocks if a single scale is not stable. A run that is stable for 200 steps can still fail later.
 
 Changes to the network that make a step faster
 
@@ -242,7 +271,7 @@ This box collects what the makers of ViT-22B, a Vision Transformer with 22 billi
 - **Fewer additive constants and a simpler normalisation.** Some constants were left out, and the normalisation no longer subtracts the mean. Together this raised the used share by 3%, without a loss of quality [Dehghani et al. 2023a, Section 2 Model Architecture, ‘Omitting biases on QKV projections and LayerNorms’].
 - **Exchange during the calculation.** With this and further measures, the training reached a used share of 54.9% [Dehghani et al. 2023a, Section 3 Training Infrastructure and Efficiency, ‘Parameter sharding’]. A smaller model of the same group reached 44.0% on the same machines.
 
-A changed network no longer fits the weights of an open encoder. For a small team, the possibility to continue from finished weights (see Lecture 2 §2) is worth more than 3 or 15% of the time.
+**To remember.** A changed network no longer fits the weights of an open encoder. For a small team, the possibility to continue from finished weights (see Lecture 2 §2) is worth more than 3 or 15% of the time.
 
 ### What fills the memory
 
@@ -251,7 +280,9 @@ Each GPU has a limited memory, 40 or 80 GB on an A100. If a run does not fit, th
 - **The weights and what belongs to them.** The common optimiser needs 16 bytes for each weight [Peng et al. 2023, Section 2.2 FP8 Optimizer]: the weight itself, its gradient, and two running averages. This does not depend on the number of images.
 - **The intermediate results.** The backward pass needs the results of every layer for every token. They grow with the number of images on each GPU.
 
-For the encoder ViT-B/16 of the group, the first kind takes 1.4 GB. The second takes about 7.5 GB on each GPU with 4,096 images in a step, by our rough count, and the decoder of MAE, which sees all tokens, adds about 13 GB.Memory for one step of the encoder, rough \| 4,096 images × 50 tokens = 204,800 tokens \| 16 lists of 768 numbers in each of 12 layers, 2 bytes for each number \| 204,800 × 16 × 768 × 12 × 2 = 60 GB, or 7.5 GB on each of eight GPUs \| Decoder: 4,096 images × 197 tokens × 16 × 512 numbers × 8 layers × 2 bytes = 106 GB, or 13 GB on each GPU \| Weights with optimiser: 86.6 million × 16 bytes = 1.4 GB For MAE, everything fits into 40 GB. For a network with billions of weights, the order is reversed.
+For the encoder ViT-B/16 of the group, the first kind takes 1.4 GB. The second takes about 7.5 GB on each GPU with 4,096 images in a step, by our rough count, and the decoder of MAE, which sees all tokens, adds about 13 GB. For MAE, everything fits into 40 GB. For a network with billions of weights, the order is reversed.
+
+> **Calculation.** Memory for one step of the encoder, rough: 4,096 images × 50 tokens = 204,800 tokens; 16 lists of 768 numbers in each of 12 layers, 2 bytes for each number; 204,800 × 16 × 768 × 12 × 2 = 60 GB, or 7.5 GB on each of eight GPUs; Decoder: 4,096 images × 197 tokens × 16 × 512 numbers × 8 layers × 2 bytes = 106 GB, or 13 GB on each GPU; Weights with optimiser: 86.6 million × 16 bytes = 1.4 GB
 
 This explains why the savings of the earlier lectures also save memory. Fewer tokens mean fewer intermediate results. For the main run of the group, this decides whether it fits. The DINO type keeps the results of ten views for each photograph. With a ViT-B and only 128 images on each GPU, such a recipe needed 33.5 GB [Zhang et al. 2025, Section 4.8 Extending to ViT-B and ImageNet-1K: Balancing Efficiency and Robustness] on ImageNet-1K, and 9.5 GB in the phase with small images. In the last phase, with images of full size, the 33.5 GB return. On an A100 with 40 GB, the group is therefore limited to about 128 images on each GPU, or 1,024 in a step, and it has to choose this number for the last phase.
 
@@ -263,9 +294,9 @@ This box names methods for networks whose weights fill the memory. None of the e
 - **A smaller copy of the gradient.** GaLore keeps the averages only for a compressed form of the gradient. The memory of the optimiser falls by up to 65.5% [Zhao et al. 2024, Abstract]. Its steps are slower: in one test, the authors state an additional cost of 17% [Zhao et al. 2024, Section 5.5 Measurement of Memory and Throughput] in time, compared with Adam with numbers of 8 bits.
 - **One average instead of two.** Muon (§5) keeps one running average where AdamW keeps two [Liu et al. 2025, Section 2.3 Distributed Muon, ‘Analysis’].
 
-Before you use one of these methods, compare the memory of the weights with that of the intermediate results. If the second is larger, reduce the images on each GPU or the tokens.
+**To remember.** Before you use one of these methods, compare the memory of the weights with that of the intermediate results. If the second is larger, reduce the images on each GPU or the tokens.
 
-For a ViT-B on older GPUs, neither 8-bit numbers nor memory methods are the place to begin. Check the data sheet first, and read every published gain together with the batch sizes that were compared.
+**To remember.** For a ViT-B on older GPUs, neither 8-bit numbers nor memory methods are the place to begin. Check the data sheet first, and read every published gain together with the batch sizes that were compared.
 
 ## 5. Fewer steps with another optimiser
 
@@ -293,7 +324,7 @@ Three consequences matter in practice.
 
 The calculation behind it, and the experience from large runs, stand in the lecture `f3-6-training-step` of the series on frontier systems.
 
-Compare the time of a step with both optimisers at your own batch size. The published additional time holds for the batch and the network of the source.
+**To remember.** Compare the time of a step with both optimisers at your own batch size. The published additional time holds for the batch and the network of the source.
 
 ### What was measured in language models
 
@@ -301,7 +332,7 @@ The history of Muon shows how a gain depends on its baseline. A first large stud
 
 The study adds a warning about short trials. If two optimisers are compared before the end of the training, their order can still change [Wen et al. 2025, Abstract], because the step size is lowered towards the end.
 
-A new optimiser has to be compared with an old one that was tuned with the same effort. Ask how many settings of each were tried before you believe a factor.
+**To remember.** A new optimiser has to be compared with an old one that was tuned with the same effort. Ask how many settings of each were tried before you believe a factor.
 
 ### What was measured with images
 
@@ -316,11 +347,15 @@ One experiment concerns this series directly. The authors trained MAE on ImageNe
 
 Since Muon was not tuned, the authors regard this as a lower limit [Southworth et al. 2026, Section 6 Beyond image classification] of what it can bring. Two things are missing for our question. The number of runs is not stated, and the difference for ViT-B is only a little above the point below which Lecture 1 §2 calls single runs undecided. And the encoders were compared after equal epochs, not after equal time.
 
-How much this matters can be estimated. In the same study, but in training with labels, one H100 processed 2,557 images per second with AdamW and 1,980 with Muon [Southworth et al. 2026, Table 3] on one collection, and 2,247 and 2,020 on another. If MAE were slowed down as much, AdamW could train 556 to 646 epochs in the time of 500 epochs of Muon.Epochs of AdamW in the time of 500 epochs of Muon \| Speed 1,980 ÷ 2,557 = 0.774: 500 ÷ 0.774 = 646 \| Speed 2,020 ÷ 2,247 = 0.899: 500 ÷ 0.899 = 556 MAE would probably be slowed down more at the same batch size, because its step contains less other work. Whether the additional epochs would make up for 1.35 points was not tested.
+How much this matters can be estimated. In the same study, but in training with labels, one H100 processed 2,557 images per second with AdamW and 1,980 with Muon [Southworth et al. 2026, Table 3] on one collection, and 2,247 and 2,020 on another. If MAE were slowed down as much, AdamW could train 556 to 646 epochs in the time of 500 epochs of Muon. MAE would probably be slowed down more at the same batch size, because its step contains less other work. Whether the additional epochs would make up for 1.35 points was not tested.
+
+> **Calculation.** Epochs of AdamW in the time of 500 epochs of Muon: Speed 1,980 ÷ 2,557 = 0.774: 500 ÷ 0.774 = 646; Speed 2,020 ÷ 2,247 = 0.899: 500 ÷ 0.899 = 556
 
 A larger project also shows that Muon works for encoders of images. In a comparison of several kinds of training, the encoders, among them one of the DINO type, were all trained with Muon for the tables of weights and AdamW for the rest [Brown et al. 2026, Table 15]. It contains no comparison with AdamW alone.
 
-**The group** calculates what a fair trial would cost. With MAE, two optimisers, three step sizes for each, and 30 epochs for each run, it needs 263 GPU-hours, a fifth of the week.Trial of two optimisers with MAE \| One run of 30 epochs: 30 × 1.46 = 44 GPU-hours \| Two optimisers with three step sizes each: 6 × 43.8 = 263 The order after 30 epochs could still change by the end of a long run. The group leaves the optimiser as it is.
+**The group** calculates what a fair trial would cost. With MAE, two optimisers, three step sizes for each, and 30 epochs for each run, it needs 263 GPU-hours, a fifth of the week. The order after 30 epochs could still change by the end of a long run. The group leaves the optimiser as it is.
+
+> **Calculation.** Trial of two optimisers with MAE: One run of 30 epochs: 30 × 1.46 = 44 GPU-hours; Two optimisers with three step sizes each: 6 × 43.8 = 263
 
 Other optimisers, and the unit in which each was judged
 
@@ -335,9 +370,9 @@ This box shows that published gains of optimisers cannot be compared with each o
 
 In the second row, all tasks had to be solved with one setting, and each of the two optimisers had a second submission that missed the target. The third is useful if the length of a run is not known in advance.
 
-Convert each result into time until a given quality before you compare two optimisers. If this is not possible with the published numbers, treat the method as untested for your purpose.
+**To remember.** Convert each result into time until a given quality before you compare two optimisers. If this is not possible with the published numbers, treat the method as untested for your purpose.
 
-A saving in steps is worth only as much as remains after the longer steps are counted. Multiply the two, and count the trials for the step size as well.
+**To remember.** A saving in steps is worth only as much as remains after the longer steps are counted. Multiply the two, and count the trials for the step size as well.
 
 ## 6. Combined savings
 
@@ -359,25 +394,33 @@ If one measure halves the first factor and another one the second, the product f
 - **Two measures can remove the same thing.** Near-copies are probably also the images with a small error, which random skipping leaves out (see Lecture 5 §8). Small images and hidden patches both remove detail. After the first, less is left for the second.
 - **The quality reacts to both.** Each measure was tested on an otherwise complete recipe. A network that sees fewer images, with fewer patches in each, may need more passes, and the first factor rises again.
 
-Before you multiply two factors, name the quantity that each of them lowers, and ask whether the second was measured in a run that already contained the first. If not, the product is a guess.
+**To remember.** Before you multiply two factors, name the quantity that each of them lowers, and ask whether the second was measured in a run that already contained the first. If not, the product is a guess.
 
 ### Inside a step
 
 We return to the step of §2, with 55 ms for the products of tables, 15 for attention, 20 for the exchange, and 10 for the rest. Leaving out three quarters of the tokens made it 2.24 times as fast.
 
-**A second gain on the same part.** Now the products are also calculated 1.8 times as fast, for example with 8 bits. On the original step, this alone would bring a factor of 1.32. After the tokens were left out, the products take only 14 of 45 ms, and the same measure brings 1.16. Both together give 2.59, less than the 2.96 of the multiplication.Two gains on the same part \| 8 bits alone: 55 ÷ 1.8 + 45 = 75.6 ms, a factor of 1.32 \| Both: 55 ÷ 4 ÷ 1.8 + 0.94 + 30 = 38.6 ms, a factor of 2.59 \| Product of the single factors: 2.24 × 1.32 = 2.96 \| The second gain after the first: 44.7 ÷ 38.6 = 1.16
+**A second gain on the same part.** Now the products are also calculated 1.8 times as fast, for example with 8 bits. On the original step, this alone would bring a factor of 1.32. After the tokens were left out, the products take only 14 of 45 ms, and the same measure brings 1.16. Both together give 2.59, less than the 2.96 of the multiplication.
 
-**A second gain on another part.** Suppose instead that a much faster connection between the GPUs makes the time of the exchange negligible. On the original step, this saves 20 of 100 ms, a factor of 1.25. After the tokens were left out, it saves the same 20 ms, but of a step of only 45. Both together give 4.05, *more* than the 2.80 of the multiplication.Two gains on different parts \| No time for the exchange, alone: 100 − 20 = 80 ms, a factor of 1.25 \| With a quarter of the tokens: 44.7 − 20 = 24.7 ms, a factor of 4.05 \| Product of the single factors: 2.24 × 1.25 = 2.80
+> **Calculation.** Two gains on the same part: 8 bits alone: 55 ÷ 1.8 + 45 = 75.6 ms, a factor of 1.32; Both: 55 ÷ 4 ÷ 1.8 + 0.94 + 30 = 38.6 ms, a factor of 2.59; Product of the single factors: 2.24 × 1.32 = 2.96; The second gain after the first: 44.7 ÷ 38.6 = 1.16
+
+**A second gain on another part.** Suppose instead that a much faster connection between the GPUs makes the time of the exchange negligible. On the original step, this saves 20 of 100 ms, a factor of 1.25. After the tokens were left out, it saves the same 20 ms, but of a step of only 45. Both together give 4.05, *more* than the 2.80 of the multiplication.
+
+> **Calculation.** Two gains on different parts: No time for the exchange, alone: 100 − 20 = 80 ms, a factor of 1.25; With a quarter of the tokens: 44.7 − 20 = 24.7 ms, a factor of 4.05; Product of the single factors: 2.24 × 1.25 = 2.80
 
 So the common warning that gains shrink when they are combined is only half of the truth. A measure on a part that has already become short is worth less than its published factor. A measure on a part that has remained long is worth more. Figure 2 shows both. If a measure acts on several parts, the result can lie on either side of the product.
 
 **Figure 2.** Two gains on the same part of a step give less than the product of their factors, and two gains on different parts give more. Each bar is one step, divided into its parts. The figure opens with fewer tokens and faster products, which act on the same part: 2.59 times as fast together, while the product of the factors is 2.96. *Try:* replace the faster products by the exchange without time. The two now give 4.05, and the product is 2.80. *Simplified:* the shares of the parts are assumed. Loading is left out, and the parts follow each other without overlap.
 
-The safe way is to calculate with milliseconds and not with factors. Write down the parts of the step, change the parts that a measure touches, and add up.All three \| 55 ÷ 4 ÷ 1.8 + 0.94 + 10 = 18.6 ms, a factor of 5.4 \| Product of the single factors: 3.7
+The safe way is to calculate with milliseconds and not with factors. Write down the parts of the step, change the parts that a measure touches, and add up.
 
-**Stages that overlap.** Here, the effect is stronger. In the example of §1, with 160 ms for loading and 100 ms on the GPU, half the work brings nothing alone. Loading in 80 ms brings a factor of 1.6 alone, and both together bring 2.0.Two gains on overlapping stages \| Half the work alone: the step still takes 160 ms, a factor of 1.0 \| Loading in 80 ms alone: the step takes 100 ms, a factor of 1.6 \| Both: the larger of 80 and 50 ms, 160 ÷ 80 = 2.0 A measure that seems useless in a trial can thus become valuable after another one.
+> **Calculation.** All three: 55 ÷ 4 ÷ 1.8 + 0.94 + 10 = 18.6 ms, a factor of 5.4; Product of the single factors: 3.7
 
-After each measure, the shares are different, and another part may be the largest. Measure the step again, and choose the measure that saves the most milliseconds of the step as it is now.
+**Stages that overlap.** Here, the effect is stronger. In the example of §1, with 160 ms for loading and 100 ms on the GPU, half the work brings nothing alone. Loading in 80 ms brings a factor of 1.6 alone, and both together bring 2.0. A measure that seems useless in a trial can thus become valuable after another one.
+
+> **Calculation.** Two gains on overlapping stages: Half the work alone: the step still takes 160 ms, a factor of 1.0; Loading in 80 ms alone: the step takes 100 ms, a factor of 1.6; Both: the larger of 80 and 50 ms, 160 ÷ 80 = 2.0
+
+**To remember.** After each measure, the shares are different, and another part may be the largest. Measure the step again, and choose the measure that saves the most milliseconds of the step as it is now.
 
 ### What has been measured as a whole
 
@@ -388,17 +431,23 @@ After each measure, the shares are different, and another part may be the larges
 | Full image size throughout | 217 hours [Liu et al. 2026, 3.3. Training Efficiency and Scalability] | 190 hours [Liu et al. 2026, 3.3. Training Efficiency and Scalability] |
 | Small images first         |  67 hours [Liu et al. 2026, 3.3. Training Efficiency and Scalability] |  55 hours [Liu et al. 2026, 3.3. Training Efficiency and Scalability] |
 
-The single factors are 1.14 and 3.24. Their product would give 59 hours, and 55 were measured.Two measures in OpenVision 2 \| Fewer image tokens for the text part: 217 ÷ 190 = 1.142 \| Small images first: 217 ÷ 67 = 3.239 \| Product: 1.142 × 3.239 = 3.70, so 217 ÷ 3.70 = 59 hours \| Measured together: 217 ÷ 55 = 3.95 The multiplication was thus slightly too cautious. Leaving out tokens saved 12% of the time with large images and 18% with small images first.Hours saved by leaving out image tokens \| With large images: 217 − 190 = 27 hours, 12% \| With small images first: 67 − 55 = 12 hours, 18% A possible reason is the one from the example: once the image part had become cheap, the part that writes the text had a larger share. This is our reading, and the authors only say that the two measures reinforce each other.
+The single factors are 1.14 and 3.24. Their product would give 59 hours, and 55 were measured. The multiplication was thus slightly too cautious. Leaving out tokens saved 12% of the time with large images and 18% with small images first. A possible reason is the one from the example: once the image part had become cheap, the part that writes the text had a larger share. This is our reading, and the authors only say that the two measures reinforce each other.
+
+> **Calculation.** Two measures in OpenVision 2: Fewer image tokens for the text part: 217 ÷ 190 = 1.142; Small images first: 217 ÷ 67 = 3.239; Product: 1.142 × 3.239 = 3.70, so 217 ÷ 3.70 = 59 hours; Measured together: 217 ÷ 55 = 3.95
+
+> **Calculation.** Hours saved by leaving out image tokens: With large images: 217 − 190 = 27 hours, 12%; With small images first: 67 − 55 = 12 hours, 18%
 
 The table is a hint and no proof. The difference is only four hours. Another table of the paper gives 57 hours [Liu et al. 2026, 3.3. Training Efficiency and Scalability] for the network with both measures, but it names a larger machine [Liu et al. 2026, 3.1. Training Details], so the two values cannot be compared directly. Each time was apparently measured once, and no quality is reported for the four runs. The run without both measures is CapPa, an older recipe [Liu et al. 2026, 3.3. Training Efficiency and Scalability] (see Lecture 4 §7). The table does not say whether it differs in anything else. Elsewhere, the paper states that CapPa brings the image into the text part in another way [Liu et al. 2026, 2.2. OpenVision 2: What are the CHANGES?]. The two measures are also no pure case of different parts. The hours saved by leaving out tokens fell from 27 to 12, so small images probably shortened the text part as well.
 
-**A chain of measures.** For a model that controls robots, the authors of LoongForge-Embodied improved the program step by step and measured the speed after each step, on eight GPUs (Team 2026). It rose from 6.49 to 16.75 examples per second on each GPU [Team 2026, A.5 FastWAM, ‘Incremental acceleration’], a factor of 2.58 over the official program at 16 examples on each GPU, in five steps with factors of 1.48, 1.13, 1.10, 1.18, and 1.20.The chain of FastWAM \| 9.61 ÷ 6.49 = 1.48 \| 10.82 ÷ 9.61 = 1.13 \| 11.85 ÷ 10.82 = 1.10 \| 13.98 ÷ 11.85 = 1.18 \| 16.75 ÷ 13.98 = 1.20 \| Together: 16.75 ÷ 6.49 = 2.58 Such a chain may be multiplied, because every factor was measured on top of all earlier ones. In another order, the single factors would have been different. The authors warn against the other kind of calculation. Of gains that were not measured together, they write that they cannot be multiplied or added [Team 2026, A.8 Cosmos 3, ‘Optimization analysis’].
+**A chain of measures.** For a model that controls robots, the authors of LoongForge-Embodied improved the program step by step and measured the speed after each step, on eight GPUs (Team 2026). It rose from 6.49 to 16.75 examples per second on each GPU [Team 2026, A.5 FastWAM, ‘Incremental acceleration’], a factor of 2.58 over the official program at 16 examples on each GPU, in five steps with factors of 1.48, 1.13, 1.10, 1.18, and 1.20. Such a chain may be multiplied, because every factor was measured on top of all earlier ones. In another order, the single factors would have been different. The authors warn against the other kind of calculation. Of gains that were not measured together, they write that they cannot be multiplied or added [Team 2026, A.8 Cosmos 3, ‘Optimization analysis’].
+
+> **Calculation.** The chain of FastWAM: 9.61 ÷ 6.49 = 1.48; 10.82 ÷ 9.61 = 1.13; 11.85 ÷ 10.82 = 1.10; 13.98 ÷ 11.85 = 1.18; 16.75 ÷ 13.98 = 1.20; Together: 16.75 ÷ 6.49 = 2.58
 
 **A complete program for self-supervised training.** The makers of DINOv2 state that their program runs about twice as fast as the one for iBOT, on the same hardware, and with a third of the memory [Oquab et al. 2023, Section 5 Efficient implementation]. This is the only such statement for a recipe of the DINO type that we found. The passage does not name the network or the batch size. The statement covers several changes at once. One of them skips calculations whose results the older program computed and then discarded [Oquab et al. 2023, Section 5 Efficient implementation, ‘Efficient stochastic depth’], so a part of the gain is less work and not a faster program. How much each change contributes is not reported.
 
 What we did not find is a study that takes one self-supervised recipe for images, adds two or three measures of this series one at a time, and reports hours and quality for every combination.
 
-Trust a combined factor only if the combination itself was run. Two single factors from two papers tell you which measures to try, and not how many hours you will need.
+**To remember.** Trust a combined factor only if the combination itself was run. Two single factors from two papers tell you which measures to try, and not how many hours you will need.
 
 A product of factors for which we found no source
 
@@ -413,7 +462,7 @@ The chain multiplies five factors: 2.5 for growing image sizes, 2.5 for fewer to
 
 The figure of 39 is the ratio of two costs for different networks and collections (see Lecture 3 §3).
 
-If a total factor has no source, take it apart. Ask for each part what was measured, in which unit, and against which baseline.
+**To remember.** If a total factor has no source, take it apart. Ask for each part what was measured, in which unit, and against which baseline.
 
 ## 7. The order of decisions and the week of the group
 
@@ -430,7 +479,7 @@ The order follows from two ideas of the preceding sections. A gain is worth as m
 5.  **How can each operation become faster?** Use what the GPU supports without a risk for the quality, such as good programs for the attention. 8-bit numbers come next, if the GPU has them (§4).
 6.  **Another optimiser** comes last, because it needs the most trials (§5).
 
-Decide first what costs nothing and can save everything. Leave to the end what needs many trials and saves a tenth.
+**To remember.** Decide first what costs nothing and can save everything. Leave to the end what needs many trials and saves a tenth.
 
 ### All proposals at once
 
@@ -447,13 +496,15 @@ The group will use its encoder with fixed weights and few labels. Its main run i
 | Reserve, a tenth of the week                                                                                     | our choice                |       134 |
 | **Sum**                                                                                                          |                           | **1,734** |
 
-The week has 1,344 GPU-hours, so 390 are too many. The sums here and below are formed with unrounded hours and can differ by 1 from the sum of the entries.Everything the lectures proposed, with the DINO type \| 20 + 3.4 + 197.2 + 192 + 1,187 + 134.4 = 1,734 \| 1,734 − 1,344 = 390 too many The reserve covers a computer that fails, a run that has to be restarted, and the final tests.
+The week has 1,344 GPU-hours, so 390 are too many. The sums here and below are formed with unrounded hours and can differ by 1 from the sum of the entries. The reserve covers a computer that fails, a run that has to be restarted, and the final tests.
+
+> **Calculation.** Everything the lectures proposed, with the DINO type: 20 + 3.4 + 197.2 + 192 + 1,187 + 134.4 = 1,734; 1,734 − 1,344 = 390 too many
 
 Figure 3 shows the list beside the length of the week.
 
 **Figure 3.** The proposals of all lectures do not fit into one week, and the speed of the training decides how much does. Each bar begins where the one above it ends, and the last one shows the sum. The figure opens with the complete list at a used share of 35%, which is 390 GPU-hours longer than the week. *Try:* choose the shortened plan, and then lower the used share. At 26%, the plan just fits, and at 20% it is far too long. *Simplified:* the used share is the one measured with the ordinary recipe, and the hours of all training runs change in inverse proportion to it. The tests of open encoders, the measurement, and the reserve stay as they are.
 
-Add up all proposals, with a reserve, before you start the first one. Each of them can be sensible, and the sum can still be impossible.
+**To remember.** Add up all proposals, with a reserve, before you start the first one. Each of them can be sensible, and the sum can still be impossible.
 
 ### What leaves the plan
 
@@ -465,7 +516,11 @@ The main run is planned with 850 GPU-hours, but it may need about 1,000, by the 
 | 2     | the test of near-copies                 | It was planned with MAE, and its result need not hold for the DINO type             |                      1,200 |          1,350 |
 | 3     | the separate trial of two recipes       | The first ten epochs of the main run can serve as the trial                         |                      1,008 |          1,158 |
 
-Only the last row stays below 1,344 in both columns.The three cuts, main run of 850 GPU-hours \| One main run of 100 epochs: 20 + 3.4 + 197.2 + 192 + 850 + 134.4 = 1,397, or 53 too many \| Without the test of near-copies: 1,397 − 197 = 1,200 \| Without a separate trial: 1,200 − 192 = 1,008The three cuts, main run of 1,000 GPU-hours \| 150 more in each row \| 1,397 + 150 = 1,547 \| 1,200 + 150 = 1,350, still 6 too many \| 1,008 + 150 = 1,158 The second row misses by only 6 hours, less than the uncertainty of the estimates. The third omission therefore rests mainly on its own reason: the main run contains the trial at no additional cost.
+Only the last row stays below 1,344 in both columns. The second row misses by only 6 hours, less than the uncertainty of the estimates. The third omission therefore rests mainly on its own reason: the main run contains the trial at no additional cost.
+
+> **Calculation.** The three cuts, main run of 850 GPU-hours: One main run of 100 epochs: 20 + 3.4 + 197.2 + 192 + 850 + 134.4 = 1,397, or 53 too many; Without the test of near-copies: 1,397 − 197 = 1,200; Without a separate trial: 1,200 − 192 = 1,008
+
+> **Calculation.** The three cuts, main run of 1,000 GPU-hours: 150 more in each row; 1,397 + 150 = 1,547; 1,200 + 150 = 1,350, still 6 too many; 1,008 + 150 = 1,158
 
 Each omission has a price.
 
@@ -477,28 +532,30 @@ The test of near-copies: could it pay after all?
 
 This box compares the cost of the test with the most that it could save, if half of the photographs were superfluous.
 
-- **For the DINO type,** half of the photographs could save up to 425 GPU-hours, twice the cost of the test. But a test that answers the question for this recipe would have to use the recipe. Nine such runs would take about 1,150 hours, far more than they could save and than the plan has left.The test of near-copies for the DINO type \| Largest saving: 850 ÷ 2 = 425 GPU-hours \| Nine runs of 15 epochs with small images first: 135 × 8.5 = 1,148 GPU-hours \| With the ordinary recipe: 135 × 10.97 = 1,481 GPU-hours
-- **For MAE,** the test answers the right question, with nine runs for 197 GPU-hours. It could save at most 219, so almost nothing is gained in a single run.What the test of near-copies can bring for MAE \| Largest saving, if half of the photographs leave: 438.1 ÷ 2 = 219.1 GPU-hours \| Test with preparation: 197.15 + 3.39 = 200.5 \| 219.06 − 200.55 = 18.5 It would pay if several runs followed.
+- **For the DINO type,** half of the photographs could save up to 425 GPU-hours, twice the cost of the test. But a test that answers the question for this recipe would have to use the recipe. Nine such runs would take about 1,150 hours, far more than they could save and than the plan has left. [Calculation: The test of near-copies for the DINO type: Largest saving: 850 ÷ 2 = 425 GPU-hours; Nine runs of 15 epochs with small images first: 135 × 8.5 = 1,148 GPU-hours; With the ordinary recipe: 135 × 10.97 = 1,481 GPU-hours]
+- **For MAE,** the test answers the right question, with nine runs for 197 GPU-hours. It could save at most 219, so almost nothing is gained in a single run. [Calculation: What the test of near-copies can bring for MAE: Largest saving, if half of the photographs leave: 438.1 ÷ 2 = 219.1 GPU-hours; Test with preparation: 197.15 + 3.39 = 200.5; 219.06 − 200.55 = 18.5] It would pay if several runs followed.
 
-A test must be made with the recipe that will be trained, and its cost must be compared with the most it can save. The larger the number of later runs, the more a test may cost.
+**To remember.** A test must be made with the recipe that will be trained, and its cost must be compared with the most it can save. The larger the number of later runs, the more a test may cost.
 
 The first ten epochs as the trial: what is lost, and until when the recipe can be changed
 
 This box calculates what a failed main run costs the group.
 
-- **A failure after ten epochs** costs about 77 GPU-hours. The other recipe needs 823 for 100 epochs, and the plan still fits.Change of the recipe after ten epochs \| One epoch with small images: (850 − 25 × 10.97) ÷ 75 = 7.7 GPU-hours \| Lost: 10 × 7.7 = 77 GPU-hours \| New run of 100 epochs: 823, so 1,008 − 850 + 77 + 823 = 1,058
-- **A later failure** is possible, so the group repeats both checks during the run (see Lecture 4 §8). Until about epoch 47, a complete run of the other recipe would still fit beside the reserve. If 100 epochs need 1,000 hours, the limit is about epoch 37. After that, or if both recipes are clearly slower than planned, only a shorter one would fit. Lecture 4 §8 arrives at about epoch 40, because it counts the separate trial, but neither the tests nor a reserve.Latest change of the recipe \| Room for training: 336 + 850 = 1,186 GPU-hours \| 1,186 − 823 = 363 \| 363 ÷ 7.7 = 47 epochs \| If 100 epochs need 1,000 hours: (1,000 − 274) ÷ 75 = 9.7 GPU-hours for one epoch, 363 ÷ 9.7 = 37 epochs
+- **A failure after ten epochs** costs about 77 GPU-hours. The other recipe needs 823 for 100 epochs, and the plan still fits. [Calculation: Change of the recipe after ten epochs: One epoch with small images: (850 − 25 × 10.97) ÷ 75 = 7.7 GPU-hours; Lost: 10 × 7.7 = 77 GPU-hours; New run of 100 epochs: 823, so 1,008 − 850 + 77 + 823 = 1,058]
+- **A later failure** is possible, so the group repeats both checks during the run (see Lecture 4 §8). Until about epoch 47, a complete run of the other recipe would still fit beside the reserve. If 100 epochs need 1,000 hours, the limit is about epoch 37. After that, or if both recipes are clearly slower than planned, only a shorter one would fit. Lecture 4 §8 arrives at about epoch 40, because it counts the separate trial, but neither the tests nor a reserve. [Calculation: Latest change of the recipe: Room for training: 336 + 850 = 1,186 GPU-hours; 1,186 − 823 = 363; 363 ÷ 7.7 = 47 epochs; If 100 epochs need 1,000 hours: (1,000 − 274) ÷ 75 = 9.7 GPU-hours for one epoch, 363 ÷ 9.7 = 37 epochs]
 - **What the checks cannot see** is a mediocre training. The test with labels improves in almost every run that does not collapse.
 
-A check during the main run finds a failure and does not choose the better recipe. For a choice, both have to be trained.
+**To remember.** A check during the main run finds a failure and does not choose the better recipe. For a choice, both have to be trained.
 
 A run of 93 epochs in place of the second and the third omission
 
-After the comparison run has left, only 53 GPU-hours are too many. A main run of 93 epochs would remove them as well, and both tests could stay.Length of the main run if both tests stay \| 1,344 − 20 − 3.4 − 197.2 − 192 − 134.4 = 797 GPU-hours \| 797 ÷ 8.5 = 93 epochs \| If 100 epochs need 1,000 hours: 93 × 10 = 930, against 797 + 134 = 931 with the reserve This is the cheap alternative that every other measure has to beat. The group decides against it, because this plan has no room. If 100 epochs need 1,000 hours and not 850, the 93 epochs would use up the whole reserve.
+After the comparison run has left, only 53 GPU-hours are too many. A main run of 93 epochs would remove them as well, and both tests could stay. This is the cheap alternative that every other measure has to beat. The group decides against it, because this plan has no room. If 100 epochs need 1,000 hours and not 850, the 93 epochs would use up the whole reserve.
 
-A plan that fits exactly fits only if every estimate in it is right.
+> **Calculation.** Length of the main run if both tests stay: 1,344 − 20 − 3.4 − 197.2 − 192 − 134.4 = 797 GPU-hours; 797 ÷ 8.5 = 93 epochs; If 100 epochs need 1,000 hours: 93 × 10 = 930, against 797 + 134 = 931 with the reserve
 
-Remove first what would not change your decisions, such as a test with another recipe than the one that will be trained.
+**To remember.** A plan that fits exactly fits only if every estimate in it is right.
+
+**To remember.** Remove first what would not change your decisions, such as a test with another recipe than the one that will be trained.
 
 ### The plan that fits
 
@@ -511,29 +568,41 @@ Remove first what would not change your decisions, such as a test with another r
 | Reserve                                                                         |       134 |
 | **Sum**                                                                         | **1,008** |
 
-336 hours remain besides the reserve.Hours left in the shortened plan \| 1,344 − 1,008 = 336, besides the reserve They cover a main run that needs 1,000 hours, or a change of the recipe. If the measurement shows a clearly better speed, they are used for more epochs.
+336 hours remain besides the reserve. They cover a main run that needs 1,000 hours, or a change of the recipe. If the measurement shows a clearly better speed, they are used for more epochs.
+
+> **Calculation.** Hours left in the shortened plan: 1,344 − 1,008 = 336, besides the reserve
 
 Three things never leave the list: the test of open encoders, because it can make everything else unnecessary, the measurement of the speed, because all other hours depend on it, and the reserve.
 
-A good plan for one week contains one long run, the tests that can make it unnecessary, one early check, and a reserve.
+**To remember.** A good plan for one week contains one long run, the tests that can make it unnecessary, one early check, and a reserve.
 
 ### What changes the plan
 
-**The training is slower than assumed.** Before the main run starts, the group measures the speed of both phases and calculates the hours of 75 epochs with small images and 25 with full size. The plan fits if they take less than about 1,185 GPU-hours. Measured with the ordinary recipe, on images of full size only, this corresponds to a used share of slightly more than 25%.Least used share at which the shortened plan fits \| Hours that depend on it: 3.4 + 850 = 853 \| Room for them: 1,344 − 20 − 134 = 1,190 \| 35% × 853 ÷ 1,190 = 25.1%
+**The training is slower than assumed.** Before the main run starts, the group measures the speed of both phases and calculates the hours of 75 epochs with small images and 25 with full size. The plan fits if they take less than about 1,185 GPU-hours. Measured with the ordinary recipe, on images of full size only, this corresponds to a used share of slightly more than 25%.
 
-If the run would take longer, the group first looks for the cause with the measurements of §1, since slow loading can be repaired (§3). If the speed stays low, it trains fewer epochs. At an assumed share of 22% with the ordinary recipe, about 87 epochs would fit, and at 13% about 51.Epochs that fit at a lower share \| At 22%: 1,190 − 5.4 = 1,184 GPU-hours, ÷ (8.5 × 35 ÷ 22) = 87 \| At 13%: 1,190 − 9.1 = 1,180 GPU-hours, ÷ (8.5 × 35 ÷ 13) = 51 Both shares are assumed here, to show how the plan reacts. Of the measured ones in Lecture 1 §4, the 33% of an MAE run on A100 GPUs would leave the plan intact. The 9% to 16% of four recipes belong to H100 GPUs and cannot be carried over to an A100, but they show that low shares occur.
+> **Calculation.** Least used share at which the shortened plan fits: Hours that depend on it: 3.4 + 850 = 853; Room for them: 1,344 − 20 − 134 = 1,190; 35% × 853 ÷ 1,190 = 25.1%
+
+If the run would take longer, the group first looks for the cause with the measurements of §1, since slow loading can be repaired (§3). If the speed stays low, it trains fewer epochs. At an assumed share of 22% with the ordinary recipe, about 87 epochs would fit, and at 13% about 51. Both shares are assumed here, to show how the plan reacts. Of the measured ones in Lecture 1 §4, the 33% of an MAE run on A100 GPUs would leave the plan intact. The 9% to 16% of four recipes belong to H100 GPUs and cannot be carried over to an A100, but they show that low shares occur.
+
+> **Calculation.** Epochs that fit at a lower share: At 22%: 1,190 − 5.4 = 1,184 GPU-hours, ÷ (8.5 × 35 ÷ 22) = 87; At 13%: 1,190 − 9.1 = 1,180 GPU-hours, ÷ (8.5 × 35 ÷ 13) = 51
 
 Why a low share in the phase with small images is no alarm
 
-The 850 GPU-hours already assume that small images save less time than work. The ordinary recipe is planned at 35%. The work then falls by a factor of 2.3 and the time only by 1.29, so the same plan corresponds to a share of 20% on average, and of 13% in the phase with small images.Used share that the plan of 850 GPU-hours contains \| Whole run: 1 billion images × 190 GFLOP ÷ (850 × 3,600 s × 312 TFLOP/s) = 20% \| Phase with small images: 750 million × 110 GFLOP ÷ (576 × 3,600 s × 312 TFLOP/s) = 13% A group that measures 13% in this phase is on schedule. If it compared this number with the 25% above, it would give up a plan that fits. This is why the decision is made with hours.
+The 850 GPU-hours already assume that small images save less time than work. The ordinary recipe is planned at 35%. The work then falls by a factor of 2.3 and the time only by 1.29, so the same plan corresponds to a share of 20% on average, and of 13% in the phase with small images. A group that measures 13% in this phase is on schedule. If it compared this number with the 25% above, it would give up a plan that fits. This is why the decision is made with hours.
 
-A used share belongs to one recipe and one image size. To see whether a plan fits, compare hours.
+> **Calculation.** Used share that the plan of 850 GPU-hours contains: Whole run: 1 billion images × 190 GFLOP ÷ (850 × 3,600 s × 312 TFLOP/s) = 20%; Phase with small images: 750 million × 110 GFLOP ÷ (576 × 3,600 s × 312 TFLOP/s) = 13%
+
+**To remember.** A used share belongs to one recipe and one image size. To see whether a plan fits, compare hours.
 
 **The encoder will be fine-tuned.** Then MAE is the cheaper choice (see Lecture 2 §7). In the linear test, which resembles the use with few labels, it was ten points behind DINO, and after fine-tuning it was level (see Lecture 1 §2). The group can test its own case with published encoders of both kinds.
 
-With MAE, the trial of two recipes has no purpose, since neither of them is MAE. The test of near-copies fits into the week, and it now concerns the recipe that will be trained. The list has 793 GPU-hours. The remaining 551 are enough for a second run, and with two runs the test can also pay.The list with MAE as the main run \| 20 + 3.4 + 197.2 + 438.1 + 134.4 = 793 \| Left: 1,344 − 793 = 551, and a second run needs 438 Without the test and the second run, MAE with 300 epochs would fit at an assumed share of 13% without any room, and not at 10%.MAE as the only run at a lower share \| At 13%: 20 + 134.4 + (3.4 + 438.1) × 35 ÷ 13 = 1,343, just below 1,344 \| At 10%: 20 + 134.4 + (3.4 + 438.1) × 35 ÷ 10 = 1,700
+With MAE, the trial of two recipes has no purpose, since neither of them is MAE. The test of near-copies fits into the week, and it now concerns the recipe that will be trained. The list has 793 GPU-hours. The remaining 551 are enough for a second run, and with two runs the test can also pay. Without the test and the second run, MAE with 300 epochs would fit at an assumed share of 13% without any room, and not at 10%.
 
-Write beside each plan the lowest speed at which it still fits, and measure this speed before the long run starts.
+> **Calculation.** The list with MAE as the main run: 20 + 3.4 + 197.2 + 438.1 + 134.4 = 793; Left: 1,344 − 793 = 551, and a second run needs 438
+
+> **Calculation.** MAE as the only run at a lower share: At 13%: 20 + 134.4 + (3.4 + 438.1) × 35 ÷ 13 = 1,343, just below 1,344; At 10%: 20 + 134.4 + (3.4 + 438.1) × 35 ÷ 10 = 1,700
+
+**To remember.** Write beside each plan the lowest speed at which it still fits, and measure this speed before the long run starts.
 
 ## 8. What a cheap run hides
 
@@ -541,7 +610,11 @@ Write beside each plan the lowest speed at which it still fits, and measure this
 
 The series has asked of every measure whether its quality was compared at equal cost. When measures are combined, four kinds of loss can stay hidden.
 
-**Losses below the limit of what one can see.** In this series, a difference below about one point between single runs counts as undecided. Suppose that a group combines five measures, and that each costs 0.3 points. No single test would show it. Together they cost 1.5 points, if they add up.Small losses in a sum \| Five measures with 0.3 points each: 5 × 0.3 = 1.5 points In the study of loading in §3, compact files cost 0.10 points against ordinary ones, stronger compression another 0.13, and small images first, tested with the compact files, 0.18 [Wu et al. 2024, Table 10], each apparently in single runs.Losses in the study of loading \| Compact files: 82.75 − 82.65 = 0.10 points \| Stronger compression in addition: 82.65 − 82.52 = 0.13 points \| Small images first: 82.64 − 82.46 = 0.18 points None of these is a finding. The sum should be watched all the same.
+**Losses below the limit of what one can see.** In this series, a difference below about one point between single runs counts as undecided. Suppose that a group combines five measures, and that each costs 0.3 points. No single test would show it. Together they cost 1.5 points, if they add up. In the study of loading in §3, compact files cost 0.10 points against ordinary ones, stronger compression another 0.13, and small images first, tested with the compact files, 0.18 [Wu et al. 2024, Table 10], each apparently in single runs. None of these is a finding. The sum should be watched all the same.
+
+> **Calculation.** Small losses in a sum: Five measures with 0.3 points each: 5 × 0.3 = 1.5 points
+
+> **Calculation.** Losses in the study of loading: Compact files: 82.75 − 82.65 = 0.10 points; Stronger compression in addition: 82.65 − 82.52 = 0.13 points; Small images first: 82.64 − 82.46 = 0.18 points
 
 **Losses in a test that was not made.** Accuracy on ImageNet says little about small objects or about the position of things in an image. A network can keep the first and lose the second. In Lecture 3 §3, small images first cost 1.6 points in one test and nothing in another. The measures that remove detail, which are small images, hidden patches, and small files, should be tested where detail counts.
 
@@ -551,7 +624,7 @@ The series has asked of every measure whether its quality was compared at equal 
 
 **Costs that somebody else has paid.** Distillation is cheap because the teacher was expensive (see Lecture 2 §3). Generated images are cheap because the generator exists (see Lecture 5 §6). And a recipe that works at once does so because others have tuned it. In the two projects of Lecture 1 §6, the final run was less than 1% of the whole computing time. None of this makes a saving false. It says for whom it holds.
 
-Keep one number free of all savings: the result of the best open encoder on your own test. A cheap run that does not beat it has not saved anything, however few hours it took.
+**To remember.** Keep one number free of all savings: the result of the best open encoder on your own test. A cheap run that does not beat it has not saved anything, however few hours it took.
 
 ## 9. Summary
 
@@ -596,7 +669,7 @@ The last column is the weakest one of the whole field. Most savings are well mea
 
 **The group’s decision.** It first tests the open encoders and tries to improve the best ones. Meanwhile, its photographs are written in a moderate size into large files, and the embeddings are computed. If an open encoder reaches the goal, the week ends here with most of the hours unspent. If all fail for a reason that speaks for an own run, the group measures the speed of both phases of its recipe. If the main run takes less than about 1,185 GPU-hours, it starts the DINO type with small images first and looks at the outputs after ten epochs. At the end, it compares its encoder with the best open one, on photographs from cameras that neither has seen.
 
-The cheapest run is the one that turns out not to be needed. The second cheapest is the one whose speed was measured before it was planned. Methods come after both.
+**To remember.** The cheapest run is the one that turns out not to be needed. The second cheapest is the one whose speed was measured before it was planned. Methods come after both.
 
 ## 10. Open questions
 
@@ -607,7 +680,7 @@ The cheapest run is the one that turns out not to be needed. The second cheapest
 - **How much do 8-bit numbers bring for a Vision Transformer that learns from images alone?** DINOv3 was trained with them, and its report gives no gain in time.
 - **How fast can ten views of each photograph be prepared?** The measurements of §3 are for one view of each image.
 
-Several of these questions can be answered with timings of a few hundred steps. If you measure your own run, publish the parts of the step together with the total.
+**To remember.** Several of these questions can be answered with timings of a few hundred steps. If you measure your own run, publish the parts of the step together with the total.
 
 ## 11. Check yourself
 
@@ -690,7 +763,7 @@ Table of evidence
 | 217, 190, 67, and 55 hours                          | Liu et al. 2026 (OpenVision 2) | captions                 | ViT-L/14, TPU v4                                          | all four combinations, no quality given                                              |
 | Twice as fast, a third of the memory                | Oquab et al. 2023              | images alone             | DINOv2 against iBOT                                       | statement of the makers, parts not separated                                         |
 
-Take the way of calculating from this lecture, and not the shares or the factors. Both belong to a machine and a program, and yours can be measured in an hour.
+**To remember.** Take the way of calculating from this lecture, and not the shares or the factors. Both belong to a machine and a program, and yours can be measured in an hour.
 
 ## Further reading
 

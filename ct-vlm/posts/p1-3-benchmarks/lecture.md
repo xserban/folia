@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/ct-vlm/posts/p1-3-benchmarks/ · Version 0.28 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Moreno-Aguado et al. 2026, Table 1], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what the published score of a CT encoder means, and when two scores can be compared. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation, in which one classifier receives very different F1 scores), or Research (opens the folded parts, with the model behind the figures and the formulas for the intervals). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.1, which explains the four findings of the constructed scan, and Lecture 1.2, which explains how the encoders are trained. It assumes no knowledge of clinical statistics.*
+Text in square brackets, such as [Moreno-Aguado et al. 2026, Table 1], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what the published score of a CT encoder means, and when two scores can be compared. The lecture assumes Lecture 1.1, which explains the four findings of the constructed scan, and Lecture 1.2, which explains how the encoders are trained. It assumes no knowledge of clinical statistics.*
 
 ## Introduction
 
@@ -23,11 +24,9 @@ A difference of almost 0.20 for one set of weights is larger than most differenc
 
 **Outline.** The background explains the measures. §1 describes the data sets and shows that their labels come from reports. §2 compares the ways to test an encoder. §3 contains the main calculation, in which one classifier receives F1 scores between 0.20 and 0.78. §4 asks which differences exceed chance, and §5 how choices made on the test set raise a score. §6 applies all of this to the published results. §7 asks whether an inexpensive test of an encoder predicts the quality of the reports that a language model will write from it.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
 Papers give the AUROC as 0.73 or as 73. We write AUROC, F1, and the other scores from 0 to 1 throughout, also where a source uses the other form, and we give differences in the same way.
 
-Read a published score as the result of a model and a test together. Before you attribute a difference to the model, make sure that the tests agree.
+**To remember.** Read a published score as the result of a model and a test together. Before you attribute a difference to the model, make sure that the tests agree.
 
 ## Background
 
@@ -52,7 +51,7 @@ $$
 
 The numerator counts the correct “yes” answers, and the second term of the denominator the false alarms.
 
-Sensitivity and specificity describe the classifier at a threshold. Precision describes the classifier in a population, so ask for the prevalence before you judge it.
+**To remember.** Sensitivity and specificity describe the classifier at a threshold. Precision describes the classifier in a population, so ask for the prevalence before you judge it.
 
 ### The AUROC
 
@@ -62,7 +61,7 @@ Two properties follow. The AUROC needs no threshold, because it only uses the or
 
 A test with several findings has one AUROC for each. The papers report their mean, in which every finding has the same weight. When we write “AUROC on CT-RATE”, we mean this mean over 18 findings.
 
-Use the AUROC to compare how well encoders order the same scans. If you want to know how many alarms would be raised, ask in addition for the sensitivity and the specificity at a threshold, and for the prevalence.
+**To remember.** Use the AUROC to compare how well encoders order the same scans. If you want to know how many alarms would be raised, ask in addition for the sensitivity and the specificity at a threshold, and for the prevalence.
 
 ### The F1 score and its averages
 
@@ -92,9 +91,9 @@ The area under the curve of precision against sensitivity, the AUPRC, shows how 
 
 The *sensitivity at a fixed specificity* states, for example, how many findings a model detects if it may raise a false alarm in 10% of the healthy scans. This comes closest to a clinical question. In the tests of encoders on CT-RATE that we hold it is not reported.
 
-If you may ask for one more number beside the AUROC, ask for the sensitivity at a stated specificity, for each finding.
+**To remember.** If you may ask for one more number beside the AUROC, ask for the sensitivity at a stated specificity, for each finding.
 
-AUROC judges the order of the scores, and F1 judges answers. An F1 score is complete only with its threshold, its kind of average, and the prevalence of the finding.
+**To remember.** AUROC judges the order of the scores, and F1 judges answers. An F1 score is complete only with its threshold, its kind of average, and the prevalence of the finding.
 
 ## 1. Data sets and their labels
 
@@ -117,7 +116,7 @@ A test needs scans and correct answers. For thousands of scans nobody can afford
 
 No model in this lecture was trained on RAD-ChestCT, as far as its authors say. It thus serves as an *external* test, with other scanners, patients, and radiologists. The Merlin data set has the same name as an encoder that was trained on it. We therefore always write “Merlin model” or “Merlin data set”.
 
-Scores on two data sets belong to two tests. Before you set them side by side, compare the region of the body, the number of findings, and the way in which the labels were made.
+**To remember.** Scores on two data sets belong to two tests. Before you set them side by side, compare the region of the body, the number of findings, and the way in which the labels were made.
 
 ### Labels read from reports
 
@@ -160,9 +159,9 @@ The table explains each finding in a few words and gives the share of the 3,039 
 | Interlobular septal thickening     | thickened walls between the smallest units of the lung                                                                   |  8.2% |
 | Pericardial effusion               | fluid around the heart                                                                                                   |  7.4% |
 
-Look up the share of a finding before you compare its score with that of another. A score for “lung opacity” rests on far more positive scans than one for “pericardial effusion”.
+**To remember.** Look up the share of a finding before you compare its score with that of another. A score for “lung opacity” rests on far more positive scans than one for “pericardial effusion”.
 
-Ask what a labeller does when the report is silent about a finding. If silence counts as absence, some of the errors charged to a model may be omissions in the report.
+**To remember.** Ask what a labeller does when the report is silent about a finding. If silence counts as absence, some of the errors charged to a model may be omissions in the report.
 
 ### Versions of the test sets
 
@@ -178,7 +177,7 @@ The volumes of one examination share the report and its labels [Myronenko et al.
 
 On RAD-ChestCT, the findings have to be translated first, because its list differs from that of CT-RATE. The usual translation leaves out one finding and joins the two kinds of calcium [Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation], so that 16 findings remain. Other translations are also in use [Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation]. Two papers can thus both report “16 findings on RAD-ChestCT” and mean different ones.
 
-State with each score which version of the test set was used, whether volumes or examinations were counted, and how the findings were translated. In every version, the score measures agreement with what a radiologist wrote. To claim that a model sees a finding, or its side or size, a test with labels from the image is needed.
+**To remember.** State with each score which version of the test set was used, whether volumes or examinations were counted, and how the findings were translated. In every version, the score measures agreement with what a radiologist wrote. To claim that a model sees a finding, or its side or size, a test with labels from the image is needed.
 
 #### Errors in the labels (research level)
 
@@ -188,11 +187,13 @@ $$
 A_{\text{measured}} = (1-\eta)\,A + \tfrac{1}{2}\,\eta .
 $$
 
-With 10% false positive labels, 0.87 becomes about 0.83AUROC with false positive labels \| Share of false positive labels 10%, true AUROC 0.87 \| 0.9 × 0.87 + 0.1 × 0.5 = 0.833. For this finding, all models are pulled towards 0.5 in the same way, so their order would remain and the differences between them would shrink. The order by the mean over several findings can change if the share of false labels differs between the findings.
+With 10% false positive labels, 0.87 becomes about 0.83. For this finding, all models are pulled towards 0.5 in the same way, so their order would remain and the differences between them would shrink. The order by the mean over several findings can change if the share of false labels differs between the findings.
+
+> **Calculation.** AUROC with false positive labels: Share of false positive labels 10%, true AUROC 0.87; 0.9 × 0.87 + 0.1 × 0.5 = 0.833
 
 This holds only if the errors are independent of the model. An encoder trained on reports from the same hospital can learn what these radiologists usually omit. It then agrees with an incomplete label, and it is rewarded for this. The authors of VoxelFM give a related explanation for the lead of the Merlin model on its own data set: it was trained with the reports from which the labels were taken [Moreno-Aguado et al. 2026, Section 2.1 Classification]. They offer it as likely and did not test it.
 
-For a single finding, errors that are the same for all models shrink differences. Errors that one model has learned from the same kind of report can reverse them.
+**To remember.** For a single finding, errors that are the same for all models shrink differences. Errors that one model has learned from the same kind of report can reverse them.
 
 ## 2. Evaluation protocols
 
@@ -242,7 +243,7 @@ On other encoders the teams agree. For CT-CLIP they found 0.050 [Ko et al. 2026,
 
 A low zero-shot score does not show that an encoder misses a finding. The information may be present in the features and not match the sentence.
 
-Ask for the exact sentences behind a zero-shot score, and for the direction of the search behind an R@5. Without them, the value cannot be compared with another.
+**To remember.** Ask for the exact sentences behind a zero-shot score, and for the direction of the search behind an R@5. Without them, the value cannot be compared with another.
 
 ### Probes on fixed features
 
@@ -266,9 +267,9 @@ In fine-tuning, the weights of the encoder are trained further on the labels. Th
 
 A language model with an encoder can be asked, “Is there a pericardial effusion?” It answers yes or no. NV-Reason-CT is tested in this way, after it has written down its reasoning [Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’]. An answer without a score has no AUROC. For that measure its authors switch the reasoning off and compare the probabilities of the words Yes and No [Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’]. The F1 and the AUROC of this model thus describe two modes of operation. Its training also contained questions made from labels of CT-RATE [Myronenko et al. 2026, Section 4.2 Data Curation], so it belongs with the models that have seen labels.
 
-Ask whether labels of the test data set were used anywhere in the training, even if the model has no classifier.
+**To remember.** Ask whether labels of the test data set were used anywhere in the training, even if the model has no classifier.
 
-Compare encoders within one protocol, tested by one team. If a trained probe scores below the zero-shot result of the same encoder, suspect the test before you blame the encoder.
+**To remember.** Compare encoders within one protocol, tested by one team. If a trained probe scores below the zero-shot result of the same encoder, suspect the test before you blame the encoder.
 
 ## 3. Thresholds and averages of F1
 
@@ -280,15 +281,25 @@ CT-CLIP has a zero-shot F1 of 0.707 [Myronenko et al. 2026, Section 5.1 CT-RATE 
 
 Take 1,000 scans and the finding “pericardial effusion”, which 74 of them have. The classifier has an AUROC of 0.73, like CT-CLIP. For this calculation its scores are constructed: they follow the two curves of Figure 2. We first place the threshold where sensitivity and specificity are equal, which in this model is the point of the ROC curve nearest to the upper left corner. We call it the *corner*. Both rates are then 67%.
 
-The classifier finds 50 of the 74 effusions and misses 25, with rounding. Among the 926 scans without an effusion it raises 308 false alarms. Its precision is therefore 14%, and its positive F1 is 0.23Pericardial effusion, corner of the ROC curve \| AUROC 0.73 gives sensitivity = specificity = 0.6676 \| Of 1,000 scans, 74.4 have the finding: 0.6676 × 74.4 = 49.7 found, 24.7 missed \| Without the finding: 925.6. False alarms: 0.3324 × 925.6 = 307.7 \| Precision: 49.7 ÷ (49.7 + 307.7) = 0.139 \| Positive F1: 2 × 49.7 ÷ (2 × 49.7 + 307.7 + 24.7) = 0.230.
+The classifier finds 50 of the 74 effusions and misses 25, with rounding. Among the 926 scans without an effusion it raises 308 false alarms. Its precision is therefore 14%, and its positive F1 is 0.23.
 
-Now look at the same answers from the other side. The classifier says “no” correctly for 618 scans, and the negative F1 is 0.79. The weighted F1 gives 93% of the weight to this value, and the result is 0.75Negative and weighted F1 of the same answers \| Correct “no”: 0.6676 × 925.6 = 617.9 \| Negative F1: 2 × 617.9 ÷ (2 × 617.9 + 307.7 + 24.7) = 0.788 \| Weighted F1: 0.0744 × 0.230 + 0.9256 × 0.788 = 0.747. A reader who sees “F1 = 0.75” may think of a useful detector of effusions. A reader who sees “F1 = 0.23” may think of a useless one. Both read about the same 1,000 answers.
+> **Calculation.** Pericardial effusion, corner of the ROC curve: AUROC 0.73 gives sensitivity = specificity = 0.6676; Of 1,000 scans, 74.4 have the finding: 0.6676 × 74.4 = 49.7 found, 24.7 missed; Without the finding: 925.6. False alarms: 0.3324 × 925.6 = 307.7; Precision: 49.7 ÷ (49.7 + 307.7) = 0.139; Positive F1: 2 × 49.7 ÷ (2 × 49.7 + 307.7 + 24.7) = 0.230
 
-If half of the scans had an effusion, the positive F1 of the same classifier at the same threshold would be 0.67The same classifier when half of the scans have the finding \| Of 1,000 scans, 500 have it: 333.8 found, 166.2 missed, 166.2 false alarms \| Precision and positive F1: 0.668. The classifier would be no better. More scans could give a correct alarm, and fewer could give a false one.
+Now look at the same answers from the other side. The classifier says “no” correctly for 618 scans, and the negative F1 is 0.79. The weighted F1 gives 93% of the weight to this value, and the result is 0.75. A reader who sees “F1 = 0.75” may think of a useful detector of effusions. A reader who sees “F1 = 0.23” may think of a useless one. Both read about the same 1,000 answers.
 
-The third choice is the threshold itself. If the scores are turned into correct probabilities, a natural rule is to say “yes” above 0.5. For a rare finding and a moderate classifier, hardly any scan reaches this value. The classifier now finds one effusion in about 150, and the positive F1 falls to 0.01. The weighted F1 *rises* to 0.89, because “no” is right in 93% of the scansPericardial effusion, probability of 0.5 as threshold \| Sensitivity 0.007: 0.5 of 74.4 scans found \| Specificity 0.9996: 0.4 false alarms \| Positive F1 0.013, negative F1 0.961, weighted F1 0.891. For the common finding “lung nodule” the threshold matters little, and the positive F1 is 0.64 or 0.61Lung nodule, 44.78% of the scans \| Corner: precision 0.620, positive F1 0.643, weighted F1 0.668 \| Probability 0.5: sensitivity 0.576, positive F1 0.611, weighted F1 0.669.
+> **Calculation.** Negative and weighted F1 of the same answers: Correct “no”: 0.6676 × 925.6 = 617.9; Negative F1: 2 × 617.9 ÷ (2 × 617.9 + 307.7 + 24.7) = 0.788; Weighted F1: 0.0744 × 0.230 + 0.9256 × 0.788 = 0.747
 
-For a rare finding, a high weighted F1 can come from a classifier that never reports it. Look at the positive F1, together with the prevalence.
+If half of the scans had an effusion, the positive F1 of the same classifier at the same threshold would be 0.67. The classifier would be no better. More scans could give a correct alarm, and fewer could give a false one.
+
+> **Calculation.** The same classifier when half of the scans have the finding: Of 1,000 scans, 500 have it: 333.8 found, 166.2 missed, 166.2 false alarms; Precision and positive F1: 0.668
+
+The third choice is the threshold itself. If the scores are turned into correct probabilities, a natural rule is to say “yes” above 0.5. For a rare finding and a moderate classifier, hardly any scan reaches this value. The classifier now finds one effusion in about 150, and the positive F1 falls to 0.01. The weighted F1 *rises* to 0.89, because “no” is right in 93% of the scans. For the common finding “lung nodule” the threshold matters little, and the positive F1 is 0.64 or 0.61.
+
+> **Calculation.** Pericardial effusion, probability of 0.5 as threshold: Sensitivity 0.007: 0.5 of 74.4 scans found; Specificity 0.9996: 0.4 false alarms; Positive F1 0.013, negative F1 0.961, weighted F1 0.891
+
+> **Calculation.** Lung nodule, 44.78% of the scans: Corner: precision 0.620, positive F1 0.643, weighted F1 0.668; Probability 0.5: sensitivity 0.576, positive F1 0.611, weighted F1 0.669
+
+**To remember.** For a rare finding, a high weighted F1 can come from a classifier that never reports it. Look at the positive F1, together with the prevalence.
 
 ### Eighteen findings
 
@@ -302,23 +313,29 @@ Figure 3 repeats the calculation for all 18 findings of CT-RATE. Each has its re
 | Probability of 0.5                   |     0.20 |        0.78 |
 | Highest positive F1 for each finding |     0.42 |        0.75 |
 
-The scores are the same in all six cells, and the results run from 0.20 to 0.78Mean over the 18 findings, each with AUROC 0.73 and its own share of positive scans \| Corner: positive F1 0.407, weighted F1 0.709, precision 0.311 \| Probability 0.5: positive F1 0.196, weighted F1 0.784 \| Threshold with the highest positive F1: 0.421, weighted F1 0.752. The first row resembles CT-CLIP. Our 0.71 lies near the published 0.707, which is a weighted F1 at a threshold chosen separately for each finding [Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’]. Our 0.41 lies near the F1 of 0.427 [Li et al. 2026a, Table S21] that the authors of FlexiCT found for CT-CLIP, also with thresholds near the upper left corner [Li et al. 2026a, S0.18 VLM inference configuration, ‘Zero-shot classification’]. Their paper contradicts itself about the average. It names macro-averaged F1 in a caption [Li et al. 2026a, Figure 6] and a weighted F1 in the methods [Li et al. 2026a, Section 4.6 Evaluation protocols]. The value is far too low for the weighted F1 of our definition, so we read it as a positive F1.
+The scores are the same in all six cells, and the results run from 0.20 to 0.78. The first row resembles CT-CLIP. Our 0.71 lies near the published 0.707, which is a weighted F1 at a threshold chosen separately for each finding [Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’]. Our 0.41 lies near the F1 of 0.427 [Li et al. 2026a, Table S21] that the authors of FlexiCT found for CT-CLIP, also with thresholds near the upper left corner [Li et al. 2026a, S0.18 VLM inference configuration, ‘Zero-shot classification’]. Their paper contradicts itself about the average. It names macro-averaged F1 in a caption [Li et al. 2026a, Figure 6] and a weighted F1 in the methods [Li et al. 2026a, Section 4.6 Evaluation protocols]. The value is far too low for the weighted F1 of our definition, so we read it as a positive F1.
+
+> **Calculation.** Mean over the 18 findings, each with AUROC 0.73 and its own share of positive scans: Corner: positive F1 0.407, weighted F1 0.709, precision 0.311; Probability 0.5: positive F1 0.196, weighted F1 0.784; Threshold with the highest positive F1: 0.421, weighted F1 0.752
 
 The 0.398 of NV-Reason-CT’s test is close as well, although its threshold was a fixed 0.5 of the zero-shot score [Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’]. That score is not a correct probability, so its 0.5 need not lie near ours. The calculation therefore explains the gap in size and does not reproduce every value.
 
-A better classifier does not remove the ambiguity. With an AUROC of 0.87, close to the best published probes, the macro F1 is 0.55 at the corner and 0.52 at a probability of 0.5, and the weighted F1 is 0.81 and 0.86The same with AUROC 0.87 \| Corner: positive F1 0.548, weighted F1 0.810 \| Probability 0.5: positive F1 0.521, weighted F1 0.859 \| Highest positive F1: 0.590. The two averages must not be set against each other: the weighted F1 of the weak classifier, 0.78, exceeds the macro F1 of the strong one, 0.59 at best.
+A better classifier does not remove the ambiguity. With an AUROC of 0.87, close to the best published probes, the macro F1 is 0.55 at the corner and 0.52 at a probability of 0.5, and the weighted F1 is 0.81 and 0.86. The two averages must not be set against each other: the weighted F1 of the weak classifier, 0.78, exceeds the macro F1 of the strong one, 0.59 at best.
+
+> **Calculation.** The same with AUROC 0.87: Corner: positive F1 0.548, weighted F1 0.810; Probability 0.5: positive F1 0.521, weighted F1 0.859; Highest positive F1: 0.590
 
 A real case confirms the size of the effect. For NV-Reason-CT on RAD-ChestCT, its authors report a macro F1 of 0.531 and a weighted F1 of 0.738 [Myronenko et al. 2026, Section 5.3 RAD-ChestCT dataset evaluation, ‘5.3.1 RAD-ChestCT abnormality classification’] for the same answers.
 
-A higher F1 need not come from a better model. In our calculation, the weighted F1 of a weak classifier exceeds the macro F1 of a strong one, so ask first which average is meant.
+**To remember.** A higher F1 need not come from a better model. In our calculation, the weighted F1 of a weak classifier exceeds the macro F1 of a strong one, so ask first which average is meant.
 
 ### Answers without the scan
 
-What would a program achieve that never opens the scan? If it always says “no”, its positive F1 is 0, its weighted F1 is 0.73, and it is right in 81% of all cases. If it always says “yes”, its positive F1 is 0.31Answers that ignore the scan, mean over the 18 findings \| Always no: positive F1 0, weighted F1 2(1 − π)²/(2 − π), mean 0.725, accuracy 0.807 \| Always yes: positive F1 2π/(1 + π), mean 0.310. This is more than the 0.20 of the classifier with an AUROC of 0.73 at a probability of 0.5, although that classifier has learned something and the program has not.
+What would a program achieve that never opens the scan? If it always says “no”, its positive F1 is 0, its weighted F1 is 0.73, and it is right in 81% of all cases. If it always says “yes”, its positive F1 is 0.31. This is more than the 0.20 of the classifier with an AUROC of 0.73 at a probability of 0.5, although that classifier has learned something and the program has not.
+
+> **Calculation.** Answers that ignore the scan, mean over the 18 findings: Always no: positive F1 0, weighted F1 2(1 − π)²/(2 − π), mean 0.725, accuracy 0.807; Always yes: positive F1 2π/(1 + π), mean 0.310
 
 Every F1 on CT-RATE should be read against these values. A weighted F1 of 0.71 lies *below* that of the constant “no”. This does not make CT-CLIP useless, because its threshold was chosen to find the findings. It shows that the weighted F1 is a poor measure of whether it does.
 
-Before you interpret an F1, calculate what a constant answer achieves on the same scans.
+**To remember.** Before you interpret an F1, calculate what a constant answer achieves on the same scans.
 
 ### Conventions in the papers
 
@@ -326,7 +343,7 @@ The papers differ in all the choices that we have varied. CT-CLIP’s authors us
 
 Some test sets also change the prevalence. The authors of the Merlin model balanced their test, with as many scans with a finding as without it [Blankemeier et al. 2024, Section 4.4 Non-Adapted Tasks], and reached, on abdominal scans of their own hospital, an F1 of 0.741 in the mean over 30 findings [Blankemeier et al. 2024, Section 2.1 Zero-shot Findings Classification]. As the example of the effusion showed, such a value cannot be set beside an F1 on CT-RATE, where the average finding is present in 19% of the scans. A radiologist’s daily work is not balanced either.
 
-F1 values from two papers are comparable only if threshold, average, and test set are the same. If the threshold or the average is not stated, compare the AUROC instead, provided that the test set and the protocol are the same.
+**To remember.** F1 values from two papers are comparable only if threshold, average, and test set are the same. If the threshold or the average is not stated, compare the AUROC instead, provided that the test set and the protocol are the same.
 
 F1 of generated reports
 
@@ -334,7 +351,7 @@ The macro F1 is also used for systems that write a report. The labeller of CT-RA
 
 CE-F1 and the F1 of a classifier therefore measure two abilities of a system, even when the labels and the average agree. NV-Reason-CT reaches 0.614 when it is asked about each finding, and 0.592 with its reports [Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘5.1.2 CT-RATE report generation’]. Its authors warn against exchanging the two. CE-F1 also inherits the errors of the labeller twice, once for each report. A finding that is wrongly denied and one that is left out count alike [Li et al. 2026b, Section 4.4 Analysis, ‘False negations in existing metrics’], which Lecture 3.3 takes up. Lecture 4.4 discusses the measures for reports, and shows that a part of such a score can be reached without the scan.
 
-Do not place the F1 of a report beside the F1 of a classifier. The first tests what a system writes, and the second what it answers when asked.
+**To remember.** Do not place the F1 of a report beside the F1 of a classifier. The first tests what a system writes, and the second what it answers when asked.
 
 #### The model behind the figures (research level)
 
@@ -344,7 +361,9 @@ $$
 \mathrm{AUROC} = \Phi\!\left(\frac{\delta}{\sqrt{2}}\right), \qquad \delta = \sqrt{2}\,\Phi^{-1}(\mathrm{AUROC}),
 $$
 
-where $\Phi$ is the cumulative standard normal distribution. An AUROC of 0.73 corresponds to $\delta = 0.87$, and one of 0.87 to 1.59Distance between the two curves of scores \| AUROC 0.73: 1.414 × 0.613 = 0.867 \| AUROC 0.87: 1.414 × 1.126 = 1.593. The three thresholds of the table follow from it.
+where $\Phi$ is the cumulative standard normal distribution. An AUROC of 0.73 corresponds to $\delta = 0.87$, and one of 0.87 to 1.59. The three thresholds of the table follow from it.
+
+> **Calculation.** Distance between the two curves of scores: AUROC 0.73: 1.414 × 0.613 = 0.867; AUROC 0.87: 1.414 × 1.126 = 1.593
 
 - **Corner.** By symmetry, sensitivity and specificity are equal at $t = \delta/2$, and both are $\Phi(\delta/2)$. The prevalence does not enter.
 - **Probability of 0.5.** By Bayes’ rule, the probability of the finding at score $s$ equals 0.5 at $t = \delta/2 + \ln\!\big((1-\pi)/\pi\big)/\delta$. The second term is large when the finding is rare and when $\delta$ is small. This is why the weak classifier falls silent.
@@ -352,7 +371,7 @@ where $\Phi$ is the cumulative standard normal distribution. An AUROC of 0.73 co
 
 Scores of real models are skewed, and the two groups differ in width. The corner then no longer has equal sensitivity and specificity, and all values shift. Two directions remain, because they follow from the counts: at fixed sensitivity and specificity a rarer finding has a lower positive F1, and the negative F1 exceeds the positive one as long as there are more correct “no” than correct “yes” answers. The effect of the threshold has no fixed direction. In our model with an AUROC of 0.92, the change from the corner to a probability of 0.5 raises the macro F1 from 0.63 to 0.65.
 
-If the scores are correct probabilities, the threshold that maximises F1 is half of the F1 that can be reached. For an imperfect classifier, a fixed 0.5 is therefore usually too strict when the goal is the positive F1.
+**To remember.** If the scores are correct probabilities, the threshold that maximises F1 is half of the F1 that can be reached. For an imperfect classifier, a fixed 0.5 is therefore usually too strict when the goal is the positive F1.
 
 ## 4. Uncertainty and comparison
 
@@ -364,9 +383,13 @@ If two papers report 0.86 and 0.87, is the second model better? The answer requi
 
 An AUROC is a share of pairs, each consisting of a scan with the finding and one without. Its uncertainty depends mainly on the smaller group. A 95% confidence interval describes it. If the test were repeated with new patients many times, 95% of such intervals would contain the true value.
 
-For an AUROC of 0.87 on 3,002 volumes, a formula from statistics gives ±0.03 for the pericardial effusion, which is present in 223 volumes, and ±0.013 for the nodule, present in 1,344. The mean over the 18 findings is more certain, ±0.005, if their errors are independent95% interval of an AUROC of 0.87, formula of Hanley and McNeil \| Pericardial effusion, 223 of 3,002: 1.96 × 0.0155 = 0.030 \| Lung nodule, 1,344 of 3,002: 1.96 × 0.0069 = 0.013 \| Mean of 18 findings with independent errors: 0.0052.
+For an AUROC of 0.87 on 3,002 volumes, a formula from statistics gives ±0.03 for the pericardial effusion, which is present in 223 volumes, and ±0.013 for the nodule, present in 1,344. The mean over the 18 findings is more certain, ±0.005, if their errors are independent.
 
-The formula counts volumes. But 3,002 volumes come from 1,304 patients, 2.3 for each on average. Two volumes of one examination show the same body at the same moment and carry the same labels. If the model fails on one, it will probably fail on the other. The second volume thus adds little information. If we count patients instead, the intervals become wider by up to a half: ±0.046 for the effusion, ±0.02 for the nodule, and ±0.008 for the meanThe same, counted by patient \| Pericardial effusion, 97 of 1,304: 0.046 \| Lung nodule, 584 of 1,304: 0.020 \| Mean of 18 findings: 0.0079 \| Ratio: √(3,002 ÷ 1,304) = 1.52. Figure 4 shows both counts.
+> **Calculation.** 95% interval of an AUROC of 0.87, formula of Hanley and McNeil: Pericardial effusion, 223 of 3,002: 1.96 × 0.0155 = 0.030; Lung nodule, 1,344 of 3,002: 1.96 × 0.0069 = 0.013; Mean of 18 findings with independent errors: 0.0052
+
+The formula counts volumes. But 3,002 volumes come from 1,304 patients, 2.3 for each on average. Two volumes of one examination show the same body at the same moment and carry the same labels. If the model fails on one, it will probably fail on the other. The second volume thus adds little information. If we count patients instead, the intervals become wider by up to a half: ±0.046 for the effusion, ±0.02 for the nodule, and ±0.008 for the mean. Figure 4 shows both counts.
+
+> **Calculation.** The same, counted by patient: Pericardial effusion, 97 of 1,304: 0.046; Lung nodule, 584 of 1,304: 0.020; Mean of 18 findings: 0.0079; Ratio: √(3,002 ÷ 1,304) = 1.52
 
 **Figure 4.** 95% intervals of an AUROC of 0.87 on CT-RATE, for each finding and for the mean. For rare findings the interval is several times as wide as for the mean. *Try:* count patients instead of volumes. *Simplified:* the intervals come from a formula that is cautious for rare findings, and the interval of the mean assumes that the errors of the findings are independent.
 
@@ -374,21 +397,25 @@ A measured interval agrees with this size. For an AUROC of 0.862, COLIPRI’s au
 
 **One patient, two volumes.** Suppose that the constructed scan is stored twice, in a soft and in a sharp reconstruction. The nodule of 6 mm is the same nodule, and the radiologist wrote one report. In the count of 3,002 volumes, this patient contributes two positive cases of “pericardial effusion”. If the model misses the thin rim of fluid, it is charged twice, and an analysis by volume regards this as two independent failures.
 
-Ask for the number of patients with the finding, and not for the number of scans. With about 100 such patients, an AUROC near 0.87 is uncertain by about 0.05, and with fewer by more.
+**To remember.** Ask for the number of patients with the finding, and not for the number of scans. With about 100 such patients, an AUROC near 0.87 is uncertain by about 0.05, and with fewer by more.
 
 ### Two models on the same patients
 
-Two intervals that overlap do not show that two models are equal. Most of the uncertainty of a score comes from the choice of patients: some samples are easy and others hard. If both models are tested on the *same* patients, a hard sample lowers both scores, and the difference between them changes less. How much less depends on whether both models fail on the same scans. With a correlation of 0.9 between two equally uncertain scores, the interval of the difference is less than half as wide as that of one score. With 0.5 it is equally wide Width of the interval of a difference, relative to one score \| √(2 × (1 − ρ)) for equal uncertainty and the correlation ρ \| ρ = 0.9: 0.45 \| ρ = 0.5: 1.00 \| ρ = 0: 1.41.
+Two intervals that overlap do not show that two models are equal. Most of the uncertainty of a score comes from the choice of patients: some samples are easy and others hard. If both models are tested on the *same* patients, a hard sample lowers both scores, and the difference between them changes less. How much less depends on whether both models fail on the same scans. With a correlation of 0.9 between two equally uncertain scores, the interval of the difference is less than half as wide as that of one score. With 0.5 it is equally wide .
+
+> **Calculation.** Width of the interval of a difference, relative to one score: √(2 × (1 − ρ)) for equal uncertainty and the correlation ρ; ρ = 0.9: 0.45; ρ = 0.5: 1.00; ρ = 0: 1.41
 
 A *paired* comparison uses this. In each repetition of the bootstrap, the same patients are drawn for both models, and the difference is calculated. The interval of this difference is the result.
 
-LightAlign gives an example on CT-RATE. This method connects an image encoder and a language model that were trained separately, by means of a few pairs of scans and reports (see Lecture 1.2 §6). With 1,600 pairs it reached an AUROC of 0.809, and a classifier trained directly on the same images 0.806 [Sun et al. 2026, Appendix F Ablations and robustness, ‘Alignment outperforms direct supervision on the pai…]. Each score alone is uncertain by about ±0.006 to ±0.00995% interval of a mean AUROC of 0.81, findings independent \| 3,002 volumes: ±0.006 \| 1,304 patients: ±0.009, so the two intervals overlap almost completely. The paired interval of the difference is +0.001 to +0.005 [Sun et al. 2026, Appendix F Ablations and robustness, ‘Alignment outperforms direct supervision on the pai…]. It excludes zero. The advantage at this number of pairs is therefore unlikely to be an accident of the patients, and it is also very small. It depends on the number of pairs: it is 0.026 to 0.033 with 100 pairs [Sun et al. 2026, Appendix F Ablations and robustness, ‘Alignment outperforms direct supervision on the pai…], and none is left when the classifier learns from all 5,994 training scans [Sun et al. 2026, Appendix F Ablations and robustness, ‘Alignment outperforms direct supervision on the pai…]. A paired test answers the first question. Whether three thousandths matter is a second question, which no test answers.
+LightAlign gives an example on CT-RATE. This method connects an image encoder and a language model that were trained separately, by means of a few pairs of scans and reports (see Lecture 1.2 §6). With 1,600 pairs it reached an AUROC of 0.809, and a classifier trained directly on the same images 0.806 [Sun et al. 2026, Appendix F Ablations and robustness, ‘Alignment outperforms direct supervision on the pai…]. Each score alone is uncertain by about ±0.006 to ±0.009, so the two intervals overlap almost completely. The paired interval of the difference is +0.001 to +0.005 [Sun et al. 2026, Appendix F Ablations and robustness, ‘Alignment outperforms direct supervision on the pai…]. It excludes zero. The advantage at this number of pairs is therefore unlikely to be an accident of the patients, and it is also very small. It depends on the number of pairs: it is 0.026 to 0.033 with 100 pairs [Sun et al. 2026, Appendix F Ablations and robustness, ‘Alignment outperforms direct supervision on the pai…], and none is left when the classifier learns from all 5,994 training scans [Sun et al. 2026, Appendix F Ablations and robustness, ‘Alignment outperforms direct supervision on the pai…]. A paired test answers the first question. Whether three thousandths matter is a second question, which no test answers.
+
+> **Calculation.** 95% interval of a mean AUROC of 0.81, findings independent: 3,002 volumes: ±0.006; 1,304 patients: ±0.009
 
 A larger difference shows the same method at work. JECT’s authors give the lead of their encoder over the best other one, Pillar-0, in a linear probe as 0.026, with an interval from 0.021 to 0.031 [Ko et al. 2026, Section 4.4 Scaling the recipe, ‘Classification and transfer’].
 
 Such paired intervals, and related permutation tests, are still the exception. In the comparisons between papers of §6 they are impossible, because the answers for each patient are not published.
 
-To claim that one model is better, report the interval of the difference on the same patients. The publication of the scores for each scan would allow others to do so.
+**To remember.** To claim that one model is better, report the interval of the difference on the same patients. The publication of the scores for each scan would allow others to do so.
 
 ### Repeated training
 
@@ -398,7 +425,7 @@ A small standard deviation over several runs can mislead. Jolia’s authors repo
 
 The bootstrap has the same limit in the other direction. It describes one trained model. It cannot say whether the *method* would win again with new initial weights. For large encoders a second training is expensive. JECT’s authors repeated it for three of their variants, and the results of the probes moved by less than 0.004 [Ko et al. 2026, S3.1 Statistics]. This is of the same size as the advantage of LightAlign above.
 
-An interval covers only what was varied to obtain it. Patients, probe, and encoder are three sources, and a claim about a method needs all three. Whether a difference is large enough to matter is a further question, which no interval answers.
+**To remember.** An interval covers only what was varied to obtain it. Patients, probe, and encoder are three sources, and a claim about a method needs all three. Whether a difference is large enough to matter is a further question, which no interval answers.
 
 #### Formulas for the intervals (research level)
 
@@ -418,11 +445,15 @@ The interval is $A \pm 1.96\,\mathrm{SE}$. For a rare finding, $n_1$ determines 
 
 For the mean of 18 findings we added the variances as if the findings were independent. If findings occur together in the same patients, their errors can be correlated. Positive correlation widens the interval, and the ±0.005 is then too small.
 
-If a patient contributes $m$ volumes on average and the errors within a patient have the correlation $\rho$, the variance grows by about the design effect $1 + (m-1)\rho$. For CT-RATE, $m$ is 2.3. With identical volumes, $\rho = 1$, the interval grows by a factor of 1.52Factor for several volumes of one patient \| Mean number: 3,002 ÷ 1,304 = 2.30 \| Identical volumes: 1 + (2.30 − 1) × 1 = 2.30, width × √2.30 = 1.52, which is the step from volumes to patients in Figure 4.
+If a patient contributes $m$ volumes on average and the errors within a patient have the correlation $\rho$, the variance grows by about the design effect $1 + (m-1)\rho$. For CT-RATE, $m$ is 2.3. With identical volumes, $\rho = 1$, the interval grows by a factor of 1.52, which is the step from volumes to patients in Figure 4.
 
-LightAlign permits a check. Its authors drew whole patients, and they give the interval of another difference, the lead of their method over CT-CLIP with 200 pairs, for all 3,002 volumes, 0.014 to 0.028, and for one volume of each patient, 0.015 to 0.031 [Sun et al. 2026, Table S11]. The additional volumes shorten the interval by about a tenth. Independent volumes would have shortened it by a thirdWidths of the published intervals for 200 pairs \| 3,002 volumes: 0.028 − 0.014 = 0.014 \| 1,293 volumes, one for each patient: 0.031 − 0.015 = 0.016 \| Independent volumes would give a ratio of √(3,002 ÷ 1,293) = 1.52, and 0.016 ÷ 0.014 = 1.14. Counting patients is thus probably nearer to the truth than counting volumes. The published limits are rounded, so the ratio can lie between 1.0 and 1.3. The correlation $\rho$ itself is not reported for any encoder that we examined.
+> **Calculation.** Factor for several volumes of one patient: Mean number: 3,002 ÷ 1,304 = 2.30; Identical volumes: 1 + (2.30 − 1) × 1 = 2.30, width × √2.30 = 1.52
 
-Before you trust a formula for an interval, look at what it treats as independent. If volumes of one patient, or findings that occur together, are counted as independent, the interval can be too narrow.
+LightAlign permits a check. Its authors drew whole patients, and they give the interval of another difference, the lead of their method over CT-CLIP with 200 pairs, for all 3,002 volumes, 0.014 to 0.028, and for one volume of each patient, 0.015 to 0.031 [Sun et al. 2026, Table S11]. The additional volumes shorten the interval by about a tenth. Independent volumes would have shortened it by a third. Counting patients is thus probably nearer to the truth than counting volumes. The published limits are rounded, so the ratio can lie between 1.0 and 1.3. The correlation $\rho$ itself is not reported for any encoder that we examined.
+
+> **Calculation.** Widths of the published intervals for 200 pairs: 3,002 volumes: 0.028 − 0.014 = 0.014; 1,293 volumes, one for each patient: 0.031 − 0.015 = 0.016; Independent volumes would give a ratio of √(3,002 ÷ 1,293) = 1.52, and 0.016 ÷ 0.014 = 1.14
+
+**To remember.** Before you trust a formula for an interval, look at what it treats as independent. If volumes of one patient, or findings that occur together, are counted as independent, the interval can be too narrow.
 
 ## 5. Leakage and choices on the test set
 
@@ -436,19 +467,23 @@ If two scans of one patient lie on both sides, the model can recognise the patie
 
 The error usually returns later, when somebody divides the *training part* again to choose settings. A division by volume then puts two reconstructions of one examination on both sides, and the internal test rewards memory.
 
-Divide by patient, each time that you divide.
+**To remember.** Divide by patient, each time that you divide.
 
 ### Selection on the test set
 
-Suppose that seven sentences are equally good, and you test all seven on the test set. By chance one of them scores highest, and if you report this one, your number is too high although no patient was seen in training. CT-CLIP’s authors tested seven kinds of sentences [Hamamci et al. 2024b, Surpassing supervised levels with CT-CLIP’s zero-shot multi-abnormality detection] and kept the best for all further experiments. The paper does not say on which scans. They may have been scans of the training part. The paper describes only the test sets for its evaluation, however, so we assume here that one of them was used. Another team states such a choice openly: for their test on the Merlin data set, the authors of NV-Reason-CT write that their question was selected on the same test scans [Myronenko et al. 2026, Section 5.2 Merlin dataset evaluation, ‘5.2.1 Merlin abnormality classification’]. If the seven were in truth equal, and if their errors were independent, the best would lie about 0.007 above the common valueBest of seven equal sentences \| The largest of seven independent normal values lies on average 1.35 standard errors above the mean \| Standard error for AUROC 0.73, 1,304 patients: 0.0052 \| 1.35 × 0.0052 = 0.007. In fact all seven were judged on the same patients, which makes their errors similar and the gain smaller. The value is thus a rough estimate of the effect of chance. If the errors of the findings are correlated, the mean is less certain (§4), and the effect is larger.
+Suppose that seven sentences are equally good, and you test all seven on the test set. By chance one of them scores highest, and if you report this one, your number is too high although no patient was seen in training. CT-CLIP’s authors tested seven kinds of sentences [Hamamci et al. 2024b, Surpassing supervised levels with CT-CLIP’s zero-shot multi-abnormality detection] and kept the best for all further experiments. The paper does not say on which scans. They may have been scans of the training part. The paper describes only the test sets for its evaluation, however, so we assume here that one of them was used. Another team states such a choice openly: for their test on the Merlin data set, the authors of NV-Reason-CT write that their question was selected on the same test scans [Myronenko et al. 2026, Section 5.2 Merlin dataset evaluation, ‘5.2.1 Merlin abnormality classification’]. If the seven were in truth equal, and if their errors were independent, the best would lie about 0.007 above the common value. In fact all seven were judged on the same patients, which makes their errors similar and the gain smaller. The value is thus a rough estimate of the effect of chance. If the errors of the findings are correlated, the mean is less certain (§4), and the effect is larger.
 
-CT-CLIP’s authors also chose their thresholds with a tenth of each test set [Hamamci et al. 2024b, Benchmarking the CT-CLIP models for multi-abnormality detection]. The paper does not say whether these scans were left out when the scores were calculated. We simulated the case in which they were not. The macro F1 and the weighted F1 came out too high by 0.001 to 0.004Threshold chosen on 300 of the 3,002 scored volumes \| Simulation with 400 repetitions, AUROC 0.73 and 0.87 \| Excess of the mean F1 over its value on new scans: 0.0014 to 0.0035. The excess is small because nine tenths of the scored scans played no part in the choice. If the same 300 scans served for the choice and for the score, the macro F1 would be too high by about 0.03.
+> **Calculation.** Best of seven equal sentences: The largest of seven independent normal values lies on average 1.35 standard errors above the mean; Standard error for AUROC 0.73, 1,304 patients: 0.0052; 1.35 × 0.0052 = 0.007
+
+CT-CLIP’s authors also chose their thresholds with a tenth of each test set [Hamamci et al. 2024b, Benchmarking the CT-CLIP models for multi-abnormality detection]. The paper does not say whether these scans were left out when the scores were calculated. We simulated the case in which they were not. The macro F1 and the weighted F1 came out too high by 0.001 to 0.004. The excess is small because nine tenths of the scored scans played no part in the choice. If the same 300 scans served for the choice and for the score, the macro F1 would be too high by about 0.03.
+
+> **Calculation.** Threshold chosen on 300 of the 3,002 scored volumes: Simulation with 400 repetitions, AUROC 0.73 and 0.87; Excess of the mean F1 over its value on new scans: 0.0014 to 0.0035
 
 Choices also occur in the training of an encoder. ULTRA’s authors chose the training step of their encoder on the 1,564 scans of the test set [Yu et al. 2026, Section 4.1 Training and Evaluation Datasets], and tested also on four other data sets. The same happens in probes. The authors of Jolia 2 state openly that the learning rate of the probe on CT-RATE was selected on the test set, for every model [Khlaut et al. 2026b, Table 6]. They also report the best of several ways of combining the features [Khlaut et al. 2026b, Appendix D Finding classification]. All models receive the same treatment, so their order is less affected than the level of their scores. VoxelFM’s authors show the alternative. They set aside 20% of the training part for the choice of the training step [Moreno-Aguado et al. 2026, Section 4.4 Model Selection] and used the test set for the final results.
 
 The more often a public test set is used, the more a field adapts to it as a whole. Every published idea that survived on CT-RATE did so on the same 1,304 patients. No single paper can correct this. The protection is a test on patients who played no part in the choices, best from a second data set.
 
-Make every choice on a part of the training patients, including the sentence, the threshold, and the learning rate. By our estimate, chance in one choice on all 3,002 scans of this test set adds about 0.01 or less, but the differences among the best encoders are often no larger. If only one of two models may choose its sentence, its advantage can be much larger.
+**To remember.** Make every choice on a part of the training patients, including the sentence, the threshold, and the learning rate. By our estimate, chance in one choice on all 3,002 scans of this test set adds about 0.01 or less, but the differences among the best encoders are often no larger. If only one of two models may choose its sentence, its advantage can be much larger.
 
 ### Knowledge from pretraining
 
@@ -456,7 +491,7 @@ Large encoders are trained on collections that others have assembled. Whether sc
 
 This is no leakage in the strict sense, as long as the patients differ. It is a reason to ask for a second hospital. §6 shows how much is lost there.
 
-Mark in every table which models were trained on data from the hospital of the test, and which had settings chosen on the test scans. A clean division of patients excludes neither.
+**To remember.** Mark in every table which models were trained on data from the hospital of the test, and which had settings chosen on the test scans. A clean division of patients excludes neither.
 
 ## 6. Published results
 
@@ -481,7 +516,9 @@ The table contains only published weights and only papers whose text or interval
 | VoxelFM, attention         |       3,039 |   0.574 |        0.798 |       – |     – |
 | COLIPRI, best of several   | about 1,560 |   0.612 |        0.826 |   0.862 |     – |
 
-**CT-CLIP and the Merlin model.** In all four zero-shot tests with both, CT-CLIP is better, by 0.06 to 0.14. In all four probes, the Merlin model is ahead, by up to 0.22AUROC of the Merlin model minus that of CT-CLIP \| Sentences: 0.662 − 0.733 = −0.071, 0.589 − 0.732 = −0.143, 0.650 − 0.711 = −0.061, 0.594 − 0.732 = −0.138 \| Probes: 0.766 − 0.763 = 0.003, 0.790 − 0.770 = 0.020, 0.798 − 0.574 = 0.224, 0.826 − 0.612 = 0.214. The two large leads rest on the low values of CT-CLIP that §2 found doubtful. JECT’s authors tested nearly the same scans in both ways: CT-CLIP leads by 0.14 with sentences and trails by 0.02 with a linear probe.
+**CT-CLIP and the Merlin model.** In all four zero-shot tests with both, CT-CLIP is better, by 0.06 to 0.14. In all four probes, the Merlin model is ahead, by up to 0.22. The two large leads rest on the low values of CT-CLIP that §2 found doubtful. JECT’s authors tested nearly the same scans in both ways: CT-CLIP leads by 0.14 with sentences and trails by 0.02 with a linear probe.
+
+> **Calculation.** AUROC of the Merlin model minus that of CT-CLIP: Sentences: 0.662 − 0.733 = −0.071, 0.589 − 0.732 = −0.143, 0.650 − 0.711 = −0.061, 0.594 − 0.732 = −0.138; Probes: 0.766 − 0.763 = 0.003, 0.790 − 0.770 = 0.020, 0.798 − 0.574 = 0.224, 0.826 − 0.612 = 0.214
 
 This is no clean comparison of the encoders. JECT’s authors gave all models sentences with the wording of CT-CLIP’s. How much this can matter is seen in the test of NV-Reason-CT, where another pair of sentences raised the Merlin model by 0.07 (§2). CT-CLIP still led there, also by 0.07. The reversal thus returns with other sentences, but its size depends on them.
 
@@ -516,9 +553,9 @@ Two sources with sentences are left out of the table. The papers on fVLM and HLI
 
 The study on CheapCT (§7) also gives probes, with 0.77 and 0.75 for CT-CLIP and 0.85 for COLIPRI [Liang et al. 2026b, Table 2]. They agree with the order of the table and are no row of it, because this probe reads features that were first reduced for a language model.
 
-Before you take a value from a table, look for the version of the encoder that was tested and for the team that ran the test. If the paper does not state them, mark the value.
+**To remember.** Before you take a value from a table, look for the version of the encoder that was tested and for the team that ran the test. If the paper does not state them, mark the value.
 
-If the order of two encoders changes between sentences and probes, do not name a winner. Ask first whether the sentences suited both encoders.
+**To remember.** If the order of two encoders changes between sentences and probes, do not name a winner. Ask first whether the sentences suited both encoders.
 
 ### Models near the top
 
@@ -528,15 +565,17 @@ Two results of *Jolia 2*, the successor of Jolia, look as if they belonged to th
 
 The same paper also gives 0.903 for Jolia 2 [Khlaut et al. 2026b, Table 2] and 0.869 for Jolia [Khlaut et al. 2026b, Table 2] on CT-RATE. These values come from a test of transfer between hospitals, whose probe was trained and tested with the authors’ own list of findings [Khlaut et al. 2026b, D.1 Cross-center transfer] and not with the 18 labels of CT-RATE. They therefore cannot be set beside 0.864, although model, scans, and authors are the same. Within that test, Jolia 2 is ahead of Jolia by 0.03 on CT-RATE and by 0.08 on scans of the chest from another hospital.
 
-A difference of 0.01 between scores of different papers near 0.87 does not decide between encoders. Choose by the test that resembles your use, or run both on your own patients.
+**To remember.** A difference of 0.01 between scores of different papers near 0.87 does not decide between encoders. Choose by the test that resembles your use, or run both on your own patients.
 
 ### Transfer to another hospital
 
-RAD-ChestCT shows what happens to the scores elsewhere. In the test of ORGANIC-3D, with sentences and without labels of either set, CT-CLIP falls to 0.625, or by 0.11 [Liu et al. 2026b, Table 1], Jolia to 0.666, or by 0.09 [Liu et al. 2026b, Table 1], and COLIPRI to 0.748, or by 0.07 [Liu et al. 2026b, Table 1]. Only the Merlin model does not lose, with 0.607 [Liu et al. 2026b, Table 1]Change of the AUROC from CT-RATE to RAD-ChestCT \| CT-CLIP: 0.625 − 0.732 = −0.107 \| COLIPRI: 0.748 − 0.822 = −0.074 \| Jolia: 0.666 − 0.753 = −0.087 \| Merlin model: 0.607 − 0.589 = +0.018. It had started low, and CT-RATE was a foreign data set for it as well. JECT’s authors found the same pattern in their own test, with losses of 0.05 to 0.11 [Ko et al. 2026, Table S13] and a small gain for the Merlin model. With a probe the Merlin model loses as well: in the test of COLIPRI’s authors it falls from 0.826 to 0.709 [Wald et al. 2025b, Table 1], or by 0.12. Its gain with sentences thus says little about its features.
+RAD-ChestCT shows what happens to the scores elsewhere. In the test of ORGANIC-3D, with sentences and without labels of either set, CT-CLIP falls to 0.625, or by 0.11 [Liu et al. 2026b, Table 1], Jolia to 0.666, or by 0.09 [Liu et al. 2026b, Table 1], and COLIPRI to 0.748, or by 0.07 [Liu et al. 2026b, Table 1]. Only the Merlin model does not lose, with 0.607 [Liu et al. 2026b, Table 1]. It had started low, and CT-RATE was a foreign data set for it as well. JECT’s authors found the same pattern in their own test, with losses of 0.05 to 0.11 [Ko et al. 2026, Table S13] and a small gain for the Merlin model. With a probe the Merlin model loses as well: in the test of COLIPRI’s authors it falls from 0.826 to 0.709 [Wald et al. 2025b, Table 1], or by 0.12. Its gain with sentences thus says little about its features.
+
+> **Calculation.** Change of the AUROC from CT-RATE to RAD-ChestCT: CT-CLIP: 0.625 − 0.732 = −0.107; COLIPRI: 0.748 − 0.822 = −0.074; Jolia: 0.666 − 0.753 = −0.087; Merlin model: 0.607 − 0.589 = +0.018
 
 The fall has several causes that cannot be separated with these data. The scanners and the patients differ. So do the labels, which were made by rules in one case and by a language model in the other. Sixteen findings after a translation are not the same as eighteen. A loss of 0.07 to 0.11 therefore does not measure what the *encoder* alone loses, which may be less or more. It is far larger than the uncertainties of §4. The order of the four models stays the same in the test of ORGANIC-3D.
 
-An encoder can lose about 0.1 of its AUROC in another hospital. Test the candidates on scans from the place where they will be used.
+**To remember.** An encoder can lose about 0.1 of its AUROC in another hospital. Test the candidates on scans from the place where they will be used.
 
 Published AUROCs on RAD-ChestCT and on the Merlin data set (December 2026)
 
@@ -562,7 +601,7 @@ The result of §2 returns on the abdomen. For the Merlin model on its own data s
 
 The labels are part of the test as well. In the test of ORGANIC-3D’s authors, the new labels lower every score in this table by 0.02 to 0.05.
 
-The labels are part of the test. Before you compare two scores on the same scans, make sure that both were calculated with the same labels.
+**To remember.** The labels are part of the test. Before you compare two scores on the same scans, make sure that both were calculated with the same labels.
 
 ### Questions before a comparison
 
@@ -598,9 +637,9 @@ The table lists other results that appear in comparisons, with what must be know
 
 By the column of F1 alone, HLIP with 0.755 would be the best model of all, ahead of NV-Reason-CT with 0.614. Its AUROC is lower by 0.08. §3 explains the contradiction: the two numbers are different averages.
 
-Sort such a table by the kind of F1 before you sort it by value.
+**To remember.** Sort such a table by the kind of F1 before you sort it by value.
 
-Published scores support statements within one test. Across tests, trust only an order that returns when other teams repeat the comparison.
+**To remember.** Published scores support statements within one test. Across tests, trust only an order that returns when other teams repeat the comparison.
 
 ## 7. Encoder scores as forecasts
 
@@ -619,17 +658,21 @@ Figure 5 shows the nine results. The variant with the lowest AUROC, 0.72, has th
 
 **Figure 5.** Nine variants of six encoders on CT-RATE. The better the probe, the better the reports of a language model trained on the features. The dashed lines show the F1 that remains when the scan is replaced. *Try:* select a variant to read its values, or change to the score of whole reports, GREEN. *Simplified:* the points use the rounded values of the publication, and the lines are means over all variants.
 
-The saving is large. On one GPU the probe took 14 seconds for one variant and 49 for another, and the training and evaluation of the report generator 10.7 and 14.9 hours [Liang et al. 2026b, Section 5.7 Cost], about 2,800 and 1,100 times as longTraining of a report generator against a probe \| 10.7 hours × 3,600 ÷ 14 seconds = 2,751 \| 14.9 hours × 3,600 ÷ 49 seconds = 1,095.
+The saving is large. On one GPU the probe took 14 seconds for one variant and 49 for another, and the training and evaluation of the report generator 10.7 and 14.9 hours [Liang et al. 2026b, Section 5.7 Cost], about 2,800 and 1,100 times as long.
 
-If an inexpensive test is to replace an expensive one, let both judge the same candidates and compare the two orders. The rank correlation measures how far they agree as a whole. It can be high although the order of the best is wrong, so compare the best candidates separately.
+> **Calculation.** Training of a report generator against a probe: 10.7 hours × 3,600 ÷ 14 seconds = 2,751; 14.9 hours × 3,600 ÷ 49 seconds = 1,095
+
+**To remember.** If an inexpensive test is to replace an expensive one, let both judge the same candidates and compare the two orders. The rank correlation measures how far they agree as a whole. It can be high although the order of the best is wrong, so compare the best candidates separately.
 
 ### Limits of the forecast
 
-Nine points are few, and they are not nine independent encoders. Three encoders appear twice. As an illustration, a rank correlation of 0.90 with nine independent points would have a 95% interval from about 0.48 to 0.9895% interval of a rank correlation of 0.90 with nine points \| Fisher’s transformation, standard error for ranks after Bonett and Wright: √((1 + 0.90² ÷ 2) ÷ (9 − 3)) = 0.48 \| 0.48 to 0.98. The authors themselves speak of a wide interval [Liang et al. 2026b, Section 5.1 Forecast agreement]. In their study the forecast was nevertheless useful: the encoder that the probe ranked first reached 95 to 100% of the best score in the expensive tests [Liang et al. 2026b, Section 5.1 Forecast agreement]. The figure also shows where the forecast fails to help. Among the four best variants the probe differs by 0.01, and it cannot say which is best.
+Nine points are few, and they are not nine independent encoders. Three encoders appear twice. As an illustration, a rank correlation of 0.90 with nine independent points would have a 95% interval from about 0.48 to 0.98. The authors themselves speak of a wide interval [Liang et al. 2026b, Section 5.1 Forecast agreement]. In their study the forecast was nevertheless useful: the encoder that the probe ranked first reached 95 to 100% of the best score in the expensive tests [Liang et al. 2026b, Section 5.1 Forecast agreement]. The figure also shows where the forecast fails to help. Among the four best variants the probe differs by 0.01, and it cannot say which is best.
+
+> **Calculation.** 95% interval of a rank correlation of 0.90 with nine points: Fisher’s transformation, standard error for ranks after Bonett and Wright: √((1 + 0.90² ÷ 2) ÷ (9 − 3)) = 0.48; 0.48 to 0.98
 
 The conditions of the study limit it as well. Both tests used the same data set and the same 18 findings, so agreement is easier than it would be with another hospital or another task. The F1 of the reports was read at the training step with the best result on the test data [Liang et al. 2026b, C.2 Implementation details], and the probe in the same way [Liang et al. 2026b, C.3 Probe readout and training], which §5 warns against. Each language model was trained once. On the Merlin data set, four variants were too few for a correlation [Liang et al. 2026b, Section 5.6 Generality to Merlin Dataset]. With one language model, the forecast of GREEN, a score for the content of whole reports, fell to 0.50 [Liang et al. 2026b, Section 5.2 Across backbones]. The authors call their method a forecast and no replacement for the training [Liang et al. 2026b, Section 6 Discussion].
 
-On the evidence of this one study, use a probe to exclude clearly weak encoders, and train the language model for the best few. The probe could not choose among these.
+**To remember.** On the evidence of this one study, use a probe to exclude clearly weak encoders, and train the language model for the best few. The probe could not choose among these.
 
 ### The score with an exchanged scan
 
@@ -638,9 +681,13 @@ An F1 of 0.42, the mean of the nine variants, sounds moderate. To see what the i
 - **Noise.** Random numbers with the same mean and variance as the real features. The F1 fell to 0.20 [Liang et al. 2026b, Section 5.5 The floor control].
 - **An exchanged scan.** The features of another patient. The F1 fell to 0.28.
 
-A language model that sees the wrong patient still writes a plausible report. It mentions the common findings, and by chance some of them are right. Two thirds of the mean score can thus be reached without the patient. The right scan adds 0.14The F1 with the right scan above the two floors \| 0.42 − 0.20 = 0.22 above noise \| 0.42 − 0.28 = 0.14 above an exchanged scan.
+A language model that sees the wrong patient still writes a plausible report. It mentions the common findings, and by chance some of them are right. Two thirds of the mean score can thus be reached without the patient. The right scan adds 0.14.
 
-The distance to this *floor* has to be read beside the score. It does not divide the correct findings into guessed and seen ones. Even a system that finds everything would score about 0.19 with exchanged scans, the mean share of the findings, because patients share findings. For the weakest variant, with 0.31, the floor was equally high [Liang et al. 2026b, Table 9]: by this measure, the right scan gave no better reports than a wrong one. For the three best, the distance was about 0.2 [Liang et al. 2026b, Table 9]. Scores that count common words did not notice the exchange. They stayed almost as high as with the right scan [Liang et al. 2026b, Section 5.5 The floor control]. GREEN, which is meant to judge the clinical content of whole reports, hardly noticed it either. Its mean over the nine variants is 0.31 with the right scanMeans of the nine variants, whole reports \| F1: 0.42 \| GREEN: (0.25 + 0.30 + 0.30 + 0.31 + 0.32 + 0.31 + 0.32 + 0.33 + 0.35) ÷ 9 = 0.31 and 0.29 with an exchanged one [Liang et al. 2026b, Table 2], and the authors also describe this gain as small [Liang et al. 2026b, D.2 Floor control per encoder]. With noise it falls to 0.12 [Liang et al. 2026b, Table 2], and the authors count GREEN, like the F1, among the scores that fall without the right scan [Liang et al. 2026b, Section 5.5 The floor control].
+> **Calculation.** The F1 with the right scan above the two floors: 0.42 − 0.20 = 0.22 above noise; 0.42 − 0.28 = 0.14 above an exchanged scan
+
+The distance to this *floor* has to be read beside the score. It does not divide the correct findings into guessed and seen ones. Even a system that finds everything would score about 0.19 with exchanged scans, the mean share of the findings, because patients share findings. For the weakest variant, with 0.31, the floor was equally high [Liang et al. 2026b, Table 9]: by this measure, the right scan gave no better reports than a wrong one. For the three best, the distance was about 0.2 [Liang et al. 2026b, Table 9]. Scores that count common words did not notice the exchange. They stayed almost as high as with the right scan [Liang et al. 2026b, Section 5.5 The floor control]. GREEN, which is meant to judge the clinical content of whole reports, hardly noticed it either. Its mean over the nine variants is 0.31 with the right scan and 0.29 with an exchanged one [Liang et al. 2026b, Table 2], and the authors also describe this gain as small [Liang et al. 2026b, D.2 Floor control per encoder]. With noise it falls to 0.12 [Liang et al. 2026b, Table 2], and the authors count GREEN, like the F1, among the scores that fall without the right scan [Liang et al. 2026b, Section 5.5 The floor control].
+
+> **Calculation.** Means of the nine variants, whole reports: F1: 0.42; GREEN: (0.25 + 0.30 + 0.30 + 0.31 + 0.32 + 0.31 + 0.32 + 0.33 + 0.35) ÷ 9 = 0.31
 
 **The constructed scan, exchanged.** Suppose that the language model receives the features of another patient instead of the constructed scan. It may still write “pulmonary nodule”, because 45% of the scans in CT-RATE have this label, and be credited with a correct finding. It will hardly write “small pericardial effusion”, which occurs in 7%. Rare findings show whether a system looks at the patient.
 
@@ -648,7 +695,7 @@ This test needs no further training, only a second set of reports. It should acc
 
 A related test used 2,270 questions about places in 405 chest CT volumes [Kilicarslan 2026, Abstract]. Claude Opus 5.5, a general model by Anthropic, scored 60.9% without the images, and CT-CHAT, a published model for chest CT, 49.7% with them [Kilicarslan 2026, Abstract]. These are two different models, and the images helped both. Access to the scans through a viewer raised the result of Opus by 7.4 points [Kilicarslan 2026, Abstract] and the images raised that of CT-CHAT, in a run by the same author, by 2.7 [Kilicarslan 2026, Abstract]. The answers were judged by three language models, two of them Claude models [Kilicarslan 2026, Section 2 Methods, ‘Jury’]. Lecture 4.4 examines the test.
 
-Score every report generator a second time with the scans exchanged between patients. A clear difference is evidence that it uses the scan. To choose between two systems, look at the score as well, because the floor also depends on how often a system reports a finding. A good probe does not replace this test, because it shows what the features contain and not what the finished system uses.
+**To remember.** Score every report generator a second time with the scans exchanged between patients. A clear difference is evidence that it uses the scan. To choose between two systems, look at the score as well, because the floor also depends on how often a system reports a finding. A good probe does not replace this test, because it shows what the features contain and not what the finished system uses.
 
 ## 8. Summary
 
@@ -660,7 +707,7 @@ Score every report generator a second time with the scans exchanged between pati
 - **Only results within one test can be compared.** The order of CT-CLIP and the Merlin model reverses between sentences and probes, and the size of this reversal depends on the sentences. COLIPRI’s lead over both returns in every test on CT-RATE (§6).
 - **A probe is a useful forecast.** In one study with nine variants, it ordered encoders almost as the training of a report generator did. A report about the wrong patient still reached an F1 of 0.28 (§7).
 
-When you read a table of encoders, examine the scans, the labels, the protocol, the kind of F1, and the choices on the test set. Compare the models only if these agree, and count the uncertainty by patient.
+**To remember.** When you read a table of encoders, examine the scans, the labels, the protocol, the kind of F1, and the choices on the test set. Compare the models only if these agree, and count the uncertainty by patient.
 
 ## 9. Open questions
 
@@ -676,7 +723,7 @@ When you read a table of encoders, examine the scans, the labels, the protocol, 
 
 **Which test predicts use?** All scores in this lecture were obtained afterwards, with stored scans. Studies with radiologists have begun. In a randomised trial with 12 radiologists, help from the model CARE raised the diagnostic accuracy from 78.3% to 91.5% [Zhuang et al. 2026, Abstract]. The developers of CARE ran the trial themselves, at one hospital, with 310 cases [Zhuang et al. 2026, Section 3 Discussion] of head, chest, and abdomen [Zhuang et al. 2026, Cohort composition and study design]. Each radiologist read the same cases with and without the model, four weeks apart [Zhuang et al. 2026, Cohort composition and study design]. The trial thus measured how well they read, and not the effect on patients. Lecture 5.2 describes it. Whether an encoder with an AUROC of 0.87 helps more in a department than one with 0.83 has not been examined in any work we hold.
 
-The largest gaps are in the tests and not in the models. Labels from the image, results by subgroup, and calibration would each add more than another decimal of the mean AUROC.
+**To remember.** The largest gaps are in the tests and not in the models. Labels from the image, results by subgroup, and calibration would each add more than another decimal of the mean AUROC.
 
 ## 10. Check yourself
 
@@ -739,9 +786,9 @@ Table of evidence
 | Rank correlation 0.90 of probe and report                 | CheapCT’s authors, mostly others’ encoders, with a combination and a reduction of tokens of their own | nine variants, one training each                  | CT-RATE, internal                                              |
 | F1 of 0.28 with an exchanged scan                         | CheapCT’s authors                                                                                     | mean of the nine variants                         | CT-RATE, internal                                              |
 
-Separate what was calculated from what was measured, and look at the last column. Most measured results here come from one data set, which is internal for some of the models.
+**To remember.** Separate what was calculated from what was measured, and look at the last column. Most measured results here come from one data set, which is internal for some of the models.
 
-The lecture shows well how a score can mislead, and only roughly which encoder is best.
+**To remember.** The lecture shows well how a score can mislead, and only roughly which encoder is best.
 
 ## Further reading
 

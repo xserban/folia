@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f3-2-attention-and-alternatives/ · Version 0.21 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Yuan et al. 2025a, Section 3.1 Background], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how attention works, why it becomes expensive with long contexts, and which designs reduce its cost. Each design is examined by the same four questions: what it saves, what is lost, what the evidence is, and at which scale it was obtained. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the results of single studies and consequences for other parts of a model). Closed boxes hold derivations and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and 1.2.*
+Text in square brackets, such as [Yuan et al. 2025a, Section 3.1 Background], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how attention works, why it becomes expensive with long contexts, and which designs reduce its cost. Each design is examined by the same four questions: what it saves, what is lost, what the evidence is, and at which scale it was obtained. This lecture builds on 1.1 and 1.2.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ Many alternatives have been proposed, and new ones appear every few months. They
 
 **Outline.** The background section explains attention with a small example, derives the cache from it, and introduces the running example and four questions that are asked of every design. §1 makes the entries of the cache smaller, and §2 makes them fewer. In §3 the model reads only a part of the cache. §4 replaces the cache by a memory of fixed size, and §5 explains how such a layer is trained efficiently. §6 combines both kinds of layer in one model. §7 compares all designs on one server and discusses how to choose.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Every alternative to full attention keeps less of the past or reads less of it. Ask of each one which information the model can no longer find.
+**To remember.** Every alternative to full attention keeps less of the past or reads less of it. Ask of each one which information the model can no longer find.
 
 ## Background: how a token reads the others
 
@@ -29,7 +28,9 @@ Inside the model each token is represented by a vector. In an attention layer, t
 
 A token compares its query with the key of every earlier token, and with its own. The comparison is a dot product: the numbers of the two vectors are multiplied in pairs and added up. A large result, called the *score*, means that the two vectors point in a similar direction. The softmax then converts all scores into positive weights that add up to 1. The output is the average of the values with these weights.
 
-A small example has vectors of two numbers and three tokens to read. The query is (2, 1), and the keys are (2, 0), (0, 1), and (1, 1). The scores are 4, 1, and 3, and the softmax converts them into weights of about 0.71, 0.04, and 0.26. If the values are the single numbers 10, 20, and 30, the output is 15.5.The small example \| Scores: 2 × 2 + 1 × 0 = 4, 2 × 0 + 1 × 1 = 1, 2 × 1 + 1 × 1 = 3 \| Weights: e⁴, e¹, and e³ divided by their sum, 77.4, or 0.705, 0.035, and 0.259 \| Output: 0.705 × 10 + 0.035 × 20 + 0.259 × 30 = 15.5 The first token receives the largest weight, but no token is ignored completely.
+A small example has vectors of two numbers and three tokens to read. The query is (2, 1), and the keys are (2, 0), (0, 1), and (1, 1). The scores are 4, 1, and 3, and the softmax converts them into weights of about 0.71, 0.04, and 0.26. If the values are the single numbers 10, 20, and 30, the output is 15.5. The first token receives the largest weight, but no token is ignored completely.
+
+> **Calculation.** The small example: Scores: 2 × 2 + 1 × 0 = 4, 2 × 0 + 1 × 1 = 1, 2 × 1 + 1 × 1 = 3; Weights: e⁴, e¹, and e³ divided by their sum, 77.4, or 0.705, 0.035, and 0.259; Output: 0.705 × 10 + 0.035 × 20 + 0.259 × 30 = 15.5
 
 In symbols, for a query $\mathbf q$ and the keys $\mathbf k_j$ and values $\mathbf v_j$ of the tokens $j$ that can be read,
 
@@ -41,7 +42,7 @@ Here $\mathbf o$ is the output, $w_j$ the weight of token $j$, and $d$ the numbe
 
 Two properties of this rule are important for all that follows. The weights are calculated anew for each query, so any earlier token can become relevant at any time. And the number of comparisons for a token equals the number of tokens before it. In a text of $s$ tokens these are about $s^2/2$ comparisons in all, so twice the length requires four times the work.
 
-Attention is a weighted average. The query and the keys determine the weights, and the values supply the content.
+**To remember.** Attention is a weighted average. The query and the keys determine the weights, and the values supply the content.
 
 ### Heads, layers, and the cache
 
@@ -51,17 +52,21 @@ In training, and when a prompt is processed (*prefill*), all tokens are known an
 
 The two situations have different limits. In training and prefill, attention is limited by arithmetic, and the number of comparisons counts. In decode it is limited by memory: each step has to load the entire cache [Yuan et al. 2025a, Section 3.1 Background] for a single token. A design can improve one of the two without the other, so it is always necessary to ask which one is meant.
 
-Keys and values are kept for every token, layer, and head, and each decode step reads all of them. Queries are used once and are not kept.
+**To remember.** Keys and values are kept for every token, layer, and head, and each decode step reads all of them. Queries are used once and are not kept.
 
 ### The running example
 
 The lecture continues with the model of Lecture 1.1, which has 70 billion parameters, 80 layers, and a width of 8,192. Its attention has 64 query heads of 128 numbers each. As in Llama 3 70B [Grattafiori et al. 2024, Table 3], there are only 8 heads of keys and values, a design that §1 explains. For each token the cache holds 327,680 bytes.
 
-What changes is the context. Lecture 1.1 used 4,096 tokens. Here every user has 131,072 tokens, usually written 128K. The cache of one user then occupies 42.9 GB, almost a third of the 140 GB of the weights.Cache of one user in the running example \| One token: 2 × 80 layers × 8 heads × 128 numbers × 2 bytes = 327,680 bytes \| 131,072 tokens × 327,680 bytes = 42.9 GB \| 42.9 GB ÷ 140 GB = 31% Weights and cache no longer fit into the two H100s of Lecture 1.1, so the machine here is a server with eight of them. Together they have 640 GB of memory, which they read at 26.8 TB/s at most. In training, attention at this length would require 515 billion operations for each token, more than the 420 billion of all other parts together (see Lecture 1.1 §1).Operations for a token in training \| Attention: 6 × 80 layers × 131,072 tokens × 8,192 = 515 billion \| All other parts: 6 × 70 billion parameters = 420 billion
+What changes is the context. Lecture 1.1 used 4,096 tokens. Here every user has 131,072 tokens, usually written 128K. The cache of one user then occupies 42.9 GB, almost a third of the 140 GB of the weights. Weights and cache no longer fit into the two H100s of Lecture 1.1, so the machine here is a server with eight of them. Together they have 640 GB of memory, which they read at 26.8 TB/s at most. In training, attention at this length would require 515 billion operations for each token, more than the 420 billion of all other parts together (see Lecture 1.1 §1).
+
+> **Calculation.** Cache of one user in the running example: One token: 2 × 80 layers × 8 heads × 128 numbers × 2 bytes = 327,680 bytes; 131,072 tokens × 327,680 bytes = 42.9 GB; 42.9 GB ÷ 140 GB = 31%
+
+> **Calculation.** Operations for a token in training: Attention: 6 × 80 layers × 131,072 tokens × 8,192 = 515 billion; All other parts: 6 × 70 billion parameters = 420 billion
 
 In the following sections the same model is equipped with other kinds of attention. These variants are calculated and were never trained, so they show what a design costs, whereas its effect on quality can be learned only from published experiments.
 
-With a context of 128K tokens, the cache of one user occupies 42.9 GB in the running example, and every new token requires reading all of it.
+**To remember.** With a context of 128K tokens, the cache of one user occupies 42.9 GB in the running example, and every new token requires reading all of it.
 
 Symbols and terms
 
@@ -81,7 +86,7 @@ These symbols agree with those of Lecture 1.1. The last three are added here.
 
 **Tests of long contexts.** A needle-in-a-haystack test hides a fact in a long text and asks for it. RULER is a collection of such tasks at fixed lengths. LongBench contains tasks on long documents. Perplexity measures how well a model predicts a text, and a lower value is better.
 
-Two sizes occur in every estimate: the bytes for each token over all layers, and the number of tokens in the context.
+**To remember.** Two sizes occur in every estimate: the bytes for each token over all layers, and the number of tokens in the context.
 
 ### Four ways to reduce the cost
 
@@ -103,7 +108,7 @@ To compare such different designs, the lecture asks the same four questions of e
 - **What is the evidence?** Who compared it with what, and on which tasks.
 - **At which scale?** The size of the models in the comparison, and the length of the context. Lecture 3.0 §6 explains why a result on small models does not prove the same for a large one.
 
-Compare designs by the same four questions: what is saved, what is lost, what the evidence is, and at which scale it was obtained.
+**To remember.** Compare designs by the same four questions: what is saved, what is lost, what the evidence is, and at which scale it was obtained.
 
 ## 1. Smaller entries
 
@@ -119,7 +124,9 @@ In multi-head attention the running example would keep 64 keys and 64 values for
 
 *Grouped-query attention* (GQA) lies between the two. The query heads are divided into groups, and each group shares one key and one value. Llama 3 uses it with 8 key-value heads, “to improve inference speed and to reduce the size of” the caches [Grattafiori et al. 2024, Section 3.2 Model Architecture]. In the running example, eight query heads share each key.
 
-The table applies the three designs, and the latent attention of the next subsection, to the running example with 128K tokens for one user.The rows of the table \| Numbers: 2 × 64 × 128 = 16,384, 2 × 8 × 128 = 2,048, 2 × 1 × 128 = 256, and 512 + 64 = 576 \| Bytes for each token: numbers × 2 bytes × 80 layers \| Cache: bytes for each token × 131,072 tokens
+The table applies the three designs, and the latent attention of the next subsection, to the running example with 128K tokens for one user.
+
+> **Calculation.** The rows of the table: Numbers: 2 × 64 × 128 = 16,384, 2 × 8 × 128 = 2,048, 2 × 1 × 128 = 256, and 512 + 64 = 576; Bytes for each token: numbers × 2 bytes × 80 layers; Cache: bytes for each token × 131,072 tokens
 
 | Design                                                    | Query heads for each key | Numbers for each token and layer | Bytes for each token, all layers | Cache of one user |
 |:----------------------------------------------------------|-------------------------:|---------------------------------:|---------------------------------:|------------------:|
@@ -130,17 +137,19 @@ The table applies the three designs, and the latent attention of the next subsec
 
 Such an estimate requires only the published shape of a model: 2 × layers × heads of keys and values × numbers in a head × bytes of a number.
 
-Sharing divides the cache by the number of query heads that use the same key. The size follows from the shape of the model and can be estimated before anything is trained.
+**To remember.** Sharing divides the cache by the number of query heads that use the same key. The size follows from the shape of the model and can be estimated before anything is trained.
 
 ### Latent attention
 
 Sharing removes whole keys and values. Another possibility is to keep them all, but in compressed form. DeepSeek’s *multi-head latent attention* (MLA) does this. From each token it computes one short vector, the *latent*, and stores only this. The key and the value of every head are obtained from the latent by a multiplication with a matrix that belongs to the head. The authors call it a low-rank joint compression of keys and values [DeepSeek-AI et al. 2024a, Section 2.1 Multi-Head Latent Attention: Boosting Inference Efficiency, ‘2.1.2 Low-Rank K…]. *Low rank* means that a few hundred numbers determine all keys and values of a token.
 
-DeepSeek-V3 stores 512 numbers for the latent and 64 for a second, small key [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’] that carries the position of the token. The entry has 576 numbers, whereas 128 heads with keys and values of their own would need 32,768, or 57 times as many.DeepSeek-V3 with and without latent attention \| 2 × 128 heads × 128 numbers = 32,768 \| 32,768 ÷ 576 = 57
+DeepSeek-V3 stores 512 numbers for the latent and 64 for a second, small key [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’] that carries the position of the token. The entry has 576 numbers, whereas 128 heads with keys and values of their own would need 32,768, or 57 times as many.
+
+> **Calculation.** DeepSeek-V3 with and without latent attention: 2 × 128 heads × 128 numbers = 32,768; 32,768 ÷ 576 = 57
 
 Taken literally, this saves memory at an unreasonable price. At every step, the keys and values of all earlier tokens would have to be expanded again. The solution is a rearrangement. The score is the product of a query, the expansion matrix, and a latent. It does not matter in which order these are multiplied. The matrix can therefore be applied to the one query of the new token, instead of to 131,072 latents. The matrix is absorbed into the query, and the keys and values need not be computed [DeepSeek-AI et al. 2024a, Appendix C Full Formulas of MLA]. In this form, all heads search directly in the same latents. Latent attention thus resembles multi-query attention with an entry of 576 numbers in place of 256.
 
-Latent attention stores one compressed vector for all heads. It is efficient in decode because the expansion is moved from the many stored tokens to the single query.
+**To remember.** Latent attention stores one compressed vector for all heads. It is efficient in decode because the expansion is moved from the many stored tokens to the single query.
 
 Why the expansion can be moved
 
@@ -152,11 +161,13 @@ $$
 
 The left side applies $W_i$ to every stored token. The right side applies its transpose once to the query, and then needs only a dot product for each token. The values are treated in the same way: the weighted average is taken over the latents, and the result is expanded once at the end.
 
-In the running example, expanding the keys and values of one stored token in one layer would take 16.8 million operations. In the rearranged form a stored token takes 139,264 operations, about 120 times fewer. The expansion of the query and of the output takes as much as that of a single token, once for each step.Expansion and rearranged form \| Expansion of keys and values: 2 × 2 × 512 × 8,192 = 16,777,216 operations \| Rearranged: 64 heads × (2 × 576 for the score + 2 × 512 for the average) = 139,264 \| 16,777,216 ÷ 139,264 = 120
+In the running example, expanding the keys and values of one stored token in one layer would take 16.8 million operations. In the rearranged form a stored token takes 139,264 operations, about 120 times fewer. The expansion of the query and of the output takes as much as that of a single token, once for each step.
+
+> **Calculation.** Expansion and rearranged form: Expansion of keys and values: 2 × 2 × 512 × 8,192 = 16,777,216 operations; Rearranged: 64 heads × (2 × 576 for the score + 2 × 512 for the average) = 139,264; 16,777,216 ÷ 139,264 = 120
 
 In prefill the advantage disappears, because there are as many queries as stored tokens. Keys and values are then computed once for each token and used in the ordinary way. For DeepSeek-V3.2, a separate form with keys of its own for every head is more efficient for short prompts [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.3 Inference Costs].
 
-Move an expansion to the side with fewer vectors: to the query in decode, and to the stored tokens in prefill.
+**To remember.** Move an expansion to the side with fewer vectors: to the query in decode, and to the stored tokens in prefill.
 
 Position and the compressed key
 
@@ -164,19 +175,23 @@ Attention itself does not know the order of the tokens. Most models supply it by
 
 DeepSeek therefore separates the two tasks. The compressed part is not rotated. Position is carried by a small additional key of 64 numbers, which is shared by all heads, rotated, and stored beside the latent. The score is the sum of both parts. This explains why an entry has 512 + 64 = 576 numbers.
 
-Latent attention can be rearranged only if nothing that depends on the stored token stands between query and latent. Position therefore needs a key of its own.
+**To remember.** Latent attention can be rearranged only if nothing that depends on the stored token stands between query and latent. Position therefore needs a key of its own.
 
 ### Operations for each byte
 
 A smaller entry has a second effect, which concerns the balance between memory and arithmetic. Lecture 1.1 §2 introduced the arithmetic intensity, the number of operations for each byte read. An H100 can perform about 295 operations while one byte arrives. Work below this balance point is limited by the memory.
 
-In multi-head attention each stored number is used by one head, for one multiplication and one addition. With 2 bytes for a number this is 1 operation for each byte, so the compute units are almost idle. If eight heads share a key, the same byte serves eight queries, and the intensity is 8. In latent attention all 64 heads use every byte, and each head uses 576 numbers for the score and 512 for the average, in place of 128 and 128. The intensity therefore rises to 121.Operations for each byte \| Shared or separate heads: 64 heads × 4 × 128 = 32,768 operations for each stored token and layer \| Divided by the bytes: 32,768, 4,096, and 512 give 1, 8, and 64 \| Latent: 139,264 ÷ 1,152 = 121 \| Balance point of an H100: 989 ÷ 3.35 = 295 Figure 2 compares the four designs.
+In multi-head attention each stored number is used by one head, for one multiplication and one addition. With 2 bytes for a number this is 1 operation for each byte, so the compute units are almost idle. If eight heads share a key, the same byte serves eight queries, and the intensity is 8. In latent attention all 64 heads use every byte, and each head uses 576 numbers for the score and 512 for the average, in place of 128 and 128. The intensity therefore rises to 121. Figure 2 compares the four designs.
+
+> **Calculation.** Operations for each byte: Shared or separate heads: 64 heads × 4 × 128 = 32,768 operations for each stored token and layer; Divided by the bytes: 32,768, 4,096, and 512 give 1, 8, and 64; Latent: 139,264 ÷ 1,152 = 121; Balance point of an H100: 989 ÷ 3.35 = 295
 
 **Figure 2.** Entries shared by more heads need fewer bytes, and each byte that is read serves more operations. The first chart shows the bytes of cache for each token in the running example, the second the operations for each byte during decode, with the balance point of an H100 at 295. Latent attention needs 28% of the bytes of the grouped design and performs 15 times as many operations with each of them. *Try:* switch to 128 heads, as in DeepSeek-V3. The entry of latent attention stays the same, and its intensity doubles to 242. *Simplified:* only attention is counted, with 16-bit numbers and peak rates.
 
-A higher intensity is an advantage only while memory is the limit. The operations themselves have to be paid for as well. For one step at 128K tokens, latent attention performs 4.25 times the operations of the grouped design in the running example. It is still faster, because reading its cache takes 0.45 ms on the server instead of 1.6 ms, and the operations fit into this time.Attention in one step for one user \| Operations: 139,264 ÷ 32,768 = 4.25 \| Reading: 12.1 GB ÷ 26.8 TB/s = 0.45 ms, and 42.9 GB ÷ 26.8 TB/s = 1.6 ms \| Computing, latent: 80 × 131,072 × 139,264 = 1.46 trillion operations, ÷ 7,912 TFLOP/s = 0.18 ms
+A higher intensity is an advantage only while memory is the limit. The operations themselves have to be paid for as well. For one step at 128K tokens, latent attention performs 4.25 times the operations of the grouped design in the running example. It is still faster, because reading its cache takes 0.45 ms on the server instead of 1.6 ms, and the operations fit into this time.
 
-Sharing moves attention towards the balance point, since each byte serves more heads. Calculate the operations as well as the bytes, since latent attention needs more of them.
+> **Calculation.** Attention in one step for one user: Operations: 139,264 ÷ 32,768 = 4.25; Reading: 12.1 GB ÷ 26.8 TB/s = 0.45 ms, and 42.9 GB ÷ 26.8 TB/s = 1.6 ms; Computing, latent: 80 × 131,072 × 139,264 = 1.46 trillion operations, ÷ 7,912 TFLOP/s = 0.18 ms
+
+**To remember.** Sharing moves attention towards the balance point, since each byte serves more heads. Calculate the operations as well as the bytes, since latent attention needs more of them.
 
 ### Saving, loss, and evidence
 
@@ -188,7 +203,7 @@ Sharing moves attention towards the balance point, since each byte serves more h
 
 **Scale.** The comparisons of latent attention were made at about 16 and 250 billion parameters, of which about 2.5 and 21.5 to 25 billion [DeepSeek-AI et al. 2024a, Table 9] are active for a token, and those of shared heads at about 7 billion, all of them active. Both designs are used at much larger sizes, for example in Llama 3.1 405B and in Kimi K2 with one trillion parameters, but such use does not show what the design has cost in quality.
 
-Prefer latent attention to strong sharing where quality matters. Both keep every token within reach, but in DeepSeek’s comparisons the scores fell with sharing, whereas latent attention equalled or exceeded separate heads on most tests.
+**To remember.** Prefer latent attention to strong sharing where quality matters. Both keep every token within reach, but in DeepSeek’s comparisons the scores fell with sharing, whereas latent attention equalled or exceeded separate heads on most tests.
 
 #### Results of the comparisons (research level)
 
@@ -227,11 +242,13 @@ DeepSeek’s report on V4.1-Flash, a model with 552 billion parameters, describe
 - **The tokens.** In the first half of the model, one entry stands for two tokens [DeepSeek-AI et al. 2026b, Section 4.2 Pre-Training Setups, ‘4.2.1 Model Setups’]. In the second half, every token has its own.
 - **The layers.** Only 4 of the 40 layers keep such entries. Another 34 have queries of their own but read the entries of an earlier layer. The remaining two, at the beginning, read only a window of recent tokens.
 
-Of the four layers with entries, three lie in the first half and one in the second. For each token, the model thus keeps 3 × ½ + 1 = 2.5 entries, or 890 bytes. This equals the figure in the report [DeepSeek-AI et al. 2026b, Abstract]. DeepSeek-V3 keeps 70,272 bytes, 79 times as many.Two caches \| DeepSeek-V4.1-Flash: 2.5 entries × 356 bytes = 890 bytes for each token \| DeepSeek-V3: 61 layers × 576 numbers × 2 bytes = 70,272 \| 70,272 ÷ 890 = 79 \| 131,072 tokens: 117 MB and 9.2 GB Figure 3 shows where the entries lie.
+Of the four layers with entries, three lie in the first half and one in the second. For each token, the model thus keeps 3 × ½ + 1 = 2.5 entries, or 890 bytes. This equals the figure in the report [DeepSeek-AI et al. 2026b, Abstract]. DeepSeek-V3 keeps 70,272 bytes, 79 times as many. Figure 3 shows where the entries lie.
+
+> **Calculation.** Two caches: DeepSeek-V4.1-Flash: 2.5 entries × 356 bytes = 890 bytes for each token; DeepSeek-V3: 61 layers × 576 numbers × 2 bytes = 70,272; 70,272 ÷ 890 = 79; 131,072 tokens: 117 MB and 9.2 GB
 
 **Figure 3.** Only 4 of the 40 layers of DeepSeek-V4.1-Flash keep entries for the whole context, and their contributions add up to 890 bytes for each token. The number under a layer is what it adds. *Try:* undo one saving at a time. If all 38 layers that read the whole context kept their own entries, the cache would be 11.6 times as large. With one entry for each token it would be 1.6 times, and with 16-bit latents and 8-bit index entries 3.2 times as large. *Simplified:* every layer also keeps a window of 128 recent tokens, which is not counted because it does not grow with the context. The alternatives are our calculation, and no such model was trained.
 
-The bytes of a cache are a product: size of an entry × entries for each token × layers with entries of their own. Savings in several factors multiply.
+**To remember.** The bytes of a cache are a product: size of an entry × entries for each token × layers with entries of their own. Savings in several factors multiply.
 
 The 890 bytes step by step
 
@@ -244,7 +261,7 @@ The report gives the total and the configuration of the model. The steps between
 
 The sources are the report and the specification of the number format (DeepSeek-AI et al. 2026b) (Rouhani et al. 2023). Of the factor of 79 against DeepSeek-V3, a factor of 3.2 is due to the entry, and a factor of 24.4 to the smaller number of entries. The entry is smaller only because of its 4-bit format: with the index it holds 640 numbers, more than the 576 of DeepSeek-V3. Of the factor of 24.4, 1.5 comes from having 40 layers in place of 61, 1.05 from the two layers that have only windows, and 15.2 from sharing.
 
-A published size of a cache can be verified from the configuration. Count the bytes of an entry with its scales, then the layers that keep one.
+**To remember.** A published size of a cache can be verified from the configuration. Count the bytes of an entry with its scales, then the layers that keep one.
 
 ### Saving, loss, and evidence
 
@@ -256,7 +273,7 @@ A published size of a cache can be verified from the configuration. Count the by
 
 **Scale.** The design is used in a model with 552 billion parameters, but shared entries were compared directly only in small models.
 
-Whether layers can share entries without loss is unsettled. Before adopting it, compare it with a stronger compression inside each layer at the same number of bytes.
+**To remember.** Whether layers can share entries without loss is unsettled. Before adopting it, compare it with a stronger compression inside each layer at the same number of bytes.
 
 ## 3. Reading a part of the cache
 
@@ -272,7 +289,7 @@ Information from further back is not lost at once. A token at the edge of the wi
 
 Large models therefore usually apply windows in some layers only, and keep other layers that read the whole context. §6 discusses these mixtures and their evidence.
 
-A window limits memory, reading, and training cost at once. What has left it can be used only if another layer or an earlier token has kept it.
+**To remember.** A window limits memory, reading, and training cost at once. What has left it can be used only if another layer or an earlier token has kept it.
 
 ### Learned selection
 
@@ -285,7 +302,7 @@ The indexer has to learn what attention would have looked at. A selection is a d
 
 Other designs select blocks of neighbouring tokens.
 
-Learned selection searches a short index and reads the few entries that it finds. The indexer is trained to imitate full attention, and the model is then trained to work with the selection.
+**To remember.** Learned selection searches a short index and reads the few entries that it finds. The indexer is trained to imitate full attention, and the model is then trained to work with the selection.
 
 Choosing blocks of tokens
 
@@ -299,15 +316,19 @@ Heads that share entries also share one selection. If each of them chose its own
 
 The search becomes cheaper with larger blocks, because there are fewer scores to compute. In return, a block brings many irrelevant tokens with the relevant one, and its average may hide the relevant one altogether.
 
-Blocks suit the hardware and make the search cheaper. Single tokens are more precise.
+**To remember.** Blocks suit the hardware and make the search cheaper. Single tokens are more precise.
 
 ### The cost of the selection
 
 The selection has not removed the dependence on the context, because the index still contains one entry for every token.
 
-Take the running example with latent attention, and add the index of DeepSeek-V3.2. In the implementation of another team, an index entry has 132 bytes: 128 numbers of 8 bits and a scale [Wang et al. 2026e, B.1 Cache Storage and Fixed Parameters]. At 128K tokens, full latent attention reads 151 MB in each layer. With the selection it reads 17.3 MB of index and 2.4 MB of selected entries, together 19.7 MB, which is 7.7 times less. Although only one token in 64 is selected, the saving is far from a factor of 64, because 88% of what is read is index.Reading with a selection, one layer \| All entries: 131,072 × 1,152 bytes = 151 MB \| Index: 131,072 × 132 bytes = 17.3 MB \| Selected: 2,048 × 1,152 bytes = 2.4 MB \| Together 19.7 MB, and 151 MB ÷ 19.7 MB = 7.7 \| Share of the index: 17.3 MB ÷ 19.7 MB = 88%
+Take the running example with latent attention, and add the index of DeepSeek-V3.2. In the implementation of another team, an index entry has 132 bytes: 128 numbers of 8 bits and a scale [Wang et al. 2026e, B.1 Cache Storage and Fixed Parameters]. At 128K tokens, full latent attention reads 151 MB in each layer. With the selection it reads 17.3 MB of index and 2.4 MB of selected entries, together 19.7 MB, which is 7.7 times less. Although only one token in 64 is selected, the saving is far from a factor of 64, because 88% of what is read is index.
 
-Two consequences follow. Below about 2,300 tokens, more would be read than without the selection. At very long contexts the ratio approaches 8.7, the size of an entry divided by the size of an index entry, and does not improve further.Limits of the saving \| Equal reading: s × 1,152 = s × 132 + 2,048 × 1,152, so s = 2,313 \| Long contexts: 1,152 ÷ 132 = 8.7 Figure 4 shows both, in comparison with the other designs. The memory is not relieved at all. Every entry has to be kept, since any later token may select it, and the index is added.
+> **Calculation.** Reading with a selection, one layer: All entries: 131,072 × 1,152 bytes = 151 MB; Index: 131,072 × 132 bytes = 17.3 MB; Selected: 2,048 × 1,152 bytes = 2.4 MB; Together 19.7 MB, and 151 MB ÷ 19.7 MB = 7.7; Share of the index: 17.3 MB ÷ 19.7 MB = 88%
+
+Two consequences follow. Below about 2,300 tokens, more would be read than without the selection. At very long contexts the ratio approaches 8.7, the size of an entry divided by the size of an index entry, and does not improve further. Figure 4 shows both, in comparison with the other designs. The memory is not relieved at all. Every entry has to be kept, since any later token may select it, and the index is added.
+
+> **Calculation.** Limits of the saving: Equal reading: s × 1,152 = s × 132 + 2,048 × 1,152, so s = 2,313; Long contexts: 1,152 ÷ 132 = 8.7
 
 **Figure 4.** Learned selection reduces what is read at long contexts, but its cost still grows with the context, because the index is read in full. The lines show the bytes that one layer of the running example reads for one new token. Both axes are logarithmic. A window of 4,096 tokens stops growing. The hybrid is the mean over three recurrent layers and one with grouped heads (§6). *Try:* move the context down to 2,000 tokens, where the selection no longer saves anything. *Simplified:* the index has 8-bit numbers, all other entries have 16-bit numbers, and scattered reads are assumed to be as fast as contiguous ones.
 
@@ -315,7 +336,7 @@ Measurements on other hardware agree with the first part of this picture and add
 
 In training and prefill, the selection saves operations. Every token still searches all earlier ones, so the cost remains quadratic, but with a much smaller factor [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 2.3 Inference Costs].
 
-A selection saves reading and operations, but no memory. At long contexts, the index and not the attention determines its cost.
+**To remember.** A selection saves reading and operations, but no memory. At long contexts, the index and not the attention determines its cost.
 
 Reducing the cost of the index
 
@@ -325,7 +346,7 @@ Three methods reduce the cost of the index, and each has been evaluated only by 
 - *A search in two steps.* Blocks are scored first, and then the single tokens in the best blocks. The LongCat team found this 4.1 times faster at 1,024K tokens [Zan et al. 2026 (LongCat Sparse Attention), Section 4.1 Efficient Kernel Design and Implementation, ‘4.1.2 Index-Selection Operator f…] in prefill, but slower up to 128K [Zan et al. 2026 (LongCat Sparse Attention), Section 4.1 Efficient Kernel Design and Implementation, ‘4.1.2 Index-Selection Operator f…]. Both are equally fast at around 200K tokens [Zan et al. 2026 (LongCat Sparse Attention), Section 4.1 Efficient Kernel Design and Implementation, ‘4.1.2 Index-Selection Operator f…].
 - *Fewer searches.* Several layers share one selection. The results are mixed. One study removed 75% of the searches with negligible loss [Bai et al. 2026, Abstract] in a model with 30 billion parameters. In first tests with GLM-5, which has 744 billion, its average on long tasks changed only from 78.4 to 78.0 [Bai et al. 2026, Table 4], provided that the layers were chosen by a search. With evenly spaced layers it fell to 72.7 [Bai et al. 2026, Table 4]. Meituan’s LongCat team found that retrieval at 128K tokens in a model with 69 billion parameters reached 82% when four layers shared a selection, and 96% when two did [Zan et al. 2026 (LongCat Sparse Attention), Section 5.3 Ablation Studies, ‘5.3.3 Cross-Layer Distillation Is Essential for Index Reus…]. These studies compare a model with selection to the same model with fewer searches, and not to full attention.
 
-When contexts grow, reduce the index first. At very long contexts, reducing the number of selected tokens hardly changes the cost.
+**To remember.** When contexts grow, reduce the index first. At very long contexts, reducing the number of selected tokens hardly changes the cost.
 
 Long video inputs
 
@@ -333,7 +354,7 @@ Video fills a context faster than text. In NVIDIA’s Nemotron 3 Nano Omni, 512 
 
 Kwai’s Keye-VL-2.0 uses DSA for this purpose, with 2,048 selected tokens of up to 128K. Its developers report that prefill became more than 3 times, and decode more than 5 times cheaper [Kwai Keye Team 2026, Section 5.3 Efficient Inference for GQA+DSA] than with full attention. Neighbouring tokens select similar entries: 16 of them needed only about 8K different ones [Kwai Keye Team 2026, Section 5.3 Efficient Inference for GQA+DSA], a quarter of what separate selections would need.
 
-For video, first reduce the number of tokens, and then the number that is read. Test separately whether small details in single frames are still found.
+**To remember.** For video, first reduce the number of tokens, and then the number that is read. Test separately whether small details in single frames are still found.
 
 ### Saving, loss, and evidence
 
@@ -345,7 +366,7 @@ For video, first reduce the number of tokens, and then the number that is read. 
 
 **Scale.** The comparisons with numbers cover 27 billion parameters (NSA), 109 billion (MiniMax), 125 billion (Qwen, Research part below), and 560 billion, of which 27 billion are active, [Zan et al. 2026 (LongCat Sparse Attention), Table 6] for LongCat. LongCat’s model was converted late, in the last third of a long-context stage [Zan et al. 2026 (LongCat Sparse Attention), Section 5.1 Setup, ‘Training’], and its design also contains a fixed window and shared selections. The result does not show what training with selection from the beginning would give at this size.
 
-Trained selection has the strongest published comparisons with full attention among the methods that read less. They reach 560 billion parameters, and almost all of them come from the developers.
+**To remember.** Trained selection has the strongest published comparisons with full attention among the methods that read less. They reach 560 billion parameters, and almost all of them come from the developers.
 
 #### Results of sparse attention (research level)
 
@@ -386,11 +407,13 @@ $$
 
 The matrix $\mathbf S$ in the middle contains no query. It can be built up while the text is read: for each new token, the product of its value and its key is added. This matrix is the *state* of the layer, and it replaces the cache. A layer that carries such a state from token to token is called *recurrent*.
 
-In the running example, the state of a head has 128 × 128 numbers at every length of the text, and the 64 states of a layer take 4.2 MB. We assume 4 bytes for each number, because errors of rounding accumulate in a state. With 2 bytes, as in the calculation for Olmo’s hybrid [Merrill et al. 2026, Table 1], it would be half as large. The grouped cache reaches 4.2 MB after 1,024 tokens. At 128K tokens it is 128 times larger.State and cache of one layer \| State: 64 heads × 128 × 128 numbers × 4 bytes = 4.2 MB \| Grouped cache: 4.2 MB ÷ 4,096 bytes = 1,024 tokens \| 131,072 ÷ 1,024 = 128
+In the running example, the state of a head has 128 × 128 numbers at every length of the text, and the 64 states of a layer take 4.2 MB. We assume 4 bytes for each number, because errors of rounding accumulate in a state. With 2 bytes, as in the calculation for Olmo’s hybrid [Merrill et al. 2026, Table 1], it would be half as large. The grouped cache reaches 4.2 MB after 1,024 tokens. At 128K tokens it is 128 times larger.
+
+> **Calculation.** State and cache of one layer: State: 64 heads × 128 × 128 numbers × 4 bytes = 4.2 MB; Grouped cache: 4.2 MB ÷ 4,096 bytes = 1,024 tokens; 131,072 ÷ 1,024 = 128
 
 If all keys are perpendicular to each other, the query for one key returns exactly its value, because all other terms of the sum are zero. But a space with 128 dimensions has room for only 128 mutually perpendicular directions. The number of keys that can be stored without interference is limited by the dimension [Yang et al. 2024a, Section 1 Introduction]. With thousands of tokens, the keys overlap, and each answer contains parts of other values. The softmax avoids this, since it can give almost all weight to one token, however many others there are.
 
-Without the softmax, the cache collapses into a matrix of fixed size. The price is interference: above a certain number of facts, each answer contains parts of others.
+**To remember.** Without the softmax, the cache collapses into a matrix of fixed size. The price is interference: above a certain number of facts, each answer contains parts of others.
 
 ### Forgetting and overwriting
 
@@ -402,7 +425,7 @@ The two complement each other. Forgetting clears the whole memory quickly, for e
 
 **Figure 5.** Only the rule that removes the old value first replaces a fact cleanly. A memory with room for eight facts has stored eight, and then receives a new value for fact 3. The bars show what is read back for each fact. With simple addition, the old value stays and the new one is added to it. With forgetting, the old value fades slowly, and so do all other facts. With overwriting, only fact 3 changes. *Try:* write further new values for fact 3. *Simplified:* the keys are perpendicular, the gate is 0.9 at every step, and the rate of overwriting is 1. In a model, both are computed from each token.
 
-Forgetting clears the memory as a whole, overwriting replaces one fact. Gated DeltaNet and KDA combine both, and learn when to apply each.
+**To remember.** Forgetting clears the memory as a whole, overwriting replaces one fact. Gated DeltaNet and KDA combine both, and learn when to apply each.
 
 The update rules in one formula
 
@@ -422,7 +445,7 @@ The bracket removes from the state what is stored under $\mathbf k$. The last te
 
 With $\beta = 1$ and $\alpha = 1$, the query $\mathbf k$ afterwards returns exactly $\mathbf v$, whatever was stored before. The sources are the papers on Gated DeltaNet and Kimi Linear (Yang et al. 2024a) (Team et al. 2025c).
 
-The rules differ only in which of the two coefficients a layer may choose, and in whether the old value is removed.
+**To remember.** The rules differ only in which of the two coefficients a layer may choose, and in whether the old value is removed.
 
 ### Saving, loss, and evidence
 
@@ -434,7 +457,7 @@ The rules differ only in which of the two coefficients a layer may choose, and i
 
 **Scale.** The comparisons of retrieval used 1.3 billion parameters and contexts of at most 8K tokens. We hold no comparison of a purely recurrent language model with attention at the scale of current large models.
 
-A fixed memory makes long contexts cheap and exact retrieval unreliable. The direct evidence is from small models, but the capacity limit follows from the method itself.
+**To remember.** A fixed memory makes long contexts cheap and exact retrieval unreliable. The direct evidence is from small models, but the capacity limit follows from the method itself.
 
 #### State space models and memories trained at use (research level)
 
@@ -456,7 +479,7 @@ The solution uses the property that made the state possible: writing is mostly a
 
 The size of the chunk is a compromise between fewer sequential steps and additional operations inside each chunk. It does not change the result, apart from rounding.
 
-Chunks convert a recurrence into matrix products. Judge a recurrent layer by its measured speed in this form, since the number of operations alone is misleading.
+**To remember.** Chunks convert a recurrence into matrix products. Judge a recurrent layer by its measured speed in this form, since the number of operations alone is misleading.
 
 Chunks for the delta rule
 
@@ -468,17 +491,19 @@ $$
 
 where $C$ is the size of the chunk and $H$ contains what its tokens have written. A product of this form can be written as $P = I - Y\,W^\top$, with two matrices of $C$ columns each. This is known from numerical linear algebra as the WY representation [Yang et al. 2024a, Section 1 Introduction], where it is used for products of reflections. The columns of $W$ are found one after another, but this needs only the keys of the chunk, and all chunks can be prepared at the same time. The passage through the chunks is then a sequence of matrix products. With gates, each factor is multiplied by its own $\alpha$, and the structure is preserved.
 
-Overwriting can be processed in chunks because many small corrections in a row can be combined into one matrix product.
+**To remember.** Overwriting can be processed in chunks because many small corrections in a row can be combined into one matrix product.
 
 Operations compared with attention
 
 The Kimi Linear report gives a count of operations for one head. For $T$ tokens, KDA needs $6T d_h^2 + 3TC d_h + TC^2$ [Team et al. 2025c, Section 6.3 Complexity Analysis, ‘Training flops’] operations with heads of $d_h$ numbers and chunks of $C$ tokens, and full attention $2T^2 d_h$.
 
-With heads of 128 numbers, as in the running example, and chunks of 64 tokens, KDA requires 126,976 operations for each token and head, whatever the length. Attention requires 4 × 128 = 512 for each token that is read, as in §1. On average over a text, a token reads half of the $T$ tokens, which gives $256\,T$ operations for each token. Below 496 tokens, attention needs fewer operations. At 128K tokens it needs 264 times as many.Operations for one head \| KDA, for each token: 6 × 128² + 3 × 64 × 128 + 64² = 126,976 \| Attention, for each token: 2 × 128 × T = 256 × T \| Equal at 126,976 ÷ 256 = 496 tokens \| At 131,072 tokens: 256 × 131,072 ÷ 126,976 = 264
+With heads of 128 numbers, as in the running example, and chunks of 64 tokens, KDA requires 126,976 operations for each token and head, whatever the length. Attention requires 4 × 128 = 512 for each token that is read, as in §1. On average over a text, a token reads half of the $T$ tokens, which gives $256\,T$ operations for each token. Below 496 tokens, attention needs fewer operations. At 128K tokens it needs 264 times as many.
+
+> **Calculation.** Operations for one head: KDA, for each token: 6 × 128² + 3 × 64 × 128 + 64² = 126,976; Attention, for each token: 2 × 128 × T = 256 × T; Equal at 126,976 ÷ 256 = 496 tokens; At 131,072 tokens: 256 × 131,072 ÷ 126,976 = 264
 
 The measured gain is much smaller than this ratio. The model of the report is a hybrid, in which every fourth layer still has full attention (§6), so attention can become at most 4 times cheaper. The other parts of the model have to be computed as well. Prefill of the whole model was 2.3 times faster at 512K tokens and 2.9 times faster at 1M [Team et al. 2025c, Section 5.6 Efficiency Comparison, ‘Prefilling & Decoding speed’].
 
-Ratios of operations between recurrent and full attention are large. Measured gains for whole models are far smaller, and appear only at long contexts.
+**To remember.** Ratios of operations between recurrent and full attention are large. Measured gains for whole models are far smaller, and appear only at long contexts.
 
 ## 6. Hybrid models
 
@@ -490,11 +515,13 @@ A recurrent layer keeps a general impression of a long text, and attention finds
 
 In a hybrid, most layers have a memory of fixed size or a window. The remaining layers read the whole context. A frequent pattern is 3:1, three recurrent layers followed by one full layer. The states or windows serve what is needed all the time, such as the local structure of sentences and the current topic. The full layers serve the rare cases in which a certain fact has to be found.
 
-With a 3:1 pattern, the running example has 60 recurrent layers and 20 full ones. The states of the 60 layers take 0.25 GB. The 20 full layers with grouped heads need 10.7 GB for 128K tokens. In total this is 11.0 GB in place of 42.9 GB, 3.9 times less. If the full layers use latent attention, 3.3 GB remain.Cache of a 3:1 hybrid \| States: 60 layers × 4.2 MB = 0.25 GB \| Full layers, grouped: 20 × 131,072 × 4,096 bytes = 10.7 GB \| Together 11.0 GB, and 42.9 GB ÷ 11.0 GB = 3.9 \| Full layers, latent: 20 × 131,072 × 1,152 bytes = 3.0 GB, together 3.3 GB
+With a 3:1 pattern, the running example has 60 recurrent layers and 20 full ones. The states of the 60 layers take 0.25 GB. The 20 full layers with grouped heads need 10.7 GB for 128K tokens. In total this is 11.0 GB in place of 42.9 GB, 3.9 times less. If the full layers use latent attention, 3.3 GB remain.
+
+> **Calculation.** Cache of a 3:1 hybrid: States: 60 layers × 4.2 MB = 0.25 GB; Full layers, grouped: 20 × 131,072 × 4,096 bytes = 10.7 GB; Together 11.0 GB, and 42.9 GB ÷ 11.0 GB = 3.9; Full layers, latent: 20 × 131,072 × 1,152 bytes = 3.0 GB, together 3.3 GB
 
 Two rules follow. At long contexts, the full layers dominate, and the saving approaches the ratio of all layers to full layers, here 4. More can be gained only by making the full layers cheaper with the methods of §1 to §3. At short contexts the state may even be larger than the cache that it replaces, which in the running example is the case below 1,024 tokens with grouped heads, and below 3,641 with latent attention.
 
-At long contexts, the cache of a hybrid is the cache of its full layers. With one full layer in four, at most a factor of 4 is saved.
+**To remember.** At long contexts, the cache of a hybrid is the cache of its full layers. With one full layer in four, at most a factor of 4 is saved.
 
 Ratios in published models
 
@@ -510,7 +537,7 @@ The table lists large models with open descriptions. It shows what teams chose, 
 
 Kimi Linear tested the ratio directly in small models of 16 layers. The perplexity was 5.77 for full attention, 5.65 at 3:1, 5.70 at 7:1, and 5.82 at 15:1 [Team et al. 2025c, Table 1]. The authors conclude that 3:1 is best and that 7:1 is significantly worse [Team et al. 2025c, Section 5.2 Ablation on Key Components of Kimi Linear, ‘Hybrid ratio’]. In a similar study with another recurrent layer, Ant Group found 7:1 best [Li et al. 2026k, Section 2.1 Hybrid Linear Attention Retrofit, ‘2.1.2 Hybrid Ratio Selection’]. Perplexity says little about retrieval from long contexts, so neither test determines the ratio for such tasks.
 
-The ratios of these models lie between about 3:1 and 7:1. They reflect the kind of layer, the tests used, and the intended context.
+**To remember.** The ratios of these models lie between about 3:1 and 7:1. They reflect the kind of layer, the tests used, and the intended context.
 
 ### Saving, loss, and evidence
 
@@ -532,7 +559,7 @@ The last row deserves attention. MiniMax had first published a hybrid, MiniMax-0
 
 **Scale.** Very large hybrids are in use. Kimi K3 has 2.78 trillion parameters [Team et al. 2026b, Table 1]. Its report contains no comparison with a version that uses full attention only. Ant Group’s Ling-2.6 was converted from a model with one trillion parameters and full attention. It exceeds its predecessor in most tests, but only after about 9.6 trillion further tokens [Li et al. 2026k, Section 2.3 Pre-training Recipe, ‘2.3.2 Multi-Stage Training’] of training, so the effect of the design cannot be separated. The largest equal comparison that we hold is that of MiniMax, and its result was negative. It concerns windows. For recurrent layers, the largest comparison with published numbers is that of Kimi Linear, at 48 billion parameters.
 
-The largest published comparison, with windows, favours full attention, and several smaller ones favour hybrids. Test a hybrid at large scale, on tasks that combine several facts from a long context.
+**To remember.** The largest published comparison, with windows, favours full attention, and several smaller ones favour hybrids. Test a hybrid at large scale, on tasks that combine several facts from a long context.
 
 #### Two hybrids with windows and their different results (research level)
 
@@ -558,7 +585,9 @@ For a decision, all designs have to be calculated for the same task. This sectio
 
 ### One server, seven designs
 
-The model has 70 billion parameters and runs on a server with eight H100s. Of 640 GB of memory, 140 GB are taken by the weights, which leaves 500 GB for the caches. Every user has a context of 128K tokens. As in Lecture 1.1, two limits apply: the caches must fit into memory, and in each step the weights and the caches that are used have to be read. The last column gives the resulting upper bound on the tokens per second of all users together. Recurrent states count twice, because each step reads and writes them.One row of the table, grouped heads \| Users: 500 GB ÷ 42.9 GB = 11.6, so 11 \| Bytes in a step: 140 GB + 11 × 42.9 GB = 612 GB \| Time: 612 GB ÷ 26.8 TB/s = 22.9 ms \| Bound: 11 tokens ÷ 22.9 ms = 481 tokens per second \| Recurrent states are read and written, so they count twice
+The model has 70 billion parameters and runs on a server with eight H100s. Of 640 GB of memory, 140 GB are taken by the weights, which leaves 500 GB for the caches. Every user has a context of 128K tokens. As in Lecture 1.1, two limits apply: the caches must fit into memory, and in each step the weights and the caches that are used have to be read. The last column gives the resulting upper bound on the tokens per second of all users together. Recurrent states count twice, because each step reads and writes them.
+
+> **Calculation.** One row of the table, grouped heads: Users: 500 GB ÷ 42.9 GB = 11.6, so 11; Bytes in a step: 140 GB + 11 × 42.9 GB = 612 GB; Time: 612 GB ÷ 26.8 TB/s = 22.9 ms; Bound: 11 tokens ÷ 22.9 ms = 481 tokens per second; Recurrent states are read and written, so they count twice
 
 | Design                                        | Cache of one user | Users that fit | Shortest step | Tokens per second, at most |
 |:----------------------------------------------|------------------:|---------------:|--------------:|---------------------------:|
@@ -578,13 +607,15 @@ Third, the methods multiply. The hybrid with latent attention combines two savin
 
 The estimate assumes peak bandwidth, also for scattered entries. This favours the selection. If its entries arrived at only 4.5% of the peak (§3), its advantage in throughput over plain latent attention would fall from a factor of 2.9 to 1.7.
 
-Users are limited by the bytes held, and speed by the bytes read. Calculate both for every design, at the context that the service requires.
+**To remember.** Users are limited by the bytes held, and speed by the bytes read. Calculate both for every design, at the context that the service requires.
 
 Slow reading of scattered entries
 
-The effect of a low bandwidth on the selection can be estimated with one published value. If the selected entries arrived at only 4.5% of the peak, the value that the LongCat team derived for its own accelerators (§3), the step would take 12.9 ms, and the bound would be 2,860 tokens per second. This bound is still higher than that of latent attention alone, but by a factor of 1.7 and not 2.9.Slow reading of scattered entries \| Weights and index: 140 GB + 37 × 80 × 17.3 MB = 191 GB, in 7.1 ms \| Selected entries: 37 × 80 × 2.4 MB = 7.0 GB, at 4.5% of 26.8 TB/s in 5.8 ms \| Together 12.9 ms, and 37 tokens ÷ 12.9 ms = about 2,860 tokens per second
+The effect of a low bandwidth on the selection can be estimated with one published value. If the selected entries arrived at only 4.5% of the peak, the value that the LongCat team derived for its own accelerators (§3), the step would take 12.9 ms, and the bound would be 2,860 tokens per second. This bound is still higher than that of latent attention alone, but by a factor of 1.7 and not 2.9.
 
-Count the reading of selected entries separately, with a bandwidth measured for scattered reads on the intended machine.
+> **Calculation.** Slow reading of scattered entries: Weights and index: 140 GB + 37 × 80 × 17.3 MB = 191 GB, in 7.1 ms; Selected entries: 37 × 80 × 2.4 MB = 7.0 GB, at 4.5% of 26.8 TB/s in 5.8 ms; Together 12.9 ms, and 37 tokens ÷ 12.9 ms = about 2,860 tokens per second
+
+**To remember.** Count the reading of selected entries separately, with a bandwidth measured for scattered reads on the intended machine.
 
 ### What the evidence supports
 
@@ -604,7 +635,7 @@ The two designs with the best record are latent attention and learned selection,
 
 The only independent results at large scale that we found are the tests of long contexts for DeepSeek-V3.2 (§3), known to us from DeepSeek’s own report. We found no comparison that reports the variation between repeated training runs, although in models with one billion parameters it can reach 2 points (see Lecture 3.0 §6).
 
-The evidence is best for latent attention and for learned selection. For all other designs, the loss has to be measured with the intended model, context, and task.
+**To remember.** The evidence is best for latent attention and for learned selection. For all other designs, the loss has to be measured with the intended model, context, and task.
 
 ### Choosing a design
 
@@ -617,7 +648,7 @@ The following order asks the inexpensive questions first and adopts the best-sup
 5.  **If the memory is still full, consider a hybrid or shared entries.** Here the evidence is weaker. Hybrids with windows lost at 128K tokens in a model with 230 billion parameters, hybrids with recurrent layers have comparisons at up to 48 billion, and shared entries only in small models.
 6.  **Test what may be lost.** Compare with full attention at the largest affordable size, with tasks that search for several facts and combine them, and at the full length. MiniMax detected the deficits of its hybrids only at larger scale and in long contexts.
 
-Adopt first the savings that were compared at large scale, latent attention and learned selection. Test every saving at the intended context, and those with weaker evidence also at the intended scale.
+**To remember.** Adopt first the savings that were compared at large scale, latent attention and learned selection. Test every saving at the intended context, and those with weaker evidence also at the intended scale.
 
 ## 8. Summary
 
@@ -629,7 +660,7 @@ Attention compares each token with all earlier ones. During generation, reading 
 - *A memory of fixed size.* Recurrent layers have the same cost at every length. They cannot store an unlimited number of separate facts, and purely recurrent models have been weaker at retrieval, although their developers report no loss in general tests.
 - *Hybrids.* A few full layers retrieve what the others have not kept. The cache shrinks at most by the ratio of all layers to full layers. The evidence is divided: gains in smaller models, and a clear loss at long contexts in the largest comparison, which concerned windows.
 
-Two calculations and one experiment precede a decision: the bytes held, the bytes read, and a test of retrieval at the intended scale and length.
+**To remember.** Two calculations and one experiment precede a decision: the bytes held, the bytes read, and a test of retrieval at the intended scale and length.
 
 ## 9. Open questions
 
@@ -638,7 +669,7 @@ Two calculations and one experiment precede a decision: the bytes held, the byte
 - **How much may layers share?** The studies in §2 and §3 range from no measurable loss to a clear one. They differ in what is shared, entries or selections, and in how the sharing layers are chosen.
 - **What remains of these designs at one million tokens?** Many of the comparisons that we hold end at 128K tokens or below, although models with much longer contexts are in use.
 
-The costs of the designs can be calculated. What they lose at large scale and full length is largely unpublished.
+**To remember.** The costs of the designs can be calculated. What they lose at large scale and full length is largely unpublished.
 
 ## 10. Check yourself
 
@@ -667,8 +698,8 @@ Answers
 1.  A token reads only tokens before it. Its keys and values therefore do not change when later tokens arrive, and they are needed at every later step. A query is used only at the step of its own token.
 2.  The product of query, expansion matrix, and latent can be evaluated in any order. The matrix is applied to the one query of the new token, and not to all stored latents.
 3.  The index has to be read for all 131,072 tokens. It has 132 bytes for each token, compared with 1,152 for a full entry, so the saving cannot exceed a factor of about 9.
-4.  The caches are a quarter as large: 10.7 GB with grouped heads and 3.0 GB with latent attention. This gives 46 and 165 users. With grouped heads, one step reads 140 GB of weights and 494 GB of caches, which takes 23.7 ms, and the bound is about 1,945 tokens per second.Question 4 \| Grouped: 32,768 × 327,680 bytes = 10.7 GB, and 500 ÷ 10.74 = 46.6 \| Latent: 32,768 × 92,160 bytes = 3.0 GB, and 500 ÷ 3.02 = 165.6 \| Step: (140 GB + 46 × 10.74 GB) ÷ 26.8 TB/s = 23.7 ms \| 46 ÷ 23.7 ms = about 1,945 tokens per second
-5.  Without the hybrid, 48 × 4,096 bytes × 100,000 = 19.7 GB. With it, 8 full layers need 3.3 GB and 40 states 0.16 GB, together 3.4 GB, or 5.7 times less.Question 5 \| Full attention: 48 × 4,096 × 100,000 = 19.7 GB \| Hybrid: 8 × 4,096 × 100,000 + 40 × 4 MB = 3.4 GB \| 19.7 GB ÷ 3.4 GB = 5.7
+4.  The caches are a quarter as large: 10.7 GB with grouped heads and 3.0 GB with latent attention. This gives 46 and 165 users. With grouped heads, one step reads 140 GB of weights and 494 GB of caches, which takes 23.7 ms, and the bound is about 1,945 tokens per second. [Calculation: Question 4: Grouped: 32,768 × 327,680 bytes = 10.7 GB, and 500 ÷ 10.74 = 46.6; Latent: 32,768 × 92,160 bytes = 3.0 GB, and 500 ÷ 3.02 = 165.6; Step: (140 GB + 46 × 10.74 GB) ÷ 26.8 TB/s = 23.7 ms; 46 ÷ 23.7 ms = about 1,945 tokens per second]
+5.  Without the hybrid, 48 × 4,096 bytes × 100,000 = 19.7 GB. With it, 8 full layers need 3.3 GB and 40 states 0.16 GB, together 3.4 GB, or 5.7 times less. [Calculation: Question 5: Full attention: 48 × 4,096 × 100,000 = 19.7 GB; Hybrid: 8 × 4,096 × 100,000 + 40 × 4 MB = 3.4 GB; 19.7 GB ÷ 3.4 GB = 5.7]
 6.  The selection reads less but still holds every entry and adds an index. Each user therefore occupies more memory. Smaller or fewer entries would help (§1 and §2).
 7.  Tests that require several facts and their combination, at the length of the documents. In MiniMax’s comparison, the hybrid equalled full attention at 32K tokens and fell behind at 128K.
 8.  At this length the change increases the memory. In the running example, a recurrent state occupies as much as 3,641 entries of latent attention with 4 bytes for each number, and as much as 1,820 with 2 bytes. Both exceed the 1,000 entries that it would replace. The reading of the weights dominates each step in any case, so the hybrid adds a risk to retrieval without a benefit.
@@ -687,7 +718,7 @@ The statements in this lecture are of different strength.
 
 Sentences without a coloured underline are common engineering knowledge or our own summary.
 
-Rely on the calculated sizes, treat calculated speeds as upper bounds, and read each comparison of quality with its size, its length, and its author in mind.
+**To remember.** Rely on the calculated sizes, treat calculated speeds as upper bounds, and read each comparison of quality with its size, its length, and its author in mind.
 
 ## Further reading
 

@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f7-4-speculative-decoding/ · Version 0.23 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Leviathan et al. 2022, Section 2.1 Overview], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a language model can write several tokens in one pass: by verifying the proposals of a small drafter, or by writing whole blocks at once. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the count of operations and drafts of varying length). Closed boxes contain derivations and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 §2 and 7.1 §1 and §2, which explain the time of a step and the batch.*
+Text in square brackets, such as [Leviathan et al. 2022, Section 2.1 Overview], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a language model can write several tokens in one pass: by verifying the proposals of a small drafter, or by writing whole blocks at once. This lecture builds on 1.1 §2 and 7.1 §1 and §2, which explain the time of a step and the batch.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ The obstacle is that each token depends on the ones before it. The model cannot 
 
 **Outline.** The background repeats the estimate of a step. §1 follows one short text through a complete round of drafting and verification and shows why the result is exact. §2 derives the speed-up for a single user. §3 explains why verification costs hardly more than a normal step in a small batch, why this advantage is lost as the batch fills, and how far the estimates depend on their assumptions. §4 compares the kinds of drafters, and §5 asks how many tokens should be verified. §6 treats diffusion models, which write many tokens at once in another way. §7 shows how published speed-ups can be read.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Verifying several proposed tokens can take hardly longer than generating one, because the arithmetic for them would otherwise be idle. Speculative decoding gains most while such idle arithmetic exists.
+**To remember.** Verifying several proposed tokens can take hardly longer than generating one, because the arithmetic for them would otherwise be idle. Speculative decoding gains most while such idle arithmetic exists.
 
 ## Background: the example and the time of a pass
 
@@ -58,13 +57,15 @@ The proposals, in bold, are examined from left to right. The rule divides the pr
 - **“from”**: 0.3 ÷ 0.6 = 0.5. The random number is 0.71, so the token is rejected.
 - **“platform”** is discarded without examination. It was proposed as the continuation of “from”, and this word is no longer in the text.
 
-The rejected word needs a replacement, and no further pass is necessary, because the probabilities of the large model for this position are already known. The replacement is not drawn from these probabilities directly. It is drawn from what remains of them after those of the drafter have been subtracted: 0.2 for “in”, 0.1 for “sharp”, and nothing for “from”. Divided by their sum, this gives two thirds and one third.Correction at the third position \| in: 0.5 − 0.3 = 0.2, sharp: 0.2 − 0.1 = 0.1, from: nothing \| Divided by the sum 0.3: in 2/3, sharp 1/3 The draw yields “in”.
+The rejected word needs a replacement, and no further pass is necessary, because the probabilities of the large model for this position are already known. The replacement is not drawn from these probabilities directly. It is drawn from what remains of them after those of the drafter have been subtracted: 0.2 for “in”, 0.1 for “sharp”, and nothing for “from”. Divided by their sum, this gives two thirds and one third. The draw yields “in”.
+
+> **Calculation.** Correction at the third position: in: 0.5 − 0.3 = 0.2, sharp: 0.2 − 0.1 = 0.1, from: nothing; Divided by the sum 0.3: in 2/3, sharp 1/3
 
 The round ends with “The train leaves at nine in”. One pass of the large model has produced three tokens. The entries that the discarded words left in the cache are removed, and the next draft begins after “in”.
 
 Two other cases complete the rule. If the first proposal is rejected, the round still yields its replacement, and thus one token, as a normal step does. If all four are accepted, the large model has also computed the probabilities after the fourth, and a fifth token is drawn from them. A round with four proposals therefore yields between one and five tokens. Leviathan et al. of Google, who published the method in 2022, state the general form: a pass yields at least one new token, and at most one more than was proposed [Leviathan et al. 2022, Section 2.1 Overview]. Chen et al. of DeepMind described the method shortly afterwards as speculative sampling (Chen et al. 2023b). Leviathan et al. call this an independent implementation [Leviathan et al. 2022, Section 5 Related work].
 
-Proposals are examined from left to right. The first rejection ends the round, but it yields a corrected token. No round yields fewer tokens than a normal step.
+**To remember.** Proposals are examined from left to right. The first rejection ends the round, but it yields a corrected token. No round yields fewer tokens than a normal step.
 
 ### The distribution of the large model
 
@@ -78,9 +79,11 @@ Figure 1 shows the same count for all three positions. The rejection removes exa
 
 This argument holds for each position, given the text before it. The probability of a whole answer is the product of the probabilities of its tokens, so the whole answer also has the distribution of the large model. Nothing was assumed about the quality of the drafter. If its probabilities are poor, more proposals are rejected, and the method becomes slower, but the distribution remains the same.
 
-The numbers also show how often a proposal is accepted. At the third position it is 70 of 100 cases. In general, the acceptance probability is the sum over all words of the smaller of the two probabilities.Acceptance at the third position \| Smaller value of each pair: from 0.3, in 0.3, sharp 0.1 \| Sum: 0.7 It is 1 if both models agree completely, and it decreases as they differ.
+The numbers also show how often a proposal is accepted. At the third position it is 70 of 100 cases. In general, the acceptance probability is the sum over all words of the smaller of the two probabilities. It is 1 if both models agree completely, and it decreases as they differ.
 
-The rule rejects what the drafter proposes too often and replaces it by what it proposes too rarely. The quality of the drafter therefore affects the speed and not the distribution of the answers.
+> **Calculation.** Acceptance at the third position: Smaller value of each pair: from 0.3, in 0.3, sharp 0.1; Sum: 0.7
+
+**To remember.** The rule rejects what the drafter proposes too often and replaces it by what it proposes too rarely. The quality of the drafter therefore affects the speed and not the distribution of the answers.
 
 The proof in symbols
 
@@ -104,7 +107,7 @@ $$
 
 The denominator is correct because the numerators add up to $1 - \beta_{\mathrm{acc}}$: the sum of all $p(x)$ is 1, and the smaller values that are subtracted add up to $\beta_{\mathrm{acc}}$. A rejection occurs with probability $1 - \beta_{\mathrm{acc}}$, so this second way contributes $p(x) - \min(p(x), \tilde p(x))$. Both ways together give $p(x)$. Leviathan et al. present the same proof [Leviathan et al. 2022, A.1 Correctness of Speculative Sampling], with $q$ for the drafter. Chen et al. write $q$ for the large model and $p$ for the drafter.
 
-Acceptance contributes the smaller of the two probabilities, and correction contributes the rest of the probability of the large model.
+**To remember.** Acceptance contributes the smaller of the two probabilities, and correction contributes the rest of the probability of the large model.
 
 ### What can still differ
 
@@ -114,13 +117,13 @@ With greedy decoding, the large model gives all probability to its most likely t
 
 Some methods accept more than the rule permits. Their answers no longer follow the distribution of the large model, and they have to be evaluated like those of a changed model.
 
-Expect equal quality from the exact rule, but not identical texts. If a method uses another rule for acceptance, request an evaluation of its answers.
+**To remember.** Expect equal quality from the exact rule, but not identical texts. If a method uses another rule for acceptance, request an evaluation of its answers.
 
 Rules that accept more tokens
 
 The *typical acceptance* of Medusa is a relaxed rule. Its authors argue that “it is typically unnecessary to match the distribution of the original model” [Cai et al. 2024a, Section 2.3 Extensions, ‘2.3.1 Typical Acceptance’]. A proposal is accepted if the large model does not consider it exceedingly improbable. They report a better speed-up at similar quality [Cai et al. 2024a, Section 2.3 Extensions, ‘2.3.1 Typical Acceptance’], in their own tests. The authors of EAGLE-3 exclude such methods from their comparison with random sampling, because they do not guarantee lossless acceleration [Li et al. 2025c, Table 1].
 
-A relaxed rule gives up a guarantee for speed. In this lecture, speculative decoding means the exact rule.
+**To remember.** A relaxed rule gives up a guarantee for speed. In this lecture, speculative decoding means the exact rule.
 
 ## 2. The speed-up for a single user
 
@@ -138,13 +141,15 @@ $$
 n_{\mathrm{v}} = 1 + \alpha_{\mathrm{acc}} + \alpha_{\mathrm{acc}}^2 + \dots + \alpha_{\mathrm{acc}}^{\gamma}.
 $$
 
-With an acceptance rate of 0.8 and four proposals, a round yields 3.36 tokens on average.Tokens from one round \| First token: always, 1 \| Second to fifth: 0.8, 0.64, 0.51, and 0.41 \| Sum: 3.36
+With an acceptance rate of 0.8 and four proposals, a round yields 3.36 tokens on average.
+
+> **Calculation.** Tokens from one round: First token: always, 1; Second to fifth: 0.8, 0.64, 0.51, and 0.41; Sum: 3.36
 
 The terms decrease, so each further proposal contributes less than the one before. With eight proposals, the round yields 4.3 tokens, and even with an unlimited draft it would yield only 5. The acceptance rate has a much larger effect. At 0.6, the limit is 2.5 tokens, and at 0.9 it is 10.
 
 Real acceptances are neither equal nor independent. Some passages, such as a fixed phrase or repeated code, are easy to predict, and others are not. Measured values can therefore lie above or below the formula.
 
-A longer draft cannot compensate for a low acceptance rate, because a token counts only if all tokens before it were accepted.
+**To remember.** A longer draft cannot compensate for a low acceptance rate, because a token counts only if all tokens before it were accepted.
 
 Derivation of the expected number
 
@@ -160,7 +165,7 @@ The second form follows from multiplying the sum by $1 - \alpha_{\mathrm{acc}}$,
 
 If the acceptance differs between passages but is constant within a round, the round yields more tokens than the formula gives for the mean rate, because easy passages produce long accepted runs. If it decreases along the draft, as with many drafters, the round yields fewer than the formula gives for the rate of the first proposal.
 
-The sum adds the probabilities that the first, second, and each further token is obtained. It rests on equal and independent acceptance.
+**To remember.** The sum adds the probabilities that the first, second, and each further token is obtained. It rests on equal and independent acceptance.
 
 ### Time of one round
 
@@ -172,15 +177,19 @@ $$
 
 where $T_{\mathrm{T}}$ is the time of a normal step of the large model, $T_{\mathrm{D}}$ the time to draft one token, and $T_{\mathrm{V}}$ the time of the verification.
 
-For one user, the verification processes five tokens. Computing them takes 0.2 ms and is hidden by the reading of the weights, so the verification takes 10.55 ms, as a normal step does. Drafting takes 4 ms. A round of 14.55 ms yields 3.36 tokens. The user receives a token every 4.3 ms on average and not every 10.55 ms, which is 2.4 times as fast.One round for one user \| Drafting: 4 × 1 ms = 4 ms, verification: 10.55 ms \| Together 14.55 ms for 3.36 tokens, or 4.3 ms for each \| 10.55 ÷ 4.33 = 2.4 times as fast, 231 tokens a second and not 95
+For one user, the verification processes five tokens. Computing them takes 0.2 ms and is hidden by the reading of the weights, so the verification takes 10.55 ms, as a normal step does. Drafting takes 4 ms. A round of 14.55 ms yields 3.36 tokens. The user receives a token every 4.3 ms on average and not every 10.55 ms, which is 2.4 times as fast.
 
-The time for the drafting is an assumption. By its bytes alone, a drafter with one layer would need about 0.3 ms for each token.Bytes of one draft step \| One of 80 layers: 140 ÷ 80 = 1.75 GB \| Output layer for a vocabulary of 128,000 tokens (assumed): 8,192 × 128,000 × 2 bytes = 2.1 GB \| 3.85 GB ÷ 13.4 TB/s = 0.3 ms The start of each pass and the sampling come in addition, and they hardly become shorter with a smaller model. The exchange between the GPUs is added as well, although a drafter with fewer layers needs fewer exchanges (§4). With 2 ms instead of 1 ms, the speed-up falls to 1.9. In a real engine, the step of the large model also takes longer than calculated. The ratio can therefore deviate in both directions.
+> **Calculation.** One round for one user: Drafting: 4 × 1 ms = 4 ms, verification: 10.55 ms; Together 14.55 ms for 3.36 tokens, or 4.3 ms for each; 10.55 ÷ 4.33 = 2.4 times as fast, 231 tokens a second and not 95
+
+The time for the drafting is an assumption. By its bytes alone, a drafter with one layer would need about 0.3 ms for each token. The start of each pass and the sampling come in addition, and they hardly become shorter with a smaller model. The exchange between the GPUs is added as well, although a drafter with fewer layers needs fewer exchanges (§4). With 2 ms instead of 1 ms, the speed-up falls to 1.9. In a real engine, the step of the large model also takes longer than calculated. The ratio can therefore deviate in both directions.
+
+> **Calculation.** Bytes of one draft step: One of 80 layers: 140 ÷ 80 = 1.75 GB; Output layer for a vocabulary of 128,000 tokens (assumed): 8,192 × 128,000 × 2 bytes = 2.1 GB; 3.85 GB ÷ 13.4 TB/s = 0.3 ms
 
 Figure 2 shows the effect of the length of the draft. The number of tokens rises steadily, but the speed-up reaches a maximum, since each proposal costs drafting time and later ones are rarely used. The maximum is broad. Between four and eight proposals, the speed-up varies only between 2.4 and 2.5.
 
 **Figure 2.** Tokens from one round and speed-up for a single user, for drafts of one to 16 tokens. The upper curve counts the tokens of a round, and the lower one includes the time for the drafting. The best length is marked. *Try:* lower the acceptance rate from 0.8 to 0.6. The speed-up falls, and shorter drafts become better. *Simplified:* equal and independent acceptance, 1 ms for each drafted token, and a verification that costs one normal step.
 
-Speed-up = tokens from one round ÷ duration of the round, measured in normal steps. For a single user, the acceptance rate and the drafting time matter more than the exact length of the draft.
+**To remember.** Speed-up = tokens from one round ÷ duration of the round, measured in normal steps. For a single user, the acceptance rate and the drafting time matter more than the exact length of the draft.
 
 ### Estimate and measurement
 
@@ -194,9 +203,11 @@ Leviathan et al. compared their formula with measurements. They translated from 
 
 The smallest drafter was the fastest, although its proposals were accepted least often. The formula predicts the size of the gain roughly. For the largest drafter in this table it is considerably too high. For summaries, the second task of the paper, it was too low in all six cases, for instance 2.4 calculated and 3.1 measured with the smallest drafter [Leviathan et al. 2022, Table 4]. The authors name two reasons for the larger deviations, that their program and the baseline were not optimised equally, and the assumption of equal and independent acceptance [Leviathan et al. 2022, A.3 Theoretical Predictions vs. Empirical Runtimes].
 
-Chen et al. measured a model of the size of our example, Chinchilla with 70 billion parameters on 16 TPU v4s, for one request at a time and four proposals. Drafting one token took 1.8 ms, against 14.1 ms for a step [Chen et al. 2023b, Section 6 Results], or 13% of it.Share of the drafter in the example of Chinchilla \| 1.8 ÷ 14.1 = 13% of a step With random sampling, the speed-up was 1.92 for summaries and 2.46 for code [Chen et al. 2023b, Table 1]. The same pair of models thus gave different gains on different tasks.
+Chen et al. measured a model of the size of our example, Chinchilla with 70 billion parameters on 16 TPU v4s, for one request at a time and four proposals. Drafting one token took 1.8 ms, against 14.1 ms for a step [Chen et al. 2023b, Section 6 Results], or 13% of it. With random sampling, the speed-up was 1.92 for summaries and 2.46 for code [Chen et al. 2023b, Table 1]. The same pair of models thus gave different gains on different tasks.
 
-The task and the drafting time change the gain considerably, even for the same large model. Measure it with your own requests.
+> **Calculation.** Share of the drafter in the example of Chinchilla: 1.8 ÷ 14.1 = 13% of a step
+
+**To remember.** The task and the drafting time change the gain considerably, even for the same large model. Measure it with your own requests.
 
 #### Operations, and drafts of varying length (research level)
 
@@ -204,7 +215,7 @@ Speculative decoding saves time by performing more operations. The large model c
 
 A fixed length wastes proposals in difficult passages and stops too early in easy ones. If the next rejection were known in advance, the speed-up could be up to about 60% higher than with a fixed length [Leviathan et al. 2022, Section 3.5 Choosing γ gamma], according to the estimate of Leviathan et al., which assumes unlimited arithmetic. No real method has this knowledge. The methods of §5 try to recover part of the difference from the confidence of the drafter.
 
-Speculation exchanges memory traffic for arithmetic. How much a varying length can add depends on how well rejections can be predicted.
+**To remember.** Speculation exchanges memory traffic for arithmetic. How much a varying length can add depends on how well rejections can be predicted.
 
 ## 3. Verification in a batch
 
@@ -220,17 +231,23 @@ A pass performs three kinds of work. They respond differently when each request 
 - **The cache** of a request is read once, and all its tokens in the pass use the values that were read.
 - **The arithmetic** is five times as much.
 
-Only the arithmetic grows. As long as it takes place while the weights are read, it does not extend the pass. Four H100s can process about 295 tokens in the 10.45 ms that they need for reading the weights.Tokens in one pass until arithmetic takes over \| Reading the weights: 10.45 ms \| In this time four H100s perform 3,956 TFLOP/s × 10.45 ms = 41.3 TFLOP \| ÷ 0.14 TFLOP for each token = 295 tokens This is the balance point of Lecture 1.1 §2 expressed in tokens. A normal step for one user processes one of these 295 tokens, and a verification processes five.
+Only the arithmetic grows. As long as it takes place while the weights are read, it does not extend the pass. Four H100s can process about 295 tokens in the 10.45 ms that they need for reading the weights. This is the balance point of Lecture 1.1 §2 expressed in tokens. A normal step for one user processes one of these 295 tokens, and a verification processes five.
 
-A verification is almost free because weights and caches are read once for all its tokens. It remains so while the whole pass contains fewer tokens than the arithmetic can process in the time for reading the weights.
+> **Calculation.** Tokens in one pass until arithmetic takes over: Reading the weights: 10.45 ms; In this time four H100s perform 3,956 TFLOP/s × 10.45 ms = 41.3 TFLOP; ÷ 0.14 TFLOP for each token = 295 tokens
+
+**To remember.** A verification is almost free because weights and caches are read once for all its tokens. It remains so while the whole pass contains fewer tokens than the arithmetic can process in the time for reading the weights.
 
 ### When the batch fills
 
 Every request of the batch sends its own five tokens. The limit of 295 tokens is therefore reached with 59 requests, whereas normal steps would reach it only with 295. Beyond 59 requests, the arithmetic takes longer than the reading of the weights, and every verified token extends the pass, even if it is rejected afterwards.
 
-With 134 requests, the pass contains 670 tokens. The layers take 23.7 ms and no longer 10.45 ms. The verification takes 37.1 ms, compared with 23.9 ms for a normal step. The speed-up falls to about 2.0.One round for the full batch of 134 \| Tokens in the pass: 134 × 5 = 670, so the layers take 23.7 ms \| Caches: 13.4 ms, as in a normal step \| With drafting: 23.7 + 13.4 + 4 = 41.1 ms for 3.36 tokens \| 12.2 ms for each token of a user, and 23.9 ms without a drafter: 2.0 times as fast
+With 134 requests, the pass contains 670 tokens. The layers take 23.7 ms and no longer 10.45 ms. The verification takes 37.1 ms, compared with 23.9 ms for a normal step. The speed-up falls to about 2.0.
 
-The gain does not disappear here, because the contexts are long. Reading the caches takes 13.4 ms, more than half of a normal step, and a verification still needs it only once. With contexts of 1,024 tokens, up to 536 requests fit into the memory, and a normal step already uses all of the arithmetic. A verification of five tokens for each request then takes 108 ms, more than three times as long as a normal step, while it yields 3.36 tokens. With the time for the drafting, speculation is slightly slower than decoding without it in this estimate.One round for 536 requests with short contexts \| Normal step: layers 19.0 ms + caches 13.4 ms = 32.4 ms \| Verification: 2,680 tokens, 94.8 ms + 13.4 = 108.3 ms \| With drafting 112.3 ms for 3.36 tokens, or 33.4 ms for each
+> **Calculation.** One round for the full batch of 134: Tokens in the pass: 134 × 5 = 670, so the layers take 23.7 ms; Caches: 13.4 ms, as in a normal step; With drafting: 23.7 + 13.4 + 4 = 41.1 ms for 3.36 tokens; 12.2 ms for each token of a user, and 23.9 ms without a drafter: 2.0 times as fast
+
+The gain does not disappear here, because the contexts are long. Reading the caches takes 13.4 ms, more than half of a normal step, and a verification still needs it only once. With contexts of 1,024 tokens, up to 536 requests fit into the memory, and a normal step already uses all of the arithmetic. A verification of five tokens for each request then takes 108 ms, more than three times as long as a normal step, while it yields 3.36 tokens. With the time for the drafting, speculation is slightly slower than decoding without it in this estimate.
+
+> **Calculation.** One round for 536 requests with short contexts: Normal step: layers 19.0 ms + caches 13.4 ms = 32.4 ms; Verification: 2,680 tokens, 94.8 ms + 13.4 = 108.3 ms; With drafting 112.3 ms for 3.36 tokens, or 33.4 ms for each
 
 | Context | Requests | Tokens in the verification | Normal step | Verification | Speed-up |
 |--------:|---------:|---------------------------:|------------:|-------------:|---------:|
@@ -247,17 +264,21 @@ Figure 3 shows the course between these points. The speed-up rises slightly at f
 
 The drafter also occupies memory. With one layer of the large model, it would reduce the number of requests that fit from 134 to 131. A separate model with a cache of its own takes more.
 
-Multiply the number of requests by the tokens verified for each of them. Below the balance point, about 295 tokens in the example, verification is almost free. Above it, a rejected token costs as much arithmetic as an accepted one. Short contexts lose the gain first.
+**To remember.** Multiply the number of requests by the tokens verified for each of them. Below the balance point, about 295 tokens in the example, verification is almost free. Above it, a rejected token costs as much arithmetic as an accepted one. Short contexts lose the gain first.
 
 ### Prompts in the same replica
 
 So far, the batch contained only requests in decode. In operation, new requests arrive with their prompts, and engines often process pieces of these prompts in the same passes as the decode steps (see Lecture 7.1 §4). The pieces use the same idle arithmetic. A pass with $b$ requests in decode has room for about 295 − $b$ prompt tokens at almost no additional time. Speculative decoding competes with them for this room.
 
-Each finished request is replaced by a new one with a prompt of 3,840 tokens and an answer of 512. With 32 running requests, every normal step has to process about 240 prompt tokens, which fits below the limit. The prompts are then almost free. With a drafter, the answers advance 3.36 tokens in each round, so 3.36 times as many requests finish during one pass on average. If each of them is replaced at once, 3.36 times as many prompt tokens have to be processed in each pass. The pass now contains about 970 tokens and takes 37.5 ms. The estimated speed-up is 1.1 and not 2.6.32 requests with their prompts in the same passes \| Without a drafter, each pass needs 32 ÷ 511 × 3,840 = 240 prompt tokens and 32 others, together below 295 \| The pass takes 13.65 ms, as without prompts \| With one, a round advances each answer by 3.36 tokens, so it needs 3.36 × 240 = 808 prompt tokens and 160 others \| Layers 34.3 ms + caches 3.2 ms + drafting 4 ms = 41.5 ms for 3.36 tokens, or 12.3 ms for each \| 13.7 ÷ 12.3 = 1.1 times as fast
+Each finished request is replaced by a new one with a prompt of 3,840 tokens and an answer of 512. With 32 running requests, every normal step has to process about 240 prompt tokens, which fits below the limit. The prompts are then almost free. With a drafter, the answers advance 3.36 tokens in each round, so 3.36 times as many requests finish during one pass on average. If each of them is replaced at once, 3.36 times as many prompt tokens have to be processed in each pass. The pass now contains about 970 tokens and takes 37.5 ms. The estimated speed-up is 1.1 and not 2.6.
 
-This is an unfavourable case, because the prompts are more than seven times as long as the answers and none of their tokens is in the cache already. If only as many requests arrive as the replica can finish without a drafter, the throughput cannot rise. The answers then end sooner, fewer requests run at the same time, and each user receives a larger part of the gain, 2.1 times the speed in our calculation.The same number of arrivals as without a drafter \| 32 requests ÷ (511 × 13.65 ms) = 4.6 requests a second \| With a drafter, about 15 requests run at the same time, and a round takes 21.8 ms \| In this time 384 prompt tokens arrive, and the 15 requests add 76 tokens \| Layers 16.3 ms + caches 1.5 ms + drafting 4 ms = 21.8 ms for 3.36 tokens, or 6.5 ms for each \| 13.7 ÷ 6.5 = 2.1 times as fast If separate machines process the prompts (see Lecture 7.3), the gain in decode remains as well.
+> **Calculation.** 32 requests with their prompts in the same passes: Without a drafter, each pass needs 32 ÷ 511 × 3,840 = 240 prompt tokens and 32 others, together below 295; The pass takes 13.65 ms, as without prompts; With one, a round advances each answer by 3.36 tokens, so it needs 3.36 × 240 = 808 prompt tokens and 160 others; Layers 34.3 ms + caches 3.2 ms + drafting 4 ms = 41.5 ms for 3.36 tokens, or 12.3 ms for each; 13.7 ÷ 12.3 = 1.1 times as fast
 
-Idle arithmetic can be used only once. Before you estimate the gain from speculative decoding, determine whether prompts already use the arithmetic of the decode steps.
+This is an unfavourable case, because the prompts are more than seven times as long as the answers and none of their tokens is in the cache already. If only as many requests arrive as the replica can finish without a drafter, the throughput cannot rise. The answers then end sooner, fewer requests run at the same time, and each user receives a larger part of the gain, 2.1 times the speed in our calculation. If separate machines process the prompts (see Lecture 7.3), the gain in decode remains as well.
+
+> **Calculation.** The same number of arrivals as without a drafter: 32 requests ÷ (511 × 13.65 ms) = 4.6 requests a second; With a drafter, about 15 requests run at the same time, and a round takes 21.8 ms; In this time 384 prompt tokens arrive, and the 15 requests add 76 tokens; Layers 16.3 ms + caches 1.5 ms + drafting 4 ms = 21.8 ms for 3.36 tokens, or 6.5 ms for each; 13.7 ÷ 6.5 = 2.1 times as fast
+
+**To remember.** Idle arithmetic can be used only once. Before you estimate the gain from speculative decoding, determine whether prompts already use the arithmetic of the decode steps.
 
 ### How far the estimates can be trusted
 
@@ -271,9 +292,11 @@ The calculated speed-ups depend on assumptions that a real engine does not meet 
 | 2 ms for each drafted token               |      1.9 |                       2.1 |                        1.8 |                       0.94 |                      1.0 |
 | Acceptance rate of 0.6                    |      1.7 |                       1.8 |                        1.3 |                       0.67 |                     0.97 |
 
-A fixed additional time favours speculation, because a round needs only one pass of the large model for several tokens, so this time is spent less often.One user, with 25 ms more for each pass \| Normal step: 10.55 + 25 = 35.55 ms \| One round: 14.55 + 25 = 39.55 ms for 3.36 tokens, or 11.8 ms for each \| 35.55 ÷ 11.8 = 3.0 times as fast A lower acceptance rate and slower drafting have the opposite effect. In every row, the gain is smaller in the full batch than for one user, short contexts lose it first, and prompts reduce it. Whether it disappears completely, however, depends on the assumptions.
+A fixed additional time favours speculation, because a round needs only one pass of the large model for several tokens, so this time is spent less often. A lower acceptance rate and slower drafting have the opposite effect. In every row, the gain is smaller in the full batch than for one user, short contexts lose it first, and prompts reduce it. Whether it disappears completely, however, depends on the assumptions.
 
-Use the calculation to identify the conditions under which the gain shrinks. Whether a drafter still helps at full load has to be measured.
+> **Calculation.** One user, with 25 ms more for each pass: Normal step: 10.55 + 25 = 35.55 ms; One round: 14.55 + 25 = 39.55 ms for 3.36 tokens, or 11.8 ms for each; 35.55 ÷ 11.8 = 3.0 times as fast
+
+**To remember.** Use the calculation to identify the conditions under which the gain shrinks. Whether a drafter still helps at full load has to be measured.
 
 ### Measurements in batches
 
@@ -289,7 +312,7 @@ With short contexts, the drafter brought no gain, not even for 32 requests, wher
 
 The team of the engine SGLang measured Llama 3.1 with 8 billion parameters on one H100, with short questions from the chat benchmark MT-Bench and three proposals. With the drafter EAGLE-3, the throughput was 1.81 times that without a drafter for 2 requests and 1.38 times for 64 [Li et al. 2025c, Table 3]. With its predecessor EAGLE, whose proposals are accepted less often, the throughput was lower than without a drafter at 24 requests [Li et al. 2025c, Section 4.3 EAGLE-3 in SGLang]. In a second test, by the authors of EAGLE-3 with the engine vLLM and two proposals, the gain of EAGLE-3 fell further, from 1.75 with 2 requests to 1.01 with 56 [Li et al. 2025c, Table 5]. For EAGLE, the gain turned into a loss from 32 requests on [Li et al. 2025c, Table 5]. The paper names two different GPUs for this test. The direction agrees with our calculation. The size of the gain and the limits do not transfer, because model, hardware, drafter, and engine differ.
 
-The measurements agree with the calculation in the direction and not in the size. The gain shrinks as the batch grows if contexts are short, and it survives longer with long contexts and high acceptance. A slow drafter can cancel it even in a small batch. Do not infer the gain of a full server from that of one request.
+**To remember.** The measurements agree with the calculation in the direction and not in the size. The gain shrinks as the batch grows if contexts are short, and it survives longer with long contexts and high acceptance. A slow drafter can cancel it even in a small batch. Do not infer the gain of a full server from that of one request.
 
 Long contexts, and a model that drafts for itself
 
@@ -299,7 +322,7 @@ For one user this helps little as long as the cache is much smaller than the wei
 
 On eight H100s, with 41 requests of 100,000 tokens and Llama 3.1 with 8 billion parameters, the authors measured 2.51 [Sadhukhan et al. 2024, Section 5.2 Comparing Different KV Compression Methods] on one task, against their own program without drafting. This is their highest value. A simpler choice of the part that is kept gave 1.68 [Sadhukhan et al. 2024, Section 5.1 End-to-End Speedup] at 64 requests of 8,000 tokens on four H100s, with another model.
 
-With many long contexts, the caches and not the weights determine the time of a step. A drafter then has to save cache reads.
+**To remember.** With many long contexts, the caches and not the weights determine the time of a step. A drafter then has to save cache reads.
 
 ## 4. Drafters
 
@@ -315,7 +338,7 @@ The size alone does not determine the drafting time. In a study with variants of
 
 The cheapest drafter has no weights. It searches the prompt and the answer so far for the last few tokens and proposes what followed them there [Leviathan et al. 2022, Section 3.6 Approximation Models]. This is useful when the answer repeats its input, for instance in changes to existing code, and of little use in free text.
 
-When you choose a separate drafter, consider its number of layers and not only its number of parameters, because the layers add to the time for each token. If answers repeat their prompts, try copying first, because it needs neither training nor memory.
+**To remember.** When you choose a separate drafter, consider its number of layers and not only its number of parameters, because the layers add to the time for each token. If answers repeat their prompts, try copying first, because it needs neither training nor memory.
 
 ### A layer that reads the state of the large model
 
@@ -323,9 +346,11 @@ The large model has computed much more about the text than the last token shows.
 
 Medusa adds output heads, small networks that convert the state into probabilities for the words. They predict the next few positions, each for its own position [Cai et al. 2024a, Section 2.1 Key Components, ‘2.1.1 Medusa Heads’]. All heads work at the same time, but none knows what the others have chosen. EAGLE instead trains one additional layer that works token by token. It reads the state of the large model together with the token chosen last [Li et al. 2024b, Abstract]. By the measurement of its authors, about 0.8 of its proposals are correct, against 0.6 for Medusa [Li et al. 2024b, Section 1 Introduction]. For LLaMA2-Chat with 70 billion parameters, the layer has fewer than a billion parameters and was trained within one to two days on four A100s [Li et al. 2024b, Section 1 Introduction]. EAGLE-3 reads the states of low, middle, and high layers [Li et al. 2025c, Section 1 Introduction] and is trained on more data.
 
-Such a layer can also be trained together with the large model. This is the module for multi-token prediction of Lecture 3.3 §4. For DeepSeek-V3, its single proposal was accepted in 85 to 90% of the cases [DeepSeek-AI et al. 2024b, Section 5.4 Discussion, ‘5.4.3 Multi-Token Prediction Evaluation’], and the developer reports 1.8 times as many tokens a second, without stating the batch or the hardware. The two values are consistent: a round yields 1.85 to 1.90 tokens, so it may take about 3 to 6% longer than a normal step.Overhead implied by the report \| One drafted token accepted at 85 to 90%: 1.85 to 1.90 tokens for each round \| ÷ 1.8 = 1.03 to 1.06 normal steps for each round The same team adds that the method shortens the time for an answer considerably but slightly reduces the throughput [Zhao et al. 2025a, 2.3. Increasing Inference Speed, ‘2.3.3. Multi-Token Prediction’]. We therefore read the factor of 1.8 as the speed for one user and not as the throughput of the service.
+Such a layer can also be trained together with the large model. This is the module for multi-token prediction of Lecture 3.3 §4. For DeepSeek-V3, its single proposal was accepted in 85 to 90% of the cases [DeepSeek-AI et al. 2024b, Section 5.4 Discussion, ‘5.4.3 Multi-Token Prediction Evaluation’], and the developer reports 1.8 times as many tokens a second, without stating the batch or the hardware. The two values are consistent: a round yields 1.85 to 1.90 tokens, so it may take about 3 to 6% longer than a normal step. The same team adds that the method shortens the time for an answer considerably but slightly reduces the throughput [Zhao et al. 2025a, 2.3. Increasing Inference Speed, ‘2.3.3. Multi-Token Prediction’]. We therefore read the factor of 1.8 as the speed for one user and not as the throughput of the service.
 
-A single layer that reads the state of the large model can propose well at a low cost. It fits only the model for which it was trained.
+> **Calculation.** Overhead implied by the report: One drafted token accepted at 85 to 90%: 1.85 to 1.90 tokens for each round; ÷ 1.8 = 1.03 to 1.06 normal steps for each round
+
+**To remember.** A single layer that reads the state of the large model can propose well at a low cost. It fits only the model for which it was trained.
 
 ### A whole block at once
 
@@ -333,7 +358,7 @@ All drafters that work token by token pay the drafting time once for each propos
 
 The disadvantage is that the positions do not know each other’s choice. If both “of course” and “no problem” are likely, the block may contain “of problem”. The authors of DSpark at DeepSeek observed that the acceptance of such drafters decreases rapidly along the block for this reason [Cheng et al. 2026c, Abstract]. DSpark adds a very small step that works token by token and adjusts each position to the one before it. In the authors’ comparison, with Qwen3-8B on mathematical tasks from GSM8K, a round yielded 5.33 tokens with DFlash and 6.17 with DSpark [Cheng et al. 2026c, Table 1]. On three chat benchmarks it was 2.81 to 3.11 with DFlash and 3.21 to 3.72 with DSpark (Cheng et al. 2026c).
 
-A block drafter removes the waiting between proposals. Its later proposals are accepted less often unless they are adjusted to the earlier ones.
+**To remember.** A block drafter removes the waiting between proposals. Its later proposals are accepted less often unless they are adjusted to the earlier ones.
 
 ### Acceptance is not speed
 
@@ -343,7 +368,7 @@ First, much of the published difference between methods came from the conditions
 
 Second, more accepted tokens did not always mean more speed. With 16 verified tokens for each round, on the half of the tasks that is harder to predict, EAGLE-3 obtained 3.67 tokens from a round and was 2.05 times as fast as decoding without a drafter, whereas DFlash obtained 3.19 and was 2.24 times as fast [Long et al. 2026, Section 5 Acceptance Gains and Execution Costs, ‘Higher acceptance does not guarantee hig…].
 
-Compare drafters by tokens a second at your own load, after equal training. The number of accepted tokens describes only one side of the exchange.
+**To remember.** Compare drafters by tokens a second at your own load, after equal training. The number of accepted tokens describes only one side of the exchange.
 
 Mixtures of experts as the large model
 
@@ -353,7 +378,7 @@ How much more depends on the experts. Cohere measured ten public models with thr
 
 In a large batch, most experts are read anyway. In another study with Qwen3-30B-A3B on one H100, three proposals extended the step by 61% for one request, but only by 31% for 128 [Malvankar et al. 2026, Section 6.2 Q1: measured tables against fixed lengths], and three was the best fixed length from 2 to 96 requests [Malvankar et al. 2026, Section 6.2 Q1: measured tables against fixed lengths]. DeepSeek reports the opposite for its much larger models, without figures: fixed drafts of three or five tokens lowered the throughput at high load [Cheng et al. 2026c, Section 5.4 Performance under Live User Traffic], so its service kept to a single proposal before DSpark.
 
-The limit of 295 tokens does not transfer to a mixture of experts. Measure the time of a verification for each batch.
+**To remember.** The limit of 295 tokens does not transfer to a mixture of experts. Measure the time of a verification for each batch.
 
 Cases in which a drafter needs special care
 
@@ -363,7 +388,7 @@ Cases in which a drafter needs special care
 
 **Recurrent layers.** The entries of a rejected token can simply be deleted from a cache. A recurrent state (see Lecture 3.2 §4) “has already advanced beyond the last accepted token and cannot be” rolled back easily [Team et al. 2026b, Section 5.4 Inference and Online Serving, ‘KDA’], so the engine for Kimi K3 rebuilds it for the accepted tokens.
 
-Test a drafter on the kind of requests that it will serve, and again whenever the large model changes.
+**To remember.** Test a drafter on the kind of requests that it will serve, and again whenever the large model changes.
 
 ## 5. How many tokens to verify
 
@@ -377,15 +402,21 @@ A single sequence of proposals is lost from the first rejection on. A *token tre
 
 EAGLE-2 builds the tree from the confidence of the drafter and verifies 48 proposals for models with 70 billion parameters [Li et al. 2024d, Appendix A Implementation Details]. Over all models and tasks in the authors’ tests, a round yielded about 4 to 5.5 tokens [Li et al. 2024d, Section 5.1 Effectiveness].
 
-In our example, a pass with 49 tokens for each request stays below the limit of 295 tokens for at most six requests. With 32 requests, it takes 58.7 ms, more than four times a normal step, and the tree has lost almost all of its gain even if it yields five tokens.A tree of 48 tokens in a batch of 32 \| Tokens in the pass: 32 × 49 = 1,568 \| Layers: 55.5 ms, caches: 3.2 ms \| Together 58.7 ms, or 4.3 times a normal step of 13.7 ms
+In our example, a pass with 49 tokens for each request stays below the limit of 295 tokens for at most six requests. With 32 requests, it takes 58.7 ms, more than four times a normal step, and the tree has lost almost all of its gain even if it yields five tokens.
 
-A measurement by the authors of Scylla shows the same course for a dense model with 72 billion parameters on four H800s [Yan et al. 2025, Section 4 Experiments]. With the tree of EAGLE-2, their engine was 3.3 times as fast as without a drafter for one request, but only 0.56 times as fast for 64 [Yan et al. 2025, Table 5]. Their own drafter, with a tree that becomes smaller as the batch grows, reached 1.22 for 64 [Yan et al. 2025, Table 5].Ratios from the table of the paper \| One request: 200 ÷ 60 = 3.3 \| 64 requests: 980 ÷ 1,763 = 0.56, and with an adapted tree 2,150 ÷ 1,763 = 1.22
+> **Calculation.** A tree of 48 tokens in a batch of 32: Tokens in the pass: 32 × 49 = 1,568; Layers: 55.5 ms, caches: 3.2 ms; Together 58.7 ms, or 4.3 times a normal step of 13.7 ms
 
-Of the measurements in our sources, this one is closest to our example, and it shows the limits of the calculation. Without a drafter, a step took 16.7 ms for one request and 36 ms for 64. For contexts of 1,024 tokens we would calculate about 11 and 12 ms. The paper does not state the lengths.Steps in the measured case \| One request: 1 ÷ 60 tokens a second = 16.7 ms \| 64 requests: 64 ÷ 1,763 tokens a second = 36 ms \| Calculated: 144 GB ÷ 13.4 TB/s = 10.7 ms for the weights, and 1.6 ms for 64 caches of 1,024 tokens of our example In this engine, additional requests thus extended the step much earlier than the balance point suggests. With 64 requests the best tree gained only a fifth, a speed-up of 1.22, whereas our model gives 2.4 for four proposals and the same number of short contexts.
+A measurement by the authors of Scylla shows the same course for a dense model with 72 billion parameters on four H800s [Yan et al. 2025, Section 4 Experiments]. With the tree of EAGLE-2, their engine was 3.3 times as fast as without a drafter for one request, but only 0.56 times as fast for 64 [Yan et al. 2025, Table 5]. Their own drafter, with a tree that becomes smaller as the batch grows, reached 1.22 for 64 [Yan et al. 2025, Table 5].
+
+> **Calculation.** Ratios from the table of the paper: One request: 200 ÷ 60 = 3.3; 64 requests: 980 ÷ 1,763 = 0.56, and with an adapted tree 2,150 ÷ 1,763 = 1.22
+
+Of the measurements in our sources, this one is closest to our example, and it shows the limits of the calculation. Without a drafter, a step took 16.7 ms for one request and 36 ms for 64. For contexts of 1,024 tokens we would calculate about 11 and 12 ms. The paper does not state the lengths. In this engine, additional requests thus extended the step much earlier than the balance point suggests. With 64 requests the best tree gained only a fifth, a speed-up of 1.22, whereas our model gives 2.4 for four proposals and the same number of short contexts.
+
+> **Calculation.** Steps in the measured case: One request: 1 ÷ 60 tokens a second = 16.7 ms; 64 requests: 64 ÷ 1,763 tokens a second = 36 ms; Calculated: 144 GB ÷ 13.4 TB/s = 10.7 ms for the weights, and 1.6 ms for 64 caches of 1,024 tokens of our example
 
 Why is the measured gain so much smaller? The authors attribute the difference between their own theory and practice to communication and incomplete use of the GPU by its programs [Yan et al. 2025, Section 4.4 Scylla Built on Scaling Laws]. We consider three further reasons likely, none of which the paper tests. The arithmetic may be exhausted earlier than at peak rates, which the growth of the normal step suggests. The drafting may take longer than the 1 ms that we assume. The acceptance on the tasks of the test may be lower than 0.8.
 
-A tree raises the number of tokens from a round by using much more arithmetic. Use it for one or a few requests, and reduce it before the batch grows.
+**To remember.** A tree raises the number of tokens from a round by using much more arithmetic. Use it for one or a few requests, and reduce it before the batch grows.
 
 ### A length that follows the load
 
@@ -401,7 +432,7 @@ How much does the choice of the length contribute? By DeepSeek’s own estimate 
 
 A prediction can also be wrong. In one test on a single model with the drafter EAGLE-3, adaptive verification in the engine vLLM was up to 26% slower than the best fixed length [Malvankar et al. 2026, Section 6.3 Q2: against prior adaptive control, ‘vLLM’s adaptive verification’]. The authors, who propose another method, call this result preliminary, because vLLM’s method was designed for large mixtures of experts and for drafters that estimate their own confidence [Malvankar et al. 2026, Section 6.3 Q2: against prior adaptive control, ‘vLLM’s adaptive verification’].
 
-Choose the length of the draft by the load. If your engine cannot adapt it, measure two or three fixed lengths at the load that you expect, and include decoding without a drafter.
+**To remember.** Choose the length of the draft by the load. If your engine cannot adapt it, measure two or three fixed lengths at the load that you expect, and include decoding without a drafter.
 
 ## 6. Diffusion models of text
 
@@ -421,19 +452,21 @@ This changes three things for serving:
 - **Number of passes.** It depends on the difficulty of the text and on the confidence that is required, and not directly on the number of tokens.
 - **Distribution.** Tokens that are accepted in the same pass are drawn independently of each other. The authors of Fast-dLLM name this as the main reason why quality decreases when many tokens are accepted at once [Wu et al., Fast-dLLM (ICLR 2026 poster page), Abstract]. No verification by a large model restores the distribution. There is no large model whose distribution would be the reference.
 
-A diffusion model exchanges many short passes for a few long ones. The result is not guaranteed by a rule, so it has to be evaluated like that of any other new model.
+**To remember.** A diffusion model exchanges many short passes for a few long ones. The result is not guaranteed by a rule, so it has to be evaluated like that of any other new model.
 
 ### What was measured
 
 Google published DiffusionGemma in 2026, an experimental model that was obtained from Gemma 4 by further training [Team et al. 2026f, Abstract]. Because the original model writes from left to right, the report permits a rare comparison, by the developer itself, of both kinds on the same H100 with one byte for each weight.
 
-For a single request with 4,096 tokens of input, a pass over a block of 256 tokens took 13.56 ms. On average over seven benchmarks, a pass yielded about 20 tokens [Team et al. 2026f, Section 6 Inference Optimizations, ‘Throughput for batch size of 1 serving’]. From these two values the report calculates 1,456 tokens a second, against 204 for Gemma 4 alone and 303 for Gemma 4 with speculative decoding [Team et al. 2026f, Section 6 Inference Optimizations, ‘Throughput for batch size of 1 serving’].Tokens a second of DiffusionGemma \| 19.74 tokens ÷ 13.56 ms = 1,456 a second \| ÷ 204 = 7.1, and ÷ 303 = 4.8 \| One pass against one step of the original model: 13.56 ms ÷ (1 ÷ 204 s) = 2.8 The value with speculative decoding was measured on another set of tasks [Team et al. 2026f, Table 3].
+For a single request with 4,096 tokens of input, a pass over a block of 256 tokens took 13.56 ms. On average over seven benchmarks, a pass yielded about 20 tokens [Team et al. 2026f, Section 6 Inference Optimizations, ‘Throughput for batch size of 1 serving’]. From these two values the report calculates 1,456 tokens a second, against 204 for Gemma 4 alone and 303 for Gemma 4 with speculative decoding [Team et al. 2026f, Section 6 Inference Optimizations, ‘Throughput for batch size of 1 serving’]. The value with speculative decoding was measured on another set of tasks [Team et al. 2026f, Table 3].
+
+> **Calculation.** Tokens a second of DiffusionGemma: 19.74 tokens ÷ 13.56 ms = 1,456 a second; ÷ 204 = 7.1, and ÷ 303 = 4.8; One pass against one step of the original model: 13.56 ms ÷ (1 ÷ 204 s) = 2.8
 
 The speed has two limits. The first is quality. Google states lower results than the original model [Team et al. 2026f, Section 10 Limitations & Known Issues]. On the difficult mathematical tasks of AIME 2026, the score is 69.1 and that of Gemma 4 is 88.3 [Team et al. 2026f, Table 3], while on simpler ones, from GSM8K, the two are almost equal, with 96.3 and 96.7 [Team et al. 2026f, Table 3]. DiffusionGemma can also write from left to right. It then reaches 84.2 on AIME 2026, which suggests that a part of the loss is due to the way of writing and another part to the further training (our reading). The second limit is the batch. From about 32 concurrent requests on, Gemma 4 with speculative decoding had the higher throughput [Team et al. 2026f, Section 6 Inference Optimizations, ‘Multi-user throughput’]. The report adds that the diffusion model was not yet optimised for larger batches. §3 suggests a further reason, which the report does not test: 256 positions for each request fill the arithmetic quickly.
 
 The authors of Fast-dLLM v2, a model made from Qwen2.5 with 7 billion parameters, report another result. On mathematical tasks from GSM8K, it had a higher throughput than the original model in all batches they tested, up to 1.5 times on an A100 with 64 requests and up to 1.8 times on an H100 [Wu et al. 2025a, Section 4.2 Main Results: Performance and Speed], at a setting that causes a marginal decrease of the score compared with the same diffusion model without parallel acceptance [Wu et al. 2025a, Section 4.2 Main Results: Performance and Speed]. Its blocks are shorter, 32 tokens that are processed in parts of 8 [Wu et al. 2025a, Section 4.1 Experimental Setup], so a pass adds much less arithmetic for each request, which may explain a part of the difference. The conditions differ in other respects too. The model is dense and not a mixture of experts, the baseline is decoding without a drafter, and the section with the comparison does not name the engine that ran it. The two results therefore do not refute each other, and neither can be generalised.
 
-For single users, the developers’ measurements show a clear advantage in speed, at a loss of quality that depends on the model and the task. For larger batches, the published results do not agree.
+**To remember.** For single users, the developers’ measurements show a clear advantage in speed, at a loss of quality that depends on the model and the task. For larger batches, the published results do not agree.
 
 ### What stays open
 
@@ -445,7 +478,7 @@ No independent group has compared, as far as our sources show, a diffusion model
 
 A service can also combine both kinds. NVIDIA trained one model that drafts by diffusion and verifies its own draft from left to right (box below).
 
-Consider a diffusion model where few users need long answers quickly and where its quality has been shown for the task. For a full server, there is not yet sufficient evidence.
+**To remember.** Consider a diffusion model where few users need long answers quickly and where its quality has been shown for the task. For a full server, there is not yet sufficient evidence.
 
 One model with three ways of writing
 
@@ -453,7 +486,7 @@ The Nemotron-Labs-Diffusion models of NVIDIA, with 3, 8, and 14 billion paramete
 
 For one request on a GB200, the combined way was up to 3.3 times as fast as writing from left to right, and 2.4 times as fast as a system with the drafter EAGLE-3 [Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 6.5 Inference Efficiency]. The second comparison used another large model, Qwen3-8B [Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 6.5 Inference Efficiency], so it does not compare the drafters alone. Because the same model drafts and verifies, each round needs two of its passes [Fu et al. 2026 (Nemotron-Labs-Diffusion), Section 4.2 SOL Evaluation on SPEED-Bench].
 
-A model can draft for itself by diffusion, but each round then takes two passes of the full model, whereas a small drafter adds only its shorter drafting time. Compare such methods by tokens a second and not by tokens from a round.
+**To remember.** A model can draft for itself by diffusion, but each round then takes two passes of the full model, whereas a small drafter adds only its shorter drafting time. Compare such methods by tokens a second and not by tokens from a round.
 
 ## 7. Reading published speed-ups
 
@@ -480,7 +513,7 @@ The rows cannot be ranked, for four reasons.
 - **Task and sampling.** Code is easier to predict than chat. Greedy decoding usually leads to more accepted proposals than random sampling.
 - **Quantity.** Some rows state the speed for one user, and others the throughput of the replica. The last row concerns decode alone, and most others do not say whether prompts are included. §3 showed how much they matter.
 
-Before you use a published speed-up, find its baseline, model, hardware, load, and task. Then measure throughput and latency at your own load, with prompts, against the best configuration without a drafter.
+**To remember.** Before you use a published speed-up, find its baseline, model, hardware, load, and task. Then measure throughput and latency at your own load, with prompts, against the best configuration without a drafter.
 
 ## 8. Summary
 

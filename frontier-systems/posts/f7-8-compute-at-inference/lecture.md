@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f7-8-compute-at-inference/ · Version 0.6 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Brown et al. 2024, Section 4.1 Common Verification Methods Don’t Always Scale with the Sample Budget], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how more compute can be spent on a single question, by more attempts, by a longer answer, or by a better choice, and when the user receives a better answer for it. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the choice between partial answers). Closed boxes hold tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lecture 7.1 §1 and §2, Lecture 8.1 §4, and Lecture 6.3 §1.*
+Text in square brackets, such as [Brown et al. 2024, Section 4.1 Common Verification Methods Don’t Always Scale with the Sample Budget], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how more compute can be spent on a single question, by more attempts, by a longer answer, or by a better choice, and when the user receives a better answer for it. This lecture builds on Lecture 7.1 §1 and §2, Lecture 8.1 §4, and Lecture 6.3 §1.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ The reports are hard to compare for two reasons, and both run through the whole 
 
 **Outline.** §1 separates three quantities that are often confused: right in one attempt, contained in several, and returned. §2 compares ways to choose one answer, and §3 drops the assumption that attempts are independent. §4 turns to one longer answer and to the effort levels that providers offer. §5 calculates waiting time and cost, and §6 combines all this into rules for dividing a budget. The lecture builds on Lecture 7.1 §1 and §2, Lecture 8.1 §4, and Lecture 6.3 §1.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-When a report says that more compute improved the answers, ask two questions first: was the right answer only among the attempts, or was it returned, and what was held equal in the comparison?
+**To remember.** When a report says that more compute improved the answers, ask two questions first: was the right answer only among the attempts, or was it returned, and what was held equal in the comparison?
 
 ## Background: attempts, verifiers, and effort levels
 
@@ -35,13 +34,15 @@ A *verifier* is anything that accepts, rejects, or scores an answer. It can be a
 
 An *effort level* is a setting of a request, such as “low” or “high”, that asks the model to spend fewer or more tokens on it. Most of these tokens are reasoning that the model writes before its visible answer. The literature calls longer answers *sequential* scaling and more attempts *parallel* scaling, and it calls a division of the budget *compute-optimal* if it gives the best result for a given amount of compute.
 
-Two numbers describe a verifier that accepts or rejects: the share of right answers that it accepts, and the share of wrong answers that it accepts. Ask for both, because a single “accuracy” hides which error is frequent.
+**To remember.** Two numbers describe a verifier that accepts or rejects: the share of right answers that it accepts, and the share of wrong answers that it accepts. Ask for both, because a single “accuracy” hides which error is frequent.
 
 ## 1. Four attempts at one question
 
 **In short.** With four independent attempts, each right in 40% of cases, a right answer is among them in 87% of cases. A user who receives one of the four at random still has a right answer in only 40%. The difference between the two numbers is the work of the choice.
 
-The model answers the question of the running example four times. All four attempts are wrong with a probability of 0.6⁴, or 13%. In the other 87% of cases, at least one of them is right.Four attempts, each right in 40% of cases \| All four wrong: 0.6⁴ = 13.0% \| At least one right: 100% − 13.0% = 87.0% The user, however, asked for one answer. If the system returns one of the four at random, the answer is right in 40% of cases, exactly as with a single attempt. Three additional attempts were paid for and gave nothing.
+The model answers the question of the running example four times. All four attempts are wrong with a probability of 0.6⁴, or 13%. In the other 87% of cases, at least one of them is right. The user, however, asked for one answer. If the system returns one of the four at random, the answer is right in 40% of cases, exactly as with a single attempt. Three additional attempts were paid for and gave nothing.
+
+> **Calculation.** Four attempts, each right in 40% of cases: All four wrong: 0.6⁴ = 13.0%; At least one right: 100% − 13.0% = 87.0%
 
 Three quantities have to be kept apart. The first is the share of questions that *one attempt* answers correctly. The second is the share for which a right answer is *contained* in several attempts. The third is the share for which a right answer is *returned*. The second can never fall when attempts are added. The third can stay the same or even fall, as §2 and §3 show.
 
@@ -60,7 +61,7 @@ Results with several attempts. The numbers of different rows cannot be compared 
 
 The first row shows what is possible *if* somebody can recognise the right attempt. The hidden tests of the benchmark did this here, and a user with an unsolved error in a program does not have them. The two rows on o1 come from one report. The same vote of 64 attempts added 9 points in the competition and less than 1 point on the science questions, so that a gain on one task says little about another.
 
-Ask of every result whether the right answer was given in one attempt, contained in several, or returned. Only the last of the three describes what a user receives.
+**To remember.** Ask of every result whether the right answer was given in one attempt, contained in several, or returned. Only the last of the three describes what a user receives.
 
 ## 2. Choosing one answer
 
@@ -72,19 +73,27 @@ Once several attempts exist, one of them has to be returned. This section compar
 
 A *vote* returns the answer that occurs most often among the attempts. The method is also called *self-consistency* or *majority voting*. It needs no verifier, but the answers must be comparable. Two numbers are equal or not, whereas two summaries of a text are never the same. Wang et al. at Google Research, who proposed the method, state that it applies to problems whose final answer comes from a fixed set [Wang et al. 2022, Section 2 Self-Consistency over Diverse Reasoning Paths], unless a measure of agreement can be defined for open texts.
 
-In the example, the result depends on the *wrong* answers. If all wrong attempts give the same wrong answer, the vote of four returns the right one in 35% of cases, less often than a single attempt. If all wrong answers differ from each other, two equal answers are always right, and the vote returns the right answer in 61%. Both values follow from the number of right attempts among the four: none in 13% of cases, one in 35%, two in 35%, three in 15%, and four in 3%. Three or four right attempts always win. Against a single common wrong answer, two right attempts win only half of the ties, which gives 3 + 15 + 35 ÷ 2, or about 35%. Against wrong answers that all differ, two right attempts always win, and one right attempt wins a quarter of the ties among four different answers, which gives 3 + 15 + 35 + 35 ÷ 4, or about 61%.Vote of four attempts \| Right attempts, 0 to 4: 13.0, 34.6, 34.6, 15.4, and 2.6% of cases \| All wrong answers the same: 2.6 + 15.4 + 34.6 ÷ 2 = 35.2% \| All wrong answers different: 2.6 + 15.4 + 34.6 + 34.6 ÷ 4 = 61.1% \| Ties are broken at random More attempts strengthen whichever answer is the most frequent. With a single common wrong answer, 32 attempts lower the result to 13%.Vote with more attempts, all wrong answers the same \| 5 attempts: 31.7%, 8 attempts: 29.0%, 32 attempts: 12.8% \| All wrong answers different, 5 attempts: 71.5%
+In the example, the result depends on the *wrong* answers. If all wrong attempts give the same wrong answer, the vote of four returns the right one in 35% of cases, less often than a single attempt. If all wrong answers differ from each other, two equal answers are always right, and the vote returns the right answer in 61%. Both values follow from the number of right attempts among the four: none in 13% of cases, one in 35%, two in 35%, three in 15%, and four in 3%. Three or four right attempts always win. Against a single common wrong answer, two right attempts win only half of the ties, which gives 3 + 15 + 35 ÷ 2, or about 35%. Against wrong answers that all differ, two right attempts always win, and one right attempt wins a quarter of the ties among four different answers, which gives 3 + 15 + 35 + 35 ÷ 4, or about 61%. More attempts strengthen whichever answer is the most frequent. With a single common wrong answer, 32 attempts lower the result to 13%.
+
+> **Calculation.** Vote of four attempts: Right attempts, 0 to 4: 13.0, 34.6, 34.6, 15.4, and 2.6% of cases; All wrong answers the same: 2.6 + 15.4 + 34.6 ÷ 2 = 35.2%; All wrong answers different: 2.6 + 15.4 + 34.6 + 34.6 ÷ 4 = 61.1%; Ties are broken at random
+
+> **Calculation.** Vote with more attempts, all wrong answers the same: 5 attempts: 31.7%, 8 attempts: 29.0%, 32 attempts: 12.8%; All wrong answers different, 5 attempts: 71.5%
 
 The success rate of one attempt therefore does not decide whether a vote helps. What counts is whether the right answer is more frequent than the most frequent wrong one. Chen et al. call a question difficult for a vote if a wrong answer is more likely than the right one [Chen et al. 2024, Section 4.1 When do more LM calls lead to an increase or decrease in performance?]. More calls improve the result on easy questions and worsen it on difficult ones [Chen et al. 2024, Section 1 Introduction], which they confirmed in experiments with GPT-3.5.
 
 On mathematical word problems, the gain can be large. Wang et al. raised the accuracy of PaLM 540B, a model of Google, on the test GSM8K from 56.5% to 74.4% [Wang et al. 2022, Table 2]. The comparison is between 40 attempts [Wang et al. 2022, Section 3.2 Main Results] and a single answer, and hence not at equal cost.
 
-Use a vote if answers can be compared and the right one is usually the most frequent. Before paying for more attempts, look at the most frequent wrong answer on questions with known solutions, because a vote amplifies it as well.
+**To remember.** Use a vote if answers can be compared and the right one is usually the most frequent. Before paying for more attempts, look at the most frequent wrong answer on questions with known solutions, because a vote amplifies it as well.
 
 ### A verifier
 
 A verifier that accepts or rejects does not need comparable answers. It judges each attempt on its own, and the system returns one of the accepted ones.
 
-In the example, an attempt is right and accepted in 0.4 × 0.9 = 36% of cases, and wrong and accepted in 0.6 × 0.2 = 12%. Of all accepted answers, 75% are therefore right.Share of right answers among the accepted ones \| Right and accepted: 0.4 × 0.9 = 36% \| Wrong and accepted: 0.6 × 0.2 = 12% \| 36 ÷ (36 + 12) = 75% An attempt is accepted in 36% + 12% = 48% of cases and rejected in 52%. All four are rejected in 0.52⁴, or 7% of cases, and the system declines. Otherwise it returns an accepted answer, and the user receives a right one in 75% of the other 93%, or 70% of all cases, and a wrong one in 23%.Verifier with four attempts \| Nothing accepted: 0.52⁴ = 7.3% \| Right: 75% × 92.7% = 69.5% \| Wrong: 25% × 92.7% = 23.2%
+In the example, an attempt is right and accepted in 0.4 × 0.9 = 36% of cases, and wrong and accepted in 0.6 × 0.2 = 12%. Of all accepted answers, 75% are therefore right. An attempt is accepted in 36% + 12% = 48% of cases and rejected in 52%. All four are rejected in 0.52⁴, or 7% of cases, and the system declines. Otherwise it returns an accepted answer, and the user receives a right one in 75% of the other 93%, or 70% of all cases, and a wrong one in 23%.
+
+> **Calculation.** Share of right answers among the accepted ones: Right and accepted: 0.4 × 0.9 = 36%; Wrong and accepted: 0.6 × 0.2 = 12%; 36 ÷ (36 + 12) = 75%
+
+> **Calculation.** Verifier with four attempts: Nothing accepted: 0.52⁴ = 7.3%; Right: 75% × 92.7% = 69.5%; Wrong: 25% × 92.7% = 23.2%
 
 | Rule, with four attempts                | Right answer returned | Wrong answer returned | No answer |
 |:----------------------------------------|----------------------:|----------------------:|----------:|
@@ -97,17 +106,23 @@ In the example, an attempt is right and accepted in 0.4 × 0.9 = 36% of cases, a
 
 Four attempts at the question of the running example, with independent attempts and verdicts.
 
-More attempts reduce the cases in which nothing is accepted. They do not change what an accepted answer is worth. This share of right answers among the accepted ones, called *precision*, is a *ceiling*: with any number of attempts, the returned answer is right in at most 75% of cases. This holds if each attempt at the question is judged independently of the others. If the verifier instead gave one verdict to all wrong attempts at a question and one to all right ones, a wrong answer that it rejects once would never be accepted, and the example could reach 79%.One verdict for all wrong attempts at a question, one for all right ones, very many attempts \| Only the right ones are accepted: 0.9 × 0.8 = 72% \| Both are accepted, and 40% of the attempts are right: 0.9 × 0.2 × 0.4 = 7.2% \| Together 79.2% right Stroebl et al. give the same argument for tests of programs: new attempts cannot lower the probability that a wrong one is accepted, so that accuracy has an upper bound at any budget [Stroebl et al. 2024, Abstract]. Figure 1 shows both curves.
+More attempts reduce the cases in which nothing is accepted. They do not change what an accepted answer is worth. This share of right answers among the accepted ones, called *precision*, is a *ceiling*: with any number of attempts, the returned answer is right in at most 75% of cases. This holds if each attempt at the question is judged independently of the others. If the verifier instead gave one verdict to all wrong attempts at a question and one to all right ones, a wrong answer that it rejects once would never be accepted, and the example could reach 79%. Stroebl et al. give the same argument for tests of programs: new attempts cannot lower the probability that a wrong one is accepted, so that accuracy has an upper bound at any budget [Stroebl et al. 2024, Abstract]. Figure 1 shows both curves.
+
+> **Calculation.** One verdict for all wrong attempts at a question, one for all right ones, very many attempts: Only the right ones are accepted: 0.9 × 0.8 = 72%; Both are accepted, and 40% of the attempts are right: 0.9 × 0.2 × 0.4 = 7.2%; Together 79.2% right
 
 **Figure 1.** With more attempts, a right answer is contained ever more often, but the share of right answers that are returned stops at a ceiling. For independent attempts the ceiling is 75%. *Try:* switch to attempts that fail together, the case of §3, and follow the wrong answers. *Simplified:* the success of an attempt and both error rates of the verifier are invented. In both states of the figure, verdicts are independent of each other, which real ones often are not. If a verifier repeats its errors, the wrong answers rise less.
 
-The system can stop at the *first* accepted answer. Later accepted ones are not better, because the verifier does not rank them. In the example, the first accepted answer is right just as often, 70%, and is reached after 1.9 attempts on average instead of four. The second attempt is needed in 52% of cases, the third in 0.52² = 27%, and the fourth in 0.52³ = 14%, which gives 1 + 0.52 + 0.27 + 0.14 = 1.9.Attempts until the first accepted answer, at most four \| (1 − 0.52⁴) ÷ 0.48 = 1.93
+The system can stop at the *first* accepted answer. Later accepted ones are not better, because the verifier does not rank them. In the example, the first accepted answer is right just as often, 70%, and is reached after 1.9 attempts on average instead of four. The second attempt is needed in 52% of cases, the third in 0.52² = 27%, and the fourth in 0.52³ = 14%, which gives 1 + 0.52 + 0.27 + 0.14 = 1.9.
 
-The ceiling depends on both the verifier and the model. A verifier that accepts only 5% of the wrong answers raises it from 75% to 92%, and four attempts then return a right answer in 80% of cases.Better verifiers with four attempts \| Accepts 10% of the wrong answers: ceiling 36 ÷ (36 + 6) = 85.7%, returned 76.0% \| Accepts 5%: ceiling 36 ÷ (36 + 3) = 92.3%, returned 79.5% The error rate must be measured again when the model changes. On the programming test HumanEval+, the share of wrong programs that passed the simpler tests of HumanEval rose with the strength of the model, from 1.5% for Vicuna 7B to 31% for GPT-4o [Iyengar 2026, Section 6.3 Mechanisms, ‘Stronger generators fool fixed tests more; for scored verif…’]. For tests that a program passes or fails, the errors of a stronger model were thus harder to detect. For verifiers that give a score, the same analysis compared Llama 3.1 70B with 8B on MATH-500, a mathematical test, under 19 reward models. The wrong answers of the larger model passed a fixed threshold more often, but the effect disappeared once the threshold was set anew for each model, so that 90% of its right answers passed [Iyengar 2026, Section 6.3 Mechanisms, ‘Stronger generators fool fixed tests more; for scored verif…’].
+> **Calculation.** Attempts until the first accepted answer, at most four: (1 − 0.52⁴) ÷ 0.48 = 1.93
+
+The ceiling depends on both the verifier and the model. A verifier that accepts only 5% of the wrong answers raises it from 75% to 92%, and four attempts then return a right answer in 80% of cases. The error rate must be measured again when the model changes. On the programming test HumanEval+, the share of wrong programs that passed the simpler tests of HumanEval rose with the strength of the model, from 1.5% for Vicuna 7B to 31% for GPT-4o [Iyengar 2026, Section 6.3 Mechanisms, ‘Stronger generators fool fixed tests more; for scored verif…’]. For tests that a program passes or fails, the errors of a stronger model were thus harder to detect. For verifiers that give a score, the same analysis compared Llama 3.1 70B with 8B on MATH-500, a mathematical test, under 19 reward models. The wrong answers of the larger model passed a fixed threshold more often, but the effect disappeared once the threshold was set anew for each model, so that 90% of its right answers passed [Iyengar 2026, Section 6.3 Mechanisms, ‘Stronger generators fool fixed tests more; for scored verif…’].
+
+> **Calculation.** Better verifiers with four attempts: Accepts 10% of the wrong answers: ceiling 36 ÷ (36 + 6) = 85.7%, returned 76.0%; Accepts 5%: ceiling 36 ÷ (36 + 3) = 92.3%, returned 79.5%
 
 With a *single* attempt, a verifier lowers the number of right answers. In the example, 36% remain of 40%, because one right answer in ten is rejected and nothing takes its place. The same was measured with an agent on SWE-bench Verified. Filtering a single attempt lowered the share of solved tasks from 32.5% to 25.1% [Iyengar 2026, Section 6.1 The pilot-calibrated planner allocates near-optimally]. For a single attempt, a verifier is useful only if a wrong answer is worse than none.
 
-Measure which share of the accepted answers is right. If every attempt is judged independently, more attempts at a question cannot raise this share, and only a better verifier or a better model does.
+**To remember.** Measure which share of the accepted answers is right. If every attempt is judged independently, more attempts at a question cannot raise this share, and only a better verifier or a better model does.
 
 ### Choosing the highest score
 
@@ -117,7 +132,7 @@ Cobbe et al. at OpenAI saw this in 2021 with a trained verifier of 6B parameters
 
 A score can also be the best choice. In the result of o1 in §1, a learned score applied to 1,000 attempts gave more right answers than a vote of 64 did. The numbers of attempts differ, so that the gain cannot be assigned to the score alone. In Iyengar’s analysis of public verifiers, the highest score of Weaver, which joins several verifiers into one score, reached 86% to 93% on the mathematical test MATH-500, above about 81% for a choice by model judges [Iyengar 2026, Section 6.3 Mechanisms, ‘A strong scorer is not a universal selector’], but on the science questions of GPQA it reached only about 43%, below a single judge [Iyengar 2026, Section 6.3 Mechanisms, ‘A strong scorer is not a universal selector’].
 
-With a learned score, test several numbers of candidates and keep the best one. More candidates also mean more chances for a wrong answer to deceive the score.
+**To remember.** With a learned score, test several numbers of candidates and keep the best one. More candidates also mean more chances for a wrong answer to deceive the score.
 
 A better verifier or more attempts
 
@@ -127,13 +142,15 @@ They also compare two rules at equal compute: the highest score among N attempts
 
 Another way to improve a verifier is to ask it several times. This helps only if its errors change from one call to the next. In one analysis, nine calls of model judges instead of one changed the result on mathematical problems by −0.3 to +0.1 points [Iyengar 2026, Section 6.3 Mechanisms, ‘Re-verification lowers the precision ceiling exactly when E…’], because many wrong answers deceived most of the judges. On science questions they added 1.2 to 4.8 points, more with more attempts [Iyengar 2026, Section 6.3 Mechanisms, ‘Re-verification lowers the precision ceiling exactly when E…’].
 
-Compare verifiers at the number of attempts that will be used in production. A test with two or three attempts can hide the difference between them.
+**To remember.** Compare verifiers at the number of attempts that will be used in production. A test with two or three attempts can hide the difference between them.
 
 #### Choosing between partial answers (research level)
 
 A verifier can also judge an unfinished answer. A system then ends paths that look wrong and continues the promising ones, which is called *tree search*. In *beam search*, a fixed number of paths is continued after each step. In *Monte Carlo tree search*, paths are chosen by the results of trial continuations. The model that judges single steps is called a *process reward model* (see Lecture 6.3 §6).
 
-The possible gain is large if steps can be judged. Suppose that the answer of the running example consists of two halves that are independent and equally difficult, so that each half is right in 63% of cases. If the verifier judges halves as well as it judges whole answers, and each verdict is independent, four tries for each half return a completely right answer in 76% of cases, against 70% for four whole attempts. The ceiling rises only from 75% to 78%.Checking two halves of an answer \| Each half right: √0.4 = 63.2% \| Four tries and checks for each half, both right: 87.1%² = 75.9% \| Ceiling: (0.569 ÷ (0.569 + 0.074))² = 78.4% \| Perfect check: (1 − 0.368⁴)² = 96.4% Whether a half can be judged as well as a whole answer is what the studies disagree about.
+The possible gain is large if steps can be judged. Suppose that the answer of the running example consists of two halves that are independent and equally difficult, so that each half is right in 63% of cases. If the verifier judges halves as well as it judges whole answers, and each verdict is independent, four tries for each half return a completely right answer in 76% of cases, against 70% for four whole attempts. The ceiling rises only from 75% to 78%. Whether a half can be judged as well as a whole answer is what the studies disagree about.
+
+> **Calculation.** Checking two halves of an answer: Each half right: √0.4 = 63.2%; Four tries and checks for each half, both right: 87.1%² = 75.9%; Ceiling: (0.569 ÷ (0.569 + 0.074))² = 78.4%; Perfect check: (1 − 0.368⁴)² = 96.4%
 
 | Study                                                                                | Task and model                                    | Result                                                                                                                                                                               | Measured                                                                          | Held equal                                                                                                                                                |
 |:-------------------------------------------------------------------------------------|:--------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -147,7 +164,7 @@ Studies of tree search, with what each measured and what it held equal.
 
 The studies contradict each other less than their titles suggest. Yao et al. chose a puzzle in which the first step often decides, about 60% of the plain attempts having failed after it [Yao et al. 2023, Section 4.1 Game of 24], and in which an impossible rest is easy to recognise. Wu et al. and Yu et al. used different scoring models and measured different quantities. Snell et al. found that the benefit depends on difficulty: search became worse with larger budgets on easy questions, was better on harder ones, and did little on the hardest [Snell et al. 2024, Section 5.3 Analysis Results: Test-Time Scaling for Search with Verifiers]. With small budgets, a method that adapts to the difficulty came close to the best of N attempts with up to four times less compute [Snell et al. 2024, Section 5.3 Analysis Results: Test-Time Scaling for Search with Verifiers], but the difficulty was estimated from 2,048 attempts for each question, and this cost was not counted [Snell et al. 2024, Section 3.2 Estimating Question Difficulty for Compute-Optimal Scaling].
 
-Ending wrong paths early helps only as far as a single step can be judged. Test the verifier on unfinished answers before building a search on it.
+**To remember.** Ending wrong paths early helps only as far as a single step can be judged. Test the verifier on unfinished answers before building a search on it.
 
 ## 3. Attempts that fail together
 
@@ -157,15 +174,23 @@ The calculation of §2 gave every attempt the same chance of 40%. In a real set 
 
 ### Unequal difficulty
 
-Let half of the questions be solved in 80% of attempts and the other half never. One attempt is still right in 40% of cases, so that a test with single attempts cannot distinguish this case from the first. With four attempts, however, a right answer is contained in only 50% of cases and not in 87%. The verifier returns a right one in 47%.Half of the questions solved in 80% of attempts, half never \| One attempt: (80 + 0) ÷ 2 = 40% \| Four attempts, contained: (99.8 + 0) ÷ 2 = 49.9% \| Returned right: (94.4% + 0) ÷ 2 = 47.2% \| Returned wrong: (5.2% + 59.0%) ÷ 2 = 32.1% \| Never solved: 1 − 0.8⁴ = 59.0% receive a wrong answer Once the easy half is solved, more attempts have nothing left to gain.
+Let half of the questions be solved in 80% of attempts and the other half never. One attempt is still right in 40% of cases, so that a test with single attempts cannot distinguish this case from the first. With four attempts, however, a right answer is contained in only 50% of cases and not in 87%. The verifier returns a right one in 47%. Once the easy half is solved, more attempts have nothing left to gain.
+
+> **Calculation.** Half of the questions solved in 80% of attempts, half never: One attempt: (80 + 0) ÷ 2 = 40%; Four attempts, contained: (99.8 + 0) ÷ 2 = 49.9%; Returned right: (94.4% + 0) ÷ 2 = 47.2%; Returned wrong: (5.2% + 59.0%) ÷ 2 = 32.1%; Never solved: 1 − 0.8⁴ = 59.0% receive a wrong answer
 
 Lecture 8.1 §4 explains this effect for pass@k. A measured case is as clear as the invented one. Llama 3 8B solved an average problem of the test MATH in 27% of attempts. With equal difficulty, ten attempts would contain a right answer for 96% of the problems. The success rates of the single problems give 61%, since over a third of the 128 problems, 44 in number, resist nearly every attempt [Iyengar 2026, Section 1 Introduction, ‘Three obstacles’]. Schaeffer et al. show that a small share of tasks with very low success rates determines how slowly the total grows with the number of attempts [Schaeffer et al. 2025, Abstract].
 
-The 200 questions of Lecture 8.1 were each attempted five times. 80 of them were solved in all five attempts, 36 in none, and 84 in some. One attempt is right in 62% of cases, and at least one of five in 82%. Lecture 8.4 §3 lets the five attempts vote: the returned answer is right for 69% of the questions. This lies between the 63% that would result if all wrong answers to a question were the same, and the 75% that would result if they all differed.Bounds for the vote of five on the 200 questions \| All wrong answers to a question the same: (22 + 24 + 80) ÷ 200 = 63.0% \| All different: (18 ÷ 5 + 20 + 22 + 24 + 80) ÷ 200 = 74.8%
+The 200 questions of Lecture 8.1 were each attempted five times. 80 of them were solved in all five attempts, 36 in none, and 84 in some. One attempt is right in 62% of cases, and at least one of five in 82%. Lecture 8.4 §3 lets the five attempts vote: the returned answer is right for 69% of the questions. This lies between the 63% that would result if all wrong answers to a question were the same, and the 75% that would result if they all differed.
 
-The verifier of the running example, applied to the same attempts with independent verdicts, would return a right answer for 75% of the questions, a wrong one for 19%, and none for 6%.The verifier on the 200 questions \| 0 of five right, 36 questions: 0.0 / 67.2 / 32.8% right, wrong, and declined \| 1 of five right, 18 questions: 60.5 / 35.4 / 4.1% right, wrong, and declined \| 2 of five right, 20 questions: 79.6 / 19.8 / 0.5% right, wrong, and declined \| 3 of five right, 22 questions: 89.3 / 10.6 / 0.1% right, wrong, and declined \| 4 of five right, 24 questions: 95.5 / 4.4 / 0.0% right, wrong, and declined \| 5 of five right, 80 questions: 100.0 / 0.0 / 0.0% right, wrong, and declined \| Weighted by the number of questions: 74.7 / 19.0 / 6.3% A single attempt with the same check would return 56% right and 8% wrong answers, and none for 37%.One attempt with a check on the 200 questions \| Right: 62% × 0.9 = 55.8% \| Wrong: 38% × 0.2 = 7.6% \| Declined: 36.6% All gains from the additional attempts come from the 84 questions in the middle. Nothing can be gained on the 80 that are always solved, nor on the 36 that never are.
+> **Calculation.** Bounds for the vote of five on the 200 questions: All wrong answers to a question the same: (22 + 24 + 80) ÷ 200 = 63.0%; All different: (18 ÷ 5 + 20 + 22 + 24 + 80) ÷ 200 = 74.8%
 
-Attempts help with questions that are solved sometimes. Attempt a sample of your own questions several times and count how many are solved always, sometimes, and never before estimating what more attempts will bring.
+The verifier of the running example, applied to the same attempts with independent verdicts, would return a right answer for 75% of the questions, a wrong one for 19%, and none for 6%. A single attempt with the same check would return 56% right and 8% wrong answers, and none for 37%. All gains from the additional attempts come from the 84 questions in the middle. Nothing can be gained on the 80 that are always solved, nor on the 36 that never are.
+
+> **Calculation.** The verifier on the 200 questions: 0 of five right, 36 questions: 0.0 / 67.2 / 32.8% right, wrong, and declined; 1 of five right, 18 questions: 60.5 / 35.4 / 4.1% right, wrong, and declined; 2 of five right, 20 questions: 79.6 / 19.8 / 0.5% right, wrong, and declined; 3 of five right, 22 questions: 89.3 / 10.6 / 0.1% right, wrong, and declined; 4 of five right, 24 questions: 95.5 / 4.4 / 0.0% right, wrong, and declined; 5 of five right, 80 questions: 100.0 / 0.0 / 0.0% right, wrong, and declined; Weighted by the number of questions: 74.7 / 19.0 / 6.3%
+
+> **Calculation.** One attempt with a check on the 200 questions: Right: 62% × 0.9 = 55.8%; Wrong: 38% × 0.2 = 7.6%; Declined: 36.6%
+
+**To remember.** Attempts help with questions that are solved sometimes. Attempt a sample of your own questions several times and count how many are solved always, sometimes, and never before estimating what more attempts will bring.
 
 ### The same wrong answer
 
@@ -186,7 +211,7 @@ Two studies of votes. Both measure the returned answer.
 
 The number of possible answers does not explain the difference. Wang et al. also gained on StrategyQA, a test with yes-or-no questions, where a vote raised the accuracy of PaLM 540B from 75.3% to 81.6% [Wang et al. 2022, Table 3]. Denisov-Blanch et al. name errors that the attempts have in common [Denisov-Blanch et al. 2026, Section 1 Introduction] as the cause, and state that their results do not contradict the earlier successes [Denisov-Blanch et al. 2026, Section 1 Introduction]. Neither study tests which of the four differences matters, so that the reason remains open. The rule of §2 gives only a condition: between two answers, a vote helps with each question that a model answers correctly in more than half of its attempts, and harms with those that it answers correctly in less than half. Lecture 8.4 §3 reports how often unanimous answers were wrong in medical examinations.
 
-Treat agreement as a measure of how sure the model is, and not as a proof. Check a sample of unanimous answers against known solutions.
+**To remember.** Treat agreement as a measure of how sure the model is, and not as a proof. Check a sample of unanimous answers against known solutions.
 
 ### Wrong answers that are returned
 
@@ -205,15 +230,21 @@ In the second case, a question that is never solved can have only two results: t
 
 Contained and returned answers with the verifier of the running example, if all verdicts are independent (our calculation).
 
-With independent verdicts, the right answers of the second case have almost stopped growing after three attempts, while the wrong ones rise from 12% to 32% with four attempts and towards 53% with many. If a wrong answer does as much harm as a right one does good, one or two attempts are best, and with 16 the harm exceeds the benefit.Right minus wrong answers in the second case \| 1 attempt: 24.0, 2 attempts: 24.2, 3 attempts: 19.7, 4 attempts: 15.1 points \| 16 attempts: 47.4 − 51.2 = −3.9 points With the five recorded attempts at the 200 questions, and again with independent verdicts, about 24 of the 36 that are never solved receive a wrong answer.Wrong answers to the 36 questions that are never solved \| 36 × (1 − 0.8⁵) = 24.2
+With independent verdicts, the right answers of the second case have almost stopped growing after three attempts, while the wrong ones rise from 12% to 32% with four attempts and towards 53% with many. If a wrong answer does as much harm as a right one does good, one or two attempts are best, and with 16 the harm exceeds the benefit. With the five recorded attempts at the 200 questions, and again with independent verdicts, about 24 of the 36 that are never solved receive a wrong answer.
 
-The size of this rise depends on the assumption. Suppose that the verifier gives one verdict to all wrong attempts at a question, as it may when they contain the same error, and one to all right attempts. The wrong answers in the second case then stay near 12% for any number of attempts, and four attempts leave 45% of the questions declined instead of 21%.The second case with one verdict for all wrong attempts at a question, and one for all right ones \| Never solved: 20% receive a wrong answer, for any number of attempts \| Solved in 80%, four attempts: 4.8% wrong \| Together: (20 + 4.8) ÷ 2 = 12.4% wrong, 43.1% right, and 44.5% declined Real verifiers can lie between the two extremes.
+> **Calculation.** Right minus wrong answers in the second case: 1 attempt: 24.0, 2 attempts: 24.2, 3 attempts: 19.7, 4 attempts: 15.1 points; 16 attempts: 47.4 − 51.2 = −3.9 points
+
+> **Calculation.** Wrong answers to the 36 questions that are never solved: 36 × (1 − 0.8⁵) = 24.2
+
+The size of this rise depends on the assumption. Suppose that the verifier gives one verdict to all wrong attempts at a question, as it may when they contain the same error, and one to all right attempts. The wrong answers in the second case then stay near 12% for any number of attempts, and four attempts leave 45% of the questions declined instead of 21%. Real verifiers can lie between the two extremes.
+
+> **Calculation.** The second case with one verdict for all wrong attempts at a question, and one for all right ones: Never solved: 20% receive a wrong answer, for any number of attempts; Solved in 80%, four attempts: 4.8% wrong; Together: (20 + 4.8) ÷ 2 = 12.4% wrong, 43.1% right, and 44.5% declined
 
 Stroebl et al. measured the effect with programs and tests that miss some errors. The easy tasks need few attempts, and on the harder tasks that are left an accepted program is more often wrong [Stroebl et al. 2024, Section 4 How many samples are optimal?]. If a wrong program costs four times what a right one is worth, at most five attempts were best for all four models shown [Stroebl et al. 2024, Section 4 How many samples are optimal?]. The rise was steep for some models and gradual for others [Stroebl et al. 2024, Section 4 How many samples are optimal?], for which the authors found no reason. Such a small best number exists only because wrong answers were given a cost. If only right answers are counted, more attempts never do harm with this kind of verifier.
 
 A system that may decline can limit the damage. Lecture 8.4 §4 describes how a threshold is set so that wrong answers stay below a promised share.
 
-Report right, wrong, and declined answers side by side for every number of attempts. A report that counts only the right ones hides any harm on questions that the model cannot solve. How large it is depends on whether the verifier repeats its verdicts.
+**To remember.** Report right, wrong, and declined answers side by side for every number of attempts. A report that counts only the right ones hides any harm on questions that the model cannot solve. How large it is depends on whether the verifier repeats its verdicts.
 
 ## 4. One longer answer
 
@@ -229,7 +260,7 @@ A level is therefore a tendency that the model has learned. The model can still 
 
 Two consequences matter in practice. First, the name of a level does not carry over. In a study of eight models, the names keep a meaning of their own for each model [Sun et al. 2026, Table 4]. A new version of a model can also shift the meaning of its own levels, as Anthropic states for one of its models [Anthropic, effort guide, Recommended effort levels]. Second, a hard limit is still needed, and it has its own risk. If the limit of output tokens is reached during the reasoning, the answer can be missing or cut. The guides of all three providers warn of this. The page of Anthropic read here does not say how such reasoning is charged. Those of Google and OpenAI state that the reasoning is charged even if the output is empty [Google Cloud, thinking guide, Token limits] or no visible answer was written [OpenAI, reasoning models guide, Allocating space for reasoning]. Under a tight limit, a low level can therefore be better than a high one. In a test by Carlon et al. with two open models of OpenAI, gpt-oss-20b and gpt-oss-120b, on 698 questions with choices, low effort led when reasoning was stopped after 512 tokens, mostly because it had finished earlier [Carlon et al. 2026, Abstract]. Where high effort was allowed to finish, it could reach the higher accuracy [Carlon et al. 2026, Abstract].
 
-Treat an effort level as a request, and measure the tokens and the score that it produces on your own tasks. Repeat the measurement whenever the model changes.
+**To remember.** Treat an effort level as a request, and measure the tokens and the score that it produces on your own tasks. Repeat the measurement whenever the model changes.
 
 Effort levels of three providers, December 2026
 
@@ -245,7 +276,7 @@ Settings for reasoning effort by the providers’ own statements, in alphabetica
 
 For two of the providers, the texts that we hold also describe a mode that spends more than one line of reasoning, or more model work, on a request. OpenAI describes a “pro” mode that performs more model work and bills all of it [OpenAI, reasoning models guide, Reasoning mode], without stating how many attempts it makes. Google said of Deep Think in 2025 that it produces many ideas at the same time and can combine them [Google 2025, Deep Think, How Deep Think works: extending Gemini’s parallel “thinking time”]. How the final answer is chosen is not explained in either text.
 
-Read the guide of the exact model version before setting a level, and record level, version, and date with every measurement.
+**To remember.** Read the guide of the exact model version before setting a level, and record level, version, and date with every measurement.
 
 ### Where the gain ends
 
@@ -259,7 +290,7 @@ More effort raises the average score in most measurements, but unevenly. The tab
 | An agent with Claude Opus 4.8 on spreadsheets, two levels                                                                                        | 36.7% at low effort, and 32.1% at high effort for almost twice the cost [Parashar et al. 2026, Table 4]. The study does not report whether the difference is more than chance (see Lecture 8.6 §3)                                                                                                          | Parashar et al., a preprint, 2026 (Parashar et al. 2026)                                                 |
 | Five tasks chosen to show losses from longer reasoning, nine models of Anthropic, OpenAI, and others                                             | the result became worse with longer reasoning for some pairs of task and model, most often for the Claude models (our count), and stayed level or improved for others. On the usual arithmetic tests it stayed high [Gema et al. 2025, Section 4 Inverse Scaling in Test-Time Compute]                      | Gema et al., 2025, a study that came partly from Anthropic and also tested its models (Gema et al. 2025) |
 
-Measured effects of longer reasoning. The rows differ in models, tests, and the meaning of the levels. The factor of 1.5 for tokens and the number of 112 comparisons (7 models, 8 tests, 2 lower settings) are our calculations.Tokens of the two highest levels \| 19,000 ÷ 13,000 = 1.5 times
+Measured effects of longer reasoning. The rows differ in models, tests, and the meaning of the levels. The factor of 1.5 for tokens and the number of 112 comparisons (7 models, 8 tests, 2 lower settings) are our calculations. [Calculation: Tokens of the two highest levels: 19,000 ÷ 13,000 = 1.5 times]
 
 Four facts help to read such results. First, an equal score is not proof of equal quality. Vals AI notes that its test, with about half of the tasks and mostly one run for each setting, is too weak to detect a small difference reliably [Vals AI 2026, reasoning effort, Limitations]. The runs at the setting of the leaderboard were also mostly made in earlier months, so that changes by the providers may play a part [Vals AI 2026, reasoning effort, Limitations]. On its index over all tests, no model reached its score of the leaderboard at its lowest setting [Vals AI 2026, reasoning effort, In 22 of 56 cases, a lower setting scored as high at lower cost].
 
@@ -290,7 +321,7 @@ The results at lengths that the model chose are associations: an attempt that go
 
 One result of the same study lies outside accuracy. In one test with questions about being switched off, the share of answers of Claude Sonnet 4 that expressed no wish to continue fell from 60% to 47% with longer reasoning, whereas it rose weakly from 72% to 76% for o3 [Gema et al. 2025, Section 5 Implications for AI Alignment]. The first range begins with reasoning switched off, which was not possible for o3. Claude Opus 4 changed in the same direction as Claude Sonnet 4 [Gema et al. 2025, Table 4]. The authors chose this test for its clear trends. They add two limits: over all their tests of this kind, the trends were mostly weak or noisy [Gema et al. 2025, Section 5 Implications for AI Alignment], and Claude Sonnet 4 often doubts that its stated preference is real [Gema et al. 2025, Section 5 Implications for AI Alignment].
 
-Look for the lowest level that is as good as the highest on your own tasks, with enough tasks and several runs to see a difference of a few points. The mean over other tests does not answer this.
+**To remember.** Look for the lowest level that is as good as the highest on your own tasks, with enough tasks and several runs to see a difference of a few points. The mean over other tests does not answer this.
 
 ### Longer or more?
 
@@ -306,7 +337,9 @@ Should the same budget go into one longer answer or into more attempts? The publ
 
 Five comparisons of a longer answer with more attempts.
 
-Within one study, the answer changes with the quantity that is held equal. For the model s1.1-32B, Wang et al. needed 2^11.3 tokens in one long answer and 2^14.4 in several attempts for the same accuracy of 83.3% [Wang et al. 2025 (latency-aware scaling), Section 3.1 Latency-Aware Test-time Scaling], a factor of about nine.Tokens for the same accuracy \| 2^14.4 ÷ 2^11.3 = 2^3.1 = 8.6 times But the long answer took 1.6 times as long [Wang et al. 2025 (latency-aware scaling), Section 3.1 Latency-Aware Test-time Scaling], because attempts run side by side. By tokens, one long answer was also ahead for most of the other models, with Llama 3.1 8B as the exception [Wang et al. 2025 (latency-aware scaling), Section 4.2 Sequential and Parallel Scaling under Latency-Aware TTS, ‘Parallel scaling im…]. For these models, a bill favours the long answer, and a waiting user the attempts side by side.
+Within one study, the answer changes with the quantity that is held equal. For the model s1.1-32B, Wang et al. needed 2^11.3 tokens in one long answer and 2^14.4 in several attempts for the same accuracy of 83.3% [Wang et al. 2025 (latency-aware scaling), Section 3.1 Latency-Aware Test-time Scaling], a factor of about nine. But the long answer took 1.6 times as long [Wang et al. 2025 (latency-aware scaling), Section 3.1 Latency-Aware Test-time Scaling], because attempts run side by side. By tokens, one long answer was also ahead for most of the other models, with Llama 3.1 8B as the exception [Wang et al. 2025 (latency-aware scaling), Section 4.2 Sequential and Parallel Scaling under Latency-Aware TTS, ‘Parallel scaling im…]. For these models, a bill favours the long answer, and a waiting user the attempts side by side.
+
+> **Calculation.** Tokens for the same accuracy: 2^14.4 ÷ 2^11.3 = 2^3.1 = 8.6 times
 
 When tokens are counted, the studies disagree even on returned answers to mathematical problems. Ghosal et al. spent up to 16,000 tokens either on several attempts with a vote, which is their own method, or on one answer that was forced to continue. The vote reached up to 22% higher accuracy [Ghosal et al. 2025, Section 1 Test-time Scaling Capability in LLMs for Reasoning], and the forced answers first became better and then worse [Ghosal et al. 2025, Section 6 Conclusions and Limitations]. For most of the models of Wang et al., in contrast, one long answer needed fewer tokens, although they, too, forced the models to write more [Wang et al. 2025 (latency-aware scaling), Section 4.1 Experimental Setup, ‘Models’]. The two studies differ in the lengths tested and in the models, which had 3B to 32B parameters [Wang et al. 2025 (latency-aware scaling), Section 1 Introduction] in the second. Neither explains the disagreement.
 
@@ -316,7 +349,7 @@ The task matters as well. In the study by Fernandez et al., programming tasks ga
 
 A comparison that settles the question for a given task would have to count returned answers, charge the choice between attempts, and use trained effort levels. A study by Sharma comes close. Five models, two of Anthropic, two of OpenAI, and one of Google, reviewed 75 changes to programs with known errors, once at high effort and twice at low effort, with at most two comments for each pass. The two low passes together found more of the known errors than the single high pass, for every model [Sharma 2026, Section 4.1 Pre-specified test on 75 new PRs], as counted by an AI judge. By the mean share of errors found in each change, however, the high pass of GPT-6.2 Sol was ahead of its two low ones, with 17% against 16% [Sharma 2026, Table 3]. The cost of each error found was lower than at high effort for two models and higher for three [Sharma 2026, Section 4.1 Pre-specified test on 75 new PRs]. It was lowest with a single low pass for all five [Sharma 2026, Table 3]. High effort found a significantly larger share than one low pass for GPT-6.2 Sol alone [Sharma 2026, Section 4.1 Pre-specified test on 75 new PRs]. For Google’s Gemini 4 Hydrogen, a gain of five points or more was ruled out [Sharma 2026, Section 4.1 Pre-specified test on 75 new PRs], and for the other three models the test could not decide [Sharma 2026, Section 4.1 Pre-specified test on 75 new PRs]. Compared with the mean of both low passes, such a gain was also ruled out for Claude Sonnet 5.5 [Sharma 2026, Section 4.1 Pre-specified test on 75 new PRs]. Whether the gain of Sol is large enough to matter remained open [Sharma 2026, Section 4.1 Pre-specified test on 75 new PRs]. The two low passes were allowed four comments and the high pass only two, which favours them. No choice was needed either, because all comments were kept. Lecture 8.6 §1 shows how such a comparison would be calculated for one’s own tasks.
 
-Before comparing two studies, write down what each measured and what each held equal. A result at equal tokens does not answer a question about waiting time.
+**To remember.** Before comparing two studies, write down what each measured and what each held equal. A result at equal tokens does not answer a question about waiting time.
 
 Repairing an answer
 
@@ -326,7 +359,7 @@ Banayeeanzade et al. compared both with ten calls of gpt-oss-120b on 40 programm
 
 Xu et al. gave Claude Sonnet 4.6 600,000 tokens for each of 40 optimisation problems, in which every program receives a graded score on public cases. Two forms of revision, one of them the authors’ own method, scored 116 and 133 points more than independent attempts [Xu et al. 2026 (program search), Section 5.1 Searches at One Token Budget] under the rules of the benchmark. On two other collections, the lead of their method over independent attempts was not statistically separated [Xu et al. 2026 (program search), Section 5.2 Other Benchmarks and Models], whereas it was separated when all three collections were pooled [Xu et al. 2026 (program search), Section 5.2 Other Benchmarks and Models]. A graded score tells the model whether a change was an improvement, which a verdict of “wrong” does not.
 
-Revise an answer if the feedback says what is wrong or how much is missing. If it says only “wrong”, a new attempt is at least not tied to the first error.
+**To remember.** Revise an answer if the feedback says what is wrong or how much is missing. If it says only “wrong”, a new attempt is at least not tied to the first error.
 
 ## 5. Waiting time and cost
 
@@ -336,9 +369,15 @@ The rules of §2 say which answer is returned. This section adds what the user w
 
 ### Side by side or one after another
 
-Take the 70B model of Lecture 7.1 on four GPUs, with a prompt of 3,840 tokens and answers of 512 tokens. All times are lower bounds, for a server without other requests. One answer takes 5.5 s. Four answers side by side take 5.7 s, because every step reads the weights once for all of them, and the four caches add little. If the same model then checks all four answers side by side, with 512 tokens for each verdict, the user waits 11.9 s.Four attempts side by side \| Prompt 0.136 s, then 511 steps of 10.45 + 4 × 0.10 = 10.85 ms: 5.68 s \| Four checks together: four prompts 0.62 s, then 511 steps of 10.90 ms: 6.19 s \| Together 11.9 s
+Take the 70B model of Lecture 7.1 on four GPUs, with a prompt of 3,840 tokens and answers of 512 tokens. All times are lower bounds, for a server without other requests. One answer takes 5.5 s. Four answers side by side take 5.7 s, because every step reads the weights once for all of them, and the four caches add little. If the same model then checks all four answers side by side, with 512 tokens for each verdict, the user waits 11.9 s.
 
-One after another, each attempt with its check takes 11.1 s. The system stops at the first accepted answer. That is after 1.9 attempts, or 21 s, on average, and after 44 s at most.One attempt after another \| Attempt 5.53 s + check 5.55 s = 11.08 s \| On average 1.93 × 11.08 = 21.4 s \| At most 4 × 11.08 = 44.3 s A single answer of 2,048 tokens, as many as the four attempts contain together, takes 22 s, and 27 s with a check.One answer of 2,048 tokens \| Prompt 0.136 s, then 2,047 steps of 10.57 ms: 21.8 s \| Its check, with a prompt of 5,888 tokens: 5.6 s \| Together 27.4 s Figure 2 shows the three cases on one time axis.
+> **Calculation.** Four attempts side by side: Prompt 0.136 s, then 511 steps of 10.45 + 4 × 0.10 = 10.85 ms: 5.68 s; Four checks together: four prompts 0.62 s, then 511 steps of 10.90 ms: 6.19 s; Together 11.9 s
+
+One after another, each attempt with its check takes 11.1 s. The system stops at the first accepted answer. That is after 1.9 attempts, or 21 s, on average, and after 44 s at most. A single answer of 2,048 tokens, as many as the four attempts contain together, takes 22 s, and 27 s with a check. Figure 2 shows the three cases on one time axis.
+
+> **Calculation.** One attempt after another: Attempt 5.53 s + check 5.55 s = 11.08 s; On average 1.93 × 11.08 = 21.4 s; At most 4 × 11.08 = 44.3 s
+
+> **Calculation.** One answer of 2,048 tokens: Prompt 0.136 s, then 2,047 steps of 10.57 ms: 21.8 s; Its check, with a prompt of 5,888 tokens: 5.6 s; Together 27.4 s
 
 **Figure 2.** The same four answers, with 2,048 tokens in all and as many again for their checks, can mean a wait of 12 s or of 44 s. Checks are drawn hatched. *Simplified:* times are lower bounds for the 70B model of Lecture 7.1 without other requests, all attempts are equally long, and each check writes 512 tokens. The second row shows the longest case, and the mark its average.
 
@@ -348,13 +387,15 @@ Attempts at the same question share the prompt. The server can store the prompt�
 
 If the check is a program and not a model, only the time of the program is added. The tests of a small function take less than a second, and those of a large software project can take longer than the attempt.
 
-Run attempts side by side when a user waits, and one after another when cost counts more than time. Plan the wait with the longest attempt and the check, and not with the average attempt.
+**To remember.** Run attempts side by side when a user waits, and one after another when cost counts more than time. Plan the wait with the longest attempt and the check, and not with the average attempt.
 
 ### The cost of a returned right answer
 
 Lecture 8.6 §1 divides the cost of all attempts by the number of solved tasks, and assumes a check that is free and reliable. Here the check costs money and errs.
 
-At the prices of Model A in Lecture 8.6 (\$0.50 for a million input tokens and \$2.50 for a million output tokens), an attempt costs \$0.0032. A judge at the same price reads the prompt and the answer and writes 512 tokens. It costs \$0.0035, more than the attempt.Price of an attempt and of a check \| Attempt: 3,840 × \$0.50 + 512 × \$2.50, for a million tokens = \$0.0032 \| Check: 4,352 × \$0.50 + 512 × \$2.50 = \$0.0035
+At the prices of Model A in Lecture 8.6 (\$0.50 for a million input tokens and \$2.50 for a million output tokens), an attempt costs \$0.0032. A judge at the same price reads the prompt and the answer and writes 512 tokens. It costs \$0.0035, more than the attempt.
+
+> **Calculation.** Price of an attempt and of a check: Attempt: 3,840 × \$0.50 + 512 × \$2.50, for a million tokens = \$0.0032; Check: 4,352 × \$0.50 + 512 × \$2.50 = \$0.0035
 
 | Rule                                                         | Cost of a question | Right answers returned | Cost for each right answer |                          Time |
 |:-------------------------------------------------------------|-------------------:|-----------------------:|---------------------------:|------------------------------:|
@@ -365,17 +406,27 @@ At the prices of Model A in Lecture 8.6 (\$0.50 for a million input tokens and \
 
 Cost and time of four rules for the running example, with independent attempts and verdicts (our calculation).
 
-Stopping at the first accepted answer halves the cost of the four attempts and returns a right answer equally often.Four attempts, all checked \| 4 × (0.0032 + 0.0035) = \$0.0266 \| For each right answer: \$0.0266 ÷ 0.695 = \$0.0383 \| With the prompt of the attempts charged once: \$0.0209, and \$0.0300 for each right answerUntil the first accepted answer \| 1.93 × (0.0032 + 0.0035) = \$0.0129 \| For each right answer: \$0.0129 ÷ 0.695 = \$0.0185 With a free check, it would cost less than half of that, \$0.0062.The same with a free check \| 1.93 × 0.0032 = \$0.0062 \| For each right answer: \$0.0089
+Stopping at the first accepted answer halves the cost of the four attempts and returns a right answer equally often. With a free check, it would cost less than half of that, \$0.0062.
+
+> **Calculation.** Four attempts, all checked: 4 × (0.0032 + 0.0035) = \$0.0266; For each right answer: \$0.0266 ÷ 0.695 = \$0.0383; With the prompt of the attempts charged once: \$0.0209, and \$0.0300 for each right answer
+
+> **Calculation.** Until the first accepted answer: 1.93 × (0.0032 + 0.0035) = \$0.0129; For each right answer: \$0.0129 ÷ 0.695 = \$0.0185
+
+> **Calculation.** The same with a free check: 1.93 × 0.0032 = \$0.0062; For each right answer: \$0.0089
 
 The table charges the prompt for every attempt. In the texts held for this course, we found no official page of a provider that says whether several answers to one prompt are charged this way. If the prompt were charged once, the four attempts with their checks would cost \$0.0209.
 
 By the cost for each right answer alone, the single attempt is the cheapest rule, although it fails most often. This measure ignores what a missing answer costs. Lecture 8.6 §1 therefore adds the cost of a failure.
 
-Suppose that every question without a right answer costs \$0.50, for example because a person has to work on it. A declined question is charged like a wrong one here. One attempt then costs \$0.30 for each question, and the first accepted of four costs \$0.17. The long answer costs \$0.0070One answer of 2,048 tokens \| 3,840 × \$0.50 + 2,048 × \$2.50, for a million tokens = \$0.0070 plus its failures. It is the better choice as soon as it is right in more than 68% of cases.Cost of a question, with \$0.50 for each one without a right answer \| One attempt: 0.0032 + 0.6 × 0.50 = \$0.303 \| First accepted of four: \$0.0129 + (1 − 0.695) × 0.50 = \$0.165 \| Long answer, right with probability q: \$0.0070 + (1 − q) × 0.50 \| Equal for q = 68.4% No formula gives the accuracy of the long answer. It has to be measured.
+Suppose that every question without a right answer costs \$0.50, for example because a person has to work on it. A declined question is charged like a wrong one here. One attempt then costs \$0.30 for each question, and the first accepted of four costs \$0.17. The long answer costs \$0.0070 plus its failures. It is the better choice as soon as it is right in more than 68% of cases. No formula gives the accuracy of the long answer. It has to be measured.
+
+> **Calculation.** One answer of 2,048 tokens: 3,840 × \$0.50 + 2,048 × \$2.50, for a million tokens = \$0.0070
+
+> **Calculation.** Cost of a question, with \$0.50 for each one without a right answer: One attempt: 0.0032 + 0.6 × 0.50 = \$0.303; First accepted of four: \$0.0129 + (1 − 0.695) × 0.50 = \$0.165; Long answer, right with probability q: \$0.0070 + (1 − q) × 0.50; Equal for q = 68.4%
 
 With a check that is charged, a vote can be the better use of a small budget. Singhi et al. compared a vote with a verifying model at equal numbers of operations. With Llama 3.1 8B on mathematical problems, the verifier needed eight times the compute to draw level with the vote [Singhi et al. 2025, Section 5.1 Fixed Budget Comparison between Self-Consistency and GenRM]. In their other settings the factor lay between 4 [Singhi et al. 2025, Section 5.1 Fixed Budget Comparison between Self-Consistency and GenRM] and 64 [Singhi et al. 2025, Section 5.1 Fixed Budget Comparison between Self-Consistency and GenRM]. With still larger budgets the verifier was ahead, for example by 3.8% over the best result of the vote, with 128 times its compute [Singhi et al. 2025, Section 5.1 Fixed Budget Comparison between Self-Consistency and GenRM]. With the two models of 7B and 8B trained as verifiers, a verdict was counted as twice as long as an answer, and each attempt was checked up to 32 times [Singhi et al. 2025, Section 4 Experimental Setup]. A cheaper check, or answers that cannot be put to a vote, would change the result.
 
-Charge the check, and compare rules by the cost of a question including its failures. The cheapest right answer is of little use if most questions remain without one.
+**To remember.** Charge the check, and compare rules by the cost of a question including its failures. The cheapest right answer is of little use if most questions remain without one.
 
 Energy
 
@@ -383,7 +434,7 @@ Energy is power times time. Fernandez et al. measured both for the Qwen3 models 
 
 When a large model already draws the full power of the GPU, energy follows time, and both goals lead to similar choices [Fernandez et al. 2026, Section 3.2 Variations Across Model Architectures, ‘Model Size’]. By the same argument, the difference should be small on a server that is busy with the requests of many users. The study did not measure this case.
 
-A study of energy with one request on an idle GPU does not describe a busy server. Ask how many requests were computed at the same time.
+**To remember.** A study of energy with one request on an idle GPU does not describe a busy server. Ask how many requests were computed at the same time.
 
 ## 6. Dividing the budget
 
@@ -401,7 +452,7 @@ Both rules need an upper limit. Without one, the questions of §3 that are never
 
 The same holds if the *verifier* fails to answer. Yang et al. let five models judge their own three attempts at programming problems. When the judge gave no usable verdict, the system returned nothing, and the result was 8.6 points below a single attempt. Returning the first available answer in these cases turned this into a gain of 3.6 points [Yang et al. 2026, Section 3.3 RQ2: Converting candidate coverage into task success, ‘Selection and fallback…].
 
-Stop at the first accepted answer or when the vote is decided, and always set a limit. Decide in advance what is returned at the limit and what happens if the check itself gives no verdict.
+**To remember.** Stop at the first accepted answer or when the vote is decided, and always set a limit. Decide in advance what is returned at the limit and what happens if the check itself gives no verdict.
 
 ### Low effort first
 
@@ -413,7 +464,7 @@ The comparison also shows a second attempt at work. In a further test on 113 sof
 
 Letting the model choose its own level from the text of the question had no consistent advantage [Sun et al. 2026, 3.4. Effort should be allocated per task, ‘Self-routing: selecting effort before executio…] in the same study. Passing questions from a small model to a large one follows the same logic, and Lecture 8.6 §4 treats it.
 
-Begin with low effort only where a reliable check follows. Without one, the wrong answers of the first attempt reach the user.
+**To remember.** Begin with low effort only where a reliable check follows. Without one, the wrong answers of the first attempt reach the user.
 
 ### Attempts of an agent
 
@@ -421,7 +472,7 @@ For an agent, one attempt is a whole task with many actions. The probabilities o
 
 With copies, the choice can bring much. NVIDIA let several copies of its agent model Nemotron 3.5 work on the same task and had the same model compare the results in pairs. With five attempts for each task, the share solved rose from 62.7% to 71.9% on Terminal-Bench 2.1 and from 24.6% to 34.5% on DeepSWE. With three attempts on three software benchmarks, it rose by 1.1 to 2.4 points, and on a test of web research (BrowseComp) by 8.3 points [NVIDIA et al. 2026c, Section 3.11 Test-Time Scaling through Parallel Agents and Self-Verification]. This is the company’s result for its own model, and the passage gives no cost. Attempts of an agent are long, so that both the cost and the wait for the slowest attempt weigh more than for a short answer.
 
-Give every attempt of an agent its own copy of the environment, and let only the chosen one take effect. If an action cannot be undone, spend the budget on checking the plan before it.
+**To remember.** Give every attempt of an agent its own copy of the environment, and let only the chosen one take effect. If an action cannot be undone, spend the budget on checking the plan before it.
 
 ### Choosing a rule
 
@@ -444,7 +495,7 @@ No single rule is best everywhere. In one analysis with several tasks, models, a
 
 Rules for a first choice. Each is a starting point for a measurement and does not replace it.
 
-Measure a few hundred questions with several attempts each before choosing a rule. The same recorded attempts can then be used to calculate every rule of this lecture.
+**To remember.** Measure a few hundred questions with several attempts each before choosing a rule. The same recorded attempts can then be used to calculate every rule of this lecture.
 
 ## 7. Summary
 
@@ -468,7 +519,7 @@ Measure a few hundred questions with several attempts each before choosing a rul
 | A request ends without an answer and is charged          | the limit of tokens was reached during the reasoning                                         | the limit and the effort level (§4)                                                                             |
 | Two studies recommend opposite things                    | different measures, budgets, models, or lengths of the answers                               | what each measured and held equal, and on which models (§4)                                                     |
 
-More compute helps only as far as the right answer can be recognised. Improve the check or the model first if the ceiling is low, and add attempts if it is high.
+**To remember.** More compute helps only as far as the right answer can be recognised. Improve the check or the model first if the ceiling is low, and add attempts if it is high.
 
 ## 8. Open questions
 
@@ -540,7 +591,7 @@ Five limits apply to the findings of this lecture.
 - **Developers as judges.** The results of OpenAI, NVIDIA, DeepSeek, and Reflection quoted here concern their own models. Wang et al. of 2022 worked at Google Research, and Snell et al. wholly or partly at Google DeepMind. Both tested models of Google. The study by Gema et al. came partly from Anthropic and tested its models among others. Iyengar, Ghosal et al., both studies by Wang et al. of 2025, Xu et al., and several others tested methods of their own. The author of the first also simulated some of the verifiers and left out the time saved by attempts side by side.
 - **Single runs.** Vals AI and Sun et al. ran most of their long tasks once for each setting, so that small differences between two effort levels can be chance.
 
-The structure of the calculations lasts longer than any number in this lecture. Put your own measured values into it.
+**To remember.** The structure of the calculations lasts longer than any number in this lecture. Put your own measured values into it.
 
 Table of evidence
 

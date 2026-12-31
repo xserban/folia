@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f2-2-matching-text/ · Version 0.23 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Li et al. 2024a, Deduplication methods], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how duplicates are identified and removed in billions of documents, how the same methods detect benchmark questions in training data, and how a model can be asked whether it has seen a text. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the formulas of the membership scores). Closed boxes hold tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture continues Lecture 2.1, and Lecture 2.3 takes over the decision on how often each document is read.*
+Text in square brackets, such as [Li et al. 2024a, Deduplication methods], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how duplicates are identified and removed in billions of documents, how the same methods detect benchmark questions in training data, and how a model can be asked whether it has seen a text. This lecture continues Lecture 2.1, and Lecture 2.3 takes over the decision on how often each document is read.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ Three tasks share one principle, a score and a threshold. *Deduplication* identi
 
 **Outline.** The background section defines the similarity of two documents and the measures by which a matching method is evaluated. §1 describes the kinds of duplicate and how much Olmo 3 removed. §2 treats exact matching, §3 the detection of near-duplicates, and §4 the cost of both at the scale of a whole crawl. §5 turns to documents that are alike in meaning. §6 asks how much should be removed. §7 and §8 treat benchmark questions in the training data and their effect on scores, and §9 membership inference.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Every method in this lecture is a score and a threshold. For each threshold, ask what it misses and what it removes in error, because both errors change the training data.
+**To remember.** Every method in this lecture is a score and a threshold. For each threshold, ask what it misses and what it removes in error, because both errors change the training data.
 
 ## Background: similarity and its errors
 
@@ -37,11 +36,13 @@ $$
 J(A,B) = \frac{|A \cap B|}{|A \cup B|} .
 $$
 
-$J$ is 1 for identical sets and 0 for sets without a common element. The example of Figure 1 consists of a news paragraph and a copy with a different header and one changed phrase. The two have 57 and 56 word 3-grams, of which 47 are shared, so $J = 0.71$.Jaccard similarity of the example \| All distinct 3-grams: 57 + 56 − 47 = 66 \| 47 ÷ 66 = 0.71
+$J$ is 1 for identical sets and 0 for sets without a common element. The example of Figure 1 consists of a news paragraph and a copy with a different header and one changed phrase. The two have 57 and 56 word 3-grams, of which 47 are shared, so $J = 0.71$.
+
+> **Calculation.** Jaccard similarity of the example: All distinct 3-grams: 57 + 56 − 47 = 66; 47 ÷ 66 = 0.71
 
 The length $n$ determines what the number means. Single words make unrelated texts on one topic look similar, because they share common words. Long n-grams make a single edit costly, because one changed word breaks every n-gram that contains it, up to $n$ of them. Web pipelines therefore use about five words or tokens.
 
-Report the n-gram length together with a similarity, because the same pair of documents has a lower Jaccard similarity with longer n-grams.
+**To remember.** Report the n-gram length together with a similarity, because the same pair of documents has a lower Jaccard similarity with longer n-grams.
 
 ### Precision and recall
 
@@ -49,7 +50,7 @@ A matching method computes a score for a pair and flags the pair if the score re
 
 Both shares require a reference: a set of pairs whose true status is known. In practice this reference is built by the authors themselves, often by having a model or annotators judge the candidates that some method proposed. Recall is then measured only within those candidates, and duplicates that no method proposed are missing from the count.
 
-When a method reports precision and recall, ask on which set of candidates they were measured, because recall within proposed candidates overstates recall over the whole corpus.
+**To remember.** When a method reports precision and recall, ask on which set of candidates they were measured, because recall within proposed candidates overstates recall over the whole corpus.
 
 ## 1. Duplicates in web data
 
@@ -71,15 +72,17 @@ The DCLM project, a large controlled study of choices in data preparation, sorts
 
 A hash identifies only identical strings, so it misses every near-duplicate. A method for near-duplicates compares whole documents, so it misses a short passage inside a long page. Neither method detects a paraphrase.
 
-Identify which kind of duplicate dominates before choosing a method, because each method detects one kind and is blind to the others.
+**To remember.** Identify which kind of duplicate dominates before choosing a method, because each method detects one kind and is blind to the others.
 
 ### Deduplication in Olmo 3
 
-Olmo 3 applied three stages to the 38.7 billion web documents that had passed its rules, in this order (Olmo Team 2025 (Olmo 3)). The first stage removed exact copies by a hash of the text, in two passes. A pass within each of the 104 snapshots discarded 24% of the documents that had reached it [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘Exact Deduplication’], and a second pass across all snapshots a further 43% of “the surviving pool” [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘Exact Deduplication’]. Together they left 12.7 billion documents, which agrees with the second share only if it refers to the original 38.7 billion. Read in this way, about 9 billion copies lay within one snapshot and about 17 billion in different snapshots.Where the exact duplicates of Olmo 3 lie \| After the pass within each snapshot: 38.7 × (1 − 0.24) = 29.4 billion \| Removed between snapshots: 29.4 − 12.7 = 16.7 billion, or 43% of the 38.7 \| Both together: (38.7 − 12.7) ÷ 38.7 = 67% The second stage removed near-duplicates with MinHash (§3), which left 9.8 billion documents. The third stage removed repeated passages of 500 bytes or more inside the remaining documents; it shortened the text by 14%, measured in bytes, and left 9.7 billion documents [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’].
+Olmo 3 applied three stages to the 38.7 billion web documents that had passed its rules, in this order (Olmo Team 2025 (Olmo 3)). The first stage removed exact copies by a hash of the text, in two passes. A pass within each of the 104 snapshots discarded 24% of the documents that had reached it [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘Exact Deduplication’], and a second pass across all snapshots a further 43% of “the surviving pool” [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘Exact Deduplication’]. Together they left 12.7 billion documents, which agrees with the second share only if it refers to the original 38.7 billion. Read in this way, about 9 billion copies lay within one snapshot and about 17 billion in different snapshots. The second stage removed near-duplicates with MinHash (§3), which left 9.8 billion documents. The third stage removed repeated passages of 500 bytes or more inside the remaining documents; it shortened the text by 14%, measured in bytes, and left 9.7 billion documents [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’].
+
+> **Calculation.** Where the exact duplicates of Olmo 3 lie: After the pass within each snapshot: 38.7 × (1 − 0.24) = 29.4 billion; Removed between snapshots: 29.4 − 12.7 = 16.7 billion, or 43% of the 38.7; Both together: (38.7 − 12.7) ÷ 38.7 = 67%
 
 The order follows the cost of each stage. Exact matching needs one hash per document and a lookup, near-duplicate detection needs hundreds of hash values per document, and the search for repeated passages needs a sorted index of every position in the text. The team notes that exact matching before MinHash is redundant in principle, because a global MinHash would find the same copies, but is much cheaper to compute [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.2 Deduplication’], so that the expensive stage processes a third of the documents.
 
-Run exact matching across all snapshots first, because it is cheap, removes the largest share, and reduces the input of the expensive stages.
+**To remember.** Run exact matching across all snapshots first, because it is cheap, removes the largest share, and reduces the input of the expensive stages.
 
 ### Reasons for deduplication
 
@@ -87,7 +90,7 @@ The case for deduplication rests on two observations. The first concerns memoris
 
 The problem grows with the crawl. Fang et al. examined DCLM-baseline, a corpus already deduplicated in shards (§4), in two sizes, built from a small pool and from twenty times as many crawl files. They found that near-duplicates made up 33% of the first and 83% of the second [Fang et al. 2025, Section 4 Repeating Documents To Create Better Datasets]. A plausible reason is that a larger crawl revisits the same sites, so that it adds copies of pages already collected faster than it adds new pages.
 
-Expect the share of duplicates to rise as the crawl grows, so that a larger corpus requires more deduplication and contains fewer new documents than its size suggests.
+**To remember.** Expect the share of duplicates to rise as the crawl grows, so that a larger corpus requires more deduplication and contains fewer new documents than its size suggests.
 
 ## 2. Exact matching
 
@@ -99,17 +102,21 @@ Exact matching is the cheapest stage and removes the largest share, as §1 showe
 
 A hash function maps a string of any length to a number of fixed length, the same string always to the same number and two different strings almost always to different numbers. Equal hashes therefore stand for equal texts. Before hashing, the text is normalised, so that copies that differ only in spacing, case, or punctuation receive the same hash. Methods of this kind, which compare hashes, never miss an exact copy, but a collision can lead them to report a match where there is none [Albalak et al. 2024, Section 3.5 Data Deduplication, ‘Exact match utility functions’]: two different documents can receive the same hash. With hashes of 64 or 128 bits, collisions are so rare that they can be neglected.
 
-The memory needed is small. Olmo 3 attaches a hash of 128 bits [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘Exact Deduplication’], or 16 bytes, to each document, so the hashes of all 38.7 billion documents occupy about 620 GB.Memory for the hashes of all documents \| 38.7 billion × 16 bytes = 619 GB This fits on the disks of a single large server.
+The memory needed is small. Olmo 3 attaches a hash of 128 bits [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘Exact Deduplication’], or 16 bytes, to each document, so the hashes of all 38.7 billion documents occupy about 620 GB. This fits on the disks of a single large server.
+
+> **Calculation.** Memory for the hashes of all documents: 38.7 billion × 16 bytes = 619 GB
 
 The unit that is hashed decides what is removed. Llama 3’s pipeline first keeps only the most recent version of the page at each address [Grattafiori et al. 2024, Section 3.1 Pre-Training Data, ‘3.1.1 Web Data Curation’], so that a page crawled in several snapshots survives once. It then removes repeated lines: within each group of 30 million documents, a line is deleted if it occurs more than six times [Grattafiori et al. 2024, Section 3.1 Pre-Training Data, ‘3.1.1 Web Data Curation’]. The authors report that this step deletes boilerplate that extraction left behind, such as menus and cookie notices, but also good text that is frequent [Grattafiori et al. 2024, Section 3.1 Pre-Training Data, ‘3.1.1 Web Data Curation’], and that their evaluations nonetheless improved.
 
-Normalise the text before hashing, and choose the unit by the duplicate to be removed: the address for re-crawled pages, the document for copies, and the line for boilerplate.
+**To remember.** Normalise the text before hashing, and choose the unit by the duplicate to be removed: the address for re-crawled pages, the document for copies, and the line for boilerplate.
 
 Bloom filters: a set of hashes in a few bits per item
 
 A Bloom filter answers the question “has this item been seen before?” without storing the items. It is an array of $m$ bits, all of them 0 at the start [Khan et al. 2024, 2.4. Bloom Filter], together with $k$ hash functions. To insert an item, the filter sets the $k$ bits to which its hashes point. To query an item, it reports “seen” if all $k$ bits are set. An inserted item is therefore always found, but a new item may find all its bits set by other items, so that the only possible errors are false positives [Khan et al. 2024, 2.4. Bloom Filter]. In deduplication, a false positive removes a unique document.
 
-With the best number of hash functions, the memory needed per item for a false-positive rate $\varepsilon$ is $-\ln\varepsilon/(\ln 2)^2$ bits. A rate of 1% needs about 10 bits per item, and a rate of 0.01% about 19.Bits per item \| ε = 0.01: −ln 0.01 ÷ (ln 2)² = 9.6 bits \| ε = 0.0001: 19.2 bits \| 38.7 billion items at ε = 0.01: 38.7 × 9.6 ÷ 8 = 46 GB A hundredfold lower error rate thus costs about ten more bits per item, which is why Bloom filters remain small even at very low error rates. The Dolma corpus removes repeated addresses, documents, and paragraphs, each of them with the Bloom filter [Soldaini et al. 2024, Section 5.4 Deduplication] of its toolkit, and reuses it for decontamination: the test examples are inserted first, and any later match is flagged [Soldaini et al. 2024, Section 4.1 The Dolma Toolkit, ‘mixing’].
+With the best number of hash functions, the memory needed per item for a false-positive rate $\varepsilon$ is $-\ln\varepsilon/(\ln 2)^2$ bits. A rate of 1% needs about 10 bits per item, and a rate of 0.01% about 19. A hundredfold lower error rate thus costs about ten more bits per item, which is why Bloom filters remain small even at very low error rates. The Dolma corpus removes repeated addresses, documents, and paragraphs, each of them with the Bloom filter [Soldaini et al. 2024, Section 5.4 Deduplication] of its toolkit, and reuses it for decontamination: the test examples are inserted first, and any later match is flagged [Soldaini et al. 2024, Section 4.1 The Dolma Toolkit, ‘mixing’].
+
+> **Calculation.** Bits per item: ε = 0.01: −ln 0.01 ÷ (ln 2)² = 9.6 bits; ε = 0.0001: 19.2 bits; 38.7 billion items at ε = 0.01: 38.7 × 9.6 ÷ 8 = 46 GB
 
 ### Repeated passages
 
@@ -119,7 +126,7 @@ Olmo 3 applies a variant to substrings of 500 bytes or more. According to the ma
 
 Removing only the repeated span leaves the rest of the document, which may then read incoherently. The survey reports that RefinedWeb nevertheless found this more effective than discarding whole documents [Albalak et al. 2024, Section 3.5 Data Deduplication, ‘Challenges for data deduplication’]. The same survey also states, however, that in this experiment the resulting models performed about equally with every method [Albalak et al. 2024, Section 3.5 Data Deduplication, ‘Exact match utility functions’], so the advantage is uncertain.
 
-Remove a repeated passage and keep its document, because this retains the unique content around the boilerplate, and the published comparison found it no worse than removing the document.
+**To remember.** Remove a repeated passage and keep its document, because this retains the unique content around the boilerplate, and the published comparison found it no worse than removing the document.
 
 ## 3. Near-duplicates
 
@@ -137,11 +144,13 @@ $$
 
 where $\pi$ is the random hash function. A MinHash *signature* repeats this with many independent hash functions. FineWeb, a large open web corpus, uses 112: all 5-grams of a document pass through each function, and the smallest value that a function yields becomes one entry of the signature [Penedo et al. 2024, E.1 Deduplication parameters]. The share of positions at which two signatures agree estimates $J$, and the signature has the same length however long the document is.
 
-The estimate becomes more precise with more hash functions. Each position agrees with probability $J$, like a biased coin that shows heads with that probability, so the standard deviation of the estimate is $\sqrt{J(1-J)/n_{\mathrm{h}}}$ for $n_{\mathrm{h}}$ hash functions. At $J = 0.75$ it is 0.04 with 112 functions and 0.03 with the 286 that Olmo 3 uses.Precision of a signature \| At J = 0.75 with 112 hash functions: √(0.75 × 0.25 ÷ 112) = 0.041 \| With 286 hash functions: √(0.75 × 0.25 ÷ 286) = 0.026 Figure 1 shows the estimate for the invented example of the Background section.
+The estimate becomes more precise with more hash functions. Each position agrees with probability $J$, like a biased coin that shows heads with that probability, so the standard deviation of the estimate is $\sqrt{J(1-J)/n_{\mathrm{h}}}$ for $n_{\mathrm{h}}$ hash functions. At $J = 0.75$ it is 0.04 with 112 functions and 0.03 with the 286 that Olmo 3 uses. Figure 1 shows the estimate for the invented example of the Background section.
+
+> **Calculation.** Precision of a signature: At J = 0.75 with 112 hash functions: √(0.75 × 0.25 ÷ 112) = 0.041; With 286 hash functions: √(0.75 × 0.25 ÷ 286) = 0.026
 
 **Figure 1.** A MinHash signature estimates the Jaccard similarity. The two texts are invented: a news paragraph and a copy with a site header, a sharing line, one changed phrase (“fund” for “pay for”), and the final sentence dropped. With word 3-grams, the texts have 57 and 56 n-grams, 47 shared, so $J = 0.712$ (dashed line). After all 112 hash functions, 79 positions agree, an estimate of 0.705. The band marks one standard deviation around the true value. The marks under the axis are teal where the two minima are the same n-gram and magenta where they differ. *Try:* step back to 8 hash functions, where 5 of 8 agree (0.625), or switch to the unrelated recipe, which shares no 3-gram and never agrees. *Simplified:* the hash functions are seeded variants of one function and stand in for random ones.
 
-Read a MinHash estimate with its spread: more hash functions give a more precise estimate, but the cost of computing and storing them grows in proportion.
+**To remember.** Read a MinHash estimate with its spread: more hash functions give a more precise estimate, but the cost of computing and storing them grows in proportion.
 
 ### Locality-sensitive hashing
 
@@ -155,13 +164,15 @@ $$
 
 The curve has the shape of an S: near zero for small $J$, near one for large $J$, and steep in between. More rows per band move the steep part to the right, and more bands move it to the left.
 
-Olmo 3 uses 26 bands of 11 values each, a setting intended for a similarity threshold of 0.80 [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘MinHash Fuzzy deduplication’]. Its curve (Figure 2) flags a pair at $J = 0.8$ with a probability of 90%, a pair at 0.7 with 41%, and a pair at 0.5 with about 1%.Olmo 3’s setting at three similarities \| J = 0.8: 0.8¹¹ = 0.086, and 1 − (1 − 0.086)²⁶ = 90% \| J = 0.7: 0.7¹¹ = 0.0198, and 1 − (1 − 0.0198)²⁶ = 41% \| J = 0.5: 0.5¹¹ = 0.00049, and 1 − (1 − 0.00049)²⁶ = 1.3% The stated target of 0.8 is thus not the point at which half of all pairs are flagged. That point lies at about 0.72. The curve does not describe the final decision, however. A flagged pair is only a candidate, and Olmo 3 verifies the candidates in a second step (see “From pairs to clusters” below).
+Olmo 3 uses 26 bands of 11 values each, a setting intended for a similarity threshold of 0.80 [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘MinHash Fuzzy deduplication’]. Its curve (Figure 2) flags a pair at $J = 0.8$ with a probability of 90%, a pair at 0.7 with 41%, and a pair at 0.5 with about 1%. The stated target of 0.8 is thus not the point at which half of all pairs are flagged. That point lies at about 0.72. The curve does not describe the final decision, however. A flagged pair is only a candidate, and Olmo 3 verifies the candidates in a second step (see “From pairs to clusters” below).
+
+> **Calculation.** Olmo 3’s setting at three similarities: J = 0.8: 0.8¹¹ = 0.086, and 1 − (1 − 0.086)²⁶ = 90%; J = 0.7: 0.7¹¹ = 0.0198, and 1 − (1 − 0.0198)²⁶ = 41%; J = 0.5: 0.5¹¹ = 0.00049, and 1 − (1 − 0.00049)²⁶ = 1.3%
 
 **Figure 2.** Probability that MinHash with locality-sensitive hashing flags a pair, against the Jaccard similarity of the pair. The solid curve is Olmo 3’s setting in the first state, 26 bands of 11 rows. It rises from almost zero at a similarity of 0.5 to 90% at 0.8. The dashed curve is FineWeb’s setting, 14 bands of 8 rows, which is less steep and already flags 56.5% of the pairs at 0.7. The vertical line marks a common approximation of the threshold, for Olmo 3 the 11th root of 1/26, or 0.744. *Try:* keep the bands fixed and change the rows, then the reverse, or choose the setting of DCLM (93 × 15) or RefinedWeb (450 × 20). *Simplified:* the hash functions are taken as independent, and collisions between band hashes are ignored.
 
 The comparison shows why a stated target says little. Both curves of Figure 2 reach one half between 0.68 and 0.72, although one setting targets 0.75 and the other 0.8. The larger setting is steeper, so fewer pairs near the threshold are decided by chance. FineWeb chose the cheaper curve deliberately, because its authors judge that the savings in computation and storage outweigh the less certain decisions near the threshold [Penedo et al. 2024, E.1 Deduplication parameters].
 
-Read an LSH setting as a curve and compute where it flags half of all pairs, because the stated target can lie well above that point.
+**To remember.** Read an LSH setting as a curve and compute where it flags half of all pairs, because the stated target can lie well above that point.
 
 Settings of five published pipelines
 
@@ -183,13 +194,13 @@ Banding yields pairs, but a document may have many copies. Pipelines therefore j
 
 Olmo 3 verifies its clusters. It treats every flagged pair as an edge of a graph, takes the connected components of this graph as clusters, and then treats them according to their size. Clusters of at least 500 documents pass through a stricter MinHash setting with 200 bands of 31 values, and in smaller ones the Jaccard similarity of every pair is checked [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘MinHash Fuzzy deduplication’]. False flags are thus removed, and two similar documents whose pair the banding missed are still recognised if a third document links them.
 
-Verify large clusters with exact similarities or a stricter setting, because transitive clustering propagates every false flag to further documents.
+**To remember.** Verify large clusters with exact similarities or a stricter setting, because transitive clustering propagates every false flag to further documents.
 
 ### Choice of the retained copy
 
 After clustering, one document per cluster is retained. FineWeb keeps one (randomly chosen) document [Penedo et al. 2024, Section 3.4 Deduplication]. Olmo 3 retains the document that was crawled last [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’]. The choice matters more when a corpus combines many sources, because the retained copy then decides which source keeps the content. For MAI-Base-1, Microsoft ranks its datasets and retains a repeated document in one place only, the highest-ranked of the datasets that contain it [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.4.3 Deduplication].
 
-State the rule by which the retained copy is chosen, because with several sources it shifts content between them and so changes the mixture that an experiment measures.
+**To remember.** State the rule by which the retained copy is chosen, because with several sources it shifts content between them and so changes the mixture that an experiment measures.
 
 ## 4. Deduplication at corpus scale
 
@@ -199,19 +210,25 @@ The methods of §2 and §3 decide whether two documents match. At the scale of a
 
 ### Comparisons and index size
 
-After exact matching, Olmo 3 had 12.7 billion documents. Comparing every pair would require about $8 \times 10^{19}$ comparisons, which at a billion comparisons a second would occupy one processor core for some 2,600 years.Comparing every pair \| 12.7 billion × 12.7 billion ÷ 2 = 8.1 × 10¹⁹ pairs \| At 1 billion comparisons a second: 8.1 × 10¹⁰ seconds = about 2,600 years of one core Locality-sensitive hashing replaces these comparisons by an index: for each band, a table that maps the hash of the band to the documents that produced it. Each document contributes one entry per band. If an entry holds 8 bytes for the band hash and 8 bytes for the number of the document, the index of 12.7 billion documents and 26 bands occupies about 5.3 TB.Index of Olmo 3’s band hashes \| One entry: 8 bytes for the hash of the band and 8 bytes for the number of the document \| 12.7 billion documents × 26 bands × 16 bytes = 5.3 TB \| In one of 32 shards: 5.3 TB ÷ 32 = about 170 GB
+After exact matching, Olmo 3 had 12.7 billion documents. Comparing every pair would require about $8 \times 10^{19}$ comparisons, which at a billion comparisons a second would occupy one processor core for some 2,600 years. Locality-sensitive hashing replaces these comparisons by an index: for each band, a table that maps the hash of the band to the documents that produced it. Each document contributes one entry per band. If an entry holds 8 bytes for the band hash and 8 bytes for the number of the document, the index of 12.7 billion documents and 26 bands occupies about 5.3 TB.
+
+> **Calculation.** Comparing every pair: 12.7 billion × 12.7 billion ÷ 2 = 8.1 × 10¹⁹ pairs; At 1 billion comparisons a second: 8.1 × 10¹⁰ seconds = about 2,600 years of one core
+
+> **Calculation.** Index of Olmo 3’s band hashes: One entry: 8 bytes for the hash of the band and 8 bytes for the number of the document; 12.7 billion documents × 26 bands × 16 bytes = 5.3 TB; In one of 32 shards: 5.3 TB ÷ 32 = about 170 GB
 
 The size of the index, and not the computation of the signatures, is the obstacle. Computing a signature needs only the document itself, so the work can be divided among any number of machines. Finding matches, however, requires that all entries with the same band hash meet in one place, either in the memory of one machine or after a reorganisation of the data across the cluster, in which every machine sends each entry to the machine responsible for its hash value.
 
 The estimate is a lower bound. Real indices store additional fields and use data structures with overhead.
 
-Estimate the index of a deduplication job as documents × bands × bytes per entry, and compare the result with the memory of one machine before choosing between a global job and shards.
+**To remember.** Estimate the index of a deduplication job as documents × bands × bytes per entry, and compare the result with the memory of one machine before choosing between a global job and shards.
 
 Bloom filters in place of the index, and how to read a reported speed-up
 
 LSHBloom keeps the banding and replaces each band’s index by a Bloom filter (§2) that records which band hashes have been seen: there is one filter for each of the $n_{\mathrm{b}}$ bands, and a match in any of them marks the document as a duplicate [Khan et al. 2024, 4.1. Insertion]. Each filter has a false-positive rate $\varepsilon$, so the probability that at least one of the $n_{\mathrm{b}}$ filters reports a band that it never saw is $1-(1-\varepsilon)^{n_{\mathrm{b}}} \approx n_{\mathrm{b}}\varepsilon$. A false positive removes a unique document.
 
-The paper’s example uses 128 hash functions, which MinHashLSH divides into nine bands [Khan et al. 2024, 4.5. Advantages], and states that for 10 billion documents at a combined error rate of $10^{-10}$ the filters need 590 GB, whereas the index of MinHashLSH needs 46 TB [Khan et al. 2024, 4.5. Advantages]. The 590 GB can be reproduced from the formula of §2. Against a plain table of 16 bytes per entry, however, the filters are only about 2.4 times smaller, not 80 times; the 46 TB is the size of one particular implementation.Nine Bloom filters for 10 billion documents \| Rate for each filter: 10⁻¹⁰ ÷ 9 = 1.1 × 10⁻¹¹, which needs 52.5 bits per document \| 9 × 52.5 bits × 10 billion ÷ 8 = 590 GB \| Plain table of 16 bytes per entry: 9 × 16 × 10 billion = 1.4 TB, or 2.4 times as much
+The paper’s example uses 128 hash functions, which MinHashLSH divides into nine bands [Khan et al. 2024, 4.5. Advantages], and states that for 10 billion documents at a combined error rate of $10^{-10}$ the filters need 590 GB, whereas the index of MinHashLSH needs 46 TB [Khan et al. 2024, 4.5. Advantages]. The 590 GB can be reproduced from the formula of §2. Against a plain table of 16 bytes per entry, however, the filters are only about 2.4 times smaller, not 80 times; the 46 TB is the size of one particular implementation.
+
+> **Calculation.** Nine Bloom filters for 10 billion documents: Rate for each filter: 10⁻¹⁰ ÷ 9 = 1.1 × 10⁻¹¹, which needs 52.5 bits per document; 9 × 52.5 bits × 10 billion ÷ 8 = 590 GB; Plain table of 16 bytes per entry: 9 × 16 × 10 billion = 1.4 TB, or 2.4 times as much
 
 The measured speed-up needs the same care. On a corpus of 39 million scientific papers, on one machine, LSHBloom finished in three hours and MinHashLSH in more than 37 [Khan et al. 2024, 5.4. Deduplication Resource Usage at Scale, ‘5.4.1. Scaling of Resource Usage’], with F1 scores that differ by at most 1% [Khan et al. 2024, 6. Conclusions] on a benchmark of duplicates that the authors constructed. The F1 score is the harmonic mean of precision and recall. Yet one optimised hashing routine alone made the whole job 11 times faster [Khan et al. 2024, 4.4. Optimizations, ‘4.4.1. Hashing’] than with LSHBloom’s own first version, which would have been hardly faster than MinHashLSH. The authors attribute the speed-up to the Bloom filters, but their comparison does not separate the method from its implementation: MinHashLSH ran in a widely used package, datasketch [Khan et al. 2024, 5.1. Experimental Methodology, ‘5.1.2. Baselines’], for which no similar optimisation is reported. How much of the twelvefold speed-up is due to the Bloom filters therefore remains open.
 
@@ -221,21 +238,25 @@ The other remedy divides the corpus into *shards*, parts that are deduplicated i
 
 The number of survivors follows from simple counting. If the $c$ copies of a document are placed at random in $s$ shards, the expected number of shards that hold at least one copy is $s\,(1-(1-1/s)^{c})$, and each such shard retains one copy.
 
-Olmo 3 divided its 12.7 billion documents into 32 shards and applied MinHash to each of them separately [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’]. The report states that the shards were of about equal size, but not how the documents were assigned to them. If the assignment was random, and if every copy inside a shard was recognised, a document with 10 near-copies kept on average about 9 of them, a document with 100 about 31, and a document with 10,000 kept 32 (Figure 3).Copies that survive in 32 shards \| Expected number of shards that hold at least one of c copies: 32 × (1 − (31/32)ᶜ) \| c = 10: 8.7 \| c = 100: 30.7 \| c = 10,000: 32.0 The report gives no reason for the number of shards. A possible reason, which is our own inference, is memory: by the estimate above, the index of one shard occupies about 170 GB and fits into the memory of one large server.
+Olmo 3 divided its 12.7 billion documents into 32 shards and applied MinHash to each of them separately [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’]. The report states that the shards were of about equal size, but not how the documents were assigned to them. If the assignment was random, and if every copy inside a shard was recognised, a document with 10 near-copies kept on average about 9 of them, a document with 100 about 31, and a document with 10,000 kept 32 (Figure 3). The report gives no reason for the number of shards. A possible reason, which is our own inference, is memory: by the estimate above, the index of one shard occupies about 170 GB and fits into the memory of one large server.
+
+> **Calculation.** Copies that survive in 32 shards: Expected number of shards that hold at least one of c copies: 32 × (1 − (31/32)ᶜ); c = 10: 8.7; c = 100: 30.7; c = 10,000: 32.0
 
 **Figure 3.** Copies of one document that survive sharded deduplication, against the number of copies in the corpus, when the copies fall at random into the shards. In the first state (32 shards, as in Olmo 3’s MinHash stage), a document with 10 copies keeps about 8.7, one with 100 copies about 30.7, and one with 10,000 copies 32. The upper dashed line is the corpus without deduplication, and the lower one is global deduplication, which keeps one copy. *Try:* change the number of shards. With one shard, sharded and global deduplication coincide. *Simplified:* copies are assumed to fall into shards independently, and every copy inside a shard is assumed to be recognised. If copies from one snapshot or one site are placed together, fewer survive. If the matching misses some near-duplicates (§3), more survive.
 
 The published pipelines take different positions on this trade-off. FineWeb deduplicates each of its 96 snapshots separately. Llama 3 applies MinHash to all its data at once [Grattafiori et al. 2024, Section 3.1 Pre-Training Data, ‘3.1.1 Web Data Curation’], and Beam removes exact copies and near-duplicates in one common process, both within each source and between the sources of the mixture [Team et al. 2026c, Section 2.2 Data, ‘2.2.4 Deduplication and Decontamination’]. §6 examines which of the two positions yields the better corpus.
 
-Shards leave small clusters almost intact and reduce large ones to one copy per shard. Choose the number of shards with this residue in view, not only by the memory of a machine.
+**To remember.** Shards leave small clusters almost intact and reduce large ones to one copy per shard. Choose the number of shards with this residue in view, not only by the memory of a machine.
 
 ### Verifying the result
 
-A deduplication job is distributed over many machines, and a fault in this distribution can leave duplicates without any error message. The code corpus The Stack v3 had to be reissued: version 3.1 removed exact copies that a fault in the partitioning had let through, which reduced the corpus from 4.9 to 3.6 trillion tokens [HuggingFaceCode/stack-v3-train, t4], or by about a quarter.Files that a fault had left in \| (4.9 − 3.6) ÷ 4.9 = 27% of the tokens
+A deduplication job is distributed over many machines, and a fault in this distribution can leave duplicates without any error message. The code corpus The Stack v3 had to be reissued: version 3.1 removed exact copies that a fault in the partitioning had let through, which reduced the corpus from 4.9 to 3.6 trillion tokens [HuggingFaceCode/stack-v3-train, t4], or by about a quarter.
+
+> **Calculation.** Files that a fault had left in: (4.9 − 3.6) ÷ 4.9 = 27% of the tokens
 
 Such faults are detected by checks that are independent of the job. An exact pass over the finished corpus costs little (§2) and reveals any exact copies that remain.
 
-Repeat the exact pass on the finished corpus, because it is cheap and reveals faults in the division of the data that the job itself cannot report.
+**To remember.** Repeat the exact pass on the finished corpus, because it is cheap and reveals faults in the division of the data that the job itself cannot report.
 
 ## 5. Semantic deduplication
 
@@ -249,17 +270,19 @@ An embedding is a vector that a neural network computes from a text, trained so 
 
 Comparing all pairs of embeddings is as infeasible as comparing all pairs of signatures. SemDeDup therefore first groups the embeddings into clusters with k-means, a method that assigns each vector to the nearest of a fixed number of centres. Inside a cluster, the cosine similarity of every pair is calculated, and pairs above a chosen threshold count as semantic duplicates [Abbas et al. 2023, Section 3 SemDeDup, ‘Defining and identifying semantic duplicates’]. Duplicates that fall into different clusters are never compared, so recall is traded for cost, as in sharding (Abbas et al. 2023).
 
-Expect semantic deduplication to depend on the embedding model and on the cosine threshold, two settings that string methods do not have.
+**To remember.** Expect semantic deduplication to depend on the embedding model and on the cosine threshold, two settings that string methods do not have.
 
 ### Evidence for and against
 
-The positive results come from models of moderate size. On the text corpus C4 with language models of 125 million parameters, a near-duplicate baseline retains 96.1% of the data, and SemDeDup performs equally well with 80% [Abbas et al. 2023, Figure 7]. D4, a method that applies SemDeDup and then selects diverse documents, reports for models of 6.7 billion parameters, on data already deduplicated with MinHash, that selection can make training 20% more efficient [Tirumala et al. 2023, Abstract]. The 20% refers to the number of updates needed to reach the baseline’s final perplexity. After the GPU-hours spent on computing the embeddings are subtracted, the gain is about 16%.Net gain of D4 \| 3,412 ÷ 4,300 GPU-hours = 0.79 \| 20% × 0.79 = 16%
+The positive results come from models of moderate size. On the text corpus C4 with language models of 125 million parameters, a near-duplicate baseline retains 96.1% of the data, and SemDeDup performs equally well with 80% [Abbas et al. 2023, Figure 7]. D4, a method that applies SemDeDup and then selects diverse documents, reports for models of 6.7 billion parameters, on data already deduplicated with MinHash, that selection can make training 20% more efficient [Tirumala et al. 2023, Abstract]. The 20% refers to the number of updates needed to reach the baseline’s final perplexity. After the GPU-hours spent on computing the embeddings are subtracted, the gain is about 16%.
+
+> **Calculation.** Net gain of D4: 3,412 ÷ 4,300 GPU-hours = 0.79; 20% × 0.79 = 16%
 
 The negative result comes from DCLM, which applied SemDeDup with a different embedding model to its pool and discarded a quarter of the documents: the trained model only became worse, and the authors suspect that the outcome depends strongly on the embedding model [Li et al. 2024a, Other quality filtering baselines, ‘Semantic deduplication’]. The loss was small, however. The models had about 1.4 billion parameters, and Core fell only from 27.5 to 27.1 [Li et al. 2024a, Table 4], less than two runs of one recipe can differ by chance (see Lecture 2.1, Background). For text, the hypothesis about the embedding model remains untested. For images, the authors of SemDeDup exchanged the embedding model for one trained on other data and found no impact on the performance [Abbas et al. 2023, Table 2].
 
 The method is nonetheless used in large runs, although the example given here comes without a published ablation. For MAI-Base-1, Microsoft uses an embedding model to find documents similar in meaning, and retains only a limited number from each cluster [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.4.3 Deduplication].
 
-Evaluate semantic deduplication on your own data and models before relying on it, because the published results range from a saving of compute to a slight loss, all with models of at most 7 billion parameters.
+**To remember.** Evaluate semantic deduplication on your own data and models before relying on it, because the published results range from a saving of compute to a slight loss, all with models of at most 7 billion parameters.
 
 Duplicate images: perceptual hashes and their failure on documents
 
@@ -281,7 +304,7 @@ To understand the failure, the team trained two models on one old snapshot from 
 
 The authors’ hypothesis is that deduplication helps mainly because it removes very large clusters, with hundreds of thousands of copies [Penedo et al. 2024, Section 3.4 Deduplication], whereas removing clusters with fewer than about 100 members can harm performance. Per-snapshot deduplication has exactly this effect, since a page present in all 96 snapshots keeps up to 96 copies, while a template repeated a million times within one snapshot is reduced to one copy there.
 
-Evaluate what deduplication leaves, not only how much it removes, because the documents without copies are not a random sample of the corpus.
+**To remember.** Evaluate what deduplication leaves, not only how much it removes, because the documents without copies are not a random sample of the corpus.
 
 ### Duplicate count as a quality signal
 
@@ -296,7 +319,7 @@ Fang et al. examined the same question on a corpus that had already passed a str
 
 A random sample prefers documents with many copies, simply because they occur more often, whereas global deduplication first gives every document the same chance. The authors conclude from the second and third rows that many copies of a document in DCLM-baseline probably indicate higher quality [Fang et al. 2025, Section 4 Repeating Documents To Create Better Datasets]. The first row supports this, although it retains less than 4% of the documents. The last row, which preserves the duplicates of the original corpus, shows the opposite limit: it gives the lowest scores, which suggests that a large number of remaining duplicates harms the model [Fang et al. 2025, Section 4 Repeating Documents To Create Better Datasets]. The number of copies is therefore useful for choosing which documents to keep, but not as a reason to keep all copies.
 
-Record the size of each cluster before deleting its copies, because the count is a signal of quality that cannot be recovered afterwards.
+**To remember.** Record the size of each cluster before deleting its copies, because the count is a signal of quality that cannot be recovered afterwards.
 
 ### Deduplication followed by deliberate repetition
 
@@ -308,11 +331,13 @@ FineWeb2, the multilingual successor of FineWeb, combines both signals. It dedup
 
 There is also a report in favour of thorough deduplication itself. For MAI-Base-1, a much larger model than those of FineWeb’s experiment, Microsoft states that in many experiments rigorous deduplication improved both the pretraining metrics and later reasoning benchmarks [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.4.3 Deduplication], but it gives no figures and no comparison with deduplication per snapshot.
 
-Separate the removal of duplicates from the decision on repetition: deduplicate widely, keep the cluster sizes, and allocate repeats by quality in the token budget.
+**To remember.** Separate the removal of duplicates from the decision on repetition: deduplicate widely, keep the cluster sizes, and allocate repeats by quality in the token budget.
 
 Why small experiments do not see the harm of duplicates
 
-The effects of deduplication are difficult to measure with the small experiments that choose most filters. FineWeb’s authors note that a smaller sample does not always show the effect, for example the 28 billion tokens of their own filtering experiments [Penedo et al. 2024, E.2 Measuring the effect of deduplication]. The reason is a matter of counting. A random sample of $n_{\mathrm{s}}$ tokens from a corpus of $n_{\mathrm{c}}$ tokens contains each copy of a document with probability $n_{\mathrm{s}}/n_{\mathrm{c}}$. A sample of 28 billion tokens from a corpus of 20 trillion therefore contains on average 0.14 copies of a document that has 100 copies in the corpus, so the document rarely appears more than once and seems unique. A document with 100,000 copies appears about 140 times.Copies of one document in a sample \| 28 billion ÷ 20 trillion tokens = 0.0014 \| 100 copies × 0.0014 = 0.14 copies expected in the sample \| 100,000 copies × 0.0014 = 140 copies expected Small experiments thus see the repetition that large clusters cause, but hardly any repetition from small clusters. They do see another effect of removing small clusters, because it does not depend on the size of the sample: once a single copy of each document is kept, a document that had 100 copies is no more frequent than one that never had any. A small experiment therefore measures only part of what deduplication changes in a long run.
+The effects of deduplication are difficult to measure with the small experiments that choose most filters. FineWeb’s authors note that a smaller sample does not always show the effect, for example the 28 billion tokens of their own filtering experiments [Penedo et al. 2024, E.2 Measuring the effect of deduplication]. The reason is a matter of counting. A random sample of $n_{\mathrm{s}}$ tokens from a corpus of $n_{\mathrm{c}}$ tokens contains each copy of a document with probability $n_{\mathrm{s}}/n_{\mathrm{c}}$. A sample of 28 billion tokens from a corpus of 20 trillion therefore contains on average 0.14 copies of a document that has 100 copies in the corpus, so the document rarely appears more than once and seems unique. A document with 100,000 copies appears about 140 times. Small experiments thus see the repetition that large clusters cause, but hardly any repetition from small clusters. They do see another effect of removing small clusters, because it does not depend on the size of the sample: once a single copy of each document is kept, a document that had 100 copies is no more frequent than one that never had any. A small experiment therefore measures only part of what deduplication changes in a long run.
+
+> **Calculation.** Copies of one document in a sample: 28 billion ÷ 20 trillion tokens = 0.0014; 100 copies × 0.0014 = 0.14 copies expected in the sample; 100,000 copies × 0.0014 = 140 copies expected
 
 ## 7. Decontamination
 
@@ -322,13 +347,15 @@ Deduplication compares the corpus with itself. Decontamination compares it with 
 
 ### n-gram overlap and containment
 
-A benchmark item is short, and a page that contains it is usually long. The Jaccard similarity of §3 is therefore the wrong measure, since the item’s n-grams form a small part of the union. Decontamination uses *containment* instead: the share of the item’s distinct n-grams that occur in the training document. An item of 50 n-grams inside a page of 2,000 has a Jaccard similarity of 0.025 but a containment of 1.A short question in a long page \| Jaccard similarity: 50 ÷ 2,000 = 0.025 \| Containment: 50 ÷ 50 = 1 \| 30% of 50 n-grams = 15 Beam’s team chose overlapping 13-grams of tokens and a threshold of 30%: a training document is removed if it contains at least this share of the distinct 13-grams in any one of the indexed evaluation or validation items [Team et al. 2026c, Section 2.2 Data, ‘2.2.4 Deduplication and Decontamination’], after ablations that are not published.
+A benchmark item is short, and a page that contains it is usually long. The Jaccard similarity of §3 is therefore the wrong measure, since the item’s n-grams form a small part of the union. Decontamination uses *containment* instead: the share of the item’s distinct n-grams that occur in the training document. An item of 50 n-grams inside a page of 2,000 has a Jaccard similarity of 0.025 but a containment of 1. Beam’s team chose overlapping 13-grams of tokens and a threshold of 30%: a training document is removed if it contains at least this share of the distinct 13-grams in any one of the indexed evaluation or validation items [Team et al. 2026c, Section 2.2 Data, ‘2.2.4 Deduplication and Decontamination’], after ablations that are not published.
+
+> **Calculation.** A short question in a long page: Jaccard similarity: 50 ÷ 2,000 = 0.025; Containment: 50 ÷ 50 = 1; 30% of 50 n-grams = 15
 
 Other rules differ in the unit, the length, and the threshold. MAI-Base-1 combines the removal of all data from huggingface.co and its mirror domains, where many benchmarks are hosted, with a fuzzy matching of 20-grams at a similarity threshold of 80%, applied to all training sources [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.3.1 Public Evaluation Decontamination]. A survey of recent model releases finds that all named methods compare wording, and that the length of their n-grams varies between 10 and 20 without an agreed value [Spiesberger et al. 2026, Table 15].
 
 Olmo 3 concentrated its decontamination on midtraining, the late stage of training on selected data, because studies suggest that models memorise most strongly towards the end of training [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘3.5.3 Decontamination’]. Its tool takes n-grams at fixed intervals [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Method and tooling’] from each training document, expands every hit to both sides, and removes the document if the matched region is long enough.
 
-Measure the share of the benchmark item that is found in a document, not the similarity of the whole document, because a short item inside a long page has a negligible Jaccard similarity.
+**To remember.** Measure the share of the benchmark item that is found in a document, not the similarity of the whole document, because a short item inside a long page has a negligible Jaccard similarity.
 
 ### Rephrased and semantic duplicates
 
@@ -338,7 +365,7 @@ Accidental contamination takes the same forms. Spiesberger et al. call training 
 
 The standard rules, applied to the pairs found, removed few of them: each method by itself removes at most 6.5% [Spiesberger et al. 2026, Section 4.1 Decontamination methods fail], including the rule of Olmo 3 itself, and all rules combined removed 11% of the CodeForces pairs and under 1% of the MBPP pairs. Because the authors’ own search covered only 1% of the pretraining data, and their judge misses some duplicates, these prevalences are lower bounds.
 
-Treat a clean result of an n-gram check as evidence against verbatim copies only, because rephrased items and problems with the same solution pass such checks almost entirely.
+**To remember.** Treat a clean result of an n-gram check as evidence against verbatim copies only, because rephrased items and problems with the same solution pass such checks almost entirely.
 
 ### Embedding search with a judge
 
@@ -363,7 +390,7 @@ No threshold reached both high precision and high recall: between 0.80 and 0.95,
 
 The values also depend strongly on the data. On the calibration part, the policy with a threshold of 0.95 had a precision of only 0.21 [Xin 2026a, Table 1]. About four fifths of its false flags there were due to the lexical rule, so this value does not describe the similarity threshold alone. The policy with a language model was more stable, with a precision of 0.95 on the calibration part, or 0.81 if every uncertain judgement is counted as an error (Xin 2026a).
 
-Let embedding similarity propose candidates and a judge decide, because in the audit described here no threshold on similarity alone reached both high precision and high recall.
+**To remember.** Let embedding similarity propose candidates and a judge decide, because in the audit described here no threshold on similarity alone reached both high precision and high recall.
 
 ## 8. Effect of contamination on scores
 
@@ -379,7 +406,7 @@ Retraining without the matched text avoids this confound. DCLM flagged pages tha
 
 Olmo 3 compared its final midtraining data with a version that had not been decontaminated and concluded that contamination raises a score in some cases but not in all [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Extent and impact of decontamination are variable’]. For DROP, a benchmark of questions about a passage, the difference was substantial [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Extent and impact of decontamination are variable’]. Yet the removal of all splits of DROP cost more than 60,000 training examples, some of them from Flan [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Extent and impact of decontamination are variable’], so a lower score may reflect lost memorisation or lost training data of the same kind. For GSM8K, a benchmark of school mathematics, the tool found that the benchmark had leaked completely, but training on the contaminated data brought no gain [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Extent and impact of decontamination are variable’]. The score was in fact higher with the decontaminated data.
 
-Estimate the effect of contamination by retraining without the matched data, because the rate of overlap does not predict the inflation of a score.
+**To remember.** Estimate the effect of contamination by retraining without the matched data, because the rate of overlap does not predict the inflation of a score.
 
 ### Shallow generalisation
 
@@ -387,7 +414,7 @@ Rephrased contamination can raise a score strongly. In Yang et al.’s experimen
 
 Spiesberger et al. measured a more realistic dose. From their search of §7 they estimated that about 4 of every 10,000 training examples duplicate a given MBPP test item in meaning [Spiesberger et al. 2026, Section 4.5 Ecologically Valid Finetuning]. They carried this rate over to MuSR, a reasoning benchmark that has no natural duplicates in the corpus, and replaced 500 of 10,000 fine-tuning examples by semantic duplicates of half of its items, four for each. After ten epochs, Olmo-3-7B exceeded the clean model by 16.9 points on the seen items [Spiesberger et al. 2026, Section 4.5 Ecologically Valid Finetuning] and by 11.4 points on the unseen half of MuSR. The gains extend to unseen items of the same benchmark but for the most part not to conceptually related benchmarks [Spiesberger et al. 2026, Abstract], a pattern that the authors call shallow generalisation. They state three reservations. The model answered the control benchmark for MuSR hardly better than by guessing, so an unchanged score there is weak evidence. Part of the gain on unseen items arose because the score of the clean model declined during fine-tuning. In a separate experiment, semantic duplicates of MBPP also raised the related benchmark HumanEval, from 55.3% to 67.0% [Spiesberger et al. 2026, Section 4.4 Finetuning on Semantic Duplicates]. Their recommendation is to publish, beside every target benchmark, the score on a second benchmark of the same field as a control [Spiesberger et al. 2026, Section 5.1 Recommendations].
 
-For each target, evaluate a control benchmark of the same domain as well, because a gain that appears on one benchmark and not on a related one is a reason to suspect contamination. Choose a control on which the model scores well above chance.
+**To remember.** For each target, evaluate a control benchmark of the same domain as well, because a gain that appears on one benchmark and not on a related one is a reason to suspect contamination. Choose a control on which the model scores well above chance.
 
 ## 9. Membership inference
 
@@ -405,15 +432,17 @@ Common words still distort the score. Zhang et al. observe that models tend to g
 
 **Figure 4.** Min-K% Prob and the frequency-calibrated score DC-PDD on two invented texts of ten tokens. One text was not seen in training and consists of common words (“The boys had a great time at the park today”). The other was seen and consists of rarer words (“The erudite scholar pondered the conundrum of the ancient codex”). In the first state (20% of the tokens, that is, the two least likely tokens of each text, in magenta), Min-K% Prob is −2.36 for the unseen text and −2.74 for the seen one, so it ranks the unseen text as more likely seen. *Try:* switch to the frequency-calibrated score, which weights each token by its rarity and averages over the first occurrence of each distinct token. It gives 1.19 and 1.66, the correct order. Raising the share of tokens to 100% turns Min-K% into the average log-probability, and the order flips (−1.65 against −1.62). *Simplified:* the probabilities and frequencies are invented. The figure shows how the scores are computed, not how well they detect.
 
-Expect the signal of membership in the rare tokens of a text, and correct for the frequency of words, because common words make any text look familiar to a model.
+**To remember.** Expect the signal of membership in the rare tokens of a text, and correct for the frequency of words, because common words make any text look familiar to a model.
 
 ### Reliability of the scores
 
 Membership scores are evaluated on benchmarks with known members and non-members, by the AUC: the probability that a randomly chosen member scores above a randomly chosen non-member, 0.5 for chance and 1 for a perfect score. The standard benchmark, WikiMIA, separates members and non-members by date, with Wikipedia articles created before 2017 as members and articles on events after 1 January 2023 as non-members [Shi et al. 2023, Section 2.2 WikiMIA : A Dynamic Evaluation Benchmark, ‘Data construction’]. On it, Min-K% Prob reaches a mean AUC of 0.72 [Shi et al. 2023, Section 4.3 Implementation and Results, ‘Main results’] over five models of 2.8 to 66 billion parameters. The date split confounds membership with topic, since events after 2023 concern other subjects than older ones.
 
-An AUC of 0.72 does not mean that a single verdict is right with that probability. A detector is used at a threshold, and the result depends on how rare members are among the texts tested. Suppose a threshold at which a detector flags 20% of members and 5% of non-members, and suppose that one text in a thousand was in the training data. Of all flagged texts, only 0.4% are then members.Share of true members among flagged texts \| Members flagged: 0.001 × 0.20 = 0.0002 \| Non-members flagged: 0.999 × 0.05 = 0.04995 \| 0.0002 ÷ (0.0002 + 0.04995) = 0.4% The numbers are assumed for the example, but the effect holds for any detector of moderate quality applied where members are rare.
+An AUC of 0.72 does not mean that a single verdict is right with that probability. A detector is used at a threshold, and the result depends on how rare members are among the texts tested. Suppose a threshold at which a detector flags 20% of members and 5% of non-members, and suppose that one text in a thousand was in the training data. Of all flagged texts, only 0.4% are then members. The numbers are assumed for the example, but the effect holds for any detector of moderate quality applied where members are rare.
 
-Include the share of members among the texts tested when interpreting a membership score, because where members are rare most flagged texts were not in the training data.
+> **Calculation.** Share of true members among flagged texts: Members flagged: 0.001 × 0.20 = 0.0002; Non-members flagged: 0.999 × 0.05 = 0.04995; 0.0002 ÷ (0.0002 + 0.04995) = 0.4%
+
+**To remember.** Include the share of members among the texts tested when interpreting a membership score, because where members are rare most flagged texts were not in the training data.
 
 #### The scores and their formulas (research level)
 
@@ -498,7 +527,7 @@ The conclusions of this lecture rest on few experiments, and four limits apply t
 
 The descriptions of hashing, suffix arrays, Bloom filters, and the counting of survivors after sharding, where no source is marked, are standard knowledge of computer science. The size of Olmo 3’s index and the reason for its 32 shards are our estimates.
 
-Treat a measured effect of deduplication as specific to its model size and corpus, and look for a second experiment before transferring it to a frontier run.
+**To remember.** Treat a measured effect of deduplication as specific to its model size and corpus, and look for a second experiment before transferring it to a frontier run.
 
 Table of evidence
 

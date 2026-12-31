@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/linear-attention/posts/la-vision/ · Version 0.9 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Zhu et al. 2024, Section 3.3 Vim Block], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what happens when linear attention, which was developed largely for text, is applied to images and volumes: how a reading order separates neighbouring patches, why the attention maps are diffuse, what repairs each problem, and what has been measured. It assumes Lecture 1, in particular the state as a memory and the decay. Choose a depth at the top of the page: Intuition (a short summary before each section, with the figures and without equations), Mechanism (the default, with equations and worked numbers), or Research (adds two derivations and two larger figures). Closed boxes hold details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. Vectors are columns, and all formulas are for one attention head.*
+Text in square brackets, such as [Zhu et al. 2024, Section 3.3 Vim Block], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what happens when linear attention, which was developed largely for text, is applied to images and volumes: how a reading order separates neighbouring patches, why the attention maps are diffuse, what repairs each problem, and what has been measured. It assumes Lecture 1, in particular the state as a memory and the decay. Vectors are columns, and all formulas are for one attention head.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ These two problems, and what has been done about them, are the subject of this l
 
 **Outline.** The background section explains how vision models are built and tested. §1 to §5 are about the reading order: the distances it creates, several scans, a recurrence on the grid, reading without an order, and volumes. §6 and §7 explain why the attention of linear models is diffuse, and how summaries for blocks of patches make it more specific. §8 adds a few layers of softmax attention. §9 and §10 show how to read the published comparisons and how to choose a token mixer. The Research level adds two derivations and two larger figures.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-On images, a memory with a reading order separates neighbouring patches, and a memory without one gives all patches nearly the same view.
+**To remember.** On images, a memory with a reading order separates neighbouring patches, and a memory without one gives all patches nearly the same view.
 
 ## Background: vision models and their tests
 
@@ -37,7 +36,7 @@ Three tests recur in the following sections.
 
 Detection and segmentation are called *dense* tasks here, since they need an output at each place. All three scores are percentages, and higher is better.
 
-If a paper reports only classification, its token mixer has passed the easier test. Look for results on detection or segmentation before you use it for dense outputs.
+**To remember.** If a paper reports only classification, its token mixer has passed the easier test. Look for results on detection or segmentation before you use it for dense outputs.
 
 ## 1. Distance in a scan
 
@@ -45,7 +44,9 @@ If a paper reports only classification, its token mixer has passed the easier te
 
 Every update rule with decay or correction reads its tokens in an order. The simplest order for an image is row by row from the top left, as in reading a page. It is called a *raster scan*.
 
-Consider an image with 32 × 32 patches and a memory that keeps the share 0.9 of its content at each step. The patch to the left was read one step ago, so 0.9 of it remains. The patch directly above was read 32 steps ago, and 0.9³², about 0.034, remains.Left and above in a grid of 32 columns, decay 0.9 \| Left: 1 step, weight 0.9 \| Above: 32 steps, weight 0.9³² = 0.034 \| 0.9 ÷ 0.034 = 26 Both patches touch the current one, but the first has 26 times the weight of the second. The patch below has not been read yet, and its weight is zero.
+Consider an image with 32 × 32 patches and a memory that keeps the share 0.9 of its content at each step. The patch to the left was read one step ago, so 0.9 of it remains. The patch directly above was read 32 steps ago, and 0.9³², about 0.034, remains. Both patches touch the current one, but the first has 26 times the weight of the second. The patch below has not been read yet, and its weight is zero.
+
+> **Calculation.** Left and above in a grid of 32 columns, decay 0.9: Left: 1 step, weight 0.9; Above: 32 steps, weight 0.9³² = 0.034; 0.9 ÷ 0.034 = 26
 
 In general, with a constant decay $\alpha$ the rule of Lecture 1 §7 unrolls to a sum over all earlier tokens,
 
@@ -55,13 +56,15 @@ $$
 
 and in a grid with $h$ rows and $w$ columns the left neighbour has the weight $\alpha$ and the upper neighbour $\alpha^{w}$. Figure 1 shows this on the house picture.
 
-**Running example.** In the large image a row has 256 tokens. At a decay of 0.9, the weight of the patch above is about 2 × 10⁻¹², which is nothing in practice. For half of it to remain, the decay would have to be 0.9973.One row of the large image \| Above: 256 steps, weight 0.9²⁵⁶ = 1.9×10⁻¹² \| Decay with a half-life of 256 steps: 0.5 to the power 1 ÷ 256 = 0.9973 But then more than half also remains of each of the 255 patches read in between, and they all share the same state of 64 × 64 numbers.
+**Running example.** In the large image a row has 256 tokens. At a decay of 0.9, the weight of the patch above is about 2 × 10⁻¹², which is nothing in practice. For half of it to remain, the decay would have to be 0.9973. But then more than half also remains of each of the 255 patches read in between, and they all share the same state of 64 × 64 numbers.
+
+> **Calculation.** One row of the large image: Above: 256 steps, weight 0.9²⁵⁶ = 1.9×10⁻¹²; Decay with a half-life of 256 steps: 0.5 to the power 1 ÷ 256 = 0.9973
 
 This is the difficulty with a scan. A fast decay forgets the row above, and a slow decay keeps everything in between as well. A separate decay for each channel, as in GLA and Kimi Delta Attention (see Lecture 1 §7 and §9), allows a compromise in which some channels fade slowly and carry the vertical context. The distance itself remains.
 
 A second effect does not depend on the decay. In a single scan each patch sees only what came before it. The first patch sees nothing but itself, the last one sees the entire image, and on average a patch reaches half of the tokens. In a language model this is intended, because the next words are to be predicted. In an image it is an accident of the reading order.
 
-Count the steps between two patches in the scan before you judge a decay. At 0.9 and 32 columns, one step to the left leaves a weight of 0.9, and one row up leaves 0.034. What comes later in the scan has no weight at any decay.
+**To remember.** Count the steps between two patches in the scan before you judge a decay. At 0.9 and 32 columns, one step to the left leaves a weight of 0.9, and one row up leaves 0.034. What comes later in the scan has no weight at any decay.
 
 ## 2. Several scans
 
@@ -92,7 +95,9 @@ The table collects four papers that trained the same model with one scan and wit
 | Vision Mamba                         | a backward scan                          | 73.2 [Zhu et al. 2024, Table 4] to 72.8 [Zhu et al. 2024, Table 4]     | mIoU 32.3 to 33.2                      |
 | Vision Mamba                         | a backward scan with its own convolution | 73.2 to 73.9 [Zhu et al. 2024, Table 4]                                | mIoU 32.3 to 35.9                      |
 
-In the classification tests of the table, the second direction changed the accuracy by between −0.4 and +1.9 points.Gain from a second direction, in points of accuracy \| VMamba with convolution: 82.49 − 82.26 = 0.23 \| VMamba without convolution: 81.80 − 80.88 = 0.92 \| ViG: 75.2 − 73.8 = 1.4 \| Vision-TTT: 77.5 − 75.6 = 1.9 \| Vision Mamba, scan only: 72.8 − 73.2 = −0.4 Segmentation improved each time it was measured here, even in the version of Vision Mamba whose classification became slightly worse. Mamba2D is an exception: with two directions in every block, its segmentation was no better than with one (§3).
+In the classification tests of the table, the second direction changed the accuracy by between −0.4 and +1.9 points. Segmentation improved each time it was measured here, even in the version of Vision Mamba whose classification became slightly worse. Mamba2D is an exception: with two directions in every block, its segmentation was no better than with one (§3).
+
+> **Calculation.** Gain from a second direction, in points of accuracy: VMamba with convolution: 82.49 − 82.26 = 0.23; VMamba without convolution: 81.80 − 80.88 = 0.92; ViG: 75.2 − 73.8 = 1.4; Vision-TTT: 77.5 − 75.6 = 1.9; Vision Mamba, scan only: 72.8 − 73.2 = −0.4
 
 A difference between the two kinds of task would be plausible. A label can be read from patches that have seen most of the image, whereas in a dense task the first patches also need an answer. The tests do not establish it, because the scores have different units and in Vision-TTT classification improved as well.
 
@@ -100,13 +105,17 @@ Two further influences have to be considered. A convolution in the model can sup
 
 The control experiment of VMamba, and the loss of speed
 
-VMamba’s test is the most controlled of those in the table, because its four versions were given nearly the same number of parameters and operations. It shows how much a convolution can hide. Four directions instead of one were worth 0.3 points with the convolution in place and 1.4 points without it.Four directions against one in VMamba \| With convolution: 82.60 − 82.26 = 0.34 \| Without convolution: 82.25 − 80.88 = 1.37 The remaining rows are less clean. In Vision-TTT the second direction also added parameters and operations.
+VMamba’s test is the most controlled of those in the table, because its four versions were given nearly the same number of parameters and operations. It shows how much a convolution can hide. Four directions instead of one were worth 0.3 points with the convolution in place and 1.4 points without it. The remaining rows are less clean. In Vision-TTT the second direction also added parameters and operations.
 
-The price differs as well. VMamba, whose channels were adjusted, kept its speed, which its authors explain by writing these scans in the same language for GPU code, Triton [Liu et al. 2024, H.1 Influence of the Scanning Pattern]. ViG lost about a third of its throughput, the number of images processed per second.Throughput of ViG with a second direction \| 4,564 ÷ 6,634 = 0.69, which is 31% lower A later implementation, which computes both directions together, raised the finished ViG again from 3,812 to 4,645 images per second [Liao et al. 2024, Table 3]. Vision-TTT reports a loss of 38.2% [Kong et al. 2026, Section 5.4 Ablation Study].
+> **Calculation.** Four directions against one in VMamba: With convolution: 82.60 − 82.26 = 0.34; Without convolution: 82.25 − 80.88 = 1.37
 
-Before comparing the gain from a further scan, check whether the model contains a convolution, and what the scan costs in measured speed.
+The price differs as well. VMamba, whose channels were adjusted, kept its speed, which its authors explain by writing these scans in the same language for GPU code, Triton [Liu et al. 2024, H.1 Influence of the Scanning Pattern]. ViG lost about a third of its throughput, the number of images processed per second. A later implementation, which computes both directions together, raised the finished ViG again from 3,812 to 4,645 images per second [Liao et al. 2024, Table 3]. Vision-TTT reports a loss of 38.2% [Kong et al. 2026, Section 5.4 Ablation Study].
 
-If the output is dense, read in at least two directions, and connect the rows by scans along the columns or by a small convolution, because two directions along the rows leave the patches above and below a row away. For classification, the change in these four papers was between −0.4 and 1.9 points.
+> **Calculation.** Throughput of ViG with a second direction: 4,564 ÷ 6,634 = 0.69, which is 31% lower
+
+**To remember.** Before comparing the gain from a further scan, check whether the model contains a convolution, and what the scan costs in measured speed.
+
+**To remember.** If the output is dense, read in at least two directions, and connect the rows by scans along the columns or by a small convolution, because two directions along the rows leave the patches above and below a row away. For classification, the change in these four papers was between −0.4 and 1.9 points.
 
 ## 3. A recurrence on the grid
 
@@ -129,11 +138,13 @@ $$
 
 This is a simplified form. In the paper the decays are computed from the input, separately for the two axes [Mamba2D, Section 3.2 Methodology].
 
-A recurrence with two predecessors looks slower than a scan, but it allows more parallel work. All patches on one diagonal, from the lower left to the upper right, depend only on the diagonal before it and can be computed at the same time [Mamba2D, Section 3.3 CUDA 2D Wavefront Scan]. The computation passes over the image like a wave from one corner. A grid with $h$ rows and $w$ columns has $h + w - 1$ diagonals, which is 63 consecutive steps for 32 × 32 patches instead of 1,024.Steps that have to follow one another \| Grid of 32 × 32: 32 + 32 − 1 = 63, against 1,024 \| Large image: 256 + 256 − 1 = 511, against 65,536 The number of operations is not reduced. The gain is in time, and only if the GPU can process a whole diagonal at once.
+A recurrence with two predecessors looks slower than a scan, but it allows more parallel work. All patches on one diagonal, from the lower left to the upper right, depend only on the diagonal before it and can be computed at the same time [Mamba2D, Section 3.3 CUDA 2D Wavefront Scan]. The computation passes over the image like a wave from one corner. A grid with $h$ rows and $w$ columns has $h + w - 1$ diagonals, which is 63 consecutive steps for 32 × 32 patches instead of 1,024. The number of operations is not reduced. The gain is in time, and only if the GPU can process a whole diagonal at once.
+
+> **Calculation.** Steps that have to follow one another: Grid of 32 × 32: 32 + 32 − 1 = 63, against 1,024; Large image: 256 + 256 − 1 = 511, against 65,536
 
 In a benchmark by the authors on a grid of 1024 × 1024 tokens, the operator was about 50 times faster than softmax attention computed with FlashAttention, and 2.5 times faster than the four scans of VMamba [Mamba2D, Section 4.2 Computational Efficiency and Scalability]. This grid has about a million tokens, sixteen times as many as our large image. For small grids they report a higher fixed cost than that of one-dimensional scans [Mamba2D, Section 6 Conclusion].
 
-To judge the speed of a recurrence, count the steps that have to follow one another, and not only the operations. On the grid there are 63 for 32 × 32 patches instead of 1,024. On small grids, fixed costs can still outweigh this gain.
+**To remember.** To judge the speed of a recurrence, count the steps that have to follow one another, and not only the operations. On the grid there are 63 for 32 × 32 patches instead of 1,024. On small grids, fixed costs can still outweigh this gain.
 
 ### Alternating corners
 
@@ -143,25 +154,31 @@ The authors compared this with a single corner. With one corner only, accuracy o
 
 Two directions within every block brought no clear further gain and reduced the throughput to 0.65 of the baseline [Mamba2D, Table 8]. Four directions within every block gave the highest scores in classification and segmentation, 80.0 and 43.9, at 0.38 of the throughput [Mamba2D, Table 8].
 
-Vision Mamba tested the alternation with its one-dimensional scan, and the result was mixed. When the layers alternated between forwards and backwards, classification fell from 73.2% to 70.9%, whereas segmentation rose from 32.3 to 33.6 [Zhu et al. 2024, Table 4].Vision Mamba with alternating layers, against one direction \| Classification: 70.9 − 73.2 = −2.3 \| Segmentation: 33.6 − 32.3 = 1.3 These values come from the paper’s table, whereas its text speaks of 7 points [Zhu et al. 2024, Section 4.4 Ablation Study] in classification, which no two rows of the table give.
+Vision Mamba tested the alternation with its one-dimensional scan, and the result was mixed. When the layers alternated between forwards and backwards, classification fell from 73.2% to 70.9%, whereas segmentation rose from 32.3 to 33.6 [Zhu et al. 2024, Table 4]. These values come from the paper’s table, whereas its text speaks of 7 points [Zhu et al. 2024, Section 4.4 Ablation Study] in classification, which no two rows of the table give.
 
-Alternating the direction from block to block needs no additional computation. It improved detection in Mamba2D, but it cost Vision Mamba 2.3 points in classification. Test it on classification and on a dense task, because one of them alone may not show the effect.
+> **Calculation.** Vision Mamba with alternating layers, against one direction: Classification: 70.9 − 73.2 = −2.3; Segmentation: 33.6 − 32.3 = 1.3
+
+**To remember.** Alternating the direction from block to block needs no additional computation. It improved detection in Mamba2D, but it cost Vision Mamba 2.3 points in classification. Test it on classification and on a dense task, because one of them alone may not show the effect.
 
 #### Weight over many paths (research level)
 
 The authors write that the influence between two points is determined solely by their Manhattan distance [Mamba2D, Section 3.2 Methodology], the number of row and column steps between them. With constant decays, unrolling the recurrence gives a slightly different result. Information can take every path that goes only down and to the right, and the number of paths depends on the direction.
 
-The diagonal neighbour and the patch two columns to the left are both two steps away. At a decay of 0.9, the first has a weight of 0.405 and the second only 0.2025, because two paths lead from the first and one from the second.Weights in the recurrence on the grid, decay 0.9 \| One row up or one column left: 0.9 ÷ 2 = 0.45 \| One up and one left, two paths: 2 × 0.45² = 0.405 \| Two columns left, one path: 0.45² = 0.2025 For a source $\Delta_r$ rows above and $\Delta_s$ columns to the left, the weight is
+The diagonal neighbour and the patch two columns to the left are both two steps away. At a decay of 0.9, the first has a weight of 0.405 and the second only 0.2025, because two paths lead from the first and one from the second. For a source $\Delta_r$ rows above and $\Delta_s$ columns to the left, the weight is
+
+> **Calculation.** Weights in the recurrence on the grid, decay 0.9: One row up or one column left: 0.9 ÷ 2 = 0.45; One up and one left, two paths: 2 × 0.45² = 0.405; Two columns left, one path: 0.45² = 0.2025
 
 $$
 \binom{\Delta_r+\Delta_s}{\Delta_r}\left(\frac{\alpha}{2}\right)^{\Delta_r+\Delta_s} .
 $$
 
-All sources at the same distance $m$ together have the weight $\alpha^m$, as much as one token $m$ steps back in a raster scan. This weight is now divided among them, and most of it goes to those near the diagonal. Along a row or a column little is left. Ten columns to the left, the weight is about 3 × 10⁻⁴, against 0.35 in a raster scan.Ten columns to the left, decay 0.9 \| Recurrence on the grid: 0.45¹⁰ = 3.4×10⁻⁴ \| Raster scan: 0.9¹⁰ = 0.35 The trained model computes its decays from the input, so it can deviate from this pattern. Figure 1b compares the scans on a larger grid.
+All sources at the same distance $m$ together have the weight $\alpha^m$, as much as one token $m$ steps back in a raster scan. This weight is now divided among them, and most of it goes to those near the diagonal. Along a row or a column little is left. Ten columns to the left, the weight is about 3 × 10⁻⁴, against 0.35 in a raster scan. The trained model computes its decays from the input, so it can deviate from this pattern. Figure 1b compares the scans on a larger grid.
+
+> **Calculation.** Ten columns to the left, decay 0.9: Recurrence on the grid: 0.45¹⁰ = 3.4×10⁻⁴; Raster scan: 0.9¹⁰ = 0.35
 
 **Figure 1b (research level).** The reading order decides which patches a memory can use, on an image and in a volume. The map shows the weight with which each token reaches the outlined one, and the table compares its direct neighbours for all scans. The colours are logarithmic at first, so that small weights remain visible. *Try:* choose the recurrence on the grid and compare the diagonal with the row. Then switch to the volume and look at the previous slice under a raster scan (§5). *Simplified:* the decay is constant, and with several scans each token is shown with its weight in the scan that reaches it best. The six scans and the recurrence in three dimensions are our extensions, and no test of them is reviewed here.
 
-In a two-dimensional recurrence the weight depends on distance and on the number of paths. Diagonal sources receive more than sources along a row at equal distance.
+**To remember.** In a two-dimensional recurrence the weight depends on distance and on the number of paths. Diagonal sources receive more than sources along a row at equal distance.
 
 ## 4. Reading without an order
 
@@ -189,11 +206,13 @@ The study behind MILA examined this in a Swin model whose softmax attention had 
 | with LePE                                | 81.6 [Han et al. 2024, Table 2] |             1,074 |
 | with CPE                                 | 81.7 [Han et al. 2024, Table 2] |             1,099 |
 
-The decay helped a little and made the model much slower, by about a third.Throughput of MILA’s baseline with a forget gate \| 743 ÷ 1,152 = 0.645, which is 36% lower The encodings helped more and were almost free. The learned decays give a hint as to why. In the first layers they were about 0.2, so a token took in little beyond its two predecessors [Han et al. 2024, Section 5.2 Empirical Analysis of the Differences]. In these layers the scan served as a very local filter, and a convolution can do the same in both dimensions of the image. In the deeper layers the decays were about 0.6 to 0.8 [Han et al. 2024, Section 5.2 Empirical Analysis of the Differences], which the authors read as a wide view.
+The decay helped a little and made the model much slower, by about a third. The encodings helped more and were almost free. The learned decays give a hint as to why. In the first layers they were about 0.2, so a token took in little beyond its two predecessors [Han et al. 2024, Section 5.2 Empirical Analysis of the Differences]. In these layers the scan served as a very local filter, and a convolution can do the same in both dimensions of the image. In the deeper layers the decays were about 0.6 to 0.8 [Han et al. 2024, Section 5.2 Empirical Analysis of the Differences], which the authors read as a wide view.
+
+> **Calculation.** Throughput of MILA’s baseline with a forget gate: 743 ÷ 1,152 = 0.645, which is 36% lower
 
 The authors explain the gain by the wider view of each token [Han et al. 2024, Section 5.2 Empirical Analysis of the Differences], since without the gate no patch is limited to its predecessors. The experiment does not separate this from the local filter. The first two rows differ in decay and in order together, and the best encodings add a convolution.
 
-In MILA’s experiment on classification, positional encodings did better than decay in a scan, at almost the full speed. Decay and reading order were changed together, so it does not show which of them was the obstacle.
+**To remember.** In MILA’s experiment on classification, positional encodings did better than decay in a scan, at almost the full speed. Decay and reading order were changed together, so it does not show which of them was the obstacle.
 
 ### The same layer with and without an order
 
@@ -215,9 +234,9 @@ Dense tasks: the finished MILA models against VMamba
 
 In the largest size, the MILA models were ahead of VMamba, with a box AP of 50.5 against 49.2 [Han et al. 2024, Table 4] after the short training schedule and a mIoU of 51.9 against 51.0 [Han et al. 2024, Table 5]. In the smallest size, after the longer schedule, they were level in box AP, 48.8 against 48.9 [Han et al. 2024, Table 4]. These are comparisons of whole models, which differ in more than the order.
 
-Do not attribute the difference between two finished models to one of their parts. To learn what a part contributes, look for a test that changes only this part.
+**To remember.** Do not attribute the difference between two finished models to one of their parts. To learn what a part contributes, look for a test that changes only this part.
 
-Keep apart what was tested. The step-by-step tests show the advantage of a layer without an order for classification. On dense tasks only complete models were compared, and their results do not show what the order contributed.
+**To remember.** Keep apart what was tested. The step-by-step tests show the advantage of a layer without an order for classification. On dense tasks only complete models were compared, and their results do not show what the order contributed.
 
 ### Rules that correct the memory
 
@@ -225,7 +244,7 @@ Two groups thus found the same tendency on classification, each with its own mod
 
 The one paper read here that compares the two favours the ordered steps. The model ViT3 makes a single step for the whole image [Kong et al. 2026, Section 5.1 Image Classification]: all errors are computed from the initial state, so no token corrects another and the order has no effect. In the smallest size, the authors of Vision-TTT report 42.9 against 42.0 in box AP [Kong et al. 2026, Table 2] and 44.3 against 43.6 in mIoU [Kong et al. 2026, Table 2] in favour of their own model. It was also ahead in the two larger sizes and in classification, there by only 0.1 points in the largest [Kong et al. 2026, Table 1]. The authors attribute the difference on dense tasks to the number of steps [Kong et al. 2026, Section 5.2 Downstream Tasks]. The two models differ in size and in other parts as well, so the comparison does not isolate this cause. A second test in the same paper is closer to it. The authors varied the size of the groups in which their own model processes the tokens (see Lecture 1 §10), from 4 tokens to all 196 in a single group. The accuracy on ImageNet fell sharply at first and then rose a little [Kong et al. 2026, Section 5.4 Ablation Study], with the lowest value at 64 tokens. Many ordered steps were thus better than a single one here as well, but more steps were not better throughout. This test covers classification only.
 
-If the update rule only adds, try reading without an order first, with a small convolution or a learned weight for each token in place of the decay. If it corrects what it has stored, keep an order and use two directions. The second advice rests on a single paper.
+**To remember.** If the update rule only adds, try reading without an order first, with a small convolution or a learned weight for each token in place of the decay. If it corrects what it has stored, keep an order and use two directions. The second advice rests on a single paper.
 
 ## 5. Volumes
 
@@ -233,7 +252,9 @@ If the update rule only adds, try reading without an order first, with a small c
 
 A volume is a stack of slices. Its tokens are small cubes, and its grid has $n_d$ slices of $h$ rows and $w$ columns. A raster scan reads one slice after another, so the previous slice is $h \cdot w$ steps back.
 
-A volume of 128 × 128 × 128 voxels, cut into cubes of 8 voxels a side, has 16 × 16 × 16 = 4,096 tokens. At a decay of 0.9, the left neighbour has a weight of 0.9, the upper neighbour, 16 steps back, one of 0.19, and the same place in the previous slice one of 2 × 10⁻¹².The volume of 128 × 128 × 128 voxels \| Patches of 8 × 8 × 8 voxels: 16 × 16 × 16 = 4,096 tokens \| Previous slice: 16 × 16 = 256 steps back \| Weight at decay 0.9: 0.9²⁵⁶ = 1.9×10⁻¹² The scan effectively treats the volume as a set of separate slices. This small volume has the same problem as the large image, whose rows are also 256 tokens long.
+A volume of 128 × 128 × 128 voxels, cut into cubes of 8 voxels a side, has 16 × 16 × 16 = 4,096 tokens. At a decay of 0.9, the left neighbour has a weight of 0.9, the upper neighbour, 16 steps back, one of 0.19, and the same place in the previous slice one of 2 × 10⁻¹². The scan effectively treats the volume as a set of separate slices. This small volume has the same problem as the large image, whose rows are also 256 tokens long.
+
+> **Calculation.** The volume of 128 × 128 × 128 voxels: Patches of 8 × 8 × 8 voxels: 16 × 16 × 16 = 4,096 tokens; Previous slice: 16 × 16 = 256 steps back; Weight at decay 0.9: 0.9²⁵⁶ = 1.9×10⁻¹²
 
 The remedies extend as follows. These are our derivations from the two-dimensional forms.
 
@@ -244,7 +265,9 @@ The remedies extend as follows. These are our derivations from the two-dimension
 
 One study with results on volumes was read for this lecture, and it concerns medical imaging only. The authors of nnU-Net Revisited, who also introduce new configurations of nnU-Net [Isensee et al. 2024, Section 3.1 Compared Methods], compare networks for the segmentation of 3D medical scans on six data sets, in a benchmark of their own. One of these networks, U-Mamba, contains Mamba layers, which are linear mixers with decay (see Lecture 1 §7). For it they added a control: the same setting with the Mamba layers switched off [Isensee et al. 2024, Section 3.1 Compared Methods].
 
-The score is the Dice coefficient, the overlap with the reference segmentation in per cent. When the Mamba layers stood only at the narrowest point of the network, it differed from the control by at most 0.24 points [Isensee et al. 2024, Table 1]. With Mamba layers in the encoder, it was lower on five of the six data sets, by up to 1.28 points [Isensee et al. 2024, Table 1].Dice score of U-Mamba minus the control, in points \| Layers at the narrowest point: −0.18, −0.10, −0.17, 0.00, 0.24, 0.09 \| Layers in the encoder: −1.28, −0.67, −0.30, −0.35, 0.36, −0.66 The authors conclude that the layers had no effect on performance [Isensee et al. 2024, Section 4 Results and Discussion].
+The score is the Dice coefficient, the overlap with the reference segmentation in per cent. When the Mamba layers stood only at the narrowest point of the network, it differed from the control by at most 0.24 points [Isensee et al. 2024, Table 1]. With Mamba layers in the encoder, it was lower on five of the six data sets, by up to 1.28 points [Isensee et al. 2024, Table 1]. The authors conclude that the layers had no effect on performance [Isensee et al. 2024, Section 4 Results and Discussion].
+
+> **Calculation.** Dice score of U-Mamba minus the control, in points: Layers at the narrowest point: −0.18, −0.10, −0.17, 0.00, 0.24, 0.09; Layers in the encoder: −1.28, −0.67, −0.30, −0.35, 0.36, −0.66
 
 The scores also vary with the division of the cases into training and test data. Our own comparison shows that on several data sets this variation is as large as the losses or larger. The scores therefore do not decide whether the losses are due to chance.
 
@@ -252,11 +275,11 @@ Variation of the scores in nnU-Net Revisited
 
 The scores are means over the five folds of a cross-validation, in which each fifth of the cases is held out once. All networks used the same folds [Isensee et al. 2024, Section 3.2 Utilized Datasets]. For the control, the scores varied between the folds by a standard deviation of 0.3 to 2.9 points [Isensee et al. 2024, Table 3], depending on the data set. Three of the five losses, among them the largest, 1.28 points, are smaller than this spread on their data sets. The other two, of about 0.7 points on ACDC and AMOS, are larger. This comparison is ours and only a rough measure. The spread also contains differences between the cases, which affect all networks, and the paper does not report how much the losses themselves vary between the folds. The comparison therefore does not decide whether a loss is due to chance.
 
-Compare a small difference between two networks with the variation between folds before interpreting it, and remember that this variation is only a rough measure.
+**To remember.** Compare a small difference between two networks with the variation between folds before interpreting it, and remember that this variation is only a rough measure.
 
 The result of the study holds for one network design, trained from scratch on medical scans. The authors themselves regard three of the six data sets as less suitable [Isensee et al. 2024, Section 4 Results and Discussion] for comparing methods. The study does not compare reading orders, and it says nothing about other linear mixers or about video.
 
-For a volume, begin with a reading without an order or with scans along all three axes, because a scan along the rows alone separates the slices by $h \cdot w$ steps. Test the choice against a control in which the mixer is switched off, because this advice follows from the distances and not from results on volumes.
+**To remember.** For a volume, begin with a reading without an order or with scans along all three axes, because a scan along the rows alone separates the slices by $h \cdot w$ steps. Test the choice against a control in which the mixer is switched off, because this advice follows from the distances and not from results on volumes.
 
 ## 6. Rank and entropy
 
@@ -280,17 +303,19 @@ The bound concerns the weights, not the output. The output of a head has $d_v$ e
 
 The authors of MHLA measured the rank in trained models with linear attention. It was capped by the head size [MHLA, 2026, Section 3.2 Global Context Collapse, ‘Rank limitation’], which is at most about 72 in such models.
 
-A larger head raises the limit on the number of patterns, and more tokens do not. To compare two mechanisms, look at the rank of the attention weights and not of the outputs, whose rank is limited in both.
+**To remember.** A larger head raises the limit on the number of patterns, and more tokens do not. To compare two mechanisms, look at the rank of the attention weights and not of the outputs, whose rank is limited in both.
 
 ### How widely the weight is spread
 
-Entropy measures how widely one row spreads its weight. A row that gives 0.97 to one of four patches and 0.01 to each of the others has an entropy of 0.17. A row with 0.25 for each patch has 1.39, the largest possible value for four patches.Entropy of two rows with four weights \| 0.97, 0.01, 0.01, 0.01: 0.17 \| 0.25, 0.25, 0.25, 0.25: ln 4 = 1.39 The authors of MHLA averaged the entropy over 500 random samples [MHLA, 2026, Section 3.2 Global Context Collapse, ‘Loss of sparsity’] and found it to be much higher for linear than for softmax attention. They call the two findings together *global context collapse* [MHLA, 2026, Section 3.2 Global Context Collapse, ‘Loss of sparsity’].
+Entropy measures how widely one row spreads its weight. A row that gives 0.97 to one of four patches and 0.01 to each of the others has an entropy of 0.17. A row with 0.25 for each patch has 1.39, the largest possible value for four patches. The authors of MHLA averaged the entropy over 500 random samples [MHLA, 2026, Section 3.2 Global Context Collapse, ‘Loss of sparsity’] and found it to be much higher for linear than for softmax attention. They call the two findings together *global context collapse* [MHLA, 2026, Section 3.2 Global Context Collapse, ‘Loss of sparsity’].
+
+> **Calculation.** Entropy of two rows with four weights: 0.97, 0.01, 0.01, 0.01: 0.17; 0.25, 0.25, 0.25, 0.25: ln 4 = 1.39
 
 The two should not be confused. A low rank says that the rows are similar to each other, and a high entropy says that each row is diffuse. If all rows placed their entire weight on the same single patch, the rank would be one and the entropy zero. The high entropy therefore does not follow from the low rank. It was observed in the models that were trained.
 
 The authors also measured both for softmax attention, for other linear variants, and for the blocks of §7. The parts of the paper read here do not name the models or the kind of data used for these measurements. A scan with decay is itself a local reading, so its map may look different. We found no measurement of rank or entropy for maps with decay or correction in the papers read.
 
-Low rank means that all queries see alike, and high entropy means that each sees everything a little. The first is a mathematical limit, the second a measurement.
+**To remember.** Low rank means that all queries see alike, and high entropy means that each sees everything a little. The first is a mathematical limit, the second a measurement.
 
 ## 7. Summaries for blocks
 
@@ -308,11 +333,15 @@ $$
 
 where $\mathbf{S}_b$ and $\bm{n}_b$ are the summary and the normaliser of block $b$, and $m_{ib} \ge 0$ is the share of block $b$ for the readers in block $i$. The shares are the same for all tokens of a block. In training they start from values that decrease with the distance between the blocks [MHLA, 2026, Section 4.2 Multi-Head Mixing] and are then learned. If all shares are equal, the result is plain linear attention again.
 
-Consider an image of 64 × 64 = 4,096 tokens and a head of size 64. With one summary, the rank of the attention map is at most 64. Now divide the image into 16 blocks of 256 tokens. Each block can contribute up to 64 independent patterns, and the bound rises to 16 × 64 = 1,024.Bound on the rank for an image of 64 × 64 tokens \| One summary: head size 64 \| 16 blocks of 16 × 16 = 256 tokens, each contributes at most min(256, 64) = 64 \| 16 × 64 = 1,024 The paper gives the general form for blocks of $N_b$ tokens, a bound of $\min\big(N, \sum_{b=1}^{M}\min(N_b, d)\big)$ [MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Rank analysis’].
+Consider an image of 64 × 64 = 4,096 tokens and a head of size 64. With one summary, the rank of the attention map is at most 64. Now divide the image into 16 blocks of 256 tokens. Each block can contribute up to 64 independent patterns, and the bound rises to 16 × 64 = 1,024. The paper gives the general form for blocks of $N_b$ tokens, a bound of $\min\big(N, \sum_{b=1}^{M}\min(N_b, d)\big)$ [MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Rank analysis’].
 
-The additional cost is small. Mixing the summaries takes about $M^2 d^2$ operations, which for 16 blocks and 4,096 tokens is about 6% of the work of building them.Cost of mixing 16 block summaries, against building them \| Mixing: 16² × 64² multiplications \| Building: 4,096 × 64² multiplications \| 16² ÷ 4,096 = 6% As long as $M^2$ does not exceed $N$ [MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Efficiency analysis’], the total remains proportional to the number of tokens.
+> **Calculation.** Bound on the rank for an image of 64 × 64 tokens: One summary: head size 64; 16 blocks of 16 × 16 = 256 tokens, each contributes at most min(256, 64) = 64; 16 × 64 = 1,024
 
-A summary for each block raises the bound on the rank, from 64 to 1,024 with 16 blocks and a head of size 64. The learned shares let each part of the image choose which blocks to consult.
+The additional cost is small. Mixing the summaries takes about $M^2 d^2$ operations, which for 16 blocks and 4,096 tokens is about 6% of the work of building them. As long as $M^2$ does not exceed $N$ [MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Efficiency analysis’], the total remains proportional to the number of tokens.
+
+> **Calculation.** Cost of mixing 16 block summaries, against building them: Mixing: 16² × 64² multiplications; Building: 4,096 × 64² multiplications; 16² ÷ 4,096 = 6%
+
+**To remember.** A summary for each block raises the bound on the rank, from 64 to 1,024 with 16 blocks and a head of size 64. The learned shares let each part of the image choose which blocks to consult.
 
 ### Results
 
@@ -332,7 +361,7 @@ The authors also examined the attention maps, which is a direct test of the argu
 
 A further experiment used much longer inputs. In a video generator with 31,500 tokens, the authors replaced the attention layers of a trained model and trained it further [MHLA, 2026, Section 5.3 Video Generation]. On VBench, a score for generated videos, the original with softmax attention reached 83.3 [MHLA, 2026, Section 5.3 Video Generation], plain linear attention 58.2 [MHLA, 2026, Section 5.3 Video Generation], and MHLA 82.6 [MHLA, 2026, Section 5.3 Video Generation], in half the time of the original. The two linear models started from the weights of the softmax model, so this shows how well a trained model can be converted, not how the mixers compare when trained from the beginning.
 
-In its authors’ tests, MHLA recovered most or all of what plain linear attention loses against softmax attention. In the video generator with 31,500 tokens, the plain form lost far more than MHLA. Before you choose blocks, compare them with other linear variants, some of which were also ahead of softmax attention.
+**To remember.** In its authors’ tests, MHLA recovered most or all of what plain linear attention loses against softmax attention. In the video generator with 31,500 tokens, the plain form lost far more than MHLA. Before you choose blocks, compare them with other linear variants, some of which were also ahead of softmax attention.
 
 #### Rank of the mixing (research level)
 
@@ -348,7 +377,7 @@ This is a dot product of two vectors with $rd$ entries, so the rank of the map i
 
 **Figure 2b (research level).** Blocks give the attention map more independent patterns than the feature size allows for a single summary. The maps show the weights of one query in a synthetic image or volume. The curves below show the singular values of the whole map for an image of 12 × 12 tokens, in which the blocks have half the side set above. The effective rank beside each curve estimates how many of these values matter, since small ones hardly count. *Try:* enlarge the blocks and see the third curve fall towards the second, which ends at the number of features. Then change the feature map or the temperature of the softmax. *Simplified:* queries and keys are equal and made by hand from brightness and position. The shares of the blocks have their initial values and are not trained.
 
-The rank of the map is at most the rank of the mixing matrix times the head size. Equal shares bring back the limit of a single summary.
+**To remember.** The rank of the map is at most the rank of the mixing matrix times the head size. Equal shares bring back the limit of a single summary.
 
 ## 8. Hybrid models
 
@@ -360,7 +389,9 @@ A linear mixer need not be used in every layer. The state is a summary, and a fe
 
 In a model with stages, the number of tokens falls by a factor of four from stage to stage, and the number of scores of softmax attention by a factor of sixteen.
 
-**Running example.** The large image has 65,536 tokens in the first stage of such a model, then 16,384, 4,096, and 1,024. If all stages used softmax attention with one head in one layer each, the last two would compute only 0.4% of all scores.Scores of softmax attention in four stages of the large image \| 256 × 256 = 65,536 tokens: 4.3×10⁹ scores \| 128 × 128 = 16,384 tokens: 2.7×10⁸ scores \| 64 × 64 = 4,096 tokens: 1.7×10⁷ scores \| 32 × 32 = 1,024 tokens: 1.0×10⁶ scores \| Last two stages: 0.4% of the sum A linear mixer in the first two stages removes nearly the entire quadratic cost. Whether the model also becomes faster has to be measured.
+**Running example.** The large image has 65,536 tokens in the first stage of such a model, then 16,384, 4,096, and 1,024. If all stages used softmax attention with one head in one layer each, the last two would compute only 0.4% of all scores. A linear mixer in the first two stages removes nearly the entire quadratic cost. Whether the model also becomes faster has to be measured.
+
+> **Calculation.** Scores of softmax attention in four stages of the large image: 256 × 256 = 65,536 tokens: 4.3×10⁹ scores; 128 × 128 = 16,384 tokens: 2.7×10⁸ scores; 64 × 64 = 4,096 tokens: 1.7×10⁷ scores; 32 × 32 = 1,024 tokens: 1.0×10⁶ scores; Last two stages: 0.4% of the sum
 
 The authors of Mamba2D tested all divisions of the four stages (Mamba2D). The table gives the accuracy on ImageNet and the images per second for inputs of three sizes.
 
@@ -376,7 +407,7 @@ The hybrids with two or three attention stages were slightly more accurate than 
 
 In VSSD, softmax attention in the last stage gained 0.2 points [Shi et al. 2024, Table 5] on ImageNet with fewer parameters.
 
-In a model with stages, place the linear mixer in the early stages, which contain nearly all of the quadratic cost, and softmax attention in the late ones. Measure the speed at your own image size, because at 512 × 512 pixels softmax attention throughout was faster.
+**To remember.** In a model with stages, place the linear mixer in the early stages, which contain nearly all of the quadratic cost, and softmax attention in the late ones. Measure the speed at your own image size, because at 512 × 512 pixels softmax attention throughout was faster.
 
 ### How many layers
 
@@ -390,7 +421,7 @@ Models without stages mix the two kinds of layers in a fixed proportion. The tab
 
 Perplexity is lower for better models, the video score is higher. In all three a mixture was best, but the best proportion differs, and near the optimum the results differ little. Too few softmax layers can be worse than softmax attention alone: in Kimi Linear, one layer in sixteen gave a validation perplexity of 5.82 [Kimi Team 2025, Table 1]. On the training data, however, the same model was slightly better than softmax attention alone, with 9.34 against 9.45 [Kimi Team 2025, Table 1]. The two kinds of data differ clearly in their distribution [Kimi Team 2025, Section 5.2 Ablation on Key Components of Kimi Linear], so the order of these two models depends on the data on which they are measured. The authors of MHLA tested only this one mixture, in which layers of a trained softmax model were replaced (§7).
 
-Begin with a share of softmax layers between a tenth and a third, the range of the best results in three studies, and test one lower and one higher share. Only one of these studies used visual data.
+**To remember.** Begin with a share of softmax layers between a tenth and a third, the range of the best results in three studies, and test one lower and one higher share. Only one of these studies used visual data.
 
 ### A window is not a view of everything
 
@@ -402,7 +433,7 @@ The test with the passkey does not show that the window is the cause of the loss
 
 The vision papers read here contain no such test, although attention in local windows is common on images. What can be said follows from the definition. A window gives exact access to what is near. What is far away still has to pass through the memory or through many layers.
 
-Do not rely on a short window to recall something distant, because it gives direct access to nearby tokens only. A few layers with a view of all tokens can provide this access but do not guarantee the recall. Train and test at the full length of your input.
+**To remember.** Do not rely on a short window to recall something distant, because it gives direct access to nearby tokens only. A few layers with a view of all tokens can provide this access but do not guarantee the recall. Train and test at the full length of your input.
 
 ## 9. Reading the comparisons
 
@@ -410,7 +441,9 @@ Do not rely on a short window to recall something distant, because it gives dire
 
 The sections so far have quoted many scores. This one uses three of the sources to show what can make a comparison misleading.
 
-**Parts that only one side has.** ViG publishes the steps that led to its model (Liao et al. 2024). It starts from gated linear attention in place of softmax attention in DeiT, at 66.1% on ImageNet. The first change was a better patch embedding [Liao et al. 2024, Table 3], the layer that turns pixels into tokens. It has nothing to do with attention, and it gained 7.7 points. All later steps together, including the second direction, gained 3.4.What ViG gained before its own steps \| New patch embedding: 73.8 − 66.1 = 7.7 points \| All later steps: 77.2 − 73.8 = 3.4 points The finished model is compared with DeiT at 72.2% [Liao et al. 2024, Table 3], which as published does not have the new embedding. The difference of 5 points between the two therefore says little about the mixers.
+**Parts that only one side has.** ViG publishes the steps that led to its model (Liao et al. 2024). It starts from gated linear attention in place of softmax attention in DeiT, at 66.1% on ImageNet. The first change was a better patch embedding [Liao et al. 2024, Table 3], the layer that turns pixels into tokens. It has nothing to do with attention, and it gained 7.7 points. All later steps together, including the second direction, gained 3.4. The finished model is compared with DeiT at 72.2% [Liao et al. 2024, Table 3], which as published does not have the new embedding. The difference of 5 points between the two therefore says little about the mixers.
+
+> **Calculation.** What ViG gained before its own steps: New patch embedding: 73.8 − 66.1 = 7.7 points; All later steps: 77.2 − 73.8 = 3.4 points
 
 **Added convolutions.** MHLA adds a positional encoding by a convolution over 3 × 3 tokens [MHLA, 2026, Appendix E Extra Implementation Details, ‘Image Classification’] to its classification models. The paper says that all baselines were trained in the same way [MHLA, 2026, Appendix E Extra Implementation Details, ‘Image Classification’]. The two scores for softmax attention, however, are identical to those that other papers list for DeiT, 72.2 [Yu and Wang 2024, Table 1] and 79.8 [Yu and Wang 2024, Table 1], so it is not clear that these models had the encoding too. How much it can matter is shown by the authors’ own test on small models that generate images. The score, FID, compares generated with real images, and lower is better.
 
@@ -428,7 +461,7 @@ The blocks account for less than half of the improvement over linear attention. 
 
 **Small differences.** For almost all comparisons in this lecture, the papers report one value and no variation between repeated runs. The authors of MHLA are an exception. They report the FID of their finished image generators over three runs, without saying whether the training was repeated as well. It varied by a standard deviation of 0.1 or less [MHLA, 2026, Table 11]. This spread is small beside the differences in the table above, but it holds only for these models and this score. nnU-Net Revisited, which concerns medical imaging only, gives a variation between folds, that is, between divisions of the data and not between repeated runs (§5). The authors of VMamba say that they did not analyse the statistical significance [Liu et al. 2024, NeurIPS Paper Checklist] because training is too expensive, and that they expect the pattern to hold in repeated runs [Liu et al. 2024, NeurIPS Paper Checklist]. A difference of 0.2 points in one paper should not decide anything. It gains weight when several groups find the same direction.
 
-Before crediting the token mixer, check four things: the same paper, the same added parts, the same measure of cost, and a difference larger than chance.
+**To remember.** Before crediting the token mixer, check four things: the same paper, the same added parts, the same measure of cost, and a difference larger than chance.
 
 ## 10. Choosing a mixer
 
@@ -448,11 +481,13 @@ The operations of softmax and linear attention differ by about $N/d$, the number
 | 1248 × 1248   |  6,084 |                        95 | Vision Mamba 2.8 times as fast [Zhu et al. 2024, Section 4.1 Image Classification]                                                           |
 | 1280 × 1280   |  6,400 |                       100 | Vision-TTT 4.7 times as fast [Kong et al. 2026, Section 5.3 Efficiency Analysis]                                                             |
 
-Ratios of 64 to 100 became factors of 2.8 to 4.8.Tokens divided by a head size of 64 \| 224 × 224 pixels: 14 × 14 = 196 tokens, 3 times \| 512 × 512 pixels: 32 × 32 = 1,024 tokens, 16 times \| 1024 × 1024 pixels: 64 × 64 = 4,096 tokens, 64 times \| 1248 × 1248 pixels: 78 × 78 = 6,084 tokens, 95 times \| 1280 × 1280 pixels: 80 × 80 = 6,400 tokens, 100 times The layers that process each token on its own cost the same in both models, and softmax attention uses the GPU more fully than a scan does. The second direction is part of the price: with one direction, the starting point of ViG still processed 6,662 images per second at 196 tokens, against 5,761 for DeiT [Liao et al. 2024, Table 3], although its accuracy was then only 66.1%, against 72.2% [Liao et al. 2024, Table 3]. In these measurements the linear models began to pay between about 1,000 and 4,000 tokens.
+Ratios of 64 to 100 became factors of 2.8 to 4.8. The layers that process each token on its own cost the same in both models, and softmax attention uses the GPU more fully than a scan does. The second direction is part of the price: with one direction, the starting point of ViG still processed 6,662 images per second at 196 tokens, against 5,761 for DeiT [Liao et al. 2024, Table 3], although its accuracy was then only 66.1%, against 72.2% [Liao et al. 2024, Table 3]. In these measurements the linear models began to pay between about 1,000 and 4,000 tokens.
+
+> **Calculation.** Tokens divided by a head size of 64: 224 × 224 pixels: 14 × 14 = 196 tokens, 3 times; 512 × 512 pixels: 32 × 32 = 1,024 tokens, 16 times; 1024 × 1024 pixels: 64 × 64 = 4,096 tokens, 64 times; 1248 × 1248 pixels: 78 × 78 = 6,084 tokens, 95 times; 1280 × 1280 pixels: 80 × 80 = 6,400 tokens, 100 times
 
 This range does not hold for every architecture. In Mamba2D, which has stages, softmax attention throughout was still faster than no softmax attention at 1024 × 1024 pixels, with 65,536 tokens in the first stage (§8). At 1536 × 1536 pixels [Mamba2D, Table 6] the order had changed, with 17.7 against 30.8 images per second. Memory follows a similar course, in the plain models, with savings of about 90% [Liao et al. 2024, Section 5.4 Ablation Study] for ViG at 4,096 tokens. The exact point also depends on the hardware and the implementation.
 
-In a model without stages, do not expect a linear mixer that reads in two directions to be faster below about 1,000 tokens. From about 4,000 it was several times faster in three studies, although far less than $N/d$ suggests. In one model with stages the change came much later, so measure your own.
+**To remember.** In a model without stages, do not expect a linear mixer that reads in two directions to be faster below about 1,000 tokens. From about 4,000 it was several times faster in three studies, although far less than $N/d$ suggests. In one model with stages the change came much later, so measure your own.
 
 ### What the task needs
 
@@ -472,7 +507,7 @@ Mamba2D’s ablation tests the scan within a single model. Without it, classific
 
 Why the dense tasks gain is open. The authors of MambaOut refer to the larger number of tokens. Dense tasks also need an answer at each place, and the data do not separate the two explanations. The large MILA model, which has a view of all tokens but no recurrence, was ahead of VMamba in both dense tasks (§4), so the wide view may matter more than the recurrence. In MambaOut’s own tables, the best models that combine convolution with softmax attention were ahead of all Mamba models [Yu and Wang 2024, Section 4.3 Object detection & instance segmentation on COCO].
 
-Ask of a result on dense tasks which part produced it: the scan, the convolution, or softmax attention in the late stages. In Mamba2D, detection depended more on the scan and segmentation more on the convolution.
+**To remember.** Ask of a result on dense tasks which part produced it: the scan, the convolution, or softmax attention in the late stages. In Mamba2D, detection depended more on the scan and segmentation more on the convolution.
 
 ### Starting points
 
@@ -491,7 +526,7 @@ The table has three limits. Most of its support comes from small models, tested 
 
 The first and the last step are the same in all cases. Count the tokens at the start, and measure time and memory on your own hardware at the end. If an existing model is to be converted, begin with the layers that have the most tokens.
 
-Let the task decide after the count. For classification, include a model that has only convolutions in the comparison. For dense tasks, begin with a view in all directions, local detail, and softmax attention where tokens are few. Treat this as a first experiment and not as a result.
+**To remember.** Let the task decide after the count. For classification, include a model that has only convolutions in the comparison. For dense tasks, begin with a view in all directions, local detail, and softmax attention where tokens are few. Treat this as a first experiment and not as a result.
 
 ## 11. Summary
 
@@ -578,7 +613,7 @@ For volumes, the lecture rests on one study, which concerns medical scans only.
 
 Statements without a numbered note are general knowledge or our own derivations. The path weights in §3, the extensions to volumes in §5, the bound by the rank of the mixing in §7, and the starting points in §10 are ours. The hybrids on text in §8 are included because the vision papers read here have no equivalent test.
 
-Use the calculations to find candidates and the published ablations to order them. Decide by a test on your own task, with everything except the mixer held fixed and with more than one training run.
+**To remember.** Use the calculations to find candidates and the published ablations to order them. Decide by a test on your own task, with everything except the mixer held fixed and with more than one training run.
 
 Table of evidence
 

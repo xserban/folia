@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/efficient-ssl/posts/e2-objectives/ · Version 0.25 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Balestriero and LeCun 2025, Section 2.3 The Need for Actionable Theory], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains why an objective of self-supervised learning needs protection against useless solutions, what each kind of protection costs, and what is known about the results at equal cost. Choose a depth at the top of the page: Intuition (a short summary of each section, without equations), Mechanism (the default, with worked numbers for a small group with eight GPUs), or Research (adds the derivations of collapse, of the predictor, and of the statistic behind SIGReg). Closed boxes hold further methods and examples, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture builds on Lecture 1, which introduces the recipes, the count of operations, and the tests, and it uses a result of Lecture 3.*
+Text in square brackets, such as [Balestriero and LeCun 2025, Section 2.3 The Need for Actionable Theory], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains why an objective of self-supervised learning needs protection against useless solutions, what each kind of protection costs, and what is known about the results at equal cost. The lecture builds on Lecture 1, which introduces the recipes, the count of operations, and the tests, and it uses a result of Lecture 3.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ An open DINOv3 model with the same network, a ViT-B/16, exists. This lecture ass
 
 **Outline.** §1 describes collapse. §2 goes through the usual safeguards and their price. §3 replaces the teacher by a condition on the outputs, and §4 shows why this pays off most with videos. §5 keeps a teacher but freezes it. §6 asks what the target should be, and §7 takes it from captions. §8 compares objectives at equal cost, as far as this has been done, and ends with a table for decisions.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Ask two questions about every objective: what prevents the network from giving the same output for all images, and what does this cost?
+**To remember.** Ask two questions about every objective: what prevents the network from giving the same output for all images, and what does this cost?
 
 ## 1. Agreement and its useless solution
 
@@ -35,7 +34,7 @@ This is a sensible wish. The two views differ in position, size, and colour, and
 
 In supervised training, the labels do a second job that is easily overlooked. They pull the images of one class together, and they also keep the classes apart [Balestriero and LeCun 2025, Section 2.3 The Need for Actionable Theory]. A network that gave the same answer for all images would have a high loss. When the labels are removed, only the pulling together remains.
 
-Agreement says which outputs should be close to each other. It does not say that any outputs should be far apart. Without labels, something else has to say it.
+**To remember.** Agreement says which outputs should be close to each other. It does not say that any outputs should be far apart. Without labels, something else has to say it.
 
 ### Complete and partial collapse
 
@@ -45,7 +44,7 @@ There is a less visible form, *partial collapse*. The embeddings may still diffe
 
 **Figure 1.** The loss falls to zero while the cloud of outputs shrinks. Each point is the output for one image, reduced to two numbers. One panel shows the cloud, the other the loss for agreement alone. The figure opens after ten steps, when the cloud has shrunk to about a tenth of its width. *Try:* go back to step 0 and forward again. Then choose the collapse onto a line. The two views now differ in the vertical direction only, and only this direction shrinks. The loss again falls to zero, although the cloud keeps its full width. *Simplified:* a small calculated example with a linear encoder.
 
-Collapse has degrees. A test for it has to look at all directions of the outputs, not only at whether two images give different vectors.
+**To remember.** Collapse has degrees. A test for it has to look at all directions of the outputs, not only at whether two images give different vectors.
 
 ### Does training find it?
 
@@ -53,11 +52,13 @@ A bad solution might exist without being reached. The experiments leave no doubt
 
 DINO shows the same with a ViT-S/16 on ImageNet-1K. When its teacher was replaced by an exact copy of the network in training, with nothing else changed, the accuracy in the linear test fell from 76.1 to 0.1% [Caron et al. 2021, Table 7]. One detail of these methods is thus no refinement but a condition for learning anything.
 
-The loss gives no warning. In supervised training, a loss near zero means that the network has understood the training set, and a network that ignores its input is easily recognised: with 1,000 equally frequent classes, its loss cannot fall below 6.9.Smallest loss of a network that ignores the image \| With 1,000 equally frequent classes, the best constant answer is 1/1,000 for each \| Cross-entropy: ln 1,000 = 6.9 With agreement alone, the most useless network reaches the smallest possible loss, just as an ideal one does. The makers of a video method say it in general terms: for this family, the loss is typically uninformative about the quality [Li et al. 2025, Section 4 Experimental Results, ‘SALT enables interpretable model selection’].
+The loss gives no warning. In supervised training, a loss near zero means that the network has understood the training set, and a network that ignores its input is easily recognised: with 1,000 equally frequent classes, its loss cannot fall below 6.9. With agreement alone, the most useless network reaches the smallest possible loss, just as an ideal one does. The makers of a video method say it in general terms: for this family, the loss is typically uninformative about the quality [Li et al. 2025, Section 4 Experimental Results, ‘SALT enables interpretable model selection’].
+
+> **Calculation.** Smallest loss of a network that ignores the image: With 1,000 equally frequent classes, the best constant answer is 1/1,000 for each; Cross-entropy: ln 1,000 = 6.9
 
 **The group** has fixed cameras, so two views of a photograph share the clearing as well as the animal. An encoder that recognises only the camera would give outputs that agree and also differ widely between images. It would not have collapsed, and it would be useless for species. A test with labels is therefore needed in addition to a look at the spread.
 
-Do not judge a training of this kind by its loss alone. Test the fixed encoder at regular intervals with a small labelled set, and record how widely the outputs vary. The first shows whether the outputs are useful, the second whether they collapse.
+**To remember.** Do not judge a training of this kind by its loss alone. Test the fixed encoder at regular intervals with a small labelled set, and record how widely the outputs vary. The first shows whether the outputs are useful, the second whether they collapse.
 
 ### What the methods have in common
 
@@ -77,7 +78,7 @@ The second part can be a term of the objective, or it can act only on the course
 | Not needed: the target is the image or its caption                                | MAE, CapPa              | a decoder. Pixels also contain details that nobody needs |
 | Not needed: a fixed network provides the target                                   | SALT                    | this network must be trained first                       |
 
-Ask first whether the target is fixed. If it is not, find the part that prevents collapse. Whoever removes it has to put another one in its place.
+**To remember.** Ask first whether the target is fixed. If it is not, find the part that prevents collapse. Whoever removes it has to put another one in its place.
 
 #### Why a linear encoder shrinks (research level)
 
@@ -87,7 +88,9 @@ $$
 L(W) = \mathbb{E}\,\lVert W(x+\varepsilon) - Wx \rVert^2 = \sigma^2 \lVert W \rVert_F^2 ,
 $$
 
-where $\lVert W \rVert_F^2$ is the sum of the squared entries. The gradient is $2\sigma^2 W$, and a step with learning rate $\eta$ multiplies the whole matrix by $1 - 2\eta\sigma^2$. The network does not turn or reorder anything. It only shrinks. With $\eta = 0.1$ and $\sigma^2 = 1$, the factor is 0.8, and after ten steps 0.107 of the matrix remains.Shrinking of the linear encoder \| Factor for each step: 1 − 2 × 0.1 × 1 = 0.8 \| After 10 steps: 0.8¹⁰ = 0.107, after 20 steps: 0.012
+where $\lVert W \rVert_F^2$ is the sum of the squared entries. The gradient is $2\sigma^2 W$, and a step with learning rate $\eta$ multiplies the whole matrix by $1 - 2\eta\sigma^2$. The network does not turn or reorder anything. It only shrinks. With $\eta = 0.1$ and $\sigma^2 = 1$, the factor is 0.8, and after ten steps 0.107 of the matrix remains.
+
+> **Calculation.** Shrinking of the linear encoder: Factor for each step: 1 − 2 × 0.1 × 1 = 0.8; After 10 steps: 0.8¹⁰ = 0.107, after 20 steps: 0.012
 
 This is complete collapse, because the noise is equally strong in every direction. If the views differ only in the vertical direction, only the second column of the matrix shrinks. The loss is then $\sigma^2 (W_{12}^2 + W_{22}^2)$. If the matrix is the identity at the beginning, the loss falls from 1 to 0.01 in ten steps, while the horizontal direction is kept. This is the collapse onto a line in the figure.
 
@@ -95,7 +98,7 @@ It does not help to stop the gradient through one of the two branches, as BYOL a
 
 The example has a limit. Its outputs lose only their scale, which a linear classifier could restore. That real networks lose their accuracy is shown by the experiments above and not by this model.
 
-Agreement shrinks every direction in which the two views differ, and nothing in it enlarges any direction.
+**To remember.** Agreement shrinks every direction in which the two views differ, and nothing in it enlarges any direction.
 
 ## 2. The usual safeguards and their price
 
@@ -109,7 +112,7 @@ The comparisons are cheap in themselves, because only the finished vectors are c
 
 There is a second difficulty. Two foreign images can show the same thing. In the collection of the group, thousands of photographs show the same clearing, and many show the same species. The objective pushes them apart all the same.
 
-Comparing images protects reliably against complete collapse, but not against partial collapse. Its loss has a clear meaning. It is a good choice if large steps fit into the memory and if the images of a step are really different.
+**To remember.** Comparing images protects reliably against complete collapse, but not against partial collapse. Its loss has a clear meaning. It is a good choice if large steps fit into the memory and if the images of a step are really different.
 
 ### A teacher that moves slowly
 
@@ -119,9 +122,11 @@ Why this prevents collapse is less obvious than it sounds. The teacher follows t
 
 A completely fixed teacher with random weights is also safe from collapse. In the BYOL study, a student that learned to imitate such a teacher reached 18.8% [Grill et al. 2020, Table in Section 5 Building intuitions with ablations, ‘Bootstrapping’], although the random network itself reached only 1.4% [Grill et al. 2020, Section 3 Method]. This surprising result was the starting point of BYOL: a student can become better than its teacher, and if the teacher then follows, the game can be repeated. §5 returns to the fixed teacher.
 
-**What the teacher costs the group.** The teacher performs a forward pass on the two large views, together 70 of the 431 GFLOP. This is 16%.The teacher’s share in the group’s DINO type \| Student: 3 × (2 × 34.9 + 8 × 6.34) = 361 GFLOP \| Teacher: 2 × 34.9 = 70 GFLOP \| 70 ÷ 431 = 16% Without it, 100 passes over the photographs would take 919 GPU-hours and not 1,097. Lecture 1 §3 gives the share for other recipes: 20% with four small views, 25% without small views, and 35% in I-JEPA. In I-JEPA, the student sees only a part of the image, whereas the teacher sees all of it.
+**What the teacher costs the group.** The teacher performs a forward pass on the two large views, together 70 of the 431 GFLOP. This is 16%. Without it, 100 passes over the photographs would take 919 GPU-hours and not 1,097. Lecture 1 §3 gives the share for other recipes: 20% with four small views, 25% without small views, and 35% in I-JEPA. In I-JEPA, the student sees only a part of the image, whereas the teacher sees all of it.
 
-The teacher costs a forward pass on whole images. Its share is large when the student’s own work is small, for example when the student sees only a few patches.
+> **Calculation.** The teacher’s share in the group’s DINO type: Student: 3 × (2 × 34.9 + 8 × 6.34) = 361 GFLOP; Teacher: 2 × 34.9 = 70 GFLOP; 70 ÷ 431 = 16%
+
+**To remember.** The teacher costs a forward pass on whole images. Its share is large when the student’s own work is small, for example when the student sees only a few patches.
 
 ### Balanced categories
 
@@ -141,21 +146,25 @@ If the balance is enforced more strictly, the slow teacher becomes superfluous. 
 
 So the slow teacher does two things. It prevents collapse, and this can be done in other ways. It also improves the result, here by about four points. The authors draw the same conclusion [Caron et al. 2021, B Methodology Comparison, ‘Relation to SwAV’]. Whoever removes the teacher should therefore expect not only a saving but also a loss, until the contrary has been measured.
 
-“Not necessary against collapse” does not mean “without effect on quality”. Check both when a method claims to do without a teacher.
+**To remember.** “Not necessary against collapse” does not mean “without effect on quality”. Check both when a method claims to do without a teacher.
 
 ### Prices that no table lists
 
 Work is only the visible part of the price. Three others are harder to put into numbers.
 
-First, the loss is hard to interpret. Student and teacher change together, so a falling loss can mean progress or collapse. In the DINO type, the two forms of collapse even look different: if all images fall into one category, the loss goes to zero, and if all answers are even, it stays at about 11.Loss of even answers in the DINO type \| 65,536 categories with equal probabilities: ln 65,536 = 11.1 In practice, additional tests accompany the training, and unsuccessful runs are noticed late.
+First, the loss is hard to interpret. Student and teacher change together, so a falling loss can mean progress or collapse. In the DINO type, the two forms of collapse even look different: if all images fall into one category, the loss goes to zero, and if all answers are even, it stays at about 11. In practice, additional tests accompany the training, and unsuccessful runs are noticed late.
+
+> **Calculation.** Loss of even answers in the DINO type: 65,536 categories with equal probabilities: ln 65,536 = 11.1
 
 Second, there are more settings. How fast does the teacher follow, how sharp is the assignment, how long do these values change at the beginning? The original DINO recipe raises the temperature of the teacher during the first 30 epochs [Caron et al. 2021, Section 3.2 Implementation and evaluation protocols, ‘Implementation details’]. Settings that were found for ImageNet-1K need not fit other data. In the study of Koppula and others, long training of DINO on a large, little curated collection was unstable, and changes of three settings did not help [Koppula et al. 2022, Section 3.3 Dataset Choice and Curation]. Every trial costs GPU-hours that appear in no paper.
 
 Third, the teacher needs memory. A copy of the weights has to be stored, and the student must have the same form as the teacher, because it is copied.
 
-**The group** has a budget of one week and an uneven collection: a few common species, many rare ones, and many empty pictures. If it needs two trials of a tenth of the length to find working settings, they cost 219 GPU-hours, more than the 178 that the removal of the teacher would save. A recipe without a teacher may need trials too, but it has fewer settings.Two trials against the saving \| Two trials of a tenth of 100 epochs: 2 × 0.1 × 1,097 = 219 GPU-hours \| Saving without the teacher: 1,097 − 919 = 178 GPU-hours
+**The group** has a budget of one week and an uneven collection: a few common species, many rare ones, and many empty pictures. If it needs two trials of a tenth of the length to find working settings, they cost 219 GPU-hours, more than the 178 that the removal of the teacher would save. A recipe without a teacher may need trials too, but it has fewer settings.
 
-Include the trials in the bill. An objective with fewer settings can be cheaper even if each step costs the same.
+> **Calculation.** Two trials against the saving: Two trials of a tenth of 100 epochs: 2 × 0.1 × 1,097 = 219 GPU-hours; Saving without the teacher: 1,097 − 919 = 178 GPU-hours
+
+**To remember.** Include the trials in the bill. An objective with fewer settings can be cheaper even if each step costs the same.
 
 How a small predictor prevents collapse
 
@@ -165,17 +174,19 @@ If the predictor is fixed at 1, the noise between the two views makes the studen
 
 The result agrees with experiments: a predictor that is fast enough makes the slow teacher dispensable. In a real network, the interplay is more complicated, and the result was only slightly lower [Tian et al. 2021, Section 1 Introduction] without the slow teacher.
 
-The predictor absorbs the unavoidable error between two views. Without it, the encoder can reduce this error only by saying less.
+**To remember.** The predictor absorbs the unavoidable error between two views. Without it, the encoder can reduce this error only by saying less.
 
 How slowly the teacher follows
 
 This box puts a number on “slowly”. After every step, the teacher keeps the share $m$ of its weights and takes the rest from the student. I-JEPA starts with $m = 0.996$ [Assran et al. 2023, A.1 Pretraining, ‘Optimization’] and approaches 1 towards the end. BYOL does the same [Grill et al. 2020, Section 3.3 Implementation details, ‘Optimization’] in its runs of 1,000 epochs.
 
-With $m = 0.996$, the teacher is about 250 steps behind, and half of a sudden change has arrived after 173 steps.Delay of the teacher for m = 0.996 \| Average delay: 1 ÷ (1 − 0.996) = 250 steps \| Half of a change: ln 0.5 ÷ ln 0.996 = 173 steps In the experiments with BYOL, all values between 0.9 and 0.999 gave at least 68.4% [Grill et al. 2020, Section 5 Building intuitions with ablations, ‘Bootstrapping’], and the best result was obtained with 0.99. So the value matters by a few points, but only the extremes, 0 and 1, are disastrous.
+With $m = 0.996$, the teacher is about 250 steps behind, and half of a sudden change has arrived after 173 steps. In the experiments with BYOL, all values between 0.9 and 0.999 gave at least 68.4% [Grill et al. 2020, Section 5 Building intuitions with ablations, ‘Bootstrapping’], and the best result was obtained with 0.99. So the value matters by a few points, but only the extremes, 0 and 1, are disastrous.
+
+> **Calculation.** Delay of the teacher for m = 0.996: Average delay: 1 ÷ (1 − 0.996) = 250 steps; Half of a change: ln 0.5 ÷ ln 0.996 = 173 steps
 
 **Figure 2.** The closer $m$ is to 1, the further the teacher lags behind the student. The upper line is a weight of the student that grows evenly, the lower, blue line the same weight of the teacher. The horizontal bar shows the delay in steps. *Try:* change from 0.996 to 0.99 and to 0.999. The delay changes from about 250 to about 100 and to more than 700 steps. *Simplified:* a single weight that grows evenly, over 1,500 steps. With 0.999, this is too short for the full delay of 1,000 steps. In a real training, each weight moves back and forth, and $m$ changes.
 
-The delay in steps is about $1/(1-m)$. If the number of steps for each epoch changes, for example with larger steps, the same $m$ means a different delay in epochs.
+**To remember.** The delay in steps is about $1/(1-m)$. If the number of steps for each epoch changes, for example with larger steps, the same $m$ means a different delay in epochs.
 
 Centring and sharpening, calculated for two images
 
@@ -183,11 +194,13 @@ This box shows with six numbers how the two operations keep images apart. Two im
 
 A softmax with a low temperature of 0.04 turns the scores into decided assignments. Without centring, both images receive the target (1.000, 0.000, 0.000), that is, the same category. This is the beginning of collapse.
 
-Centring subtracts the average of each category over the two images, (2.0, 0.25, 0.25). What remains is (0, 0.25, −0.25) and (0, −0.25, 0.25). After the softmax, the targets are (0.002, 0.998, 0.000) and (0.002, 0.000, 0.998).Targets of the teacher at temperature 0.04 \| Without centring, first image: (1.000, 0.000, 0.000) \| Average over both images: (2.0, 0.25, 0.25) \| After centring: (0.002, 0.998, 0.000) and (0.002, 0.000, 0.998) \| At temperature 1: (0.326, 0.419, 0.254) The common part has disappeared, and the difference decides. Without sharpening, at a temperature of 1, the targets would be (0.326, 0.419, 0.254) and (0.326, 0.254, 0.419), almost even.
+Centring subtracts the average of each category over the two images, (2.0, 0.25, 0.25). What remains is (0, 0.25, −0.25) and (0, −0.25, 0.25). After the softmax, the targets are (0.002, 0.998, 0.000) and (0.002, 0.000, 0.998). The common part has disappeared, and the difference decides. Without sharpening, at a temperature of 1, the targets would be (0.326, 0.419, 0.254) and (0.326, 0.254, 0.419), almost even.
+
+> **Calculation.** Targets of the teacher at temperature 0.04: Without centring, first image: (1.000, 0.000, 0.000); Average over both images: (2.0, 0.25, 0.25); After centring: (0.002, 0.998, 0.000) and (0.002, 0.000, 0.998); At temperature 1: (0.326, 0.419, 0.254)
 
 **Figure 3.** Without centring, both images fall into the same category. With centring, the difference between them decides. Each group of bars is the target for one image over three categories, on top without and below with centring. *Try:* raise the temperature step by step. The bars become more even, which is the second form of collapse. *Simplified:* two images and three categories. DINO uses 65,536 categories, and the average is a moving one over many steps.
 
-Centring works because it is computed over many images. It is a comparison between images in disguise.
+**To remember.** Centring works because it is computed over many images. It is a comparison between images in disguise.
 
 Gram anchoring: a frozen earlier self against another kind of decay
 
@@ -199,7 +212,7 @@ The additional phase begins after one million steps [Siméoni et al. 2025, Secti
 
 The phase needs one more forward pass for each image. The paper does not state its share of the cost. For small trainings, the problem was not reported: when smaller networks learned from the large fixed one, the authors did not observe it [Siméoni et al. 2025, Section 5.2 Model Distillation, ‘A Family of Models for Multiple Use-Cases’].
 
-A repair in a late, short phase can be cheaper than a safeguard in every step. To notice that it is needed, a test for single patches has to accompany the training.
+**To remember.** A repair in a late, short phase can be cheaper than a safeguard in every step. To notice that it is needed, a test for single patches has to accompany the training.
 
 #### The predictor in one dimension (research level)
 
@@ -211,7 +224,7 @@ $$
 
 It vanishes at $q^* = \sigma_x^2/(\sigma_x^2+\sigma^2)$, which is the best linear prediction. For equal variances, $q^* = 0.5$. If $q = 1$ is fixed, the bracket equals $\sigma^2$ and is positive, so gradient descent shrinks $\omega$ to zero. If $q$ is learned and starts below $q^*$, the bracket is negative, and $\omega$ grows until $q$ has caught up. In a simulation from $q = 0.2$ with learning rate 0.1, $\omega$ rises from 1 to 1.09 and stays there. This is our simplification of the analysis by Tian and others (Tian et al. 2021), which treats matrices, weight decay, and the slow teacher.
 
-The fixed point has $\omega$ undetermined. The predictor removes the pressure to collapse, but it does not itself demand rich outputs.
+**To remember.** The fixed point has $\omega$ undetermined. The predictor removes the pressure to collapse, but it does not itself demand rich outputs.
 
 ## 3. A condition on the spread instead of a teacher
 
@@ -227,7 +240,7 @@ How can the shape of a cloud with hundreds of dimensions be checked in every ste
 
 **Figure 4.** A flat cloud looks healthy from one direction and is exposed by another. One panel shows the cloud of outputs with four directions, the others its shadow for each direction, with the desired bell curve as a thin line. The number is the penalty of this shadow. The figure opens with a cloud that has collapsed onto a horizontal line: the shadow at 0° is fine, and the one at 90° is a single peak with the highest penalty, 0.131. *Try:* reduce the number of directions to one. The collapse is then missed completely. Then choose the round cloud, for which all penalties are almost zero. *Simplified:* two dimensions, fixed directions, and a sample of 400 points, so the penalties differ slightly from calculated ones. LeJEPA uses random directions in hundreds of dimensions.
 
-Instead of preventing collapse indirectly by a second network, one can state how the outputs should be distributed. It is then visible what is demanded, and the demand can be criticised.
+**To remember.** Instead of preventing collapse indirectly by a second network, one can state how the outputs should be distributed. It is then visible what is demanded, and the demand can be criticised.
 
 ### What can be left out
 
@@ -237,21 +250,27 @@ A trace of the teacher remains. For Vision Transformers, a slow copy of the enco
 
 The loss also gains a meaning. In their runs, the order of the losses agreed well with the order of the accuracies [Balestriero and LeCun 2025, Section 6.2 LeJEPA’s Training Loss is Informative of Downstream Performance], with a rank correlation of 85%, and of 99% after a correction [Balestriero and LeCun 2025, Section 6.2 LeJEPA’s Training Loss is Informative of Downstream Performance] for the chosen weight. If this holds for other data, a small group can compare settings without labels. We found no test of it by authors who are not involved in methods of this kind.
 
-The practical gain of such a term is not only the saved teacher. There are fewer settings, small steps suffice, and according to the makers, the loss can be used to compare runs.
+**To remember.** The practical gain of such a term is not only the saved teacher. There are fewer settings, small steps suffice, and according to the makers, the loss can be used to compare runs.
 
 ### What it saves
 
 The saving in work can be calculated. It is the share of the teacher, and nothing else, as long as the views remain the same.
 
-**The group** removes the teacher from its DINO type and keeps two large and eight small views. The work falls from 431 to 361 GFLOP, and 100 epochs take 919 GPU-hours instead of 1,097. With only six small views, as in one published version of LeJEPA, it is 323 GFLOP and 823 GPU-hours.A recipe with a condition on the spread, two large and six small views \| 3 × (2 × 34.9 + 6 × 6.34) = 323 GFLOP \| 10 million photographs × 100 epochs × 323 GFLOP ÷ (0.35 × 312 TFLOP/s) = 823 hours \| Saving: 1 − 323 ÷ 431 = 25% \| Of the 108 GFLOP saved, 38 belong to the two omitted views This is a saving of a quarter, and a third of it comes from the omitted views, not from the teacher.
+**The group** removes the teacher from its DINO type and keeps two large and eight small views. The work falls from 431 to 361 GFLOP, and 100 epochs take 919 GPU-hours instead of 1,097. With only six small views, as in one published version of LeJEPA, it is 323 GFLOP and 823 GPU-hours. This is a saving of a quarter, and a third of it comes from the omitted views, not from the teacher.
 
-The paper contains a larger number. The caption of one of its tables speaks of a threefold reduction in time and computation [Balestriero and LeCun 2025, Table 2], because LeJEPA was trained for 100 epochs and I-JEPA for 300. An epoch, however, is not a unit of cost. I-JEPA processes one image with a part of its patches, and LeJEPA processes eight to ten views. With a ViT-B/16, an independent count gives 315 and 98 GFLOP [Yamada and Tsai 2026, Section 4.2 Frozen-feature quality and robustness, ‘Pre-training cost’] for one image. A third of the epochs at more than three times the work for each image is about the same work.A third of the epochs, but dearer images, for the same network \| LeJEPA: 100 epochs × 315 GFLOP = 31,500 \| I-JEPA: 300 epochs × 98 GFLOP = 29,400 \| 31,500 ÷ 29,400 = 1.07
+> **Calculation.** A recipe with a condition on the spread, two large and six small views: 3 × (2 × 34.9 + 6 × 6.34) = 323 GFLOP; 10 million photographs × 100 epochs × 323 GFLOP ÷ (0.35 × 312 TFLOP/s) = 823 hours; Saving: 1 − 323 ÷ 431 = 25%; Of the 108 GFLOP saved, 38 belong to the two omitted views
 
-Measured time is kinder to LeJEPA. With the minutes for one epoch that another group measured (§8), the 100 epochs would take 72 and the 300 epochs 112 GPU-hours, a factor of 1.6.The same comparison in hours, ViT-B/16 on four H100 GPUs \| LeJEPA: 10.8 min × 100 epochs × 4 ÷ 60 = 72 GPU-hours \| I-JEPA: 5.6 min × 300 epochs × 4 ÷ 60 = 112 GPU-hours \| 112 ÷ 72 = 1.6 So something remains of the factor of three, but about half of it.
+The paper contains a larger number. The caption of one of its tables speaks of a threefold reduction in time and computation [Balestriero and LeCun 2025, Table 2], because LeJEPA was trained for 100 epochs and I-JEPA for 300. An epoch, however, is not a unit of cost. I-JEPA processes one image with a part of its patches, and LeJEPA processes eight to ten views. With a ViT-B/16, an independent count gives 315 and 98 GFLOP [Yamada and Tsai 2026, Section 4.2 Frozen-feature quality and robustness, ‘Pre-training cost’] for one image. A third of the epochs at more than three times the work for each image is about the same work.
+
+> **Calculation.** A third of the epochs, but dearer images, for the same network: LeJEPA: 100 epochs × 315 GFLOP = 31,500; I-JEPA: 300 epochs × 98 GFLOP = 29,400; 31,500 ÷ 29,400 = 1.07
+
+Measured time is kinder to LeJEPA. With the minutes for one epoch that another group measured (§8), the 100 epochs would take 72 and the 300 epochs 112 GPU-hours, a factor of 1.6. So something remains of the factor of three, but about half of it.
+
+> **Calculation.** The same comparison in hours, ViT-B/16 on four H100 GPUs: LeJEPA: 10.8 min × 100 epochs × 4 ÷ 60 = 72 GPU-hours; I-JEPA: 5.6 min × 300 epochs × 4 ÷ 60 = 112 GPU-hours; 112 ÷ 72 = 1.6
 
 The table of the paper also compares networks of different size. LeJEPA’s ViT-L has half as many weights as I-JEPA’s ViT-H, so its run was probably cheaper, but because of the network and not because of the objective. The results are close: over eight data sets, the averages are 79.5% [Balestriero and LeCun 2025, Table 2] for LeJEPA and 78.5% [Balestriero and LeCun 2025, Table 2] for I-JEPA. An improved I-JEPA is ahead with 80.7% [Balestriero and LeCun 2025, Table 2].
 
-A comparison by epochs is meaningless when the recipes process different numbers of views. Multiply epochs by the work for one image, or better by its measured time, before believing a factor.
+**To remember.** A comparison by epochs is meaningless when the recipes process different numbers of views. Multiply epochs by the work for one image, or better by its measured time, before believing a factor.
 
 ### What it costs in quality
 
@@ -268,13 +287,17 @@ The first study presents VISReg, a successor of SIGReg (Wu et al. 2026). The fir
 
 DINO is ahead by 2.5 points on ImageNet-1K and by four on similar data sets. On data that differ strongly from ImageNet, such as galaxies or X-ray images, and in the segmentation of the table, the differences are below one point and thus undecided. After fine-tuning on ImageNet-1K, the two were level, with 83.0% for VISReg [Wu et al. 2026, Table 7] and 82.8% for DINO. MoCo v3, an older recipe with a teacher, was ahead of both in segmentation with 31.7 mIoU [Wu et al. 2026, Table 8].
 
-The recipe without a teacher was not cheaper here. It used four large and six small views [Wu et al. 2026, Section 4.2 General comparison], which by our formula need 533 GFLOP for one image, against 469 for DINO with two large and ten small views and its teacher.Work for one image, ViT-B/16 \| VISReg: 3 × (4 × 34.9 + 6 × 6.34) = 533 GFLOP \| DINO: 3 × (2 × 34.9 + 10 × 6.34) + 2 × 34.9 = 469 GFLOP Whoever removes the teacher and adds large views has saved nothing.
+The recipe without a teacher was not cheaper here. It used four large and six small views [Wu et al. 2026, Section 4.2 General comparison], which by our formula need 533 GFLOP for one image, against 469 for DINO with two large and ten small views and its teacher. Whoever removes the teacher and adds large views has saved nothing.
 
-The second study tested DINO after 400 epochs and a rebuilt LeJEPA after 300. It used its own tests [Yamada and Tsai 2026, Table 2], so its values can be compared with each other, but not with those of the table above. The linear test was nearly equal, 71.3% for DINO and 70.9% for LeJEPA, and in segmentation of Pascal VOC, LeJEPA was ahead with 67.8 against 60.4 mIoU (Yamada and Tsai 2026). By our formula, its training needed about half the work of DINO’s.Work of the two encoders tested in the second study, by our formula \| DINO: 469 GFLOP × 400 epochs × 1.28 million images = 240 × 10¹⁸ FLOP \| LeJEPA: 323 GFLOP × 300 epochs × 1.28 million images = 124 × 10¹⁸ FLOP These are finished encoders and no controlled comparison.
+> **Calculation.** Work for one image, ViT-B/16: VISReg: 3 × (4 × 34.9 + 6 × 6.34) = 533 GFLOP; DINO: 3 × (2 × 34.9 + 10 × 6.34) + 2 × 34.9 = 469 GFLOP
+
+The second study tested DINO after 400 epochs and a rebuilt LeJEPA after 300. It used its own tests [Yamada and Tsai 2026, Table 2], so its values can be compared with each other, but not with those of the table above. The linear test was nearly equal, 71.3% for DINO and 70.9% for LeJEPA, and in segmentation of Pascal VOC, LeJEPA was ahead with 67.8 against 60.4 mIoU (Yamada and Tsai 2026). By our formula, its training needed about half the work of DINO’s. These are finished encoders and no controlled comparison.
+
+> **Calculation.** Work of the two encoders tested in the second study, by our formula: DINO: 469 GFLOP × 400 epochs × 1.28 million images = 240 × 10¹⁸ FLOP; LeJEPA: 323 GFLOP × 300 epochs × 1.28 million images = 124 × 10¹⁸ FLOP
 
 On small or uneven collections, the condition on the spread was ahead. The authors of VISReg trained a small ViT-S/8 from the beginning on an uneven selection of ImageNet with 115,000 images, reduced to 128 pixels. SIGReg reached 32.0% [Wu et al. 2026, Table 1] and DINO 5.1% [Wu et al. 2026, Table 1]. The authors add that DINO fails without careful tuning of its settings [Wu et al. 2026, Section 1 Introduction]. The number shows how delicate the recipe is, not what it can do. On a collection of 17,736 images of galaxies, the difference was smaller, 80.5 against 73.5% [Wu et al. 2026, Table 2].
 
-A condition on the spread gives a robust training with few settings, but in one of two comparisons it was behind DINO by 2.5 points on ImageNet-1K and by four on similar data. It is attractive for small or uneven collections, for which nobody has tuned a recipe with a teacher.
+**To remember.** A condition on the spread gives a robust training with few settings, but in one of two comparisons it was behind DINO by 2.5 points on ImageNet-1K and by four on similar data. It is attractive for small or uneven collections, for which nobody has tuned a recipe with a teacher.
 
 The penalty for one direction, in numbers
 
@@ -289,15 +312,19 @@ This box explains how “looks like a bell curve” becomes a number, and where 
 | bell curve of width 2    |   0.151 |
 | all values at 1          |   0.576 |
 
-Three things can be read from the table. A cloud that is twice too wide is punished slightly more than one that has shrunk completely to the origin. A collapse away from the origin is punished more strongly, because the position is wrong as well. And the penalty for the flat cloud in Figure 4, averaged over four directions, is only 0.043, because three of the four shadows are fine or almost fine.Average penalty of the flat cloud \| Directions 0°, 45°, 90°, and 135°: 0.000, 0.021, 0.131, and 0.021 \| Average: 0.043
+Three things can be read from the table. A cloud that is twice too wide is punished slightly more than one that has shrunk completely to the origin. A collapse away from the origin is punished more strongly, because the position is wrong as well. And the penalty for the flat cloud in Figure 4, averaged over four directions, is only 0.043, because three of the four shadows are fine or almost fine.
 
-In many dimensions, partial collapse is hard to see. If 64 of 1,024 directions have collapsed, the average penalty for a random line is about 0.00025.Partial collapse in 1,024 dimensions \| On a random line, the variance is on average 1 − 64 ÷ 1,024 = 0.94 instead of 1 \| Average penalty over 4,000 random lines, simulated: 0.00025 \| Healthy cloud with 128 images: (√π − √(π/2)) ÷ 128 = 0.0041 With 128 images in a step, the statistic of a perfectly healthy cloud is about 0.004 because of chance alone. The term therefore penalises complete collapse clearly, and the loss of a few directions hardly at all.
+> **Calculation.** Average penalty of the flat cloud: Directions 0°, 45°, 90°, and 135°: 0.000, 0.021, 0.131, and 0.021; Average: 0.043
+
+In many dimensions, partial collapse is hard to see. If 64 of 1,024 directions have collapsed, the average penalty for a random line is about 0.00025. With 128 images in a step, the statistic of a perfectly healthy cloud is about 0.004 because of chance alone. The term therefore penalises complete collapse clearly, and the loss of a few directions hardly at all.
+
+> **Calculation.** Partial collapse in 1,024 dimensions: On a random line, the variance is on average 1 − 64 ÷ 1,024 = 0.94 instead of 1; Average penalty over 4,000 random lines, simulated: 0.00025; Healthy cloud with 128 images: (√π − √(π/2)) ÷ 128 = 0.0041
 
 **Figure 5.** The penalty is zero only for the desired width and grows on both sides. The curve belongs to bell-shaped shadows of different width, the dashed line to a shadow in which all values lie at one place. *Try:* move that place from 0 to 1. The penalty rises from 0.131 to 0.576, above everything the curve reaches in this figure. *Simplified:* very many images, so that chance plays no role.
 
 VISReg addresses a related weakness. If the cloud has shrunk almost completely to the origin, the penalty of SIGReg hardly changes with a further small movement, so its gradient almost vanishes [Wu et al. 2026, Section 3 VISReg: Variance-Invariance-Sketching Regularization] exactly when a push is needed. The authors of VISReg show this in a simulation [Wu et al. 2026, Figure 2]. Their method therefore treats the width separately, as VICReg does, and lets the shadows judge only the shape. In the trainings of the paper, the gain was small: on the uneven selection of ImageNet 32.1 against 32.0%, and 35.1% after a further change of weights. VICReg, the oldest of the three, reached 33.1% [Wu et al. 2026, Table 1].
 
-The differences between terms of this kind are much smaller than the difference between having one and having none. Choose by simplicity.
+**To remember.** The differences between terms of this kind are much smaller than the difference between having one and having none. Choose by simplicity.
 
 Few images for the test, and training on 11,000 galaxies
 
@@ -314,7 +341,7 @@ LeJEPA is ahead on textures, flowers, and food, I-JEPA on the two collections of
 
 The second result concerns training on a special collection. With 11,000 training images of galaxies [Balestriero and LeCun 2025, Section 6.3 In-Domain LeJEPA Outperforms Frontier Model Transfer Learning], the authors trained small networks from the beginning, without changing the settings. According to them, the networks clearly surpassed DINOv2 and DINOv3 [Balestriero and LeCun 2025, Section 6.3 In-Domain LeJEPA Outperforms Frontier Model Transfer Learning], which had not been trained on galaxies. The small versions of these models were used: with a fixed encoder, the best of the four new networks, a ResNet-34, reached 78.2% [Balestriero and LeCun 2025, Table 3] and the small DINOv3, a ViT-S/16, 71.4% [Balestriero and LeCun 2025, Table 3]. One of the four, a LeViT-128, stayed below DINOv3 with 69.0% [Balestriero and LeCun 2025, Table 3]. After fine-tuning with all labels, the lead of the best one was below two points (see Lecture 2 §6). Lecture 2 asks when a finished model is the better start. This result is the strongest argument against it, for images that look like nothing on the internet.
 
-Training of your own can pay even with ten thousand images if these differ strongly from photographs. Photographs that wildlife cameras take by day do not, and for the infrared photographs of the night it is open (see Lecture 2 §6).
+**To remember.** Training of your own can pay even with ten thousand images if these differ strongly from photographs. Photographs that wildlife cameras take by day do not, and for the infrared photographs of the night it is open (see Lecture 2 §6).
 
 The term as a program
 
@@ -339,7 +366,7 @@ def sigreg(z, t, w, M=1024):
 
 The authors recommend 17 points and 1,024 directions [Balestriero and LeCun 2025, Section 6.1 LeJEPA’s Stability Across Hyper-Parameters and Architectures]. The work is small compared with that of the network, because it is done once for each image and not for each token. The statistic is multiplied by the number of images here, as in the paper. LeVJEPA in §4 writes the term without this factor and with another window, so the weights of the two papers, 0.05 and 0.02, cannot be compared.
 
-Before you adopt a weight from a paper, check how the term is scaled. The same number can mean something entirely different.
+**To remember.** Before you adopt a weight from a paper, check how the term is scaled. The same number can mean something entirely different.
 
 #### The statistic and its limits (research level)
 
@@ -361,7 +388,7 @@ Three assumptions limit the claim of optimality. It holds for a fixed total vari
 
 The complete objective is $(1-\lambda)\,\mathcal{L}_{\text{pred}} + \lambda\,\mathcal{L}_{\text{SIGReg}}$. The agreement term compares every view with the average of the large ones [Balestriero and LeCun 2025, Section 5.1 LeJEPA: SIGReg + Prediction Loss]. In a form without the factor $1-\lambda$, the weight 0.05 corresponds to 0.053. An application of LeJEPA to objects in images uses 0.05 in that form [Geusen and Konukoglu 2026, Section 3.2 Object-centric LeJEPA]. The statistic of a finite number of images is biased by an amount that falls with the number of images [Balestriero and LeCun 2025, Section 5.1 LeJEPA: SIGReg + Prediction Loss]. The authors found it unproblematic even for 16 [Balestriero and LeCun 2025, Section 5.1 LeJEPA: SIGReg + Prediction Loss].
 
-The theorem speaks of all directions and unlimited images. In training there are a thousand directions and a few hundred images, so the term is a push in the right direction and no proof.
+**To remember.** The theorem speaks of all directions and unlimited images. In training there are a thousand directions and a few hundred images, so the term is a push in the right direction and no proof.
 
 ## 4. Videos: where the large saving comes from
 
@@ -373,15 +400,19 @@ A video clip of 16 frames contains thousands of patches, so the work for one cli
 
 LeVJEPA transfers the idea of §3 to videos (Kuhn et al. 2026). Again two of its authors are those of LeJEPA. From a clip, several views are cut: a large one with 3,136 patches and small ones with 576 [Kuhn et al. 2026, Section 3.2 Architecture]. The outputs for all views of a clip have to agree, and SIGReg provides the spread. There is neither a predictor nor a teacher [Kuhn et al. 2026, Section 3.2 Architecture].
 
-In addition, 95% of the patches of each view are removed at random before the encoder [Kuhn et al. 2026, Section 3.2 Architecture]. Of a large view, 157 remain, and of a small one 29.Patches that remain in LeVJEPA \| Large view: 5% of 3,136 = 157 \| Small view: 5% of 576 = 29 Lecture 3 §2 describes this step and its limits.
+In addition, 95% of the patches of each view are removed at random before the encoder [Kuhn et al. 2026, Section 3.2 Architecture]. Of a large view, 157 remain, and of a small one 29. Lecture 3 §2 describes this step and its limits.
 
-Videos are the most favourable case for leaving patches out, because neighbouring frames are almost the same. A factor from this field does not carry over to photographs.
+> **Calculation.** Patches that remain in LeVJEPA: Large view: 5% of 3,136 = 157; Small view: 5% of 576 = 29
+
+**To remember.** Videos are the most favourable case for leaving patches out, because neighbouring frames are almost the same. A factor from this field does not carry over to photographs.
 
 ### Where the saving comes from
 
 The authors trained both recipes for 240 epochs on the same fifth of a video collection. LeVJEPA needed 5.6 times less work with a ViT-L and 20.8 times less with a ViT-S [Kuhn et al. 2026, Section 5.1 Comparison to Video Models]. At equal epochs, its accuracy on ImageNet was less than one point from that of V-JEPA 2 with a ViT-B, and 1.9 points higher with a ViT-L [Kuhn et al. 2026, Section 5.1 Comparison to Video Models]. They name both causes [Kuhn et al. 2026, Section 5.1 Comparison to Video Models]: no complete clip is ever processed, and the passes of teacher and predictor are omitted.
 
-A rough calculation of our own shows how the two causes are connected. It counts operations for each weight of the encoder. A patch that only passes forwards costs 2 units, and a patch that is also used for training costs 6. For V-JEPA 2, we assume 1,568 patches for a clip and not 3,136, because video networks usually join two successive frames [Kuhn et al. 2026, Section 4.3 Temporal Patch Aggregation Is Not Required] in each patch. For one clip and a ViT-L, this gives:Work for one clip with a ViT-L, in operations for each weight of the encoder \| V-JEPA 2, 1,568 tokens: student 6 × 0.2 × 1,568 = 1,882, teacher 2 × 1,568 = 3,136, predictor with 7.26% of the encoder’s weights and twice the tokens 6 × 0.0726 × 2 × 1,568 = 1,366, together 6,384 \| LeVJEPA with all patches: 6 × (3,136 + 4 × 576) = 32,640, or 5.1 times V-JEPA 2 \| LeVJEPA with 5% of the patches: 1,632, or 3.9 times less than V-JEPA 2 \| Difference: 6,384 − 1,632 = 4,752, of which teacher and predictor 3,136 + 1,366 = 4,502, or 95% \| The attention between the tokens is left out. The paper counted a factor of 5.6 for the whole training
+A rough calculation of our own shows how the two causes are connected. It counts operations for each weight of the encoder. A patch that only passes forwards costs 2 units, and a patch that is also used for training costs 6. For V-JEPA 2, we assume 1,568 patches for a clip and not 3,136, because video networks usually join two successive frames [Kuhn et al. 2026, Section 4.3 Temporal Patch Aggregation Is Not Required] in each patch. For one clip and a ViT-L, this gives:
+
+> **Calculation.** Work for one clip with a ViT-L, in operations for each weight of the encoder: V-JEPA 2, 1,568 tokens: student 6 × 0.2 × 1,568 = 1,882, teacher 2 × 1,568 = 3,136, predictor with 7.26% of the encoder’s weights and twice the tokens 6 × 0.0726 × 2 × 1,568 = 1,366, together 6,384; LeVJEPA with all patches: 6 × (3,136 + 4 × 576) = 32,640, or 5.1 times V-JEPA 2; LeVJEPA with 5% of the patches: 1,632, or 3.9 times less than V-JEPA 2; Difference: 6,384 − 1,632 = 4,752, of which teacher and predictor 3,136 + 1,366 = 4,502, or 95%; The attention between the tokens is left out. The paper counted a factor of 5.6 for the whole training
 
 | Recipe                          | Trained passes of the encoder | Teacher | Predictor | Together |
 |:--------------------------------|------------------------------:|--------:|----------:|---------:|
@@ -393,7 +424,7 @@ The middle row shows that the new objective alone would be no saving. Its views 
 
 One change also permits the other. A teacher has to describe the whole clip, because the student is asked about its hidden parts, so its patches cannot be left out. An objective that only compares short summaries of the views has no such constraint. In LeVJEPA, removal even improved recognition: in a test with ImageNet, the accuracy rose from 33.9% with all patches to 47.6% with 5% [Kuhn et al. 2026, Section 4.1 Token Dropping Improves Representations]. The authors assume that it also acts as a variation of the views [Kuhn et al. 2026, Section 4.1 Token Dropping Improves Representations].
 
-Two changes can save much together although one of them alone would cost more. When a method changes several things at once, calculate the steps in between.
+**To remember.** Two changes can save much together although one of them alone would cost more. When a method changes several things at once, calculate the steps in between.
 
 ### At equal work
 
@@ -407,7 +438,7 @@ Not tested were tasks that need a value for each patch, such as segmentation. Th
 
 **The group** has photographs and no videos, so the factor of 5.6 to 21 does not apply to it. Its small views consist of 36 patches, and a random twentieth of them would be two. The wildlife cameras could, however, record short clips. If the group is interested in species and not in behaviour, LeVJEPA would be a candidate then.
 
-An objective for summaries and strong removal of patches are a cheap combination for recognising what is there. Test separately whatever depends on movement or on place.
+**To remember.** An objective for summaries and strong removal of patches are a cheap combination for recognising what is there. Test separately whatever depends on movement or on place.
 
 LeVJEPA in detail: frames, views, more data, and a small GPU
 
@@ -423,7 +454,7 @@ This box collects results that are useful to those who want to use the method.
 
 The accuracies of single experiments in the paper, 47.6 and 50.7%, belong to different settings and may not be compared across tables. The weight of the spread was fixed at 0.02 and not tuned [Kuhn et al. 2026, Section 3 Methodology: LeVJEPA].
 
-The recipe is simple enough to be tried on one GPU. A trial of your own with the videos of the later use says more than the tables.
+**To remember.** The recipe is simple enough to be tried on one GPU. A trial of your own with the videos of the later use says more than the tables.
 
 ## 5. A teacher that does not move
 
@@ -437,7 +468,7 @@ Where does a good fixed teacher come from? §2 has shown that a random one is no
 
 This is a frozen teacher of one’s own, and its training belongs to the bill. Lecture 2 deals with the other case, a finished teacher made by others.
 
-A frozen teacher needs neither slow following nor balancing. In return, the result depends on the teacher, which somebody must have trained. The student can nevertheless become better than its teacher.
+**To remember.** A frozen teacher needs neither slow following nor balancing. In return, the result depends on the teacher, which somebody must have trained. The student can nevertheless become better than its teacher.
 
 ### Nearly equal work
 
@@ -452,7 +483,9 @@ The pair consists of a V-JEPA 2 with 120,000 steps and a SALT with 80,000 steps 
 | Moving teacher     | 0.73 (corrected) | 67.9% [Li et al. 2025, Table 16] |          73.3% |       74.7% |               81.5% |
 | Frozen teacher     |             0.72 | 70.9% [Li et al. 2025, Table 16] |          75.5% |       78.4% |               84.9% |
 
-The work of the moving teacher is corrected by us. The table of the paper lists 0.95, which corresponds to images of 256 pixels. According to the text, however, both recipes were trained with 224 pixels [Li et al. 2025, Section 4 Experimental Results, ‘Static teacher improves representation quality’], and another table of the paper accordingly gives 1.4 and not 1.9 for the long run.Work of the moving teacher at the size of image that was used \| 224² ÷ 256² = 0.77 \| 120,000 steps: 0.951 × 224² ÷ 256² = 0.73 × 10²¹ FLOP \| 240,000 steps: 1.9 × 224² ÷ 256² = 1.45, and the paper gives 1.4 in its Table 1 \| Without the correction, SALT needs 0.717 ÷ 0.951 = 75% of the work, with it 98%
+The work of the moving teacher is corrected by us. The table of the paper lists 0.95, which corresponds to images of 256 pixels. According to the text, however, both recipes were trained with 224 pixels [Li et al. 2025, Section 4 Experimental Results, ‘Static teacher improves representation quality’], and another table of the paper accordingly gives 1.4 and not 1.9 for the long run.
+
+> **Calculation.** Work of the moving teacher at the size of image that was used: 224² ÷ 256² = 0.77; 120,000 steps: 0.951 × 224² ÷ 256² = 0.73 × 10²¹ FLOP; 240,000 steps: 1.9 × 224² ÷ 256² = 1.45, and the paper gives 1.4 in its Table 1; Without the correction, SALT needs 0.717 ÷ 0.951 = 75% of the work, with it 98%
 
 More steps would hardly have helped the competitor. Between 120,000 and 240,000 steps, V-JEPA 2 improved only from 67.9 to 68.4% [Li et al. 2025, Table 16] in the test for movements. With instructions it gained 1.6 points and remained behind.
 
@@ -460,7 +493,7 @@ The two trainings differ in more than the teacher, however. The student of SALT 
 
 There is also a test in which the moving teacher is ahead. When the prediction of physically impossible events was examined, V-JEPA 2 reached averages of 69.1% [Li et al. 2025, Table 9] and SALT 66.1% [Li et al. 2025, Table 9] with a ViT-L. The order was the same with the smaller and the larger network, by about half a point.
 
-At nearly equal work, as corrected by us, a frozen teacher gave two to four points more in recognition, in one study with videos and one run for each recipe. It is the best evidence that we found for a gain in quality at equal cost, and it comes from the makers of the method.
+**To remember.** At nearly equal work, as corrected by us, a frozen teacher gave two to four points more in recognition, in one study with videos and one run for each recipe. It is the best evidence that we found for a gain in quality at equal cost, and it comes from the makers of the method.
 
 ### What becomes simpler, and what does not
 
@@ -468,15 +501,21 @@ The loss becomes useful. Since the target is fixed, a smaller loss means a bette
 
 The teacher may be modest. The best student of the study at 240,000 steps had a teacher that was trained for only 40,000 of them [Li et al. 2025, Section 5.4 Impact of Teacher-Student Compute Allocation]. The differences between 20,000, 40,000, and 80,000 steps are below one point, however. A teacher of medium size also sufficed for larger students, and this is where most of the work can be saved.
 
-The passes of the teacher remain. In every step, it processes the complete clip. With a ViT-L, this is 39% of the total work of SALT, against 49% for V-JEPA 2.Share of the teacher’s passes with a ViT-L, from the token counts of the paper \| SALT: student 0.28, predictor 0.20, teacher 0.47, first stage 0.24, together 1.19 × 10²¹ FLOP \| Teacher: 39%, first stage and teacher: 60% \| V-JEPA 2: student 0.55, predictor 0.40, teacher 0.92, together 1.86. Teacher: 49%
+The passes of the teacher remain. In every step, it processes the complete clip. With a ViT-L, this is 39% of the total work of SALT, against 49% for V-JEPA 2.
 
-Whether a ViT-L also saves hours is uncertain. From measurements over 20 steps on one GPU [Li et al. 2025, Appendix F Floating Point Operations (FLOPs) Estimation, ‘SALT’], the authors extrapolated 9,800 [Li et al. 2025, Table 11] against 8,263 GPU-hours [Li et al. 2025, Table 11] for a ViT-L, a factor of 1.2, where the work differs by 1.6. Here too, V-JEPA 2 is charged with the larger images. If we assume that the hours grow with the number of pixels like the work, it needs about 7,500, fewer than SALT.Hours if they grow with the number of pixels like the work \| V-JEPA 2, ViT-L: 9,800 × 224² ÷ 256² = 7,503, SALT: 8,263 \| V-JEPA 2, ViT-H: 14,377 × 224² ÷ 256² = 11,007, SALT: 9,574 The lead in accuracy does not depend on this, because V-JEPA 2 remained behind with more steps as well.
+> **Calculation.** Share of the teacher’s passes with a ViT-L, from the token counts of the paper: SALT: student 0.28, predictor 0.20, teacher 0.47, first stage 0.24, together 1.19 × 10²¹ FLOP; Teacher: 39%, first stage and teacher: 60%; V-JEPA 2: student 0.55, predictor 0.40, teacher 0.92, together 1.86. Teacher: 49%
+
+Whether a ViT-L also saves hours is uncertain. From measurements over 20 steps on one GPU [Li et al. 2025, Appendix F Floating Point Operations (FLOPs) Estimation, ‘SALT’], the authors extrapolated 9,800 [Li et al. 2025, Table 11] against 8,263 GPU-hours [Li et al. 2025, Table 11] for a ViT-L, a factor of 1.2, where the work differs by 1.6. Here too, V-JEPA 2 is charged with the larger images. If we assume that the hours grow with the number of pixels like the work, it needs about 7,500, fewer than SALT. The lead in accuracy does not depend on this, because V-JEPA 2 remained behind with more steps as well.
+
+> **Calculation.** Hours if they grow with the number of pixels like the work: V-JEPA 2, ViT-L: 9,800 × 224² ÷ 256² = 7,503, SALT: 8,263; V-JEPA 2, ViT-H: 14,377 × 224² ÷ 256² = 11,007, SALT: 9,574
 
 The descriptions of a frozen teacher could in principle be computed once and stored. Lecture 2 §3 discusses when this pays. In SALT, the teacher runs in every step.
 
-**The group** can transfer the idea to photographs: a short MAE as the teacher, then a student that predicts its descriptions. With 100 epochs each, the teacher costs 146 GPU-hours, and a student like that of I-JEPA 249, together 395.Two stages with photographs, 100 epochs each \| MAE: 146 GPU-hours (see Lecture 1 §4) \| Student with a frozen teacher, calculated like I-JEPA: 249 GPU-hours \| 146 + 249 = 395 This is affordable, but we found no controlled test with photographs against a moving teacher at equal work. It remains an experiment.
+**The group** can transfer the idea to photographs: a short MAE as the teacher, then a student that predicts its descriptions. With 100 epochs each, the teacher costs 146 GPU-hours, and a student like that of I-JEPA 249, together 395. This is affordable, but we found no controlled test with photographs against a moving teacher at equal work. It remains an experiment.
 
-A frozen teacher is worthwhile if training problems with a moving one cost time, or if several students are to be trained with the same teacher. Then its training is paid only once.
+> **Calculation.** Two stages with photographs, 100 epochs each: MAE: 146 GPU-hours (see Lecture 1 §4); Student with a frozen teacher, calculated like I-JEPA: 249 GPU-hours; 146 + 249 = 395
+
+**To remember.** A frozen teacher is worthwhile if training problems with a moving one cost time, or if several students are to be trained with the same teacher. Then its training is paid only once.
 
 The numbers for larger networks, and for the data of the teacher
 
@@ -491,7 +530,9 @@ This box contains the remaining results of SALT.
 | ViT-H   |                         3.5, 1.5 |  14,377 [Li et al. 2025, Table 11], 9,574 [Li et al. 2025, Table 11] |                                 +3.7 points |
 | ViT-g   |                         5.3, 1.9 | 18,708 [Li et al. 2025, Table 11], 10,476 [Li et al. 2025, Table 11] |                                not compared |
 
-With images of equal size, the factors in work shrink to about 1.2 for the ViT-L and 1.7 for the ViT-H.Factors in work \| Published models: 1.9 ÷ 1.2 = 1.6, 3.5 ÷ 1.5 = 2.3, 5.3 ÷ 1.9 = 2.8 \| Images of equal size, Table 1: 1.4 ÷ 1.2 = 1.2, 2.6 ÷ 1.5 = 1.7 The saving grows with the student, because the teacher does not grow with it. The table on hours is not consistent in one place: it lists 9,062 GPU-hours [Li et al. 2025, Table 11] for the first stage alone, more than for the complete SALT with a ViT-L.
+With images of equal size, the factors in work shrink to about 1.2 for the ViT-L and 1.7 for the ViT-H. The saving grows with the student, because the teacher does not grow with it. The table on hours is not consistent in one place: it lists 9,062 GPU-hours [Li et al. 2025, Table 11] for the first stage alone, more than for the complete SALT with a ViT-L.
+
+> **Calculation.** Factors in work: Published models: 1.9 ÷ 1.2 = 1.6, 3.5 ÷ 1.5 = 2.3, 5.3 ÷ 1.9 = 2.8; Images of equal size, Table 1: 1.4 ÷ 1.2 = 1.2, 2.6 ÷ 1.5 = 1.7
 
 **Size of the teacher.** For a student of size ViT-L, teachers of size ViT-L and ViT-G led to nearly the same average, 77.4 and 77.6% [Li et al. 2025, Table 14]. The text of the paper calls the smaller one better.
 
@@ -501,7 +542,7 @@ With images of equal size, the factors in work shrink to about 1.2 for the ViT-L
 
 **Limits named by the authors.** They cannot say what makes a good teacher [Li et al. 2025, Section 7 Limitations and Conclusion], and the gain levels off with larger networks [Li et al. 2025, Section 7 Limitations and Conclusion] on their data.
 
-The larger the student in relation to the teacher, the more a frozen teacher saves. For a student of the same size, the saving in work is modest.
+**To remember.** The larger the student in relation to the teacher, the more a frozen teacher saves. For a student of the same size, the saving in work is modest.
 
 ## 6. What is predicted
 
@@ -518,7 +559,7 @@ All recipes with hidden patches ask the same question, “what is here?”, and 
 
 **Figure 8.** Four kinds of target for the same hidden patches, and the parts that each of them needs. Green boxes are trained, grey ones only calculate forwards. A dashed arrow means that the weights of the teacher follow the student. *Try:* go from pixels to descriptions by a moving teacher. A second network and the dashed arrow appear, and with them the possibility of collapse. With the frozen teacher, the arrow disappears again. *Simplified:* one schematic image with 36 patches. The number of hidden patches and the size of the networks differ between recipes.
 
-Two questions sort all targets: does computing them cost a pass through a network, and can the student influence them? Only if it can, a protection against collapse is needed.
+**To remember.** Two questions sort all targets: does computing them cost a pass through a network, and can the student influence them? Only if it can, a protection against collapse is needed.
 
 ### Pixels or descriptions
 
@@ -528,7 +569,7 @@ Its authors tested it with the same recipe and only another target. Tested linea
 
 The two targets can also be combined. In a study with single video frames and equal numbers of updates, an additional pixel target improved the DINOv2 recipe in five of six tests, by small amounts [Englert and Dubbelman 2026, Section 4.3 Combining SSL Objectives for Dense Image Tasks]. The amounts are below one point, and the additional work was not balanced.
 
-Descriptions make the encoder’s output directly usable for simple classifiers. Pixels need more processing afterwards, but no teacher during training. Decide by the later use.
+**To remember.** Descriptions make the encoder’s output directly usable for simple classifiers. Pixels need more processing afterwards, but no teacher during training. Decide by the later use.
 
 ### Categories, and other improvements of the target
 
@@ -538,7 +579,7 @@ With a ViT-L/14, CAPI reached 82.9% on ImageNet-1K [Darcet et al. 2025, Table 2]
 
 A second direction makes the target harder to guess from superficial features. PhiJEPA disturbs the colours of the input and lets the student predict in two steps, first the description of a disturbed image and then that of a clean one (Yamada and Tsai 2026). It needs 109 GFLOP for an image and thus more than its own simpler variant with 71 [Yamada and Tsai 2026, Section 4.2 Frozen-feature quality and robustness, ‘Pre-training cost’]. With a ViT-B/16, one run on ImageNet-1K, and a fixed encoder, it gained 3.1 and 1.5 points [Yamada and Tsai 2026, Section 4.2 Frozen-feature quality and robustness, ‘Dense semantics and image-level discr…] in the segmentation of Pascal VOC and ADE20K, and in the linear test of ImageNet-1K nothing. So the better target cost about half as much work again in each step, and 20% more time [Yamada and Tsai 2026, Appendix E Pre-training cost]. This pays off only if it allows fewer steps or gives a better result. §8 shows its costs beside those of other recipes.
 
-An improved target can change the quality, the price of a step, and the number of steps that are needed. Judge it by the whole run.
+**To remember.** An improved target can change the quality, the price of a step, and the number of steps that are needed. Judge it by the whole run.
 
 CAPI in detail
 
@@ -548,7 +589,7 @@ The predictor is unusual. Its places for hidden patches do not attend to each ot
 
 In segmentation on ADE20K, the fixed ViT-L/14 reached 32.1 mIoU with nearest neighbours and 37.2 with a linear classifier [Darcet et al. 2025, Table 3] after pretraining on the 142 million images. After pretraining on ImageNet-1K, it reached 29.2 and 34.4 [Darcet et al. 2025, Table 3]. The summary of the paper calls the test on ImageNet linear, while the methods section describes an attentive one [Darcet et al. 2025, Section 4.1 Experimental setup]. The second is meant.
 
-A cheaper predictor is a further source of savings. Where the student sees few patches, the predictor can cause a large part of the work.
+**To remember.** A cheaper predictor is a further source of savings. Where the student sees few patches, the predictor can cause a large part of the work.
 
 ## 7. Captions as the source of the target
 
@@ -564,7 +605,7 @@ The second way is to write. A small decoder produces the caption word by word fr
 
 In a careful comparison by one group, both ways cost the same, with 454 and 444 processor-hours for a billion pairs [Tschannen et al. 2023, Table 1] with a ViT-B/16. The encoders then stayed fixed, and a small decoder was trained for the tests. In classification on ImageNet-1K, comparing reached 81.4%, ordinary writing 80.2% [Tschannen et al. 2023, Table 2], and a variant that often predicts all words at once (CapPa, second box) 81.3% [Tschannen et al. 2023, Table 2]. In questions about text in images, both ways of writing were ahead with 62.2 against 56.5% [Tschannen et al. 2023, Table 2]. In the zero-shot test, which uses no labelled examples, ordinary writing was mostly behind [Tschannen et al. 2023, Section 1 Introduction], though by less with larger networks.
 
-With captions, collapse is a solved problem. The price has moved to the data: millions of images whose captions really describe them.
+**To remember.** With captions, collapse is a solved problem. The price has moved to the data: millions of images whose captions really describe them.
 
 ### Is text needed at all?
 
@@ -574,7 +615,7 @@ The first trained networks with and without text on the same two billion images.
 
 Neither study concerns the case of the group, an encoder for photographs of animals with a ViT-B. Both show that an advantage at one scale need not exist at another.
 
-Captions help most when the encoder will be used with language and is not extremely large. If they do not exist, try a training without text before producing them.
+**To remember.** Captions help most when the encoder will be used with language and is not extremely large. If they do not exist, try a training without text before producing them.
 
 Comparing images and captions, slowly
 
@@ -587,7 +628,9 @@ This box calculates one step of contrastive training with four pairs. The number
 | Photograph of the clearing |             0.22 |                0.12 |            **0.28** |             0.05 |
 | Photograph of the boars    |             0.26 |                0.14 |                0.08 |         **0.27** |
 
-The correct pairs lie on the diagonal. Each row is treated as a question with four possible answers: which caption belongs to this photograph? The similarities are divided by a small number, the temperature, here 0.05, and turned into probabilities. For the deer, this gives 64% for its own caption, 24% for the boars, 9% for the fox, and 3% for the clearing.Probabilities for the photograph of the deer \| Similarities ÷ 0.05: 6, 4, 3, 5 \| Exponentials: 403, 55, 20, 148, sum 627 \| Shares: 64%, 9%, 3%, 24% \| Loss of this row: −ln 0.64 = 0.44. With four equal vectors: ln 4 = 1.39 The loss is small when the first number is large. The same is done for each column: which photograph belongs to this caption?
+The correct pairs lie on the diagonal. Each row is treated as a question with four possible answers: which caption belongs to this photograph? The similarities are divided by a small number, the temperature, here 0.05, and turned into probabilities. For the deer, this gives 64% for its own caption, 24% for the boars, 9% for the fox, and 3% for the clearing. The loss is small when the first number is large. The same is done for each column: which photograph belongs to this caption?
+
+> **Calculation.** Probabilities for the photograph of the deer: Similarities ÷ 0.05: 6, 4, 3, 5; Exponentials: 403, 55, 20, 148, sum 627; Shares: 64%, 9%, 3%, 24%; Loss of this row: −ln 0.64 = 0.44. With four equal vectors: ln 4 = 1.39
 
 A step of training raises the bold numbers and lowers the others, the similar ones most. The caption of the boars disturbs the deer more than that of the clearing, so it teaches more. Among four captions, there is rarely a difficult one. Among thousands, there almost always is. This is why such training benefits from large steps [Li et al. 2022, Section 3 Method, ‘Objective’]. The table grows with the square of the number of pairs, but its numbers are cheap compared with the encoders. The effort lies in exchanging the vectors between the GPUs.
 
@@ -595,7 +638,7 @@ If all vectors were equal, all probabilities would be 25%, and the loss would be
 
 There are two known weaknesses. Two photographs of deer in the same step are treated as different, although both captions fit both. And the order of the words matters little, because it is rarely needed to find the right caption among foreign ones. A related recipe, SigLIP, asks for each cell of the table separately whether the pair belongs together. The rows then no longer need to be normalised, which simplifies the calculation on many GPUs.
 
-Contrastive training turns a step into a multiple-choice test. Its difficulty depends on the other images in the step, so their number and their selection are part of the objective.
+**To remember.** Contrastive training turns a step into a multiple-choice test. Its difficulty depends on the other images in the step, so their number and their selection are part of the objective.
 
 Writing the caption
 
@@ -610,7 +653,7 @@ OpenVision 2, which hides most of the finished image tokens from its decoder, is
 
 **Figure 9.** The recipes differ in what a word may see while it is being predicted. Each grid shows four image patches and four words. A row is a place that is predicted, a column a place that it may look at. Green cells contain image information, black ones (white on a dark page) earlier words. *Try:* compare Cap with Pa, the parallel prediction in CapPa. The cells with earlier words have disappeared, so everything must come from the image. *Simplified:* four patches and four words. Real recipes use hundreds of patches.
 
-Everything that the decoder can guess without the image is lost for the encoder. A weak or hindered decoder is therefore an advantage.
+**To remember.** Everything that the decoder can guess without the image is lost for the encoder. A weak or hindered decoder is therefore an advantage.
 
 Training without text on two billion images
 
@@ -622,7 +665,7 @@ The data mattered as much as the size. Networks trained on ImageNet-1K alone wer
 
 What was equal was the set of images and the test, not the work. A DINOv2 recipe with its views and its teacher costs several times as much for each image as CLIP. The study does not report the cost.
 
-At very large scale, text is not necessary for encoders that answer questions about images. This is shown for networks from about five billion weights on, sixty times larger than a ViT-B.
+**To remember.** At very large scale, text is not necessary for encoders that answer questions about images. This is shown for networks from about five billion weights on, sixty times larger than a ViT-B.
 
 No separately trained encoder at all
 
@@ -643,7 +686,7 @@ The limits are narrow. All parts were trained on the same images, so a benefit f
 
 **Figure 10.** At equal total work, the encoder without pretraining is level with a pretrained one or ahead of it. The horizontal axis gives the work of all stages on a logarithmic scale. The dashed vertical line marks the work of the encoder’s pretraining, before which the pretrained encoder can have no result. *Try:* choose the third view, in which the pretraining is not charged. The linear test, the number at each point, improves from left to right, and the answers do not. *Simplified:* only one of the four pretrained encoders is drawn, the one trained by comparing. The vertical axis does not begin at zero.
 
-If an image encoder is to work only inside a language model that is trained jointly, its separate training has to justify itself. For all other uses, this study says nothing.
+**To remember.** If an image encoder is to work only inside a language model that is trained jointly, its separate training has to justify itself. For all other uses, this study says nothing.
 
 ## 8. Objectives at equal cost
 
@@ -661,11 +704,13 @@ Two larger studies compared objectives under controlled conditions, and their or
 
 The contradiction between the first two is smaller than it appears. Fine-tuning helps MAE, and a fixed encoder helps the DINO type. Equal work favours cheap steps, and equal updates favour dear ones. Each study is right for its question.
 
-Take the comparison whose conditions resemble your own: what is limited, and how will the encoder be used? An order of objectives without these two statements is worthless.
+**To remember.** Take the comparison whose conditions resemble your own: what is limited, and how will the encoder be used? An order of objectives without these two statements is worthless.
 
 ### What finished encoders show
 
-The authors of PhiJEPA measured or counted the cost of several recipes on the same machine with four H100 GPUs, and tested their encoders in the same way (Yamada and Tsai 2026). All have the size ViT-B/16 and learned from ImageNet-1K. The hours follow from measured times for one epoch.GPU-hours on four H100 GPUs, minutes for one epoch × epochs × 4 ÷ 60 \| PhiJEPA: 3.8 min × 400 epochs × 4 ÷ 60 = 101 \| I-JEPA: 5.6 min × 600 epochs × 4 ÷ 60 = 224 \| MoCo v3: 13.0 min × 300 epochs × 4 ÷ 60 = 260 \| MAE: 3.0 min × 1,600 epochs × 4 ÷ 60 = 320 \| LeJEPA: 10.8 min × 300 epochs × 4 ÷ 60 = 216 \| iBOT: 19.8 min × 400 epochs × 4 ÷ 60 = 528
+The authors of PhiJEPA measured or counted the cost of several recipes on the same machine with four H100 GPUs, and tested their encoders in the same way (Yamada and Tsai 2026). All have the size ViT-B/16 and learned from ImageNet-1K. The hours follow from measured times for one epoch.
+
+> **Calculation.** GPU-hours on four H100 GPUs, minutes for one epoch × epochs × 4 ÷ 60: PhiJEPA: 3.8 min × 400 epochs × 4 ÷ 60 = 101; I-JEPA: 5.6 min × 600 epochs × 4 ÷ 60 = 224; MoCo v3: 13.0 min × 300 epochs × 4 ÷ 60 = 260; MAE: 3.0 min × 1,600 epochs × 4 ÷ 60 = 320; LeJEPA: 10.8 min × 300 epochs × 4 ÷ 60 = 216; iBOT: 19.8 min × 400 epochs × 4 ÷ 60 = 528
 
 | Recipe                    | Epochs |                                                                                   Work, 10¹⁸ FLOP | GPU-hours |            Attentive test, ImageNet-1K | Pascal VOC, mIoU | ADE20K, mIoU |
 |:--------------------------|-------:|--------------------------------------------------------------------------------------------------:|----------:|---------------------------------------:|-----------------:|-------------:|
@@ -686,7 +731,7 @@ DINO is missing because its work was not counted. After 400 epochs, it reached 7
 
 The authors warn that these are comparisons of finished encoders and no experiments at equal work [Yamada and Tsai 2026, Section 4.2 Frozen-feature quality and robustness, ‘Pre-training cost’]. The lengths were chosen by the makers of the recipes. There is one training for each row [Yamada and Tsai 2026, Section 4.1 Setup, ‘Comparisons’], most hours are extrapolated from a few epochs, and the first row is the authors’ own method.
 
-Read the cost and the test together. A recipe can be cheap and good in one test, and dear and behind in another.
+**To remember.** Read the cost and the test together. A recipe can be cheap and good in one test, and dear and behind in another.
 
 ### What no study has compared
 
@@ -698,7 +743,7 @@ The gaps can be named exactly. In the sources of this series, we found:
 - no recipe with a condition on the spread that was trained on a billion images,
 - no comparison of objectives on photographs with small, distant objects.
 
-Whoever claims that one objective is the best for a given budget has no source for it. A small comparison of one’s own, on one’s own data, is worth more here than in most questions.
+**To remember.** Whoever claims that one objective is the best for a given budget has no source for it. A small comparison of one’s own, on one’s own data, is worth more here than in most questions.
 
 ### A table for decisions
 
@@ -715,11 +760,15 @@ Whoever claims that one objective is the best for a given budget has no source f
 
 **The group** has photographs, an uneven collection, and one week. It will use its encoder with fixed weights and few labels, so MAE, the first row of the table, is not its first choice (see Lecture 2 §7). Two plans remain: its DINO type with small images in the first epochs, for which Lecture 3 plans 850 GPU-hours, and a recipe with a condition on the spread, which costs 823. Cost does not decide between them. Both may also lose some accuracy, 1.6 points in the paper on small images first (see Lecture 3 §3) and up to 2.5 points on ImageNet-1K and four on similar data sets in §3 of this lecture.
 
-What decides is the risk of a failed training. DINO failed without tuning on a collection that was small and uneven. The group’s collection is uneven, but not small, so a trial is needed. The group trains both recipes for ten epochs, each in the form of its main run, at no more than 110 and 82 GPU-hours.Ten epochs of both recipes \| DINO type: 110 GPU-hours \| Condition on the spread, 2 + 6 views: 82 GPU-hours \| Remaining: 1,344 − 192 = 1,152 It tests both encoders on the photographs of the first test in Lecture 2 §7, from cameras that the classifier has not seen, and it checks how widely the outputs differ. If the DINO type trains normally, the group keeps it, because it was ahead or level in the linear test in both comparisons of §3. Otherwise, it takes the recipe with fewer settings.
+What decides is the risk of a failed training. DINO failed without tuning on a collection that was small and uneven. The group’s collection is uneven, but not small, so a trial is needed. The group trains both recipes for ten epochs, each in the form of its main run, at no more than 110 and 82 GPU-hours. It tests both encoders on the photographs of the first test in Lecture 2 §7, from cameras that the classifier has not seen, and it checks how widely the outputs differ. If the DINO type trains normally, the group keeps it, because it was ahead or level in the linear test in both comparisons of §3. Otherwise, it takes the recipe with fewer settings.
 
-A normal trial is no guarantee, because some failures come late. The group therefore repeats both tests during the main run. Until about epoch 40, it can still change to the other recipe within the week.What a trial of ten epochs covers, with 1,024 images in each step \| Trial: 10 million × 10 ÷ 1,024 = 98,000 steps \| Main run: 10 million × 100 ÷ 1,024 = 977,000 steps \| Hours that can be lost before the other recipe no longer fits: 1,152 − 823 = 329 \| One epoch with small images: (850 − 25 × 10.97) ÷ 75 = 7.7 hours \| 329 ÷ 7.7 = 43 epochs of the DINO type with small images first The box below gives the assumptions.
+> **Calculation.** Ten epochs of both recipes: DINO type: 110 GPU-hours; Condition on the spread, 2 + 6 views: 82 GPU-hours; Remaining: 1,344 − 192 = 1,152
 
-Choose the objective by the later use and by the risk of a failed training, not by an advertised factor. Use a short trial to find an early failure, and continue the tests during the main run.
+A normal trial is no guarantee, because some failures come late. The group therefore repeats both tests during the main run. Until about epoch 40, it can still change to the other recipe within the week. The box below gives the assumptions.
+
+> **Calculation.** What a trial of ten epochs covers, with 1,024 images in each step: Trial: 10 million × 10 ÷ 1,024 = 98,000 steps; Main run: 10 million × 100 ÷ 1,024 = 977,000 steps; Hours that can be lost before the other recipe no longer fits: 1,152 − 823 = 329; One epoch with small images: (850 − 25 × 10.97) ÷ 75 = 7.7 hours; 329 ÷ 7.7 = 43 epochs of the DINO type with small images first
+
+**To remember.** Choose the objective by the later use and by the risk of a failed training, not by an advertised factor. Use a short trial to find an early failure, and continue the tests during the main run.
 
 Assumptions in the plan of the group
 
@@ -732,7 +781,7 @@ This box lists what the hours of the two plans rest on.
 - **The length of the trial.** Ten epochs are about 98,000 steps of 1,024 images. The instability described in §2 appeared in runs of more than 500,000 steps. The trial also ends before the DINO type changes to full images, so this change has to be watched in the main run.
 - **What is not counted.** The tests of open encoders, the measurement of the speed, and a reserve are missing here. Lecture 6 §7 includes them and drops the separate trial. The change is then possible until about epoch 47, or until about epoch 37 if the main run needs 1,000 GPU-hours.
 
-The two plans are equal only within these uncertainties. What the trial can show is an early failure, and nothing about the final accuracy.
+**To remember.** The two plans are equal only within these uncertainties. What the trial can show is an early failure, and nothing about the final accuracy.
 
 ## 9. Summary
 
@@ -757,7 +806,7 @@ The two plans are equal only within these uncertainties. What the trial can show
 
 The objective determines what is demanded of each image. Which images are worth the effort at all is the question of Lecture 5.
 
-Read an advertised speedup of an objective as three questions. Is it counted in epochs, work, or hours? What else was changed? In which test is the quality equal?
+**To remember.** Read an advertised speedup of an objective as three questions. Is it counted in epochs, work, or hours? What else was changed? In which test is the quality equal?
 
 ## 10. Open questions
 
@@ -767,7 +816,7 @@ Read an advertised speedup of an objective as three questions. Is it counted in 
 - **How do recipes with a condition on the spread behave at large scale?** The networks and collections in their papers are far smaller than those of DINOv3 (Siméoni et al. 2025).
 - **Do the savings of the objective and of Lecture 3 add up?** Small images in the first epochs were tested with DINOv2, not with a condition on the spread.
 
-The second and the last question can be examined with a ViT-S and a few hundred GPU-hours. The others need larger means.
+**To remember.** The second and the last question can be examined with a ViT-S and a few hundred GPU-hours. The others need larger means.
 
 ## 11. Check yourself
 
@@ -808,7 +857,7 @@ Answers
 10. A condition on the spread such as SIGReg, because it has one weight, works with small steps, and trained with 11,000 galaxies without tuning. Before that, a finished pretrained encoder should be tested with the same classifier, which costs far less than a training (§3, Lecture 2).
 11. Rather MAE. At the same work and after fine-tuning for segmentation, it was ahead of the DINO type in one study. The linear test does not describe the later use. If labelled images exist in large numbers, training with labels is a further competitor (§8).
 
-Two calculations answer most questions about costs: epochs times work for one image, and the share of the part that is to be removed.
+**To remember.** Two calculations answer most questions about costs: epochs times work for one image, and the share of the part that is to be removed.
 
 ## 12. Limits of the evidence
 
@@ -822,7 +871,7 @@ Two calculations answer most questions about costs: epochs times work for one im
 - **Original papers on CLIP, SimCLR, and SigLIP** were not read for this lecture. Their principle is described from general knowledge and from the papers that compare with them.
 - **Preprints.** Several papers of 2026 had not appeared in a journal or at a conference when they were read.
 
-Rely on the mechanisms and on the calculation of costs. Treat every ranking of objectives as a hypothesis for your own data.
+**To remember.** Rely on the mechanisms and on the calculation of costs. Treat every ranking of objectives as a hypothesis for your own data.
 
 Table of evidence
 
@@ -862,7 +911,9 @@ Papers read and notes
 
 **Versions.** The scores and the work in the table of §8 are from the tables of the PhiJEPA preprint. The hours were calculated by us from the published minutes for one epoch, and they agree with the published totals within 1%. For I-JEPA, Lecture 1 §5 uses the published duration of the whole run and obtains 225 GPU-hours instead of 224.
 
-**Work of LeJEPA’s own networks.** The comparison with I-JEPA in §3 was calculated for equal networks and for two large and six small views. With the eight small views that the authors recommend, LeJEPA’s work would be about a fifth larger than I-JEPA’s. Its time was measured with a rebuilt program. For the networks of the paper, a ViT-L against a ViT-H, only the number of weights is known to us, 304 against 632 million. If the work is proportional to it, LeJEPA’s run needed about half of I-JEPA’s.The same comparison for networks of different size \| 100 × 315 ÷ (300 × 98) × 304 ÷ 632 = 0.52 The other network of the comparison, ConvNeXtV2-H, has 660 million weights, and its work cannot be derived from them.
+**Work of LeJEPA’s own networks.** The comparison with I-JEPA in §3 was calculated for equal networks and for two large and six small views. With the eight small views that the authors recommend, LeJEPA’s work would be about a fifth larger than I-JEPA’s. Its time was measured with a rebuilt program. For the networks of the paper, a ViT-L against a ViT-H, only the number of weights is known to us, 304 against 632 million. If the work is proportional to it, LeJEPA’s run needed about half of I-JEPA’s. The other network of the comparison, ConvNeXtV2-H, has 660 million weights, and its work cannot be derived from them.
+
+> **Calculation.** The same comparison for networks of different size: 100 × 315 ÷ (300 × 98) × 304 ÷ 632 = 0.52
 
 **The analysis of the predictor.** It is a simplification with one number for each network. Jing and others show that comparing images does not exclude the collapse onto few directions either [Jing et al. 2021, Abstract].
 

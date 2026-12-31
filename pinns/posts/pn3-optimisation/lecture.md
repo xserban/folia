@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/pinns/posts/pn3-optimisation/ · Version 0.23 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Krishnapriyan et al. 2021, Section 3.1 Learning convection, ‘Observations’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains why the training of a physics-informed neural network often stalls, and how to find out which of several remedies to try first. Choose a depth at the top of the page: Intuition (a short summary of each section, without equations), Mechanism (the default, with worked numbers for the flow in one artery), or Research (adds the part that the network itself plays in theory). Closed boxes hold further examples and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture builds on Lecture 1, which introduces the loss and the residual, and uses the pulsating flow of Lecture 2.*
+Text in square brackets, such as [Krishnapriyan et al. 2021, Section 3.1 Learning convection, ‘Observations’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains why the training of a physics-informed neural network often stalls, and how to find out which of several remedies to try first. The lecture builds on Lecture 1, which introduces the loss and the residual, and uses the pulsating flow of Lecture 2.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ We trained small networks on all three forms. These runs are our own, with ten s
 
 **Outline.** After a short background on the curvature of a loss, §1 writes the equation of the artery as a matrix and calculates why training on it is slow. §2 shows failures in trained networks and how to test whether the equation is their cause. The following sections each treat one cause or one remedy: the scaling of the equations (§3), the late learning of fine detail (§4), the weights of the loss terms (§5), the order of time (§6), the optimiser (§7), a change of the loss that removes most of the difficulty of §1 (§8), and the placement of the points (§9). §10 collects them in a table that leads from symptom to cause.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-When a PINN is wrong, find out first whether its training has stalled and why. A larger network or more points do not help if the optimiser cannot reach the solution that the present network could already represent.
+**To remember.** When a PINN is wrong, find out first whether its training has stalled and why. A larger network or more points do not help if the optimiser cannot reach the solution that the present network could already represent.
 
 ## Background: curvature and steps
 
@@ -59,7 +58,7 @@ steps. A condition number of 1,000 costs about 1,150 steps, and one of a million
 
 Two restrictions apply to networks. Their loss is not quadratic, so the formula holds only near a minimum, and some directions may have no curvature at all. In addition, the common optimiser Adam is not plain gradient descent: it divides the step of each parameter by the typical size of its recent gradients. This helps if the steep directions coincide with single parameters. It helps less if a steep direction is a combination of many parameters.
 
-Read a condition number as a price in steps. With gradient descent the price rises in proportion to it, so a tenfold condition number means about ten times as many steps for the same accuracy.
+**To remember.** Read a condition number as a price in steps. With gradient descent the price rises in proportion to it, so a tenfold condition number means about ten times as many steps for the same accuracy.
 
 ## 1. Conditioning
 
@@ -96,13 +95,19 @@ The eigenvalues of $A$ can be estimated by hand. We measure them in units of $\m
 
 **The largest eigenvalue** belongs to the most jagged error, whose sign changes from ring to ring. The difference between neighbours is then twice the value itself, and a second difference divides by the square of the ring width. With rings of width $R/n$ this gives $4n^2$, so $4 \times 40^2 = 6{,}400$ for 40 rings.
 
-**The condition number** of the matrix is the ratio, 6,400 ÷ 5.78, or about 1,100. The loss on the residual contains the matrix twice, so its condition number is the square of this, about 1.2 million.Condition numbers of the artery with 40 rings \| Smallest eigenvalue: 2.405² = 5.78 (computed for the 40 rings: 5.782) \| Largest eigenvalue: 4 × 40² = 6,400 (computed: 6,400) \| Matrix: 6,400 ÷ 5.782 = 1,107 \| Loss: 1,107² = 1.225 million
+**The condition number** of the matrix is the ratio, 6,400 ÷ 5.78, or about 1,100. The loss on the residual contains the matrix twice, so its condition number is the square of this, about 1.2 million.
 
-In steps, the difference is dramatic. Gradient descent on $L_\mathrm{data}$ needs a single step. On $L_\mathrm{eq}$, the smooth part of the error falls to a tenth after about 1.4 million steps, by the formula of the background section.Steps until the smooth error has fallen to a tenth \| 1.15 × 1.225 million = 1.41 million \| If the matrix were not squared: 1.15 × 1,107 = about 1,270 This count assumes the best constant step size, which lies just below the limit of stability. The most jagged error then overshoots its target in every step and fades as slowly as the smooth one. With half this step size the most jagged error disappears in the first step, but the smooth one needs twice as many steps, about 2.8 million.
+> **Calculation.** Condition numbers of the artery with 40 rings: Smallest eigenvalue: 2.405² = 5.78 (computed for the 40 rings: 5.782); Largest eigenvalue: 4 × 40² = 6,400 (computed: 6,400); Matrix: 6,400 ÷ 5.782 = 1,107; Loss: 1,107² = 1.225 million
+
+In steps, the difference is dramatic. Gradient descent on $L_\mathrm{data}$ needs a single step. On $L_\mathrm{eq}$, the smooth part of the error falls to a tenth after about 1.4 million steps, by the formula of the background section. This count assumes the best constant step size, which lies just below the limit of stability. The most jagged error then overshoots its target in every step and fades as slowly as the smooth one. With half this step size the most jagged error disappears in the first step, but the smooth one needs twice as many steps, about 2.8 million.
+
+> **Calculation.** Steps until the smooth error has fallen to a tenth: 1.15 × 1.225 million = 1.41 million; If the matrix were not squared: 1.15 × 1,107 = about 1,270
 
 What an observer sees depends on the start.
 
-We take half the best step size. *If all velocities are zero at the start,* the error is itself a smooth profile, and 69% of the loss belongs to the smoothest error alone. After 10,000 steps the loss is still at 77% of its first value and the error at 99%. The training seems to stand still. *If all 40 patterns of error are present with equal strength,* the loss falls to 1% within ten steps, but the error is still at 53%. After 10,000 steps the loss has reached about two millionths of its first value, and the error 21%.Gradient descent on the loss of the residual, 40 rings, step size 1 ÷ (largest curvature) \| In every step the error pattern with eigenvalue λ is multiplied by 1 − (λ ÷ 6,400)² \| Start from zero velocity: the smoothest pattern has 69% of the loss \| After 10,000 steps: smoothest pattern (1 − 1 ÷ 1.225 million) to the power 10,000 = 0.992, loss 77%, error 99% \| All patterns equal, after 10 steps: loss 0.9%, error 53% \| All patterns equal, after 10,000 steps: loss 1.6 millionths, error 21% \| With the best step size, from zero velocity, after 10,000 steps: loss 72%, error 98% Here the training seems successful, and what remains is a broad, smooth error of the velocity.
+We take half the best step size. *If all velocities are zero at the start,* the error is itself a smooth profile, and 69% of the loss belongs to the smoothest error alone. After 10,000 steps the loss is still at 77% of its first value and the error at 99%. The training seems to stand still. *If all 40 patterns of error are present with equal strength,* the loss falls to 1% within ten steps, but the error is still at 53%. After 10,000 steps the loss has reached about two millionths of its first value, and the error 21%. Here the training seems successful, and what remains is a broad, smooth error of the velocity.
+
+> **Calculation.** Gradient descent on the loss of the residual, 40 rings, step size 1 ÷ (largest curvature): In every step the error pattern with eigenvalue λ is multiplied by 1 − (λ ÷ 6,400)²; Start from zero velocity: the smoothest pattern has 69% of the loss; After 10,000 steps: smoothest pattern (1 − 1 ÷ 1.225 million) to the power 10,000 = 0.992, loss 77%, error 99%; All patterns equal, after 10 steps: loss 0.9%, error 53%; All patterns equal, after 10,000 steps: loss 1.6 millionths, error 21%; With the best step size, from zero velocity, after 10,000 steps: loss 72%, error 98%
 
 A finer grid makes this worse. Half the ring width multiplies the largest eigenvalue by four and leaves the smallest unchanged. The condition number of the matrix grows by a factor of four and that of the loss by sixteen. The table shows three grids.
 
@@ -118,7 +123,7 @@ Figure 1 shows the curvatures of all 40 directions. The third curve in it belong
 
 **Figure 1.** Squaring the equation squares the spread of its curvatures. Each line shows the curvatures of one loss, sorted from the smoothest to the most jagged error and divided by the largest. The comparison with the solution is flat, and the loss on the residual falls to about a millionth. *Try:* refine the grid from 40 to 80 rings, then add 5% of an approximate inverse (§8). *Simplified:* the unknowns are velocities in rings of a straight artery in steady flow, and not the parameters of a network.
 
-Expect the smooth, large-scale part of an error to disappear last when you train on a residual. A loss that has fallen a millionfold is no proof of the opposite, because this is the very part to which it is almost blind.
+**To remember.** Expect the smooth, large-scale part of an error to disappear last when you train on a residual. A loss that has fallen a millionfold is no proof of the opposite, because this is the very part to which it is almost blind.
 
 ### From the matrix to a network
 
@@ -132,17 +137,19 @@ How much of this holds for a PINN? It has no rings and no matrix. Its unknowns a
 
 In place of the grid, the network adds a conditioning of its own: some shapes are easy to reach by changing its parameters and others are hard. §4 is about this part. The number of steps in the calculation is likewise that of gradient descent, and PINNs are usually trained with Adam. The loss of such a matrix stays difficult for Adam too: Wen et al. report slow training on a similar one, for Poisson’s equation in a square, without any neural network and with Adam [Wen et al. 2026, Section 1 Introduction, ‘Ill-Conditioning of Physics-Informed Losses’].
 
-Use the condition number of the matrix to understand why training on the equation is slow, and not to predict the number of training steps of a network. For the network, measure how the loss terms and the error develop.
+**To remember.** Use the condition number of the matrix to understand why training on the equation is slow, and not to predict the number of training steps of a network. For the network, measure how the loss terms and the error develop.
 
 ### Pulsating flow and short steps in time
 
 In pulsating flow the blood also has to be accelerated, and this helps. A classical solver advances the velocity in small steps in time. In each step the matrix contains, besides friction, the term $\rho/\Delta t$, with the density $\rho$ and the time step $\Delta t$. This term adds the same amount to every eigenvalue. It lifts the small ones and hardly matters for the large ones.
 
-With 40 rings and a step of 1 ms, the added term is 840 times as large as the smallest eigenvalue of the friction and about three quarters of the largest one. The condition number of the matrix falls from 1,100 to 2.3. With a step of one whole beat it is still about 550.One step in time with 40 rings \| Friction: 0.0035 ÷ 0.004² = 218.75 Pa·s/m², times 5.782 = 1,265 and times 6,400 = 1.40 million \| Acceleration, 1 ms: 1060 ÷ 0.001 = 1.06 million, or 838 times the smallest \| Ratio, 1 ms: (1.40 + 1.06) ÷ (0.0013 + 1.06) = 2.3 \| One beat, 0.833 s: 1060 ÷ 0.833 = 1,272, ratio 552
+With 40 rings and a step of 1 ms, the added term is 840 times as large as the smallest eigenvalue of the friction and about three quarters of the largest one. The condition number of the matrix falls from 1,100 to 2.3. With a step of one whole beat it is still about 550.
+
+> **Calculation.** One step in time with 40 rings: Friction: 0.0035 ÷ 0.004² = 218.75 Pa·s/m², times 5.782 = 1,265 and times 6,400 = 1.40 million; Acceleration, 1 ms: 1060 ÷ 0.001 = 1.06 million, or 838 times the smallest; Ratio, 1 ms: (1.40 + 1.06) ÷ (0.0013 + 1.06) = 2.3; One beat, 0.833 s: 1060 ÷ 0.833 = 1,272, ratio 552
 
 A short step in time is thus an easy problem, and a long one is almost as difficult as steady flow. Wen et al. make the same observation for their learned time steps, whose conditioning is much tamer [Wen et al. 2026, Section 3.2 Allen-Cahn Equation, ‘Discussion’] than that of steady problems. An ordinary PINN does not profit from this. It treats the whole interval of time as one problem and has no steps. This is one argument for training on short intervals one after another, to which §6 returns. It is a strong argument only if the interval is much shorter than the 0.84 s in which friction damps a wrong start. For a whole beat the condition number is only halved. The calculation also concerns a solver that takes one step at a time, and we did not repeat it for the loss of a network.
 
-Compare the time interval with the time in which the flow forgets its beginning. The acceleration improves the conditioning noticeably only if the interval is much shorter.
+**To remember.** Compare the time interval with the time in which the flow forgets its beginning. The acceleration improves the conditioning noticeably only if the interval is much shorter.
 
 #### The part of the network in theory (research level)
 
@@ -158,7 +165,7 @@ For wide networks Rathore et al. prove a related statement about the same compos
 
 The composition also shows what an ideal network would do: its kernel would be the inverse of the squared equation, so that the product is the identity. No common network has this property. §4 describes what the kernel does instead, and §8 inserts an approximate inverse by other means.
 
-Consider the equation and the network together. An encoding or an architecture that suits one equation may be unfavourable for another, because only the composition determines the speed of training.
+**To remember.** Consider the equation and the network together. An encoding or an architecture that suits one equation may be unfavourable for another, because only the composition determines the speed of training.
 
 ## 2. Failures in networks
 
@@ -178,7 +185,7 @@ Rathore et al. examined the loss of such networks directly (Rathore et al. 2024)
 
 They also measured what a small loss means. On the transport equation, a loss of 0.001 went with an error of about 10%, and only a loss a hundred times smaller with an error of 1% [Rathore et al. 2024, Section 4 Good Solutions Require Near-zero Loss]. The last decades of the loss, in which gradient descent is slowest, are thus the ones that determine the accuracy.
 
-Make a problem easier until the training succeeds, and then return to the original in steps. If the same network succeeds on the way, its size was not the obstacle.
+**To remember.** Make a problem easier until the training succeeds, and then return to the original in steps. If the same network succeeds on the way, its size was not the obstacle.
 
 ### One beat and six beats of the artery
 
@@ -186,7 +193,9 @@ We looked for the same behaviour in the running example.
 
 **Our run.** The pulsating flow of Lecture 2 has a mean pressure gradient of 209 Pa/m and five harmonics (1, 2, 3, 4, and 6), and its exact solution is known. Networks with three hidden layers of 24 neurons received the distance from the axis and the time. They were trained on the scaled equation, the wall condition, and the exact velocity at the start, without any measurements. Two settings differed only in the length of the interval, one beat or six. Both had ten starting values, 10,000 steps of Adam, and 512 collocation points that were drawn again in every step.
 
-On one beat, all ten networks learned the flow, with errors between 2.5% and 4.4%. On six beats, none did. Their errors fell to about 50% within the first 1,000 steps and hardly at all after 5,000. At the end they lay between 36% and 41%.Error of the ten networks of each setting, root mean square over the cross-section and time, as a fraction of the exact velocity \| One beat: 2.5% to 4.4% \| Six beats: 36.2% to 40.8%, of which the first beat alone 15% to 25% and the last 17% to 51% \| Oscillations of harmonic 6: 6 in one beat, 6 × 6 = 36 in six beats Figure 2 shows why the number is so high: the networks follow the pulse roughly for two beats after the start, and some of them again near the end. In between they draw an almost constant velocity. Its mean is about right, and the pulse is missing.
+On one beat, all ten networks learned the flow, with errors between 2.5% and 4.4%. On six beats, none did. Their errors fell to about 50% within the first 1,000 steps and hardly at all after 5,000. At the end they lay between 36% and 41%. Figure 2 shows why the number is so high: the networks follow the pulse roughly for two beats after the start, and some of them again near the end. In between they draw an almost constant velocity. Its mean is about right, and the pulse is missing.
+
+> **Calculation.** Error of the ten networks of each setting, root mean square over the cross-section and time, as a fraction of the exact velocity: One beat: 2.5% to 4.4%; Six beats: 36.2% to 40.8%, of which the first beat alone 15% to 25% and the last 17% to 51%; Oscillations of harmonic 6: 6 in one beat, 6 × 6 = 36 in six beats
 
 **Figure 2.** The network that learns one beat of the flow fails on six, and a longer training removes most of the error. Above, the velocity on the axis: the exact solution (broad pale line) and the ten networks of one setting. Below, the error during training for all networks, with the selected setting highlighted. *Try:* compare six beats with the same network shown the exact velocity, then select the longer training. The settings with harmonics and with causal weights belong to §4 and §6. *Simplified:* very small networks in a made-up straight artery, one optimiser, and the same number of points in all settings, so that six beats have fewer points per beat.
 
@@ -207,7 +216,7 @@ It would be easy to blame the equation for this failure, because §1 has just sh
 | The exact velocity, no equation | 10,000 | constant  |         4.0% to 24.0% |
 | The exact velocity, no equation | 60,000 | falling   |          2.7% to 3.3% |
 
-Smallest and largest error among the ten networks of each row. “Falling” means a steady decrease to a hundredth over the whole training, “constant” the first value throughout.Middle of the ten errors (median) in each row \| First run: 37.9% \| Constant step size: 14.6% \| 60,000 steps: 8.1% \| Exact velocity shown: 45.3% \| The same, constant step size: 8.2% \| The same, 60,000 steps: 3.0% \| Mean flow without the pulse: root of (mean square of the pulsating part ÷ mean square of the whole) = 46.4% \| 60,000 steps, error after the first 10,000: 13% to 30%
+Smallest and largest error among the ten networks of each row. “Falling” means a steady decrease to a hundredth over the whole training, “constant” the first value throughout. [Calculation: Middle of the ten errors (median) in each row: First run: 37.9%; Constant step size: 14.6%; 60,000 steps: 8.1%; Exact velocity shown: 45.3%; The same, constant step size: 8.2%; The same, 60,000 steps: 3.0%; Mean flow without the pulse: root of (mean square of the pulsating part ÷ mean square of the whole) = 46.4%; 60,000 steps, error after the first 10,000: 13% to 30%]
 
 The first test is clear. When the network was shown the exact velocity at the collocation points, it failed as well, with errors of 42% to 46%. The mean flow without any pulse has an error of 46%, so these networks had learned the steady part of the flow and hardly any of the pulse.
 
@@ -217,19 +226,23 @@ The failure on six beats is therefore **no evidence for the conditioning of §1*
 
 The test is worth copying. A known answer exists for some simplified version of most problems, and a fit to it takes one more training.
 
-Before you blame the equation, train the same network on a known answer without the equation, and repeat the training with more steps and a step size that stays large for longer. Look for the cause in the equation and its loss only if the network passes the first test and still fails after a longer training.
+**To remember.** Before you blame the equation, train the same network on a known answer without the equation, and repeat the training with more steps and a step size that stays large for longer. Look for the cause in the equation and its loss only if the network passes the first test and still fails after a longer training.
 
 ### A problem that did not fail
 
-**Our run.** Before the pulse we had tried another case, for which we expected a failure. A bolus with a width of 1 cm moves with the mean velocity through 20 cm of the artery, without spreading. We compared a path of 3 cm with one of 12 cm, each with ten starting values. The size of the networks, the optimiser, and the numbers of points and steps were those of the pulse. All 20 networks succeeded, with errors between 0.4% and 1.3%, over the long path as over the short one. So did ten more over the long path with the causal weights of §6.Error of the ten networks of each setting, root mean square over the segment and time, as a fraction of the exact concentration \| Path of 3 cm (0.25 s): 0.4% to 1.3% \| Path of 12 cm (1 s): 0.6% to 1.2% \| Path of 12 cm with causal weights: 0.6% to 1.1%
+**Our run.** Before the pulse we had tried another case, for which we expected a failure. A bolus with a width of 1 cm moves with the mean velocity through 20 cm of the artery, without spreading. We compared a path of 3 cm with one of 12 cm, each with ten starting values. The size of the networks, the optimiser, and the numbers of points and steps were those of the pulse. All 20 networks succeeded, with errors between 0.4% and 1.3%, over the long path as over the short one. So did ten more over the long path with the causal weights of §6.
+
+> **Calculation.** Error of the ten networks of each setting, root mean square over the segment and time, as a fraction of the exact concentration: Path of 3 cm (0.25 s): 0.4% to 1.3%; Path of 12 cm (1 s): 0.6% to 1.2%; Path of 12 cm with causal weights: 0.6% to 1.1%
 
 The path is long compared with the bolus but short compared with the published example. The bolus crosses 0.6 of its segment, whereas the published networks failed when the wave crossed the domain more than about 1.6 times.
 
-In a further run of ours, added later, the bolus travelled 48 cm in a segment of 60 cm. Nine of the ten networks had errors between 1% and 9%, and one had an error of 30%.Path of 48 cm in a segment of 60 cm, ten networks \| Errors in rising order: 0.8%, 1.5%, 1.7%, 1.9%, 2.0%, 2.0%, 3.3%, 5.8%, 8.8%, 29.8%
+In a further run of ours, added later, the bolus travelled 48 cm in a segment of 60 cm. Nine of the ten networks had errors between 1% and 9%, and one had an error of 30%.
+
+> **Calculation.** Path of 48 cm in a segment of 60 cm, ten networks: Errors in rising order: 0.8%, 1.5%, 1.7%, 1.9%, 2.0%, 2.0%, 3.3%, 5.8%, 8.8%, 29.8%
 
 A transport equation alone does not cause a failure. The errors were larger in the longest run, and there it depended on the starting value whether a network succeeded. We cannot attribute this to the distance alone, because the segment was also three times as long, with the same number of points and steps.
 
-Test your own problem before you add remedies. A small network and a simplified case with a known solution show within minutes whether the training stalls at all.
+**To remember.** Test your own problem before you add remedies. A small network and a simplified case with a known solution show within minutes whether the training stalls at all.
 
 ## 3. Scaling of the equations
 
@@ -239,7 +252,9 @@ A loss has no units. When squared pascals per metre are added to squared metres 
 
 ### Units as hidden weights
 
-Take the artery in SI units, and a network that returns the mean velocity, 0.12 m/s, everywhere, also at the wall. The velocity does not change across the vessel, so there is no friction. The residual is then the full pressure gradient, 209 Pa/m, and its square is about 44,000. The velocity at the wall is wrong by 0.12 m/s, and its square is 0.014. With both weights $\lambda_\mathrm{eq}$ and $\lambda_\mathrm{wall}$ set to one, the equation counts three million times as much as the wall.Residual and wall in SI units, all weights one \| Residual: 208.89² = 43,635 \| Wall: 0.119² = 0.0142 \| Ratio: 3.1 million In millimetres and kilopascals the ratio would be a different one, although the physics is the same.
+Take the artery in SI units, and a network that returns the mean velocity, 0.12 m/s, everywhere, also at the wall. The velocity does not change across the vessel, so there is no friction. The residual is then the full pressure gradient, 209 Pa/m, and its square is about 44,000. The velocity at the wall is wrong by 0.12 m/s, and its square is 0.014. With both weights $\lambda_\mathrm{eq}$ and $\lambda_\mathrm{wall}$ set to one, the equation counts three million times as much as the wall. In millimetres and kilopascals the ratio would be a different one, although the physics is the same.
+
+> **Calculation.** Residual and wall in SI units, all weights one: Residual: 208.89² = 43,635; Wall: 0.119² = 0.0142; Ratio: 3.1 million
 
 A user who writes “all weights are one” has therefore not made a neutral choice. The weights are hidden in the units.
 
@@ -253,7 +268,7 @@ The 8 arises because $G = 8\mu U/R^2$ in this flow. The residual is now a fracti
 
 A second reason concerns the network itself. Its starting weights are chosen on the assumption that inputs are of moderate size, for example with mean zero and variance one [Wang et al. 2023, Section 3 Non-dimensionalization]. A radius between 0 and 0.004 m violates this assumption: all inputs look nearly the same to the first layer, and the network begins as an almost constant function.
 
-Write the equations in dimensionless form before you choose any weight. Otherwise the units choose the weights for you, and the result changes with them.
+**To remember.** Write the equations in dimensionless form before you choose any weight. Otherwise the units choose the weights for you, and the result changes with them.
 
 ### What scaling changes in practice
 
@@ -265,7 +280,7 @@ Write the equations in dimensionless form before you choose any weight. Otherwis
 | Scaled network, loss in SI units |                  0.1% to 0.7% |                             0.02% to 1.39% |
 | Network and loss in SI units     |                  0.4% to 1.9% |                            0.05% to 17.91% |
 
-Smallest and largest value among the ten networks of each version, root mean square over the cross-section. Exact solution as reference.Middle of the ten networks (median) in each version \| Everything scaled: error 0.13% \| Loss in SI units: error 0.15% \| Everything in SI units: error 0.72%
+Smallest and largest value among the ten networks of each version, root mean square over the cross-section. Exact solution as reference. [Calculation: Middle of the ten networks (median) in each version: Everything scaled: error 0.13%; Loss in SI units: error 0.15%; Everything in SI units: error 0.72%]
 
 The residuals are about equally small in all three, at most 2% of the pressure gradient. The errors differ. With everything scaled, all ten networks were accurate to 0.2%. With everything in SI units, half of them were wrong by about 1% or more, and in the worst case the velocity at the wall, and with it the whole profile, was off by 18% of the mean velocity. The equation was satisfied, and the wall was neglected. The imbalance of the loss explains this only in part. It was the same in the second version, where the middle of the ten errors was nearly as small as with everything scaled and the largest was 1.4%. The very large errors appeared only when the inputs and the output of the network were unscaled as well. Other networks of the third version did well. In this easy problem scaling did not make the best network better. It made all ten good, so that the result hardly depended on the starting value.
 
@@ -273,7 +288,7 @@ Published evidence points in the same direction, with a qualification. Wang et a
 
 They also warn that scaling does not resolve all difficulties [Wang et al. 2023, Section 3 Non-dimensionalization]. Even in dimensionless variables the residual contains derivatives, and the derivatives of a function with fine detail can be far larger than the function. The imbalance that remains is the subject of §5.
 
-Scale first, then compare the size of each loss term at the start of training. Terms that still differ by orders of magnitude need weights, and a method that is tested without scaling is not tested fairly.
+**To remember.** Scale first, then compare the size of each loss term at the start of training. Terms that still differ by orders of magnitude need weights, and a method that is tested without scaling is not tested fairly.
 
 ## 4. Spectral bias
 
@@ -287,13 +302,15 @@ Rahaman et al. trained networks on sums of waves and observed that low frequenci
 
 This seems to contradict §1, where the smooth error was the slow one. The two effects are opposed. The squared equation favours fine detail, and the network favours broad shapes. For equations of high order the first effect can dominate, and for functions with much detail the second. In a trained network both ends can therefore suffer, the very smooth and the very detailed part. This is our reading of the two results together.
 
-A bolus of dye shows the second effect. Suppose that it occupies the artery like a bell curve with a width (standard deviation) $\sigma_b$ of 1 cm, in a segment of 20 cm. Written as a sum of waves along the vessel, it contains noticeable parts down to a wavelength of about two widths, here 2 cm.Finest wave in the bolus \| A bell curve of width σ contains waves of k radians per length in proportion to exp(−k²σ²/2) \| This falls to 1% at k = 3.03 ÷ σ, a wavelength of 2π σ ÷ 3.03 = 2.07 σ \| For 1 cm: 2.1 cm, or 10 oscillations over 20 cm. For 3 cm: 3 The network has to learn about ten oscillations over the segment. Wide bolus, few waves: at a width of 3 cm three would suffice.
+A bolus of dye shows the second effect. Suppose that it occupies the artery like a bell curve with a width (standard deviation) $\sigma_b$ of 1 cm, in a segment of 20 cm. Written as a sum of waves along the vessel, it contains noticeable parts down to a wavelength of about two widths, here 2 cm. The network has to learn about ten oscillations over the segment. Wide bolus, few waves: at a width of 3 cm three would suffice.
+
+> **Calculation.** Finest wave in the bolus: A bell curve of width σ contains waves of k radians per length in proportion to exp(−k²σ²/2); This falls to 1% at k = 3.03 ÷ σ, a wavelength of 2π σ ÷ 3.03 = 2.07 σ; For 1 cm: 2.1 cm, or 10 oscillations over 20 cm. For 3 cm: 3
 
 Figure 3 shows the order in which these waves are learned in a simple model. Early in training the curve is too low and too broad. Its peak and its flanks, which carry the arrival time, come last.
 
 **Figure 3.** The broad shape of a bolus is learned first and its fine detail last. The first panel shows the bolus, noisy measurements of it, and the fit after a number of training steps. The second panel shows how much of each wave has been learned. *Try:* increase the number of steps with the plain network, then switch to the encoding and raise its scale from 1 to 15. *Simplified:* this is a formula for the order of learning, and **not** a trained network. The speed of each wave in the plain network is assumed.
 
-Estimate the finest detail that the solution must contain, as a number of oscillations over the domain. If it is more than a few, a plain network will learn it late or not at all, and this can be seen as a curve that is too smooth.
+**To remember.** Estimate the finest detail that the solution must contain, as a number of oscillations over the domain. If it is more than a few, a plain network will learn it late or not at all, and this can be seen as a curve that is too smooth.
 
 ### Encoding of the inputs
 
@@ -309,13 +326,19 @@ The spread has to be chosen with care. If it is too small, the detail is still m
 
 In pulsating flow the frequencies are known, because they are multiples of the heart rate. They need not be drawn at random.
 
-**Our run.** We repeated the six beats of §2 and gave the network the sine and cosine of the first six harmonics of the heartbeat as additional inputs, also of the fifth, which does not occur in this flow. Nothing else was changed. All ten networks now learned the flow, with errors between 3.6% and 6.5% instead of 36% to 41%, in the same 10,000 steps with a falling step size.Six beats with the harmonics 1 to 6 of the heartbeat as inputs \| Ten networks: 3.6% to 6.5% \| Without them: 36.2% to 40.8% The same holds without the equation. Shown the exact velocity, the networks with harmonics had errors of 0.8% to 1.6% instead of 42% to 46%. The plain network can represent the six beats too, and it learned them in a training six times as long (§2). In this example the harmonics thus save training steps.
+**Our run.** We repeated the six beats of §2 and gave the network the sine and cosine of the first six harmonics of the heartbeat as additional inputs, also of the fifth, which does not occur in this flow. Nothing else was changed. All ten networks now learned the flow, with errors between 3.6% and 6.5% instead of 36% to 41%, in the same 10,000 steps with a falling step size. The same holds without the equation. Shown the exact velocity, the networks with harmonics had errors of 0.8% to 1.6% instead of 42% to 46%. The plain network can represent the six beats too, and it learned them in a training six times as long (§2). In this example the harmonics thus save training steps.
 
-Two limits remain. The wall is fitted poorly even in the successful networks: there the velocity was wrong by 8% to 18% of the mean velocity, against 7% to 12% for a single beat and 12% to 27% for the plain network after 60,000 steps.Velocity at the wall, which should be zero, root mean square over time, as a fraction of the mean velocity \| Six beats: 29% to 43% \| One beat: 7% to 12% \| Six beats, harmonics as inputs: 8% to 18% \| Six beats, 60,000 steps: 12% to 27% In addition, exact harmonics present every beat to the network in the same form. In a further run the heart rate was 5% higher than the one supplied, so that this was no longer true. The errors rose to between 10% and 18%, still far below those of the plain network.Six beats, harmonics as inputs, heart rate of the flow 5% higher than that of the inputs \| Ten networks: 9.9% to 17.8% A heart rate that changes from beat to beat was not tested.
+> **Calculation.** Six beats with the harmonics 1 to 6 of the heartbeat as inputs: Ten networks: 3.6% to 6.5%; Without them: 36.2% to 40.8%
+
+Two limits remain. The wall is fitted poorly even in the successful networks: there the velocity was wrong by 8% to 18% of the mean velocity, against 7% to 12% for a single beat and 12% to 27% for the plain network after 60,000 steps. In addition, exact harmonics present every beat to the network in the same form. In a further run the heart rate was 5% higher than the one supplied, so that this was no longer true. The errors rose to between 10% and 18%, still far below those of the plain network. A heart rate that changes from beat to beat was not tested.
+
+> **Calculation.** Velocity at the wall, which should be zero, root mean square over time, as a fraction of the mean velocity: Six beats: 29% to 43%; One beat: 7% to 12%; Six beats, harmonics as inputs: 8% to 18%; Six beats, 60,000 steps: 12% to 27%
+
+> **Calculation.** Six beats, harmonics as inputs, heart rate of the flow 5% higher than that of the inputs: Ten networks: 9.9% to 17.8%
 
 For PINNs the effect was large in published recipes. In the study of §3, removing the encoding raised the error from 0.058% to 44% [Wang et al. 2023, Table 2] on the Allen–Cahn equation, a standard test with reaction and diffusion, and from 1.0% to 43% [Wang et al. 2023, Table 3] on transport at high speed. But an encoding does not repair everything. For a one-dimensional wave equation Wang et al. tested their own encodings, without reporting repeated runs, and found that encodings alone left the error at 100% [Wang et al. 2020c, Table 1]. Only separate encodings for space and time together with automatic weights of the loss terms reduced it to 0.1% [Wang et al. 2020c, Table 1]. Two causes were present, and removing one of them showed little or no improvement: with automatic weights alone the error was still 88% [Wang et al. 2020c, Table 1].
 
-Supply the frequencies that the physics prescribes, such as the harmonics of the heartbeat, and no higher ones than the data can support. If the encoding alone does not help, another cause may be hiding its effect.
+**To remember.** Supply the frequencies that the physics prescribes, such as the harmonics of the heartbeat, and no higher ones than the data can support. If the encoding alone does not help, another cause may be hiding its effect.
 
 ## 5. Weights of the loss terms
 
@@ -359,21 +382,25 @@ Balancing the gradients did not reduce the error of the tension in this test, an
 
 A possible reason for the harm is noise. Jekic et al. estimated the viscosity from synthetic noisy measurements, for Burgers’ equation and for the Navier–Stokes equations of a decaying vortex, and report that automatic weights tended to fail with noisy data [Jekic et al. 2025, Section 6 Conclusion]. They suspect that a data term with a growing weight makes it more profitable to fit the noise than to respect the equation [Jekic et al. 2025, Section 5.2 2D Taylor-Green Vortex]. In the same study, however, automatic weights were necessary for acceptable results [Jekic et al. 2025, Section 4.2 2D Taylor-Green Vortex, ‘4.2.1 Specific experimental setup’] for the vortex, whereas for Burgers’ equation the best results came without them [Jekic et al. 2025, Table 3]. Whether they help cannot be told in advance from these studies.
 
-Begin with scaled equations and a small search over fixed weights, made on a synthetic case whose answer you know. Use automatic weights if one term still stalls. With noisy measurements, watch the weight of the data term, because it may grow until the network fits the noise.
+**To remember.** Begin with scaled equations and a small search over fixed weights, made on a synthetic case whose answer you know. Use automatic weights if one term still stalls. With noisy measurements, watch the weight of the data term, because it may grow until the network fits the noise.
 
 Gradients that point in opposite directions
 
 Weights change the length of a gradient but not its direction. If two gradients form an obtuse angle and one of them is much longer, a step against their sum mainly follows the longer one and can make the other term worse.
 
-A calculation with two parameters shows this. Let the gradient of the wall term be $(1, 0)$, and let the gradient of the residual be ten times as long and form an angle of 120° with it. A small step $\eta$ against the sum of both reduces the residual term, but it *raises* the wall term by $4\eta$.A step along the sum of two gradients \| Residual gradient: 10 × (cos 120°, sin 120°) = (−5, 8.66) \| Sum: (1 − 5, 8.66) = (−4, 8.66) \| Change of the wall loss: −η × (1, 0) · (−4, 8.66) = +4η Figure 4 shows the step.
+A calculation with two parameters shows this. Let the gradient of the wall term be $(1, 0)$, and let the gradient of the residual be ten times as long and form an angle of 120° with it. A small step $\eta$ against the sum of both reduces the residual term, but it *raises* the wall term by $4\eta$. Figure 4 shows the step.
 
-Weights that make the two gradients equally long prevent this, because the sum of two equally long gradients opposes neither of them. They do not remove the conflict. At 120° each term then falls only half as fast as it would alone, and at 180° neither moves.Two gradients of length 1 at an angle \| Fall of each loss per step, as a fraction of its fall alone: 1 + cos(angle) \| 120°: 1 − 0.5 = 0.5 \| 180°: 1 − 1 = 0 With three or more terms, two of them together can still outweigh a third.
+> **Calculation.** A step along the sum of two gradients: Residual gradient: 10 × (cos 120°, sin 120°) = (−5, 8.66); Sum: (1 − 5, 8.66) = (−4, 8.66); Change of the wall loss: −η × (1, 0) · (−4, 8.66) = +4η
+
+Weights that make the two gradients equally long prevent this, because the sum of two equally long gradients opposes neither of them. They do not remove the conflict. At 120° each term then falls only half as fast as it would alone, and at 180° neither moves. With three or more terms, two of them together can still outweigh a third.
+
+> **Calculation.** Two gradients of length 1 at an angle: Fall of each loss per step, as a fraction of its fall alone: 1 + cos(angle); 120°: 1 − 0.5 = 0.5; 180°: 1 − 1 = 0
 
 **Figure 4.** A step against the sum of two gradients can increase one of the losses. The arrows show the gradient of the wall term, the gradient of the residual term, their sum (dashed), and the sum after the opposing parts were removed. *Try:* reduce the angle below 90°, where the conflict disappears. *Simplified:* two parameters instead of thousands, and only infinitesimally small steps.
 
 One group of methods removes the opposing part before the step. In the simplest version each of two conflicting gradients is projected onto the plane perpendicular to the other [Yu et al. 2020, Abstract]. It was introduced for networks with several tasks. Related methods for PINNs guarantee that the step does not oppose any of the terms [Liu et al. 2024a, Abstract]. A study of optimisers (§7) judges the gains of such methods as incremental [Wang et al. 2025a, Section 5 Gradient Alignment in Quasi Second-Order Optimization]. Its authors recommend an optimiser of another kind, so this is not an independent verdict.
 
-If one loss term rises whenever another falls, compare the lengths and the directions of their gradients. Weights can correct unequal lengths, but they cannot remove opposite directions. Impose the wall condition exactly if this is possible (see Lecture 4), so that its term disappears.
+**To remember.** If one loss term rises whenever another falls, compare the lengths and the directions of their gradients. Weights can correct unequal lengths, but they cannot remove opposite directions. Impose the wall condition exactly if this is possible (see Lecture 4), so that its term disappears.
 
 ## 6. Order of time
 
@@ -397,19 +424,25 @@ $$
 
 As long as the earlier losses are large, the exponential is almost zero, and slice $i$ hardly contributes. When they have become small, the weight approaches one. The number $\varepsilon$ sets how small they must become. The weights are calculated from the present losses and then treated as constants, so the optimiser cannot gain anything by making early losses large.
 
-Let the bolus travel along the artery for one second, divided into four slices of 0.25 s. In each slice it moves by 3 cm. Early in training the four losses may be 0.5, 0.4, 0.3, and 0.2 (values chosen by us). With $\varepsilon = 10$ the second weight is $e^{-5}$, about 0.007, and the fourth is $e^{-12}$, about six millionths. Only the first slice is trained. When its loss has fallen to 0.005, the second weight rises to 0.95, and the second slice joins.Causal weights of four slices, ε = 10 \| Slice 2: e to the power −10 × 0.5 = 0.0067 \| Slice 3: e to the power −10 × 0.9 = 0.00012 \| Slice 4: e to the power −10 × 1.2 = 0.0000061 \| Slice 2 later: e to the power −10 × 0.005 = 0.95 \| Path in one slice: 11.9 cm/s × 0.25 s = 3.0 cm Figure 5 shows the rule.
+Let the bolus travel along the artery for one second, divided into four slices of 0.25 s. In each slice it moves by 3 cm. Early in training the four losses may be 0.5, 0.4, 0.3, and 0.2 (values chosen by us). With $\varepsilon = 10$ the second weight is $e^{-5}$, about 0.007, and the fourth is $e^{-12}$, about six millionths. Only the first slice is trained. When its loss has fallen to 0.005, the second weight rises to 0.95, and the second slice joins. Figure 5 shows the rule.
+
+> **Calculation.** Causal weights of four slices, ε = 10: Slice 2: e to the power −10 × 0.5 = 0.0067; Slice 3: e to the power −10 × 0.9 = 0.00012; Slice 4: e to the power −10 × 1.2 = 0.0000061; Slice 2 later: e to the power −10 × 0.005 = 0.95; Path in one slice: 11.9 cm/s × 0.25 s = 3.0 cm
 
 **Figure 5.** Later slices of time wait until the earlier ones are right. Above, the position of the bolus in the middle of each slice. Below, the loss of each slice and the weight that follows from the rule. *Try:* reduce the loss of the first slice to 0.005 and watch the second weight rise, then increase $\varepsilon$ to 100. *Simplified:* the losses are set by hand, and no network is trained.
 
 The choice of $\varepsilon$ is delicate. A very small value can leave the late times badly trained, and a large one makes training difficult, because the early losses must become very small before anything else is trained [Wang et al. 2022a, Section 3 Causal training for physics-informed neural networks, ‘Sensitivity on the causa…]. The authors therefore increase it in stages [Wang et al. 2022a, Section 3 Causal training for physics-informed neural networks, ‘Sensitivity on the causa…]. The weights also serve as a check: if some of them are still close to zero at the end, the late times were never trained.
 
-Record the residual for each slice of time, and not only its sum. Late slices that are finished while early ones are not are a sign of this failure.
+**To remember.** Record the residual for each slice of time, and not only its sum. Late slices that are finished while early ones are not are a sign of this failure.
 
 ### Alone and within a full recipe
 
-The evidence has two halves that belong together. In the first, causal weights were the only change. On the Allen–Cahn equation the error fell from 50% [Wang et al. 2022a, Table 1] to 0.14% [Wang et al. 2022a, Table 1], a factor of about 350Gain of causal weights alone \| 0.498 ÷ 0.00143 = 348, without another change of the method [Wang et al. 2022a, Section 3 Causal training for physics-informed neural networks, ‘A simple re-formulation’]. The training was not equally long, however: 200,000 steps for the first network [Wang et al. 2022a, Section 2 Physics-informed neural networks (PINNs), ‘An illustrative example’] and 300,000 for the second [Wang et al. 2022a, Section 3 Causal training for physics-informed neural networks, ‘A simple re-formulation’]. The loss of the first had barely changed after the first few thousand steps [Wang et al. 2022a, Section 2 Physics-informed neural networks (PINNs), ‘An illustrative example’], so the additional steps are unlikely to explain the difference.
+The evidence has two halves that belong together. In the first, causal weights were the only change. On the Allen–Cahn equation the error fell from 50% [Wang et al. 2022a, Table 1] to 0.14% [Wang et al. 2022a, Table 1], a factor of about 350, without another change of the method [Wang et al. 2022a, Section 3 Causal training for physics-informed neural networks, ‘A simple re-formulation’]. The training was not equally long, however: 200,000 steps for the first network [Wang et al. 2022a, Section 2 Physics-informed neural networks (PINNs), ‘An illustrative example’] and 300,000 for the second [Wang et al. 2022a, Section 3 Causal training for physics-informed neural networks, ‘A simple re-formulation’]. The loss of the first had barely changed after the first few thousand steps [Wang et al. 2022a, Section 2 Physics-informed neural networks (PINNs), ‘An illustrative example’], so the additional steps are unlikely to explain the difference.
 
-In the second half, causal weights were removed from a complete recipe that also contained an encoding of the input and automatic weights of the terms (Wang et al. 2023). The error then rose by a factor of 1.5 to 2.7.Loss of accuracy without causal weights \| Allen–Cahn: 0.159 ÷ 0.0584 = 2.7 \| Transport: 1.49 ÷ 1.02 = 1.5 \| Kuramoto–Sivashinsky: 0.0258 ÷ 0.0142 = 1.8
+> **Calculation.** Gain of causal weights alone: 0.498 ÷ 0.00143 = 348
+
+In the second half, causal weights were removed from a complete recipe that also contained an encoding of the input and automatic weights of the terms (Wang et al. 2023). The error then rose by a factor of 1.5 to 2.7.
+
+> **Calculation.** Loss of accuracy without causal weights: Allen–Cahn: 0.159 ÷ 0.0584 = 2.7; Transport: 1.49 ÷ 1.02 = 1.5; Kuramoto–Sivashinsky: 0.0258 ÷ 0.0142 = 1.8
 
 | Equation              |                    Complete recipe |             Without causal weights |
 |:----------------------|-----------------------------------:|-----------------------------------:|
@@ -421,9 +454,11 @@ Error with and without causal weights in one recipe. The third equation describe
 
 Both studies come from the same group, which introduced the method. Together they suggest that several remedies act on the same failure, so that the last one added contributes little. This is our reading, and the authors do not test it.
 
-**Our run.** We tried causal weights on the six beats of §2, with 24 slices and nothing else changed. They did not rescue the training. In a first trial $\varepsilon$ began at 0.001, which proved so small that no slice was ever held back noticeably. The errors were as before, 35% to 41%. In a second trial it began at 0.1, and the errors ranged from 36% to 85%.Six beats with causal weights, 24 slices \| First trial, ε from 0.001: 35.2% to 41.4% \| Second trial, ε from 0.1: 35.5% to 84.9% \| Second trial, first beat alone: 9% to 15%, last beat alone: 46% to 76% The first beat did become more accurate than without the weights, with errors of 9% to 15% instead of 15% to 25%. But the early slices never became accurate enough for the later ones to join fully. Both trials had the length and the falling step size of the first run, which §2 identified as the reason for its failure. Causal weights do not remove this cause, and because they hold back late slices, they may need even more steps. The trials therefore show only that the weights are no substitute for a sufficient training.
+**Our run.** We tried causal weights on the six beats of §2, with 24 slices and nothing else changed. They did not rescue the training. In a first trial $\varepsilon$ began at 0.001, which proved so small that no slice was ever held back noticeably. The errors were as before, 35% to 41%. In a second trial it began at 0.1, and the errors ranged from 36% to 85%. The first beat did become more accurate than without the weights, with errors of 9% to 15% instead of 15% to 25%. But the early slices never became accurate enough for the later ones to join fully. Both trials had the length and the falling step size of the first run, which §2 identified as the reason for its failure. Causal weights do not remove this cause, and because they hold back late slices, they may need even more steps. The trials therefore show only that the weights are no substitute for a sufficient training.
 
-Judge a remedy by what it adds to the training you already have. A large factor against a plain network says little about its value in a recipe with other remedies.
+> **Calculation.** Six beats with causal weights, 24 slices: First trial, ε from 0.001: 35.2% to 41.4%; Second trial, ε from 0.1: 35.5% to 84.9%; Second trial, first beat alone: 9% to 15%, last beat alone: 46% to 76%
+
+**To remember.** Judge a remedy by what it adds to the training you already have. A large factor against a plain network says little about its value in a recipe with other remedies.
 
 ### Short intervals instead
 
@@ -431,7 +466,7 @@ The simplest way to respect the order of time is to train on a short interval, t
 
 In the artery a wrong start fades with a time constant of 0.84 s, about one beat (see Lecture 1 §5). Errors at the end of one beat are therefore largely forgotten after the next few. For flow in a vessel, training beat by beat is a natural division. For the bolus, which keeps its shape and position, nothing is forgotten.
 
-For a long interval, train a sequence of short ones before you build a more elaborate loss. Check the state at each transition, because the next interval treats it as exact.
+**To remember.** For a long interval, train a sequence of short ones before you build a more elaborate loss. Check the state at each transition, because the next interval treats it as exact.
 
 ## 7. Optimisers
 
@@ -459,7 +494,7 @@ Rathore et al. compared the three possibilities on transport, reaction, and wave
 | Wang, Allen–Cahn               | 0.0022% [Wang et al. 2025a, Table 3] |                              0.0023% |  1.00 |
 | Wang, Korteweg–De Vries        |  0.070% [Wang et al. 2025a, Table 3] |                               0.073% |  0.96 |
 
-Error with and without a phase of L-BFGS. The ratio is the error with Adam alone divided by the error with both, and a value above 1 means that L-BFGS helped. The equations of the two studies are not the same, also where they bear the same name.Ratios from the printed errors \| Rathore: 5.96 ÷ 0.419 = 14.2, 2.12 ÷ 1.92 = 1.10, 34.9 ÷ 5.52 = 6.3 \| Wang: 5.15 ÷ 5.08 = 1.01, 8.20 ÷ 8.20 = 1.00, 2.24 ÷ 2.25 = 1.00, 7.04 ÷ 7.33 = 0.96
+Error with and without a phase of L-BFGS. The ratio is the error with Adam alone divided by the error with both, and a value above 1 means that L-BFGS helped. The equations of the two studies are not the same, also where they bear the same name. [Calculation: Ratios from the printed errors: Rathore: 5.96 ÷ 0.419 = 14.2, 2.12 ÷ 1.92 = 1.10, 34.9 ÷ 5.52 = 6.3; Wang: 5.15 ÷ 5.08 = 1.01, 8.20 ÷ 8.20 = 1.00, 2.24 ÷ 2.25 = 1.00, 7.04 ÷ 7.33 = 0.96]
 
 The conditions of the two studies differ in almost every respect.
 
@@ -475,7 +510,7 @@ Conditions of the two comparisons. The entry “encodings” refers to the desig
 
 Our reading is this. In the first study conditioning limited the training. The network was plain, no other remedy was present, and the errors with Adam were between 2% and 35%. L-BFGS could remove this limit, and it did so on two of three equations. In the second study other remedies had already brought the errors below 0.1%, and whatever remained was not removed by L-BFGS. Neither study tests this explanation. The details of the L-BFGS phase in the second study, above all its number of steps and whether the points were kept fixed, are missing in the text we hold, so a poorly tuned phase cannot be excluded either.
 
-Try L-BFGS after Adam if a plain network has stalled at an error of some per cent, with fixed points and double precision. If other remedies are already in place and the error is small, do not expect a gain from it.
+**To remember.** Try L-BFGS after Adam if a plain network has stalled at an error of some per cent, with fixed points and double precision. If other remedies are already in place and the error is small, do not expect a gain from it.
 
 ### Methods that use more of the curvature
 
@@ -483,11 +518,15 @@ Even L-BFGS does not finish the task. In the first study it stopped before the e
 
 A *natural gradient* measures a step by the change of the network’s output and not by the change of its parameters. How the change of the output is measured matters. Müller and Zeinhofer use the curvature of the loss itself, regarded as a function of the output [Müller and Zeinhofer 2023, 1. Introduction], and call their method the *energy natural gradient*. For small networks the step can be calculated exactly. With 257 parameters [Müller and Zeinhofer 2023, 4.1. Poisson Equation] on the two-dimensional Poisson equation with a known solution, the median error over ten starting values was 0.000024% [Müller and Zeinhofer 2023, 4.1. Poisson Equation], against 0.11% with Adam, which was given 400 times as many steps [Müller and Zeinhofer 2023, 4.1. Poisson Equation]. A natural gradient with a general measure of the output, which does not take the loss into account, did not converge at all [Müller and Zeinhofer 2023, 4.1. Poisson Equation] in the same test. The calculation of each step grows with the cube of the number of parameters, so this exact form is limited to small networks. It also depends on precision. In a repetition on the same equation, by authors who recommend another optimiser, the error of this method with 256 hidden units, reported as the best result over ten starting values, was 16% in single precision and 0.00006% in double precision [Wang et al. 2025a, Table 2].
 
-SOAP comes from the training of large networks. It estimates the curvature for each layer of the network from an average over many recent steps, so it tolerates points that change from step to step. In the second study of the tables above it had a smaller error than Adam on all ten equations, by a factor between 1.9 and 19.Error with Adam divided by the error with SOAP, ten equations \| wave 6.4, Burgers 2.0, Allen–Cahn 6.4, Korteweg–De Vries 2.1, Kuramoto–Sivashinsky 1.9, Grey–Scott 19.2, Ginzburg–Landau 3.1, cavity 8.1, Kolmogorov 6.4, Rayleigh–Taylor 14.0 The largest improvement was on a pair of reacting substances, from 0.36% to 0.019% [Wang et al. 2025a, Table 3]. On two of the ten equations another optimiser of the same family, Muon, was better. The training took about twice as long [Wang et al. 2025a, Section 6 Experiments, ‘Computational costs’] on the same type of graphics processor [Wang et al. 2025a, Table 7], with a range from 1.1 to 3.9 times over the ten equations,Training time with SOAP divided by the time with Adam, ten equations \| smallest, Rayleigh–Taylor: 21.73 h ÷ 20.23 h = 1.1 \| largest, Allen–Cahn: 5.83 h ÷ 1.48 h = 3.9 and the authors tested it within their own recipe.
+SOAP comes from the training of large networks. It estimates the curvature for each layer of the network from an average over many recent steps, so it tolerates points that change from step to step. In the second study of the tables above it had a smaller error than Adam on all ten equations, by a factor between 1.9 and 19. The largest improvement was on a pair of reacting substances, from 0.36% to 0.019% [Wang et al. 2025a, Table 3]. On two of the ten equations another optimiser of the same family, Muon, was better. The training took about twice as long [Wang et al. 2025a, Section 6 Experiments, ‘Computational costs’] on the same type of graphics processor [Wang et al. 2025a, Table 7], with a range from 1.1 to 3.9 times over the ten equations, and the authors tested it within their own recipe.
+
+> **Calculation.** Error with Adam divided by the error with SOAP, ten equations: wave 6.4, Burgers 2.0, Allen–Cahn 6.4, Korteweg–De Vries 2.1, Kuramoto–Sivashinsky 1.9, Grey–Scott 19.2, Ginzburg–Landau 3.1, cavity 8.1, Kolmogorov 6.4, Rayleigh–Taylor 14.0
+
+> **Calculation.** Training time with SOAP divided by the time with Adam, ten equations: smallest, Rayleigh–Taylor: 21.73 h ÷ 20.23 h = 1.1; largest, Allen–Cahn: 5.83 h ÷ 1.48 h = 3.9
 
 These methods show that much of the remaining error of a PINN is an error of training. The networks did not become larger, and their errors fell by large factors.
 
-Compare optimisers at equal computing time and in double precision. A step of a curvature method can cost as much as hundreds of simpler ones, and its advantage can vanish in single precision.
+**To remember.** Compare optimisers at equal computing time and in double precision. A step of a curvature method can cost as much as hundreds of simpler ones, and its advantage can vanish in single precision.
 
 ## 8. Preconditioning
 
@@ -505,11 +544,13 @@ $$
 
 Without a preconditioner, $P$ is the identity, and the loss is that of the residual. With the exact inverse it becomes the comparison with the solution [Wen et al. 2026, Section 1 Introduction, ‘Preconditioned Physics-Informed Training’], for which every curvature is one. The exact inverse would be pointless, since applying it means solving the problem. An approximation between the two is sufficient.
 
-For the artery with 40 rings we mix the two extremes and take 95% of the identity and 5% of the inverse, after scaling the matrix so that its largest eigenvalue is one. The largest curvature remains at one. The smallest was 1 divided by 1,107, squared. The share of the inverse adds 0.05 before the square, so it becomes about 0.051 squared. The condition number of the loss falls from 1.2 million to about 390, and with 10% of the inverse to about 98.Condition number with a share of the inverse \| 5%: 0.95 ÷ 1,107 + 0.05 = 0.05086, and 1 ÷ 0.05086² = 387 \| 10%: 0.90 ÷ 1,107 + 0.10 = 0.10081, and 1 ÷ 0.10081² = 98 The third curve in Figure 1 shows this.
+For the artery with 40 rings we mix the two extremes and take 95% of the identity and 5% of the inverse, after scaling the matrix so that its largest eigenvalue is one. The largest curvature remains at one. The smallest was 1 divided by 1,107, squared. The share of the inverse adds 0.05 before the square, so it becomes about 0.051 squared. The condition number of the loss falls from 1.2 million to about 390, and with 10% of the inverse to about 98. The third curve in Figure 1 shows this.
+
+> **Calculation.** Condition number with a share of the inverse: 5%: 0.95 ÷ 1,107 + 0.05 = 0.05086, and 1 ÷ 0.05086² = 387; 10%: 0.90 ÷ 1,107 + 0.10 = 0.10081, and 1 ÷ 0.10081² = 98
 
 The calculation explains why a rough approximation helps so much. The smooth errors are the ones with nearly vanishing curvature, and any share of the inverse lifts exactly these. In practice the approximate inverse comes from multigrid, a classical method that corrects the smooth part of an error on coarser grids. One can also describe the transformation in the language of §7: the optimiser stays the same, and the curvature is corrected in the loss.
 
-If your equation already has a fast classical solver on a grid, use its preconditioner inside the loss. A rough one is enough, because the smooth errors are corrected first.
+**To remember.** If your equation already has a fast classical solver on a grid, use its preconditioner inside the loss. A rough one is enough, because the smooth errors are corrected first.
 
 ### Results for three equations
 
@@ -529,7 +570,7 @@ One observation returns to the question of §1, how much of the difficulty belon
 
 The limits are those of the classical method. For problems dominated by transport, or for waves of high frequency, good preconditioners are often not available [Wen et al. 2026, Section 4 Conclusion and Limitations], and the study tested none. The steady flow in the artery is therefore a good candidate, and the bolus of contrast agent is not. A PINN of Lecture 1 has no grid and no matrix. Using the method there would require evaluating the network on a grid.
 
-Consider a preconditioned loss when an operator is trained on a grid and its equation is steady and dominated by diffusion or friction. For transport, look to the order of time (§6) first.
+**To remember.** Consider a preconditioned loss when an operator is trained on a grid and its equation is steady and dominated by diffusion or friction. For transport, look to the order of time (§6) first.
 
 ## 9. Placement of points
 
@@ -552,9 +593,11 @@ Mean error for four of ten placements. RAD is the authors’ own method. Burgers
 
 For the wave, the largest step in the table lies between the second and the third row. Merely drawing the points again reduced the error from 68% to 0.72%. For Burgers’ equation it reduced the error eightfold, and following the residual brought a much larger further gain. New points close the gaps in which an error could hide, and over the whole training the network sees far more places. New points in every step exclude an optimiser such as L-BFGS, which needs a set that stays fixed for a while (§7). A compromise is to change the points only from time to time. For RAD on Burgers’ equation the authors drew new points every 2,000 steps, of which 1,000 were steps of Adam and 1,000 of L-BFGS [Wu et al. 2022, Section 3.3 Burgers’ equation].
 
-A comparison of a clever placement with a fixed grid therefore exaggerates its benefit. Against the grid, RAD is better by a factor of about 700 on Burgers’ equation, and against new random points by a factor of about 85.Gain of RAD on Burgers’ equation \| Against the grid: 13.7 ÷ 0.02 = 685 \| Against new random points: 1.69 ÷ 0.02 = 84.5 (0.02% is printed with one digit, so both are rough) On the smooth problem the two are equal within their variation.
+A comparison of a clever placement with a fixed grid therefore exaggerates its benefit. Against the grid, RAD is better by a factor of about 700 on Burgers’ equation, and against new random points by a factor of about 85. On the smooth problem the two are equal within their variation.
 
-Draw new random points during training as a default with Adam, and compare every adaptive method with this baseline and not with a fixed grid.
+> **Calculation.** Gain of RAD on Burgers’ equation: Against the grid: 13.7 ÷ 0.02 = 685; Against new random points: 1.69 ÷ 0.02 = 84.5 (0.02% is printed with one digit, so both are rough)
+
+**To remember.** Draw new random points during training as a default with Adam, and compare every adaptive method with this baseline and not with a fixed grid.
 
 ### Points that follow the residual
 
@@ -564,7 +607,7 @@ Two conditions limit the result. The authors chose a rather small number of poin
 
 The residual is only a guide. It is large where the equation is violated, which is not always where the error is large, as Lecture 1 §5 explains. A region with a wrong but smooth velocity attracts no points.
 
-Let points follow the residual if the solution has fronts or thin layers whose place is not known in advance. If you know the place, such as the wall of a vessel, simply put more points there.
+**To remember.** Let points follow the residual if the solution has fronts or thin layers whose place is not known in advance. If you know the place, such as the wall of a vessel, simply put more points there.
 
 One network for each part of the domain
 
@@ -572,7 +615,7 @@ A related idea divides the domain, and not only the points. Each part receives i
 
 The division also has a price. Hu et al. analysed both effects: simpler parts are easier to learn, but each network sees fewer points and is more prone to overfitting [Hu et al. 2021b, Abstract]. On five equations (Korteweg–De Vries, heat, transport, Poisson, and Euler) the divided networks were better, equal, or worse, depending on the problem and on the way of dividing.
 
-Divide the domain if the solution has different character in different parts, for example along a vessel with a narrowing. For a smooth solution with few points, a single network is the safer choice.
+**To remember.** Divide the domain if the solution has different character in different parts, for example along a vessel with a narrowing. For a smooth solution with few points, a single network is the safer choice.
 
 ## 10. From symptom to cause
 
@@ -593,7 +636,7 @@ A single number for the loss is not enough. The following records cost little an
 
 With a reference solution the error can be recorded as well. It is worth constructing one. For a simplified case of the same problem, such as steady flow in a straight vessel, the exact solution is often known, and a training that fails there will not succeed on the harder case.
 
-Record the terms separately from the first run on. The sum of the loss hides exactly the information that distinguishes one cause from another.
+**To remember.** Record the terms separately from the first run on. The sum of the loss hides exactly the information that distinguishes one cause from another.
 
 ### A table of symptoms
 
@@ -617,15 +660,17 @@ From symptom to first change. “Own run” refers to the small trainings of thi
 
 The rows are not exclusive. In several studies above, two causes were present, and removing one of them changed nothing visible. If a change that should help does not, keep it in mind and combine it with the next one before discarding it.
 
-The six beats of §2 illustrate the use of the table. The code was correct, because the same program learned one beat, and the equations were scaled. The residual as a whole stayed at 70% to 80% of the pressure gradient, so the late times did not look finished while they were wrong. The output was far too smooth, with the pulse missing for whole beats. Three rows of the table apply. The network also failed on the exact velocity without the equation (§2). The step size had become small, and with six times as many steps the plain network learned the flow. The output lacked the fast changes, and with the known harmonics as inputs ten networks learned it in the original number of steps. The wall was not fitted well either, with errors of about 30% to 40% of the mean velocity. A search that began there would have tried higher weights first. In a further run of ours, with ten starting values and weights of 100 for the wall and the start, the velocity at the wall was wrong by only 1% to 3% of the mean velocity, but the error of the whole velocity rose to between 44% and 54%.Six beats, weights of the wall and the start 100 instead of 1 \| Velocity at the wall: 1% to 3% of the mean velocity \| Error of the velocity: 44.1% to 53.9%
+The six beats of §2 illustrate the use of the table. The code was correct, because the same program learned one beat, and the equations were scaled. The residual as a whole stayed at 70% to 80% of the pressure gradient, so the late times did not look finished while they were wrong. The output was far too smooth, with the pulse missing for whole beats. Three rows of the table apply. The network also failed on the exact velocity without the equation (§2). The step size had become small, and with six times as many steps the plain network learned the flow. The output lacked the fast changes, and with the known harmonics as inputs ten networks learned it in the original number of steps. The wall was not fitted well either, with errors of about 30% to 40% of the mean velocity. A search that began there would have tried higher weights first. In a further run of ours, with ten starting values and weights of 100 for the wall and the start, the velocity at the wall was wrong by only 1% to 3% of the mean velocity, but the error of the whole velocity rose to between 44% and 54%.
 
-Change one thing at a time, in the order of the table, and compare over several starting values. If nothing helps, shorten or simplify the problem until training succeeds, and then return step by step.
+> **Calculation.** Six beats, weights of the wall and the start 100 instead of 1: Velocity at the wall: 1% to 3% of the mean velocity; Error of the velocity: 44.1% to 53.9%
+
+**To remember.** Change one thing at a time, in the order of the table, and compare over several starting values. If nothing helps, shorten or simplify the problem until training succeeds, and then return step by step.
 
 ### When training is the wrong tool
 
 Before a long search for the right recipe, one question should be asked: does the problem need a network? For the steady and the pulsating flow of this lecture a classical solver has no difficulty at all. The matrix with 40 rings is solved directly in a fraction of a second. A PINN is of interest where measurements have to be combined with the equation, or where unknown parameters are sought (see Lecture 1 §3). If the shape and the boundary conditions are known, however, a solver with an optimiser should be tried first (see Lecture 6 §6).
 
-Solve the forward problem classically if you can, and use it to test your training. Keep the effort of a PINN for problems in which data or unknown parameters are part of the task and a solver with an optimiser does not suffice, for example because a boundary condition is missing.
+**To remember.** Solve the forward problem classically if you can, and use it to test your training. Keep the effort of a PINN for problems in which data or unknown parameters are part of the task and a solver with an optimiser does not suffice, for example because a boundary condition is missing.
 
 ## 11. Summary
 
@@ -645,7 +690,7 @@ The published remedies act on different causes, and their success depends on wha
 - A preconditioned loss removed most of the difficulty for steady problems on a grid.
 - Drawing new random points gave most of the gain of adaptive placement for a wave with several frequencies, and a small part of it for a steep front.
 
-First find the cause, then choose the remedy. Begin with what is simple and has a clear reason: correct code, dimensionless equations, enough training steps, known frequencies, short intervals, and new random points.
+**To remember.** First find the cause, then choose the remedy. Begin with what is simple and has a clear reason: correct code, dimensionless equations, enough training steps, known frequencies, short intervals, and new random points.
 
 ## 12. Open questions
 
@@ -655,7 +700,7 @@ First find the cause, then choose the remedy. Begin with what is simple and has 
 - **Preconditioner and curvature method together.** Below a certain condition number the network itself seems to limit the training, and this is what curvature methods address. Whether the two gains add up is unknown to us.
 - **Vessels.** The comparisons in this lecture use simple domains, mostly in one or two dimensions. In the papers we read, none of the remedies was compared systematically on flow in a realistic vessel.
 
-Treat results on standard equations as candidates for your own problem and not as recommendations. The question that matters for a vessel, which remedy helps on a three-dimensional shape with noisy measurements, has hardly been examined.
+**To remember.** Treat results on standard equations as candidates for your own problem and not as recommendations. The question that matters for a vessel, which remedy helps on a three-dimensional shape with noisy measurements, has hardly been examined.
 
 ## 13. Check yourself
 
@@ -686,10 +731,10 @@ Answers
 
 1.  The curvatures of the second loss are the squares of the eigenvalues of $A$. The step size is limited by the largest of them, which belongs to jagged errors, and this step is far too small for the smooth errors with their tiny curvature. With a step safely below the limit, the jagged errors fade at once and the smooth, large-scale part disappears last.
 2.  The equation says only how one state follows from the previous one. A concentration of zero everywhere, for example, has no residual. That the state is wrong follows only from the beginning, and if the beginning has not been learned yet, nothing in the residual at late times shows this.
-3.  The largest eigenvalue is $4 \times 100^2 = 40{,}000$ and the smallest 5.78, so the matrix has a condition number of about 6,900 and the loss one of about 48 million. The steps are 1.15 times this, about 55 million.100 rings \| 40,000 ÷ 5.78 = 6,920 \| Squared: 48 million, times 1.15 = 55 million
-4.  The gradient is $8\mu U/R^2 = 8 \times 0.0035 \times 0.05 / 0.001^2 = 1{,}400$ Pa/m. The squares are about 2 million and 0.0025, so the ratio is about 800 million.Vessel of 1 mm radius in SI units \| 1,400² = 1,960,000 and 0.05² = 0.0025 \| Ratio: 784 million It is larger than in the artery, although the vessel is smaller.
-5.  The waves reach down to about two widths, 1 cm, so about 20 oscillations.Waves in a bolus of 0.5 cm \| Finest wavelength: 2.07 × 0.5 cm = 1.04 cm \| 20 ÷ 1.04 = 19
-6.  $w_1 = 1$, $w_2 = e^{-20 \times 0.2} = e^{-4} = 0.018$, and $w_3 = e^{-20 \times 0.3} = e^{-6} = 0.0025$. The loss of the third slice does not affect its own weight.Causal weights with ε = 20 \| e to the power −4 = 0.018 \| e to the power −6 = 0.0025
+3.  The largest eigenvalue is $4 \times 100^2 = 40{,}000$ and the smallest 5.78, so the matrix has a condition number of about 6,900 and the loss one of about 48 million. The steps are 1.15 times this, about 55 million. [Calculation: 100 rings: 40,000 ÷ 5.78 = 6,920; Squared: 48 million, times 1.15 = 55 million]
+4.  The gradient is $8\mu U/R^2 = 8 \times 0.0035 \times 0.05 / 0.001^2 = 1{,}400$ Pa/m. The squares are about 2 million and 0.0025, so the ratio is about 800 million. [Calculation: Vessel of 1 mm radius in SI units: 1,400² = 1,960,000 and 0.05² = 0.0025; Ratio: 784 million] It is larger than in the artery, although the vessel is smaller.
+5.  The waves reach down to about two widths, 1 cm, so about 20 oscillations. [Calculation: Waves in a bolus of 0.5 cm: Finest wavelength: 2.07 × 0.5 cm = 1.04 cm; 20 ÷ 1.04 = 19]
+6.  $w_1 = 1$, $w_2 = e^{-20 \times 0.2} = e^{-4} = 0.018$, and $w_3 = e^{-20 \times 0.3} = e^{-6} = 0.0025$. The loss of the third slice does not affect its own weight. [Calculation: Causal weights with ε = 20: e to the power −4 = 0.018; e to the power −6 = 0.0025]
 7.  Spectral bias: broad shape right, fast changes missing. Give the network sine and cosine of the harmonics of the heartbeat as inputs, or train on a single beat. The weights of the wall and the start are not the problem, since both are fitted. Check also that the step size had not become small before the peaks were learned.
 8.  First, the same network on a known answer without the equation. If it fails there too, the equation is not needed to explain the failure, and the network or its training has to be changed. If it succeeds, the equation or its loss is involved. Second, the same training with several times as many steps or a step size that stays large. If the error now falls, the first training was too short or its step size fell too early. Only a training with the same number of steps and a larger step size separates these two. In §2 the first test showed that the equation was not needed for the failure, and the second that the step size had fallen too early. Neither excludes that the equation made the training harder.
 9.  How it compares with new random points at the same number of points. In the comparison of §9 this baseline was itself eight times better than the grid, so a factor of about 85 remained. Ask also for the number of points, because with very many or very few the difference can disappear, and for the number of repetitions.
@@ -722,11 +767,11 @@ Evidence by result
 
 What the main results rest on.
 
-Look for a comparison by someone who gains nothing from the winner. Among the papers read, the closest are the test of loss weights in muscle and the comparison of Adam with L-BFGS, in which the authors tested methods of others.
+**To remember.** Look for a comparison by someone who gains nothing from the winner. Among the papers read, the closest are the test of loss weights in muscle and the comparison of Adam with L-BFGS, in which the authors tested methods of others.
 
 Three further limits concern our own material. The condition numbers belong to one velocity per ring in a straight tube, and another discretisation gives other numbers with the same growth. The main runs used one size of network and one course of the step size. The failure on six beats holds only for that training: a longer one, whose step size fell more slowly, reduced the errors to between 6% and 10% (§2). How a larger network would do was not tested. The explanation of the disagreement in §7 is our reading and has not been tested.
 
-Use the numbers of this lecture to understand the causes and their order of magnitude. For your own problem, repeat the comparison with your equation, your noise, and several starting values.
+**To remember.** Use the numbers of this lecture to understand the causes and their order of magnitude. For your own problem, repeat the comparison with your equation, your noise, and several starting values.
 
 ## Further reading
 

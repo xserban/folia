@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/pinn-cardio/posts/hc2-activation-arrhythmia/ · Version 0.12 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Stanciulescu and Vatasescu 2024, 1. Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how an electrical wave can circle in a scar of the heart, how the place for an ablation is chosen, and what models learned from data contribute to this choice. Choose a depth at the top of the page: Intuition (a short summary of each section, without equations), Mechanism (the default, with calculations that can be done by hand), or Research (adds the general form of the equations for the fibre direction). Closed boxes hold further examples and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture assumes that you know neural networks and vectors. Medical terms are explained where they are first used. Lecture 1 describes how the evidence for such models is judged, and pn1 and pn2 in the series on physics-informed networks explain the two kinds of learned model in detail.*
+Text in square brackets, such as [Stanciulescu and Vatasescu 2024, 1. Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how an electrical wave can circle in a scar of the heart, how the place for an ablation is chosen, and what models learned from data contribute to this choice. The lecture assumes that you know neural networks and vectors. Medical terms are explained where they are first used. Lecture 1 describes how the evidence for such models is judged, and pn1 and pn2 in the series on physics-informed networks explain the two kinds of learned model in detail.*
 
 ## Introduction
 
@@ -25,9 +26,7 @@ Two studies accompany the example. One trained an operator on the simulated acti
 
 **Outline.** §1 explains the circuit in the scar and calculates when it can persist. §2 completes a map from few points, and §3 derives the direction of the fibres from three speeds, which is the main calculation. §4 shows why a good fit of the voltage does not confirm the tissue parameters. §5 describes the operator for many hearts, and §6 applies such models to the place of a pacemaker lead. §7 turns to patients: the fourteen cases and the trials of guided ablation. §8 asks what can be learned from the electrocardiogram alone.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-The target of the ablation is a path that keeps the wave circling, and not the scar as a whole. Judge a model in this lecture by whether it finds this path in a patient, and not only by its error in arrival times.
+**To remember.** The target of the ablation is a path that keeps the wave circling, and not the scar as a whole. Judge a model in this lecture by whether it finds this path in a patient, and not only by its error in arrival times.
 
 ## Background
 
@@ -49,7 +48,7 @@ Here $\nabla t_a$ is the gradient of the arrival time, in milliseconds per milli
 
 **Two kinds of learned model.** A physics-informed neural network (PINN) is trained for one heart. It has to match the measured points, and it is penalised where it violates an equation (see pn1 in the series on physics-informed networks). A neural operator is trained once on many solved cases, and then computes the answer for a new heart in one evaluation (see pn2 in the same series). The first is used here to infer unknown properties of one patient, the second to replace a slow solver.
 
-Arrival times contain the speed of the wave. They do not say directly why the wave is slow at a place: scar, fibre direction, and a detour can all delay it.
+**To remember.** Arrival times contain the speed of the wave. They do not say directly why the wave is slow at a place: scar, fibre direction, and a detour can all delay it.
 
 ## 1. The circuit in a scar
 
@@ -71,9 +70,15 @@ $$
 
 Here $L_1$ and $v_1$ are the length and speed in healthy tissue, and $L_2$ and $v_2$ those in the isthmus. If the speed $v$ is the same everywhere, the condition becomes $L > v\,T_r$: the circuit must be longer than speed times recovery time. The product $v\,T_r$ is the length of tissue that is still recovering behind the front.
 
-For the patient we assume an isthmus of 30 mm with a speed of 0.15 mm/ms and a path of 90 mm through healthy tissue with 0.6 mm/ms. The recovery time is 250 ms everywhere. One trip then lasts 350 ms, which corresponds to a pulse of 171 beats per minute. One trip around the circuit \| Healthy tissue: 90 mm ÷ 0.6 mm/ms = 150 ms \| Isthmus: 30 mm ÷ 0.15 mm/ms = 200 ms \| Together: 350 ms, or 60,000 ÷ 350 = 171 beats per minute When the wave returns, the tissue has been excitable for 100 ms, and the circuit persists.
+For the patient we assume an isthmus of 30 mm with a speed of 0.15 mm/ms and a path of 90 mm through healthy tissue with 0.6 mm/ms. The recovery time is 250 ms everywhere. One trip then lasts 350 ms, which corresponds to a pulse of 171 beats per minute. When the wave returns, the tissue has been excitable for 100 ms, and the circuit persists.
 
-With healthy speed in the whole path, the same 120 mm would take only 200 ms. The wave would meet tissue that is still recovering, and it would stop. A circuit at this speed would need at least 150 mm. The same path without a slow part \| 120 mm ÷ 0.6 mm/ms = 200 ms, less than 250 ms \| Shortest path at this speed: 0.6 mm/ms × 250 ms = 150 mm The isthmus makes the circuit possible once its speed falls below 0.3 mm/ms. Speed at which the circuit becomes possible \| Left for the isthmus: 250 ms − 150 ms = 100 ms \| 30 mm ÷ 100 ms = 0.3 mm/ms
+> **Calculation.** One trip around the circuit: Healthy tissue: 90 mm ÷ 0.6 mm/ms = 150 ms; Isthmus: 30 mm ÷ 0.15 mm/ms = 200 ms; Together: 350 ms, or 60,000 ÷ 350 = 171 beats per minute
+
+With healthy speed in the whole path, the same 120 mm would take only 200 ms. The wave would meet tissue that is still recovering, and it would stop. A circuit at this speed would need at least 150 mm. The isthmus makes the circuit possible once its speed falls below 0.3 mm/ms.
+
+> **Calculation.** The same path without a slow part: 120 mm ÷ 0.6 mm/ms = 200 ms, less than 250 ms; Shortest path at this speed: 0.6 mm/ms × 250 ms = 150 mm
+
+> **Calculation.** Speed at which the circuit becomes possible: Left for the isthmus: 250 ms − 150 ms = 100 ms; 30 mm ÷ 100 ms = 0.3 mm/ms
 
 The values are ours, but not arbitrary. The model of fourteen patients by Qadri et al. (§7) uses 0.63 mm/ms along the fibres, 0.30 across them, and 0.15 in the border zone [Qadri et al. 2026, Electrophysiological modeling], the partly damaged tissue around the dense scar. The recovery time is a round number chosen by us. In reality it varies between places and becomes shorter at a fast rate.
 
@@ -87,7 +92,7 @@ The most direct method is to start the tachycardia during the procedure and to f
 
 After the ablation, the team tries to start the tachycardia again. If this is impossible, the procedure counts as successful for the day. The review calls this the traditional end point, with limited reproducibility [Stanciulescu and Vatasescu 2024, 3.6. Substrate Mapping]. It is measured within minutes. Whether the patient remains free of VT is seen only in the following months.
 
-A slow, narrow corridor makes the circuit possible and is also the best place to cut it. A model that locates the scar has not yet located the corridor.
+**To remember.** A slow, narrow corridor makes the circuit possible and is also the best place to cut it. A model that locates the scar has not yet located the corridor.
 
 ## 2. A map from few points
 
@@ -115,7 +120,7 @@ A classical method can use the equation as well. It adjusts the speeds in a solv
 
 The atria in these studies have no line of block with a slow gap. Whether a network places such a line correctly has therefore not been shown. The smoothness term may even work against it, because a line of block is an abrupt change of the speed. In the flat test problem, which contains a jump in speed, the network returned a smoother transition than the true one [Sahli Costabal et al. 2020, 3.1. Benchmark Problem].
 
-An equation helps between the points where it holds and where the speed varies slowly. For the patient’s isthmus, the needed test is one with a line of block, and it is missing.
+**To remember.** An equation helps between the points where it holds and where the speed varies slowly. For the patient’s isthmus, the needed test is one with a line of block, and it is missing.
 
 The uncertainty of a map
 
@@ -123,7 +128,7 @@ If several networks are trained from different starting points, their disagreeme
 
 The other half concerns what the uncertainty contains. The noise of the electrode was not included [Sahli Costabal et al. 2020, 4. DISCUSSION]. All networks also share the same equation, so a wrong assumption, for example equal speed in all directions, does not make them disagree. The same holds for the direction of the fibres. In a study on seven atria with simulated maps, the disagreement followed the error closely [Magaña et al. 2024, Section 3.2 Atrial geometries with diffusion tensor fibers]. The newer method that provides this uncertainty was, however, more sensitive to noise above 2 ms than its predecessor [Magaña et al. 2024, Section 4 Discussion].
 
-Disagreement between networks shows where the data leave freedom. It does not show an error that all of them share.
+**To remember.** Disagreement between networks shows where the data leave freedom. It does not show an error that all of them share.
 
 ## 3. Fibre direction
 
@@ -149,7 +154,9 @@ $A$ is the mean of the two squared speeds, $\tfrac12(v_\ell^2+v_t^2)$. The pair 
 
 ### The calculation
 
-During the procedure, the heart is stimulated at three places, so that a wave crosses the same area at the edge of the patient’s scar in the directions 0°, 60°, and 120°. Electrodes 10 mm apart in each direction record a delay of 11.25, 11.25, and 25 ms. This gives two squared speeds of 0.79 and one of 0.16. Squared speeds from the arrival times \| 10 mm ÷ 11.25 ms = 0.889 mm/ms, squared 0.79 \| 10 mm ÷ 25 ms = 0.4 mm/ms, squared 0.16
+During the procedure, the heart is stimulated at three places, so that a wave crosses the same area at the edge of the patient’s scar in the directions 0°, 60°, and 120°. Electrodes 10 mm apart in each direction record a delay of 11.25, 11.25, and 25 ms. This gives two squared speeds of 0.79 and one of 0.16.
+
+> **Calculation.** Squared speeds from the arrival times: 10 mm ÷ 11.25 ms = 0.889 mm/ms, squared 0.79; 10 mm ÷ 25 ms = 0.4 mm/ms, squared 0.16
 
 For these three directions the equations have a simple solution, with $c_0$, $c_{60}$, and $c_{120}$ as the three speeds:
 
@@ -159,7 +166,9 @@ B = \tfrac13\,(2c_0^2 - c_{60}^2 - c_{120}^2),\qquad
 C = \tfrac{1}{\sqrt3}\,(c_{60}^2 - c_{120}^2).
 $$
 
-The result is $A = 0.58$, $B = 0.21$, and $C = 0.364$. The pair $(B, C)$ has the length 0.42 and points in the direction 60°, and half of this angle is the direction of the fibres. **The fibres run at 30°, and the speeds are 1.0 mm/ms along them and 0.4 mm/ms across them.** Fibre angle and speeds from three directions \| A = (0.79 + 0.79 + 0.16) ÷ 3 = 0.58 \| B = (2 × 0.79 − 0.79 − 0.16) ÷ 3 = 0.21 \| C = (0.79 − 0.16) ÷ √3 = 0.364 \| Length of (B, C): √(0.21² + 0.364²) = 0.42 \| Angle: ½ × arctan(0.364 ÷ 0.21) = 30° \| Speeds: √(0.58 + 0.42) = 1.0 and √(0.58 − 0.42) = 0.4 mm/ms
+The result is $A = 0.58$, $B = 0.21$, and $C = 0.364$. The pair $(B, C)$ has the length 0.42 and points in the direction 60°, and half of this angle is the direction of the fibres. **The fibres run at 30°, and the speeds are 1.0 mm/ms along them and 0.4 mm/ms across them.**
+
+> **Calculation.** Fibre angle and speeds from three directions: A = (0.79 + 0.79 + 0.16) ÷ 3 = 0.58; B = (2 × 0.79 − 0.79 − 0.16) ÷ 3 = 0.21; C = (0.79 − 0.16) ÷ √3 = 0.364; Length of (B, C): √(0.21² + 0.364²) = 0.42; Angle: ½ × arctan(0.364 ÷ 0.21) = 30°; Speeds: √(0.58 + 0.42) = 1.0 and √(0.58 − 0.42) = 0.4 mm/ms
 
 These speeds are round numbers chosen for the calculation. The single speed of 0.6 mm/ms in §1 lies between them. The angle is found without any assumption about its value, and without a trained network. The squares are essential. An average of the speeds themselves would give wrong values.
 
@@ -167,21 +176,31 @@ With two directions, one unknown remains free. If only the first two waves are a
 
 **Figure 3.** Three directions determine the tissue, one or two do not. The curves show the speed of a flat wave in every direction. The thick one is the true tissue, and the thin ones are other tissues that reproduce the measured speeds exactly. *Try:* begin with two directions, and then compare one and three. *Simplified:* one small uniform area, exact speeds, and limits on the speeds chosen by us, at most 1.25 and at least 0.10 mm/ms. With two waves, only two fibre directions remain possible here because the two measured speeds are equal. In general a range of directions remains.
 
-Three unknowns require three clearly different directions. Where they were measured, the calculation needs no network. Where they were not, no network can replace them.
+**To remember.** Three unknowns require three clearly different directions. Where they were measured, the calculation needs no network. Where they were not, no network can replace them.
 
 ### A wrong time and a wrong assumption
 
-Suppose that the first arrival is read 1 ms too early, so that the delay is 10.25 instead of 11.25 ms. The first speed is then 10% too high. The calculation gives fibres at 24.4° instead of 30°, and speeds of 1.06 and 0.39 mm/ms. One arrival time 1 ms too early \| First speed: 10 ÷ 10.25 = 0.976 mm/ms, squared 0.952 \| A = 0.634, B = 0.318, C = 0.364 \| Angle: 24.4° instead of 30° \| Speeds: 1.06 and 0.39 mm/ms instead of 1.00 and 0.40 The error in the angle is almost 6°, and nothing in the three numbers indicates it, because three equations with three unknowns always fit.
+Suppose that the first arrival is read 1 ms too early, so that the delay is 10.25 instead of 11.25 ms. The first speed is then 10% too high. The calculation gives fibres at 24.4° instead of 30°, and speeds of 1.06 and 0.39 mm/ms. The error in the angle is almost 6°, and nothing in the three numbers indicates it, because three equations with three unknowns always fit.
 
-A fourth wave can show it. The mean of the squared speeds in two perpendicular directions is always $A$, so the three measurements predict the speed at 90°. For the true tissue it is 0.61 mm/ms, and from the wrong measurement one would predict 0.56. What the ellipse predicts at 90° \| True tissue: √(2 × 0.58 − 0.79) = 0.61 mm/ms, or 16.4 ms over 10 mm \| With the wrong time: √(2 × 0.634 − 0.952) = 0.56 mm/ms, or 17.8 ms Over 10 mm the two differ by 1.4 ms. This is too little to be noticed, because the prediction itself is built from three measured times. With random errors of about 1 ms on all four times, the difference already varies by about 3 ms without any fault. Noise of the test with a fourth direction \| Random errors with a standard deviation of 1 ms on all four times, 20,000 draws \| The difference between predicted and measured time varies with a standard deviation of about 3 ms Electrodes at larger distances, or several waves, would improve the test.
+> **Calculation.** One arrival time 1 ms too early: First speed: 10 ÷ 10.25 = 0.976 mm/ms, squared 0.952; A = 0.634, B = 0.318, C = 0.364; Angle: 24.4° instead of 30°; Speeds: 1.06 and 0.39 mm/ms instead of 1.00 and 0.40
+
+A fourth wave can show it. The mean of the squared speeds in two perpendicular directions is always $A$, so the three measurements predict the speed at 90°. For the true tissue it is 0.61 mm/ms, and from the wrong measurement one would predict 0.56. Over 10 mm the two differ by 1.4 ms. This is too little to be noticed, because the prediction itself is built from three measured times. With random errors of about 1 ms on all four times, the difference already varies by about 3 ms without any fault. Electrodes at larger distances, or several waves, would improve the test.
+
+> **Calculation.** What the ellipse predicts at 90°: True tissue: √(2 × 0.58 − 0.79) = 0.61 mm/ms, or 16.4 ms over 10 mm; With the wrong time: √(2 × 0.634 − 0.952) = 0.56 mm/ms, or 17.8 ms
+
+> **Calculation.** Noise of the test with a fourth direction: Random errors with a standard deviation of 1 ms on all four times, 20,000 draws; The difference between predicted and measured time varies with a standard deviation of about 3 ms
 
 The ellipse assumption itself can fail in several ways. The area can contain two kinds of tissue, or layers of the wall with different fibre directions. The wave can be curved. The last case is easy to calculate.
 
-Suppose that the heart is stimulated inside the area, and that the three speeds are measured along rays from this point. A wave from a point reaches the distance $r$ in the direction $\theta$ at a speed that follows a different rule: here $1/c^2$ is averaged, and not $c^2$. The same tissue then shows 0.66, 0.66, and 0.40 mm/ms. Inserted into the formulas for flat waves, these values give the correct angle of 30°, because the directions lie symmetrically, but a speed of 0.72 instead of 1.0 mm/ms along the fibres. Speeds along rays from a point, used as if the wave were flat \| Speeds at 0°, 60°, and 120°: 0.658, 0.658, and 0.4 mm/ms \| Result: angle 30°, speeds 0.72 and 0.40 mm/ms \| At 90° the ellipse predicts 0.50 mm/ms, and 0.45 mm/ms would be measured The most important speed is 28% too low. The angle is right only because of the symmetry. With fibres at 15°, the same procedure would give 5°. Rays from a point with fibres at 15° \| Speeds along rays at 0°, 60°, and 120°, used in the formulas for flat waves \| Result: 5° instead of 15° In our case a fourth direction shows the contradiction, at 20.0 against 22.2 ms over 10 mm, if the times are accurate enough.
+Suppose that the heart is stimulated inside the area, and that the three speeds are measured along rays from this point. A wave from a point reaches the distance $r$ in the direction $\theta$ at a speed that follows a different rule: here $1/c^2$ is averaged, and not $c^2$. The same tissue then shows 0.66, 0.66, and 0.40 mm/ms. Inserted into the formulas for flat waves, these values give the correct angle of 30°, because the directions lie symmetrically, but a speed of 0.72 instead of 1.0 mm/ms along the fibres. The most important speed is 28% too low. The angle is right only because of the symmetry. With fibres at 15°, the same procedure would give 5°. In our case a fourth direction shows the contradiction, at 20.0 against 22.2 ms over 10 mm, if the times are accurate enough.
+
+> **Calculation.** Speeds along rays from a point, used as if the wave were flat: Speeds at 0°, 60°, and 120°: 0.658, 0.658, and 0.4 mm/ms; Result: angle 30°, speeds 0.72 and 0.40 mm/ms; At 90° the ellipse predicts 0.50 mm/ms, and 0.45 mm/ms would be measured
+
+> **Calculation.** Rays from a point with fibres at 15°: Speeds along rays at 0°, 60°, and 120°, used in the formulas for flat waves; Result: 5° instead of 15°
 
 A method that uses the whole arrival map and solves the eikonal equation includes the curvature of the wave. This is a genuine advantage over local formulas, and classical inverse methods share it with PINNs.
 
-Three measurements always give an answer, right or wrong. Only a further measurement can test it. Over 10 mm, this test needs times that are accurate to well below a millisecond. Otherwise the electrodes have to lie farther apart.
+**To remember.** Three measurements always give an answer, right or wrong. Only a further measurement can test it. Over 10 mm, this test needs times that are accurate to well below a millisecond. Otherwise the electrodes have to lie farther apart.
 
 ### What a network adds, and what was tested
 
@@ -203,7 +222,9 @@ A later study on the same atria supports the remark on the settings (Magaña et 
 
 In one patient, three measured maps were available. The network reproduced them with an error of 2.1 ms [Herrera et al. 2022, Section 6.2 Results], which describes the fit to its own data. The true fibres of this patient are unknown [Herrera et al. 2022, Section 6.2 Results]. The method also assumes that all points of a map belong to the same beat or pattern, so it cannot be used during atrial fibrillation [Herrera et al. 2022, Section 7 Concluding remarks]. The later study also proposed a new version of the method. It reached a mean error of 21.6° at best, against 23.1° for FiberNet [Magaña et al. 2024, Section 3.2 Atrial geometries with diffusion tensor fibers] on the same seven atria. Its authors note that three maps are uncommon in clinical practice [Magaña et al. 2024, Section 4 Discussion].
 
-Most of these errors are larger than the 6° in our example. The fibres of a real atrium change direction abruptly, whereas our area was uniform. Our tissue is also favourable, because its two speeds differ by a factor of 2.5. With 0.6 and 0.5 mm/ms, the same error of 1 ms would turn the angle by 10 or 13°. The same timing error in tissue with less different speeds \| True tissue: fibres at 30°, 0.6 and 0.5 mm/ms \| First time 1 ms too early or too late: the angle changes by 10 or 13° If the two speeds were equal, the tissue would have no preferred direction to find. A comparison of FiberNet with the local calculation, on the same maps, is not reported in the paper. It is the test that would show what the network adds.
+Most of these errors are larger than the 6° in our example. The fibres of a real atrium change direction abruptly, whereas our area was uniform. Our tissue is also favourable, because its two speeds differ by a factor of 2.5. With 0.6 and 0.5 mm/ms, the same error of 1 ms would turn the angle by 10 or 13°. If the two speeds were equal, the tissue would have no preferred direction to find. A comparison of FiberNet with the local calculation, on the same maps, is not reported in the paper. It is the test that would show what the network adds.
+
+> **Calculation.** The same timing error in tissue with less different speeds: True tissue: fibres at 30°, 0.6 and 0.5 mm/ms; First time 1 ms too early or too late: the angle changes by 10 or 13°
 
 #### The general form (research level)
 
@@ -236,11 +257,13 @@ EP-PINNs is an example, tested on voltages calculated with a simple cell model [
 
 Chiu et al. reached a similar result with a more detailed cell model on a square (Chiu et al. 2024). Some parameters of the cells were found accurately, one of them within 0.5%, and most others within 40%. The diffusion coefficient was wrong by more than 40% [Chiu et al. 2024, Section 3.2 Inverse estimation of EP parameters], both for a flat and for a rotating wave. The authors state that a lower error in the voltage need not mean a lower error in the parameters [Chiu et al. 2024, Section 4 Discussion]. All measurements were simulated with the same model.
 
-What would an error of 40% in the diffusion coefficient mean for our patient? For these models the speed of the wave is proportional to the square root of the coefficient. The speed would be about 23% too low or 18% too high. Speed when the diffusion coefficient is wrong by 40% \| 40% too small: √0.6 = 0.77, a speed 23% too low \| 40% too large: √1.4 = 1.18, a speed 18% too high If the fitted wave nevertheless arrives at the right times, another parameter or the network itself has compensated for the difference. A prediction for a new rhythm, or for the tissue after an ablation, no longer benefits from this compensation.
+What would an error of 40% in the diffusion coefficient mean for our patient? For these models the speed of the wave is proportional to the square root of the coefficient. The speed would be about 23% too low or 18% too high. If the fitted wave nevertheless arrives at the right times, another parameter or the network itself has compensated for the difference. A prediction for a new rhythm, or for the tissue after an ablation, no longer benefits from this compensation.
+
+> **Calculation.** Speed when the diffusion coefficient is wrong by 40%: 40% too small: √0.6 = 0.77, a speed 23% too low; 40% too large: √1.4 = 1.18, a speed 18% too high
 
 Voltages of this kind are also not available in a patient. A catheter records the electrogram outside the cells, and the voltage across the cell membrane is measured in preparations in the laboratory. For the decision about the ablation, these studies are therefore a warning about method. They are not a candidate for use in the clinic.
 
-Test an estimated tissue parameter on a situation that was not used for the fit, for example a wave from another place or at another rate.
+**To remember.** Test an estimated tissue parameter on a situation that was not used for the fit, for example a wave from another place or at another rate.
 
 ## 5. One operator for many hearts
 
@@ -280,11 +303,15 @@ The material is unusually large: 1,006 magnetic resonance scans [Yin et al. 2024
 
 Results of DIMON on the left ventricle, all reported by its authors.
 
-An error of 20 ms corresponds to 12 mm at the healthy speed of our patient. An error in time as a distance \| 20 ms × 0.6 mm/ms = 12 mm This is more than the length of a typical lesion, about 9 mm [Prakosa et al. 2018, VAAT Proof-of-concept Studies]. The 12 mm is the distance that the wave travels in this time. It does not say how far a target would move, because an error that is equal over a whole region leaves the pattern of the wave unchanged. The mean error is also much smaller, so the location of the large errors matters.
+An error of 20 ms corresponds to 12 mm at the healthy speed of our patient. This is more than the length of a typical lesion, about 9 mm [Prakosa et al. 2018, VAAT Proof-of-concept Studies]. The 12 mm is the distance that the wave travels in this time. It does not say how far a target would move, because an error that is equal over a whole region leaves the pattern of the wave unchanged. The mean error is also much smaller, so the location of the large errors matters.
+
+> **Calculation.** An error in time as a distance: 20 ms × 0.6 mm/ms = 12 mm
 
 The authors also report that DIMON was more accurate and efficient than another operator for varying shapes [Yin et al. 2024, ¶76], with the numbers in a supplement that we do not hold.
 
-The time of nine minutes does not include the simulations from which the network learned. If each of the 7,042 beats took three hours, one computer of this size would have been occupied for more than two years. Solver time behind the training \| 1,006 scans × 7 pacing sites = 7,042 simulations \| 7,042 × 3 h = 21,126 h, or 880 days on this computer The investment is worthwhile if very many hearts follow. The comparison is also one with the detailed solver only. An eikonal solver calculates arrival times much faster and without training, as §6 shows.
+The time of nine minutes does not include the simulations from which the network learned. If each of the 7,042 beats took three hours, one computer of this size would have been occupied for more than two years. The investment is worthwhile if very many hearts follow. The comparison is also one with the detailed solver only. An eikonal solver calculates arrival times much faster and without training, as §6 shows.
+
+> **Calculation.** Solver time behind the training: 1,006 scans × 7 pacing sites = 7,042 simulations; 7,042 × 3 h = 21,126 h, or 880 days on this computer
 
 ### What was not tested
 
@@ -299,7 +326,7 @@ For our patient, DIMON would be fast and would not yet help. His question concer
 
 The value of the study lies elsewhere. It shows that one network can serve many real shapes, which was the main technical obstacle. The authors present it as a method and name the search for arrhythmias as an application that could follow [Yin et al. 2024, ¶78].
 
-DIMON shows that one operator can cover many heart shapes, with small average errors against its own solver. It does not show that the solver is right for a patient, and it contains no scar in which a wave could circle.
+**To remember.** DIMON shows that one operator can cover many heart shapes, with small average errors against its own solver. It does not show that the solver is right for a patient, and it contains no scar in which a wave could circle.
 
 ## 6. The place of a pacemaker lead
 
@@ -317,13 +344,15 @@ The example was one simulated heart with added noise [Naghavi et al. 2026, Appli
 
 This is less a failure of the networks than a property of the question in this example. The latest arrival changes little when the lead is moved: a shift of more than about 20 mm was needed to change it by more than 5 ms [Naghavi et al. 2026, Discussion]. Near the best place the curve is flat, and a small error of the model moves the minimum far. The useful output is therefore the whole region in which the predicted result is almost as good. From this region the physician can choose a place that a lead can reach, which has a vein, and which avoids scar.
 
-The speed is real. The two steps with 5,000 evaluations took about 25 seconds with GINO and 1.5 minutes with the graph network [Naghavi et al. 2026, Application case: CRT patient simulation] on one graphics processor, at most about 5 ms for one evaluation with GINO, because the 25 seconds contain all steps of the search. With the finite element solver of the study, which calculates the full voltage on 32 processor cores, at 10 minutes each [Naghavi et al. 2026, Characteristics of the generated dataset], the same search would last 35 days. The fairer rival is an eikonal solver. The authors give for it more than one second on a mesh of 266,000 elements [Naghavi et al. 2026, Discussion], without its computer or accuracy. The search would then take at least 1.4 hours. Time of one evaluation \| 25 s ÷ 5,000 = 5 ms \| With the finite element solver: 5,000 × 10 min = 35 days \| With an eikonal solver at 1 s or more: at least 5,000 s = 1.4 h For a planned operation a few hours would also be acceptable, and no training would be needed. A better search needs fewer evaluations as well.
+The speed is real. The two steps with 5,000 evaluations took about 25 seconds with GINO and 1.5 minutes with the graph network [Naghavi et al. 2026, Application case: CRT patient simulation] on one graphics processor, at most about 5 ms for one evaluation with GINO, because the 25 seconds contain all steps of the search. With the finite element solver of the study, which calculates the full voltage on 32 processor cores, at 10 minutes each [Naghavi et al. 2026, Characteristics of the generated dataset], the same search would last 35 days. The fairer rival is an eikonal solver. The authors give for it more than one second on a mesh of 266,000 elements [Naghavi et al. 2026, Discussion], without its computer or accuracy. The search would then take at least 1.4 hours. For a planned operation a few hours would also be acceptable, and no training would be needed. A better search needs fewer evaluations as well.
+
+> **Calculation.** Time of one evaluation: 25 s ÷ 5,000 = 5 ms; With the finite element solver: 5,000 × 10 min = 35 days; With an eikonal solver at 1 s or more: at least 5,000 s = 1.4 h
 
 ### What is missing before a use in patients
 
 The authors name the gaps themselves (Naghavi et al. 2026). The tissue is assumed to be uniform, without scar [Naghavi et al. 2026, Discussion]. Only the left ventricle is modelled, and the fast conducting fibres of the heart are left out [Naghavi et al. 2026, Discussion]. The search allowed every place on the surface [Naghavi et al. 2026, Discussion], although only a few can be reached. The arrival map required as the input is difficult to obtain and not measured routinely [Naghavi et al. 2026, Discussion]. And the latest arrival is a calculated quantity. Whether a better value helps the patient has not been examined here.
 
-If two good models give different places and the same predicted benefit, report the region and not the point. The region holds only under the assumptions of the models, here uniform tissue without scar. The final choice then depends on what the model does not contain.
+**To remember.** If two good models give different places and the same predicted benefit, report the region and not the point. The region holds only under the assumptions of the models, here uniform tissue without scar. The final choice then depends on what the model does not contain.
 
 ### Long simulations step by step
 
@@ -335,7 +364,7 @@ Four limits apply to this result. The tests begin with the reference solution, a
 
 A classical rival exists here too. An extended eikonal model by Schrotter et al. simulated five seconds of VT in a whole heart in about 4 minutes, against 17 hours for the detailed model [Schrotter et al. 2026, Performance benchmarks], and it contains nothing learned. The authors measured both times themselves, and not under equal conditions. The simplified model ran on 32 processor cores with a mesh of 1 mm, the detailed one on 192 cores with 0.25 mm [Schrotter et al. 2026, Performance benchmarks]. For the question whether a wave circles, this is the time that a learned model has to beat. Its accuracy is discussed in fm4 §5 in the series on foundation models.
 
-For arrhythmia, a small mean error is not enough. A simulated second wave that the reference does not contain is a wrong diagnosis, so count such cases separately.
+**To remember.** For arrhythmia, a small mean error is not enough. A simulated second wave that the reference does not contain is a wrong diagnosis, so count such cases separately.
 
 ## 7. Fourteen patients and the trials
 
@@ -347,7 +376,9 @@ The previous sections compared models with simulations. The patient’s team nee
 
 Qadri et al. in London and Graz studied fourteen patients with a planned ablation, eleven of them after an infarction [Qadri et al. 2026, Clinical data]. Their method corresponds closely to the situation of our made-up patient, and nothing in the calculation of the wave is learned. Trained programs only outlined the organs in the images. The thickness of the wall is measured in the CT scan, and thin places count as scar or border zone. A fast classical solver of the eikonal type then searches for all circuits in this geometry. For each circuit, an ECG is calculated and compared with the one recorded during the tachycardia. The isthmuses of the best matches are added up in a map of proposed targets.
 
-The assumption in the third line of our opening table, the wall thickness that counts as scar, turns out to be decisive. The study varied the threshold between 2 and 10 mm [Qadri et al. 2026, Myocardial LVWT-driven substrate characterization with uncertainty quantification], with six widths of the border zone for each. This gives 102 settings for one patient. Settings of the scar \| 17 thresholds × 6 widths of the border zone = 102 settings \| 102 × 5 min = 8.5 h at most In one patient, lowering the threshold by half a millimetre removed all circuits [Qadri et al. 2026, Implication of uncertainty in scar threshold and VT inducibility]. No threshold can be called the right one in advance.
+The assumption in the third line of our opening table, the wall thickness that counts as scar, turns out to be decisive. The study varied the threshold between 2 and 10 mm [Qadri et al. 2026, Myocardial LVWT-driven substrate characterization with uncertainty quantification], with six widths of the border zone for each. This gives 102 settings for one patient. In one patient, lowering the threshold by half a millimetre removed all circuits [Qadri et al. 2026, Implication of uncertainty in scar threshold and VT inducibility]. No threshold can be called the right one in advance.
+
+> **Calculation.** Settings of the scar: 17 thresholds × 6 widths of the border zone = 102 settings; 102 × 5 min = 8.5 h at most
 
 What was found, and under which conditions:
 
@@ -361,7 +392,7 @@ The ablations themselves were placed as the operator decided [Qadri et al. 2026,
 
 A learned solver could make the 102 settings cheaper. At less than five minutes for each on a desktop computer [Qadri et al. 2026, ECG VT simulation], however, the classical method already needs only one night. The difficult part is the scar and not the speed.
 
-The definition of the scar is a large uncertainty of the calculated target, and the only one that this study varied. A faster network with the same scar would return the same uncertainty sooner.
+**To remember.** The definition of the scar is a large uncertainty of the calculated target, and the only one that this study varied. A faster network with the same scar would return the same uncertainty sooner.
 
 ### Trials of guided ablation
 
@@ -392,13 +423,21 @@ APOLO-VT also includes other diseases of the heart muscle than the scar of an in
 
 **The randomised trial for VT.** In InEurHeart, the physicians in one arm received a three-dimensional model of the scar, in which the channels of better preserved wall were marked. A learned program helped to outline the heart in the CT scan. It chose no target. The procedure lasted 120 instead of 149 minutes [Sacher et al. 2026 (InEurHeart), Procedure and primary endpoint] on average, counted from the introduction of the catheter [Sacher et al. 2026 (InEurHeart), Trial endpoints], so without the preparation of the model. Not everything was in favour of the CT group. Among the patients who were tested at the end, VT could no longer be started in 45 of 51 with the CT model and in 48 of 51 without it [Sacher et al. 2026 (InEurHeart), Procedure and primary endpoint]. The time during which tissue was heated was longer, at 44 against 37 minutes [Sacher et al. 2026 (InEurHeart), Procedure and primary endpoint], although not significantly [Sacher et al. 2026 (InEurHeart), Discussion]. After twelve months, 77% were free of VT against 67%, a difference of 9.5 percentage points with a 95% interval from −10 to 29 [Sacher et al. 2026 (InEurHeart), Follow-up]. This interval includes a clear benefit and a clear harm. The authors calculated that 316 patients in each group would be needed to detect a difference of 10 points [Sacher et al. 2026 (InEurHeart), Discussion]. The two readers of the same CT scan agreed on 87% of the single channels, and on the complete set of channels in 64% of the patients [Sacher et al. 2026 (InEurHeart), Substrate characteristics]. Where they disagreed, a third reader was involved [Sacher et al. 2026 (InEurHeart), Interventions]. Several authors hold shares in or advise the company that produces the models [Sacher et al. 2026 (InEurHeart), Disclosure of Interest].
 
-**Simulated targets for VT.** TWIN-VT comes closest to our patient’s decision. Before the procedure, circuits were started in a classical model of each heart, and lesions were tried in the computer until no VT could be started. During the procedure, a VT could be started in eight of the ten patients [Chrispin et al. 2026 (TWIN-VT), To the Editor], and these eight were ablated at the calculated places. One of them was not tested again, because the circulation was unstable [Chrispin et al. 2026 (TWIN-VT), To the Editor]. The letter nevertheless counts all ten as without an inducible VT at the end [Chrispin et al. 2026 (TWIN-VT), To the Editor]. After the ablation, this was tested in seven. Over a mean of 405 days, 8 of 10 patients remained free of VT without drugs against arrhythmia [Chrispin et al. 2026 (TWIN-VT), To the Editor]. The other two had one episode each within a month, which the defibrillator ended [Chrispin et al. 2026 (TWIN-VT), To the Editor]. The published letter gives no interval. Our own calculation for 8 of 10 gives 44 to 97%. 95% interval for 8 of 10, exact binomial \| Lower end: with a true share of 44%, 8 or more of 10 occur with a probability of 2.5% \| Upper end: with a true share of 97%, 8 or fewer of 10 occur with a probability of 2.5% Both recurrences came after an ablation, so 6 of the 8 treated patients had none, with an interval from 35 to 97%. 95% interval for 6 of 8, exact binomial \| Same method as for 8 of 10: 35 to 97% There was no control group, and the main end point was judged by the physician who performed the ablation. The number of patients was limited to ten by the American regulatory agency [Chrispin et al. 2026 (TWIN-VT), To the Editor], and the authors describe the result as feasibility [Chrispin et al. 2026 (TWIN-VT), To the Editor].
+**Simulated targets for VT.** TWIN-VT comes closest to our patient’s decision. Before the procedure, circuits were started in a classical model of each heart, and lesions were tried in the computer until no VT could be started. During the procedure, a VT could be started in eight of the ten patients [Chrispin et al. 2026 (TWIN-VT), To the Editor], and these eight were ablated at the calculated places. One of them was not tested again, because the circulation was unstable [Chrispin et al. 2026 (TWIN-VT), To the Editor]. The letter nevertheless counts all ten as without an inducible VT at the end [Chrispin et al. 2026 (TWIN-VT), To the Editor]. After the ablation, this was tested in seven. Over a mean of 405 days, 8 of 10 patients remained free of VT without drugs against arrhythmia [Chrispin et al. 2026 (TWIN-VT), To the Editor]. The other two had one episode each within a month, which the defibrillator ended [Chrispin et al. 2026 (TWIN-VT), To the Editor]. The published letter gives no interval. Our own calculation for 8 of 10 gives 44 to 97%. Both recurrences came after an ablation, so 6 of the 8 treated patients had none, with an interval from 35 to 97%. There was no control group, and the main end point was judged by the physician who performed the ablation. The number of patients was limited to ten by the American regulatory agency [Chrispin et al. 2026 (TWIN-VT), To the Editor], and the authors describe the result as feasibility [Chrispin et al. 2026 (TWIN-VT), To the Editor].
+
+> **Calculation.** 95% interval for 8 of 10, exact binomial: Lower end: with a true share of 44%, 8 or more of 10 occur with a probability of 2.5%; Upper end: with a true share of 97%, 8 or fewer of 10 occur with a probability of 2.5%
+
+> **Calculation.** 95% interval for 6 of 8, exact binomial: Same method as for 8 of 10: 35 to 97%
 
 **Simulated targets for AF.** CUVIA-PRR is the only randomised comparison in our material in which a simulation chose targets. We know it from a press release of 31 August 2025 [European Society of Cardiology 2025 (CUVIA-PRR press release), ¶3] of the European Society of Cardiology, and not from a paper with methods and tables. The difference without drugs was smaller, 46% against 32%, with a hazard ratio of 0.74 and an interval from 0.55 to 0.99 [European Society of Cardiology 2025 (CUVIA-PRR press release), ¶8]. Additional targets were found and ablated in only 43% of the guided group [European Society of Cardiology 2025 (CUVIA-PRR press release), ¶7]. By our calculation in the box, the additional targets would have to be very effective to explain the whole gain. Complications and the duration of the procedure did not differ significantly [European Society of Cardiology 2025 (CUVIA-PRR press release), ¶8].
 
 How effective would the additional targets have to be?
 
-How much can additional targets achieve if most patients have none? If the patients with targets had otherwise the average risk, even perfect success in all of them would improve the result of the group by 17.5 percentage points. Largest gain through the additional targets \| Recurrence with the standard ablation: 100% − 59.5% = 40.5% \| Patients with additional targets: 43.2% \| If none of them had a recurrence: 0.432 × 40.5 = 17.5 percentage points The reported gain is 18.4 points. This is no contradiction. The interval of the hazard ratio allows gains between about 6 and 25 points, and patients with such targets may have a higher risk than the others. Gains that the interval of the hazard ratio allows \| Free of arrhythmia with the standard ablation: 59.5%, or 0.595 \| Hazard ratio 0.82: 0.595 to the power 0.82 = 0.653, a gain of 6 points \| Hazard ratio 0.33: 0.595 to the power 0.33 = 0.843, a gain of 25 points The calculation shows only that the targets would have to be very effective.
+How much can additional targets achieve if most patients have none? If the patients with targets had otherwise the average risk, even perfect success in all of them would improve the result of the group by 17.5 percentage points. The reported gain is 18.4 points. This is no contradiction. The interval of the hazard ratio allows gains between about 6 and 25 points, and patients with such targets may have a higher risk than the others. The calculation shows only that the targets would have to be very effective.
+
+> **Calculation.** Largest gain through the additional targets: Recurrence with the standard ablation: 100% − 59.5% = 40.5%; Patients with additional targets: 43.2%; If none of them had a recurrence: 0.432 × 40.5 = 17.5 percentage points
+
+> **Calculation.** Gains that the interval of the hazard ratio allows: Free of arrhythmia with the standard ablation: 59.5%, or 0.595; Hazard ratio 0.82: 0.595 to the power 0.82 = 0.653, a gain of 6 points; Hazard ratio 0.33: 0.595 to the power 0.33 = 0.843, a gain of 25 points
 
 **Maps without a model.** The meta-analysis shows a simpler rival. Tissue with a low voltage is ablated in addition, as measured by the catheter, and no simulation is needed. The average effect favours this strategy. The range expected for the result of a new trial, called the prediction interval, however, reaches from 0.51 to 1.17 [Kivan et al. 2026, Primary Outcome, ‘Atrial Arrhythmia Recurrence’], so a new trial could also show no benefit. A model that chooses targets in AF should be compared with this strategy, and not only with the standard ablation.
 
@@ -416,7 +455,7 @@ As far as their texts say, none of the studies tests a learned model that predic
 
 The trials also do not test the accuracy of a calculated arrival time. A guided strategy can succeed because the map shows the scar well, because the physicians ablate more tissue, or because the procedure becomes shorter. Conversely, an operator with an error of 1% has not been shown to help a patient. For a learned model of the wave, the necessary trial would let it choose the targets and compare it with the same workflow without it. There is no such study in the material that we hold, as of 29 December 2026.
 
-The clinical results belong to images, measured maps, simulations, and programs that interpret recorded signals. They support the idea of guiding an ablation, and they cannot be credited to a learned model of the wave.
+**To remember.** The clinical results belong to images, measured maps, simulations, and programs that interpret recorded signals. They support the idea of guiding an ablation, and they cannot be credited to a learned model of the wave.
 
 ## 8. What the ECG leaves open
 
@@ -454,7 +493,7 @@ A smaller experiment used electrodes directly on the heart. Vadhavkar et al. ada
 
 For our patient, this means that the ECG of his tachycardia can serve as a filter. A calculated circuit whose ECG looks clearly different becomes less probable. It can be excluded only as far as the calculation of the ECG is accurate. In the patients of §7, even the best circuit reached only 0.75 to 0.92, so a poor match can also come from errors in this calculation. A circuit whose ECG looks similar is not thereby proven, because several circuits can look alike. The fourteen patients of §7 show both.
 
-The ECG can speak against an activation better than it can prove one, and both only as far as the calculated ECG can be trusted. Training on simulations alone does not close the gap to real recordings.
+**To remember.** The ECG can speak against an activation better than it can prove one, and both only as far as the calculated ECG can be trusted. Training on simulations alone does not close the gap to real recordings.
 
 ## 9. Summary
 
@@ -472,7 +511,7 @@ The ECG can speak against an activation better than it can prove one, and both o
 
 For the made-up patient, a team could proceed as follows, as an illustration and not as medical advice. The scar and its channels come from the CT scan. A classical solver calculates the circuits for several definitions of the scar, and the ECG of the tachycardia makes those that do not fit less probable. The remaining isthmuses are checked with the catheter. A learned model of the wave has no proven place in this sequence yet. It could make the repetition over many definitions faster, or use measured recordings to correct what the equations miss.
 
-Without a learned model of the wave, one gets as far as the images, the measured times, and the classical equations allow. The clinical trials of this lecture were done without a learned model of the wave. Learned programs outlined images or interpreted recorded signals. What remains for a learned model of the wave is speed over many variants and the correction of wrong equations with measurements.
+**To remember.** Without a learned model of the wave, one gets as far as the images, the measured times, and the classical equations allow. The clinical trials of this lecture were done without a learned model of the wave. Learned programs outlined images or interpreted recorded signals. What remains for a learned model of the wave is speed over many variants and the correction of wrong equations with measurements.
 
 ## 10. Open questions
 
@@ -524,7 +563,7 @@ Answers
 - **The clinical studies are few.** The fourteen patients come from one hospital. The series with simulated targets for VT include five and ten patients. CUVIA-PRR is known from a press release and APOLO-VT from its plan. Two studies tested learned or computer-aided programs that interpret signals, one of them paid for by the manufacturer. We hold no trial of a learned model of the wave as of 29 December 2026, and there may be one that we have not found.
 - **Impossible to start is not the same as cured.** Several studies use the failed attempt to start a VT as their end point. It is measured on the day of the procedure and is only partly reproducible.
 
-Read each result with its reference. A small error against a simulation, a resemblance to a recorded ECG, and fewer recurrences in a trial are three different kinds of evidence.
+**To remember.** Read each result with its reference. A small error against a simulation, a resemblance to a recorded ECG, and fewer recurrences in a trial are three different kinds of evidence.
 
 Table of evidence
 

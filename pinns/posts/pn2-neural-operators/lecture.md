@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/pinns/posts/pn2-neural-operators/ · Version 0.23 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Kovachki et al. 2021, Section 1.1 Our Approach, ‘Discretization-Invariant Models’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains networks that learn the map from the input of a flow problem to its solution, for a whole family of cases, and when such a network is a better choice than a solver or a reduced model. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with equations and worked numbers), or Research (adds one derivation, of the weights that a Fourier layer has to learn for pulsating flow). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture builds on Lecture 1, which introduces the running example and the residual of an equation.*
+Text in square brackets, such as [Kovachki et al. 2021, Section 1.1 Our Approach, ‘Discretization-Invariant Models’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains networks that learn the map from the input of a flow problem to its solution, for a whole family of cases, and when such a network is a better choice than a solver or a reduced model. The lecture builds on Lecture 1, which introduces the running example and the residual of an equation.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ The artery shows causes that can be calculated. A recent preprint shows errors o
 
 **Outline.** The background section recalls how a pulsating flow is divided into harmonics. §1 states what an operator learns. §2 explains the Fourier layer and calculates what is lost when modes are cut. §3 shows how a coarse grid introduces errors. §4 treats DeepONet, a design that reads the input at fixed points and gives the output at any point. §5 examines inputs outside the training range, and §6 adds the differential equation to the training. §7 turns to vessels and hearts of different shape, and §8 compares operators with classical reduced models. The compute required and the number of cases after which an operator pays off are treated in Lecture 6, and the uncertainty of its predictions in Lecture 5.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Consider a neural operator when many cases of one well-described family have to be solved. For a single case, a solver or a network for that case requires less work.
+**To remember.** Consider a neural operator when many cases of one well-described family have to be solved. For a single case, a solver or a network for that case requires less work.
 
 ## Background: pulsating flow in harmonics
 
@@ -29,7 +28,9 @@ The examples of this lecture rest on one property of pulsating flow, which makes
 
 A periodic waveform can be written as a Fourier series: a mean value and a sum of *harmonics*. Harmonic 1 completes one cycle in each beat, harmonic 2 two cycles, and so on. Each harmonic has an amplitude and a phase, that is, a size and a position in the beat. Slow changes of the waveform are contained in the low harmonics, and rapid ones, such as the closing of the heart valve, in the high ones.
 
-The pressure gradient of the artery, the fall in pressure per metre of vessel that drives the flow, has a mean of about 210 Pa/m.Mean pressure gradient \| 8 × 0.0035 Pa·s × 6 × 10⁻⁶ m³/s ÷ (π × (0.004 m)⁴) \| = 209 Pa/m We add the harmonics 1, 2, 3, 4, and 6 with amplitudes of 800, 800, 600, 400, and 200 Pa/m, which all reach their maximum at one tenth of the beat. The pulsating part is thus several times larger than the mean.
+The pressure gradient of the artery, the fall in pressure per metre of vessel that drives the flow, has a mean of about 210 Pa/m. We add the harmonics 1, 2, 3, 4, and 6 with amplitudes of 800, 800, 600, 400, and 200 Pa/m, which all reach their maximum at one tenth of the beat. The pulsating part is thus several times larger than the mean.
+
+> **Calculation.** Mean pressure gradient: 8 × 0.0035 Pa·s × 6 × 10⁻⁶ m³/s ÷ (π × (0.004 m)⁴); = 209 Pa/m
 
 In a long, straight, rigid vessel with constant viscosity, the equation of motion is linear. The harmonics therefore do not influence each other, and the solution can be found for each harmonic alone and added up. Painter et al. derive it (Painter et al. 2006). Compared with a steady pressure gradient of the same size, a pulsating one drives less flow, and the flow follows it with a delay, because the blood has to be accelerated in every cycle. The Womersley number measures this effect:
 
@@ -39,7 +40,9 @@ $$
 
 with the radius $R$, the heart rate $f$ in beats per second, the density $\rho$, the viscosity $\mu$, and the number $n$ of the harmonic. For values well below 1 the flow follows the pressure as if it were steady. For large values inertia dominates.
 
-In the artery the first harmonic has a Womersley number of about 6. Its amplitude in the flow is only 17% of the value that a steady gradient of the same size would produce, and it is delayed by about a fifth of the beat.First harmonic of the flow \| if the flow were steady, 800 Pa/m would drive 6 × 800 ÷ 209 = 23.0 mL/s \| Womersley number 6.04, so the weight is 0.1735 and the lag 74.9° \| 23.0 × 0.1735 = 3.99 mL/s For harmonic 6 only 3% remains. These fractions, together with the delays, are called the *weights* of the harmonics here.
+In the artery the first harmonic has a Womersley number of about 6. Its amplitude in the flow is only 17% of the value that a steady gradient of the same size would produce, and it is delayed by about a fifth of the beat. For harmonic 6 only 3% remains. These fractions, together with the delays, are called the *weights* of the harmonics here.
+
+> **Calculation.** First harmonic of the flow: if the flow were steady, 800 Pa/m would drive 6 × 800 ÷ 209 = 23.0 mL/s; Womersley number 6.04, so the weight is 0.1735 and the lag 74.9°; 23.0 × 0.1735 = 3.99 mL/s
 
 | Harmonic                |    1 |    2 |    3 |    4 |    6 |
 |:------------------------|-----:|-----:|-----:|-----:|-----:|
@@ -48,9 +51,11 @@ In the artery the first harmonic has a Womersley number of about 6. Its amplitud
 | Flow, mL/s              |  4.0 |  2.1 |  1.1 | 0.56 | 0.19 |
 | Wall shear stress, Pa   | 0.50 | 0.36 | 0.22 | 0.13 | 0.05 |
 
-The wall shear stress in the last row has weights of its own, which decrease more slowly.Weights of the harmonics 1, 2, 3, 4, and 6 \| Womersley numbers 6.04, 8.55, 10.47, 12.09, 14.81 \| weights 0.1735, 0.0928, 0.0638, 0.0487, 0.0332 \| amplitudes of the flow 3.986, 2.133, 1.099, 0.560, 0.191 mL/s \| amplitudes of the wall shear stress 0.4997, 0.3593, 0.2217, 0.1286, 0.0528 Pa
+The wall shear stress in the last row has weights of its own, which decrease more slowly.
 
-In this artery the exact map from pressure gradient to flow is one weight, a factor and a delay, for each harmonic. The weights depend on the vessel, the blood, and the heart rate, but not on the waveform.
+> **Calculation.** Weights of the harmonics 1, 2, 3, 4, and 6: Womersley numbers 6.04, 8.55, 10.47, 12.09, 14.81; weights 0.1735, 0.0928, 0.0638, 0.0487, 0.0332; amplitudes of the flow 3.986, 2.133, 1.099, 0.560, 0.191 mL/s; amplitudes of the wall shear stress 0.4997, 0.3593, 0.2217, 0.1286, 0.0528 Pa
+
+**To remember.** In this artery the exact map from pressure gradient to flow is one weight, a factor and a delay, for each harmonic. The weights depend on the vessel, the blood, and the heart rate, but not on the waveform.
 
 ## 1. From one solution to a family
 
@@ -74,7 +79,7 @@ Two consequences follow. First, an error of 1% is a statement about an average o
 
 A useful description of an operator therefore names three things: the input function and its range, the output, and the way in which the training cases were generated. “An operator for carotid flow” is not such a description. “Flow over one beat in straight vessels of 3 to 5 mm radius, for 60 to 90 beats per minute, trained on simulations with a rigid wall” is one.
 
-Ask for the distribution of the training inputs before the error. Without it, a mean test error does not indicate for which patients or conditions it holds.
+**To remember.** Ask for the distribution of the training inputs before the error. Without it, a mean test error does not indicate for which patients or conditions it holds.
 
 Other ways to share work between cases
 
@@ -91,7 +96,7 @@ For the second approach, Qin et al. search for initial weights from which the re
 
 A cardiac example of the third approach estimates the electrical activation of a heart from a few given maps (Toloubidokhti et al. 2025). In its main experiment the maps were simulated, and the training and test maps came from the same four hearts and scars [Toloubidokhti et al. 2025, Section 4.1 Synthetic Data Experiments], and the authors ask for a study with unseen geometries [Toloubidokhti et al. 2025, Section 4.3 Conclusion &amp; Discussion]. The restriction to the training distribution thus applies to these methods as well.
 
-If each case has its own measurements that a network should fit, methods that keep one network for each case are worth considering. If only the inputs change, an operator is simpler to use.
+**To remember.** If each case has its own measurements that a network should fit, methods that keep one network for each case are worth considering. If only the inputs change, an operator is simpler to use.
 
 ## 2. The Fourier layer
 
@@ -120,13 +125,15 @@ For the artery this formula is the exact solution. If $W_k$ is set to the weight
 
 The number of weights does not depend on the grid on which the waveform is recorded, so the same layer can be applied to 50 or 500 points. The fast transform requires equally spaced points [Li et al. 2020, Section 4 Fourier Neural Operator, ‘Quasi-linear complexity’], a restriction that becomes important for the shapes in §7.
 
-A Fourier layer is suited to problems in which each mode of the input acts on the output through a factor of its own. This is exact for linear, periodic problems whose properties do not change along the coordinate.
+**To remember.** A Fourier layer is suited to problems in which each mode of the input acts on the output through a factor of its own. This is exact for linear, periodic problems whose properties do not change along the coordinate.
 
 ### The loss from cut modes
 
 The number of kept modes has to be chosen before training. More modes mean more weights to learn, and fewer mean that rapid changes are lost. How much is lost can be estimated in advance, if the waveform and the weights are roughly known. For this estimate the parts of the output are compared and not the parts of the input.
 
-Suppose that the layer keeps harmonics 1 and 2 of the artery. Harmonics 3, 4, and 6 are lost, and their amplitudes in the flow are 1.1, 0.56, and 0.19 mL/s. The size of a sum of harmonics is measured by its root mean square over the beat, in which the mean value counts in full and each harmonic with half of its squared amplitude. The lost part amounts to 0.88 mL/s, and the entire flow to 6.9 mL/s, so the relative error is about 13%.Error of the flow with harmonics up to 2 \| lost: √((1.099² + 0.560² + 0.191²) ÷ 2) = 0.883 mL/s \| whole flow: √(6² + (3.986² + 2.133² + 1.099² + 0.560² + 0.191²) ÷ 2) = 6.855 mL/s \| = 12.9%
+Suppose that the layer keeps harmonics 1 and 2 of the artery. Harmonics 3, 4, and 6 are lost, and their amplitudes in the flow are 1.1, 0.56, and 0.19 mL/s. The size of a sum of harmonics is measured by its root mean square over the beat, in which the mean value counts in full and each harmonic with half of its squared amplitude. The lost part amounts to 0.88 mL/s, and the entire flow to 6.9 mL/s, so the relative error is about 13%.
+
+> **Calculation.** Error of the flow with harmonics up to 2: lost: √((1.099² + 0.560² + 0.191²) ÷ 2) = 0.883 mL/s; whole flow: √(6² + (3.986² + 2.133² + 1.099² + 0.560² + 0.191²) ÷ 2) = 6.855 mL/s; = 12.9%
 
 The same calculation with the last row of the table gives the wall shear stress. It loses about 29%, more than twice as much, although the same layer and the same harmonics are used. The pressure gradient itself loses more than half.
 
@@ -136,13 +143,15 @@ The same calculation with the last row of the table gives the wall shear stress.
 | Error of the wall shear stress            | 50% | 29% | 16% |  6% |   0 |
 | Part of the pressure gradient that is cut | 79% | 54% | 32% | 14% |   0 |
 
-The three rows differ because the vessel weakens the harmonics to different degrees.Error with harmonics up to 1, 2, 3, 4, and 6 \| flow 25.5%, 12.9%, 6.1%, 2.0%, 0.0% \| wall shear stress 49.8%, 29.3%, 15.6%, 5.9%, 0.0% \| part of the pressure gradient that is cut 78.9%, 53.9%, 32.2%, 14.4%, 0.0% The flow is an average over the cross-section, where the inertia of the blood suppresses rapid changes. The wall shear stress is determined by a thin layer at the wall, which follows rapid changes more readily. A layer that is adequate for one quantity can thus be inadequate for another one computed from the same input, as Figure 2 shows.
+The three rows differ because the vessel weakens the harmonics to different degrees. The flow is an average over the cross-section, where the inertia of the blood suppresses rapid changes. The wall shear stress is determined by a thin layer at the wall, which follows rapid changes more readily. A layer that is adequate for one quantity can thus be inadequate for another one computed from the same input, as Figure 2 shows.
+
+> **Calculation.** Error with harmonics up to 1, 2, 3, 4, and 6: flow 25.5%, 12.9%, 6.1%, 2.0%, 0.0%; wall shear stress 49.8%, 29.3%, 15.6%, 5.9%, 0.0%; part of the pressure gradient that is cut 78.9%, 53.9%, 32.2%, 14.4%, 0.0%
 
 **Figure 2.** The same cut costs the wall shear stress more than the flow. Both charts show one beat: the exact curve, and the output of a layer that keeps harmonics 1 and 2 only. *Try:* keep more harmonics and find the first setting for which both errors are below 10%. *Simplified:* the kept weights are exact and not learned, so the errors shown come from the cut harmonics alone.
 
 A related dependence was measured in a trained operator, although not in an FNO. The operator of Zhao et al. for blood flow in branching arteries, described in §5, is a transformer that reads and writes its waveforms as Fourier modes. The authors trained it with different numbers of these modes [Zhao et al. 2026, G.1 Fourier modes]. For single bifurcations of a small tree of seven arteries [Zhao et al. 2026, Appendix G Ablation Studies on Fourier Mode and Balanced Sampling], simulated for 1,819 virtual subjects [Zhao et al. 2026, Section 6.1 Experimental Setup, ‘Datasets’], the error of the velocity on the validation cases [Zhao et al. 2026, Figure 19] decreased from 4.7% with 16 modes to 0.5% with 128, and it increased again with 256. The authors explain the increase by higher modes that fit noise [Zhao et al. 2026, G.1 Fourier modes], although the data were simulated and the paper does not say which noise is meant. In this test the largest number of modes was thus not the best one, whereas in our calculation, where the weights are exact, more modes can only help.
 
-Estimate the loss from cut modes in the quantity that is needed. The same number of modes can be sufficient for the flow and insufficient for the wall shear stress.
+**To remember.** Estimate the loss from cut modes in the quantity that is needed. The same number of modes can be sufficient for the flow and insufficient for the wall shear stress.
 
 ### From one layer to a network
 
@@ -152,7 +161,7 @@ Each layer also has a second path, a linear map applied separately at each point
 
 The original paper used four such layers and 1,000 solved cases for training [Li et al. 2020, Section 5 Numerical experiments]. Its results on standard problems, measured by the authors on their own method, are given in the box.
 
-The Fourier part of a network is limited to the kept modes, but the network as a whole is not. Test the modes of the output, and not only its mean error.
+**To remember.** The Fourier part of a network is limited to the kept modes, but the network as a whole is not. Test the modes of the output, and not only its mean error.
 
 Results of the original Fourier neural operator
 
@@ -167,7 +176,7 @@ The best-known test concerns the two-dimensional Navier–Stokes equations in a 
 
 With lower viscosity the flow contains finer structures and becomes harder to predict. The authors shortened the predicted period as the flow became chaotic [Li et al. 2020, Section 5.3 Navier-Stokes Equation], so the rows for different viscosities do not show the effect of the viscosity alone. With 1,000 cases, all five networks tested had errors above 15% at the two lower viscosities [Li et al. 2020, Section 5.3 Navier-Stokes Equation], although the periods were shorter. Ten times as many cases reduced the errors of both variants by about half.
 
-The error of an operator depends as much on the problem and on the number of training cases as on the design. An error is comparable with another one only for the same problem, the same predicted period, and the same number of cases.
+**To remember.** The error of an operator depends as much on the problem and on the number of training cases as on the design. An error is comparable with another one only for the same problem, the same predicted period, and the same number of cases.
 
 #### The weights from the momentum balance (research level)
 
@@ -192,7 +201,7 @@ $$
 
 For small $\mathrm{Wo}$ both weights approach 1, and the flow is quasi-steady. For large $\mathrm{Wo}$ the size of the first approaches $8/\mathrm{Wo}^2$ and that of the second $2/\mathrm{Wo}$. Since $\mathrm{Wo}^2$ is proportional to the frequency, the flow weakens harmonic $n$ in proportion to $1/n$ and the wall shear stress only in proportion to $1/\sqrt n$. This explains why cut modes cost the wall shear stress more.
 
-The number of modes that an output requires can be estimated from the way in which its weights decrease with frequency. Quantities at the wall decrease more slowly than averages over the vessel.
+**To remember.** The number of modes that an output requires can be estimated from the way in which its weights decrease with frequency. Quantities at the wall decrease more slowly than averages over the vessel.
 
 ## 3. Grids and aliasing
 
@@ -202,17 +211,21 @@ Because the weights of a Fourier layer belong to modes and not to points, the ne
 
 ### How a coarse grid produces false modes
 
-On a grid of $N$ equally spaced points in one beat, a harmonic with more than $N/2$ cycles cannot be recognised. Its values at the points are identical to those of a slower harmonic. This effect is called aliasing: on 16 points, harmonic 12 has the same values as harmonic 4.Harmonic 12 on 16 points \| 12 cycles and 16 − 12 = 4 cycles agree at every point, because cos(2π × 12j/16) = cos(2πj − 2π × 4j/16) \| the energy is read as harmonic 4
+On a grid of $N$ equally spaced points in one beat, a harmonic with more than $N/2$ cycles cannot be recognised. Its values at the points are identical to those of a slower harmonic. This effect is called aliasing: on 16 points, harmonic 12 has the same values as harmonic 4.
+
+> **Calculation.** Harmonic 12 on 16 points: 12 cycles and 16 − 12 = 4 cycles agree at every point, because cos(2π × 12j/16) = cos(2πj − 2π × 4j/16); the energy is read as harmonic 4
 
 One might conclude that a grid suffices once it resolves the input. Inside the network this is not enough, because nonlinear functions create new harmonics. The simplest example is a square. The square of a wave with 6 cycles is a constant plus a wave with 12 cycles, since $\cos^2 x = \tfrac12 + \tfrac12\cos 2x$.
 
-The highest harmonic of the artery’s waveform is the sixth. A grid of 16 points in one beat resolves it. If a layer squares this harmonic, the result contains harmonic 12, which the 16 points represent as harmonic 4. The next Fourier layer keeps harmonics up to 6, so it multiplies the false harmonic 4 by the weight of the true one and adds it to the flow. For this example, more than 18 points are required to keep the false harmonic out of the kept band.Points for a square with six kept harmonics \| the square reaches harmonic 2 × 6 = 12 \| on N points it is read as N − 12, which lies outside the kept band if N − 12 \> 6 \| N \> 18
+The highest harmonic of the artery’s waveform is the sixth. A grid of 16 points in one beat resolves it. If a layer squares this harmonic, the result contains harmonic 12, which the 16 points represent as harmonic 4. The next Fourier layer keeps harmonics up to 6, so it multiplies the false harmonic 4 by the weight of the true one and adds it to the flow. For this example, more than 18 points are required to keep the false harmonic out of the kept band.
+
+> **Calculation.** Points for a square with six kept harmonics: the square reaches harmonic 2 × 6 = 12; on N points it is read as N − 12, which lies outside the kept band if N − 12 \> 6; N \> 18
 
 **Figure 3.** A grid that resolves the input can still be too coarse for the network. Above, the square of harmonic 6 and its values on 16 points of the grid. The coloured curve is a wave with 4 cycles, which passes through the same points. Below, the harmonics computed from these points, with the band kept by the next layer shaded. *Try:* change to 20 and to 32 points. *Simplified:* a square stands for the nonlinear functions of a real network, which create more than one new harmonic.
 
 The common nonlinear functions are not squares. The function used in the original FNO, which sets negative values to zero, creates modes without an upper limit [Bartolucci et al. 2023, Section 4 Examples, ‘Fourier Neural Operators (FNO)’]. No grid is then fine enough to exclude aliasing entirely, although the false modes become smaller as the grid is refined, because the amplitudes of the new modes decrease with their frequency. In their experiments with randomly generated periodic functions of one variable, and not with a flow, Bartolucci et al. found that the output of an FNO changed when it was evaluated at another resolution [Bartolucci et al. 2023, Section 5.1 Assessing Representation Equivalence, ‘Training and Evaluation’].
 
-A grid has to resolve the modes that the network creates, and not only those of the input. Resolving the input is a necessary condition and not a sufficient one.
+**To remember.** A grid has to resolve the modes that the network creates, and not only those of the input. Resolving the input is a necessary condition and not a sufficient one.
 
 ### Aliasing and missing modes
 
@@ -228,7 +241,7 @@ These statements concern a network with fixed weights. A network trained and tes
 
 Designs that reduce the problem evaluate the nonlinear function on a finer grid. The convolutional neural operator of Raonić et al. raises the resolution, applies the function, and lowers the resolution again [Raonić et al. 2023, Section 2 Convolutional Neural Operators, ‘Activation Layer’]. This reduces aliasing at the price of more computation. The mathematical conditions under which a network and its grid agree are discussed in M3 S3 of the background modules.
 
-Evaluate a trained operator on at least two grids. If the output changes, the grid contributes to the error, whatever the test error on the training grid is.
+**To remember.** Evaluate a trained operator on at least two grids. If the output changes, the grid contributes to the error, whatever the test error on the training grid is.
 
 ## 4. DeepONet
 
@@ -250,13 +263,17 @@ For the artery the exact version can be written down. The waveform consists of a
 
 For nonlinear problems no such list exists, and both networks are trained from solved cases. The number of sensors is then found by experiment. In simulated tests of a pendulum over a short time, Lu et al., the authors of DeepONet, observed that the error decreased quickly up to about 10 sensors and hardly beyond [Lu et al. 2019, Section 4.2 Gravity pendulum with an external force, ‘4.2.1 Number of sensors’]. A prediction over five times that time required about 25 sensors [Lu et al. 2019, Section 4.2 Gravity pendulum with an external force, ‘4.2.1 Number of sensors’], and less smooth inputs also required more [Lu et al. 2019, Section 4.2 Gravity pendulum with an external force, ‘4.2.1 Number of sensors’]. This agrees with the count for the artery, where every additional harmonic requires two further readings.
 
-Estimate the number of sensors from the fastest change that the input can contain. A waveform with harmonics up to $n$ requires at least $2n + 1$ readings in one beat.
+**To remember.** Estimate the number of sensors from the fastest change that the input can contain. A waveform with harmonics up to $n$ requires at least $2n + 1$ readings in one beat.
 
 ### Sensors as part of the model
 
 The branch receives a list of numbers and no positions. Its first entry always means “the value at the first sensor”. Lu et al. state the condition plainly: the sensors must be at the same positions for every input, although these positions may be irregular [Lu et al. 2019, Section 1 Introduction]. In the terms of §1, DeepONet accepts any output point but not any input grid.
 
-Suppose that a second recording device starts one fortieth of a beat late, which is 21 ms at 72 beats per minute. The 13 values are correct, but the network assigns them to the wrong instants. If these values are read as if on time, the flow has an error of about 12%, although neither the network nor the measurement is faulty.Readings 1/40 of a beat late \| 60 s ÷ 72 ÷ 40 = 21 ms \| harmonic n is turned by n × 9°, and the error of the flow is 11.5% In this case the flow has the right shape and is only shifted in time, which may be harmless for a mean value and harmful for a comparison with another signal. A device with only nine readings causes a different error. The list has the wrong length, and even a network built for nine readings would confuse harmonic 6 with harmonic 3.Nine readings instead of thirteen \| harmonic 6 is read as 9 − 6 = 3 \| error of the flow with exact weights 4.3%, against 0.0% with thirteen readings
+Suppose that a second recording device starts one fortieth of a beat late, which is 21 ms at 72 beats per minute. The 13 values are correct, but the network assigns them to the wrong instants. If these values are read as if on time, the flow has an error of about 12%, although neither the network nor the measurement is faulty. In this case the flow has the right shape and is only shifted in time, which may be harmless for a mean value and harmful for a comparison with another signal. A device with only nine readings causes a different error. The list has the wrong length, and even a network built for nine readings would confuse harmonic 6 with harmonic 3.
+
+> **Calculation.** Readings 1/40 of a beat late: 60 s ÷ 72 ÷ 40 = 21 ms; harmonic n is turned by n × 9°, and the error of the flow is 11.5%
+
+> **Calculation.** Nine readings instead of thirteen: harmonic 6 is read as 9 − 6 = 3; error of the flow with exact weights 4.3%, against 0.0% with thirteen readings
 
 **Figure 4.** The branch network depends on its sensors. Above, the pressure gradient with 13 readings in one beat, each taken 21 ms later than the network assumes. Below, the exact flow, and the flow that a DeepONet with exact coefficients computes from these readings. *Try:* take the readings on time, then reduce their number. *Simplified:* no network is trained here, and for each number of readings the best possible branch is used, so the errors shown come from the sensors alone.
 
@@ -264,7 +281,7 @@ In practice, readings from another device are first interpolated to the position
 
 DeepONet and FNO are related. Lu et al. show that an FNO can be regarded as a DeepONet whose functions are fixed waves [Lu et al. 2021a, Section 6 Summary]. In their comparison on 16 problems, both performed similarly in most of them, once suitable extensions were used [Lu et al. 2021a, Section 6 Summary]. One major difference concerned noise: on two problems with waves, the transport of a wave and instability waves in a high-speed flow [Lu et al. 2021a, Section 6 Summary], 0.1% of noise in the test inputs was enough to make the FNO fail [Lu et al. 2021a, Section 6 Summary], whereas DeepONet remained usable. The networks had been trained without noise, and the authors include developers of DeepONet. For the choice between the two, the form of the data is thus the first criterion, and a test with realistic noise the second.
 
-Record the sensor positions together with the trained network, and convert every new input to them. The network cannot detect readings from other positions.
+**To remember.** Record the sensor positions together with the trained network, and convert every new input to them. The network cannot detect readings from other positions.
 
 ## 5. Inputs outside the training range
 
@@ -276,7 +293,9 @@ An operator is trained once and then used many times, often by others than those
 
 The cause can be shown without a network, because a trained operator is also a formula with adjustable parameters that was fitted to examples. The following calculation is ours. It contains no trained operator, so it shows what can happen outside a training range, and not how large the error of an operator is or how often it occurs.
 
-The weight of the first harmonic of the artery depends on the heart rate, because a faster beat raises the Womersley number. At 72 beats per minute it is 0.17, and at 120 it is 0.11. An operator that had only seen 72 beats per minute, and that receives no heart rate as an input, would continue to apply 0.17 and overestimate this harmonic by more than half.Weight of the first harmonic at 120 beats a minute \| Womersley number 6.04 × √(120 ÷ 72) = 7.80 \| weight 0.1097 instead of 0.1735 \| 0.1735 ÷ 0.1097 = 1.58
+The weight of the first harmonic of the artery depends on the heart rate, because a faster beat raises the Womersley number. At 72 beats per minute it is 0.17, and at 120 it is 0.11. An operator that had only seen 72 beats per minute, and that receives no heart rate as an input, would continue to apply 0.17 and overestimate this harmonic by more than half.
+
+> **Calculation.** Weight of the first harmonic at 120 beats a minute: Womersley number 6.04 × √(120 ÷ 72) = 7.80; weight 0.1097 instead of 0.1735; 0.1735 ÷ 0.1097 = 1.58
 
 Now let the heart rate be an input, with training cases between 60 and 90 beats per minute. Four formulas are fitted to the exact weights at 60, 65, 70, and so on up to 90: a straight line, a quadratic, a cubic, and a power law. Inside the range all four are accurate, with a largest error of 2% for the straight line and far less for the others. Outside they separate, as Figure 5 shows.
 
@@ -287,7 +306,7 @@ Now let the heart rate be an input, with training cases between 60 and 90 beats 
 | Cubic         |                   0.02% |          −8% |         −70% |
 | Power law     |                   0.06% |          +1% |          +1% |
 
-Largest error between 60 and 90 beats a minute, then the error at 120 and at 150 \| straight line 2%, −29%, −81% \| quadratic 0.17%, +15%, +74% \| cubic 0.02%, −8%, −70% \| power law 0.059%, +1%, +1%
+> **Calculation.** Largest error between 60 and 90 beats a minute, then the error at 120 and at 150: straight line 2%, −29%, −81%; quadratic 0.17%, +15%, +74%; cubic 0.02%, −8%, −70%; power law 0.059%, +1%, +1%
 
 **Figure 5.** Formulas that agree inside the training range can differ widely outside it. The broad line is the exact weight of the first harmonic. The other lines are four formulas fitted between 60 and 90 beats per minute, the shaded range. *Try:* move the heart rate from 90 upwards and read the errors. *Simplified:* the formulas have two to four parameters, whereas a neural operator may have millions, and only one weight is shown.
 
@@ -295,7 +314,7 @@ The calculation suggests three cautions for operators, although it does not test
 
 A second kind of gap is less visible. If none of the training waveforms contains harmonic 8, then the training error of a single Fourier layer does not depend on the weight of harmonic 8 at all. This weight keeps whatever value the start of training or the regularisation gave it. A single input with a sharp notch, and thus with harmonic 8, is then multiplied by an arbitrary number, even though its heart rate, mean, and peak lie well inside the usual range. In a complete network the nonlinear functions can produce this harmonic during training, so its weight is not entirely free, but the answer to such an input is still untested. The range of the inputs therefore has to be described by their shape as well as by their size.
 
-Agreement on held-out cases from the training range says nothing about cases outside it. Ask for a test in which one property, such as the heart rate, was deliberately moved beyond the range.
+**To remember.** Agreement on held-out cases from the training range says nothing about cases outside it. Ask for a test in which one property, such as the heart rate, was deliberately moved beyond the range.
 
 ### A test on arterial networks
 
@@ -308,23 +327,25 @@ Among the studies of blood flow read for this lecture, few report such a test. Z
 | Stiff arteries and high blood pressure, mean of all 32 cases | 7.6% [Zhao et al. 2026, Table 10] |            12% |
 | The same, group with the stiffer vessels                     | 9.0% [Zhao et al. 2026, Table 10] |            15% |
 
-The third test is instructive because of the way in which it leaves the training range. In the training cases, the stiffest arteries were also the wide ones, as in healthy ageing. The test cases combined stiff arteries with the diameters of younger subjects, and with a higher pressure [Zhao et al. 2026, Section 6.7 OOD with Elastic Vascular Aging and Hypertension], as a model of vessels that age early. The authors name this new combination as the source of the shift. It was not the only change, however. The stiffness of the large elastic arteries was raised to as much as 2.5 times the baseline [Zhao et al. 2026, Section 6.7 OOD with Elastic Vascular Aging and Hypertension], whereas the training cases ended at 2.25 times [Zhao et al. 2026, Table 3]. The test therefore does not separate the effect of the combination from that of the greater stiffness. The errors rose to between five and seven times the values for ordinary subjects.Errors outside against inside the training range \| pressure 7.6 ÷ 1.15 = 6.6 \| velocity 12.0 ÷ 2.21 = 5.4
+The third test is instructive because of the way in which it leaves the training range. In the training cases, the stiffest arteries were also the wide ones, as in healthy ageing. The test cases combined stiff arteries with the diameters of younger subjects, and with a higher pressure [Zhao et al. 2026, Section 6.7 OOD with Elastic Vascular Aging and Hypertension], as a model of vessels that age early. The authors name this new combination as the source of the shift. It was not the only change, however. The stiffness of the large elastic arteries was raised to as much as 2.5 times the baseline [Zhao et al. 2026, Section 6.7 OOD with Elastic Vascular Aging and Hypertension], whereas the training cases ended at 2.25 times [Zhao et al. 2026, Table 3]. The test therefore does not separate the effect of the combination from that of the greater stiffness. The errors rose to between five and seven times the values for ordinary subjects.
+
+> **Calculation.** Errors outside against inside the training range: pressure 7.6 ÷ 1.15 = 6.6; velocity 12.0 ÷ 2.21 = 5.4
 
 The authors nevertheless call the performance robust [Zhao et al. 2026, Section 6.7 OOD with Elastic Vascular Aging and Hypertension]. They compare the errors in their other tests with the 5 to 10% by which one-dimensional models are said to deviate from measurements or three-dimensional solutions [Zhao et al. 2026, Section 6.4 Network-Level Performance]. Such a comparison should be read with care, because the error of the operator is added to that of its solver and does not replace it. The study is a preprint, the two groups contained 16 simulated cases each [Zhao et al. 2026, Table 10], and the authors tested their own method. They name severe narrowings and aneurysms as future work [Zhao et al. 2026, Section 7 Conclusion].
 
-An input can lie outside the training range although each of its properties lies inside, if their combination is new. Examine the combinations that the training cases contain, and not only the ranges.
+**To remember.** An input can lie outside the training range although each of its properties lies inside, if their combination is new. Examine the combinations that the training cases contain, and not only the ranges.
 
 ### Recognising an unfamiliar input
 
 The output itself gives no reliable sign, because it can remain smooth and of a plausible size. Three checks are available, and they can be combined.
 
 1.  **Compare the input with the training inputs.** Elhadidy et al. predict the time-averaged wall shear stress in idealised aneurysms from the concentration of a substance carried by the flow [Elhadidy et al. 2026b, Abstract], both taken from simulations of the flow. For their own method, they store a compact description of the training inputs, from which a familiar input can be reconstructed and an unfamiliar one cannot [Elhadidy et al. 2026b, Section 2.8 SLE-FNO Routing]. The threshold is a compromise. Setting it so strictly that all unfamiliar inputs were detected also reduced the rate at which familiar inputs were assigned correctly, by about 7% [Elhadidy et al. 2026b, Section 2.8 SLE-FNO Routing]. The study used 230 simulations, of which only 30 belonged to the three unfamiliar groups [Elhadidy et al. 2026b, Section 2.2 Dataset, ‘2.2.1 Overview’].
-2.  **Insert the output into the equation.** If the governing equation is known, the residual of the predicted solution can be computed for any input, without a solved case. The velocity at the wall has to be checked as well, because an error such as a constant offset of the velocity leaves no residual (see Lecture 1 §5). In the artery, an operator that computed the entire velocity of the first harmonic with the weight of the straight line at 150 beats per minute would leave 81% of the driving gradient of the first harmonic unbalanced.Remainder of the momentum balance for the straight line at 150 beats a minute \| the fitted weight is 0.19 of the exact one \| the remainder is 1 − 0.19 = 0.81 of the driving gradient of that harmonic The remainder is this large because a velocity with 19% of the correct weight balances only 19% of the gradient. This check requires the entire velocity field and not only the flow.
+2.  **Insert the output into the equation.** If the governing equation is known, the residual of the predicted solution can be computed for any input, without a solved case. The velocity at the wall has to be checked as well, because an error such as a constant offset of the velocity leaves no residual (see Lecture 1 §5). In the artery, an operator that computed the entire velocity of the first harmonic with the weight of the straight line at 150 beats per minute would leave 81% of the driving gradient of the first harmonic unbalanced. [Calculation: Remainder of the momentum balance for the straight line at 150 beats a minute: the fitted weight is 0.19 of the exact one; the remainder is 1 − 0.19 = 0.81 of the driving gradient of that harmonic] The remainder is this large because a velocity with 19% of the correct weight balances only 19% of the gradient. This check requires the entire velocity field and not only the flow.
 3.  **Solve some of the cases.** A few new inputs are also computed by the solver, in particular those that the first two checks mark as unusual.
 
 Another option is to prevent such inputs. In a study of two patients with a surgically altered circulation, Ryan et al. use an operator to infer parameters, and restrict the search to inputs like those of the training [Ryan et al. 2026, Patient-Specific Physical Parameter Inference]. The operator is then never used outside its range. If the true state of the patient lies outside, however, the inferred parameters are necessarily wrong, and the restriction hides this.
 
-Attach a check of the input to every operator that others will use. Decide in advance what happens to a rejected input, for example a computation by the solver.
+**To remember.** Attach a check of the input to every operator that others will use. Decide in advance what happens to a rejected input, for example a computation by the solver.
 
 ## 6. The equation in the operator’s loss
 
@@ -340,7 +361,7 @@ For the artery the effect of the equation loss can be stated exactly. Suppose th
 
 The residual requires derivatives of the output. For DeepONet they are obtained by automatic differentiation with respect to the output point, as in Lecture 1. An FNO returns values on a grid, so its derivatives are computed by finite differences, in Fourier space, or by differentiating through the last layers [Li et al. 2021, Section 3.3 Derivatives of neural operators]. The errors of these derivatives enter the loss. Because the equation loss is evaluated on a grid, that grid also has to resolve the solution (§3).
 
-The equation loss can replace part of the solved cases, but not the choice of inputs. A condition that never occurs among the training inputs is not learned from the equation either.
+**To remember.** The equation loss can replace part of the solved cases, but not the choice of inputs. A condition that never occurs among the training inputs is not learned from the equation either.
 
 ### Size of the benefit
 
@@ -358,7 +379,7 @@ For the same type of flow over a time interval four times as long [Li et al. 202
 
 The equation alone can also fail in training. For the build-up of a two-dimensional flow over a long time interval, neither a physics-informed network nor the physics-informed operator reached an error below 50% without data [Li et al. 2021, Section 4.2 Solve equation using operator ansatz, ‘Long temporal transient flow’]. The authors attribute this to the difficulty of carrying the initial condition to late times [Li et al. 2021, Section 4.2 Solve equation using operator ansatz, ‘Long temporal transient flow’] by the equation loss alone, a subject of Lecture 3. With 4,800 solved cases the error was 2.9%, close to the 3.0% of data alone [Li et al. 2021, Section 4.2 Solve equation using operator ansatz, ‘Long temporal transient flow’], on average over only five test cases [Li et al. 2021, A.3 Long temporal transient flow]. Correcting each case separately, as described below, reduced it to 1.8% [Li et al. 2021, Section 4.2 Solve equation using operator ansatz, ‘Long temporal transient flow’].
 
-Compare an operator trained with the equation with the same operator trained on data alone, because the benefit varies from problem to problem. Judge both by their error on solved cases, since the residual can rank them the wrong way round.
+**To remember.** Compare an operator trained with the equation with the same operator trained on data alone, because the benefit varies from problem to problem. Judge both by their error on solved cases, since the residual can rank them the wrong way round.
 
 ### Correcting a single case
 
@@ -376,7 +397,7 @@ Most of the gain did not come from the earlier training, because the design alon
 
 The correction is particularly useful near the edge of the training range, because it requires no solved case. It relies entirely on the equation, however. If the real vessel has a moving wall and the equation assumes a rigid one, the correction moves the output towards the solution for the rigid wall. The residual becomes small, and the error against the real flow may remain. Lecture 1 §5 examines this distinction in detail.
 
-A small residual, together with the right values at the wall and at the start, shows that the output nearly solves the stated problem for the stated input. Whether the equation describes the vessel has to be judged by measurements.
+**To remember.** A small residual, together with the right values at the wall and at the start, shows that the output nearly solves the stated problem for the stated input. Whether the equation describes the vessel has to be judged by measurements.
 
 ## 7. Vessels and hearts of different shape
 
@@ -394,7 +415,7 @@ In the running example only the waveform changed, and the vessel stayed the same
 
 **A set of points.** The shape is given as a cloud of points, and attention, the operation used in language models, lets every point take account of the others. The box below explains how the cost of this is limited.
 
-Choose the representation by the way in which the shapes differ. For smooth variations of one form a common reference is sufficient, whereas additional branches or changing meshes require one of the other three.
+**To remember.** Choose the representation by the way in which the shapes differ. For smooth variations of one form a common reference is sufficient, whereas additional branches or changing meshes require one of the other three.
 
 Attention over points
 
@@ -402,7 +423,7 @@ If each of $N$ points compares itself with every other one, the cost grows with 
 
 Which part of this design is responsible for its accuracy is disputed. Hu et al. describe it as a special case of linear attention, a cheaper form of the operation, and report that the exchange between the groups can even reduce accuracy [Hu et al. 2025, Abstract].
 
-Methods for points avoid the regular grid. Whether they are correct on a finer mesh than that of the training still has to be tested, as in §3.
+**To remember.** Methods for points avoid the regular grid. Whether they are correct on a finer mesh than that of the training still has to be tested, as in §3.
 
 ### Shapes from another source
 
@@ -419,7 +440,7 @@ A study of the electrical activation of the left ventricle shows the difference.
 
 On synthetic shapes GINO had about half the error of the graph network. In the mean over all real shapes this advantage disappeared. By the authors’ account, the graph network was slightly better on the young adults, and the two were similar on the patients [Naghavi et al. 2026, Performance analysis of GNN and GINO models]. In the authors’ interpretation, the mismatch between synthetic and real shapes limited the result, and not the capacity of the networks [Naghavi et al. 2026, Discussion]. The means also conceal the difficult cases. Among the patients with heart failure, the largest error was 49% for the graph network and 24% for GINO [Naghavi et al. 2026, Performance analysis of GNN and GINO models]. In cases close to the largest error, the graph network did not even reproduce the pattern of activation [Naghavi et al. 2026, Performance analysis of GNN and GINO models], whereas GINO reproduced it roughly, with large errors in the times [Naghavi et al. 2026, Performance analysis of GNN and GINO models]. The activation times were computed and not measured, so the study tests the transfer to real shapes and not agreement with real hearts. Such models of the heart are the subject of another series (see hc2).
 
-A ranking of designs on synthetic shapes need not hold for real ones. Test on shapes from another source, and report the worst cases as well as the mean.
+**To remember.** A ranking of designs on synthetic shapes need not hold for real ones. Test on shapes from another source, and report the worst cases as well as the mean.
 
 ## 8. Operators and reduced models
 
@@ -437,7 +458,7 @@ In the artery at a fixed heart rate, the velocity is a combination of 13 pattern
 
 A small set of patterns is not always sufficient. If a sharp front or a jet moves to another place in each case, every position requires patterns of its own. The number of patterns then grows quickly, and this limits every method that adds fixed patterns, including DeepONet.
 
-Before training a network, compute how many patterns are needed to reproduce the solved cases. If a few suffice, a reduced model is a strong candidate and always a useful comparison.
+**To remember.** Before training a network, compute how many patterns are needed to reproduce the solved cases. If a few suffice, a reduced model is a strong candidate and always a useful comparison.
 
 ### Two comparisons
 
@@ -451,7 +472,7 @@ Westermann et al. compared neural operators with *polynomial surrogates*, which 
 
 The study is a preprint, and its two problems are far simpler than blood flow. Its approach can nevertheless be transferred: the methods were compared by their error for a given number of solver runs [Westermann et al. 2026, Section 6.3 Performance, ‘6.3.1 L μ 2 L^2mu -error vs number of training data n n’], and each was tried with a range of settings. The solver runs themselves differed, because a polynomial method chooses its own points. Our artery favours simple methods for a reason other than smoothness: with harmonics up to 6, its waveform is described by only 13 numbers.
 
-Include a reduced model or a polynomial fit in the comparison, with the same number of solver runs. An advantage over other networks does not show an advantage over simpler methods.
+**To remember.** Include a reduced model or a polynomial fit in the comparison, with the same number of solver runs. An advantage over other networks does not show an advantage over simpler methods.
 
 ### How to choose
 
@@ -468,7 +489,7 @@ The choice can be made by a few questions about the task. The table summarises t
 
 Two further questions apply to every row. How many cases will be computed in total, and does this number justify the training (see Lecture 6)? And which error is acceptable for the decision that depends on the result, in the quantity used for it?
 
-Decide in this order: whether a family of cases exists, how smooth its inputs are, which form the data have, and whether inputs outside the range are to be expected. The design of the network comes last.
+**To remember.** Decide in this order: whether a family of cases exists, how smooth its inputs are, which form the data have, and whether inputs outside the range are to be expected. The design of the network comes last.
 
 ## 9. Summary
 
@@ -541,7 +562,7 @@ Three limitations are most relevant to the conclusions.
 
 The running example is deliberately simple. It is linear, straight, and rigid, so that every error has one known cause. Trained networks combine several causes, add the errors of the optimisation, and can partly compensate for others. The percentages calculated for cut modes, coarse grids, and sensors should therefore be used to judge the direction and the approximate size of an effect, and not to predict the error of a particular network. Those of the four fitted formulas do not even indicate the size of the error of an operator (§5).
 
-Read each error with three additions: who measured it, against which reference, and on which family of inputs.
+**To remember.** Read each error with three additions: who measured it, against which reference, and on which family of inputs.
 
 Table of evidence
 
@@ -562,7 +583,7 @@ The table lists the main results of the lecture. In most cases the authors teste
 | Network against reduced basis method                    | Bhattacharya et al. 2020         | simulation                                   | 1,024 for training, 5,000 for testing                                                                                    | numerical solver                          |
 | Neural operators against polynomial methods             | Westermann et al. 2026, preprint | simulation                                   | two problems on a square, 250 test cases [Westermann et al. 2026, Section 6.1 Setting, ‘L μ 2 L^2mu -error’]             | numerical solver                          |
 
-None of these sources shows a benefit for patients. Nearly all show how well a method reproduces a simulation, and the comparison with measurements by Ryan et al. covers two patients.
+**To remember.** None of these sources shows a benefit for patients. Nearly all show how well a method reproduces a simulation, and the comparison with measurements by Ryan et al. covers two patients.
 
 ## Further reading
 

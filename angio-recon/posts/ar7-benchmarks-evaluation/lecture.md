@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/angio-recon/posts/ar7-benchmarks-evaluation/ · Version 0.17 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Bransby et al. 2026, Quantitative Results, ‘Label reliability across scan and vessel characteristics’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what the common scores for a reconstructed coronary artery count, which faults they leave unnoticed, and how to read a reported result. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds what a perfect centreline score guarantees, and the matching of single pieces and loops). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture builds on Lectures 1 and 2, and does not assume any knowledge of the methods in later lectures.*
+Text in square brackets, such as [Bransby et al. 2026, Quantitative Results, ‘Label reliability across scan and vessel characteristics’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what the common scores for a reconstructed coronary artery count, which faults they leave unnoticed, and how to read a reported result. This lecture builds on Lectures 1 and 2, and does not assume any knowledge of the methods in later lectures.*
 
 ## Introduction
 
@@ -11,13 +12,13 @@ A reconstruction method returns a three-dimensional model of an artery, and a pa
 
 Every measure reduces two complicated shapes to one number and therefore loses information. An overlap of volumes is dominated by the wide vessels, a mean distance hides a local fault, and a count of the pieces says nothing about their width. These losses do not make a score useless. They have to be known, so that a set of scores can be chosen in which one measure covers what another leaves out.
 
-**Running example.** The series follows one invented narrowing of a coronary artery, from 3.0 to 1.2 mm in diameter over a length of 10 mm (see Lecture 1). Here it lies in a small invented tree, on which all measures of this lecture are calculated. The main vessel is 80 mm long and contains the narrowing. One side branch is 2 mm wide and 40 mm long, and two side branches are 1 mm wide and 20 mm long each. The tree has a volume of about 663 mm³ and a length of 160 mm.Volumes of the tree \| Tube: π ÷ 4 × diameter² × length \| Main vessel without the narrowing: π ÷ 4 × 3.0² × 80 = 565.5 mm³ \| Lumen lost in the narrowing: π ÷ 4 × (3.0² − 1.2²) × 10 = 59.4 mm³ \| Side branch of 2 mm: 125.7 mm³. Side branches of 1 mm: 15.7 mm³ each \| Together: 565.5 − 59.4 + 125.7 + 2 × 15.7 = 663.2 mm³ \| Length: 80 + 40 + 20 + 20 = 160 mm For the patient, the decisive quantity is the diameter at the narrowing. An error of 0.15 mm at this place is enough to move the calculated pressure ratio across the threshold for treatment (see Lecture 1).
+**Running example.** The series follows one invented narrowing of a coronary artery, from 3.0 to 1.2 mm in diameter over a length of 10 mm (see Lecture 1). Here it lies in a small invented tree, on which all measures of this lecture are calculated. The main vessel is 80 mm long and contains the narrowing. One side branch is 2 mm wide and 40 mm long, and two side branches are 1 mm wide and 20 mm long each. The tree has a volume of about 663 mm³ and a length of 160 mm. For the patient, the decisive quantity is the diameter at the narrowing. An error of 0.15 mm at this place is enough to move the calculated pressure ratio across the threshold for treatment (see Lecture 1).
+
+> **Calculation.** Volumes of the tree: Tube: π ÷ 4 × diameter² × length; Main vessel without the narrowing: π ÷ 4 × 3.0² × 80 = 565.5 mm³; Lumen lost in the narrowing: π ÷ 4 × (3.0² − 1.2²) × 10 = 59.4 mm³; Side branch of 2 mm: 125.7 mm³. Side branches of 1 mm: 15.7 mm³ each; Together: 565.5 − 59.4 + 125.7 + 2 × 15.7 = 663.2 mm³; Length: 80 + 40 + 20 + 20 = 160 mm
 
 **Outline.** The background describes what a method returns and what serves as the reference. §1 explains overlap, §2 the scores taken over from image processing, and §3 distances between surfaces, together with the alignment that often precedes them. §4 asks whether a tree is connected. §5 turns to the diameter at the narrowing, which the previous scores hardly register. §6 describes the public data and the quality of their labels, and §7 the simulated X-ray images on which most methods are tested. §8 joins the measures to a protocol for reading and writing papers, with the statistics that belong to it.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-For every score, ask first what it counts. A score can only fall because of an error that changes the quantity it counts.
+**To remember.** For every score, ask first what it counts. A score can only fall because of an error that changes the quantity it counts.
 
 ## Background: results and references
 
@@ -35,7 +36,7 @@ Most scores need a *mask*, in which each voxel has the value 1 inside a vessel a
 
 For coronary arteries, the reference is usually drawn on a CT volume that was recorded after injection of a contrast agent, a coronary CT angiography (CCTA). The mask of the lumen, the open channel of the vessel, is called the *label*. Other references are a phantom of known size, a catheter image from inside the artery (see Lecture 2 §5), or a reconstruction from many views, against which one from few views is compared. Each has its own errors. A score measures agreement with the reference, and agreement with the artery only as far as the reference is right.
 
-Look up the threshold, the voxel size, and the origin of the reference before the scores. A lower threshold alone can change every score in the table.
+**To remember.** Look up the threshold, the voxel size, and the origin of the reference before the scores. A lower threshold alone can change every score in the table.
 
 ## 1. Overlap
 
@@ -49,21 +50,27 @@ The Dice score divides twice the shared volume by the sum of the two volumes. Wi
 \mathrm{Dice} = \frac{2\,|P \cap L|}{|P| + |L|},
 $$ where the bars stand for the number of voxels. The score is 1 for identical masks and 0 for masks without a common voxel. It equals the F1 score of a classifier that labels voxels, the harmonic mean of precision and recall. The very large number of correct background voxels does not enter. The intersection over union, which some papers report instead, is smaller but ranks two results for the same case in the same order.
 
-A small error at the wall weighs more in a thin vessel, because a larger share of its voxels lies at the wall. In the invented tree, a reconstruction that is everywhere 0.2 mm too wide, but otherwise perfect, has a Dice of only 0.92.Dice of a tree that is 0.2 mm too wide everywhere \| Diameters 3.2 mm over 70 mm, 1.4 mm over 10 mm, 2.2 mm over 40 mm, and 1.2 mm over 2 × 20 mm \| Volume: π ÷ 4 × (3.2² × 70 + 1.4² × 10 + 2.2² × 40 + 1.2² × 40) = 775.7 mm³ \| The shared volume is the true tree: 2 × 663.2 ÷ (663.2 + 775.7) = 0.92
+A small error at the wall weighs more in a thin vessel, because a larger share of its voxels lies at the wall. In the invented tree, a reconstruction that is everywhere 0.2 mm too wide, but otherwise perfect, has a Dice of only 0.92.
 
-Before you interpret a Dice of 0.9 as a failure, estimate what a small error along the whole wall would cost. For thin vessels on coarse voxels this can be the larger part of the loss.
+> **Calculation.** Dice of a tree that is 0.2 mm too wide everywhere: Diameters 3.2 mm over 70 mm, 1.4 mm over 10 mm, 2.2 mm over 40 mm, and 1.2 mm over 2 × 20 mm; Volume: π ÷ 4 × (3.2² × 70 + 1.4² × 10 + 2.2² × 40 + 1.2² × 40) = 775.7 mm³; The shared volume is the true tree: 2 × 663.2 ÷ (663.2 + 775.7) = 0.92
+
+**To remember.** Before you interpret a Dice of 0.9 as a failure, estimate what a small error along the whole wall would cost. For thin vessels on coarse voxels this can be the larger part of the loss.
 
 ### Wide and narrow branches
 
 The volume of a tube grows with its length and with the square of its diameter. A branch of half the diameter contributes a quarter of the volume for the same length. This has a direct consequence for the cost of a missing branch.
 
-In the invented tree, a reconstruction lacks one of the two branches of 1 mm and is perfect elsewhere. The missing branch contains 12.5% of the length of the tree, and the Dice is still 0.988.Dice after a missing branch \| Length: 20 ÷ 160 = 12.5% \| Remaining volume: 663.2 − 15.7 = 647.5 mm³, and all of it is shared \| Dice: 2 × 647.5 ÷ (663.2 + 647.5) = 0.988 If both branches of 1 mm are missing, a quarter of the length is lost and the Dice is 0.976. The same quarter of the length, lost in the branch of 2 mm, lowers it to 0.895.The same length, narrow or wide \| Length: 40 ÷ 160 = 25% in both cases \| Both branches of 1 mm missing: 2 × 631.8 ÷ (663.2 + 631.8) = 0.976 \| The branch of 2 mm missing: 2 × 537.5 ÷ (663.2 + 537.5) = 0.895
+In the invented tree, a reconstruction lacks one of the two branches of 1 mm and is perfect elsewhere. The missing branch contains 12.5% of the length of the tree, and the Dice is still 0.988. If both branches of 1 mm are missing, a quarter of the length is lost and the Dice is 0.976. The same quarter of the length, lost in the branch of 2 mm, lowers it to 0.895.
+
+> **Calculation.** Dice after a missing branch: Length: 20 ÷ 160 = 12.5%; Remaining volume: 663.2 − 15.7 = 647.5 mm³, and all of it is shared; Dice: 2 × 647.5 ÷ (663.2 + 647.5) = 0.988
+
+> **Calculation.** The same length, narrow or wide: Length: 40 ÷ 160 = 25% in both cases; Both branches of 1 mm missing: 2 × 631.8 ÷ (663.2 + 631.8) = 0.976; The branch of 2 mm missing: 2 × 537.5 ÷ (663.2 + 537.5) = 0.895
 
 Figure 1 shows the three cases beside the tree. A single number does not reveal which vessels are missing, but it can be calculated for each class of width or for each segment. In a benchmark of coronary CT described in §6, two analysts agreed with a Dice of 85 to 95% in the main branches and of 71 to 84% in the side branches [Bransby et al. 2026, Quantitative Results, ‘Label reliability across scan and vessel characteristics’]. The difference between the two groups is larger than many differences between methods.
 
 **Figure 1.** **The same missing length costs little in narrow branches and much in a wide one.** Left: the invented tree with the narrowing in the main vessel. The missing part is dashed. Right: Dice after the loss, against the share of the length that is missing. *Try:* choose the branch of 2 mm, and then both branches of 1 mm. *Simplified:* the vessels are straight tubes, and everything that is not missing is reconstructed perfectly.
 
-Ask for the Dice by width of the vessel or by segment. An average over the whole tree describes mainly the wide vessels near the origin.
+**To remember.** Ask for the Dice by width of the vessel or by segment. An average over the whole tree describes mainly the wide vessels near the origin.
 
 ## 2. Image quality scores
 
@@ -77,11 +84,17 @@ The peak signal-to-noise ratio (PSNR) is the mean squared error on a logarithmic
 \mathrm{PSNR} = 10 \log_{10}\frac{m^2}{\mathrm{MSE}},
 $$ in decibels (dB). A mean squared error ten times smaller gives 10 dB more. Because the error is averaged over all voxels, correct background raises the score.
 
-The invented tree is placed in a cube with sides of 100 mm. Voxels in the vessel have the value 1 and all others 0, and the peak is 1. The tree fills 0.07% of the cube. A volume that is empty is wrong only in these voxels, and its PSNR is 31.8 dB. A complete tree at a wrong position, so far away that the two trees share no volume, is wrong in twice as many voxels and has 28.8 dB.PSNR of an empty volume \| Wrong share of the cube: 663.2 ÷ 1,000,000 = 0.000663 \| An error of 1 in this share gives a mean squared error of 0.000663 \| 10 × log10(1 ÷ 0.000663) = 31.8 dB \| Two trees without shared volume: twice the error, 10 × log10(1 ÷ 0.001326) = 28.8 dB By this score, the empty volume is better than the displaced tree. The two trees need not be completely apart for this. If the tree is moved at right angles to its plane, the empty volume scores better as soon as the shift exceeds 1.03 mm (calculated from the exact volumes, without a grid), when the Dice falls below 0.5.Shift from which the empty volume scores better \| Displaced tree: the wrong volume is 2 × 663.2 × (1 − Dice) \| Empty volume: the wrong volume is 663.2 mm³. Both are equal at a Dice of 0.5 \| Dice from the shared parts of the circular cross-sections: 0.511 for a shift of 1 mm, 0.499 for 1.03 mm \| PSNR: 31.9 dB at 1 mm, 29.5 dB at 2 mm, 31.8 dB for the empty volume For a tree of thinner vessels a smaller shift is enough. A reconstruction that shows the tree at the right place but misses the narrowing has 42.3 dB.PSNR of a missed narrowing \| Wrong share of the cube: 59.4 ÷ 1,000,000 = 0.000059 \| 10 × log10(1 ÷ 0.000059) = 42.3 dB
+The invented tree is placed in a cube with sides of 100 mm. Voxels in the vessel have the value 1 and all others 0, and the peak is 1. The tree fills 0.07% of the cube. A volume that is empty is wrong only in these voxels, and its PSNR is 31.8 dB. A complete tree at a wrong position, so far away that the two trees share no volume, is wrong in twice as many voxels and has 28.8 dB. By this score, the empty volume is better than the displaced tree. The two trees need not be completely apart for this. If the tree is moved at right angles to its plane, the empty volume scores better as soon as the shift exceeds 1.03 mm (calculated from the exact volumes, without a grid), when the Dice falls below 0.5. For a tree of thinner vessels a smaller shift is enough. A reconstruction that shows the tree at the right place but misses the narrowing has 42.3 dB.
+
+> **Calculation.** PSNR of an empty volume: Wrong share of the cube: 663.2 ÷ 1,000,000 = 0.000663; An error of 1 in this share gives a mean squared error of 0.000663; 10 × log10(1 ÷ 0.000663) = 31.8 dB; Two trees without shared volume: twice the error, 10 × log10(1 ÷ 0.001326) = 28.8 dB
+
+> **Calculation.** Shift from which the empty volume scores better: Displaced tree: the wrong volume is 2 × 663.2 × (1 − Dice); Empty volume: the wrong volume is 663.2 mm³. Both are equal at a Dice of 0.5; Dice from the shared parts of the circular cross-sections: 0.511 for a shift of 1 mm, 0.499 for 1.03 mm; PSNR: 31.9 dB at 1 mm, 29.5 dB at 2 mm, 31.8 dB for the empty volume
+
+> **Calculation.** PSNR of a missed narrowing: Wrong share of the cube: 59.4 ÷ 1,000,000 = 0.000059; 10 × log10(1 ÷ 0.000059) = 42.3 dB
 
 The number depends on the size of the cube, since a margin of background improves it without any change of the vessels. It also depends on the peak, which papers define in different ways. For attenuation volumes, in which bone and soft tissue have values as well, a PSNR says more about these tissues than about the arteries.
 
-Calculate the PSNR of an empty volume for the same data before you read the column. Only the difference from this value says something about the vessels.
+**To remember.** Calculate the PSNR of an empty volume for the same data before you read the column. Only the difference from this value says something about the vessels.
 
 ### Structural similarity
 
@@ -91,7 +104,7 @@ Published values show the same effect. One paper, whose authors compared their o
 
 PSNR and SSIM are also calculated for *views*, images computed from the reconstruction in new directions. Such images show whether the projections are right, and a wrong volume can produce right projections. In a comparison on simulated CT data of various objects, one method reached 40 dB for the views and 14 dB for the volume [Zha et al. 2024, Table 2]. Lecture 6 §2 explains this case.
 
-When SSIM is the only score for a volume, ask for a measure that ignores the background, such as Dice. In the example above, an SSIM of 95% belonged to a reconstruction with a Dice of only 31%.
+**To remember.** When SSIM is the only score for a volume, ask for a measure that ignores the background, such as Dice. In the example above, an SSIM of 95% belonged to a reconstruction with a Dice of only 31%.
 
 ## 3. Distances
 
@@ -105,13 +118,15 @@ For each point on the surface of the prediction, the distance to the nearest poi
 
 The Hausdorff distance (HD) is the largest of all these values. The 95th percentile (HD95) is the value below which 95% of them lie. The *average symmetric surface distance* (ASSD) is their mean. The Chamfer distance is a related measure for sets of points. Its name covers several definitions: with plain or squared distances, as a sum or a mean of the two directions, and between surfaces, volumes, or centrelines. Values from two papers can be compared only if the definitions agree.
 
-A stray piece shows how differently the scores respond. Suppose that a reconstruction of the invented tree is everywhere 0.4 mm too wide and contains a false piece of 5 mm length, 10 mm away from the main vessel. The HD is 11.5 mm and describes only this piece.Largest distance with the stray piece \| From wall to wall 10 mm, and the piece is 1.5 mm wide \| Its far side: 10 + 1.5 = 11.5 mm The HD95 is 0.3 mm and describes only the vessel wall, since the piece has about 1% of the surface points. The wall is in fact 0.2 mm off on each side. The value is larger because distances on a grid are measured between the centres of voxels. The mean distance is also 0.3 mm. Without the false piece it would be 0.2 mm, so it contains both faults without separating them.
+A stray piece shows how differently the scores respond. Suppose that a reconstruction of the invented tree is everywhere 0.4 mm too wide and contains a false piece of 5 mm length, 10 mm away from the main vessel. The HD is 11.5 mm and describes only this piece. The HD95 is 0.3 mm and describes only the vessel wall, since the piece has about 1% of the surface points. The wall is in fact 0.2 mm off on each side. The value is larger because distances on a grid are measured between the centres of voxels. The mean distance is also 0.3 mm. Without the false piece it would be 0.2 mm, so it contains both faults without separating them.
+
+> **Calculation.** Largest distance with the stray piece: From wall to wall 10 mm, and the piece is 1.5 mm wide; Its far side: 10 + 1.5 = 11.5 mm
 
 **Figure 2.** **One stray piece determines the largest distance and may be invisible in the 95th percentile.** Left: the reconstruction, with the false piece above the main vessel. Right: the scores in millimetres. *Try:* make the piece longer. At 15 mm two common definitions of HD95 no longer agree, and the figure then shows both. *Simplified:* the tree is drawn on voxels of 0.125 mm, and distances are taken between boundary voxels.
 
 If the false piece is 15 mm long, it holds more than 5% of the surface of the prediction, but less than 5% of all surface points of both masks together. The HD95 is then 0.3 mm or 10.1 mm, depending on whether the percentile is taken over the pooled values or for each direction separately, with the larger one reported (Figure 2). Neither is wrong. Published results also show how far the largest and the mean distance can lie apart: the authors of a data set of coronary CT tested their own segmentation method, which had a largest distance of 27 mm on average, beside a mean distance of 0.8 mm [Zeng et al. 2022, Table in V-C Benchmark comparison].
 
-Report a mean distance together with HD95 or HD, and name the library and its version. The mean describes the ordinary error, and the other one shows whether there are pieces far from the vessel.
+**To remember.** Report a mean distance together with HD95 or HD, and name the library and its version. The mean describes the ordinary error, and the other one shows whether there are pieces far from the vessel.
 
 HD95 in three libraries
 
@@ -131,7 +146,7 @@ Some papers therefore align the result with the reference before the scores are 
 
 Whether this is right depends on the use. The diameter and the length of a narrowing do not change with the position, so an aligned score answers the question. If the model is to be laid over a live X-ray image, its position is part of the result, and an aligned score hides an error that matters. A scaling in the alignment would also hide a wrong magnification, and with it a wrong diameter.
 
-Ask whether the result was moved, turned, or scaled before scoring. Scores before and after the alignment, together with the size of the shift, separate errors of position from errors of shape.
+**To remember.** Ask whether the result was moved, turned, or scaled before scoring. Scores before and after the alignment, together with the size of the shift, separate errors of position from errors of shape.
 
 ## 4. Connection
 
@@ -145,11 +160,13 @@ The centreline Dice (clDice) reduces both masks to their skeleton, a line of one
 \mathrm{prec} = \frac{|S_P \cap L|}{|S_P|}, \qquad \mathrm{sens} = \frac{|S_L \cap P|}{|S_L|}, \qquad \mathrm{clDice} = \frac{2\,\mathrm{prec}\,\mathrm{sens}}{\mathrm{prec} + \mathrm{sens}} .
 $$ Every millimetre of vessel now has the same weight, whether the vessel is wide or narrow.
 
-In the invented tree, the missing branch of 1 mm lowers the clDice to 0.93, whereas the Dice was 0.99. A gap of 2 mm in the same branch leaves a clDice of 0.99, because only 2 of 160 mm are missing.Centreline Dice of three faults \| Missing branch: precision 1, sensitivity 140 ÷ 160 = 0.875, clDice 2 × 1 × 0.875 ÷ (1 + 0.875) = 0.933 \| Gap of 2 mm: sensitivity 158 ÷ 160 = 0.988, clDice 0.994 \| False bridge of 8.5 mm: precision 160 ÷ 168.5 = 0.950, clDice 0.974
+In the invented tree, the missing branch of 1 mm lowers the clDice to 0.93, whereas the Dice was 0.99. A gap of 2 mm in the same branch leaves a clDice of 0.99, because only 2 of 160 mm are missing.
+
+> **Calculation.** Centreline Dice of three faults: Missing branch: precision 1, sensitivity 140 ÷ 160 = 0.875, clDice 2 × 1 × 0.875 ÷ (1 + 0.875) = 0.933; Gap of 2 mm: sensitivity 158 ÷ 160 = 0.988, clDice 0.994; False bridge of 8.5 mm: precision 160 ÷ 168.5 = 0.950, clDice 0.974
 
 The two shares carry different information. A low sensitivity indicates that vessels are missing, and a low precision that false ones were added. The width does not enter at all. A tube that is much too thin or too wide keeps its middle line, and with it a clDice of 1, as long as each line stays inside the other mask.
 
-Ask for precision and sensitivity separately. The harmonic mean does not show whether a method leaves vessels out or invents them.
+**To remember.** Ask for precision and sensitivity separately. The harmonic mean does not show whether a method leaves vessels out or invents them.
 
 ### Pieces and loops
 
@@ -157,7 +174,7 @@ Betti numbers count features of a shape. The first, $b_0$, is the number of sepa
 
 The numbers count and do not locate. A prediction with one gap and one false piece elsewhere may have the same error as a prediction with two gaps. A branch that is missing completely has no effect, since the remaining tree is still one piece without a loop. The values also depend on the volume in which they are counted. If a scan is divided into small blocks, a loop that extends over several blocks is not found.
 
-Read a Betti number error together with a measure of length. A method that leaves out all difficult branches has a perfect error of 0.
+**To remember.** Read a Betti number error together with a measure of length. A method that leaves out all difficult branches has a perfect error of 0.
 
 ### Four typical faults
 
@@ -167,7 +184,7 @@ Dice, clDice, and Betti numbers can be compared on four faults of the same tree,
 
 Only the Betti number error responds clearly to the gap and to the bridge. Only clDice responds clearly to the missing branch. Only Dice responds to the thin branch. A paper that reports one of these scores leaves a kind of fault unseen, and any two of them still leave at least one. In a comparison of coronary segmentation on CT, the authors found breaks in the vessels in all methods shown, in spite of a high Dice and clDice [Bransby et al. 2026, Quantitative Results, ‘Comparison between automated methods and human analysts’].
 
-Choose the measures by the fault that would harm the use of the model. For a calculation of flow this is a gap or a wrong width, and for a map of the vessels a missing branch.
+**To remember.** Choose the measures by the fault that would harm the use of the model. For a calculation of flow this is a gap or a wrong width, and for a map of the vessels a missing branch.
 
 Training losses for connected trees
 
@@ -182,7 +199,7 @@ Each of these papers reports gains for its own loss on segmentation tasks, altho
 
 None of these four losses was tested for its effect on the volume in a reconstruction from X-ray images in the papers read. A different term was tested once, for arteries of the brain: it asks neighbouring voxels for similar values and acts while the first volume, the output of a network, is refined for each case. On 70 simulated cases [Cafaro et al. 2024, Section 3.1 Dataset and Preprocessing] with two views, the authors’ own refinement reached a Dice of 0.79 and a clDice of 0.76 without the term [Cafaro et al. 2024, Section 3.3 Results and Discussion], and 0.80 and 0.78 with it [Cafaro et al. 2024, Section 3.3 Results and Discussion]. The gain is smaller than the spread between the cases. Whether it is similar in each case is not reported, and pieces and loops were not counted. The authors call the improvement by refinement and term together significant [Cafaro et al. 2024, Section 3.3 Results and Discussion], but we found no statistical test for it. Lecture 4 §3 describes the method. One reconstruction method uses soft clDice for the network that proposes its starting points [Fu et al. 2024, Section 2.2 Gaussian Center Predictor Training], and does not report the result without this term.
 
-Treat a loss for connected trees as a proposal to test on your data. Count pieces and loops with and without it, and state the spread between cases.
+**To remember.** Treat a loss for connected trees as a proposal to test on your data. Count pieces and loops with and without it, and state the spread between cases.
 
 #### What clDice guarantees (research level)
 
@@ -192,7 +209,7 @@ The theorem concerns the value 1 and says nothing about values just below it. Th
 
 A Betti number error of 0 has a similar weakness, since features at different places can cancel. The *Betti matching error* pairs each piece or loop of the prediction with one of the label that overlaps it, and counts what remains without a partner. The authors show a prediction with the same Dice and no Betti number error, but unmatched features [Stucki et al. 2022, Section 1 Introduction].
 
-A clDice of 1 without the background term does not prove that two trees have the same connections. Count the pieces as well.
+**To remember.** A clDice of 1 without the background term does not prove that two trees have the same connections. Count the pieces as well.
 
 ## 5. Diameter at the narrowing
 
@@ -204,7 +221,11 @@ The scores of the previous sections treat all places of the tree alike or weight
 
 Suppose that a method returns the invented tree perfectly, with one exception: it draws the main vessel 3.0 mm wide throughout, so the narrowing has disappeared. For a method that has learned the usual shape of arteries this is a plausible fault.
 
-The reconstruction contains 59 mm³ of lumen that does not exist, and the Dice of the whole tree is 0.96.Dice of a missed narrowing \| The reconstruction contains 59.4 mm³ too much: 663.2 + 59.4 = 722.6 mm³ \| The shared volume is the whole true tree, 663.2 mm³ \| Dice: 2 × 663.2 ÷ (663.2 + 722.6) = 0.957 The other measures give the values in the table. An error of 0.15 mm, a narrowing drawn 1.35 mm wide, is smaller still. It changes the Dice of the tree to 0.998.Dice of a narrowing measured 0.15 mm too wide \| Additional volume: π ÷ 4 × (1.35² − 1.2²) × 10 = 3.0 mm³ \| Whole tree: 2 × 663.2 ÷ (663.2 + 666.2) = 0.998 \| Only the 10 mm of the narrowing: 2 × 11.3 ÷ (11.3 + 14.3) = 0.88
+The reconstruction contains 59 mm³ of lumen that does not exist, and the Dice of the whole tree is 0.96. The other measures give the values in the table. An error of 0.15 mm, a narrowing drawn 1.35 mm wide, is smaller still. It changes the Dice of the tree to 0.998.
+
+> **Calculation.** Dice of a missed narrowing: The reconstruction contains 59.4 mm³ too much: 663.2 + 59.4 = 722.6 mm³; The shared volume is the whole true tree, 663.2 mm³; Dice: 2 × 663.2 ÷ (663.2 + 722.6) = 0.957
+
+> **Calculation.** Dice of a narrowing measured 0.15 mm too wide: Additional volume: π ÷ 4 × (1.35² − 1.2²) × 10 = 3.0 mm³; Whole tree: 2 × 663.2 ÷ (663.2 + 666.2) = 0.998; Only the 10 mm of the narrowing: 2 × 11.3 ÷ (11.3 + 14.3) = 0.88
 
 | Measure                               | Value for the missed narrowing | Value for a perfect result |
 |:--------------------------------------|:-------------------------------|:---------------------------|
@@ -216,7 +237,9 @@ The reconstruction contains 59 mm³ of lumen that does not exist, and the Dice o
 | PSNR in the cube of 100 mm            | 42 dB                          | no limit                   |
 | **Error of the narrowest diameter**   | **1.8 mm**                     | 0 mm                       |
 
-The Dice of 0.96 is not a property of the error alone. It depends on how much vessel is compared (Figure 4). For the 10 mm of the narrowing by itself it is 0.28. For 30 mm of vessel it is 0.84, and for the main vessel of 80 mm it is 0.94.Dice of the missed narrowing by length of vessel \| Only the narrowing, 10 mm: true 11.3, reconstructed 70.7, Dice 2 × 11.3 ÷ (11.3 + 70.7) = 0.28 \| 30 mm of vessel: true 152.7, reconstructed 212.1, Dice 0.84 \| 80 mm of vessel: true 506.1, reconstructed 565.5, Dice 0.94 The Dice rises with each additional millimetre of healthy vessel, although the error stays the same, and the mean distance falls for the same reason. The other values in the table do not react to the length: the largest distance stays at 0.9 mm and the Betti number error at 0, and the PSNR depends on the size of the cube and not on the healthy vessel in it. In a longer or a wider tree the Dice would hide the missed narrowing even better.
+The Dice of 0.96 is not a property of the error alone. It depends on how much vessel is compared (Figure 4). For the 10 mm of the narrowing by itself it is 0.28. For 30 mm of vessel it is 0.84, and for the main vessel of 80 mm it is 0.94. The Dice rises with each additional millimetre of healthy vessel, although the error stays the same, and the mean distance falls for the same reason. The other values in the table do not react to the length: the largest distance stays at 0.9 mm and the Betti number error at 0, and the PSNR depends on the size of the cube and not on the healthy vessel in it. In a longer or a wider tree the Dice would hide the missed narrowing even better.
+
+> **Calculation.** Dice of the missed narrowing by length of vessel: Only the narrowing, 10 mm: true 11.3, reconstructed 70.7, Dice 2 × 11.3 ÷ (11.3 + 70.7) = 0.28; 30 mm of vessel: true 152.7, reconstructed 212.1, Dice 0.84; 80 mm of vessel: true 506.1, reconstructed 565.5, Dice 0.94
 
 **Figure 4.** **The more vessel is compared, the less Dice loses through a missed narrowing.** Dice against the length of the vessel of 3.0 mm that is included, for a narrowing of 10 mm that was missed and for one that was drawn 0.15 mm too wide. *Simplified:* one straight vessel without side branches, reconstructed perfectly outside the narrowing.
 
@@ -224,19 +247,21 @@ Dice can even prefer the worse result. The tree of §1 that is everywhere 0.2 mm
 
 The same weighting affects training. In a study that reconstructed simulated right coronary arteries, here as 10 single vessels [Iyer et al. 2023, Multi-stage versus single-stage reconstruction performance] without branches, each with narrowings of 15 different severities, a network trained on centreline and radius together did not reproduce the narrowings. The authors consider the small share of the narrowing in the data the likely reason, less than 2% of the values that the network had to predict [Iyer et al. 2023, Considerations of neural network design]. When the radius was trained in a separate step, the error of the radius at the narrowing fell from 0.93 to 0.12 mm [Iyer et al. 2023, Multi-stage versus single-stage reconstruction performance] on average. Lecture 4 §7 calculates the share of a missed narrowing in a training loss, and shows that it is probably not the only reason.
 
-When a paper claims that its method is useful for narrowings, look for the diameter at the narrowest place. If it is missing, no overlap score replaces it.
+**To remember.** When a paper claims that its method is useful for narrowings, look for the diameter at the narrowest place. If it is missing, no overlap score replaces it.
 
 ### Reporting a diameter error
 
 The narrowest diameter is measured along the centreline in both shapes, and the two values are subtracted. Three quantities describe the differences over many narrowings. The mean difference, the *bias*, shows whether a method draws narrowings systematically too wide. The standard deviation shows the spread of the single differences. The limits of agreement combine both: mean minus and plus 1.96 standard deviations. If the differences are normally distributed, about 95% of the single measurements lie between these limits.
 
-For a method with a bias of 0.05 mm and a standard deviation of 0.20 mm, the limits are −0.34 and +0.44 mm. In the running example an error of 0.15 mm already matters. To keep 95% of the errors within this range, the standard deviation would have to be about 0.08 mm, even without a bias.Limits of agreement \| Invented values: 0.05 − 1.96 × 0.20 = −0.34 mm and 0.05 + 1.96 × 0.20 = +0.44 mm \| Spread that keeps 95% of single errors within 0.15 mm, without a mean error: 0.15 ÷ 1.96 = 0.08 mm For the short diameter, measured from two views on patients and compared with images from inside the artery, Lecture 2 §5 derives a spread of 0.3 to 0.4 mm, four to five times as much. The text and the tables of the study behind it do not state this spread. Lecture 2 §5 calculates it from the published standard deviations and correlations, and it holds for single positions along the whole vessel and not for the narrowest place.
+For a method with a bias of 0.05 mm and a standard deviation of 0.20 mm, the limits are −0.34 and +0.44 mm. In the running example an error of 0.15 mm already matters. To keep 95% of the errors within this range, the standard deviation would have to be about 0.08 mm, even without a bias. For the short diameter, measured from two views on patients and compared with images from inside the artery, Lecture 2 §5 derives a spread of 0.3 to 0.4 mm, four to five times as much. The text and the tables of the study behind it do not state this spread. Lecture 2 §5 calculates it from the published standard deviations and correlations, and it holds for single positions along the whole vessel and not for the narrowest place.
+
+> **Calculation.** Limits of agreement: Invented values: 0.05 − 1.96 × 0.20 = −0.34 mm and 0.05 + 1.96 × 0.20 = +0.44 mm; Spread that keeps 95% of single errors within 0.15 mm, without a mean error: 0.15 ÷ 1.96 = 0.08 mm
 
 The average over all places of a vessel is no substitute. The study mentioned above also reconstructed 500 simulated trees, which had served to choose the size of the network as well [Iyer et al. 2023, Considerations of neural network design]. The root mean square error of the radius over the whole vessel was 0.16 mm [Iyer et al. 2023, Reconstruction of coronary trees], and the mean absolute error at the narrowest place was 0.27 mm [Iyer et al. 2023, Reconstruction of coronary trees]. The authors conclude that the error is larger at the narrowing, above all if more than 70% of the diameter is lost [Iyer et al. 2023, Reconstruction of coronary trees]. The two numbers have to be compared with care, since they are different kinds of average, and the paper is not clear on the second one: its text speaks of an error of the radius found when comparing diameters, and a table lists it as an error of the radius. If it refers to the diameter, the error of the radius would be only about 0.14 mm.
 
 Finally, some narrowings are not measured wrongly but missed, and some are invented. Both belong in the report as counts, with the rule by which a narrowing was considered found. Otherwise a method that misses the most severe ones improves its own mean error by leaving them out.
 
-Report bias, spread, and the number of missed and invented narrowings, all at the narrowest place. The bias alone looks good when errors in both directions cancel.
+**To remember.** Report bias, spread, and the number of missed and invented narrowings, all at the narrowest place. The bias alone looks good when errors in both directions cancel.
 
 ## 6. Data and labels
 
@@ -260,7 +285,7 @@ The first three sets have a 3D label and their descriptions mention no X-ray ang
 
 As a consequence, coronary methods are usually trained and scored on X-ray images that were computed from the CT volumes or from their labels (§7). Real angiograms appear in a few papers. There the result is usually checked by projecting it back into the images. One study compares it with the model of a commercial program, which was computed from the same images (see Lecture 4 §6). Projecting back shows only that the model fits the images, which many wrong shapes do as well (see Lecture 1 §6).
 
-When a paper reports a 3D score for real coronary angiograms, look for the origin of the 3D reference. In the public sets described here there is none.
+**To remember.** When a paper reports a 3D score for real coronary angiograms, look for the origin of the 3D reference. In the public sets described here there is none.
 
 ### Quality of the labels
 
@@ -270,7 +295,7 @@ It would be wrong to read the 41.8 as an upper limit for every method that uses 
 
 The new labels have limits too. The two analysts corrected the same automatic starting result [Bransby et al. 2026, Quantitative Results, ‘Comparison between automated methods and human analysts’], so their agreement is probably higher than that of two independent ones. And 200 scans were excluded, most of them because of motion or step artefacts [Bransby et al. 2026, Annotation Protocol, ‘Image Quality’].
 
-Distinguish the score from its meaning. Labels of poor quality do not limit the Dice in a test that is simulated from them, but the result then describes the labels and not the arteries.
+**To remember.** Distinguish the score from its meaning. Labels of poor quality do not limit the Dice in a test that is simulated from them, but the result then describes the labels and not the arteries.
 
 ### Several measures in one benchmark
 
@@ -280,7 +305,7 @@ The benchmark of ImageCAS-X shows that a ranking depends on the measure. It comp
 
 Two of the methods are nnU-Net, a general network for the segmentation of medical images, and CAS-Net, a network for coronary arteries. They have a Dice of 89.8 [Bransby et al. 2026 (benchmark page), Benchmark] and of 91.2 [Bransby et al. 2026 (benchmark page), Benchmark], a difference of 1.4 points. Their mean Betti number errors are 5.6 and 1.9. For the second analyst the error is 0.4 [Bransby et al. 2026 (benchmark page), Benchmark]. Judged by Dice alone, both methods are close to the analyst. Judged by the number of pieces and loops, both are far away. The methods were run by the authors of the data set, who wrote three of them again from the published descriptions [Bransby et al. 2026, Benchmark]: ADE-HTL, 3D-FFR-UNet, and the method of ImageCAS. For these three, a low score may also come from the rewriting.
 
-Compare each score with the agreement of two analysts for the same score. A method can be close to a human in overlap and far from one in connection.
+**To remember.** Compare each score with the agreement of two analysts for the same score. A method can be close to a human in overlap and far from one in connection.
 
 ## 7. Simulated X-ray images
 
@@ -296,7 +321,7 @@ A test in which the images are made and inverted with the same model is called a
 
 Whether training on simulated images suffices is an empirical question, and the answer depends on the effort put into the simulation. A program that includes scatter and noise was used to train networks that find landmarks in images of the pelvis. By the report of its authors, they worked on clinical images without further training [Unberath et al. 2018, Abstract]. For coronary angiograms we know only one small test, and it covers less. DeepCA was trained on simulated images and applied to eight patients [Wang et al. 2024 (DeepCA), Section 4.1 Datasets]. Their angiograms were first reduced to masks of the vessels [Wang et al. 2024 (DeepCA), Section 4.1 Datasets], so the test concerns the shapes and the geometry, and not scatter, noise, or the background. Since the true trees are unknown, the result could be compared only with the images (see Lecture 4 §3).
 
-List what differs between the training and the test images: the patients, the program, the geometry, and the background. A property that is the same in both has not been tested.
+**To remember.** List what differs between the training and the test images: the patients, the program, the geometry, and the background. A property that is the same in both has not been tested.
 
 Programs that compute X-ray images
 
@@ -328,7 +353,7 @@ The grouping is our proposal and not an established standard. Its parts come fro
 
 Papers need not report every item. They should say which groups are left out and why, because a missing group is otherwise read as a group without problems. PSNR and SSIM are not on the list for volumes, for the reasons of §2.
 
-Go through the five groups before you believe a summary. A claim can be stronger than its evidence only in a group that the paper did not measure.
+**To remember.** Go through the five groups before you believe a summary. A claim can be stronger than its evidence only in a group that the paper did not measure.
 
 ### The protocol applied to a claim
 
@@ -341,19 +366,23 @@ Consider an invented abstract: “Our method reconstructs coronary arteries from
 
 The Dice of 0.94 is not wrong. It supports a smaller claim: the method recovers most of the volume of labelled vessels from ideal projections of these labels. For the second half of the sentence the paper would need a diameter error at narrowings and a test with realistic images.
 
-Rewrite a claim so that it contains only what was measured. The distance between this sentence and the abstract shows which experiment is missing.
+**To remember.** Rewrite a claim so that it contains only what was measured. The distance between this sentence and the abstract shows which experiment is missing.
 
 ### Cases, spread, and tests
 
 A mean score comes from a limited number of patients, and another selection of patients would have given another mean. Three points decide how much a difference between two methods is worth.
 
-**The unit is the patient.** Slices, segments, or views of one patient resemble each other, so they do not count as independent cases. Recommendations for image analysis ask that a score is calculated for each image first and then combined over the images [Metrics Reloaded (consortium recommendations), Metrics Reloaded addresses all three types of metric pitfalls, ‘Semantic segmentation (Se…], and they name several images of one patient or data from several hospitals [Reinke et al. 2023, A common taxonomy enables domain-agnostic categorization of pitfalls, ‘\[P3\] Pitfalls rela…] as a structure that is often ignored. Take ten patients whose scores spread by 13 points, with 50 slices each. The mean is uncertain by about 4 points. If all 500 slices were counted as independent, the calculated uncertainty would be seven times smaller, without any new information.Uncertainty of a mean from ten patients \| Counted by patients: 13 ÷ √10 = 4.1 points \| Counted by 500 slices as if they were independent: 13 ÷ √500 = 0.6 points \| Ratio: √(500 ÷ 10) = 7.1 The extreme case occurs in the literature: a study of CT from few simulated views, to which Lecture 7 §4 returns, tests each of its two data sets on images of a single patient [Shi et al. 2026, Section 3 Results].
+**The unit is the patient.** Slices, segments, or views of one patient resemble each other, so they do not count as independent cases. Recommendations for image analysis ask that a score is calculated for each image first and then combined over the images [Metrics Reloaded (consortium recommendations), Metrics Reloaded addresses all three types of metric pitfalls, ‘Semantic segmentation (Se…], and they name several images of one patient or data from several hospitals [Reinke et al. 2023, A common taxonomy enables domain-agnostic categorization of pitfalls, ‘\[P3\] Pitfalls rela…] as a structure that is often ignored. Take ten patients whose scores spread by 13 points, with 50 slices each. The mean is uncertain by about 4 points. If all 500 slices were counted as independent, the calculated uncertainty would be seven times smaller, without any new information. The extreme case occurs in the literature: a study of CT from few simulated views, to which Lecture 7 §4 returns, tests each of its two data sets on images of a single patient [Shi et al. 2026, Section 3 Results].
 
-**A mean needs a spread, and the kind has to be named.** The standard deviation describes how much single patients differ. The standard error describes how uncertain the mean is, and it is smaller by the square root of the number of cases. In one table for 75 test cases, all of them right coronary arteries reconstructed from two simulated views, the authors of a new method report a Dice of 66.92 with a standard error of 1.50 [Ren et al. 2026, Table 2] for their method and 68.76 with 0.70 [Ren et al. 2026, Table 2] for another one. In the same table their method has the best clDice and the smallest distance between the centrelines [Ren et al. 2026, Section 4.2 RCA and LCA Reconstruction]. The 95% intervals of the two means of the Dice are 64.0 to 69.9 and 67.4 to 70.1. That they overlap does not decide which method is better, because both were tested on the same cases. The single cases of the new method spread by 13 points.Intervals from standard errors \| 66.92 ± 1.96 × 1.50 = 64.0 to 69.9 \| 68.76 ± 1.96 × 0.70 = 67.4 to 70.1 \| Spread of single cases, from the standard error: 1.50 × √75 = 13.0, and 0.70 × √75 = 6.1 Read as a standard deviation, the 1.50 would suggest a method that works equally well for everyone.
+> **Calculation.** Uncertainty of a mean from ten patients: Counted by patients: 13 ÷ √10 = 4.1 points; Counted by 500 slices as if they were independent: 13 ÷ √500 = 0.6 points; Ratio: √(500 ÷ 10) = 7.1
+
+**A mean needs a spread, and the kind has to be named.** The standard deviation describes how much single patients differ. The standard error describes how uncertain the mean is, and it is smaller by the square root of the number of cases. In one table for 75 test cases, all of them right coronary arteries reconstructed from two simulated views, the authors of a new method report a Dice of 66.92 with a standard error of 1.50 [Ren et al. 2026, Table 2] for their method and 68.76 with 0.70 [Ren et al. 2026, Table 2] for another one. In the same table their method has the best clDice and the smallest distance between the centrelines [Ren et al. 2026, Section 4.2 RCA and LCA Reconstruction]. The 95% intervals of the two means of the Dice are 64.0 to 69.9 and 67.4 to 70.1. That they overlap does not decide which method is better, because both were tested on the same cases. The single cases of the new method spread by 13 points. Read as a standard deviation, the 1.50 would suggest a method that works equally well for everyone.
+
+> **Calculation.** Intervals from standard errors: 66.92 ± 1.96 × 1.50 = 64.0 to 69.9; 68.76 ± 1.96 × 0.70 = 67.4 to 70.1; Spread of single cases, from the standard error: 1.50 × √75 = 13.0, and 0.70 × √75 = 6.1
 
 **Methods should be compared case by case.** Two methods that were tested on the same patients share the easy and the difficult ones. A paired test uses the difference for each patient, which often spreads less than the scores themselves. In the benchmark of §6, tests were made with the patient as the unit [Bransby et al. 2026, Statistical Measures]. CAS-Net had the best Dice, and ADE-HTL, which the authors of the benchmark had written again and call the next best method, although others have a higher Dice, had the lowest Betti number error, 1.5 [Bransby et al. 2026 (benchmark page), Benchmark] against 1.9. The two differed in Dice and in the Betti number error, but not detectably in HD95 [Bransby et al. 2026, Quantitative Results, ‘Comparison between automated methods and human analysts’]. A test of this kind answers whether a difference is more than chance. Whether it matters is a separate question, which needs a scale such as the 0.15 mm of the running example.
 
-Count the patients, and check whether ± is a standard deviation or a standard error. With 75 cases the two differ by a factor of almost nine.
+**To remember.** Count the patients, and check whether ± is a standard deviation or a standard error. With 75 cases the two differ by a factor of almost nine.
 
 What a rerun changes
 
@@ -369,13 +398,15 @@ None of the papers isolates the cause of the difference, so we cannot say which 
 
 The grid of the comparison can also change a score. One paper calculated all scores on a grid of 80 voxels a side [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Baselines, Metrics, and Implementation’] and reported a Dice of 0.78 to 0.92 [Meng et al. 2026, Table 1] on ImageCAS. When its results were enlarged and compared with volumes of 256 voxels a side, the same method reached 0.71 [Meng et al. 2026, Section 3.2 Results], for an angle that is not stated. The table of this paper also compares unlike cases: the older DeepCA was scored on right coronary arteries only [Meng et al. 2026, Section 3.2 Results], for which it was designed [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Baselines, Metrics, and Implementation’], and the other methods on both sides.
 
-Compare methods within one table, and never across papers. Within the table, check whether the older method was trained and adjusted with the same care as the new one.
+**To remember.** Compare methods within one table, and never across papers. Within the table, check whether the older method was trained and adjusted with the same care as the new one.
 
 Calibration of a stated confidence
 
 Some methods return a probability for each voxel. The probability is *calibrated* if it agrees with the observed frequency: of all voxels with a stated probability of 0.8, 80% should lie in a vessel. The expected calibration error (ECE) sorts the predictions into groups of similar confidence and averages the size of the difference between the stated and the observed share, without its sign and weighted by the size of the groups [Guo et al. 2017, Section 2 Definitions, ‘Expected Calibration Error (ECE)’].
 
-Take ten voxels that a method assigns to a vessel. For five of them the stated probability is 0.95, and four are right. For the other five it is 0.65, and two are right. The ECE is 0.20, and the method is too confident in both groups.Calibration error of ten voxels \| First group: stated 0.95, correct 4 ÷ 5 = 0.80, difference 0.15 \| Second group: stated 0.65, correct 2 ÷ 5 = 0.40, difference 0.25 \| Each group holds half of the voxels: 0.5 × 0.15 + 0.5 × 0.25 = 0.20
+Take ten voxels that a method assigns to a vessel. For five of them the stated probability is 0.95, and four are right. For the other five it is 0.65, and two are right. The ECE is 0.20, and the method is too confident in both groups.
+
+> **Calculation.** Calibration error of ten voxels: First group: stated 0.95, correct 4 ÷ 5 = 0.80, difference 0.15; Second group: stated 0.65, correct 2 ÷ 5 = 0.40, difference 0.25; Each group holds half of the voxels: 0.5 × 0.15 + 0.5 × 0.25 = 0.20
 
 In a volume with a vessel tree, almost all voxels are background that a method recognises with high confidence. An ECE over the whole volume is then close to 0 for the same reason as in §2. It is more informative for voxels near a vessel, or for whole branches.
 
@@ -460,7 +491,7 @@ The statements on what each score counts follow from its definition. The numbers
 
 The recommendation to use several measures is supported by two large collections of expert advice on image analysis. The five groups and the choice of measures within them are our own.
 
-Use the calculated examples to understand the measures, and the published values only with their conditions. The numbers of the invented tree are no thresholds for a good reconstruction.
+**To remember.** Use the calculated examples to understand the measures, and the published values only with their conditions. The numbers of the invented tree are no thresholds for a good reconstruction.
 
 Table of evidence
 

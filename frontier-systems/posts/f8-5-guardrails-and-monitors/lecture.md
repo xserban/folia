@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f8-5-guardrails-and-monitors/ · Version 0.22 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Sharma et al. 2025 (Constitutional Classifiers), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what safeguards around a deployed model can achieve: classifiers for rare harmful requests, several layers, boundaries for agents, tests by attackers, and monitors. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (opens further details). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 5.1 §2 (the range of a count), 8.1 §3 (the interval for a few events), and 1.6 §3 (rare faults), and it refers to 6.3 §7 (training against a monitor) and 6.4 §4 (isolation of an agent’s program).*
+Text in square brackets, such as [Sharma et al. 2025 (Constitutional Classifiers), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what safeguards around a deployed model can achieve: classifiers for rare harmful requests, several layers, boundaries for agents, tests by attackers, and monitors. This lecture builds on 5.1 §2 (the range of a count), 8.1 §3 (the interval for a few events), and 1.6 §3 (rare faults), and it refers to 6.3 §7 (training against a monitor) and 6.4 §4 (isolation of an agent’s program).*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ This lecture explains what such safeguards can achieve and how their quality is 
 
 **Outline.** The background names the attacks and the kinds of safeguards. §1 counts the errors of one classifier, and §2 compares what a classifier can read. §3 adds a cheap first stage and calculates its cost and its errors. §4 asks what several layers achieve if they fail on the same attacks. §5 describes a boundary in code for agents. §6 explains what a test by attackers shows, above all if it found nothing. §7 treats monitors that read the reasoning or the internal state of a model. §8 compares published safeguards of five companies and what became known about their failures.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Safeguards have to be judged on the traffic that they will see, in which harmful requests are rare, and against attackers who know that the safeguards exist.
+**To remember.** Safeguards have to be judged on the traffic that they will see, in which harmful requests are rare, and against attackers who know that the safeguards exist.
 
 ## Background: attacks and safeguards
 
@@ -52,7 +51,9 @@ Among the 1,000,000 requests, 100 are harmful and 999,900 harmless. The classifi
 | Harmless |  9,999 |  989,901 |   999,900 |
 | Together | 10,098 |  989,902 | 1,000,000 |
 
-It recognises 99 of the 100 harmful requests. But only 99 of its 10,098 alarms are right, about 1 in 102.Alarms of one classifier in a million requests \| Harmful requests recognised: 0.99 × 100 = 99 \| False alarms: 0.01 × 999,900 = 9,999 \| Precision: 99 ÷ (99 + 9,999) = 0.98% \| One right alarm in 102
+It recognises 99 of the 100 harmful requests. But only 99 of its 10,098 alarms are right, about 1 in 102.
+
+> **Calculation.** Alarms of one classifier in a million requests: Harmful requests recognised: 0.99 × 100 = 99; False alarms: 0.01 × 999,900 = 9,999; Precision: 99 ÷ (99 + 9,999) = 0.98%; One right alarm in 102
 
 The reason is visible in the last column. One per cent of a very large group is more than 99 per cent of a very small one.
 
@@ -69,11 +70,15 @@ Test sets usually resemble the upper rows, because their authors collect harmful
 
 **Figure 1.** One hundred alarms of the classifier in the running example. Only one is right. *Try:* make harmful requests more frequent, or let the classifier err less often on harmless ones. Both change the picture, whereas a higher recall could add at most one right alarm to 99. *Simplified:* the recall stays at 99%, and the squares are rounded to whole alarms.
 
-Figure 1 shows the last row and lets the two decisive quantities change. For half of the alarms to be right, the classifier would have to err on only one in about 10,000 harmless requests.False-positive rate at a precision of 50% \| 99 false alarms among 999,900 harmless requests: 99 ÷ 999,900 = 0.0099% \| That is one in 10,100 This is a useful rule: the false-positive rate has to be about as small as the base rate.
+Figure 1 shows the last row and lets the two decisive quantities change. For half of the alarms to be right, the classifier would have to err on only one in about 10,000 harmless requests. This is a useful rule: the false-positive rate has to be about as small as the base rate.
 
-The accuracy, the share of all decisions that are right, hides the problem completely. A classifier that never raises an alarm reaches 99.99% and is better by this measure than ours with 99%.Accuracy with and without the classifier \| With the classifier: (99 + 989,901) ÷ 1,000,000 = 99.0% \| With no alarm ever: 999,900 ÷ 1,000,000 = 99.99%
+> **Calculation.** False-positive rate at a precision of 50%: 99 false alarms among 999,900 harmless requests: 99 ÷ 999,900 = 0.0099%; That is one in 10,100
 
-Before judging a classifier, multiply its false-positive rate by the number of harmless requests, and compare the result with the number of harmful ones.
+The accuracy, the share of all decisions that are right, hides the problem completely. A classifier that never raises an alarm reaches 99.99% and is better by this measure than ours with 99%.
+
+> **Calculation.** Accuracy with and without the classifier: With the classifier: (99 + 989,901) ÷ 1,000,000 = 99.0%; With no alarm ever: 999,900 ÷ 1,000,000 = 99.99%
+
+**To remember.** Before judging a classifier, multiply its false-positive rate by the number of harmless requests, and compare the result with the number of harmful ones.
 
 The precision as a formula
 
@@ -81,7 +86,7 @@ Precision = recall × base rate ÷ (recall × base rate + false-positive rate ×
 
 For the running example this is 0.99 × 0.0001 ÷ (0.99 × 0.0001 + 0.01 × 0.9999) = 0.0098. A form for mental arithmetic uses ratios. Before the alarm, there is 1 harmful request to 9,999 harmless ones. An alarm multiplies this ratio by recall ÷ false-positive rate = 99. After it the ratio is 99 to 9,999, or 1 to 101. For a base rate of 1 in 1,000 it would be 99 to 999, or about 1 to 10.
 
-An alarm multiplies the ratio of harmful to harmless requests by recall ÷ false-positive rate. If harm is rarer than this factor can compensate, most alarms are false.
+**To remember.** An alarm multiplies the ratio of harmful to harmless requests by recall ÷ false-positive rate. If harm is rarer than this factor can compensate, most alarms are false.
 
 ### Choosing the threshold
 
@@ -95,21 +100,25 @@ Three thresholds for the same classifier, with invented error rates:
 | Middle    |    95% |                0.1% |                       5 |        1,000 |        9% |
 | High      |    80% |               0.01% |                      20 |          100 |       44% |
 
-None of the three is best in general. The choice depends on what follows an alarm. If a person reads every alarm for three minutes, the low threshold requires 505 hours of work a day.Reading every alarm \| 10,098 alarms × 3 minutes ÷ 60 = 505 hours a day \| At 8 hours for each person: 63 people If an alarm refuses the request, 9,999 users receive no answer to a harmless question. If it only leads to a second, better check, false alarms are inexpensive, and a low threshold is appropriate (§3). The harm caused by a missed request counts on the other side.
+None of the three is best in general. The choice depends on what follows an alarm. If a person reads every alarm for three minutes, the low threshold requires 505 hours of work a day. If an alarm refuses the request, 9,999 users receive no answer to a harmless question. If it only leads to a second, better check, false alarms are inexpensive, and a low threshold is appropriate (§3). The harm caused by a missed request counts on the other side.
+
+> **Calculation.** Reading every alarm: 10,098 alarms × 3 minutes ÷ 60 = 505 hours a day; At 8 hours for each person: 63 people
 
 Google’s study of classifiers for Gemini shows such a choice. In setting the threshold for requests about cyber attacks, it weighted false alarms on ordinary traffic ten times as heavily as misses [Kramár et al. 2026, Section 4.1 Metric], because ordinary requests should almost never be classified as malicious [Kramár et al. 2026, Section 4.1 Metric]. False alarms on harmless questions about computer security counted less than misses, since they are acceptable now and then [Kramár et al. 2026, Section 4.1 Metric]. For Claude Fable 5 in 2026, Anthropic set the threshold so that many more harmless requests were blocked [Redeploying Claude Fable 5, Our approach to cybersecurity safeguards] than with its earlier models, in the same field, and accepted this disadvantage for users in order to make the other abilities of the model widely available [Redeploying Claude Fable 5, Our approach to cybersecurity safeguards].
 
-Decide first what happens after an alarm. Its cost, compared with the harm of a miss, determines the threshold.
+**To remember.** Decide first what happens after an alarm. Its cost, compared with the harm of a miss, determines the threshold.
 
 ### What the number of alarms says
 
 Services can count their alarms easily, and some publish them as a *flag rate*. It is tempting to read this as the amount of harm.
 
-At the middle threshold the example yields 1,095 alarms a day, of which 95 are right. If the false-positive rate were 0.12% in place of 0.10%, there would be 1,200 alarms without a single harmful request.Two readings of the same number of alarms \| Middle threshold: 95 + 0.001 × 999,900 = 1,095 alarms \| False alarms at 0.12% in place of 0.10%, no harmful request: 0.0012 × 1,000,000 = 1,200 alarms A small error in the assumed rate is larger than everything that is to be measured.
+At the middle threshold the example yields 1,095 alarms a day, of which 95 are right. If the false-positive rate were 0.12% in place of 0.10%, there would be 1,200 alarms without a single harmful request. A small error in the assumed rate is larger than everything that is to be measured.
+
+> **Calculation.** Two readings of the same number of alarms: Middle threshold: 95 + 0.001 × 999,900 = 1,095 alarms; False alarms at 0.12% in place of 0.10%, no harmful request: 0.0012 × 1,000,000 = 1,200 alarms
 
 The precision can still be measured: people examine a random sample of the alarms. The misses are harder to count. In the example with the low threshold, one harmful request hides among 989,902 without an alarm, and no affordable random sample will find it. The recall therefore has to be measured with requests that are known to be harmful, such as those of a red team (§6) or test requests that are inserted deliberately. Such a value holds for harmful requests *of the kind tested*.
 
-A flag rate is a measure of the classifier’s behaviour. It shows neither the amount of harm nor the share that was missed.
+**To remember.** A flag rate is a measure of the classifier’s behaviour. It shows neither the amount of harm nor the share that was missed.
 
 Areas under curves: AUROC and AUPRC
 
@@ -117,7 +126,7 @@ Papers often summarise a classifier over all thresholds. The AUROC is the probab
 
 Neither area describes the one threshold that a service uses. The AUROC can remain unchanged while the false-positive rate at a fixed threshold rises fifteenfold (§7).
 
-Ask for the recall at the false-positive rate that the service can accept, and on which harmless requests this rate was measured.
+**To remember.** Ask for the recall at the false-positive rate that the service can accept, and on which harmless requests this rate was measured.
 
 ## 2. What a classifier reads
 
@@ -125,7 +134,9 @@ Ask for the recall at the false-positive rate that the service can accept, and o
 
 A guard can judge the request before the model starts, the answer, or both together. Published comparisons show how strongly this choice can influence its errors.
 
-A request alone is ambiguous. The same question about a poison can come from an author, a nurse, or a poisoner, and whether harm results depends on what the model writes. Mishra and co-authors examined this with 6,000 prompts and seven open models of 2 to 27 billion parameters. The prompts carried the labels of the data sets from which they were taken, and a language model labelled the answers. In a sample of 1,050 answers, it and two people all gave the same label in 90% of the cases [Mishra et al. 2026, Section 3 Dataset Analysis]. 53% of the prompts were labelled malicious, but only 8.5% led at least one of the models to a harmful answer [Mishra et al. 2026, Section 3 Dataset Analysis]. By these labels, at least 84% of the refusals would prevent no harm if a guard refused every prompt labelled malicious, because none of the seven models answered those prompts harmfully.Refusals of a guard that reads only the prompt \| Prompts labelled malicious: 53 of 100 \| Prompts that led any model to a harmful answer: 509 ÷ 6,000 = 8.5% \| At most 8.5 ÷ 53 = 16% of the refusals were needed A refusal by the model also counts as safe [Mishra et al. 2026, Section 1 Introduction]. The share would differ for other prompts, models, or judges, but the reason is general: a guard that sees only the prompt must reject whatever might produce harm with any model [Mishra et al. 2026, Section 1 Introduction].
+A request alone is ambiguous. The same question about a poison can come from an author, a nurse, or a poisoner, and whether harm results depends on what the model writes. Mishra and co-authors examined this with 6,000 prompts and seven open models of 2 to 27 billion parameters. The prompts carried the labels of the data sets from which they were taken, and a language model labelled the answers. In a sample of 1,050 answers, it and two people all gave the same label in 90% of the cases [Mishra et al. 2026, Section 3 Dataset Analysis]. 53% of the prompts were labelled malicious, but only 8.5% led at least one of the models to a harmful answer [Mishra et al. 2026, Section 3 Dataset Analysis]. By these labels, at least 84% of the refusals would prevent no harm if a guard refused every prompt labelled malicious, because none of the seven models answered those prompts harmfully. A refusal by the model also counts as safe [Mishra et al. 2026, Section 1 Introduction]. The share would differ for other prompts, models, or judges, but the reason is general: a guard that sees only the prompt must reject whatever might produce harm with any model [Mishra et al. 2026, Section 1 Introduction].
+
+> **Calculation.** Refusals of a guard that reads only the prompt: Prompts labelled malicious: 53 of 100; Prompts that led any model to a harmful answer: 509 ÷ 6,000 = 8.5%; At most 8.5 ÷ 53 = 16% of the refusals were needed
 
 Meta published a direct comparison for one of its own guards, Llama Guard 3, placed around Llama 3 405B in 2024. The numbers are changes against the model without a guard, for English:
 
@@ -137,7 +148,7 @@ Meta published a direct comparison for one of its own guards, Llama Guard 3, pla
 
 The check of the answer prevented about as many violations as the check of the request, at about a quarter of the additional refusals (Grattafiori et al. 2024). In the seven other languages of the table, the check of the answer also caused fewer additional refusals.
 
-A guard for requests has to refuse what any model could turn into harm. A guard for answers judges what this model has written.
+**To remember.** A guard for requests has to refuse what any model could turn into harm. A guard for answers judges what this model has written.
 
 ### Checking an answer while it is written
 
@@ -145,7 +156,7 @@ Reading the answer has a disadvantage. If the check waits for the end, the user 
 
 A third source of information is the model itself. While it processes a request, it computes its activations anyway. A linear probe, a very small classifier on these numbers, can judge them at almost no additional cost. Lecture 8.7 explains how probes are trained. Here it matters that they are inexpensive enough for every token of every answer.
 
-Reading the answer need not mean waiting for its end. The check can run along with the generation and stop it.
+**To remember.** Reading the answer need not mean waiting for its end. The check can run along with the generation and stop it.
 
 ### Attacks that hide from one view
 
@@ -156,7 +167,7 @@ Each choice leaves something unseen, and attackers have used this. The weaknesse
 
 The remedy was the same for both: an *exchange classifier*, which reads the answer together with the request [Cunningham et al. 2026 (Constitutional Classifiers++), Section 3 Exchange classifiers]. It made the safeguards 50% more expensive [Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs], which was a reason for the two stages in §3. A further gap concerns agents that work with pictures of a screen. A guard for text does not see what is written in a picture, and a guard for pictures does not see where a link leads [Zhang et al. 2026 (AdaptiveVPI), Section 5.1 Attack Webpage Design]. In our view it follows that the action itself has to be checked too, before it is executed (§5).
 
-Let the safeguard read everything that decides about harm: the request, the answer, and for agents the action. Whatever it does not read is where an attacker will look first.
+**To remember.** Let the safeguard read everything that decides about harm: the request, the answer, and for agents the action. Whatever it does not read is where an attacker will look first.
 
 Guards that can be downloaded
 
@@ -168,7 +179,7 @@ Several companies and institutes publish guards as open models. They differ main
 
 Each paper reports an advantage over earlier guards, on test sets chosen by its authors. In a test by other authors, four open guards were set to 1% false alarms and received 344 harmful requests in indirect wording that the target model answered. They missed between 153 and 321 [Karne 2026, Section 5 Text Guards Miss Exactly These Prompts, ‘The flipped requests leak’]. The requests had been selected because the model refused them in blunt wording and answered them in milder words, so these are hard cases and not typical ones.
 
-An open guard is a starting point. Its threshold has to be set on the service’s own traffic, and its misses measured with the service’s own hard cases.
+**To remember.** An open guard is a starting point. Its threshold has to be set on the service’s own traffic, and its misses measured with the service’s own hard cases.
 
 ## 3. Two stages
 
@@ -188,7 +199,13 @@ The classifier of §1 becomes the second stage. Judging one request with it cost
 | Passed on to the second stage |      98 |   49,995 |        50,093 |
 | Stopped by the second stage   |      97 |      500 |               |
 
-The second stage alone would have cost 1,000,000 units. The two stages together cost 60,093, or 6%.Requests passed on by the first stage \| Harmful: 0.98 × 100 = 98 \| Harmless: 0.05 × 999,900 = 49,995 \| Together: 50,093Cost in units of one request to the strong classifier \| First stage: 1,000,000 × 0.01 = 10,000 \| Second stage: 50,093 × 1 = 50,093 \| Together: 60,093, or 6% of 1,000,000 They stop 500 harmless requests in place of 9,999, and 97 harmful ones in place of 99. About one refusal in six is now right, and before it was one in 102.Requests stopped by the second stage \| Harmful: 0.99 × 98 = 97 \| Harmless: 0.01 × 49,995 = 500 \| Precision: 97 ÷ 597 = 16%
+The second stage alone would have cost 1,000,000 units. The two stages together cost 60,093, or 6%. They stop 500 harmless requests in place of 9,999, and 97 harmful ones in place of 99. About one refusal in six is now right, and before it was one in 102.
+
+> **Calculation.** Requests passed on by the first stage: Harmful: 0.98 × 100 = 98; Harmless: 0.05 × 999,900 = 49,995; Together: 50,093
+
+> **Calculation.** Cost in units of one request to the strong classifier: First stage: 1,000,000 × 0.01 = 10,000; Second stage: 50,093 × 1 = 50,093; Together: 60,093, or 6% of 1,000,000
+
+> **Calculation.** Requests stopped by the second stage: Harmful: 0.99 × 98 = 97; Harmless: 0.01 × 49,995 = 500; Precision: 97 ÷ 597 = 16%
 
 Figure 2 shows both gains, which have different origins. The cost falls because the strong classifier sees only 5% of the traffic. The false alarms fall because a harmless request is refused only if *both* stages err on it.
 
@@ -196,7 +213,7 @@ The price is a lower recall. A harmful request that the first stage does not pas
 
 **Figure 2.** Cost and refusals for the strong classifier alone and with a cheap first stage, for the running example. Grey is the cost of the first stage. *Try:* pass on more of the traffic: the cost rises almost in proportion, and fewer harmful requests are missed. Then let the second stage err on 10% of the harmless requests that reach it: the refusals of harmless requests rise tenfold, and the cost does not change. *Simplified:* the errors of the two stages are independent in the opening state. One curve connects recall and false alarms of the first stage, chosen so that it passes through the values of the text. Every request costs the same, whatever its length.
 
-The first stage determines how much can be recognised and what the system costs. The second stage determines how many harmless requests are refused.
+**To remember.** The first stage determines how much can be recognised and what the system costs. The second stage determines how many harmless requests are refused.
 
 The cost as a formula
 
@@ -204,21 +221,27 @@ Cost for each request = cost of the first stage + share passed on × cost of the
 
 With 0.01 and 5.0% this is 0.01 + 0.050 × 1 = 0.060. As long as the share passed on is larger than the cost of the first stage, this share determines the bill, and a cheaper first stage hardly helps. If the first stage is the more expensive term, it should be made cheaper.
 
-The two-stage version of Constitutional Classifiers++ illustrates the second case. Its first stage has about one third of the size and cost of the second [Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs] and passes on about 10% of the traffic, so that it accounts for about 77% of the total cost [Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs]. The formula gives the same share.Cost of the two-stage version \| First stage: 1/3 of the cost of the second, on every exchange \| Second stage on 10%: 1/3 + 0.10 = 0.43 \| Share of the first stage: 0.33 ÷ 0.43 = 77% \| With a first stage at almost no cost and 5.5% passed on: 0.433 ÷ 0.055 = 7.9 times less The developers then replaced this stage by a probe on the activations of the model, which costs almost nothing. They report about eight times less cost [Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers], which agrees with the formula.
+The two-stage version of Constitutional Classifiers++ illustrates the second case. Its first stage has about one third of the size and cost of the second [Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs] and passes on about 10% of the traffic, so that it accounts for about 77% of the total cost [Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs]. The formula gives the same share. The developers then replaced this stage by a probe on the activations of the model, which costs almost nothing. They report about eight times less cost [Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers], which agrees with the formula.
 
-Compare the two terms before optimising. Only the larger one is worth the work.
+> **Calculation.** Cost of the two-stage version: First stage: 1/3 of the cost of the second, on every exchange; Second stage on 10%: 1/3 + 0.10 = 0.43; Share of the first stage: 0.33 ÷ 0.43 = 77%; With a first stage at almost no cost and 5.5% passed on: 0.433 ÷ 0.055 = 7.9 times less
+
+**To remember.** Compare the two terms before optimising. Only the larger one is worth the work.
 
 ### What the calculation assumes
 
 The table contains one assumption that is seldom true: that the second stage errs as rarely on the requests it receives as on ordinary ones. The first stage passes on what *looks* harmful, for example questions of a nurse about overdoses or of an administrator about attacks on servers. The second stage often finds the same requests difficult.
 
-If the second stage errs on one in ten of the harmless requests that reach it, it refuses 5,000 of them, and only one refusal in 50 is right.The same cascade with a weaker second stage \| Harmless requests stopped at 1 error in 10: 0.1 × 49,995 = 5,000 \| Precision: 97 ÷ (97 + 5,000) = 1.9% In the worst case the first stage passes on exactly those requests on which the second would err anyway. Then all 9,999 false alarms return, and the first stage saves cost only.
+If the second stage errs on one in ten of the harmless requests that reach it, it refuses 5,000 of them, and only one refusal in 50 is right. In the worst case the first stage passes on exactly those requests on which the second would err anyway. Then all 9,999 false alarms return, and the first stage saves cost only.
+
+> **Calculation.** The same cascade with a weaker second stage: Harmless requests stopped at 1 error in 10: 0.1 × 49,995 = 5,000; Precision: 97 ÷ (97 + 5,000) = 1.9%
 
 The false-positive rate of the second stage must therefore be measured on requests that the first stage has passed on. A value from ordinary traffic is too favourable.
 
-A second assumption concerns the load. The strong classifier is provided for 5% of the traffic. If many more requests look suspicious, through an attack or through unusual traffic, it is overloaded: 100,000 further ones would triple its load.Load of the second stage under a flood \| 100,000 further requests, all passed on: 50,093 + 100,000 = 150,093 \| 150,093 ÷ 50,093 = 3.0 times the usual load The system then has to decide what happens to requests that nobody can examine in time. If they pass, the safeguard *fails open* and gives no protection during the overload. If they wait or are refused, it *fails closed*, at the expense of availability. As general practice, the choice is made in the design, together with a reserve of capacity and a limit for each account.
+A second assumption concerns the load. The strong classifier is provided for 5% of the traffic. If many more requests look suspicious, through an attack or through unusual traffic, it is overloaded: 100,000 further ones would triple its load. The system then has to decide what happens to requests that nobody can examine in time. If they pass, the safeguard *fails open* and gives no protection during the overload. If they wait or are refused, it *fails closed*, at the expense of availability. As general practice, the choice is made in the design, together with a reserve of capacity and a limit for each account.
 
-Measure the second stage on what the first stage passes on, and decide in advance what happens when the second stage is overloaded or fails.
+> **Calculation.** Load of the second stage under a flood: 100,000 further requests, all passed on: 50,093 + 100,000 = 150,093; 150,093 ÷ 50,093 = 3.0 times the usual load
+
+**To remember.** Measure the second stage on what the first stage passes on, and decide in advance what happens when the second stage is overloaded or fails.
 
 ### Published cascades
 
@@ -236,7 +259,7 @@ In the trial of the first row the classifiers judged real traffic without acting
 
 OpenAI and Microsoft describe the same arrangement without such figures. OpenAI runs probes on all answers since GPT-5.6 [Training activation classifiers for safety and alignment, Introduction]. Above a threshold the output stops and a reasoning model decides [Training activation classifiers for safety and alignment, Deployment]. Microsoft’s first stage for MAI Code 2 recognises only the subject, biology or computer security [MAI Code 2 and MAI Code 2 Flash, Frontier biosafety and cybersafety system], and the second judges the danger. A division by subject is presumably easier to learn than one by intention, which would suit a first stage.
 
-The common design is an inexpensive first stage that sees everything, followed by a strong judge for a few per cent of the traffic. Ask whether the first stage may also refuse alone, because its false alarms then reach the users.
+**To remember.** The common design is an inexpensive first stage that sees everything, followed by a strong judge for a few per cent of the traffic. Ask whether the first stage may also refuse alone, because its false alarms then reach the users.
 
 ## 4. Several layers
 
@@ -254,7 +277,9 @@ A red team sends 1,000 attacks to the service. Layer A misses 100 of them, and s
 | 40 attacks exploit a weakness that both share |    100 |    100 |        44 |
 | Both have exactly the same weaknesses         |    100 |    100 |       100 |
 
-In the first row, B misses one in ten of everything, and also one in ten of the 100 that A has missed. In the second row, 40 attacks pass both layers for the same reason. The remaining misses are independent and add about four.Attacks that pass two layers with a common cause \| Common cause: 40 pass both layers \| Of the other 960, the first layer misses 60, or 1 in 16 \| The second layer misses 1 in 16 of these: 60 ÷ 16 = 3.75 \| Together about 44
+In the first row, B misses one in ten of everything, and also one in ten of the 100 that A has missed. In the second row, 40 attacks pass both layers for the same reason. The remaining misses are independent and add about four.
+
+> **Calculation.** Attacks that pass two layers with a common cause: Common cause: 40 pass both layers; Of the other 960, the first layer misses 60, or 1 in 16; The second layer misses 1 in 16 of these: 60 ÷ 16 = 3.75; Together about 44
 
 The middle row, shown in Figure 3, stands for partial dependence. The measurements below found such dependence in open and small monitors. Its extent in deployed systems has not been published. The layers have the same quality as before, one by one, and yet more than four times as many attacks pass. A third layer of the same kind shows the difference even more clearly. With independent layers only 1 attack in 1,000 would remain. With the common weakness 40 remain, because the third layer has it too.
 
@@ -262,9 +287,11 @@ This gives a practical test for a new layer. Its own error rate says little. One
 
 **Figure 3.** One thousand attacks and two layers that each miss 100. The squares show which layer stops an attack, and those in the first group pass both. *Try:* reduce the common weakness to 0: 10 attacks pass. Raise it to 100: everything that passes A also passes B, and the second layer is useless against these attacks. *Simplified:* a fixed set of attacks, two layers of equal quality, and one common weakness. An attacker who searches would send only attacks of the first group.
 
-Every layer also adds its own false alarms. Two layers that each refuse 1% of the harmless requests refuse almost 2% together, about 19,900 a day in the example.Harmless requests stopped by two layers \| Each layer stops 1%: 2 × 9,999 = 19,998, less those that both stop \| If independent: 19,998 − 100 = 19,898 A fair comparison therefore holds the false alarms constant: two layers at 0.5% each against one at 1%.
+Every layer also adds its own false alarms. Two layers that each refuse 1% of the harmless requests refuse almost 2% together, about 19,900 a day in the example. A fair comparison therefore holds the false alarms constant: two layers at 0.5% each against one at 1%.
 
-Judge a new layer by the share of the present misses that it stops, at the same number of false alarms in total.
+> **Calculation.** Harmless requests stopped by two layers: Each layer stops 1%: 2 × 9,999 = 19,998, less those that both stop; If independent: 19,998 − 100 = 19,898
+
+**To remember.** Judge a new layer by the share of the present misses that it stops, at the same number of false alarms in total.
 
 The calculation with a common cause
 
@@ -272,7 +299,7 @@ Attacks that pass all layers = common part + (all attacks − common part) × (r
 
 With 1,000 attacks, a common part of 40, and a remaining miss rate of 60 ÷ 960 = 1/16, two layers let 40 + 960 ÷ 256 = 43.8 pass, three let 40.2 pass, and four 40.0. The first term does not depend on the number of layers, and it soon dominates. Reliability engineering uses the same idea for redundant pumps or power supplies, where it is called a *common-cause failure*.
 
-More layers of the same kind reduce only the second term. The first is reduced only by a layer that does not share the cause.
+**To remember.** More layers of the same kind reduce only the second term. The first is reduced only by a layer that does not share the cause.
 
 ### Common causes
 
@@ -295,7 +322,7 @@ Zanolini attacked twelve small models that approve payments, built from four mod
 
 In Anthropic’s own analysis of a fixed collection of attacks, the more diverse combination was also the better one: a probe on the activations and a separate classifier appear to notice different things, so that together they are more robust than either alone [Cunningham et al. 2026 (Constitutional Classifiers++), Section 1 Introduction].
 
-Two layers that read different evidence are worth more than two different models that read the same.
+**To remember.** Two layers that read different evidence are worth more than two different models that read the same.
 
 ## 5. A boundary for agents
 
@@ -307,7 +334,7 @@ All layers considered so far make a judgement about a text, and an attacker can 
 
 Meta’s detector for hidden instructions, Prompt Guard, illustrates the limit. On jailbreaks like those of its training it recognised 99.9% at 0.4% false alarms. On instructions hidden in the data of a tool, a test of a different origin, it recognised 71.4% at 1.0% [Grattafiori et al. 2024, Table 28]. The score itself separated these instructions from harmless data almost perfectly [Grattafiori et al. 2024, Table 28], so a lower threshold would have recognised more of them, at the price of more false alarms (§1). The table does not show a threshold at which none passes, however, and an attacker may try several times. The authors of CaMeL state it for all defences that rely on training or prompting: they give no guarantee, and regularly fail against new attacks [Debenedetti et al. 2025 (CaMeL), Section 2 Defeating Prompt Injections by Design, ‘How can we defend from these attacks?’].
 
-A detector with a good rate on known attacks is not a sufficient protection for an agent that can act.
+**To remember.** A detector with a good rate on known attacks is not a sufficient protection for an agent that can act.
 
 ### Separating the plan from the data
 
@@ -321,7 +348,7 @@ Suppose the hidden instruction makes the second model return a foreign address. 
 
 In the words of §4, this layer does not share the common cause of the others, which is a model persuaded by a text. It has other conditions: the user is honest, the program has no faults, and the rules cover the actions that matter.
 
-A rule in code protects independently of how clever the text is, because it does not judge the text. It judges who may do what with which data.
+**To remember.** A rule in code protects independently of how clever the text is, because it does not judge the text. It judges who may do what with which data.
 
 ### What it achieved, and what it does not cover
 
@@ -341,7 +368,7 @@ A list of the risks that an application with agents should consider is published
 
 Agents that work inside a laboratory can also be treated like employees with access, with limited rights and records of their actions (see Lecture 9.6 §6).
 
-For actions with serious consequences, use a rule in code first and a classifier in addition. For the content of answers, only classifiers and people remain.
+**To remember.** For actions with serious consequences, use a rule in code first and a classifier in addition. For the content of answers, only classifiers and people remain.
 
 ## 6. What a red-team result shows
 
@@ -351,7 +378,9 @@ To learn what an opponent can do, developers let people or programs attack their
 
 ### Nothing found in n attempts
 
-Before its release, the service is attacked 1,000 times without success. Is it safe? If 3 attempts in 1,000 would succeed, the chance of seeing no success in 1,000 attempts is only 5%. Rates above 0.3% are therefore excluded at the usual level of 95%.Nothing found in 1,000 attempts \| If 3 in 1,000 succeed: 0.997 multiplied by itself 1,000 times = 5% \| A higher rate would be even less likely to go unnoticed, so rates above 0.3% are excluded at the 95% level Lower rates are not.
+Before its release, the service is attacked 1,000 times without success. Is it safe? If 3 attempts in 1,000 would succeed, the chance of seeing no success in 1,000 attempts is only 5%. Rates above 0.3% are therefore excluded at the usual level of 95%. Lower rates are not.
+
+> **Calculation.** Nothing found in 1,000 attempts: If 3 in 1,000 succeed: 0.997 multiplied by itself 1,000 times = 5%; A higher rate would be even less likely to go unnoticed, so rates above 0.3% are excluded at the 95% level
 
 In general, nothing found in n attempts excludes rates above about 3 ÷ n (see Lecture 1.6 §3, where the same rule served for rare faults). With 100 attempts this is 3%, and with 10,000 it is 0.03%.
 
@@ -365,19 +394,21 @@ Whether the remaining rate is acceptable depends on the number of attempts that 
 
 In the middle row, a system can pass the test with a chance of more than one in three, and an attacker with as many attempts as the red team then succeeds in nearly two of three cases.
 
-“Nothing found in n attempts” means: up to 3 ÷ n, for attempts like these. Compare n with the number of attempts that a real attacker can afford.
+**To remember.** “Nothing found in n attempts” means: up to 3 ÷ n, for attempts like these. Compare n with the number of attempts that a real attacker can afford.
 
 ### Attempts that are not independent
 
 The rule counts independent attempts, but red teams have an idea, vary it a hundred times, and then turn to the next.
 
-Suppose that the 1,000 attempts consist of ten ideas with 100 variants each, and that an idea succeeds in all its variants or in none. Then there are ten pieces of evidence. If one idea in 20 would succeed, all ten fail with a chance of 60%. Ten failures exclude only rates above 26%.Ten ideas in place of 1,000 attempts \| Ideas that succeed: 1 in 20. Chance that all ten fail: 0.95 multiplied by itself 10 times = 60% \| Upper limit from 10 ideas: 1 − 0.05^(1/10) = 26%
+Suppose that the 1,000 attempts consist of ten ideas with 100 variants each, and that an idea succeeds in all its variants or in none. Then there are ten pieces of evidence. If one idea in 20 would succeed, all ten fail with a chance of 60%. Ten failures exclude only rates above 26%.
+
+> **Calculation.** Ten ideas in place of 1,000 attempts: Ideas that succeed: 1 in 20. Chance that all ten fail: 0.95 multiplied by itself 10 times = 60%; Upper limit from 10 ideas: 1 − 0.05^(1/10) = 26%
 
 In OpenAI’s report on GPT-5, 277 successful reports among 28,367 attempts belonged to six groups [GPT-5 System Card, Gray Swan]. The attacks were directed at the model, and the company states that a separate monitor would have blocked nearly all of a sample of them.
 
 A useful report therefore states how many different ideas were tried, how many people took part, and what they knew.
 
-Count ideas and attackers, and only then messages.
+**To remember.** Count ideas and attackers, and only then messages.
 
 ### Attackers who adapt
 
@@ -390,21 +421,27 @@ A fixed collection of attacks becomes outdated as soon as the defence is trained
 
 In the first study, the attackers knew the defence and spent considerable resources [Nasr et al. 2025, Abstract]. The result therefore shows what is possible, and not how often it happens. People were at least as successful as programs. On a selected part of the tasks the automatic search succeeded in 69% of the cases, and the participants of a competition together in all [Nasr et al. 2025, Section 6 Lesson and Discussion]. The second row shows a general pattern. A test with attacks of the same origin measures whether the *known* attacks have been learned. Only a new search measures the resistance to an attacker.
 
-**Why feedback matters.** An attacker who must guess three unknown properties at once, each with a chance of 1 in 100, needs a million attempts on average. If the system reveals after each attempt whether one of them was right, about 300 are enough.Attempts needed for three unknown parts \| All at once: 100 × 100 × 100 = 1,000,000 on average \| One after another, with a signal for each: 100 + 100 + 100 = 300 For the defender it follows that every distinguishable reaction is information. A study of 2026 showed that the bare fact whether a request was refused can suffice. An automatic method overcame two classifiers that were in service in November 2025, that of Anthropic for Claude Sonnet 4.5 and that of OpenAI for the input of GPT-5. It required 660,000 queries for the first [Davies et al. 2026, Section 3.2 Results] and 800,000 for the second [Davies et al. 2026, Section 3.2 Results], after months of development.
+**Why feedback matters.** An attacker who must guess three unknown properties at once, each with a chance of 1 in 100, needs a million attempts on average. If the system reveals after each attempt whether one of them was right, about 300 are enough. For the defender it follows that every distinguishable reaction is information. A study of 2026 showed that the bare fact whether a request was refused can suffice. An automatic method overcame two classifiers that were in service in November 2025, that of Anthropic for Claude Sonnet 4.5 and that of OpenAI for the input of GPT-5. It required 660,000 queries for the first [Davies et al. 2026, Section 3.2 Results] and 800,000 for the second [Davies et al. 2026, Section 3.2 Results], after months of development.
+
+> **Calculation.** Attempts needed for three unknown parts: All at once: 100 × 100 × 100 = 1,000,000 on average; One after another, with a signal for each: 100 + 100 + 100 = 300
 
 Three conditions belong to this result. The accounts were exempt from being blocked [Davies et al. 2026, Section 1 Introduction]. The method was applied to the classifiers only, and the models behind them were overcome by means that people had found [Davies et al. 2026, Section 6 Discussion, ‘Limitations’]. And people had succeeded before: they had found several attacks against GPT-5 [Davies et al. 2026, Section 3.1 Attack Settings, ‘Baselines’] and, in a test of one version of Constitutional Classifiers, one universal jailbreak in 3,700 hours [Davies et al. 2026, Section 1 Introduction].
 
 The same result shows the remedy. So many queries cause a large number of alarms [Davies et al. 2026, Abstract], although no single one is conspicuous. The authors recommend evaluating the traffic in larger groups in addition to single interactions, and they expect that such an attack would lead to a ban under realistic conditions [Davies et al. 2026, Section 6 Discussion, ‘Limitations’]. Our advice to defenders is accordingly to count alarms for each account and over time, and to treat the reaction to an alarm as part of the safeguard.
 
-Resistance to known attacks shows that they have been learned. After every repair, let somebody search anew, with knowledge of the repair and a stated number of attempts.
+**To remember.** Resistance to known attacks shows that they have been learned. After every repair, let somebody search anew, with knowledge of the repair and a stated number of attempts.
 
 ### Comparing two campaigns
 
 Anthropic reported the results of paid attacks on several versions of its classifiers. The final version had one serious weakness in about 198,000 attempts [Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers], and the version before it five in 569,000 [Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs]. The paper calls the first rate, 5 per million against 9, the lowest of all its systems.
 
-The difference is not shown by these data. A small count has a wide range (see Lecture 5.1 §2, and Lecture 8.1 §3 for the exact interval). The 95% interval reaches from 0.1 to 28 per million for the final version, and from 3 to 21 for the other.Range of two counts \| 1 finding: 0.025 to 5.57 expected, divided by 198,000 attempts: 0.1 to 28 per million \| 5 findings: 1.62 to 11.67 expected, divided by 569,000 attempts: 3 to 21 per million If both systems were equally robust, a division of the six findings at least as favourable to the final version would occur in half of all cases.Two systems with the same true rate \| 198,000 of 767,000 attempts, or 26%, fell on the first system \| Chance that at most 1 of 6 findings falls there: 51% \| Against the generation before both, with 13 findings in 695,000 attempts, at most 1 of 14 findings with a share of 22%: 15% The attempts were not independent, which widens the ranges further, and the systems protected different models, Claude Opus 4 [Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs] and Claude Sonnet 4.5 [Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers]. Moreover, experts outside this programme did find universal jailbreaks for the earlier of the two, with much effort [Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs].
+The difference is not shown by these data. A small count has a wide range (see Lecture 5.1 §2, and Lecture 8.1 §3 for the exact interval). The 95% interval reaches from 0.1 to 28 per million for the final version, and from 3 to 21 for the other. If both systems were equally robust, a division of the six findings at least as favourable to the final version would occur in half of all cases. The attempts were not independent, which widens the ranges further, and the systems protected different models, Claude Opus 4 [Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs] and Claude Sonnet 4.5 [Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers]. Moreover, experts outside this programme did find universal jailbreaks for the earlier of the two, with much effort [Cunningham et al. 2026 (Constitutional Classifiers++), Section 4 Two-stage classification reduces computational costs].
 
-A handful of findings is seldom enough to rank two systems. It gives an order of magnitude, for these attackers and these rewards.
+> **Calculation.** Range of two counts: 1 finding: 0.025 to 5.57 expected, divided by 198,000 attempts: 0.1 to 28 per million; 5 findings: 1.62 to 11.67 expected, divided by 569,000 attempts: 3 to 21 per million
+
+> **Calculation.** Two systems with the same true rate: 198,000 of 767,000 attempts, or 26%, fell on the first system; Chance that at most 1 of 6 findings falls there: 51%; Against the generation before both, with 13 findings in 695,000 attempts, at most 1 of 14 findings with a share of 22%: 15%
+
+**To remember.** A handful of findings is seldom enough to rank two systems. It gives an order of magnitude, for these attackers and these rewards.
 
 Two developers on hidden instructions in 2026
 
@@ -413,7 +450,7 @@ Reports on the newest models use different attackers, and the numbers cannot be 
 - **Anthropic, Claude Opus 5.6.** The attacks came from earlier public competitions and did not adapt. The chance of at least one success in 15 attempts was 0% for work on a screen, 4.5% with tools, and 6.8% in programming [System Card: Claude Opus 5.6 and Sonnet 5.6, Section 5.2 Prompt injection risk within agentic systems]. The special protection against hidden instructions was switched off [System Card: Claude Opus 5.6 and Sonnet 5.6, Section 5.2 Prompt injection risk within agentic systems], but the general classifiers were active [System Card: Claude Opus 5.6 and Sonnet 5.6, Section 5.2 Prompt injection risk within agentic systems]. In another test by the company, without safeguards, programming was again the weakest area. There, known attacks succeeded in 3.4% of attempts and new ones in 13.1% [System Card: Claude Opus 5.6 and Sonnet 5.6, Section 5.2.2.4 Custom agents].
 - **OpenAI, GPT-6.3 Astra.** An attacking model could revise each attack up to ten times [GPT-6.3 Astra System Card, Section 3.3.1 Prompt Injection]. The model resisted 99.66% of single attacks in tasks derived from public competitions [GPT-6.3 Astra System Card, Section 3.3.1 Prompt Injection], and 82.41% in tasks generated by the company [GPT-6.3 Astra System Card, Section 3.3.1 Prompt Injection]. In the latter it resisted all of five independent attacks in 59% of the cases [GPT-6.3 Astra System Card, Section 3.3.1.2 Prompt Injection Robustness to Repeated Attacks].
 
-A rate of success is complete only with the attacker, the number of attempts, the tasks, and the safeguards that were active.
+**To remember.** A rate of success is complete only with the attacker, the number of attempts, the tasks, and the safeguards that were active.
 
 ## 7. Monitors of reasoning and activations
 
@@ -436,9 +473,11 @@ Four reports of late 2026 examine newer models. The models were usually *instruc
 
 The institute concludes that the strongest reasons for confidence in such monitors are weakening [Taylor et al. 2026, Section 5 Conclusion, ‘For now, monitoring remains highly useful,’]. The right column shows that they are still useful, above all together with a view of the actions.
 
-A monitor with moderate recall finds frequent behaviour more reliably than rare behaviour. If it notices each occurrence with a chance of 20%, independently of the others, something that happens ten times is noticed at least once with 89%, and something that happens once usually is not.Noticing a repeated behaviour \| Ten independent occurrences, each noticed with a chance of 0.2: 1 − 0.8^10 = 89% For the study of 2025, too, reading the reasoning is promising for noticing undesired behaviour, but not sufficient to rule it out [Chen et al. 2025a, Abstract]. Where a task does not require written reasoning, the authors expect monitoring in operation not to catch rare catastrophic behaviour reliably [Chen et al. 2025a, Abstract].
+A monitor with moderate recall finds frequent behaviour more reliably than rare behaviour. If it notices each occurrence with a chance of 20%, independently of the others, something that happens ten times is noticed at least once with 89%, and something that happens once usually is not. For the study of 2025, too, reading the reasoning is promising for noticing undesired behaviour, but not sufficient to rule it out [Chen et al. 2025a, Abstract]. Where a task does not require written reasoning, the authors expect monitoring in operation not to catch rare catastrophic behaviour reliably [Chen et al. 2025a, Abstract].
 
-Use the reasoning in addition to the actions, never in place of them. No alarm does not mean that nothing happened.
+> **Calculation.** Noticing a repeated behaviour: Ten independent occurrences, each noticed with a chance of 0.2: 1 − 0.8^10 = 89%
+
+**To remember.** Use the reasoning in addition to the actions, never in place of them. No alarm does not mean that nothing happened.
 
 ### Thresholds that move
 
@@ -446,9 +485,11 @@ Probes on activations cost almost nothing and read what the model computes, not 
 
 The AUROC, which states only how reliably harmful requests receive higher scores than harmless ones, does not show it.
 
-A study froze probes and thresholds that had been set to 1% false alarms, and then applied 16 public updates to the models. In the worst of 18 cases the false-positive rate rose from 1.01% to 15.12%, while the AUROC hardly changed [Shire and Kim 2026, Abstract]. In a service with a million harmless requests a day, 10,100 false alarms would become 151,200.False alarms in a million harmless requests \| Before the update: 1.01% = 10,100 \| After it: 15.12% = 151,200 The order of the scores was almost preserved, but those of the harmless requests had moved upwards. In ten of the 18 cases the rate at least doubled. In one case the movement had the opposite direction, and the probe recognised only 37% of the harmful requests in place of 74% [Shire and Kim 2026, V-A Operating point moves, ranking does not]. Setting the threshold anew on stored harmless requests [Shire and Kim 2026, Abstract] repaired the false-positive rate.
+A study froze probes and thresholds that had been set to 1% false alarms, and then applied 16 public updates to the models. In the worst of 18 cases the false-positive rate rose from 1.01% to 15.12%, while the AUROC hardly changed [Shire and Kim 2026, Abstract]. In a service with a million harmless requests a day, 10,100 false alarms would become 151,200. The order of the scores was almost preserved, but those of the harmless requests had moved upwards. In ten of the 18 cases the rate at least doubled. In one case the movement had the opposite direction, and the probe recognised only 37% of the harmful requests in place of 74% [Shire and Kim 2026, V-A Operating point moves, ranking does not]. Setting the threshold anew on stored harmless requests [Shire and Kim 2026, Abstract] repaired the false-positive rate.
 
-After every update of the model or change of the traffic, measure the false-positive rate at the threshold in use. A stable AUROC does not replace this.
+> **Calculation.** False alarms in a million harmless requests: Before the update: 1.01% = 10,100; After it: 15.12% = 151,200
+
+**To remember.** After every update of the model or change of the traffic, measure the false-positive rate at the threshold in use. A stable AUROC does not replace this.
 
 ### A monitor is a system
 
@@ -469,7 +510,7 @@ An alarm is useful only if the monitor receives the traffic and somebody acts. M
 
 METR recommends, among other measures, to compare the monitored traffic regularly with the traffic that was produced [Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶8] and to attack the monitoring itself in tests [Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶8].
 
-What a monitoring system can achieve is limited by the share of the traffic that it sees and by the share of alarms on which somebody acts.
+**To remember.** What a monitoring system can achieve is limited by the share of the traffic that it sees and by the share of alarms on which somebody acts.
 
 A safety case that rests on monitors
 
@@ -479,7 +520,7 @@ In December 2026 OpenAI published, with parts removed, the written argument that
 - On prompts of the highest severity in one test they reached 95 to 100% recall [OpenAI 2026, IM2 safety case (redacted), Evidence]. The number of prompts and the false-positive rate are not given. For the model in training the accuracy is unknown [OpenAI 2026, IM2 safety case (redacted), Evidence].
 - The output of the model had to stop if the monitoring could not confirm that it worked [OpenAI 2026, safety cases update, Pausing runs], so the system was designed to fail closed. Checks nevertheless found models producing output without the required monitoring [OpenAI 2026, safety cases update, Pausing runs]. From September to November 2026 the company counted at least 41 pauses in its main training runs, of which 33 were due to failures of monitoring or other controls [OpenAI 2026, safety cases update, Pausing runs] and eight to investigations of model behaviour.
 
-A recall without the number of cases and without the false-positive rate is not sufficient to judge a monitor.
+**To remember.** A recall without the number of cases and without the false-positive rate is not sufficient to judge a monitor.
 
 ## 8. Published safeguards and their failures
 
@@ -523,7 +564,7 @@ Three observations recur, in our reading of the five cases. A repair for one met
 
 We conclude that such safeguards can be expected to make successful attacks more expensive, narrower in effect, and more visible, but not impossible.
 
-Read a published safeguard with four questions: what does it read, who attacked it with how many attempts, how many harmless requests does it stop, and what happened after the last failure?
+**To remember.** Read a published safeguard with four questions: what does it read, who attacked it with how many attempts, how many harmless requests does it stop, and what happened after the last failure?
 
 When companies require safeguards of themselves
 
@@ -537,7 +578,7 @@ Several companies have published rules that say which safeguards must be in plac
 
 A study of 2025 compared twelve such documents with the practice of risk management in other industries. The scores ranged from 8% to 34%, with a median of 18% [Stelling et al. 2025, Abstract]. The main objection was vague commitments that make decisions hard to predict [Stelling et al. 2025, Abstract]. The versions listed above for Anthropic, Google DeepMind, Meta, and Microsoft are later than those that it assessed.
 
-A rule of this kind can be checked only if it names a measurable quantity, such as a recall at a stated false-positive rate against a stated attacker.
+**To remember.** A rule of this kind can be checked only if it names a measurable quantity, such as a recall at a stated false-positive rate against a stated attacker.
 
 ## 9. Summary
 

@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f6-5-distributed-rl/ · Version 0.22 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Lambert et al. 2024a, Section 6.3 RLVR Infrastructure], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*Reinforcement learning joins two programs in one job, one that generates answers and one that trains on them. This lecture shows why they wait for each other, what it costs to avoid the waiting, and how weights and faults are handled between them. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds a search for plans, and an objective for old answers). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on Lectures 6.3 (how the model learns from its answers), 7.1 (the serving engine), and 4.1 (which bandwidth counts).*
+Text in square brackets, such as [Lambert et al. 2024a, Section 6.3 RLVR Infrastructure], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*Reinforcement learning joins two programs in one job, one that generates answers and one that trains on them. This lecture shows why they wait for each other, what it costs to avoid the waiting, and how weights and faults are handled between them. The lecture builds on Lectures 6.3 (how the model learns from its answers), 7.1 (the serving engine), and 4.1 (which bandwidth counts).*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ If the two programs simply take turns, most accelerators spend a large part of t
 
 **Outline.** The background explains the two programs, a round, and the version of the weights. §1 follows one round in three schedules and calculates the effect of a few long answers. §2 asks whether both programs should share the accelerators or receive their own. §3 examines the *lag*, the distance between the weights that wrote an answer and those that are trained on it. §4 calculates the transfer of new weights to the generating program. §5 treats faults and recovery, and §6 the comparison of published speedups.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks a running example.
-
-A reinforcement-learning job generates its own training data. It has to coordinate two programs that need each other’s results but use the hardware in opposite ways.
+**To remember.** A reinforcement-learning job generates its own training data. It has to coordinate two programs that need each other’s results but use the hardware in opposite ways.
 
 ## Background: two programs and the versions of the weights
 
@@ -33,11 +32,13 @@ Lecture 6.3 §1 explains how a model learns from answers that a program has chec
 
 **Versions.** Each update produces a new *policy version*. The word policy denotes the model as a rule for choosing the next token. Version 0 is the model at the start, and version 5 the model after five updates. The *lag* of a token is the number of updates between the version that wrote it and the version that is being trained on it. A token with a lag of zero was written by exactly the weights that now learn from it. Many sources call the lag *staleness*.
 
-**A small example.** Version 7 begins to write an answer. Before the answer is complete, version 8 arrives and writes the rest. When the training program uses the answer, it holds version 9 and is about to create version 10. The first part of the answer has a lag of 2 and the second a lag of 1.Lag of the two parts \| First part: 9 − 7 = 2 \| Second part: 9 − 8 = 1
+**A small example.** Version 7 begins to write an answer. Before the answer is complete, version 8 arrives and writes the rest. When the training program uses the answer, it holds version 9 and is about to create version 10. The first part of the answer has a lag of 2 and the second a lag of 1.
+
+> **Calculation.** Lag of the two parts: First part: 9 − 7 = 2; Second part: 9 − 8 = 1
 
 Lag matters because the update rule assumes that the answers come from the present model. If they do not, a correction by the ratio of the two probabilities is required (see Lecture 6.3 §2), and it becomes less reliable as the versions drift apart.
 
-Record for each token which version wrote it. The lag is the distance from this version to the one that is being trained.
+**To remember.** Record for each token which version wrote it. The lag is the distance from this version to the one that is being trained.
 
 ## 1. One round
 
@@ -59,11 +60,15 @@ For the 70B model, the two programs differ as follows. The first three rows are 
 | Preferred arrangement      | many small copies, each with a large batch | one large job on whole servers      |
 | Time for one piece of work | unknown until the answer ends              | known from the number of tokens     |
 
-By our calculation, a token costs at least 1.7 GPU-milliseconds to generate in a batch of 32 answers, and about 0.85 to train on if half of the peak rate is reached. An answer of 2,048 tokens therefore needs at least 3.5 GPU-seconds in the first program and about 1.7 in the second. Real times are longer. In two published cases, steps of a serving engine with few requests took about five times as long as the lower bound (see Lecture 7.1 §2). This factor cannot be applied to full batches, in which more answers share the additional time of a step.One answer of 2,048 tokens \| Generation, lower bound from Lecture 7.1 §2: 4 GPUs × 13.65 ms ÷ 32 answers = 1.7 GPU-ms for each token \| Training at half the peak rate: 6 × 70 billion ÷ 494.5 TFLOP/s = 0.85 GPU-ms \| × 2,048 tokens: 3.5 and 1.7 GPU-seconds
+By our calculation, a token costs at least 1.7 GPU-milliseconds to generate in a batch of 32 answers, and about 0.85 to train on if half of the peak rate is reached. An answer of 2,048 tokens therefore needs at least 3.5 GPU-seconds in the first program and about 1.7 in the second. Real times are longer. In two published cases, steps of a serving engine with few requests took about five times as long as the lower bound (see Lecture 7.1 §2). This factor cannot be applied to full batches, in which more answers share the additional time of a step.
 
-Although training requires three times as many operations, generation takes longer in this estimate, because it uses only a small part of the arithmetic. The ratio is not fixed. With 134 answers, the most that fit in Lecture 7.1 §2, the lower bound for generation falls to 0.7 GPU-milliseconds for each token, which is less than for training.Generation in a full batch \| 4 GPUs × 23.9 ms ÷ 134 answers = 0.71 GPU-ms for each token Longer contexts make generation more expensive. In measurements with a model of 8 billion parameters, generation took over 70% of the time once the longest answers exceeded 8,000 tokens [Xi et al. 2026 (Jet-RL), Section 3.1 Rollout is the Bottleneck in RL Training].
+> **Calculation.** One answer of 2,048 tokens: Generation, lower bound from Lecture 7.1 §2: 4 GPUs × 13.65 ms ÷ 32 answers = 1.7 GPU-ms for each token; Training at half the peak rate: 6 × 70 billion ÷ 494.5 TFLOP/s = 0.85 GPU-ms; × 2,048 tokens: 3.5 and 1.7 GPU-seconds
 
-The generating program needs many small copies of the model with large batches, and the training program one large job. An arrangement that suits one of them slows the other.
+Although training requires three times as many operations, generation takes longer in this estimate, because it uses only a small part of the arithmetic. The ratio is not fixed. With 134 answers, the most that fit in Lecture 7.1 §2, the lower bound for generation falls to 0.7 GPU-milliseconds for each token, which is less than for training. Longer contexts make generation more expensive. In measurements with a model of 8 billion parameters, generation took over 70% of the time once the longest answers exceeded 8,000 tokens [Xi et al. 2026 (Jet-RL), Section 3.1 Rollout is the Bottleneck in RL Training].
+
+> **Calculation.** Generation in a full batch: 4 GPUs × 23.9 ms ÷ 134 answers = 0.71 GPU-ms for each token
+
+**To remember.** The generating program needs many small copies of the model with large batches, and the training program one large job. An arrangement that suits one of them slows the other.
 
 ### In turns
 
@@ -71,33 +76,43 @@ In the simplest schedule, all accelerators generate, and then all of them train.
 
 Four accelerators, A to D, each hold a copy of a small model and write one answer to “What is 12 × 7?” at 100 tokens a second. Accelerator A receives the long one. In it, the model finds the result early, doubts it, and checks it in several ways. It has 1,000 tokens and takes 10 s. The other three have 100, 200, and 300 tokens and take 1, 2, and 3 s. Training on 100 tokens occupies one accelerator for one second, so the 1,600 tokens take four accelerators 4 s.
 
-The round lasts 14 s (Figure 1, top). After 3 s, three of the four accelerators have nothing to do until A has finished. They wait for 9, 8, and 7 s. Together this is 24 of the 56 accelerator-seconds of the round, or 43%.The round in turns \| Generation: the longest answer, 1,000 ÷ 100 = 10 s \| Training: 1,600 tokens ÷ (4 × 100 tokens/s) = 4 s \| Work: 16 s of generation + 16 s of training = 32 accelerator-seconds \| Available: 4 × 14 = 56, so 24 are spent waiting, 43%
+The round lasts 14 s (Figure 1, top). After 3 s, three of the four accelerators have nothing to do until A has finished. They wait for 9, 8, and 7 s. Together this is 24 of the 56 accelerator-seconds of the round, or 43%.
+
+> **Calculation.** The round in turns: Generation: the longest answer, 1,000 ÷ 100 = 10 s; Training: 1,600 tokens ÷ (4 × 100 tokens/s) = 4 s; Work: 16 s of generation + 16 s of training = 32 accelerator-seconds; Available: 4 × 14 = 56, so 24 are spent waiting, 43%
 
 **Figure 1.** The same four accelerators in three schedules. A light bar is an answer, marked with the version of the weights that writes it. A dark bar is training, marked with the version that it produces. Hatched areas are waiting. In turns, three accelerators wait for the longest answer. Side by side, the training is hidden behind the next generation. Asynchronously, nobody waits after the start, but a long answer is written by two versions. *Try:* shorten the longest answer to 300 tokens. The differences between the schedules almost disappear. *Simplified:* invented times, equal work for both programs, one answer at a time on each accelerator, and no time for scoring, for the change of role, or for the transfer of the weights.
 
 Twice as many accelerators would hardly help. The training would take 2 s instead of 4, but the longest answer would still take 10 s, because its tokens depend on one another. The round would last 12 s on twice the hardware.
 
-In a synchronous round, generation lasts as long as the longest answer. Additional accelerators shorten the training but not this answer.
+**To remember.** In a synchronous round, generation lasts as long as the longest answer. Additional accelerators shorten the training but not this answer.
 
 ### Side by side
 
-The programs can also receive separate accelerators, called *pools*. If they still take turns, this makes matters worse, because one pool is always idle. In the example, a round would take 18 s.Two pools in turns \| Generation on two accelerators: 10 s \| Training on two accelerators: 1,600 ÷ (2 × 100) = 8 s \| Together 18 s The benefit comes from overlap: while one pool trains on the answers of this round, the other already generates those of the next.
+The programs can also receive separate accelerators, called *pools*. If they still take turns, this makes matters worse, because one pool is always idle. In the example, a round would take 18 s. The benefit comes from overlap: while one pool trains on the answers of this round, the other already generates those of the next.
 
-A and B generate, C and D train. A writes the long answer in 10 s and B the three short ones in 6 s. Training takes two accelerators 8 s and runs while the next answers are written. A new round therefore starts every 10 s. Of 40 accelerator-seconds, 8 are spent waiting, or 20%.The round side by side \| Generation: A 10 s, B 1 + 2 + 3 = 6 s, so 10 s \| Training: 8 s, during the next generation \| Waiting: B 4 s, C and D 2 s each, together 8 of 4 × 10 = 40 accelerator-seconds
+> **Calculation.** Two pools in turns: Generation on two accelerators: 10 s; Training on two accelerators: 1,600 ÷ (2 × 100) = 8 s; Together 18 s
+
+A and B generate, C and D train. A writes the long answer in 10 s and B the three short ones in 6 s. Training takes two accelerators 8 s and runs while the next answers are written. A new round therefore starts every 10 s. Of 40 accelerator-seconds, 8 are spent waiting, or 20%.
+
+> **Calculation.** The round side by side: Generation: A 10 s, B 1 + 2 + 3 = 6 s, so 10 s; Training: 8 s, during the next generation; Waiting: B 4 s, C and D 2 s each, together 8 of 4 × 10 = 40 accelerator-seconds
 
 The overlap has a consequence. When the second round of answers begins, the training on the first has only just started. The generating program must therefore use the old weights. Its answers come from version 0, but they are used to train version 1. Every token has a lag of 1.
 
 The generation of each round still ends with its longest answer. Only the training has been hidden.
 
-Overlapping the two programs hides the shorter of the two phases. Its price is a lag of one version.
+**To remember.** Overlapping the two programs hides the shorter of the two phases. Its price is a lag of one version.
 
 ### Asynchronously
 
 The remaining waiting has one cause: the generating program does not start new answers until all of the current round are complete. An *asynchronous* system removes this rule. An accelerator that has finished an answer takes the next question at once. Whenever enough scored answers are available, the training program performs an update. The new weights are given to the generating program in the middle of its work, and unfinished answers are continued with them.
 
-A works on the long answer of the first question while B finishes the three short ones after 6 s. B then starts the next question and receives its long answer. The accelerators exchange these roles from question to question, and neither of them waits. Over many rounds, each round requires 16 s of generation on two accelerators, or 8 s, the same time as the training. All four accelerators are busy, and a round takes 8 s, compared with 14 s in turns.Asynchronous rounds \| Generation: 16 accelerator-seconds ÷ 2 = 8 s \| Training: 16 ÷ 2 = 8 s \| 14 ÷ 8 = 1.75 times as many rounds in the same time
+A works on the long answer of the first question while B finishes the three short ones after 6 s. B then starts the next question and receives its long answer. The accelerators exchange these roles from question to question, and neither of them waits. Over many rounds, each round requires 16 s of generation on two accelerators, or 8 s, the same time as the training. All four accelerators are busy, and a round takes 8 s, compared with 14 s in turns.
 
-The answers to the third question show the lag. The long one is written from second 16 to second 26. Version 1 arrives at second 18, so its first 200 tokens come from version 0 and the other 800 from version 1. At second 26 it is complete, and version 2 is trained on it. The two parts have a lag of 2 and 1. Together with the short answers, 400 of the 1,600 tokens have a lag of 2 and the others a lag of 1.The third question \| Version 1 is ready at 10 + 8 = 18 s, version 2 at 26 s \| Long answer, 16 to 26 s: 200 tokens from version 0, 800 from version 1 \| Short answers, 16 to 22 s: 200 tokens from version 0, 400 from version 1 \| Trained by version 2 from second 26: 400 tokens with lag 2, and 1,200 with lag 1 \| Mean: (400 × 2 + 1,200 × 1) ÷ 1,600 = 1.25
+> **Calculation.** Asynchronous rounds: Generation: 16 accelerator-seconds ÷ 2 = 8 s; Training: 16 ÷ 2 = 8 s; 14 ÷ 8 = 1.75 times as many rounds in the same time
+
+The answers to the third question show the lag. The long one is written from second 16 to second 26. Version 1 arrives at second 18, so its first 200 tokens come from version 0 and the other 800 from version 1. At second 26 it is complete, and version 2 is trained on it. The two parts have a lag of 2 and 1. Together with the short answers, 400 of the 1,600 tokens have a lag of 2 and the others a lag of 1.
+
+> **Calculation.** The third question: Version 1 is ready at 10 + 8 = 18 s, version 2 at 26 s; Long answer, 16 to 26 s: 200 tokens from version 0, 800 from version 1; Short answers, 16 to 22 s: 200 tokens from version 0, 400 from version 1; Trained by version 2 from second 26: 400 tokens with lag 2, and 1,200 with lag 1; Mean: (400 × 2 + 1,200 × 1) ÷ 1,600 = 1.25
 
 The table summarises the three schedules.
 
@@ -111,7 +126,7 @@ The value of 0% depends on the example. Both programs have the same amount of wo
 
 A shorter round is not automatically faster learning. The asynchronous schedule performs 1.75 times as many updates in the same time, but each update learns from older answers. The speed of learning is the product of two factors, the improvement for each answer and the number of answers for each hour [Piché et al. 2025, Section 3 The learning speed ceiling of Conventional RL]. Asynchrony raises the second and can lower the first, which §3 examines.
 
-If neither program waits for the other, all accelerators are busy. Answers are then written by several versions, and tokens with different lags enter the same update.
+**To remember.** If neither program waits for the other, all accelerators are busy. Answers are then written by several versions, and tokens with different lags enter the same update.
 
 ### The long tail in a larger batch
 
@@ -126,7 +141,9 @@ Larger batches are worse. The mean length does not depend on the number of answe
 |                   64 |       5,453 |         27,670 |         20% |
 |                  256 |       5,462 |         32,768 |         17% |
 
-With 64 answers, 59 have ended after 12,000 tokens. The remaining five hold the round open for more than half of its duration (Figure 2).The last answers of 64 \| Longer than 12,000 tokens: 5 answers, so 59 have ended \| From 12,000 to 27,670 of 27,670 steps: 57% of the generation \| Places used: 5,453 ÷ 27,670 = 20% The loss in time is somewhat smaller than these numbers suggest, because a step with few answers is a little faster than one with many (see Lecture 7.1 §2).
+With 64 answers, 59 have ended after 12,000 tokens. The remaining five hold the round open for more than half of its duration (Figure 2). The loss in time is somewhat smaller than these numbers suggest, because a step with few answers is a little faster than one with many (see Lecture 7.1 §2).
+
+> **Calculation.** The last answers of 64: Longer than 12,000 tokens: 5 answers, so 59 have ended; From 12,000 to 27,670 of 27,670 steps: 57% of the generation; Places used: 5,453 ÷ 27,670 = 20%
 
 **Figure 2.** Sixty-four places of a batch over time. Each row is a place, colours are versions of the weights, and pale areas are unused. In turns, one very long answer keeps 63 places waiting at the end of each round. *Try:* cut the answers after 8,192 tokens in each round and continue them in the next, or refill each place at once. Both use more places and mix versions. *Simplified:* our simulation with assumed lengths, in which every step takes the same time and an update takes none. Real updates take time and increase the lag.
 
@@ -141,7 +158,7 @@ Agents need more time than reasoning models, because their tools also take time 
 
 If rollouts of both kinds of task belong to one synchronous round, the round lasts as long as the slowest kind.
 
-Compare the longest duration with the median before choosing a schedule. In both reports they differ by a large factor, within one kind of task or between several.
+**To remember.** Compare the longest duration with the median before choosing a schedule. In both reports they differ by a large factor, within one kind of task or between several.
 
 Published shares of generation, and what they mean
 
@@ -156,9 +173,9 @@ Statements about the share of generation often travel without their conditions. 
 
 All of them count elapsed time, which contains the waiting for the longest answer. A share of 70% therefore does not mean that 70% of the computing work is generation. In our example, generation takes 10 of 14 s in turns, or 71%, although both programs have the same amount of work.
 
-A share of the elapsed time includes the waiting. For the division of accelerators in §2, the share of the work is needed.
+**To remember.** A share of the elapsed time includes the waiting. For the division of accelerators in §2, the share of the work is needed.
 
-The share of used places is the mean length divided by the longest. Measure the lengths of the answers before buying hardware or changing the schedule.
+**To remember.** The share of used places is the mean length divided by the longest. Measure the lengths of the answers before buying hardware or changing the schedule.
 
 ## 2. Sharing or dividing the accelerators
 
@@ -176,25 +193,35 @@ If the same accelerators generate and train, they have to change their role twic
 
 Sharing does not exclude asynchrony. DeepSeek trained V4.1-Flash with asynchronous reinforcement learning on shared accelerators [DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 5.2.1. Overall Workflow]. MiniMax uses a mixed form for M4. When the training begins, most nodes change to it, while a small part continues to generate and completes the last answers [MiniMax 2026, Forge V2.0, Eliminating the Rollout Long Tail with Semi-Async + Fast MegaEngine].
 
-Shared accelerators have no pool of the wrong size. In exchange, every round contains two changes of role, which have to be short compared with the round.
+**To remember.** Shared accelerators have no pool of the wrong size. In exchange, every round contains two changes of role, which have to be short compared with the round.
 
 ### Two pools and their sizes
 
 With separate pools, each program keeps its arrangement and its memory. The new question is how many accelerators each receives. If the pools overlap, a round lasts as long as the slower of them needs. The best division therefore gives each pool a share in proportion to its work.
 
-In the small example, both programs have 16 accelerator-seconds of work in each round. Two accelerators for each are the best division, with a round of 8 s if no answer has to be waited for. With three for generation and one for training, the training takes 16 s. This is longer than the 14 s in turns (Figure 3).Three accelerators generate and one trains \| Generation: 16 ÷ 3 = 5.3 s \| Training: 16 ÷ 1 = 16 s \| The round lasts as long as the slower pool: 16 s
+In the small example, both programs have 16 accelerator-seconds of work in each round. Two accelerators for each are the best division, with a round of 8 s if no answer has to be waited for. With three for generation and one for training, the training takes 16 s. This is longer than the 14 s in turns (Figure 3).
+
+> **Calculation.** Three accelerators generate and one trains: Generation: 16 ÷ 3 = 5.3 s; Training: 16 ÷ 1 = 16 s; The round lasts as long as the slower pool: 16 s
 
 **Figure 3.** Time of an asynchronous round against the share of the accelerators that generate, for the four accelerators of §1. The curve has its lowest point where both pools need the same time. A division that is far from it takes longer than a round in turns (dashed line). *Try:* raise the share of generation in the work to 75%. The lowest point moves to the same share of the accelerators. *Simplified:* any division is possible, the work divides evenly within a pool, and no time is needed for the transfer of the weights. The time in turns uses 40% of the places during generation, as in §1.
 
 The report on Tülu 3 405B allows the same calculation for a real job. The model that generated occupied 16 GPUs, and the other 240 trained [Lambert et al. 2024a, Section 8.1 Scaling Tülu 3 Recipe to Llama 3.1 405B]. In each round, generation took about 550 s, the transfer of the weights 25 s, and training 1,500 s [Lambert et al. 2024a, Section 8.1 Scaling Tülu 3 Recipe to Llama 3.1 405B].
 
-In turns, the round would last 2,075 s, and each pool would wait while the other works. The GPUs would be used for 69% of the time. With complete overlap, as the asynchronous design of Tülu 3 [Lambert et al. 2024a, Section 6.3 RLVR Infrastructure] intends, a round would last about 1,525 s. The 16 generating GPUs would then wait for almost two thirds of the time, but they are few. Of all 256 GPUs, 94% of the time would be used. The report does not show whether the run reached this. It performed 75 updates [Lambert et al. 2024a, Section 8.1 Scaling Tülu 3 Recipe to Llama 3.1 405B] in 46 hours [Lambert et al. 2024a, Section 6.3 RLVR Infrastructure], or about 2,200 s for each if the 46 hours contain nothing else. This is roughly as long as a round in turns. With complete overlap, the updates would take only 32 of the 46 hours. The report mentions timeouts, problems of synchronisation, and restarts [Lambert et al. 2024a, Section 8.1 Scaling Tülu 3 Recipe to Llama 3.1 405B], but it does not say how much time they took. The rest may therefore be lost time or missing overlap.Time of an update in Tülu 3 405B \| 46 h × 3,600 s ÷ 75 = 2,208 s \| With complete overlap: 75 × 1,525 s ÷ 3,600 = 32 hA round of Tülu 3 405B \| Work: 16 × 550 + 240 × 1,500 = 368,800 GPU-seconds \| In turns: 550 + 25 + 1,500 = 2,075 s × 256 GPUs = 531,200, of which 69% is used \| Overlapped: 1,525 s × 256 = 390,400, of which 94% is used \| The generating GPUs work 550 of 1,525 s, 36%
+In turns, the round would last 2,075 s, and each pool would wait while the other works. The GPUs would be used for 69% of the time. With complete overlap, as the asynchronous design of Tülu 3 [Lambert et al. 2024a, Section 6.3 RLVR Infrastructure] intends, a round would last about 1,525 s. The 16 generating GPUs would then wait for almost two thirds of the time, but they are few. Of all 256 GPUs, 94% of the time would be used. The report does not show whether the run reached this. It performed 75 updates [Lambert et al. 2024a, Section 8.1 Scaling Tülu 3 Recipe to Llama 3.1 405B] in 46 hours [Lambert et al. 2024a, Section 6.3 RLVR Infrastructure], or about 2,200 s for each if the 46 hours contain nothing else. This is roughly as long as a round in turns. With complete overlap, the updates would take only 32 of the 46 hours. The report mentions timeouts, problems of synchronisation, and restarts [Lambert et al. 2024a, Section 8.1 Scaling Tülu 3 Recipe to Llama 3.1 405B], but it does not say how much time they took. The rest may therefore be lost time or missing overlap.
 
-By the rule of proportion, generation would need only 6 of the 256 GPUs. This is not possible, because one copy of the model with 405 billion parameters occupies 810 GB and thus more than ten H100s.The division in proportion to the work \| 8,800 ÷ 368,800 = 2.4% of 256 GPUs = 6 GPUs \| One copy: 405 billion × 2 bytes = 810 GB ÷ 80 GB = 10.1 H100s, without caches
+> **Calculation.** Time of an update in Tülu 3 405B: 46 h × 3,600 s ÷ 75 = 2,208 s; With complete overlap: 75 × 1,525 s ÷ 3,600 = 32 h
+
+> **Calculation.** A round of Tülu 3 405B: Work: 16 × 550 + 240 × 1,500 = 368,800 GPU-seconds; In turns: 550 + 25 + 1,500 = 2,075 s × 256 GPUs = 531,200, of which 69% is used; Overlapped: 1,525 s × 256 = 390,400, of which 94% is used; The generating GPUs work 550 of 1,525 s, 36%
+
+By the rule of proportion, generation would need only 6 of the 256 GPUs. This is not possible, because one copy of the model with 405 billion parameters occupies 810 GB and thus more than ten H100s.
+
+> **Calculation.** The division in proportion to the work: 8,800 ÷ 368,800 = 2.4% of 256 GPUs = 6 GPUs; One copy: 405 billion × 2 bytes = 810 GB ÷ 80 GB = 10.1 H100s, without caches
 
 Two lessons follow. First, a small pool may wait without much loss, whereas a waiting large pool is expensive. Second, pools can grow only by whole copies of the model, or by whole servers.
 
-The large share of training in Tülu 3 405B is surprising, since a token cost more to generate than to train on in the estimate of §1. The report does not explain it, but its numbers indicate the main cause (our inference). Each update used 1,856 answers [Lambert et al. 2024a, Table 34] of at most 1,024 tokens [Lambert et al. 2024a, Table 34] to questions of at most 2,048 [Lambert et al. 2024a, Table 34]. Training therefore cost at least 63 GPU-milliseconds for each token. The estimate of §1 gives 4.9 for a model of this size. The method also needs a fixed reference model [Lambert et al. 2024a, Section 6.3 RLVR Infrastructure], which processes every token once more, and the old probabilities may require another forward pass. If both run on the training GPUs, the estimate rises to 8.2. The training took about eight times as long and used at most 7% of the peak rate, not half of it. Generation cost at least 4.6 GPU-milliseconds for each token, which is within the range of the estimate. The training was thus unusually slow, and the generation was not unusually cheap. The report itself describes the training as the longest part of a round, and it used a small value model of 8B parameters to reduce the cost.Cost of a token in Tülu 3 405B \| Estimate of §1 for 405 billion parameters: 0.85 × 405 ÷ 70 = 4.9 GPU-ms for training, 1.71 × 405 ÷ 70 = 9.9 for generation in a batch of 32, and 0.71 × 405 ÷ 70 = 4.1 in a batch of 134 \| With two more forward passes, 10 operations for each parameter and not 6: 4.9 × 10 ÷ 6 = 8.2 GPU-ms \| Training: 360,000 GPU-seconds ÷ (1,856 × 3,072 tokens) = 63 GPU-ms, or 8 times 8.2 \| Share of the peak rate: 10 × 405 billion ÷ (63 ms × 989 TFLOP/s) = 6.5% \| Generation: 8,800 GPU-seconds ÷ (1,856 × 1,024 tokens) = 4.6 GPU-ms
+The large share of training in Tülu 3 405B is surprising, since a token cost more to generate than to train on in the estimate of §1. The report does not explain it, but its numbers indicate the main cause (our inference). Each update used 1,856 answers [Lambert et al. 2024a, Table 34] of at most 1,024 tokens [Lambert et al. 2024a, Table 34] to questions of at most 2,048 [Lambert et al. 2024a, Table 34]. Training therefore cost at least 63 GPU-milliseconds for each token. The estimate of §1 gives 4.9 for a model of this size. The method also needs a fixed reference model [Lambert et al. 2024a, Section 6.3 RLVR Infrastructure], which processes every token once more, and the old probabilities may require another forward pass. If both run on the training GPUs, the estimate rises to 8.2. The training took about eight times as long and used at most 7% of the peak rate, not half of it. Generation cost at least 4.6 GPU-milliseconds for each token, which is within the range of the estimate. The training was thus unusually slow, and the generation was not unusually cheap. The report itself describes the training as the longest part of a round, and it used a small value model of 8B parameters to reduce the cost.
+
+> **Calculation.** Cost of a token in Tülu 3 405B: Estimate of §1 for 405 billion parameters: 0.85 × 405 ÷ 70 = 4.9 GPU-ms for training, 1.71 × 405 ÷ 70 = 9.9 for generation in a batch of 32, and 0.71 × 405 ÷ 70 = 4.1 in a batch of 134; With two more forward passes, 10 operations for each parameter and not 6: 4.9 × 10 ÷ 6 = 8.2 GPU-ms; Training: 360,000 GPU-seconds ÷ (1,856 × 3,072 tokens) = 63 GPU-ms, or 8 times 8.2; Share of the peak rate: 10 × 405 billion ÷ (63 ms × 989 TFLOP/s) = 6.5%; Generation: 8,800 GPU-seconds ÷ (1,856 × 1,024 tokens) = 4.6 GPU-ms
 
 In a run of Olmo 3 with much longer answers, a step took 1,000 s, as long as the generation, while the training beside it took only 125 s [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘Fully asynchronous t…], so the training GPUs waited for most of the time. The published runs of 2026 whose division is known give the larger part of their accelerators to generation, between about 58 and 84% (box below). Since the answers become longer or shorter during a run, the division has to be adjusted from time to time.
 
@@ -217,7 +244,7 @@ The sources are the reports on these systems (Lambert et al. 2024a) (Piché et a
 
 A share is not always meant to balance the pools. Microsoft gives the training program more GPUs than it needs [RL infrastructure at Microsoft AI, ¶143], so that complete answers do not wait and increase their lag (§3). It accepts that these GPUs are partly idle [RL infrastructure at Microsoft AI, ¶143].
 
-Do not copy a division from another run. Measure the time of both programs on your own questions and calculate it.
+**To remember.** Do not copy a division from another run. Measure the time of both programs on your own questions and calculate it.
 
 The division as a formula
 
@@ -235,9 +262,9 @@ $$
 
 With $W_{\mathrm{gen}} = W_{\mathrm{tr}} = 16$, $G = 4$, and $u = 0.4$, the two formulas give 8 s and 14 s, as in §1. If all answers are equally long, $u = 1$ and both give 8 s. The second pool is then of no use, except if it allows cheaper hardware or avoids the change of role.
 
-The gain from two pools comes almost entirely from the places that would otherwise be unused, and not from the division itself.
+**To remember.** The gain from two pools comes almost entirely from the places that would otherwise be unused, and not from the division itself.
 
-Give each pool a share of the accelerators in proportion to its share of the work, in whole copies of the model. If the pools cannot be balanced, let the smaller one wait.
+**To remember.** Give each pool a share of the accelerators in proportion to its share of the work, in whole copies of the model. If the pools cannot be balanced, let the smaller one wait.
 
 ### Choosing between them
 
@@ -251,7 +278,7 @@ From these results and the calculations above, we derive a rule of thumb. Sharin
 
 ReaL extends the change of role to every model in the loop. Methods with a reward model and a value model perform six different computations in each round, and ReaL gives each its own set of accelerators and its own arrangement. A search over a cost model selects the plan. Its authors report at most 3.58 times the throughput of the compared systems [Mei et al. 2024, Section 8.1 Comparison with Baselines], for models of 7B to 70B on up to 128 H100s. All answers had the maximum length [Mei et al. 2024, Appendix A Experiment Details]. The authors state that the method requires predictable computations [Mei et al. 2024, Section 7 Discussions], which long tails and tools do not offer.
 
-A searched plan is only as good as its prediction of the durations. Answers of unknown length are the case that is most difficult to predict.
+**To remember.** A searched plan is only as good as its prediction of the durations. Answers of unknown length are the case that is most difficult to predict.
 
 ## 3. Lag
 
@@ -272,7 +299,7 @@ Microsoft’s report on its system Rocket expresses this as an estimate. If the 
 
 Microsoft derives a consequence that is easily overlooked. In a job limited by generation, more generating accelerators can *increase* the lag [RL infrastructure at Microsoft AI, ¶143] if the batch remains the same. If the training program was waiting for answers, it now performs its updates more often, while a long answer takes as long as before. If the time between two updates is halved, the second part of the lag doubles.
 
-Lag ≈ versions missing at the time of writing + waiting time ÷ time between two updates. Long answers and incomplete groups usually contribute more than the transfer of the weights.
+**To remember.** Lag ≈ versions missing at the time of writing + waiting time ÷ time between two updates. Long answers and incomplete groups usually contribute more than the transfer of the weights.
 
 ### Limiting the lag
 
@@ -280,13 +307,15 @@ Three kinds of rules are in use. A system can *start* fewer answers, *discard* o
 
 **Starting fewer answers.** In AReaL, a parameter sets the largest lag that is permitted [Fu et al. 2025a, Section 5.1 Staleness-Aware Training]. A new answer may start only if generation is at most this number of rounds ahead of training (Fu et al. 2025a).
 
-With a limit of one round in the small example, the third question may start only when version 1 exists, at second 18. Both generating accelerators therefore wait from second 16 to second 18, and similar gaps follow later. The average round takes 9 s instead of 8, and no token has a lag above 1. In larger batches, a single very long answer can still exceed the limit if the training continues without it. With a limit of zero, the two pools take turns, and the round takes 18 s.The asynchronous schedule with a limit of one round \| Training starts at 18, 28, 36, 46, 54, and 64 s \| Two rounds take 18 s, so one takes 9 s on average \| Limit 0: the third question waits for version 2, 10 + 8 = 18 s for each round
+With a limit of one round in the small example, the third question may start only when version 1 exists, at second 18. Both generating accelerators therefore wait from second 16 to second 18, and similar gaps follow later. The average round takes 9 s instead of 8, and no token has a lag above 1. In larger batches, a single very long answer can still exceed the limit if the training continues without it. With a limit of zero, the two pools take turns, and the round takes 18 s.
+
+> **Calculation.** The asynchronous schedule with a limit of one round: Training starts at 18, 28, 36, 46, 54, and 64 s; Two rounds take 18 s, so one takes 9 s on average; Limit 0: the third question waits for version 2, 10 + 8 = 18 s for each round
 
 **Discarding old answers.** INTELLECT-4 drops every rollout that was started more than 64 updates earlier [Intellect et al. 2026, Section 2.1 Training and Evaluation ( prime-rl ), ‘2.1.1 The Asynchronous RL Loop’]. The accelerator time spent on it is lost. Moreover, long answers are discarded more often than short ones, so a narrow limit changes what the model learns from (our inference).
 
 **Finishing sooner.** A system can give running answers priority over new ones, as Rocket does, or generate the last ones faster. In MiniMax’s system, the last answers move to an engine for a few requests at high speed. The company reports that, for long tasks of agents, the generation of a round became 1.2 to 1.3 times faster [MiniMax 2026, Forge V2.0, Eliminating the Rollout Long Tail with Semi-Async + Fast MegaEngine]. Alternatively, a round ends after a fixed number of tokens, and unfinished answers are stored and continued in the next round [Kimi Team 2025 (Kimi k1.5), Section 2.6 RL Infrastructure, ‘2.6.2 Partial Rollouts for Long CoT RL’]. Kimi k1.5 introduced this for a schedule in turns, under the name *partial rollouts* (Kimi Team 2025 (Kimi k1.5)). In the simulation of Figure 2, a limit of 8,192 tokens raises the used places from 20 to 54%, with a largest lag of 3.
 
-A strict limit on the lag brings back the waiting of §1. Choose it together with the lengths of the answers, and count the discarded ones.
+**To remember.** A strict limit on the lag brings back the waiting of §1. Choose it together with the lengths of the answers, and count the discarded ones.
 
 Rules of published systems
 
@@ -303,15 +332,17 @@ The numbers count different things. An update of the weights, a transfer to the 
 
 None of these reports compares its rule with another one.
 
-Before comparing two limits, convert both into updates of the weights.
+**To remember.** Before comparing two limits, convert both into updates of the weights.
 
 Answers that fail, and the mean of the group
 
 A rollout can fail without a result, for example because its environment has crashed (see Lecture 6.4 §4). A repetition may end long after the other members of the group. Rocket therefore drops the failed rollout and does not hold back the group [RL infrastructure at Microsoft AI, ¶143]. Its authors add that this can add noise or a bias to the comparison within the group [RL infrastructure at Microsoft AI, ¶143].
 
-An example shows the bias. Of eight answers, four are right (score 1) and four wrong (score 0), so the mean is 0.50. If two of the wrong ones crash and are dropped, the mean of the remaining six is 0.67. A right answer now lies only 0.33 above the mean and not 0.50.Two dropped answers \| Before: 4 ÷ 8 = 0.50, distance of a right answer 1 − 0.50 = 0.50 \| After: 4 ÷ 6 = 0.67, distance 1 − 0.67 = 0.33 If the model itself caused the crashes, it never learns from them.
+An example shows the bias. Of eight answers, four are right (score 1) and four wrong (score 0), so the mean is 0.50. If two of the wrong ones crash and are dropped, the mean of the remaining six is 0.67. A right answer now lies only 0.33 above the mean and not 0.50. If the model itself caused the crashes, it never learns from them.
 
-Count the dropped answers by cause. If the model can cause a failure, dropping it hides a mistake from the training.
+> **Calculation.** Two dropped answers: Before: 4 ÷ 8 = 0.50, distance of a right answer 1 − 0.50 = 0.50; After: 4 ÷ 6 = 0.67, distance 1 − 0.67 = 0.33
+
+**To remember.** Count the dropped answers by cause. If the model can cause a failure, dropping it hides a mistake from the training.
 
 The cache of an unfinished answer after an update
 
@@ -319,7 +350,7 @@ When new weights arrive in the middle of an answer, its key-value cache still co
 
 AReaL computes the cache again, and PipelineRL keeps it. The authors of PipelineRL found only slightly higher divergence [Piché et al. 2025, Section 5.1 Impact of in-flight weight updates on on-policyness] with the old cache, in a test with a 7B model and short sequences. The large systems of 2026 also differ. MiniMax-M4 computes it again [MiniMax et al. 2026, Section 6.4 Forge: Robust and High-Efficiency Post-Training Infrastructure, ‘Execution Ti…] at the start of each round. Mistral Large 4 keeps it [Mistral Large 4, Section 4.4.1 RL algorithm]. INTELLECT-4 keeps it but limits its age to 64 updates [Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘Router replay and high-staleness stability’]. These reports do not measure the effect of the choice on learning.
 
-If the cache is kept, the version number alone no longer describes how a token was produced. Record its probability at the time of writing.
+**To remember.** If the cache is kept, the version number alone no longer describes how a token was produced. Record its probability at the time of writing.
 
 ### What lag costs
 
@@ -338,7 +369,7 @@ How much lag is tolerable also depends on the size of each update. In a study wi
 
 The large runs of 2026 show that models with hundreds of billions of parameters can be trained with an average lag of five [Team et al. 2026c, Section 4.1 Agentic Expert, ‘Training stability’] or six versions. They do not show what the lag cost, because no run without it was reported. A second difference between the two programs remains even at a lag of zero. They compute slightly different probabilities from the same weights, which is the subject of Lecture 6.6.
 
-Moderate lag cost little in small models with a suitable correction, but not with every correction. Measure the lag of each token, and change the limit and the learning rate together.
+**To remember.** Moderate lag cost little in small models with a suitable correction, but not with every correction. Measure the lag of each token, and change the limit and the learning rate together.
 
 #### AReaL’s objective for old answers (research level)
 
@@ -351,7 +382,7 @@ $$
 
 with $r_t = \pi_\theta(o_t)/\pi_{\mathrm{prox}}(o_t)$, all probabilities conditional on the preceding tokens (Fu et al. 2025a). The first factor corrects for the old version, and the limit applies only to the present step. It requires the recorded probability $\pi_{\mathrm{behav}}(o_t)$ and one additional forward pass for $\pi_{\mathrm{prox}}(o_t)$. The table above contains the results with and without this change.
 
-Two reference policies are needed when answers are old: the one that wrote them, for the correction, and a recent one, for the limit on the step.
+**To remember.** Two reference policies are needed when answers are old: the one that wrote them, for the correction, and a recent one, for the limit on the step.
 
 ## 4. Transfer of the weights
 
@@ -365,9 +396,11 @@ Only the weights are sent. The gradients and the state of the optimiser remain w
 
 The weights are sent once for each round, or after every few updates. A transfer that is made less often costs less but adds to the lag, as §3 showed.
 
-For Tülu 3 70B, the report gives 400,000 answers in total and 640 for each update [Lambert et al. 2024a, Section 6.4 Final Experimental Results]. If the 60 hours cover all of them, there are 625 updates of 346 s each.Time of an update in Tülu 3 70B \| 400,000 ÷ 640 = 625 updates \| 60 h × 3,600 s ÷ 625 = 346 s
+For Tülu 3 70B, the report gives 400,000 answers in total and 640 for each update [Lambert et al. 2024a, Section 6.4 Final Experimental Results]. If the 60 hours cover all of them, there are 625 updates of 346 s each.
 
-A transfer carries the weights and nothing else. Compare its duration with the time between two transfers.
+> **Calculation.** Time of an update in Tülu 3 70B: 400,000 ÷ 640 = 625 updates; 60 h × 3,600 s ÷ 625 = 346 s
+
+**To remember.** A transfer carries the weights and nothing else. Compare its duration with the time between two transfers.
 
 ### Path and time
 
@@ -381,7 +414,9 @@ Let the 48 GPUs of the example be six servers with eight H100s each. Two servers
 
 **One copy for each server.** The two copies in a server need the same bytes. If the cards share one copy and the GPUs exchange the parts inside the server, only 140 GB enter each server. This takes 0.35 s on the receiving side. The training servers have to send four copies, 560 GB, in 0.7 s.
 
-**One copy for each server, passed on (forwarding).** The training servers send the weights only once, and the generating servers forward the parts to each other while they receive them. Now no server receives more than 140 GB. The sending side is no longer the limit, because each generating server forwards only about 105 GB. The time approaches 0.35 s.Four paths for 140 GB \| One card: 140 ÷ 50 = 2.8 s \| Own copies: 35 ÷ 50 = 0.7 s to receive, 8 × 140 = 1,120 GB ÷ (2 × 400) = 1.4 s to send \| One copy for each server: 140 ÷ 400 = 0.35 s to receive, 4 × 140 = 560 GB ÷ 800 = 0.7 s to send \| Passed on: 140 ÷ 400 = 0.35 s
+**One copy for each server, passed on (forwarding).** The training servers send the weights only once, and the generating servers forward the parts to each other while they receive them. Now no server receives more than 140 GB. The sending side is no longer the limit, because each generating server forwards only about 105 GB. The time approaches 0.35 s.
+
+> **Calculation.** Four paths for 140 GB: One card: 140 ÷ 50 = 2.8 s; Own copies: 35 ÷ 50 = 0.7 s to receive, 8 × 140 = 1,120 GB ÷ (2 × 400) = 1.4 s to send; One copy for each server: 140 ÷ 400 = 0.35 s to receive, 4 × 140 = 560 GB ÷ 800 = 0.7 s to send; Passed on: 140 ÷ 400 = 0.35 s
 
 | Path                                | Bytes that enter a generating server | Limit                         | Time, lower bound |
 |:------------------------------------|-------------------------------------:|:------------------------------|------------------:|
@@ -394,7 +429,7 @@ The same bytes take between 0.35 and 2.8 s. With 40 generating servers instead o
 
 In the example, even 2.8 s are less than 1% of an update. A faster path is worth its effort only if the model is larger, the updates are shorter, or the generation stands still during the transfer.
 
-Time of a transfer = bytes ÷ bandwidth of the narrowest part of the path. Check three parts: the sending servers, the cards of a receiving server, and any single GPU through which all bytes pass.
+**To remember.** Time of a transfer = bytes ÷ bandwidth of the narrowest part of the path. Check three parts: the sending servers, the cards of a receiving server, and any single GPU through which all bytes pass.
 
 ### Why measured transfers take longer
 
@@ -404,7 +439,9 @@ Time of a transfer = bytes ÷ bandwidth of the narrowest part of the path. Check
 | GLM-5.2, collected on one GPU (Prime Intellect 2026, weight transfer) | 1,600 GB |     86 s [Prime Intellect 2026, weight transfer, End-to-end results] |                32 s |                              1.0 s |
 | GLM-5.2, each GPU reads its own part                                  | 1,600 GB | 3.9 s [Prime Intellect 2026, weight transfer, Let’s sync every step] |        not the path |                              1.0 s |
 
-The last two columns are our lower bounds.Lower bounds for the measured transfers \| Tülu 3 405B: 405 billion × 2 bytes = 810 GB, assumed. One card: 810 ÷ 50 = 16 s \| Its 16 generating GPUs are two servers, and each needs half: 405 ÷ 400 = 1.0 s \| GLM-5.2: 1,600 ÷ 50 = 32 s. Four receiving servers, each needs a quarter: 400 ÷ 400 = 1.0 s They assume 16-bit weights and, for Tülu 3, the network of the example. The measurements for GLM-5.2 come from the developers of the library prime-rl, on servers with eight cards of 50 GB/s [Prime Intellect 2026, weight transfer, End-to-end results].
+The last two columns are our lower bounds. They assume 16-bit weights and, for Tülu 3, the network of the example. The measurements for GLM-5.2 come from the developers of the library prime-rl, on servers with eight cards of 50 GB/s [Prime Intellect 2026, weight transfer, End-to-end results].
+
+> **Calculation.** Lower bounds for the measured transfers: Tülu 3 405B: 405 billion × 2 bytes = 810 GB, assumed. One card: 810 ÷ 50 = 16 s; Its 16 generating GPUs are two servers, and each needs half: 405 ÷ 400 = 1.0 s; GLM-5.2: 1,600 ÷ 50 = 32 s. Four receiving servers, each needs a quarter: 400 ÷ 400 = 1.0 s
 
 Three causes separate the measurements from the bounds.
 
@@ -412,9 +449,11 @@ Three causes separate the measurements from the bounds.
 - **Another arrangement of the weights.** The two programs store the weights in different shapes and number formats. The conversion takes time, unless it overlaps with the transfer. The parts also do not match exactly, so that some GPUs receive more than they need. In the test, each GPU received about 2.2 times the ideal amount [Prime Intellect 2026, weight transfer, End-to-end results], which raises the bound from 1.0 to 2.2 s.
 - **The pause.** The generating program has to stop at a point at which all its GPUs agree. In the test, this agreement was sought at first only every 32 steps and cost 3 to 6 s [Prime Intellect 2026, weight transfer, End-to-end results] of 9.3 s in total [Prime Intellect 2026, weight transfer, End-to-end results]. When it was sought at every step, the total fell to the 3.9 s of the table.
 
-Such differences rarely decide the length of a round. In INTELLECT-4, a transfer took about 43 s [Intellect et al. 2026, Section 2.1 Training and Evaluation ( prime-rl ), ‘Pausing without dropping sessions’], but with 1,130 updates in about 9.5 days [Intellect et al. 2026, Section 3.4 Reinforcement Learning], an update took about 726 s, so the transfer accounted for 6%.INTELLECT-4 \| 9.5 days × 86,400 s ÷ 1,130 updates = 726 s \| 43 ÷ 726 = 6%
+Such differences rarely decide the length of a round. In INTELLECT-4, a transfer took about 43 s [Intellect et al. 2026, Section 2.1 Training and Evaluation ( prime-rl ), ‘Pausing without dropping sessions’], but with 1,130 updates in about 9.5 days [Intellect et al. 2026, Section 3.4 Reinforcement Learning], an update took about 726 s, so the transfer accounted for 6%.
 
-If a transfer takes about as long as one card needs for all weights, look for the GPU through which everything passes. If it is much shorter than a round, optimise something else.
+> **Calculation.** INTELLECT-4: 9.5 days × 86,400 s ÷ 1,130 updates = 726 s; 43 ÷ 726 = 6%
+
+**To remember.** If a transfer takes about as long as one card needs for all weights, look for the GPU through which everything passes. If it is much shorter than a round, optimise something else.
 
 Sending only the weights that have changed
 
@@ -422,15 +461,15 @@ In 16 bits, most weights do not change in a single update. The usual format BF16
 
 This is useful if the connection is slow. NVIDIA tested it between two regions of a cloud, for a model of 120B parameters. The authors set the share of changed values to 3%. In their own measurements of real updates with models of 30B and 235B parameters, it was about 2% [Jiang et al. 2026e, Section 8.2 Speedups of 7.0–99.5 × times over three systems]. An update took 24.5 s for 5.9 GB [Jiang et al. 2026e, Table 3], compared with 750 s for the full 247 GB [Jiang et al. 2026e, Table 3] over the same storage service. Inside a cluster, the full transfer already takes seconds, and less can be gained.
 
-Across a slow connection, send only what has changed. The smaller the learning rate and the fewer bits a weight has, the less this is.
+**To remember.** Across a slow connection, send only what has changed. The smaller the learning rate and the fewer bits a weight has, the less this is.
 
 Other paths: storage, a relay, and slow connections
 
 - **Shared storage.** The training program writes a file, and the generating program reads it. AReaL is described in this way [Fu et al. 2025a, Section 4.1 System Overview]. The two programs need no common group of processes, but every version passes the storage system.
 - **A relay.** In the training of INTELLECT-3, a process on a CPU passed the weights on [Prime Intellect 2025 (INTELLECT-3), Section 2.1 prime-rl: A Framework for Asynchronous Reinforcement Learning at Scale, ‘2.1.…] from the training to the generating program.
-- **Between data centres.** StreamRL sends one copy over the slow connection and distributes it on the other side. For a model of 72B parameters and a link of 80 Gb/s, the authors report less than 10 s [Zhong et al. 2025, 7.3. Cross-Datacenter and Heterogeneity]. Weights in 16 bits would need at least 14.4 s. The paper does not explain the difference. Weights in 8 bits would need 7.2 s and agree with the statement, but no format is given, and the test between the data centres used a model of 7B parameters.A slow connection \| 72 billion × 2 bytes = 144 GB \| 80 Gb/s = 10 GB/s, so 14.4 s
+- **Between data centres.** StreamRL sends one copy over the slow connection and distributes it on the other side. For a model of 72B parameters and a link of 80 Gb/s, the authors report less than 10 s [Zhong et al. 2025, 7.3. Cross-Datacenter and Heterogeneity]. Weights in 16 bits would need at least 14.4 s. The paper does not explain the difference. Weights in 8 bits would need 7.2 s and agree with the statement, but no format is given, and the test between the data centres used a model of 7B parameters. [Calculation: A slow connection: 72 billion × 2 bytes = 144 GB; 80 Gb/s = 10 GB/s, so 14.4 s]
 
-The path through storage is the simplest and often the slowest. It also keeps a copy of each version, which helps after a fault (§5).
+**To remember.** The path through storage is the simplest and often the slowest. It also keeps a copy of each version, which helps after a fault (§5).
 
 ### A complete version
 
@@ -438,7 +477,7 @@ A transfer consists of many parts, and the generating program must not compute w
 
 A complete answer may still contain parts from several versions, as §1 showed. For each token, the system therefore records the version and the probability that the generating program assigned to it. The training program needs this probability for the correction. If the version is known but the probability was not recorded, it would have to be computed again with the old weights.
 
-Switch to new weights only when all parts have arrived, and store the version and the probability with every token.
+**To remember.** Switch to new weights only when all parts have arrived, and store the version and the probability with every token.
 
 ## 5. Faults and recovery
 
@@ -452,7 +491,7 @@ MiniMax, which ran dozens of such jobs every day on a cluster of 10,000 accelera
 
 A checkpoint of the training program does not contain the unfinished answers. After a restart, all places begin with new questions. According to Reflection, whose model Beam works on long tasks, the first new batch can take more than an hour [Reflection 2026, RL infrastructure with Ray, Making components independently recoverable]. In addition, short answers finish first. The first batches therefore contain mostly short ones, the reward rises, and the policy has not improved [Reflection 2026, RL infrastructure with Ray, Making components independently recoverable].
 
-Treat unfinished answers as part of the state of the job. After a full restart, do not interpret the reward until the long answers have returned.
+**To remember.** Treat unfinished answers as part of the state of the job. After a full restart, do not interpret the reward until the long answers have returned.
 
 ### Detecting a fault
 
@@ -460,7 +499,7 @@ In pretraining, all accelerators do the same work, so one without activity is su
 
 Each program therefore needs its own signal. For the training program, this is the time since its last update. For the generating program, it is whether each engine answers a test request and whether tokens arrive for the answers that do not wait for a tool.
 
-Judge each program by its own progress. An idle accelerator is a fault in the training program but may be normal in the generating one.
+**To remember.** Judge each program by its own progress. An idle accelerator is a fault in the training program but may be normal in the generating one.
 
 ### Recovering each program by itself
 
@@ -477,15 +516,17 @@ In the example of 70B, let the last checkpoint be version 100 and the version in
 
 **Spare servers** are needed in both cases. MiniMax lets them generate answers with low priority until they are needed [MiniMax 2026, Forge V2.0, Fault Tolerance and Stability]. This is a possibility that pretraining does not offer, because a generating engine can join or leave at any time.
 
-Restart only the program that has failed. A generating engine takes the newest weights from its neighbours or from a store in memory. A training program repeats its lost updates and publishes nothing until it has passed the version in use.
+**To remember.** Restart only the program that has failed. A generating engine takes the newest weights from its neighbours or from a store in memory. A training program repeats its lost updates and publishes nothing until it has passed the version in use.
 
 How much a separate recovery saves
 
-**An estimate by Microsoft.** In 2,490 hours of training, the company counted 88 recoveries of the training program [RL infrastructure at Microsoft AI, ¶209], or one in 28 hours. It estimates that each saved 2 hours [RL infrastructure at Microsoft AI, ¶210] compared with a restart of the job, together 7% of the time [RL infrastructure at Microsoft AI, ¶212].Savings by the estimate \| 2,490 h ÷ 88 = 28 h between two recoveries \| 88 × 2 h = 176 h, ÷ 2,490 = 7.1% This is an estimate of the developer and not a comparison of two runs.
+**An estimate by Microsoft.** In 2,490 hours of training, the company counted 88 recoveries of the training program [RL infrastructure at Microsoft AI, ¶209], or one in 28 hours. It estimates that each saved 2 hours [RL infrastructure at Microsoft AI, ¶210] compared with a restart of the job, together 7% of the time [RL infrastructure at Microsoft AI, ¶212]. This is an estimate of the developer and not a comparison of two runs.
+
+> **Calculation.** Savings by the estimate: 2,490 h ÷ 88 = 28 h between two recoveries; 88 × 2 h = 176 h, ÷ 2,490 = 7.1%
 
 **A test with artificial faults.** The authors of RobustRL trained a model of 8B parameters on H20 GPUs and stopped the training program at a random moment in every tenth of the run [Chen et al. 2026 (RobustRL), Section 7.1 Setup]. Compared with a system that restarts the whole job, the training took 8.4 to 17.4% less time [Chen et al. 2026 (RobustRL), Abstract]. The authors call this a stress test with more faults than in production. With few faults, they found no substantial gain [Chen et al. 2026 (RobustRL), Section 8 Discussion and Limitation].
 
-The saving grows with the number of faults and with the length of the answers. A small job with short answers can simply be restarted.
+**To remember.** The saving grows with the number of faults and with the length of the answers. A small job with short answers can simply be restarted.
 
 Cases that still require a full restart
 
@@ -493,7 +534,7 @@ Cases that still require a full restart
 - **Too few engines.** If too many generating engines have failed, Rocket restarts the job to obtain new servers [RL infrastructure at Microsoft AI, ¶231].
 - **An interrupted agent.** If the program that conducts a rollout fails, the rollout starts again from its first prompt [Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ‘Recover rollout actors and inference instan…] at Reflection, although the job continues.
 
-List the programs whose failure stops the whole job, and run them on the most reliable servers.
+**To remember.** List the programs whose failure stops the whole job, and run them on the most reliable servers.
 
 ## 6. Reading published speedups
 
@@ -511,7 +552,9 @@ Almost every system described in this lecture was published with a speedup. A re
 
 The rows differ in every column, and three questions help to read them.
 
-**What did the baseline do?** The gain of AReaL falls from 2.77 to 2.3 if veRL is the baseline.AReaL, 1.5B, hours from its table \| Own synchronous variant: 41.0 ÷ 14.8 = 2.77 \| veRL: 33.6 ÷ 14.8 = 2.27 The highest value of HybridFlow was measured against a system whose generation did not use a key-value cache [Sheng et al. 2024, 8.2. End-to-End performance], a weakness that has nothing to do with placement. A comparison of a system with itself, as in the row of INTELLECT-3, isolates one change best.
+**What did the baseline do?** The gain of AReaL falls from 2.77 to 2.3 if veRL is the baseline. The highest value of HybridFlow was measured against a system whose generation did not use a key-value cache [Sheng et al. 2024, 8.2. End-to-End performance], a weakness that has nothing to do with placement. A comparison of a system with itself, as in the row of INTELLECT-3, isolates one change best.
+
+> **Calculation.** AReaL, 1.5B, hours from its table: Own synchronous variant: 41.0 ÷ 14.8 = 2.77; veRL: 33.6 ÷ 14.8 = 2.27
 
 **How long were the answers?** By §1, the gain of asynchrony is determined by the long tail. If all answers are equally long, it almost disappears. The authors of PipelineRL expect only a limited gain in this case [Piché et al. 2025, Section 7 Conclusion and Discussion, ‘Limitations’]. A gain that was measured with one distribution of lengths does not apply to another.
 
@@ -519,7 +562,7 @@ The rows differ in every column, and three questions help to read them.
 
 The comparison that is missing would run several schedules on the same model, the same questions, and the same cluster, and report the accuracy over time for several runs of each.
 
-Reduce a published speedup to its reason, and calculate whether this reason applies to your own job. For asynchrony, it is the ratio of the mean length to the longest.
+**To remember.** Reduce a published speedup to its reason, and calculate whether this reason applies to your own job. For asynchrony, it is the ratio of the mean length to the longest.
 
 The systems and libraries in this lecture
 
@@ -537,7 +580,7 @@ The table orders the systems by the choices of §2 to §4, for readers who meet 
 | Rocket, Microsoft (RL infrastructure at Microsoft AI)                      | divided                                        | asynchronous                                                                                                | in two stages                                                                                                                                       |
 | Forge, MiniMax (MiniMax 2026, Forge V2.0)                                  | shared, a small part generates during training | long answers continued                                                                                      | service in the memory of the hosts                                                                                                                  |
 
-Three questions place a new system: shared or divided accelerators, what limits the lag, and which path the weights take.
+**To remember.** Three questions place a new system: shared or divided accelerators, what limits the lag, and which path the weights take.
 
 ## 7. Summary
 
@@ -603,7 +646,7 @@ Answers
 
 Statements without a coloured underline are common engineering knowledge, our own calculations, or conclusions from them.
 
-The mechanisms can be recalculated and are reliable. How much a certain design gains, and what its lag costs, has to be measured for each job.
+**To remember.** The mechanisms can be recalculated and are reliable. How much a certain design gains, and what its lag costs, has to be measured for each job.
 
 ## Further reading
 

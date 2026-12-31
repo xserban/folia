@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f1-6-new-hardware/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [MLPerf Training v6.1: Bigger Clusters, Broader Hardware, The complexity of Large Scale Training], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a model is ported to a new kind of chip, how a team demonstrates that the results are still correct and the speed is sufficient, and how it decides whether the port justifies its cost. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text, with the derivations in the closed boxes). Closed boxes hold formulas, tables, and details for reference, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This is an optional lecture. It builds on Lectures 1.1 (estimates), 1.2 (the machine), and 1.5 (testing), and uses parts of 1.3 (software) and 1.4 (delivered performance).*
+Text in square brackets, such as [MLPerf Training v6.1: Bigger Clusters, Broader Hardware, The complexity of Large Scale Training], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a model is ported to a new kind of chip, how a team demonstrates that the results are still correct and the speed is sufficient, and how it decides whether the port justifies its cost. This is an optional lecture. It builds on Lectures 1.1 (estimates), 1.2 (the machine), and 1.5 (testing), and uses parts of 1.3 (software) and 1.4 (delivered performance).*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ A complete port is described in §6: the company Zyphra transferred its training
 
 **Outline.** §1 gives the order of the work and the questions to answer before it starts. §2 describes which parts of the software have to be changed. §3 distinguishes faults from harmless rounding, and §4 calculates how much testing is required to demonstrate equal quality. §5 measures the speed, on one server and on many. §6 shows how to decide whether the port pays. Many of the figures were published by companies that sell or use the chips, and §10 assesses how reliable they are.
 
-marks what to remember. opens one of our own calculations.
-
-Validate the quality of the results as carefully as the speed. A cheaper chip justifies a port only if both are sufficient.
+**To remember.** Validate the quality of the results as carefully as the speed. A cheaper chip justifies a port only if both are sufficient.
 
 ## Background: platforms, quality, and speed
 
@@ -37,7 +36,7 @@ NVIDIA’s platform is built around CUDA, and AMD’s is called ROCm. Google’s
 
 The transfer of a program to another platform is called a *port*. The platform whose results are trusted is the *reference*, which is usually the old one.
 
-Regard the compiler, the libraries, and the network as part of the new chip, because each of them can cause a difference after a port.
+**To remember.** Regard the compiler, the libraries, and the network as part of the new chip, because each of them can cause a difference after a port.
 
 ### Equally good results and sufficient speed
 
@@ -47,7 +46,7 @@ The second aim is sufficient speed. The new chip does not have to be as fast as 
 
 Both numbers should be specified before the first measurement. When a report claims parity, determine which of the two aims it refers to, and within which margin.
 
-Specify two numbers before measuring: the largest acceptable loss of quality, and the required speed.
+**To remember.** Specify two numbers before measuring: the largest acceptable loss of quality, and the required speed.
 
 How to read an MLPerf result
 
@@ -57,7 +56,7 @@ In the closed division the model is held fixed. We have the wording of the rule 
 
 Two entries may still differ considerably: in the software, in the way the model is distributed over the chips, and in the batch size up to a limit set for each benchmark [MLPerf Training v6.1: Bigger Clusters, Broader Hardware, What limits scaling?]. The number format may differ too. In the round of November 2026, 116 of 250 results used a 4-bit format as the lowest precision in linear layers, 113 used FP8, and the rest a 6-bit format or BF16 [MLPerf Training v6.1: Bigger Clusters, Broader Hardware, Numerical precision].
 
-Before comparing two entries, check their software and number formats. Only the model and the target quality are the same.
+**To remember.** Before comparing two entries, check their software and number formats. Only the model and the target quality are the same.
 
 ## 1. The work as a whole
 
@@ -81,19 +80,19 @@ Figure 1 shows why the order matters. A kernel that loses some values clearly fa
 
 **Figure 1.** A fault is easiest to diagnose at the first step that can detect it. The seven steps of a port proceed from cheap to expensive. Later steps reveal only the effect of a fault, as degraded results or a slow job. *Try:* choose “Fault at one batch size”, and see how it can pass most steps and still reach users. The other faults are explained in §2 to §5. *Simplified:* each fault occurs alone, and each step tests only what is written under its name. “Wrong sum across accelerators” is our own example, for which we have no source.
 
-Proceed from cheap tests to expensive ones, and explain each failure before the next step.
+**To remember.** Proceed from cheap tests to expensive ones, and explain each failure before the next step.
 
 ### Questions before the work begins
 
 A chip can sometimes be ruled out with a data sheet, a price, and a list of the kernels and libraries that the model requires. We propose five questions.
 
-1.  **Does the model fit?** Add up the weights and what is stored with them: the optimiser state in training, or the KV cache in inference (see Lecture 1.1 §3). The weights of a model with 70 billion parameters alone occupy 140 GB in a 16-bit format.Weights of a model with 70 billion parameters \| 70 billion × 2 bytes = 140 GB in a 16-bit format They fit on one chip with 192 GB of memory, but not on one with 80 GB.
+1.  **Does the model fit?** Add up the weights and what is stored with them: the optimiser state in training, or the KV cache in inference (see Lecture 1.1 §3). The weights of a model with 70 billion parameters alone occupy 140 GB in a 16-bit format. [Calculation: Weights of a model with 70 billion parameters: 70 billion × 2 bytes = 140 GB in a 16-bit format] They fit on one chip with 192 GB of memory, but not on one with 80 GB.
 2.  **Is the software available?** List the kernels and libraries that the model uses today, and identify the equivalent of each on the new platform. A missing kernel has to be written.
 3.  **What is the highest possible speed?** Compare the peak rate and the memory bandwidth of the chip with what the model requires (see Lecture 1.1 §2). This gives an upper bound on the speed.
 4.  **What speed is required?** The price determines the answer (§6). A chip that costs half as much must perform more than half of the work. If the upper bound lies below the required speed, no software can compensate for it.
 5.  **How fast is the network?** Ask for measured times of the collectives that the job uses, between servers and not only inside one. For a large job the network can determine the speed (§5).
 
-Check memory, missing software, and the price first. They can rule out a chip before any code is written.
+**To remember.** Check memory, missing software, and the price first. They can rule out a chip before any code is written.
 
 ## 2. Changing the programs
 
@@ -114,7 +113,7 @@ The software between a model and a chip has several levels (see Lecture 1.3 §1)
 
 A translated kernel that produces correct results can still be too slow, because it was designed for the memory and the threads of another chip.
 
-Allocate most of the effort to the kernels and the communication, because they were written for one chip. The model’s own code changes least.
+**To remember.** Allocate most of the effort to the kernels and the communication, because they were written for one chip. The model’s own code changes least.
 
 ### Implicit assumptions about the old chip
 
@@ -130,7 +129,7 @@ The program still compiles and runs, but some of the work can be lost without an
 
 The remedy is *padding*: each request is extended to one of a few fixed lengths. The part of the program that ignores the padding then has to be tested as well.
 
-List what the code assumes about the old chip, such as the number of threads, the shapes, the formats, the rounding, and the memory. A tool translates names, but not these assumptions.
+**To remember.** List what the code assumes about the old chip, such as the number of threads, the shapes, the formats, the rounding, and the memory. A tool translates names, but not these assumptions.
 
 ### A new generation from the same vendor
 
@@ -140,7 +139,7 @@ A port need not lead to another vendor. The next generation of the same vendor k
 - **The formats.** The new chip may support smaller number formats, or assign another value to the same byte. AMD’s MI300X stores 8-bit numbers in one variant of a format, and the generation after it in another [Matrix Core Programming on AMD CDNA™3 and CDNA™4 architectur, Low-Precision Floating-Point Types].
 - **The numerical results.** The new matrix unit may round its sums differently, so that some answers change. When the same 8-bit version of one model ran on Hopper and on Blackwell, 1.6% to 5.2% of its predictions on four benchmarks changed [Kim et al. 2026h, IV-B MMA Error to Inference Divergence]. Some became correct and others incorrect, so this alone does not indicate which chip is better (§4).
 
-Repeat the checks for a new generation from the same vendor as well, because numerical results, formats, and the best kernels can change.
+**To remember.** Repeat the checks for a new generation from the same vendor as well, because numerical results, formats, and the best kernels can change.
 
 Two encodings with one name
 
@@ -158,7 +157,7 @@ Every byte has exactly half the value in FNUZ, except for three special ones. A 
 
 If the factor is omitted, every weight is wrong by a factor of two, which is usually apparent at once. If the byte for −0 is overlooked, only the weights that contain it are affected. Each becomes “not a number”, and this propagates to the output. A test should therefore include the special values, because random ones may not contain them.
 
-Before loading 8-bit weights, check which variant of the format the chip uses.
+**To remember.** Before loading 8-bit weights, check which variant of the format the chip uses.
 
 Notes on four platforms
 
@@ -174,7 +173,7 @@ PyTorch’s own compiler still contains assumptions about CUDA. A developer’s 
 
 **Meta.** Meta uses its own MTIA chips beside GPUs. It states that its production models run on both without being rewritten for its own chip [Four MTIA Chips in Two Years: Scaling AI Experiences for Bil, ¶47]. Its engineers also describe limitations. On the MTIA 300, new 4-bit formats often require a kind of scaling that the chip does not support, and fall back to slower general-purpose cores [MTIA 300: Meta’s First Training Chip Featuring Built-in NICs, ¶113]. The following chip, the MTIA 400, supports one of these formats directly [MTIA 300: Meta’s First Training Chip Featuring Built-in NICs, ¶113].
 
-Each platform has its own tools and its own implicit assumptions, so compare the vendor’s current guide with your own code.
+**To remember.** Each platform has its own tools and its own implicit assumptions, so compare the vendor’s current guide with your own code.
 
 Sizes and settings that suit one chip
 
@@ -186,7 +185,7 @@ Layer sizes, request lengths, and library settings that suit one chip can make a
 
 **Library settings.** Communication libraries contain constants that were tuned on certain systems. The authors of HetCCL, a library for clusters with GPUs from two vendors, write that those of NVIDIA and AMD hard-code a number of parameters whose defaults are not optimal on every system [Kim et al. 2026d, C.3 Implementation Details, ‘Tunable Parameters in CCLs’]. On their own cluster, AMD’s library was slower than theirs until two such constants were changed. Then the gap closed entirely [Kim et al. 2026d, C.3 Implementation Details, ‘Tunable Parameters in CCLs’].
 
-Check layer sizes and library settings as well as the kernels, because both are often tuned for one chip.
+**To remember.** Check layer sizes and library settings as well as the kernels, because both are often tuned for one chip.
 
 ## 3. Checking the results
 
@@ -208,11 +207,15 @@ One study ran the same trained model, Llama 3.1 8B Instruct, on an NVIDIA A100 a
 | Complete answers, up to 1,024 tokens long                                                    | 21 of 128 were identical                                                  |
 | Accuracy on MMLU, a benchmark of 14,042 questions                                            | 66.93% [Fuadi et al. 2026, Table 13] on NVIDIA, 67.04% on AMD             |
 
-The three rows do not contradict one another. A very small difference in the logits rarely changes which token is the most probable one. In a long answer, however, there are many opportunities for this to happen, and after the first different token the rest of the answer usually diverges too. On the benchmark, the difference amounts to about 15 questions.The difference as a number of questions \| 67.04% − 66.93% = 0.11 points \| 0.11% of 14,042 questions = about 15 questions
+The three rows do not contradict one another. A very small difference in the logits rarely changes which token is the most probable one. In a long answer, however, there are many opportunities for this to happen, and after the first different token the rest of the answer usually diverges too. On the benchmark, the difference amounts to about 15 questions.
 
-One cause is the way in which the matrix instructions of each chip accumulate a sum. In a matrix product of a small model, 95% of the results differed [Fuadi et al. 2026, Table 1] between the routines of the two vendors.Share of outputs that differed \| 14,738 ÷ 15,552 = 95% A kernel that divided the product into the same tiles in the same order on both chips did not remove the difference, which arises inside a tile [Fuadi et al. 2026, Section 2.1 Mismatch Between Vendors]. When both chips added the products one after another, no result differed [Fuadi et al. 2026, Table 1].
+> **Calculation.** The difference as a number of questions: 67.04% − 66.93% = 0.11 points; 0.11% of 14,042 questions = about 15 questions
 
-Compare the old chip with itself first. Between two chips bitwise equality is not to be expected, and individual answers can change while the average quality remains the same.
+One cause is the way in which the matrix instructions of each chip accumulate a sum. In a matrix product of a small model, 95% of the results differed [Fuadi et al. 2026, Table 1] between the routines of the two vendors. A kernel that divided the product into the same tiles in the same order on both chips did not remove the difference, which arises inside a tile [Fuadi et al. 2026, Section 2.1 Mismatch Between Vendors]. When both chips added the products one after another, no result differed [Fuadi et al. 2026, Table 1].
+
+> **Calculation.** Share of outputs that differed: 14,738 ÷ 15,552 = 95%
+
+**To remember.** Compare the old chip with itself first. Between two chips bitwise equality is not to be expected, and individual answers can change while the average quality remains the same.
 
 Three studies of such differences
 
@@ -232,7 +235,7 @@ Jais has so many identical answers because its prompts ask for a single letter [
 
 **Emulated chips.** A third study emulated the arithmetic of TPUs, Trainium3, and NVIDIA GPUs in software. It measured *perplexity*, which indicates how well a model predicts text (lower is better). In BF16 no chip changed it by more than 0.05% [Wang et al. 2026q, Abstract]. In 8 bits, the arithmetic of the TPU v7 increased the perplexity of GPT-2 by 2.2% [Wang et al. 2026q, IV-C Model-level effects], almost entirely through the output layer [Wang et al. 2026q, IV-C Model-level effects], and the arithmetic of Hopper by 0.6% [Wang et al. 2026q, IV-C Model-level effects]. For Blackwell and Trainium3 no change could be distinguished from zero [Wang et al. 2026q, Table in IV-C Model-level effects], and on a Qwen model no change could be distinguished from zero for any chip [Wang et al. 2026q, IV-C Model-level effects].
 
-In 16 bits the average quality hardly changed. In 8 bits the way in which a chip accumulates can matter more.
+**To remember.** In 16 bits the average quality hardly changed. In 8 bits the way in which a chip accumulates can matter more.
 
 ### Rounding or a fault?
 
@@ -246,7 +249,7 @@ It is important to change *both* sides. Higher precision on the new chip alone c
 
 A difference that disappears is not always harmless. A platform often uses another kernel for 32 bits than for 16, so the test does not exercise a fault in the 16-bit kernel. A program can also use mixed precision, 16 and 32 bits, so that two of its parts round the same number differently and a value is lost between them. This too disappears in 32 bits, and is still a fault. Each important kernel is therefore compared individually with a computation in higher precision, and the quality is evaluated in the production format (§4).
 
-Compute in 32 bits on both sides. If the difference persists, search for a fault. If it disappears, the limited precision was the cause. This is mostly harmless rounding, but it can also be a fault of the production format, so test the individual kernels and the quality in that format.
+**To remember.** Compute in 32 bits on both sides. If the difference persists, search for a fault. If it disappears, the limited precision was the cause. This is mostly harmless rounding, but it can also be a fault of the production format, so test the individual kernels and the quality in that format.
 
 ### From a symptom to its cause
 
@@ -264,17 +267,19 @@ The fourth row is the hardest to diagnose, because a single step appears correct
 
 As the last row indicates, a new machine can simply be defective (see Lecture 5.4).
 
-Determine first when the fault appears: always, only for some inputs, or only after a long time. The answer helps to locate the fault.
+**To remember.** Determine first when the fault appears: always, only for some inputs, or only after a long time. The answer helps to locate the fault.
 
 ### Rare faults
 
-A test of 1,000 requests will probably miss a fault that corrupts only one request in 10,000. To observe such a fault at least once with a probability of 95%, a test requires about three times as many requests as the fault is rare, here 30,000. The factor of three follows from the remaining 5%: after 3 × 10,000 requests the probability of not having encountered the fault has fallen to one in twenty (see Lecture 1.5 §4).Test requests for a rare fault \| A test of n requests misses the fault with probability (1 − 1/10,000)ⁿ \| This falls to 5% at n = ln(20) × 10,000 = 29,957, or about 30,000 \| With 1,000 requests it is 90% \| In a service with 100 million requests a day: 100,000,000 ÷ 10,000 = 10,000 corrupted a day The test also requires a check that recognises a corrupted answer.
+A test of 1,000 requests will probably miss a fault that corrupts only one request in 10,000. To observe such a fault at least once with a probability of 95%, a test requires about three times as many requests as the fault is rare, here 30,000. The factor of three follows from the remaining 5%: after 3 × 10,000 requests the probability of not having encountered the fault has fallen to one in twenty (see Lecture 1.5 §4). The test also requires a check that recognises a corrupted answer.
+
+> **Calculation.** Test requests for a rare fault: A test of n requests misses the fault with probability (1 − 1/10,000)ⁿ; This falls to 5% at n = ln(20) × 10,000 = 29,957, or about 30,000; With 1,000 requests it is 90%; In a service with 100 million requests a day: 100,000,000 ÷ 10,000 = 10,000 corrupted a day
 
 A fault that occurs only under a special condition is easier to detect if the test creates this condition. In 2025 a fault in the compiler for Google’s TPUs sometimes gave Anthropic “completely wrong results, but only for certain batch sizes and model configurations” [Anthropic 2025, postmortem, A closer look at the XLA compiler bug]. In 2024 kernels at OpenAI produced incorrect results in certain GPU configurations [OpenAI status page, February 2024, ¶8]. Both faults reached users. Neither was caused by a port to new chips. As far as the reports state, they were regressions after a change of the software on platforms already in use.
 
 A new chip introduces many new kernels at once, and each can have such a condition. A short test that covers all batch sizes, lengths, and special values can therefore detect what a million ordinary requests with one batch size would not exercise. It is no guarantee. Anthropic’s fault also depended on the operations before and after it [Anthropic 2025, postmortem, A closer look at the XLA compiler bug], so the test is repeated in the complete system.
 
-A fault in one of 10,000 requests requires about 30,000 test requests, or a test that creates its condition.
+**To remember.** A fault in one of 10,000 requests requires about 30,000 test requests, or a test that creates its condition.
 
 The two faults at Anthropic and OpenAI
 
@@ -284,7 +289,7 @@ Both faults were introduced by a change of the software, and both companies have
 
 **OpenAI, February 2024.** An optimisation [OpenAI status page, February 2024, ¶6] introduced a fault. Kernels produced incorrect results in certain GPU configurations [OpenAI status page, February 2024, ¶8], and ChatGPT answered with word sequences that made no sense [OpenAI status page, February 2024, ¶8]. The report does not state which configurations these were, or how many requests were affected.
 
-When a workaround is removed, repeat the tests that a new kernel has to pass.
+**To remember.** When a workaround is removed, repeat the tests that a new kernel has to pass.
 
 Checked and unchecked kernels
 
@@ -296,7 +301,7 @@ Individual kernels can sometimes be *proved* correct with a tool, while tests ca
 
 **An incorrect reference.** The reference itself can be inaccurate. In one study of kernel tests, a reference value from PyTorch in 16 bits deviated by 24% from the exact one [Shi 2026, 2.3. Three Ways a Fixed Tolerance Fails, ‘The reference is less accurate than the kernel’], while the kernel under test was nearly exact. The usual tolerances also rejected 24.0% of the correct runs of one library [Shi 2026, 7.2. RQ1: False Alarms]. When two platforms disagree on a kernel, a computation in 64 bits on a CPU can decide which one is correct.
 
-A proof covers one kernel under stated conditions, and not the whole model.
+**To remember.** A proof covers one kernel under stated conditions, and not the whole model.
 
 The price of bitwise equality
 
@@ -308,7 +313,7 @@ In two published cases, two chips were made to agree in every bit, at a cost in 
 
 Both results were reported by the authors of the methods. Bitwise equality justifies its overhead where a difference itself is harmful, as between training and inference in reinforcement learning (see Lecture 6.6 §6).
 
-Exact agreement between two chips was achieved in the cases tested, but usually at a high cost in speed.
+**To remember.** Exact agreement between two chips was achieved in the cases tested, but usually at a high cost in speed.
 
 ## 4. Showing equal quality
 
@@ -326,14 +331,16 @@ How large the hidden loss can be depends on the number of questions, and on how 
 
 1.  **Standard error.** The standard error is the typical deviation of the measured difference that is due to chance. It is the square root of the share of changed results divided by the number of questions: √(0.03 ÷ 1,000) = 0.0055, or 0.55 points. The square root arises because changes in the two directions largely cancel. Of 30 random changes, about 15 go each way, and the typical surplus on one side is only √30, or 5.5 questions, which is 0.55% of 1,000. With four times as many questions, 120 change, and the surplus is about 11 questions, only 0.27% of 4,000.
 2.  **Allowance for chance.** Multiply by 1.64, because chance produces a larger deviation in one given direction in only 5% of cases. This gives 0.9 points.
-3.  **Largest hidden loss.** Add the measured loss, or subtract a measured gain. Here both chips have the same score, so a loss of 0.9 points could still be hidden.What a finished test with 1,000 questions shows, if 3% of the results changed \| Standard error: √(0.03 ÷ 1,000) = 0.55 points \| With a measured loss of zero: 1.64 × 0.55 = 0.9 points
+3.  **Largest hidden loss.** Add the measured loss, or subtract a measured gain. Here both chips have the same score, so a loss of 0.9 points could still be hidden. [Calculation: What a finished test with 1,000 questions shows, if 3% of the results changed: Standard error: √(0.03 ÷ 1,000) = 0.55 points; With a measured loss of zero: 1.64 × 0.55 = 0.9 points]
 4.  **Decision.** Compare with the margin. A margin of 1 point is satisfied, whereas a margin of half a point is not demonstrated.
 
 This rests on three assumptions. The questions are independent samples of the later use. Each chip always gives the same answer to the same question, without random sampling. And the changes are random, so that the chip does not degrade one particular kind of question.
 
-For Llama on the A100 and the MI210 (§3) the test had 14,042 questions, and the AMD chip was 0.11 points *better*. The study does not report how many results changed. If it was 3%, the largest hidden loss is 0.13 points.What the test of Llama shows, if 3% of the results changed \| Standard error: √(0.03 ÷ 14,042) = 0.146 points \| Largest hidden loss: 1.64 × 0.146 − 0.11 = 0.13 points A margin of half a point is then satisfied for questions of this kind. Long answers, other languages, and rare faults (§3) require tests of their own.
+For Llama on the A100 and the MI210 (§3) the test had 14,042 questions, and the AMD chip was 0.11 points *better*. The study does not report how many results changed. If it was 3%, the largest hidden loss is 0.13 points. A margin of half a point is then satisfied for questions of this kind. Long answers, other languages, and rare faults (§3) require tests of their own.
 
-Add 1.64 times the standard error to the measured loss. If the sum is smaller than the margin, the test demonstrates equal quality within this margin.
+> **Calculation.** What the test of Llama shows, if 3% of the results changed: Standard error: √(0.03 ÷ 14,042) = 0.146 points; Largest hidden loss: 1.64 × 0.146 − 0.11 = 0.13 points
+
+**To remember.** Add 1.64 times the standard error to the measured loss. If the sum is smaller than the margin, the test demonstrates equal quality within this margin.
 
 ### Planning a test
 
@@ -345,13 +352,15 @@ The measured difference is not known before the test. Even if the chips are equa
 
 questions = 8.56 × share of changed results ÷ margin²
 
-The factor 8.56 is 2.93 squared. For a share of 3% and a margin of 1 point, or 0.01, this yields about 2,570 questions. Half the margin requires four times as many, about 10,300.Questions for a planned test, if 3% of the results change \| Margin for 1,000 questions: 2.93 × 0.55 = 1.6 points \| Margin of 1 point: 8.56 × 0.03 ÷ 0.01² = about 2,570 questions \| Margin of 0.5 points: 8.56 × 0.03 ÷ 0.005² = about 10,300 questions
+The factor 8.56 is 2.93 squared. For a share of 3% and a margin of 1 point, or 0.01, this yields about 2,570 questions. Half the margin requires four times as many, about 10,300.
+
+> **Calculation.** Questions for a planned test, if 3% of the results change: Margin for 1,000 questions: 2.93 × 0.55 = 1.6 points; Margin of 1 point: 8.56 × 0.03 ÷ 0.01² = about 2,570 questions; Margin of 0.5 points: 8.56 × 0.03 ÷ 0.005² = about 10,300 questions
 
 **An expected loss.** There may be a reason to expect that the new chip is really slightly worse, for example an earlier test with many questions. The small pilot test cannot show this, because with 300 questions its own standard error is about 1 point. An expected loss uses up a part of the margin, and only the remainder enters the formula. With a margin of 1 point and an expected loss of 0.5 points, half a point remains, and 10,300 questions are required instead of 2,570.
 
 **Figure 2.** A small margin requires a large test. The curve shows the margin that two equal chips pass in 90% of cases. With 1,000 questions it is 1.6 points, and a margin of 1 point requires 2,570 questions. *Try:* move the slider for the questions until the mark reaches the dashed line. The switch to a model trained anew belongs to the next subsection: more questions help there only up to a point, and then only more runs do. *Simplified:* the share of changed results (3%, or 17% between two training runs) and the standard deviation between runs (0.5 points) are assumptions. The 3% applies to short answers. For long ones the share may be several times larger.
 
-Estimate the share of changed results in a small pilot test, choose the margin, and calculate the number of questions. Half the margin requires four times as many.
+**To remember.** Estimate the share of changed results in a small pilot test, choose the margin, and calculate the number of questions. Half the margin requires four times as many.
 
 Where the two factors come from
 
@@ -386,7 +395,7 @@ $$
 
 Lecture 8.1 explains standard errors (its §1) and the comparison of two models (§2). Lecture 9.3 §4 applies the test for a loss at each release.
 
-The factor 1.64 evaluates a finished test. The factor 2.93 plans one that equal chips pass in 90% of cases.
+**To remember.** The factor 1.64 evaluates a finished test. The factor 2.93 plans one that equal chips pass in 90% of cases.
 
 ### A model trained on the new chip
 
@@ -396,7 +405,9 @@ Runs therefore have to be repeated on both chips. The rule for the number of que
 
 runs on each chip = 8.56 × (2 × standard deviation² + share of changed results ÷ questions) ÷ margin²
 
-The *standard deviation* between runs is the typical distance of one run’s score from the average of all runs on one chip, if there were so many questions that chance in individual answers no longer mattered. Its square counts twice, because the variation occurs on both sides. Let it be 0.5 points, the margin 1 point, and the share of results that change between two training runs 17%. All three are assumed here, the last after a small experiment (box below). With points written as decimals, so that 0.5 points are 0.005, and with 1,000 questions, this yields 8.56 × (2 × 0.005² + 0.17 ÷ 1,000) ÷ 0.01² = 18.8, or 19 runs on each chip.Runs on each chip, standard deviation 0.5 points, 17% changed results, margin 1 point \| Variation between runs: 2 × 0.005² = 0.00005 \| Changed results with 1,000 questions: 0.17 ÷ 1,000 = 0.00017 \| 8.56 × 0.00022 ÷ 0.01² = 18.8, so 19 runs \| With 14,042 questions: 8.56 × (0.00005 + 0.000012) ÷ 0.01² = 5.3, so 6 runs \| With unlimited questions: 8.56 × 0.00005 ÷ 0.01² = 4.3, so 5 runs
+The *standard deviation* between runs is the typical distance of one run’s score from the average of all runs on one chip, if there were so many questions that chance in individual answers no longer mattered. Its square counts twice, because the variation occurs on both sides. Let it be 0.5 points, the margin 1 point, and the share of results that change between two training runs 17%. All three are assumed here, the last after a small experiment (box below). With points written as decimals, so that 0.5 points are 0.005, and with 1,000 questions, this yields 8.56 × (2 × 0.005² + 0.17 ÷ 1,000) ÷ 0.01² = 18.8, or 19 runs on each chip.
+
+> **Calculation.** Runs on each chip, standard deviation 0.5 points, 17% changed results, margin 1 point: Variation between runs: 2 × 0.005² = 0.00005; Changed results with 1,000 questions: 0.17 ÷ 1,000 = 0.00017; 8.56 × 0.00022 ÷ 0.01² = 18.8, so 19 runs; With 14,042 questions: 8.56 × (0.00005 + 0.000012) ÷ 0.01² = 5.3, so 6 runs; With unlimited questions: 8.56 × 0.00005 ÷ 0.01² = 4.3, so 5 runs
 
 | Questions for each model | Runs on each chip |
 |-------------------------:|------------------:|
@@ -415,7 +426,7 @@ The training of a large model is too expensive to repeat so often. We therefore 
 
 That the large model is equally good remains an inference from single steps and small models. We found no published case of the same model trained repeatedly on two platforms.
 
-Two training runs differ even on one chip. Use many questions first, then repeat the runs of small models until the variation between runs is small enough for the margin.
+**To remember.** Two training runs differ even on one chip. Use many questions first, then repeat the runs of small models until the variation between runs is small enough for the margin.
 
 More on the number of runs
 
@@ -442,9 +453,11 @@ The formula assumes that the chip does not favour particular questions. If it do
 
 **The other rule, in Lecture 1.4 §7.** It requires about ten pairs of runs for a gain as large as the standard deviation of the difference within a pair, whereas here the standard deviation of single runs counts on both sides. If the two runs of a pair are independent, the square of the former is twice that of the latter. For a gain as large as the standard deviation of single runs, the rule of 1.4 then gives 8 × 2 + 2 = 18 pairs, as many as the 18 runs here.
 
-**A small experiment.** Small *student* models were trained on the outputs of a larger teacher model. When the teacher ran on an AMD instead of an NVIDIA GPU, 3.1% of the student’s answers changed [Fuadi et al. 2026, Section 5.5 Impact on Downstream Learning]. When only the order of the data was changed, 17% changed [Fuadi et al. 2026, Section 5.5 Impact on Downstream Learning].Changed answers of the student models \| Other hardware for the teacher: 431 ÷ 14,042 = 3.1% \| Other order of the data: 2,445 ÷ 14,042 = 17% Both shares include changes from one wrong answer to another, so the share of changed results is smaller, and the 17% of the text is a cautious assumption. However, all students were trained on AMD hardware [Fuadi et al. 2026, Section 5.5 Impact on Downstream Learning], so this does not test training on two platforms. It is also a single pair of runs with a very weak model.
+**A small experiment.** Small *student* models were trained on the outputs of a larger teacher model. When the teacher ran on an AMD instead of an NVIDIA GPU, 3.1% of the student’s answers changed [Fuadi et al. 2026, Section 5.5 Impact on Downstream Learning]. When only the order of the data was changed, 17% changed [Fuadi et al. 2026, Section 5.5 Impact on Downstream Learning]. Both shares include changes from one wrong answer to another, so the share of changed results is smaller, and the 17% of the text is a cautious assumption. However, all students were trained on AMD hardware [Fuadi et al. 2026, Section 5.5 Impact on Downstream Learning], so this does not test training on two platforms. It is also a single pair of runs with a very weak model.
 
-To demonstrate a margin as small as the standard deviation between runs requires about 18 runs on each platform.
+> **Calculation.** Changed answers of the student models: Other hardware for the teacher: 431 ÷ 14,042 = 3.1%; Other order of the data: 2,445 ÷ 14,042 = 17%
+
+**To remember.** To demonstrate a margin as small as the standard deviation between runs requires about 18 runs on each platform.
 
 Two published comparisons of losses
 
@@ -454,7 +467,7 @@ Two papers compare losses on GPUs of NVIDIA and AMD. Their numbers appear very d
 
 **The loss of single batches.** In the paper on CertiSum, both chips used the ordinary 4-bit kernels, and each step processed one sequence of 4,096 tokens. The losses differed by a median of 0.75% and 1.19% for two data sets, and by up to 13.34% and 20.10% [Rhyner et al. 2026, Section 5.2 Cross-Platform Invariance]. The largest value provides little evidence by itself, because the loss of one short sequence varies strongly.
 
-Before comparing two reported differences, check how each was measured. Single batches differ much more than averages.
+**To remember.** Before comparing two reported differences, check how each was measured. Single batches differ much more than averages.
 
 ## 5. Measuring the speed
 
@@ -466,11 +479,13 @@ The new chip was chosen because it promises a certain speed at a certain price. 
 
 A single chip can remain below its peak rate for two reasons. The clock frequency may be low, because the chip has reached its limit of temperature or power. Or the program may utilise the chip poorly. Better kernels remedy only the second, so the two causes have to be separated.
 
-A study of AMD’s MI300X from 2025 shows how. Lecture 1.2 §6 gives the clock frequency in products of 8-bit numbers, 1,217 MHz. In the 16-bit format FP16, the chip ran at 1,083 MHz [Ambati and Diep 2025, 2.3. Software Efficiency], or 52% of its highest frequency. At this frequency, the program reached 85% of the attainable rate (Ambati and Diep 2025). Together this yields 44% of the peak rate.Share of the peak rate of an MI300X in FP16 \| Clock frequency: 1,083 ÷ 2,100 MHz = 52% \| Program at this frequency: 85% \| Together: 52% × 85% = 44% \| Check: 573 ÷ 1,307 TFLOP/s = 44%
+A study of AMD’s MI300X from 2025 shows how. Lecture 1.2 §6 gives the clock frequency in products of 8-bit numbers, 1,217 MHz. In the 16-bit format FP16, the chip ran at 1,083 MHz [Ambati and Diep 2025, 2.3. Software Efficiency], or 52% of its highest frequency. At this frequency, the program reached 85% of the attainable rate (Ambati and Diep 2025). Together this yields 44% of the peak rate.
+
+> **Calculation.** Share of the peak rate of an MI300X in FP16: Clock frequency: 1,083 ÷ 2,100 MHz = 52%; Program at this frequency: 85%; Together: 52% × 85% = 44%; Check: 573 ÷ 1,307 TFLOP/s = 44%
 
 The figure of 44% alone suggests an inefficient program. The two factors show that the program was fairly efficient, and that the clock frequency was low. In the same study, NVIDIA’s H100 and B200 reached more than 90% of their peak rate [Ambati and Diep 2025, 2.2. Results].
 
-Determine the clock frequency under load first. At half the highest frequency, no kernel can bring a chip above half of its peak rate.
+**To remember.** Determine the clock frequency under load first. At half the highest frequency, no kernel can bring a chip above half of its peak rate.
 
 ### Chip or software?
 
@@ -484,13 +499,17 @@ Public benchmarks compare complete systems, each consisting of a chip and its so
 | NVIDIA GB300 | Firmus, NVIDIA’s published program | 6.1   |                                               60.88 [MLPerf Training v6.1: Bigger Clusters, Broader Hardware, Results cited] |
 | NVIDIA GB300 | Firmus, with its own kernels       | 6.1   |                                    52.40 [MLPerf Training v6.1: Bigger Clusters, Broader Hardware, AI-assisted optimization] |
 
-In the first two rows the chip is the same, and yet one submission took 1.7 times as long as the other. In the last two rows better kernels accounted for a factor of about 1.2, as far as single results can show.Two programs on the same chip \| MI350X: 187.48 ÷ 109.76 = 1.71 \| GB300: 60.88 ÷ 52.40 = 1.16
+In the first two rows the chip is the same, and yet one submission took 1.7 times as long as the other. In the last two rows better kernels accounted for a factor of about 1.2, as far as single results can show.
 
-The last three rows compare two chips. The GB300 is 1.2 times as fast as the MI355X with one program, and 1.4 times with the other.Two chips, compared with two programs \| 72.94 ÷ 60.88 = 1.20 \| 72.94 ÷ 52.40 = 1.39 Neither number characterises the chips alone. A team should therefore compare each chip with the software that it would actually use, and optimise both sides equally.
+> **Calculation.** Two programs on the same chip: MI350X: 187.48 ÷ 109.76 = 1.71; GB300: 60.88 ÷ 52.40 = 1.16
+
+The last three rows compare two chips. The GB300 is 1.2 times as fast as the MI355X with one program, and 1.4 times with the other. Neither number characterises the chips alone. A team should therefore compare each chip with the software that it would actually use, and optimise both sides equally.
+
+> **Calculation.** Two chips, compared with two programs: 72.94 ÷ 60.88 = 1.20; 72.94 ÷ 52.40 = 1.39
 
 The optimisation of the kernels can stop when the job reaches the speed at which the port pays (§6). If it does not, the upper bound from §1 indicates how much improvement is still possible.
 
-Compare two chips with the software that will actually be used, optimised equally on both sides. On the same chip, one submission took 1.7 times as long as another.
+**To remember.** Compare two chips with the software that will actually be used, optimised equally on both sides. On the same chip, one submission took 1.7 times as long as another.
 
 All eleven results, and the variation between runs
 
@@ -516,7 +535,7 @@ From one round to the next, AMD’s time decreased by a factor of 1.19 on each o
 
 **Variation between runs.** The reports do not state how much repeated runs differ. On their own servers, AMD’s partners reached between 90.6% and 100.6% of AMD’s own results [Technical Deep Dive into AMD MLPerf Training v6.1 Results, Partner and Ecosystem Submissions] with the MI355X in four benchmarks. Another study ran the same inference workload five times on eight MI325X. The standard deviations for the four models were 0.2%, 0.4%, 4.0%, and 11.7% [Georgiou 2026, Table 24] of the average throughput, at the load with the highest throughput. With only ten concurrent requests, that of DeepSeek V3.2 was 50.8% [Georgiou 2026, Figure 4]. The authors suspect that AMD’s kernel library, AITER, contributes to the largest variation, that of DeepSeek V3.2, but have not tested this. For Llama 3.1 405B they did: without the library, the variation fell from between 0.6% and 4.7% to between 0.1% and 0.4% [Georgiou 2026, Section 6.5 Optimization Impact, ‘GQA Model Ablation’]. The rule for runs in §4 holds for speeds too, with the standard deviation alone. With five runs on each of two equally fast systems, it can exclude a loss of speed of about 0.4%, 0.8%, 8%, and 24% at the highest load.
 
-Differences below about 10% require repeated measurements.
+**To remember.** Differences below about 10% require repeated measurements.
 
 ### Speed on many accelerators
 
@@ -532,13 +551,15 @@ This holds as long as the batch can be divided. A batch consists of sequences, a
 |           64 |              17.5 ms |              17.6 ms |           about equal |
 |          512 |               6.6 ms |               7.7 ms |            17% longer |
 
-The new chip is faster on 8 accelerators and clearly slower on 512.Step times of the example \| 8 accelerators, old: 100 + 5 = 105.0 ms, new: 90.9 + 6.25 = 97.2 ms \| 64 accelerators, old: 12.5 + 5 = 17.5 ms, new: 11.4 + 6.25 = 17.6 ms \| 512 accelerators, old: 1.6 + 5 = 6.6 ms, new: 1.4 + 6.25 = 7.7 ms \| New compared with old: −7.5%, +0.6%, and +17% Both are equally fast on 58 accelerators, as Figure 3 shows with the same values.
+The new chip is faster on 8 accelerators and clearly slower on 512. Both are equally fast on 58 accelerators, as Figure 3 shows with the same values.
+
+> **Calculation.** Step times of the example: 8 accelerators, old: 100 + 5 = 105.0 ms, new: 90.9 + 6.25 = 97.2 ms; 64 accelerators, old: 12.5 + 5 = 17.5 ms, new: 11.4 + 6.25 = 17.6 ms; 512 accelerators, old: 1.6 + 5 = 6.6 ms, new: 1.4 + 6.25 = 7.7 ms; New compared with old: −7.5%, +0.6%, and +17%
 
 **Figure 3.** The faster chip can be slower in a large cluster. With a fixed batch, each accelerator computes less as more are added, while communication takes as long as before. Here the new chip is ahead on 8 accelerators, equal on 58, and behind on 512. *Try:* set the communication time to 1.00, and see that the new chip then remains ahead. *Simplified:* all values are hypothetical, and communication does not overlap with computation. Beyond 64 accelerators, in the shaded range, a batch of 64 sequences no longer provides each accelerator with one of its own, so the dashed part of the curve holds only for a job with a larger batch.
 
 We found no published measurement in which the order of two chips is reversed in this way.
 
-With a fixed amount of work, the influence of the network increases as chips are added. A chip that is faster on one server can then fall behind.
+**To remember.** With a fixed amount of work, the influence of the network increases as chips are added. A chip that is faster on one server can then fall behind.
 
 The formula and its range
 
@@ -562,7 +583,7 @@ With $G_0=8$, $r_0=0.05$, $s_{\mathrm c}=1.1$, and $s_{\mathrm m}=1.25$ this giv
 
 **Range.** Two assumptions affect the crossing. Beyond one server or rack the network is slower, with roughly a tenth of the bandwidth per accelerator [MLPerf Training v6.1: Bigger Clusters, Broader Hardware, What limits scaling?]. If communication took three times as long outside a server on both platforms, $r_0$ would be 0.15 there, and the crossing would lie at 19 accelerators. If communication overlapped completely with the computation, a step would take the longer of the two times, and the crossing would lie at 128. Beyond one sequence per accelerator each sequence has to be divided, which adds communication inside every layer [MLPerf Training v6.1: Bigger Clusters, Broader Hardware, What limits scaling?].
 
-The formula holds only while each accelerator has at least one sequence of the batch.
+**To remember.** The formula holds only while each accelerator has at least one sequence of the batch.
 
 Measured scaling, and links inside a server
 
@@ -579,7 +600,7 @@ MLCommons calculated the ratios in the last three rows [MLPerf Training v6.1: Bi
 
 **Links inside a server.** In a server with eight NVIDIA H100, a switch gives each GPU its full bandwidth to any partner. In a server with eight MI300X, every pair of GPUs has its own link. A GPU that communicates with one partner uses one link of seven. Its bandwidth is 64 GB/s in a pair, 192 in a group of four, and 448 with all eight [Ambati and Diep 2025, 4.2. Results]. Zyphra’s rule for this is given in §6. A partition of the model that was efficient on the old server can be inefficient on the new one.
 
-Do not rank chips by results at different sizes, because the model and the network differ as well.
+**To remember.** Do not rank chips by results at different sizes, because the model and the network differ as well.
 
 ### Measurements before the first large run
 
@@ -587,7 +608,7 @@ A test on one server cannot show how the job will perform on 1,000 accelerators,
 
 If the measured step is longer than predicted, the estimate omits something: a slow part of the network, a slow machine, or a waiting time that grows with the number of accelerators. This gap has to be explained before the next size is tested.
 
-Predict the step time, test the prediction at two or three sizes, and explain any gap before proceeding.
+**To remember.** Predict the step time, test the prediction at two or three sizes, and explain any gap before proceeding.
 
 ## 6. Deciding and living with two platforms
 
@@ -599,9 +620,13 @@ The decision depends on the quality of the results (§3 and §4), the speed at t
 
 Suppose that a new chip costs 30% less per hour. It saves 30% only if it performs as much work in this hour. Here it performs 80% of the work. The same job then requires more hours, and costs 0.70 ÷ 0.80, or 87.5% of the old amount. The saving is 12.5%.
 
-This saving has to cover the cost of the port itself, which includes the work of adapting and validating the programs, the new chips that are idle in the meantime, and the continuing effort of keeping two platforms equivalent. Let it be 10 million dollars in total. All amounts here are hypothetical. A saving of 12.5% recovers this cost only if a workload worth 80 million is transferred to the new chip.Saving with a chip that is cheaper and slower \| Price for the same work: 0.70 ÷ 0.80 = 0.875 of the old price \| Saving: 1 − 0.875 = 12.5% \| The port pays from 10 million ÷ 0.125 = 80 million A team that spends 20 million on this job should not port it for the sake of the price.
+This saving has to cover the cost of the port itself, which includes the work of adapting and validating the programs, the new chips that are idle in the meantime, and the continuing effort of keeping two platforms equivalent. Let it be 10 million dollars in total. All amounts here are hypothetical. A saving of 12.5% recovers this cost only if a workload worth 80 million is transferred to the new chip. A team that spends 20 million on this job should not port it for the sake of the price.
 
-The result is sensitive to the useful work. If the chip performs only 72% of the work instead of 80%, the saving falls to 2.8%, and the port pays only from 360 million.The same example with less useful work \| 1 − 0.70 ÷ 0.72 = 2.8% \| 10 million ÷ 0.0278 = 360 million An error of only a tenth in the measured speed can thus reverse the decision.
+> **Calculation.** Saving with a chip that is cheaper and slower: Price for the same work: 0.70 ÷ 0.80 = 0.875 of the old price; Saving: 1 − 0.875 = 12.5%; The port pays from 10 million ÷ 0.125 = 80 million
+
+The result is sensitive to the useful work. If the chip performs only 72% of the work instead of 80%, the saving falls to 2.8%, and the port pays only from 360 million. An error of only a tenth in the measured speed can thus reverse the decision.
+
+> **Calculation.** The same example with less useful work: 1 − 0.70 ÷ 0.72 = 2.8%; 10 million ÷ 0.0278 = 360 million
 
 Figure 4 shows the same example for other amounts.
 
@@ -613,7 +638,7 @@ The example also assumes that the old spending ends. Chips that were bought or r
 
 Two considerations lie outside this calculation. A second supplier has a value of its own, above all when the first cannot deliver. In addition, a small loss of quality is a cost that no price reflects, so the margin of §4 is part of the decision.
 
-Compare the price with the useful work. A chip that costs 30% less and does 80% of the work saves only 12.5%, before the cost of the port.
+**To remember.** Compare the price with the useful work. A chip that costs 30% less and does 80% of the work saves only 12.5%, before the cost of the port.
 
 The formula, and old chips that still cost money
 
@@ -627,7 +652,7 @@ In the example, $\rho_{\mathrm p}=0.7$, $e_{\mathrm h}=0.8$, and $a=1$, which gi
 
 For owned chips the price per hour is the full cost, including electricity, building, and repair (see Lecture 5.6 §5).
 
-If the old chips have to be paid for in any case, the port may never pay.
+**To remember.** If the old chips have to be paid for in any case, the port may never pay.
 
 ### Keeping two platforms equal
 
@@ -635,7 +660,7 @@ After a port, many teams operate the old chips beside the new ones, while the mo
 
 Two practices reduce this risk. New versions are first deployed to a small share of the traffic, on each platform separately, and can be rolled back quickly (see Lecture 9.4 §4). In addition, identical requests are sent to both platforms at regular intervals, so that a fault on one of them becomes visible.
 
-Every later change has to be validated on both platforms, and this work belongs in the cost.
+**To remember.** Every later change has to be validated on both platforms, and this work belongs in the cost.
 
 ### One port from beginning to end
 
@@ -653,7 +678,7 @@ Other reports are shorter, and two of them state a duration. OpenAI brought thre
 
 All these reports were written by the teams that performed the work, and most of them have an interest in the chip. None states the cost of porting a whole model, with complete validation, to a chip of another vendor.
 
-Read the reports as evidence that a port is possible, and not as an estimate of its cost. They seldom state how equal quality was tested or how much work was required.
+**To remember.** Read the reports as evidence that a port is possible, and not as an estimate of its cost. They seldom state how equal quality was tested or how much work was required.
 
 Other reports by companies
 
@@ -673,7 +698,7 @@ Many authors have an interest in the platform. Amazon sells the chips that Anthr
 
 **The effort afterwards.** The maintenance effort depends on how much code the platforms share. A developer of the serving engine vLLM described the unfavourable case in August 2026: for each new kind of chip, a large part of the program was copied and then maintained independently [\[RFC\]: Model Runner V2 Pluggable Design (vllm-project/vllm \#, Motivation]. Every improvement then has to be ported manually [\[RFC\]: Model Runner V2 Pluggable Design (vllm-project/vllm \#, Motivation]. Shared code avoids this, but every change to it must then be tested on both sides.
 
-A report by a party with an interest is evidence of use, and not of equal quality.
+**To remember.** A report by a party with an interest is evidence of use, and not of equal quality.
 
 ## 7. Summary and checklist
 
@@ -718,7 +743,7 @@ This longer table is intended for a team that carries out a port. It adds what a
 
 Beam’s team initialises the weights on the CPU, because random numbers in PyTorch can differ between generations of hardware although the seed is the same [Team et al. 2026c, Section 6.8 Operations, ‘Numerical Checks’].
 
-Repeat the inexpensive steps after every change of compiler, driver, or library.
+**To remember.** Repeat the inexpensive steps after every change of compiler, driver, or library.
 
 ## 8. Open questions
 
@@ -771,7 +796,7 @@ The method of this lecture rests on elementary statistics and arithmetic. The fa
 - **Interested sources.** In MLPerf the companies measure their own systems under common rules. The reports in §6 follow no such rules. The chips in the round used here were made by three vendors, NVIDIA, AMD, and Google [MLPerf Training v6.1: Bigger Clusters, Broader Hardware, System details, ‘Accelerators’], so Amazon’s Trainium was not among them, and we have no measured speed for it.
 - **One direction.** All porting guides that we found describe the direction from NVIDIA to another vendor. The opposite direction may involve other difficulties.
 
-Measure quality and speed with your own model. Results were compared carefully only on small models, and speeds are mostly reported by the companies.
+**To remember.** Measure quality and speed with your own model. Results were compared carefully only on small models, and speeds are mostly reported by the companies.
 
 ## Further reading
 

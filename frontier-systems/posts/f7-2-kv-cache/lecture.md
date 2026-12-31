@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f7-2-kv-cache/ · Version 0.21 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Liu et al. 2026l, Section 4.1 LLM Call Basics], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how much memory one conversation occupies, and how an engine decides whether to keep its cache, move it to a slower store, or compute it again. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds caches with two and three bits, and caches on disks during decode). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and 7.1. Lecture 7.3 continues with separate machines for prompts and answers, and 7.6 with many replicas.*
+Text in square brackets, such as [Liu et al. 2026l, Section 4.1 LLM Call Basics], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how much memory one conversation occupies, and how an engine decides whether to keep its cache, move it to a slower store, or compute it again. This lecture builds on 1.1 and 7.1. Lecture 7.3 continues with separate machines for prompts and answers, and 7.6 with many replicas.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ The decision is difficult because most conversations are idle most of the time. 
 
 **Outline.** The background lists the stores in which a cache can be placed. §1 calculates the memory of one conversation. §2 compares the three options for a pause and derives a rule for the choice. §3 extends the rule to many requests: how stored caches are found, how often they are reused, and who may share them. §4 examines slower stores in published services. §5 and §6 treat two ways to make caches smaller, fewer bits for each number and fewer tokens. Both can change the answers of the model. §7 combines the measures into a plan for one service.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A cache occupies memory whether or not it is used. The engine therefore needs a rule that states for every pause whether the cache stays, moves, or is computed again.
+**To remember.** A cache occupies memory whether or not it is used. The engine therefore needs a rule that states for every pause whether the cache stays, moves, or is computed again.
 
 ## Background: the stores for a cache
 
@@ -40,7 +39,7 @@ The first two bandwidths are peak rates, so times calculated from them are lower
 
 The literature numbers these places as *tiers*, beginning with the memory of the GPU. We call them stores and name each one.
 
-Each store is larger and slower than the one before. Only the memory of the GPU is fast enough for a cache that is read at every step.
+**To remember.** Each store is larger and slower than the one before. Only the memory of the GPU is fast enough for a cache that is read at every step.
 
 ## 1. What one conversation occupies
 
@@ -50,9 +49,13 @@ Before the engine can decide about a cache, it has to know how large it is. The 
 
 ### A conversation grows
 
-The request of Lecture 7.1 occupied 1.34 GB, for 4,096 tokens on average. After several further questions, with documents attached, the same conversation has 32,768 tokens. Its cache now has 10.7 GB.The conversation after 32,768 tokens \| 32,768 × 327,680 bytes = 10.7 GB \| Free memory of the replica: 180 GB, ÷ 10.7 = 16 conversations \| With 4,096 tokens each: 134 The free memory of the replica holds 16 such conversations and not 134.
+The request of Lecture 7.1 occupied 1.34 GB, for 4,096 tokens on average. After several further questions, with documents attached, the same conversation has 32,768 tokens. Its cache now has 10.7 GB. The free memory of the replica holds 16 such conversations and not 134.
 
-A decode step of the full replica reads 172 GB of caches and 140 GB of weights and takes at least 23.3 ms. With 134 short conversations it took 23.9 ms, almost the same, because the memory is equally full. But only 16 users receive a token from it. A token therefore costs 5.8 GPU-milliseconds and not 0.71.The step of the full replica \| 16 × 10.74 GB = 172 GB of caches, + 140 GB of weights = 312 GB \| ÷ 13.4 TB/s = 23.3 ms \| Cost of a token: 4 × 23.3 ms ÷ 16 = 5.8 GPU-milliseconds, and 0.71 with 134 short ones
+> **Calculation.** The conversation after 32,768 tokens: 32,768 × 327,680 bytes = 10.7 GB; Free memory of the replica: 180 GB, ÷ 10.7 = 16 conversations; With 4,096 tokens each: 134
+
+A decode step of the full replica reads 172 GB of caches and 140 GB of weights and takes at least 23.3 ms. With 134 short conversations it took 23.9 ms, almost the same, because the memory is equally full. But only 16 users receive a token from it. A token therefore costs 5.8 GPU-milliseconds and not 0.71.
+
+> **Calculation.** The step of the full replica: 16 × 10.74 GB = 172 GB of caches, + 140 GB of weights = 312 GB; ÷ 13.4 TB/s = 23.3 ms; Cost of a token: 4 × 23.3 ms ÷ 16 = 5.8 GPU-milliseconds, and 0.71 with 134 short ones
 
 Figure 1 shows this relation for other lengths. When memory is full, the duration of a step hardly depends on how long the conversations are, or on the format in which the caches are stored. It is roughly the time to read the memory once. What changes is the number of conversations that share the step, and with it the cost of each token.
 
@@ -60,7 +63,7 @@ Figure 1 shows this relation for other lengths. When memory is full, the duratio
 
 Such long contexts are common in the traffic of agents. In a sample of calls to GitHub Copilot from June and July 2026, the median prompt had 61,000 tokens, and the median answer 179 [Liu et al. 2026l, Section 4.1 LLM Call Basics]. Our replica could hold nine conversations of this length.
 
-The cache grows in proportion to the conversation. Eight times the length means eight times fewer users in a full replica, and a token that is eight times as expensive.
+**To remember.** The cache grows in proportion to the conversation. Eight times the length means eight times fewer users in a full replica, and a token that is eight times as expensive.
 
 ### The design of the model
 
@@ -77,7 +80,7 @@ The first and third values come from a comparison by DeepSeek with 16-bit number
 
 The models differ in size, age, and quality, so the table is not a ranking. It shows how much of the problem of this lecture is settled before a service starts. A team that plans many long conversations should compare the bytes for each token before it chooses a model, just as it compares the scores.
 
-The largest differences in the size of a cache come from the design of the model. Estimate the bytes for each token before you choose a model for long conversations.
+**To remember.** The largest differences in the size of a cache come from the design of the model. Estimate the bytes for each token before you choose a model for long conversations.
 
 Blocks, or addresses that appear contiguous
 
@@ -87,13 +90,13 @@ The method has limits of its own. The driver attaches memory only in pieces that
 
 Blocks have a further advantage that counts in this lecture. A block is a convenient unit for sharing, copying, and discarding a part of a cache.
 
-Contiguous addresses make kernels simpler and prefill faster. Blocks make it easier to share and move parts of a cache.
+**To remember.** Contiguous addresses make kernels simpler and prefill faster. Blocks make it easier to share and move parts of a cache.
 
 Different kinds of cache in one pool of memory
 
 In hybrid models, some layers keep a cache that grows and others a state of fixed size (see Lecture 3.2 §6). If each kind had a separate region of memory, one of them could be full while the other had space. Engines therefore use one pool for both. For Qwen3-Next, vLLM chooses the number of tokens in a block so that the blocks of both kinds of layer have the same size in bytes [vLLM 2025, Qwen3-Next blog post, Hybrid Attention: Efficient Context Modeling]. Moonshot does the same for Kimi K3, where states and latents are packed into one pool of pages of equal size [Team et al. 2026b, Section 5.4 Inference and Online Serving, ‘Unified cache layout for hybrid KDA–MLA attent…].
 
-One pool with blocks of equal size lets every kind of layer use the memory that is free.
+**To remember.** One pool with blocks of equal size lets every kind of layer use the memory that is free.
 
 ## 2. Keep, copy, or compute again
 
@@ -105,26 +108,40 @@ The conversation has received its answer, and the next message has not arrived. 
 
 **Keep.** The cache stays where it is. When the next message arrives, the answer can start at once. During the pause nobody reads this cache, so it may seem to cost nothing. But its place could be used by another conversation, whose tokens would share the reading of the weights in every step. This lost output is the cost of keeping. We call it the *rent* of the cache.
 
-The conversation occupies 6.0% of the memory for caches. If the cost of the replica is divided in proportion to this memory, the conversation pays for 6.0% of the four GPUs, or 0.24 GPU-seconds for each second of the pause.Keeping the conversation in GPU memory \| Share of the memory for caches: 10.7 ÷ 180 = 6.0% \| The same share of four GPUs: 4 × 0.0597 = 0.24 GPU-seconds for each second This is an upper estimate. Because the paused cache is not read, the steps of the other 15 conversations are shorter, and by our calculation the replica loses only 2.9% of its output. The rent is then 0.12.The output that is lost \| 16 conversations: 16 ÷ 23.27 ms = 688 tokens a second \| 15 conversations: 301 GB in 22.47 ms, 668 tokens a second \| Loss: 2.9%, or 4 × 0.029 = 0.116 GPU-seconds for each second
+The conversation occupies 6.0% of the memory for caches. If the cost of the replica is divided in proportion to this memory, the conversation pays for 6.0% of the four GPUs, or 0.24 GPU-seconds for each second of the pause. This is an upper estimate. Because the paused cache is not read, the steps of the other 15 conversations are shorter, and by our calculation the replica loses only 2.9% of its output. The rent is then 0.12.
+
+> **Calculation.** Keeping the conversation in GPU memory: Share of the memory for caches: 10.7 ÷ 180 = 6.0%; The same share of four GPUs: 4 × 0.0597 = 0.24 GPU-seconds for each second
+
+> **Calculation.** The output that is lost: 16 conversations: 16 ÷ 23.27 ms = 688 tokens a second; 15 conversations: 301 GB in 22.47 ms, 668 tokens a second; Loss: 2.9%, or 4 × 0.029 = 0.116 GPU-seconds for each second
 
 **Compute again.** The engine discards the cache. When the next message arrives, the complete conversation is processed as one prompt. The cost does not depend on the pause, but on how the engine computes the prompt.
 
-In a step of its own and at the peak rate, the prefill of 32,768 tokens takes 1.16 s on the four GPUs and costs 4.6 GPU-seconds.Computing the conversation again \| 32,768 tokens × 140 GFLOP = 4,588 TFLOP \| ÷ 3,956 TFLOP/s = 1.16 s \| × 4 GPUs = 4.6 GPU-seconds Attention would add about a third. Two conditions change this value much more:
+In a step of its own and at the peak rate, the prefill of 32,768 tokens takes 1.16 s on the four GPUs and costs 4.6 GPU-seconds. Attention would add about a third. Two conditions change this value much more:
 
-- *A slower engine.* In one measured case of Lecture 7.1 §2, prompts of about 1,000 tokens took 4.7 times as long as the lower bound. If this factor also holds for our long prompt, the cost is 22 GPU-seconds.Computing again at the measured speed \| 4.7 × 4.64 = 22 GPU-seconds \| Wait of the user: 4.7 × 1.16 s = 5.5 s
-- *Idle arithmetic.* By the calculation of Lecture 7.1 §4, decode steps can compute pieces of a prompt almost for free. With 16 running requests, about 279 tokens fit into each step. If no other prompt needs this reserve, only the memory costs something. It is allocated as the prompt advances, on average half of the final size, which costs about 0.3 GPU-seconds. The user, however, waits at least 2.7 s.Computing again in idle arithmetic \| Balance point: about 295 tokens in a step, − 16 = 279 \| 32,768 ÷ 279 = 118 steps, × 23.3 ms = 2.7 s \| Memory during this time, on average half of the final size: 2.75 × 0.239 ÷ 2 = 0.33 GPU-seconds In a replica that constantly receives long new prompts, the reserve is already in use, and the full price applies.
+> **Calculation.** Computing the conversation again: 32,768 tokens × 140 GFLOP = 4,588 TFLOP; ÷ 3,956 TFLOP/s = 1.16 s; × 4 GPUs = 4.6 GPU-seconds
+
+- *A slower engine.* In one measured case of Lecture 7.1 §2, prompts of about 1,000 tokens took 4.7 times as long as the lower bound. If this factor also holds for our long prompt, the cost is 22 GPU-seconds. [Calculation: Computing again at the measured speed: 4.7 × 4.64 = 22 GPU-seconds; Wait of the user: 4.7 × 1.16 s = 5.5 s]
+- *Idle arithmetic.* By the calculation of Lecture 7.1 §4, decode steps can compute pieces of a prompt almost for free. With 16 running requests, about 279 tokens fit into each step. If no other prompt needs this reserve, only the memory costs something. It is allocated as the prompt advances, on average half of the final size, which costs about 0.3 GPU-seconds. The user, however, waits at least 2.7 s. [Calculation: Computing again in idle arithmetic: Balance point: about 295 tokens in a step, − 16 = 279; 32,768 ÷ 279 = 118 steps, × 23.3 ms = 2.7 s; Memory during this time, on average half of the final size: 2.75 × 0.239 ÷ 2 = 0.33 GPU-seconds] In a replica that constantly receives long new prompts, the reserve is already in use, and the full price applies.
 
 **Copy.** The engine writes the cache to the memory of the host, releases the memory of the GPU, and loads the cache when the next message arrives.
 
-At the peak rate of the link, 10.7 GB take 42 ms in each direction. During this time the cache still occupies its place in the GPU, which costs 0.02 GPU-seconds in total. The user waits 42 ms longer.Copying the conversation to the host \| 10.7 GB ÷ (4 × 64 GB/s) = 42 ms in each direction \| The place in GPU memory is occupied for 2 × 42 ms: 0.084 s × 0.24 = 0.02 GPU-seconds At the 14.2 GB/s that were measured in one server (see the background), it is 0.19 s in each direction and 0.09 GPU-seconds.Copying at 14.2 GB/s \| 10.7 GB ÷ (4 × 14.2 GB/s) = 0.19 s in each direction \| 2 × 0.19 s × 0.24 = 0.09 GPU-seconds
+At the peak rate of the link, 10.7 GB take 42 ms in each direction. During this time the cache still occupies its place in the GPU, which costs 0.02 GPU-seconds in total. The user waits 42 ms longer. At the 14.2 GB/s that were measured in one server (see the background), it is 0.19 s in each direction and 0.09 GPU-seconds.
 
-The copy is so much cheaper than the computation because each byte of the cache is the result of many operations. In the example there are about 427,000 of them. While one byte arrives from the host, an H100 could perform about 15,500 operations. Loading is therefore about 28 times faster than computing, if both run at their peak rates.Operations stored in one byte of cache \| The example: 140 GFLOP ÷ 327,680 bytes = 427,246 \| DeepSeek-V3: 74 GFLOP ÷ 70,272 bytes = 1.05 million \| DeepSeek-V4.1-Flash: 16 GFLOP ÷ 890 bytes = 18 million \| One H100 while a byte arrives from the host: 989 TFLOP/s ÷ 64 GB/s = 15,453
+> **Calculation.** Copying the conversation to the host: 10.7 GB ÷ (4 × 64 GB/s) = 42 ms in each direction; The place in GPU memory is occupied for 2 × 42 ms: 0.084 s × 0.24 = 0.02 GPU-seconds
 
-Keeping has a price for each second, computing again a price for each return. Copying is cheap, because loading a byte takes far less time than the operations that produced it.
+> **Calculation.** Copying at 14.2 GB/s: 10.7 GB ÷ (4 × 14.2 GB/s) = 0.19 s in each direction; 2 × 0.19 s × 0.24 = 0.09 GPU-seconds
+
+The copy is so much cheaper than the computation because each byte of the cache is the result of many operations. In the example there are about 427,000 of them. While one byte arrives from the host, an H100 could perform about 15,500 operations. Loading is therefore about 28 times faster than computing, if both run at their peak rates.
+
+> **Calculation.** Operations stored in one byte of cache: The example: 140 GFLOP ÷ 327,680 bytes = 427,246; DeepSeek-V3: 74 GFLOP ÷ 70,272 bytes = 1.05 million; DeepSeek-V4.1-Flash: 16 GFLOP ÷ 890 bytes = 18 million; One H100 while a byte arrives from the host: 989 TFLOP/s ÷ 64 GB/s = 15,453
+
+**To remember.** Keeping has a price for each second, computing again a price for each return. Copying is cheap, because loading a byte takes far less time than the operations that produced it.
 
 ### Pauses in practice
 
-How long real pauses are was measured in the traffic of GitHub Copilot in June and July 2026. The authors distinguish two kinds. Within a turn, the agent works by itself, and the cache waits for the result of a tool. Between two turns, it waits for the user. Within a turn, half of the pauses were shorter than 1.2 s, and 95% shorter than 38 s. Between turns, these values were 160 s and 4,431 s [Liu et al. 2026l, Table 8]. The table applies the costs of the example to these four values.The rows of the table \| Keep, smaller rent: 1.2, 38, 160, and 4,431 s × 0.116 = 0.1, 4, 19, and 515 GPU-seconds \| Keep, larger rent: × 0.239 = 0.3, 9, 38, and 1,057
+How long real pauses are was measured in the traffic of GitHub Copilot in June and July 2026. The authors distinguish two kinds. Within a turn, the agent works by itself, and the cache waits for the result of a tool. Between two turns, it waits for the user. Within a turn, half of the pauses were shorter than 1.2 s, and 95% shorter than 38 s. Between turns, these values were 160 s and 4,431 s [Liu et al. 2026l, Table 8]. The table applies the costs of the example to these four values.
+
+> **Calculation.** The rows of the table: Keep, smaller rent: 1.2, 38, 160, and 4,431 s × 0.116 = 0.1, 4, 19, and 515 GPU-seconds; Keep, larger rent: × 0.239 = 0.3, 9, 38, and 1,057
 
 | Pause                             |         Keep | Copy to the host |  Compute again |
 |:----------------------------------|-------------:|-----------------:|---------------:|
@@ -140,7 +157,7 @@ Two conclusions hold over the complete ranges. At the median pause of a tool, ke
 
 By its cost alone, copying would be best at every pause. Three conditions speak against this for tools:
 
-- **The link is shared.** If all 16 conversations were copied at every call of a tool, with answers of 179 tokens between the calls, this would use up to 16% of the link at its peak rate. At 14.2 GB/s it would use up to 73%, and caches could wait for each other. Slower steps lower these shares.The load of the link \| One answer: 179 steps × 23.3 ms = 4.2 s \| 16 × 10.74 GB ÷ 4.2 s = 41 GB/s in each direction \| 41 ÷ 256 = 16%, and 41 ÷ (4 × 14.2) = 73%
+- **The link is shared.** If all 16 conversations were copied at every call of a tool, with answers of 179 tokens between the calls, this would use up to 16% of the link at its peak rate. At 14.2 GB/s it would use up to 73%, and caches could wait for each other. Slower steps lower these shares. [Calculation: The load of the link: One answer: 179 steps × 23.3 ms = 4.2 s; 16 × 10.74 GB ÷ 4.2 s = 41 GB/s in each direction; 41 ÷ 256 = 16%, and 41 ÷ (4 × 14.2) = 73%]
 - **The place may be lost.** After the pause, the conversation needs memory on the GPU again. If the replica is full, it has to wait until another request finishes. The authors of Continuum, a system for agents, observed that this wait occurs again at every turn, even if the cache can be loaded from the host [Li et al. 2025d, 1. Introduction].
 - **The host has a limited capacity too.** If 1 TB of its memory is reserved for caches, it holds 93 conversations like ours. §4 calculates how long a cache survives there.
 
@@ -148,21 +165,27 @@ Continuum therefore keeps the cache of an agent on the GPU for a limited time. T
 
 The authors of the study at GitHub Copilot reach a similar conclusion from the lengths alone. Pauses within a turn are typically too short to justify the removal of a cache [Liu et al. 2026l, Section 7.1 Idle Time Distributions], whereas those between turns are long enough to move it [Liu et al. 2026l, Section 7.1 Idle Time Distributions].
 
-Keep a cache on the GPU during a typical tool call. Copy it to a slower store when the conversation waits for a user, provided that the store has space and the link has capacity.
+**To remember.** Keep a cache on the GPU during a typical tool call. Copy it to a slower store when the conversation waits for a user, provided that the store has space and the link has capacity.
 
 ### The break-even pause
 
 For tools that run longer, an engine needs a limit: how long is keeping cheaper than computing again? The rent grows with every second and at some moment reaches the price of a new computation.
 
-With the simple values of 0.24 GPU-seconds for each second and 4.6 GPU-seconds, this moment comes after about 19 seconds.The break-even pause \| 4.64 GPU-seconds ÷ 0.239 for each second = 19 s \| Check: 180 GB hold 549,316 tokens, and 549,316 × 140 GFLOP ÷ 3,956 TFLOP/s = 19 s The ranges above shift it in both directions, from about 1.4 seconds with idle arithmetic to about 3 minutes with a slow engine and the smaller rent. Attention would extend it further.The range of the break-even pause \| Shortest: 0.33 GPU-seconds in idle arithmetic ÷ 0.239 = 1.4 s \| With the smaller rent: 4.64 ÷ 0.116 = 40 s \| Longest: also a prompt that takes 4.7 times as long: 4.7 × 40 = 188 s
+With the simple values of 0.24 GPU-seconds for each second and 4.6 GPU-seconds, this moment comes after about 19 seconds. The ranges above shift it in both directions, from about 1.4 seconds with idle arithmetic to about 3 minutes with a slow engine and the smaller rent. Attention would extend it further.
+
+> **Calculation.** The break-even pause: 4.64 GPU-seconds ÷ 0.239 for each second = 19 s; Check: 180 GB hold 549,316 tokens, and 549,316 × 140 GFLOP ÷ 3,956 TFLOP/s = 19 s
+
+> **Calculation.** The range of the break-even pause: Shortest: 0.33 GPU-seconds in idle arithmetic ÷ 0.239 = 1.4 s; With the smaller rent: 4.64 ÷ 0.116 = 40 s; Longest: also a prompt that takes 4.7 times as long: 4.7 × 40 = 188 s
 
 The 19 seconds are therefore an order of magnitude and not a setting. The free memory of the replica holds the caches of about 549,000 tokens, and the replica needs 19 seconds to compute this many tokens. The break-even pause is the time in which the replica could fill its cache memory again. The length of the conversation does not appear in it, because a longer conversation occupies more memory and takes longer to compute again in the same proportion.
 
-This independence holds only as long as attention adds little arithmetic. For the whole prompt, this part grows with the square of the length (see Lecture 1.1 §1). With it, the 19 seconds become 20 at 4,096 tokens, 25 at 32,768, and 43 at 131,072.The break-even pause with attention \| Attention for each token of a prompt of s tokens: 4 × 8,192 × 80 × s ÷ 2 operations, on average \| Divided by 140 GFLOP: 3.8% at 4,096, 31% at 32,768, and 123% at 131,072 tokens \| 19.4 s × 1.038 = 20 s, × 1.31 = 25 s, × 2.23 = 43 s Figure 2 shows the three options with their ranges.
+This independence holds only as long as attention adds little arithmetic. For the whole prompt, this part grows with the square of the length (see Lecture 1.1 §1). With it, the 19 seconds become 20 at 4,096 tokens, 25 at 32,768, and 43 at 131,072. Figure 2 shows the three options with their ranges.
+
+> **Calculation.** The break-even pause with attention: Attention for each token of a prompt of s tokens: 4 × 8,192 × 80 × s ÷ 2 operations, on average; Divided by 140 GFLOP: 3.8% at 4,096, 31% at 32,768, and 123% at 131,072 tokens; 19.4 s × 1.038 = 20 s, × 1.31 = 25 s, × 2.23 = 43 s
 
 **Figure 2.** Cost of the three options for the example conversation, against the length of the pause, on logarithmic scales. Copying is far below the other two at the pauses of users, and keeping is below computing again at the median pause of a tool. Where keeping and computing again are equal is uncertain, because their bands overlap for pauses between about 1.4 seconds and 3 minutes. Within the bands, the lines show the simple estimate: the larger rent, and a prompt computed at the peak rate in a step of its own. *Try:* store the cache in 8 bits, and observe how the overlap moves. *Simplified:* the replica is full and others wait, every conversation returns, the link and the host have capacity, and the arithmetic of attention is omitted.
 
-The break-even pause is roughly the time in which the replica could compute the contents of its cache memory again. Measure the speed of the prefill and the idle arithmetic of your service before you derive a limit from it.
+**To remember.** The break-even pause is roughly the time in which the replica could compute the contents of its cache memory again. Measure the speed of the prefill and the idle arithmetic of your service before you derive a limit from it.
 
 ### When the answer changes
 
@@ -174,7 +197,7 @@ Three further assumptions can fail in practice.
 
 **Smaller caches are worth keeping longer.** If the cache is stored in 8 bits, twice as many tokens fit into the same memory, and the break-even pause doubles. The effect is stronger for designs with few bytes for each token. A byte of the cache of DeepSeek-V4.1-Flash results from about 18 million operations, compared with 427,000 in the example. Discarding such a cache is wasteful, and §4 shows that DeepSeek keeps it for days.
 
-Keep while nobody needs the memory. When others wait, the value of a cache depends on the length of the pause, the chance of a return, and the operations stored in each byte.
+**To remember.** Keep while nobody needs the memory. When others wait, the value of a cache depends on the length of the pause, the chance of a return, and the operations stored in each byte.
 
 The comparison in symbols
 
@@ -196,7 +219,7 @@ With attention, $T_{\text{again}}$ has an additional part that grows with $s^2$.
 
 The bandwidth from which loading is faster depends on the speed of the prefill. A study by the Indian Institute of Science and Microsoft states for the cache of Llama 2 70B that the link has to provide at least about 1 GB/s [Arya et al. 2026, Section 5.7 Open Problems and Limitations]. The passage does not say which speed of the prefill it assumes. In our example, the limit is 64 ÷ 28 = 2.3 GB/s for each GPU at peak rates, and lower if the prefill is slower.
 
-Two properties of the model decide, the operations and the bytes for each token. The more operations a byte contains, the longer it should be kept.
+**To remember.** Two properties of the model decide, the operations and the bytes for each token. The more operations a byte contains, the longer it should be kept.
 
 ## 3. Reuse across requests
 
@@ -204,7 +227,9 @@ Two properties of the model decide, the operations and the bytes for each token.
 
 To the engine, the next message of a conversation is a new request, whose prompt contains everything said before. Whether the kept cache helps depends on whether the engine recognises this beginning. The same mechanism also finds beginnings that different users share, such as the instructions that a service places before each conversation. Lecture 7.1 §6 showed the saving for one request.
 
-The user sends 500 new tokens after the pause. If the cache is found, their prefill takes at least 18 ms. If not, all 33,268 tokens have to be computed, which takes 1.18 s, 67 times as long.The next question in the conversation \| With the cache: 500 tokens × 140 GFLOP ÷ 3,956 TFLOP/s = 18 ms \| Without it: 33,268 tokens, 1.18 s \| 1.177 ÷ 0.0177 = 67 times as long
+The user sends 500 new tokens after the pause. If the cache is found, their prefill takes at least 18 ms. If not, all 33,268 tokens have to be computed, which takes 1.18 s, 67 times as long.
+
+> **Calculation.** The next question in the conversation: With the cache: 500 tokens × 140 GFLOP ÷ 3,956 TFLOP/s = 18 ms; Without it: 33,268 tokens, 1.18 s; 1.177 ÷ 0.0177 = 67 times as long
 
 ### Finding and removing stored blocks
 
@@ -216,7 +241,7 @@ For the second question, both use least recently used as their basic rule: the p
 
 The rule removes caches after long pauses, as §2 suggests. But it does not distinguish between an agent whose tool will answer in a second and a user who has left. A limited time of guaranteed retention, as in Continuum, adds this information.
 
-Engines find a stored beginning by its tokens and remove what was unused for the longest time. This rule does not know who will return.
+**To remember.** Engines find a stored beginning by its tokens and remove what was unused for the longest time. This rule does not know who will return.
 
 The order of requests also changes the hit rate
 
@@ -224,7 +249,7 @@ If requests with different beginnings alternate, each one can remove what the ne
 
 If stored caches lie in a slower store, the order matters in a second way. A request whose cache is still being loaded should not block the GPU. For a model with 14 billion parameters and questions about long documents, the authors of Strata measured a case in which 74% of the time for prefill was spent waiting for caches [Strata: Hierarchical Context Caching for Long Context Langua, Section 1 Introduction]. One cause was that caches in blocks are transferred in many small pieces, which do not use the full bandwidth of the link. The other was the order of the requests, so their scheduler computes other requests during the loading.
 
-Process requests with the same beginning close together, but limit how long others can be postponed.
+**To remember.** Process requests with the same beginning close together, but limit how long others can be postponed.
 
 ### Hit rates
 
@@ -241,13 +266,17 @@ The hit rate is the share of prompt tokens that come from the cache [Zheng et al
 
 Share of the input that was found in a cache, as reported by the operators, with different definitions.
 
-The values come from Huawei (Zuo et al. 2025), Microsoft (Arya et al. 2026), a study of Copilot (Liu et al. 2026l), and the operators of the pilot (Day 2 with llm-d: Measurements from Production). The 93% for Copilot are our quotient of two published means.Hit rate of the mean turn \| 1.07 million cached tokens ÷ 1.15 million input tokens = 93%
+The values come from Huawei (Zuo et al. 2025), Microsoft (Arya et al. 2026), a study of Copilot (Liu et al. 2026l), and the operators of the pilot (Day 2 with llm-d: Measurements from Production). The 93% for Copilot are our quotient of two published means.
+
+> **Calculation.** Hit rate of the mean turn: 1.07 million cached tokens ÷ 1.15 million input tokens = 93%
 
 Agents reach high rates because they send the same growing conversation with every call. But the two studies of agents for code give 50% and 93%, so the kind of application alone does not determine the rate. The rows count differently, for example over a session or over a turn, and should not be used as a ranking.
 
-A high rate can hide a large change. What the replica has to compute are the misses. In the pilot at IBM and Red Hat, a replacement of the engines lowered the rate from 95.9% to 90.8% [Day 2 with llm-d: Measurements from Production, The deployment changes while it serves], because each engine took its cache with it. The rate fell by 5 points, and the share of tokens to compute rose from 4.1% to 9.2%, to more than twice the work.What a lower hit rate costs \| Hit rate of 95.9%: 4.1% of the prompt tokens are computed \| Hit rate of 90.8%: 9.2% \| 9.2 ÷ 4.1 = 2.2 times the work
+A high rate can hide a large change. What the replica has to compute are the misses. In the pilot at IBM and Red Hat, a replacement of the engines lowered the rate from 95.9% to 90.8% [Day 2 with llm-d: Measurements from Production, The deployment changes while it serves], because each engine took its cache with it. The rate fell by 5 points, and the share of tokens to compute rose from 4.1% to 9.2%, to more than twice the work.
 
-Observe the share of input that is not found. If the hit rate falls from 96% to 91%, the prefill has more than twice as much to compute.
+> **Calculation.** What a lower hit rate costs: Hit rate of 95.9%: 4.1% of the prompt tokens are computed; Hit rate of 90.8%: 9.2%; 9.2 ÷ 4.1 = 2.2 times the work
+
+**To remember.** Observe the share of input that is not found. If the hit rate falls from 96% to 91%, the prefill has more than twice as much to compute.
 
 ### What destroys a hit
 
@@ -260,7 +289,7 @@ A stored beginning is valid only up to the first token that differs. All tokens 
 
 A fifth cause lies in the service and not in the prompt: the next message can reach another replica, which does not have the cache. Lecture 7.6 treats this problem.
 
-Put what never changes at the beginning of a prompt and what changes at the end. Do not cut the beginning of a conversation at each message.
+**To remember.** Put what never changes at the beginning of a prompt and what changes at the end. Do not cut the beginning of a conversation at each message.
 
 Pictures in the prompt
 
@@ -268,7 +297,7 @@ The cache of a picture can be reused like that of text, with one precaution. All
 
 Agents that look at a screen after each action fill the cache quickly. A screenshot of 1920 × 1080 pixels has 2,691 tokens in the model of Lecture 3.5 §1. In our example, they would occupy 0.88 GB. If only the last few screenshots are kept in the context, the removal of an old one has the effect of truncation.
 
-The key of a stored picture has to contain the picture itself, and not only its place in the prompt.
+**To remember.** The key of a stored picture has to contain the picture itself, and not only its place in the prompt.
 
 Shared text that is not at the beginning
 
@@ -276,7 +305,7 @@ A system that searches documents places several passages into the prompt, in cha
 
 CacheBlend uses the stored caches nevertheless and computes a small part of the tokens again to correct them [Yao et al. 2024a, Abstract]. According to the authors, less than 15% is typically enough for answers of the same quality [Yao et al. 2024a, 1. Introduction]. They tested three open models in 2024, with four data sets, two for questions and two for summaries [Yao et al. 2024a, 7.1. Setup]. In contrast to the reuse of a beginning, this is an approximation, and its quality has to be tested for each application.
 
-The reuse of a beginning does not change the result, apart from rounding. The reuse of a passage in another place is an approximation.
+**To remember.** The reuse of a beginning does not change the result, apart from rounding. The reuse of a passage in another place is an approximation.
 
 Models with a recurrent state
 
@@ -284,7 +313,7 @@ In a hybrid model, some layers summarise the past in a state of fixed size (see 
 
 How often copies are saved is a compromise. In a test by the vLLM project and AMD with Kimi K3, an additional copy after every 7,168 tokens raised the hit rate from 91.4% to 95.6% and the throughput by 33% [vLLM and AMD 2026, KV cache on NVMe, What it took: three lessons], at eight sessions. But copies also occupy space: even without this addition they were more than half of the data written to the disks [vLLM and AMD 2026, KV cache on NVMe, What it took: three lessons].
 
-A state can be reused only at saved positions. More copies mean more hits and more memory.
+**To remember.** A state can be reused only at saved positions. More copies mean more hits and more memory.
 
 ### The price of cached tokens
 
@@ -321,9 +350,9 @@ DeepSeek describes periods of days for its own service (§4), which are not a co
 
 The tables do not rank the offers. The models differ in quality and in their basic price, and a ratio says nothing about how often the cache is found.
 
-Compare providers by the cost of your own traffic. It depends on the hit rate, on the pauses between requests, and on charges for writing, and not only on the price of a cached token.
+**To remember.** Compare providers by the cost of your own traffic. It depends on the hit rate, on the pauses between requests, and on charges for writing, and not only on the price of a cached token.
 
-The discount for cached input depends on the provider, the date, and the pause since the last request. Check the conditions before you calculate with it.
+**To remember.** The discount for cached input depends on the provider, the date, and the pause since the last request. Check the conditions before you calculate with it.
 
 ### Who may share a cache
 
@@ -347,9 +376,9 @@ A survey in a paper of 2026 gives the scope at five providers and in vLLM (Penna
 
 Separation costs reuse. The authors propose to separate only beginnings whose use by several customers looks suspicious. They report up to 70% more reuse and up to 30% lower latency than with full separation of users [Pennas et al. 2026, Abstract]. These are the best cases of the developers. The method also has to recognise a suspicious use, whereas full separation does not depend on such a judgement.
 
-Full separation is simple and costs some reuse. Finer rules regain a part of it and need their own review of security.
+**To remember.** Full separation is simple and costs some reuse. Finer rules regain a part of it and need their own review of security.
 
-Decide who may share a cache before you activate reuse. Separate customers by default, and let an organisation share only what its members may know of each other.
+**To remember.** Decide who may share a cache before you activate reuse. Separate customers by default, and let an organisation share only what its members may know of each other.
 
 ## 4. Slower stores
 
@@ -373,23 +402,27 @@ A separate storage cluster has a further advantage. Every machine can read every
 
 These choices fit the rule of §2. The cache of this model is small and contains many operations in each byte, so it is worth keeping for a long time and is loaded quickly. DeepSeek-V3 has 79 times as many bytes for each token, and our example 368 times. Such models would need a store that is larger in the same proportion. All statements are those of the operator.
 
-Place each part of a cache by the period for which it remains useful. A store that all machines can read also survives the failure of a single one.
+**To remember.** Place each part of a cache by the period for which it remains useful. A store that all machines can read also survives the failure of a single one.
 
 ### Host memory or disks
 
 How large must a store be? It receives new caches continuously, and when it is full, the oldest are removed. The time that a cache survives is therefore the capacity divided by the rate of writing.
 
-The vLLM project and AMD measured both quantities in November 2026, for Kimi K3 on 16 GPUs with recorded sessions of an agent for code. At the highest load, the store received 3.5 TB an hour [vLLM and AMD 2026, KV cache on NVMe, What it costs: DRAM per TB held, NVMe per TB written]. A store of 1.8 TB thus kept a cache for about 31 minutes (vLLM and AMD 2026, KV cache on NVMe).How long a store keeps a cache \| 1.8 TB ÷ 3.5 TB an hour = 31 minutes This is enough for a tool and for most users who read an answer. A larger store finds more, but in one analysis the gain decreased. For a sample from the service Kimi, a capacity 50 times as large raised the hit rate from 34% to 55%, and still more capacity brought little [Qin et al. 2024, Section 4.2 Statistical Features]. The authors warn that this does not show that larger stores are unnecessary [Qin et al. 2024, Section 4.2 Statistical Features], because the sample contains only a part of the traffic.
+The vLLM project and AMD measured both quantities in November 2026, for Kimi K3 on 16 GPUs with recorded sessions of an agent for code. At the highest load, the store received 3.5 TB an hour [vLLM and AMD 2026, KV cache on NVMe, What it costs: DRAM per TB held, NVMe per TB written]. A store of 1.8 TB thus kept a cache for about 31 minutes (vLLM and AMD 2026, KV cache on NVMe). This is enough for a tool and for most users who read an answer. A larger store finds more, but in one analysis the gain decreased. For a sample from the service Kimi, a capacity 50 times as large raised the hit rate from 34% to 55%, and still more capacity brought little [Qin et al. 2024, Section 4.2 Statistical Features]. The authors warn that this does not show that larger stores are unnecessary [Qin et al. 2024, Section 4.2 Statistical Features], because the sample contains only a part of the traffic.
+
+> **Calculation.** How long a store keeps a cache: 1.8 TB ÷ 3.5 TB an hour = 31 minutes
 
 The vLLM project and AMD also compared a store of 1.8 TB in the memory of the hosts with one of equal size on disks. On these sessions, the throughput differed by less than 1% [vLLM and AMD 2026, KV cache on NVMe, At the same size, NVMe matched DRAM]. This holds for the settings that the authors chose in the end. With the default size of the files on disk, the variant with disks had been 13% behind [vLLM and AMD 2026, KV cache on NVMe, What it took: three lessons]. Two reasons explain why the slower medium did not matter. The hit rate depends on the capacity and on what is removed, not on the medium [vLLM and AMD 2026, KV cache on NVMe, Why NVMe keeps up]. And under load, a cache was loaded while its request waited for the prefill anyway.
 
 Without a queue, the difference is visible. In a test with single requests, another model, and a beginning of 128K tokens, the first token came after 0.45 s from the host, 0.84 s from disks, and 7.7 s when everything was computed again [vLLM and AMD 2026, KV cache on NVMe, Why NVMe keeps up]. Both stores were far better than none.
 
-The comparison has a limit that its authors state. The memory of the GPUs held most of the reused tokens, so the store supplied only 1% to 16% of the input [vLLM and AMD 2026, KV cache on NVMe, At the same size, NVMe matched DRAM]. A load in which the store supplies most of the input was not compared [vLLM and AMD 2026, KV cache on NVMe, Limits]. Kimi K3 also has a small cache, about 14 KB for each token [vLLM and AMD 2026, KV cache on NVMe, Limits] in 8 bits, without the saved recurrent states. In our example, with 23 times as many bytes in 16 bits, loading from disks takes 0.75 s at the rates of the background table, not much less than the lower bound of 1.16 s for computing again.Loading the conversation from disks \| Four GPUs with 3.6 GB/s each: 14.4 GB/s \| 10.7 GB ÷ 14.4 GB/s = 0.75 s, compared with 1.16 s for computing it again It still leaves the arithmetic of the GPUs to others.
+The comparison has a limit that its authors state. The memory of the GPUs held most of the reused tokens, so the store supplied only 1% to 16% of the input [vLLM and AMD 2026, KV cache on NVMe, At the same size, NVMe matched DRAM]. A load in which the store supplies most of the input was not compared [vLLM and AMD 2026, KV cache on NVMe, Limits]. Kimi K3 also has a small cache, about 14 KB for each token [vLLM and AMD 2026, KV cache on NVMe, Limits] in 8 bits, without the saved recurrent states. In our example, with 23 times as many bytes in 16 bits, loading from disks takes 0.75 s at the rates of the background table, not much less than the lower bound of 1.16 s for computing again. It still leaves the arithmetic of the GPUs to others.
+
+> **Calculation.** Loading the conversation from disks: Four GPUs with 3.6 GB/s each: 14.4 GB/s; 10.7 GB ÷ 14.4 GB/s = 0.75 s, compared with 1.16 s for computing it again
 
 The decision therefore depends on the period for which caches should survive. The memory of the host is suitable for minutes, disks for hours and days.
 
-Divide the capacity of a store by its rate of writing. The result has to be longer than the pauses after which conversations continue.
+**To remember.** Divide the capacity of a store by its rate of writing. The result has to be longer than the pauses after which conversations continue.
 
 Prices of the two stores, November 2026
 
@@ -400,19 +433,21 @@ Memory is paid for by capacity. Disks wear out, so they are paid for by capacity
 
 Below about 24 minutes, host memory was the cheaper store [vLLM and AMD 2026, KV cache on NVMe, What it costs: DRAM per TB held, NVMe per TB written]. This is a calculation for one load. It omits power, space, and the servers that hold the disks [vLLM and AMD 2026, KV cache on NVMe, What it costs: DRAM per TB held, NVMe per TB written], and a store that keeps a day was not tested.
 
-Choose disks by the data that they have to accept, and not only by capacity. A small number of disks under a high rate of writing is worn out within months.
+**To remember.** Choose disks by the data that they have to accept, and not only by capacity. A small number of disks under a high rate of writing is worn out within months.
 
 ### Loading once or at every step
 
 Up to now, a slow store held caches of conversations that paused. Could it also hold those of running requests, so that more of them fit into the replica?
 
-A decode step reads the complete cache of each running request. From the memory of the GPUs, this takes 0.80 ms for our conversation. From the host it takes 42 ms, longer than the complete step of a full replica.Reading the cache at every step \| From GPU memory: 10.7 GB ÷ 13.4 TB/s = 0.80 ms \| From the host: 10.7 GB ÷ 256 GB/s = 42 ms \| 3.35 TB/s ÷ 64 GB/s = 52 times as long
+A decode step reads the complete cache of each running request. From the memory of the GPUs, this takes 0.80 ms for our conversation. From the host it takes 42 ms, longer than the complete step of a full replica.
+
+> **Calculation.** Reading the cache at every step: From GPU memory: 10.7 GB ÷ 13.4 TB/s = 0.80 ms; From the host: 10.7 GB ÷ 256 GB/s = 42 ms; 3.35 TB/s ÷ 64 GB/s = 52 times as long
 
 Loading once at the start of a turn costs 42 ms for the whole answer, whereas reading from the host would cost 42 ms for every token. With ordinary attention, the cache of a running request therefore has to be in the memory of the GPU.
 
 The situation is different if the model reads only a part of the cache at each step, as in the sparse designs of Lecture 3.2 §3. The selected entries are moved to the GPU, and the others remain on the host. In a system called ECHO, eight GPUs performed the decode of DeepSeek-V3.2 in this way, with weights in 4 bits. With all requests sent at once and answers of 256 tokens, the authors measured up to 2.15 times the throughput of SGLang [ECHO: Efficient KV Cache Offloading with Lossless Prefetchin, Section 6.2 Token Generation Throughput], because more requests were running together. Without the limit on the length of the answers, the difference on single tasks lay between a gain of 27% and a loss of 2% [ECHO: Efficient KV Cache Offloading with Lossless Prefetchin, Section 6.2 Token Generation Throughput]. In a separate test with short texts, the time between tokens increased by 3% to 28% [ECHO: Efficient KV Cache Offloading with Lossless Prefetchin, Section 6.3 Inference Latency], most at a light load.
 
-Load a cache from a slow store once, before the first step of an answer. Reading it at every step is practical only for models that read a small part.
+**To remember.** Load a cache from a slow store once, before the first step of an answer. Reading it at every step is practical only for models that read a small part.
 
 #### Decode with the cache on disks (research level)
 
@@ -430,15 +465,19 @@ The measures described so far leave the cache as it is. The remaining two change
 
 ### The gain
 
-In FP8, the cache of our conversation has 5.4 GB. The replica holds 33 such conversations instead of 16. A step takes about as long as before, 23.7 ms, because the memory is full again.The example with an 8-bit cache \| One conversation: 5.37 GB, and 180 ÷ 5.37 = 33 conversations \| Step: (140 + 33 × 5.37) GB ÷ 13.4 TB/s = 23.7 ms \| Break-even pause: 2 × 19.4 = 39 s
+In FP8, the cache of our conversation has 5.4 GB. The replica holds 33 such conversations instead of 16. A step takes about as long as before, 23.7 ms, because the memory is full again.
+
+> **Calculation.** The example with an 8-bit cache: One conversation: 5.37 GB, and 180 ÷ 5.37 = 33 conversations; Step: (140 + 33 × 5.37) GB ÷ 13.4 TB/s = 23.7 ms; Break-even pause: 2 × 19.4 = 39 s
 
 The engine thus serves twice as many users at the same speed for each. If the number of users stayed the same, each step would be shorter instead, since less has to be read. All other quantities of this lecture improve as well: copies are twice as fast, a store holds twice as many conversations, and the break-even pause doubles.
 
-With four bits, the gain is a little less than a factor of four over 16 bits. The NVFP4 format needs one scale of 8 bits for each group of 16 numbers, 0.5625 bytes for each number in total [Accelerating Long-Context and Agentic Inference with NVFP4 K, NVFP4 KV Decode Attention Kernel Implementation].Bytes for a 4-bit cache \| 16 values: 8 bytes, and 1 byte for their scale \| 9 ÷ 16 = 0.56 bytes for each value, and 2 ÷ 0.5625 = 3.6 times less than 16 bits
+With four bits, the gain is a little less than a factor of four over 16 bits. The NVFP4 format needs one scale of 8 bits for each group of 16 numbers, 0.5625 bytes for each number in total [Accelerating Long-Context and Agentic Inference with NVFP4 K, NVFP4 KV Decode Attention Kernel Implementation].
+
+> **Calculation.** Bytes for a 4-bit cache: 16 values: 8 bytes, and 1 byte for their scale; 9 ÷ 16 = 0.56 bytes for each value, and 2 ÷ 0.5625 = 3.6 times less than 16 bits
 
 The kernel must use the format well. In a test by the vLLM project with Llama 3.1 8B on one H100, the time that each cached token adds to a step fell to 54% [The State of FP8 KV-Cache and Attention Quantization in vLLM, Single Request Benchmarking] with FP8, close to the ideal half. With TurboQuant, which stores values in 3 or 4 bits and keys in 3, 4, or 8, every variant had a lower throughput than 16 bits [A First Comprehensive Study of TurboQuant: Accuracy and Perf, Throughput], because the kernel first converts the cache back to 16 bits. The advantage appeared when memory was short. In a burst of requests to a 70B model on four H100s, the slowest first tokens came after less than 3.5 s [A First Comprehensive Study of TurboQuant: Accuracy and Perf, Serving Speed] and not after about 17 s, because fewer requests had to wait. FP8 was better in both respects. A smaller cache is not automatically a faster one.
 
-Half the bits allow twice as many conversations in the same memory. Whether the steps also become faster depends on the kernel.
+**To remember.** Half the bits allow twice as many conversations in the same memory. Whether the steps also become faster depends on the kernel.
 
 ### Tests of accuracy
 
@@ -465,7 +504,7 @@ They use different models and tests, so they do not rank the formats. Three obse
 
 **A model can be prepared for few bits.** DeepSeek did not convert the cache of a finished model. It introduced the 4-bit format during post-training [DeepSeek-AI et al. 2026b, Section 2.4 Efficient Architectural Extensions, ‘2.4.4 FP4 Main KV Cache’], so that the weights could adapt to the coarse numbers. The result does not show how models without such preparation tolerate the format.
 
-Test a smaller format at the longest context of the service and on its own tasks. An average over short tests can hide the loss of single facts.
+**To remember.** Test a smaller format at the longest context of the service and on its own tasks. An average over short tests can hide the loss of single facts.
 
 Why keys and values are grouped differently
 
@@ -477,7 +516,7 @@ The effect was large with two bits. In a test with questions in a dialogue, Llam
 
 A group of one channel can be closed only when several tokens have arrived. KIVI therefore keeps up to 128 recent tokens in full precision [Liu et al. 2024a, Section 4.1 Settings, ‘Models’]. This also helped in difficult calculations [Liu et al. 2024a, Section 3.3 KIVI : Algorithm and System Support, ‘Analysis’].
 
-Numbers that share a scale should have a similar size. In keys, these are the numbers of one channel, in values those of one token.
+**To remember.** Numbers that share a scale should have a similar size. In keys, these are the numbers of one channel, in values those of one token.
 
 #### Two and three bits in long texts (research level)
 
@@ -487,7 +526,7 @@ Its authors compared both methods on a model of 7 billion parameters at 32K toke
 
 An easier test on this model showed nothing of the loss. The last configuration found a hidden password in a text of 32K tokens every time [Hooper et al. 2024, Table 2]. In the prediction of ordinary text (perplexity), the same method was less than 0.5 worse than 16 bits [Hooper et al. 2024, Section 4.1 Main Evaluation] on other LLaMA models. On a model with 70 billion parameters, however, the same 2-bit method found the password in only 74% of the cases [Hooper et al. 2024, Table 2] at this length, compared with 100% in 16 bits. We conclude that neither the password on a small model nor the perplexity is sufficient to accept a compressed cache. The comparison was made by the authors of one of the methods, with models of 2023. We know no such test with two bits on a large current model at 128K tokens.
 
-Finding one fact in a long text is an easy test. Methods that pass it can still lose a third of the score in tasks with several facts.
+**To remember.** Finding one fact in a long text is an easy test. Methods that pass it can still lose a third of the score in tasks with several facts.
 
 ## 6. Dropping tokens
 
@@ -505,7 +544,7 @@ The last way to a smaller cache is to store fewer tokens. If a model hardly atte
 
 Reported savings are high, for example 88% of the cache on the test LongBench with full performance [Cai et al. 2024b, Abstract] for the method PyramidKV. They hold for the tested models of 2023 and 2024, for the lengths of the tests, and usually for one question after each text.
 
-Methods for dropping tokens guess the importance of a token from the attention that it has received so far. The guess is best for one known question.
+**To remember.** Methods for dropping tokens guess the importance of a token from the attention that it has received so far. The guess is best for one known question.
 
 ### The next question
 
@@ -517,13 +556,15 @@ Quest itself keeps all tokens and reads only the blocks that appear important fo
 
 A dropped token has a second disadvantage. A cache from which one request has removed tokens is no longer the cache of the text. Other requests with the same beginning cannot use it without inheriting the loss, so dropping competes with the reuse of §3.
 
-The next question decides which tokens matter, and it is not yet known. Drop tokens only in tasks with one question, or where the original text can be read again.
+**To remember.** The next question decides which tokens matter, and it is not yet known. Drop tokens only in tasks with one question, or where the original text can be read again.
 
 ### Blocks that stay occupied
 
 Even a perfect choice of tokens does not guarantee that memory becomes free. The engine allocates and releases blocks, and a block can be released only when it is completely empty [NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems].
 
-Our conversation occupies 2,048 blocks of 16 tokens. We drop 90% of its tokens, at random positions. A block becomes empty only if all of its 16 tokens are among the dropped ones. The probability is 0.9 multiplied by itself 16 times, or 18.5%. So 379 blocks become free, and 1,669 stay occupied, most of them by one or two tokens.Blocks that become free \| Every token of a block must be dropped: 0.9 to the power of 16 = 0.185 \| 18.5% of 2,048 blocks are about 379 \| Blocks of 64 tokens: 0.9 to the power of 64 = 0.1%
+Our conversation occupies 2,048 blocks of 16 tokens. We drop 90% of its tokens, at random positions. A block becomes empty only if all of its 16 tokens are among the dropped ones. The probability is 0.9 multiplied by itself 16 times, or 18.5%. So 379 blocks become free, and 1,669 stay occupied, most of them by one or two tokens.
+
+> **Calculation.** Blocks that become free: Every token of a block must be dropped: 0.9 to the power of 16 = 0.185; 18.5% of 2,048 blocks are about 379; Blocks of 64 tokens: 0.9 to the power of 64 = 0.1%
 
 The random positions are an assumption. Real methods keep tokens in groups, which leaves more blocks empty, and many choose different tokens in each head, which leaves fewer.
 
@@ -533,7 +574,7 @@ There are two remedies. Tokens can be dropped in runs that fill whole blocks, an
 
 The same group points out that a published saving of 90% had been measured with contiguous arrays outside a serving engine [NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems; NVIDIA Efficient AI lab, KV cache compression blog, 2. The Existing Methods — and Two Infrastructure Problems]. The measurements of SnapKV, DuoAttention, and H2O that we read were not made in an engine with blocks either. The group has an interest in this argument, since it proposes a remedy. The rule about blocks can be verified without its data.
 
-Memory is released in blocks. Ask of every method that drops tokens how many blocks became free in a serving engine.
+**To remember.** Memory is released in blocks. Ask of every method that drops tokens how many blocks became free in a serving engine.
 
 Positions after tokens were dropped
 
@@ -543,7 +584,7 @@ StreamingLLM numbers them anew, because the text is much longer than any that th
 
 For the same reason, a cache cannot simply be moved to another place in a prompt, even if the text is the same (§3).
 
-A rotated key belongs to one position. An engine that wants to move tokens has to store the keys before rotation or rotate them again.
+**To remember.** A rotated key belongs to one position. An engine that wants to move tokens has to store the keys before rotation or rotate them again.
 
 ## 7. A plan for one service
 
@@ -566,7 +607,7 @@ Two parts of this plan follow from §2: caches stay during a typical tool call, 
 
 The order can change. A service that summarises single documents has no later turns. Reuse then brings little, and dropping tokens after the prompt carries less risk.
 
-First use the measures that return the same cache. Then test the ones that change it, with the longest inputs that the service allows.
+**To remember.** First use the measures that return the same cache. Then test the ones that change it, with the longest inputs that the service allows.
 
 ## 8. Summary
 

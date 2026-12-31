@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/pinn-cardio/posts/hc1-clinical-questions/ · Version 0.11 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Zhu et al. 2026a, Section 2.1 Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how to judge a number that a program computes from a patient’s scan. It follows one made-up patient with a narrowed coronary artery, separates what was measured from what was assumed, and defines the levels of evidence for the whole series. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with worked numbers), or Research (the same text as Mechanism, because this first lecture has no harder part of its own). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture opens the series on cardiovascular medicine and engineering. It assumes no medical knowledge, and only a general idea of what a neural network is. Nothing in it is medical advice.*
+Text in square brackets, such as [Zhu et al. 2026a, Section 2.1 Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how to judge a number that a program computes from a patient’s scan. It follows one made-up patient with a narrowed coronary artery, separates what was measured from what was assumed, and defines the levels of evidence for the whole series. The lecture opens the series on cardiovascular medicine and engineering. It assumes no medical knowledge, and only a general idea of what a neural network is. Nothing in it is medical advice.*
 
 ## Introduction
 
@@ -31,9 +32,7 @@ The number itself is only one of the five lines. Two of the others are easily ov
 
 **Outline.** §1 presents three ways to compute the pressure ratio and what each has been compared with. §2 separates three tasks that a learned model can have. §3 returns to the lines “measured” and “assumed” and asks which assumption decides about the result. §4 defines six levels of evidence. Lectures 2 to 9 refer to them in plain words, and Lecture 10 uses their numbers. §5 contains the main calculation, which translates a published agreement into the difference to expect in one patient. §6 asks how much time a faster step saves, and §7 what a wrong answer costs and which patients the studies leave out.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Before you judge a method, fill in the five lines: decision, measured, assumed, computed, compared with. A line that cannot be filled in from the paper shows where to be careful.
+**To remember.** Before you judge a method, fill in the five lines: decision, measured, assumed, computed, compared with. A line that cannot be filled in from the paper shows where to be careful.
 
 ## 1. One narrowing, three ways to compute it
 
@@ -49,7 +48,7 @@ All three ways begin with the same step. The inner channel of the arteries is tr
 
 **The network** solves no equation when it is used. An example was published in 2016 by nine authors, who all gave an address at the company Siemens. They let a solver compute the ratio in a large number of artificial coronary arteries and trained a network on the results [Itu et al. 2016 (abstract), ¶4]. Such a network is called a surrogate, a fast copy of a solver. It has seen pairs of shapes and computed ratios, and no measured pressure.
 
-Find out what the training values of a network were. If they were computed, the network has learned to imitate a solver, together with the assumptions of that solver.
+**To remember.** Find out what the training values of a network were. If they were computed, the network has learned to imitate a solver, together with the assumptions of that solver.
 
 ### Two comparisons of the same network
 
@@ -57,7 +56,9 @@ The authors tested the network on 87 patients with 125 narrowings, in two ways. 
 
 The first comparison was with the solver from which the network had learned. The correlation, a number that is 1 when all points lie on one rising line, was 0.9994 [Itu et al. 2016 (abstract), ¶4]. A correlation does not show whether the values themselves are equal, so it has to be read together with the differences. Their mean was −0.0008, with a spread of about 0.004 [Itu et al. 2016 (abstract), ¶4]. The network is therefore an almost exact copy.
 
-The second comparison was with the pressure wire in the same narrowings. In this lecture, a narrowing is called *significant* if the wire shows a ratio of 0.80 or less. Here the correlation was 0.73 [Itu et al. 2016 (abstract), ¶4]. The network recognised 82% of the significant narrowings [Itu et al. 2016 (abstract), ¶4] and classified 84% of the others correctly. In numbers of narrowings, it missed 7 of the 38 significant ones, and it raised a false alarm for 14 of the other 87 From the rates to the narrowings \| Missed: 38 × (1 − 0.816) = 7 \| False alarms: 87 × (1 − 0.839) = 14 \| Together: 21 of 125.
+The second comparison was with the pressure wire in the same narrowings. In this lecture, a narrowing is called *significant* if the wire shows a ratio of 0.80 or less. Here the correlation was 0.73 [Itu et al. 2016 (abstract), ¶4]. The network recognised 82% of the significant narrowings [Itu et al. 2016 (abstract), ¶4] and classified 84% of the others correctly. In numbers of narrowings, it missed 7 of the 38 significant ones, and it raised a false alarm for 14 of the other 87 .
+
+> **Calculation.** From the rates to the narrowings: Missed: 38 × (1 − 0.816) = 7; False alarms: 87 × (1 − 0.839) = 14; Together: 21 of 125
 
 The two results do not contradict each other. The first describes how well the network copies, and the second how well solver and network together describe the patient. The difference between 0.9994 and 0.73 cannot come from the copying, because the copy is nearly exact. It comes from what the network shares with its solver, namely the traced shape, the assumed flow, and the simplifications of the equations, and from the uncertainty of the wire itself. More training on the same solver removes none of this.
 
@@ -65,7 +66,7 @@ What does the network add, then? In a later registry, a collection of examined c
 
 For the made-up patient, the solver and its copy would give nearly the same 0.78. If the program shows 0.78 a second time by another method that uses the same shape and the same assumed flow, this does not confirm the first result.
 
-Ask of every learned result what the solver behind it gives with the same inputs, and what both give against a measurement. Agreement between a copy and its original says little about the patient.
+**To remember.** Ask of every learned result what the solver behind it gives with the same inputs, and what both give against a measurement. Agreement between a copy and its original says little about the patient.
 
 ## 2. What a learned model can do
 
@@ -87,7 +88,7 @@ The network of §1 has one particular task. In the other lectures of this series
 
 One product can combine several tasks. A program for the pressure ratio may use one network to trace the arteries and another to replace the solver. In that case each step needs its own test, and the whole needs one more.
 
-Determine first which of the three tasks a model has, because this tells you which comparison to look for. A test that suits one task, such as agreement with a solver, can leave the main error of another untested.
+**To remember.** Determine first which of the three tasks a model has, because this tells you which comparison to look for. A test that suits one task, such as agreement with a solver, can leave the main error of another untested.
 
 The questions of the other lectures
 
@@ -105,7 +106,7 @@ Each of the following lectures begins with one decision and the five lines of th
 | 9       | Can a wearable sensor follow the blood pressure, and what can a digital twin of one person predict?                | Estimate          |
 | 10      | How does a model reach clinical use, and how far has each application come?                                        | All three         |
 
-Compare the rows by their tasks and not by the organs. Methods and typical kinds of error often carry over from one organ to another when the task is the same. The size of the error does not, and has to be measured again.
+**To remember.** Compare the rows by their tasks and not by the organs. Methods and typical kinds of error often carry over from one organ to another when the task is the same. The size of the error does not, and has to be measured again.
 
 ## 3. Measured, assumed, computed
 
@@ -119,7 +120,7 @@ The CT scan shows where the blood can flow. It does not show how much blood flow
 
 A network that copies the solver contains the same assumptions, although it no longer shows them. The network of 2016, in the version used in a later study, receives 28 features of the coronary tree [Eberhard et al. 2020, FFR\<sub\>CT\</sub\>]. The assumed flow is not among the inputs that a user could change. It was fixed when the training examples were computed.
 
-List what the image shows and what it cannot show before you read the results. Whatever the solver needs and the image does not show was either measured in another way or assumed, also in a network that never mentions it.
+**To remember.** List what the image shows and what it cannot show before you read the results. Whatever the solver needs and the image does not show was either measured in another way or assumed, also in a network that never mentions it.
 
 ### The assumption that sets the scale
 
@@ -127,17 +128,23 @@ Not every assumption matters equally. For some, a moderate change hardly alters 
 
 In the made-up patient, the solver was given a certain maximal flow and found a ratio of 0.78. The narrowing thus takes away 22% of the pressure in the aorta. How much would it take away if the true flow through the narrowing were 20% smaller, for example because the small vessels of the muscle are diseased and cannot widen fully?
 
-The loss of pressure in a narrowing has two parts. The friction at the wall grows in proportion to the flow. The part that is lost in the eddies behind the narrowing grows with the square of the flow. The true mixture depends on the shape, but it lies between the two extremes. If all of the loss were in proportion to the flow, the ratio would become 0.82. If all of it grew with the square, the ratio would become 0.86 The ratio at another assumed flow \| Loss of pressure at the first flow: 1 − 0.78 = 0.22 of the pressure in the aorta \| All of the loss in proportion to the flow: 0.22 × 0.8 = 0.176, ratio 0.82 \| All of the loss with the square of the flow: 0.22 × 0.8² = 0.141, ratio 0.86. In both cases the result has moved from below 0.80 to above 0.80, although the image and the narrowing are the same.
+The loss of pressure in a narrowing has two parts. The friction at the wall grows in proportion to the flow. The part that is lost in the eddies behind the narrowing grows with the square of the flow. The true mixture depends on the shape, but it lies between the two extremes. If all of the loss were in proportion to the flow, the ratio would become 0.82. If all of it grew with the square, the ratio would become 0.86 . In both cases the result has moved from below 0.80 to above 0.80, although the image and the narrowing are the same.
 
-Figure 1 shows this dependence for other flows. The ratio of this patient already reaches 0.80 when the flow is between 5% and 9% smaller than assumed. The error can also have the other direction: a true flow larger than assumed can move a ratio from above 0.80 to below it. A result of 0.60 would stay below the limit at a flow 20% smaller, between 0.68 and 0.74 A ratio of 0.60 at a flow 20% smaller \| All of the loss in proportion to the flow: 1 − 0.40 × 0.8 = 0.68 \| All of the loss with the square of the flow: 1 − 0.40 × 0.8² = 0.74, because it is far from it. The importance of an assumption thus depends on the distance between the result and the limit of the decision. Lecture 4 carries out a similar calculation for the resistance of the small vessels.
+> **Calculation.** The ratio at another assumed flow: Loss of pressure at the first flow: 1 − 0.78 = 0.22 of the pressure in the aorta; All of the loss in proportion to the flow: 0.22 × 0.8 = 0.176, ratio 0.82; All of the loss with the square of the flow: 0.22 × 0.8² = 0.141, ratio 0.86
 
-Close to the limit, the measured shape matters as well. At a given flow, the loss of pressure falls roughly with the fourth power of the diameter. A channel that is 5% wider than traced, a value chosen by us, would therefore also give a ratio of about 0.82 The ratio with a wider channel \| Loss with a channel 5% wider: 0.22 ÷ 1.05⁴ = 0.18 \| Ratio: 1 − 0.18 = 0.82. Which of the two errors matters more depends on how large each can be in practice.
+Figure 1 shows this dependence for other flows. The ratio of this patient already reaches 0.80 when the flow is between 5% and 9% smaller than assumed. The error can also have the other direction: a true flow larger than assumed can move a ratio from above 0.80 to below it. A result of 0.60 would stay below the limit at a flow 20% smaller, between 0.68 and 0.74 , because it is far from it. The importance of an assumption thus depends on the distance between the result and the limit of the decision. Lecture 4 carries out a similar calculation for the resistance of the small vessels.
+
+> **Calculation.** A ratio of 0.60 at a flow 20% smaller: All of the loss in proportion to the flow: 1 − 0.40 × 0.8 = 0.68; All of the loss with the square of the flow: 1 − 0.40 × 0.8² = 0.74
+
+Close to the limit, the measured shape matters as well. At a given flow, the loss of pressure falls roughly with the fourth power of the diameter. A channel that is 5% wider than traced, a value chosen by us, would therefore also give a ratio of about 0.82 . Which of the two errors matters more depends on how large each can be in practice.
+
+> **Calculation.** The ratio with a wider channel: Loss with a channel 5% wider: 0.22 ÷ 1.05⁴ = 0.18; Ratio: 1 − 0.18 = 0.82
 
 **Figure 1.** The image fixes the shape, and the assumed flow decides on which side of 0.80 the ratio lies. The upper part shows what was measured, assumed, computed, and used for comparison. The lower part shows the ratio of the made-up patient for other values of the assumed flow, with a band between the two extreme laws for the loss of pressure. *Try:* move the assumed flow and find the point at which the whole band lies above 0.80. *Simplified:* one narrowing, the pressure in the aorta unchanged, and no other losses along the artery.
 
 This does not mean that the computed ratio is useless. The rules for the flow are meant to be right on average for the groups from which they were taken, and the comparison with the wire in §1 includes their errors. It means that a precise shape does not make the result precise, and that a patient who differs from the group, here in the small vessels, can receive a wrong value without any warning in the image.
 
-Look for an assumption that sets the scale of the result. Change it, and also the measured inputs, each by an amount that is plausible for the patients concerned, and see which change moves the result most. The effort belongs to that input, because a finer solver or a larger network does not correct it.
+**To remember.** Look for an assumption that sets the scale of the result. Change it, and also the measured inputs, each by an amount that is plausible for the patients concerned, and see which change moves the result most. The effort belongs to that input, because a finer solver or a larger network does not correct it.
 
 ## 4. Levels of evidence
 
@@ -168,7 +175,7 @@ Figure 2 shows the examples in their order. The network of 2016 appears twice, w
 
 **Figure 2.** The comparison decides the level. The same network, tested on the same 125 narrowings, stands on level 1 with its agreement with the solver and on level 4 with its agreement with the wire. *Try:* choose one of the other examples and see which levels it occupies. *Simplified:* one example for each level, and no statement about how good the results were. A level says what a result was compared with, not that the study was good or that the test was passed well.
 
-Assign the level to the single result, by asking what stood on the other side of the comparison. Then read the result itself and the number of patients. The level says which question was tested, and not how much was learned: an excellent result on level 1 does not show agreement with patients, and a result on level 4 in a small group of patients can leave the answer open.
+**To remember.** Assign the level to the single result, by asking what stood on the other side of the comparison. Then read the result itself and the number of patients. The level says which question was tested, and not how much was learned: an excellent result on level 1 does not show agreement with patients, and a result on level 4 in a small group of patients can leave the answer open.
 
 ### Four rules for difficult cases
 
@@ -189,9 +196,9 @@ These rules settle cases that occur in the later lectures.
 - **No comparison, no level.** A computed value that was compared with nothing, or only with values published for other patients, has no level.
 - **Dates.** A clearance is given with its date and the document that states it, because the version and the permitted use can change.
 
-For a doubtful case, ask whether the reference could have shown the error in question. A reference that shares the recording, the processing, or the assumptions of the method shares their errors as well.
+**To remember.** For a doubtful case, ask whether the reference could have shown the error in question. A reference that shares the recording, the processing, or the assumptions of the method shares their errors as well.
 
-Four questions settle most cases: what was the reference, was it measured or computed, had the model seen these data, and had it seen these patients?
+**To remember.** Four questions settle most cases: what was the reference, was it measured or computed, had the model seen these data, and had it seen these patients?
 
 ### Trials of a strategy
 
@@ -201,7 +208,7 @@ The TARGET trial in six Chinese hospitals is an example with a learned ratio. It
 
 Such a trial can succeed although the number is inaccurate in many patients, for example if the usual care refers many patients without need. It can also fail although the number is accurate, if doctors do not act on it. Accuracy and benefit are therefore two questions, and a decision about introducing a method needs both.
 
-For a trial, note what the two groups did and which event was counted. A favourable result supports the whole procedure in comparison with that usual care. It does not tell how close the computed number was to the measured one.
+**To remember.** For a trial, note what the two groups did and which event was counted. A favourable result supports the whole procedure in comparison with that usual care. It does not tell how close the computed number was to the measured one.
 
 ## 5. Agreement in single patients
 
@@ -223,7 +230,11 @@ $$
 \text{standard deviation} = \frac{7.62 + 6.46}{3.92} \approx 3.6 \text{ points.}
 $$
 
-The 3.6 points describe how much the difference between the shortened and the complete recording varies among the 355 people, each scanned once Standard deviation of the difference between the two values \| Width between the limits: 7.62 + 6.46 = 14.08 points \| The limits lie 1.96 standard deviations on each side: 14.08 ÷ 3.92 = 3.6 points \| Half of the width: 7.0 points. They do not show how much it would vary if the same person were examined repeatedly. Half of the width is 7 points. Hence in about 1 person in 20 the two values are more than about 7 points apart, with the small bias included. A difference of more than 5 points occurs in about one person in six Patients with a difference of more than 5 points \| Normal differences with mean 0.58 and standard deviation 3.6 \| Above +5: 11%, below −5: 6%, together about 17%.
+The 3.6 points describe how much the difference between the shortened and the complete recording varies among the 355 people, each scanned once . They do not show how much it would vary if the same person were examined repeatedly. Half of the width is 7 points. Hence in about 1 person in 20 the two values are more than about 7 points apart, with the small bias included. A difference of more than 5 points occurs in about one person in six .
+
+> **Calculation.** Standard deviation of the difference between the two values: Width between the limits: 7.62 + 6.46 = 14.08 points; The limits lie 1.96 standard deviations on each side: 14.08 ÷ 3.92 = 3.6 points; Half of the width: 7.0 points
+
+> **Calculation.** Patients with a difference of more than 5 points: Normal differences with mean 0.58 and standard deviation 3.6; Above +5: 11%, below −5: 6%, together about 17%
 
 What this means depends on the distance to the limit of the decision. A value of 65% from the shortened recording lies 15 points above the limit of 50%, and a difference of 7 points changes nothing. A value of 54% is different, because a difference of 5 points, which is not rare, can place the value of the complete recording below 50%. The same accuracy is sufficient for the first person and insufficient for the second.
 
@@ -231,17 +242,19 @@ This assumes that the differences are about equally large for weak and for healt
 
 The calculation describes only what the shortening of the recording adds. If the same person were scanned again on another day, the value would vary too, and the paper does not report by how much. A scan that is really shorter could also differ from one that was thinned by the computer. The 3.6 points are therefore no measure of the total uncertainty of the method.
 
-Divide the width between the limits of agreement by 3.92 to obtain the standard deviation of the differences among patients. For a single result, first correct for the bias (subtract it, if the differences were taken as new method minus reference), and then compare about twice the standard deviation with the distance between this result and the limit of the decision. This holds if the differences are roughly normal and equally large near the limit.
+**To remember.** Divide the width between the limits of agreement by 3.92 to obtain the standard deviation of the differences among patients. For a single result, first correct for the bias (subtract it, if the differences were taken as new method minus reference), and then compare about twice the standard deviation with the distance between this result and the limit of the decision. This holds if the differences are roughly normal and equally large near the limit.
 
 ### What a correlation adds
 
 The same study reports a correlation of 0.9767 for the same values. This sounds more impressive than 3.6 points, but it contains less information. A correlation compares the differences between the two methods with the differences between the patients. If the group contains very different patients, even clearly deviating values lie close to one line, and the correlation is high.
 
-The published numbers allow an estimate of how large this effect is here. If the difference between the methods does not depend on the value itself, a correlation of 0.9767 and a standard deviation of 3.6 points require that the ejection fractions in the group vary with a standard deviation of about 16 points. Such a group contains both very weak and healthy hearts. In a more uniform group with a standard deviation of 8 points, the same network with the same differences would reach only 0.91 Spread of the group behind the correlation \| For differences that do not depend on the value: r = s ÷ √(s² + 3.6²), with s for the standard deviation of the ejection fraction in the group \| r = 0.9767 gives s = 16 points \| s = 8 points gives r = 0.91. Nothing about the method would have changed. A correlation also does not show a bias: if the network gave 10 points too much for every person, the correlation would be the same.
+The published numbers allow an estimate of how large this effect is here. If the difference between the methods does not depend on the value itself, a correlation of 0.9767 and a standard deviation of 3.6 points require that the ejection fractions in the group vary with a standard deviation of about 16 points. Such a group contains both very weak and healthy hearts. In a more uniform group with a standard deviation of 8 points, the same network with the same differences would reach only 0.91 . Nothing about the method would have changed. A correlation also does not show a bias: if the network gave 10 points too much for every person, the correlation would be the same.
+
+> **Calculation.** Spread of the group behind the correlation: For differences that do not depend on the value: r = s ÷ √(s² + 3.6²), with s for the standard deviation of the ejection fraction in the group; r = 0.9767 gives s = 16 points; s = 8 points gives r = 0.91
 
 This is also why correlations from two studies cannot be ranked against each other, unless their groups are equally varied. For the network of §1, the correlation of 0.73 with the wire would likewise change if the same differences occurred in narrowings with more or less varied ratios. A comparison of two methods on the *same* patients does not have this problem. The MRI study contains one: for the same people and the same share of the data, a conventional reconstruction had limits of agreement of −9.9 and +42.2 points [Wang et al. 2025c, Clinical applicability of automated imaging phenotyping for diagnostic support], far wider than those of the network.
 
-Read a correlation as a statement about a method in a particular group. To compare two studies, use the differences in the units of the quantity, together with the spread of each group.
+**To remember.** Read a correlation as a statement about a method in a particular group. To compare two studies, use the differences in the units of the quantity, together with the spread of each group.
 
 ## 6. The time saved for the user
 
@@ -251,29 +264,39 @@ The most frequent argument for a learned copy of a solver is its speed. The fact
 
 ### One fast step in a slow analysis
 
-For the network of 2016, the authors measured 196 seconds for the solver and 2.4 seconds for the network [Itu et al. 2016 (abstract), ¶4] on the same workstation with eight processor cores. The flow step thus became 82 times faster Gain in the flow step \| 196.3 s ÷ 2.4 s = 82. The two agreed closely (see §1), but the abstract does not give the accuracy of the solver against the wire. The solver was already of the simplified kind [Javid and Hosseini 2024, HOW TO PERFORM FFRCT?], which helps to explain why it needed only about three minutes.
+For the network of 2016, the authors measured 196 seconds for the solver and 2.4 seconds for the network [Itu et al. 2016 (abstract), ¶4] on the same workstation with eight processor cores. The flow step thus became 82 times faster . The two agreed closely (see §1), but the abstract does not give the accuracy of the solver against the wire. The solver was already of the simplified kind [Javid and Hosseini 2024, HOW TO PERFORM FFRCT?], which helps to explain why it needed only about three minutes.
 
-Before this step, the arteries have to be traced. In a later study with a program that contained this network, one reader needed 28 minutes on average for each patient [Eberhard et al. 2020, FFR\<sub\>CT\</sub\>] to build the coronary tree with the help of the program. If we assume that this work takes equally long whether a solver or a network follows, the analysis lasts 31.3 minutes with the solver and 28.0 minutes with the network. It becomes 1.12 times faster Gain in the analysis of one scan, from two studies \| Before: 28 min + 196.3 s = 31.3 min \| After: 28 min + 2.4 s = 28.0 min \| 31.3 ÷ 28.0 = 1.12, or 10% less time.
+> **Calculation.** Gain in the flow step: 196.3 s ÷ 2.4 s = 82
 
-Even a flow step that takes no time at all would not help further. The 28 minutes remain, and they limit the gain to 1.12 Upper limit of the gain \| Flow step at no cost: 31.3 min ÷ 28 min = 1.12. In general, a step that takes only a small share of the time can save no more than this share, however fast it becomes. This also holds for many patients, because the arteries of each one have to be traced. Figure 3 shows the two cases.
+Before this step, the arteries have to be traced. In a later study with a program that contained this network, one reader needed 28 minutes on average for each patient [Eberhard et al. 2020, FFR\<sub\>CT\</sub\>] to build the coronary tree with the help of the program. If we assume that this work takes equally long whether a solver or a network follows, the analysis lasts 31.3 minutes with the solver and 28.0 minutes with the network. It becomes 1.12 times faster .
+
+> **Calculation.** Gain in the analysis of one scan, from two studies: Before: 28 min + 196.3 s = 31.3 min; After: 28 min + 2.4 s = 28.0 min; 31.3 ÷ 28.0 = 1.12, or 10% less time
+
+Even a flow step that takes no time at all would not help further. The 28 minutes remain, and they limit the gain to 1.12 . In general, a step that takes only a small share of the time can save no more than this share, however fast it becomes. This also holds for many patients, because the arteries of each one have to be traced. Figure 3 shows the two cases.
+
+> **Calculation.** Upper limit of the gain: Flow step at no cost: 31.3 min ÷ 28 min = 1.12
 
 **Figure 3.** Most of the time belongs to the work of the reader, so a faster flow step hardly shortens the analysis. The bars show the time for one patient with the solver and with the network. *Try:* reduce the work of the reader and see when the flow step begins to matter. *Simplified:* the times of the flow step and of the reader come from two different studies, the reader is assumed to need equally long in both cases, and waiting and transfer of data are left out.
 
-The two times come from different studies, so the 1.12 is our estimate and not a measured value. A direct comparison exists, which we know only through a review. It reports 40.5 minutes with the network and 43.4 minutes with the solver [Bednarek et al. 2025, ‘Overview of AI solutions’], a factor of 1.07 Gain in the second study \| 43.4 min ÷ 40.5 min = 1.07. The review does not say which steps these times contain, how many patients were examined, or on which computers, and it gives no values for the accuracy in this study. The length of the times suggests that the work of the reader is included.
+The two times come from different studies, so the 1.12 is our estimate and not a measured value. A direct comparison exists, which we know only through a review. It reports 40.5 minutes with the network and 43.4 minutes with the solver [Bednarek et al. 2025, ‘Overview of AI solutions’], a factor of 1.07 . The review does not say which steps these times contain, how many patients were examined, or on which computers, and it gives no values for the accuracy in this study. The length of the times suggests that the work of the reader is included.
+
+> **Calculation.** Gain in the second study: 43.4 min ÷ 40.5 min = 1.07
 
 The network saves more if the two methods run in different places. A flow simulation can require so much computing power that the scan is sent to an outside laboratory [Bednarek et al. 2025, ‘Overview of AI solutions’], and the network then also saves the transfer and the waiting. The reviews that we hold credit the use inside the hospital to the learned model. In the test of 2016, however, the simplified solver ran on the same computer as the network. None of our sources says whether it was also used inside hospitals.
 
-For every factor of speed, ask which step was timed, and set it beside the time of the whole analysis, including any waiting for an outside laboratory. If the remaining steps take most of the time, improving them saves more than an even faster network.
+**To remember.** For every factor of speed, ask which step was timed, and set it beside the time of the whole analysis, including any waiting for an outside laboratory. If the remaining steps take most of the time, improving them saves more than an even faster network.
 
 ### Where a fast copy is valuable
 
-The conclusion is different if one patient needs many computations. Suppose that the arteries were traced slightly differently 1,000 times, to see how strongly the ratio depends on the tracing. If the variants are produced automatically, the solver needs 55 hours and the network 40 minutes Time for 1,000 variants of one case \| Solver: 1,000 × 196.3 s = 55 hours \| Learned model: 1,000 × 2.4 s = 40 minutes. These times apply if the computations follow one another on one computer. The first may then be too long for the decision about one patient, and the second may be acceptable. With many computers side by side, the solver could also do it.
+The conclusion is different if one patient needs many computations. Suppose that the arteries were traced slightly differently 1,000 times, to see how strongly the ratio depends on the tracing. If the variants are produced automatically, the solver needs 55 hours and the network 40 minutes . These times apply if the computations follow one another on one computer. The first may then be too long for the decision about one patient, and the second may be acceptable. With many computers side by side, the solver could also do it.
+
+> **Calculation.** Time for 1,000 variants of one case: Solver: 1,000 × 196.3 s = 55 hours; Learned model: 1,000 × 2.4 s = 40 minutes
 
 One condition is easily overlooked. A copy can only vary what is among its inputs. The network of 2016 receives features of the shape, so it can show the effect of another tracing. The assumed flow of §3, which decides about the made-up patient, is not an input and cannot be varied with it. For that purpose one would need the solver, or a network that was trained with the flow as an additional input.
 
 The cost of the training examples has to be included as well. How to compute the number of patients after which a copy has repaid them is shown in pn6 §5, and pn6 §7 contains a checklist for claims about speed.
 
-Consider a learned copy where many computations follow without human work in between, and check beforehand that the quantity you want to vary is one of its inputs.
+**To remember.** Consider a learned copy where many computations follow without human work in between, and check beforehand that the quantity you want to vary is one of its inputs.
 
 ## 7. Wrong answers and missing patients
 
@@ -297,13 +320,19 @@ How often a patient meets each error also depends on the group. The following ta
 | Correctly cleared                  |                              56 |                              72 |
 | Share of the alarms that are right |                             63% |                             31% |
 
-The method is the same in both columns. In the second group, however, more than two of three alarms are wrong, because there are more patients without a significant narrowing who can cause one Share of right alarms in the two groups \| 30 patients with a significant narrowing: 24 of 38 alarms are right, 63% \| 10 patients: 8 of 26, 31%. The last row is called the positive predictive value, and M8 S2 explains it further. For the doctor with one result on the screen, it is closer to the question than the sensitivity. It is a mean over all alarms, however. Close to the limit, a small error is enough to cross it, so an alarm at 0.78 can be expected to be false more often than one at 0.60.
+The method is the same in both columns. In the second group, however, more than two of three alarms are wrong, because there are more patients without a significant narrowing who can cause one . The last row is called the positive predictive value, and M8 S2 explains it further. For the doctor with one result on the screen, it is closer to the question than the sensitivity. It is a mean over all alarms, however. Close to the limit, a small error is enough to cross it, so an alarm at 0.78 can be expected to be false more often than one at 0.60.
 
-The table assumes that sensitivity and specificity are the same in both groups. This is not certain. If the patients without a significant narrowing in the second group were clearly healthy and the specificity therefore 95%, 64% of the alarms would be right, as many as in the first group The second group with a specificity of 95% \| False alarms: 90 × 0.05 = 4.5 \| Right alarms: 10 × 0.8 = 8, or 8 ÷ 12.5 = 64%.
+> **Calculation.** Share of right alarms in the two groups: 30 patients with a significant narrowing: 24 of 38 alarms are right, 63%; 10 patients: 8 of 26, 31%
 
-The registry of §1 shows the effect of a smaller share of significant narrowings in real patients. The sensitivity and the specificity of the learned ratio were about the same in men and in women [Baumann et al. 2019, Publication], 78% and 79% against 75% and 81%. Of the alarms, 75% were right in men and only 61% in women (Baumann et al. 2019). The published values imply that significant narrowings were less frequent among the measured vessels of the women, about 28% against 45%, and this alone can explain the difference between the shares of right alarms Share of significant narrowings behind the published values \| Odds of a significant narrowing = odds of a right alarm × (1 − specificity) ÷ sensitivity \| Men: 0.75 ÷ 0.25 × 0.21 ÷ 0.78 = 0.81, a share of 45% \| Women: 0.61 ÷ 0.39 × 0.19 ÷ 0.75 = 0.40, a share of 28%.
+The table assumes that sensitivity and specificity are the same in both groups. This is not certain. If the patients without a significant narrowing in the second group were clearly healthy and the specificity therefore 95%, 64% of the alarms would be right, as many as in the first group .
 
-Convert sensitivity and specificity into numbers of patients, with the share of significant narrowings that you expect in your own group. Then judge the two errors separately, because their consequences differ.
+> **Calculation.** The second group with a specificity of 95%: False alarms: 90 × 0.05 = 4.5; Right alarms: 10 × 0.8 = 8, or 8 ÷ 12.5 = 64%
+
+The registry of §1 shows the effect of a smaller share of significant narrowings in real patients. The sensitivity and the specificity of the learned ratio were about the same in men and in women [Baumann et al. 2019, Publication], 78% and 79% against 75% and 81%. Of the alarms, 75% were right in men and only 61% in women (Baumann et al. 2019). The published values imply that significant narrowings were less frequent among the measured vessels of the women, about 28% against 45%, and this alone can explain the difference between the shares of right alarms .
+
+> **Calculation.** Share of significant narrowings behind the published values: Odds of a significant narrowing = odds of a right alarm × (1 − specificity) ÷ sensitivity; Men: 0.75 ÷ 0.25 × 0.21 ÷ 0.78 = 0.81, a share of 45%; Women: 0.61 ÷ 0.39 × 0.19 ÷ 0.75 = 0.40, a share of 28%
+
+**To remember.** Convert sensitivity and specificity into numbers of patients, with the share of significant narrowings that you expect in your own group. Then judge the two errors separately, because their consequences differ.
 
 ### Patients without a result or a reference
 
@@ -317,7 +346,7 @@ An accuracy is usually computed only from patients who have both a computed and 
 
 The made-up patient has only had a CT scan, and no catheter examination has been planned. The studies against the wire mostly describe patients who were one step further. Whether their accuracy holds here is not known, and the share of significant narrowings may be lower than among them, because the wire is used in patients who were selected for it. If it is lower, and if sensitivity and specificity stay the same, an alarm is false more often than the studies suggest.
 
-Before you apply a published accuracy, write down who was not admitted or hardly represented, who had no reference, and for whom the method gave no result. If your patients belong to one of these groups, the accuracy is unknown or uncertain for them.
+**To remember.** Before you apply a published accuracy, write down who was not admitted or hardly represented, who had no reference, and for whom the method gave no result. If your patients belong to one of these groups, the accuracy is unknown or uncertain for them.
 
 ## 8. Summary
 
@@ -391,7 +420,7 @@ Answers
 - **The changed flow is an illustration.** The two laws for the loss of pressure are extremes. The calculation leaves out the losses along the rest of the artery and the reaction of the other vessels.
 - **Normal differences are assumed.** The share of 1 in 20 follows from the definition of the limits of agreement only if the differences are roughly normal and equally large for high and low values. The text of the paper does not state this.
 
-Use the methods of this lecture for other studies, and not its numbers. An accuracy or a time belongs to one version of a program, one group of patients, and one hospital.
+**To remember.** Use the methods of this lecture for other studies, and not its numbers. An accuracy or a time belongs to one version of a program, one group of patients, and one hospital.
 
 Table of evidence
 
@@ -410,7 +439,7 @@ Table of evidence
 | Reader time and failed scans                               | Eberhard et al. 2020                                    | retrospective, one hospital, one reader                                          | 56 patients with acute chest pain           |
 | Changed flow, workflow, both errors in 100 patients        | ours                                                    | calculation                                                                      | made-up values, published times             |
 
-Compare the third and the fourth column of a row before the first one. A strong result with a weak check is a reason for a new study, not for a decision.
+**To remember.** Compare the third and the fourth column of a row before the first one. A strong result with a weak check is a reason for a new study, not for a decision.
 
 ## Further reading
 

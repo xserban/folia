@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f2-4-documents-to-batches/ · Version 0.27 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [RFC 3629 (Yergeau 2003), ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a text becomes a sequence of numbers for a language model, and what the choices made in this step cost and prevent later. A small tokeniser is learned and applied by hand before the cost, the faults, and the comparison of real tokenisers are discussed. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the dispute over a measure for tokenisers and the best size of a vocabulary). Closed boxes hold tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on the count of training operations in 1.1 and on the measurement of runs in 1.4. Lecture 2.5 continues with the path from tokens to batches.*
+Text in square brackets, such as [RFC 3629 (Yergeau 2003), ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a text becomes a sequence of numbers for a language model, and what the choices made in this step cost and prevent later. A small tokeniser is learned and applied by hand before the cost, the faults, and the comparison of real tokenisers are discussed. This lecture builds on the count of training operations in 1.1 and on the measurement of runs in 1.4. Lecture 2.5 continues with the path from tokens to batches.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ The choice is made early and is hard to revise. Each entry of the list has its o
 
 **Outline.** The background section explains how characters are stored and what a vocabulary is. §1 compares the units into which a text can be divided. §2 learns a vocabulary by hand, and §3 uses it to encode and decode new text. §4 describes faults of models that originate in the tokeniser. §5 calculates what a vocabulary costs, and §6 shows how two tokenisers can be compared fairly. §7 describes models that learn their own grouping of bytes. How the tokens are stored, ordered, and delivered to the accelerators is the subject of Lecture 2.5.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Decide on the tokeniser before the main run and test it as carefully as any other part of the design, because a later change requires the embeddings, and usually the whole model, to be trained again.
+**To remember.** Decide on the tokeniser before the main run and test it as carefully as any other part of the design, because a later change requires the embeddings, and usually the whole model, to be trained again.
 
 ## Background: characters and bytes
 
@@ -33,9 +32,11 @@ The sections that follow count characters, bytes, and tokens, which are three di
 
 The Unicode standard assigns a number, the *code point*, to every character of nearly all writing systems. A file does not contain these numbers directly. It contains bytes, and an encoding determines which bytes stand for which code point. The usual encoding is UTF-8, in which each character takes one to four bytes [RFC 3629 (Yergeau 2003), ¶4]. Unaccented Latin letters, digits, spaces, and common punctuation marks take one byte, “é” takes two, the Chinese character zhōng, “中”, takes three, and the emoji “😀” takes four. A byte is a number from 0 to 255. The three bytes of “中” are 228, 184, and 173, and none of them is a character by itself.
 
-A sentence that returns in §2 shows the difference: `The reader didn't reload 12345 files from 中国.` It has 45 characters and 49 bytes.Characters and bytes of the sentence \| 43 characters of 1 byte = 43 bytes \| 2 Chinese characters of 3 bytes = 6 bytes \| Together: 45 characters and 49 bytes In an English text the two counts are almost equal. In a Chinese or Hindi text there are nearly three times as many bytes as characters.
+A sentence that returns in §2 shows the difference: `The reader didn't reload 12345 files from 中国.` It has 45 characters and 49 bytes. In an English text the two counts are almost equal. In a Chinese or Hindi text there are nearly three times as many bytes as characters.
 
-Count bytes and not characters when texts, tokenisers, or languages are compared. One character takes one to four bytes, depending on the script.
+> **Calculation.** Characters and bytes of the sentence: 43 characters of 1 byte = 43 bytes; 2 Chinese characters of 3 bytes = 6 bytes; Together: 45 characters and 49 bytes
+
+**To remember.** Count bytes and not characters when texts, tokenisers, or languages are compared. One character takes one to four bytes, depending on the script.
 
 ### Tokens and their numbers
 
@@ -45,7 +46,7 @@ For text, *encoding* converts a document into the numbers of its tokens, the *to
 
 The average number of bytes in a token, measured on a given text, is written $c$ and called *bytes per token*. A higher $c$ means that the same text needs fewer tokens.
 
-Treat the tokeniser as a part of the model. The rows of its input and output matrices have a meaning only together with the list of entries for which they were trained.
+**To remember.** Treat the tokeniser as a part of the model. The rows of its input and output matrices have a meaning only together with the list of entries for which they were trained.
 
 ## 1. Units of text
 
@@ -74,7 +75,7 @@ Figure 1 shows the steps for a text of two words. Most tokens of the English wor
 
 **Figure 1.** One text in four forms, encoded with the small tokeniser of §2. The unit changes from row to row. In the first text, nine characters are stored as eleven bytes, which the tokeniser joins into seven tokens, and the model receives only the seven numbers in the last row. The letters of “load” share one token, whereas the Chinese character zhōng, “中”, the last in the first row, is divided into three, each of which is a single byte. *Try:* compare “␣load” with “␣loa”: the shorter text needs more tokens. *Simplified:* the vocabulary has eight learned entries. The tokeniser of a large model has tens or hundreds of thousands and may hold common Chinese characters as single tokens.
 
-Every choice of units exchanges the size of the vocabulary for the length of the sequence. Subwords are the usual compromise, and if their smallest units are bytes, no text is unknown, although a text unlike the training sample needs more tokens.
+**To remember.** Every choice of units exchanges the size of the vocabulary for the length of the sequence. Subwords are the usual compromise, and if their smallest units are bytes, no text is unknown, although a text unlike the training sample needs more tokens.
 
 ## 2. Learning a vocabulary
 
@@ -96,7 +97,7 @@ The rules differ between tokenisers. The table applies three published ones to t
 
 All three keep a word together with the space before it. They differ in two places. GPT-2 keeps a number of any length in one piece, whereas the other two cut it into groups of at most three digits and leave the space outside. The endings of contractions, such as `'t`, are a piece of their own in the first two and stay with the word in the third. Each piece can become a single token if it is frequent enough, but no token can contain parts of two pieces. Under the later rules no vocabulary, however large, can hold “12345” as one entry. The rules also treat signs that look alike differently: GPT-2 separates `'t` only after a straight apostrophe, so the same word with a typographic apostrophe is divided in another way.
 
-Compare the splitting rules of two tokenisers before their vocabularies. A token can never cross the border of a piece, so the rules decide what the merges can learn, above all for numbers, contractions, and line breaks.
+**To remember.** Compare the splitting rules of two tokenisers before their vocabularies. A token can never cross the border of a piece, so the rules decide what the merges can learn, above all for numbers, contractions, and line breaks.
 
 ### Merges by hand
 
@@ -127,11 +128,13 @@ The other merges follow in the same way. After the second one, “␣read” is 
 - **Merges 6 and 7.** The space with “l” and “l” with “oad” are again equal, and “l” comes after the space, so “load” is joined. Then the space and “load” follow, also 7 times.
 - **Merge 8.** “e” and “r” occur 2 + 3 = 5 times, in “␣reader” and “␣loader”. The next most frequent pairs, “␣read” with “s” and “␣load” with “e”, occur 3 times.
 
-Every merge shortens this training text by exactly its count. After eight merges the 104 bytes are 28 tokens, or 3.7 bytes per token.Length of the training text \| Bytes: 5 × 5 + 3 × 6 + 2 × 7 + 4 × 5 + 3 × 7 + 1 × 6 = 104 \| After eight merges: 104 − 18 − 11 − 11 − 10 − 7 − 7 − 7 − 5 = 28 tokens \| 104 ÷ 28 = 3.7 bytes per token The words “␣read” and “␣load” are now single tokens, “␣reader” is “␣read” and “er”, and “␣tread” is “␣”, “t”, and “read”. The vocabulary has 264 entries, the 256 bytes and the eight merges. One more is added by hand in §3.
+Every merge shortens this training text by exactly its count. After eight merges the 104 bytes are 28 tokens, or 3.7 bytes per token. The words “␣read” and “␣load” are now single tokens, “␣reader” is “␣read” and “er”, and “␣tread” is “␣”, “t”, and “read”. The vocabulary has 264 entries, the 256 bytes and the eight merges. One more is added by hand in §3.
+
+> **Calculation.** Length of the training text: Bytes: 5 × 5 + 3 × 6 + 2 × 7 + 4 × 5 + 3 × 7 + 1 × 6 = 104; After eight merges: 104 − 18 − 11 − 11 − 10 − 7 − 7 − 7 − 5 = 28 tokens; 104 ÷ 28 = 3.7 bytes per token
 
 **The opposite rule for ties.** If the pair earlier in alphabetical order is taken instead, the second merge joins “e” and “ad”, because “e” comes before “r”. The eight new entries are ad, ead, read, ␣read, ␣l, ␣lo, ␣load, and er. The training text again takes 28 tokens. The two tokenisers nevertheless differ. The new word “␣reloads” takes four tokens with the first rule and seven with the second, which has not learned “re” or “load” as separate pieces. Two correct programs can thus learn different tokenisers from the same text.
 
-A vocabulary is the result of counting and of a rule for ties. State the rule, including the place of the space, and treat the ordered list of merges as part of the tokeniser, because the same size and the same compression of the training text do not show that two tokenisers are equal.
+**To remember.** A vocabulary is the result of counting and of a rule for ties. State the rule, including the place of the space, and treat the ordered list of merges as part of the tokeniser, because the same size and the same compression of the training text do not show that two tokenisers are equal.
 
 ### What the sample determines
 
@@ -139,7 +142,7 @@ The small tokeniser has an entry for “␣load” because its sample contained 
 
 A second effect is less visible. Of the eight entries that were learned, four never appear when the training text is encoded: “ad”, “re”, “oad”, and “load” were steps on the way to longer entries that contain them. Such intermediate entries stay in the vocabulary. In a new text they can be useful, as “re” and “load” are in “␣reloads”, but some of them are almost never used, and §4 shows what follows for the model.
 
-Learn a vocabulary, or choose one, on a sample that resembles the training mixture in its languages, code, and numbers, because the merges favour whatever the sample contained.
+**To remember.** Learn a vocabulary, or choose one, on a sample that resembles the training mixture in its languages, code, and numbers, because the merges favour whatever the sample contained.
 
 ### Tokens longer than a word
 
@@ -151,17 +154,19 @@ The same limit appears on real text. Once every frequent word is a single token,
 
 SuperBPE removes the limit in a second stage: after a first stage of ordinary BPE up to a chosen size, the training continues from the vocabulary learned so far, but the text is no longer split at spaces first [Liu et al. 2025b, Section 2.2 SuperBPE tokenization]. The new tokens often capture common multi-word expressions [Liu et al. 2025b, Section 4.2 Loss distribution analysis, ‘Low-loss tokens’], such as “by accident”. With a vocabulary of 200,000 entries, SuperBPE represents the same text in fewer tokens than BPE, on average by up to 33% [Liu et al. 2025b, Abstract].
 
-Expect little from a larger vocabulary once frequent words are single tokens, if the text is split at spaces. A further saving requires tokens that cross word boundaries, and its value must then be measured on a trained model.
+**To remember.** Expect little from a larger vocabulary once frequent words are single tokens, if the text is split at spaces. A further saving requires tokens that cross word boundaries, and its value must then be measured on a trained model.
 
 Learning on a large text
 
 A real sample has billions of bytes, and a vocabulary of 100,000 entries requires almost as many merges, so counting the whole text again before each merge would take far too long. Two measures reduce the work, and both are already described by Sennrich et al.
 
-The first uses the split. Because no merge crosses the border of a piece, all copies of a word are divided in the same way. The program can therefore work on a list of the distinct words and weight each by its frequency [Sennrich et al. 2015, Section 3.2 Byte Pair Encoding (BPE)]. For the constructed training text, one count then covers 36 bytes instead of 104.Work of one count over the training text \| Every word where it stands: 18 words with 104 bytes \| Each distinct word once: 6 words with 5 + 6 + 7 + 5 + 7 + 6 = 36 bytes In a large text the reduction is much greater, because frequent words are repeated millions of times.
+The first uses the split. Because no merge crosses the border of a piece, all copies of a word are divided in the same way. The program can therefore work on a list of the distinct words and weight each by its frequency [Sennrich et al. 2015, Section 3.2 Byte Pair Encoding (BPE)]. For the constructed training text, one count then covers 36 bytes instead of 104. In a large text the reduction is much greater, because frequent words are repeated millions of times.
+
+> **Calculation.** Work of one count over the training text: Every word where it stands: 18 words with 104 bytes; Each distinct word once: 6 words with 5 + 6 + 7 + 5 + 7 + 6 = 36 bytes
 
 The second measure avoids counting again. A merge changes only the pairs that touch the places where it was applied. After the first merge in the example, “e” and “a” are no longer neighbours, and “e” and “ad” are, but the count of “␣” and “r” is the same as before. The program keeps an index of where each pair occurs and updates only what has changed [Sennrich et al. 2015, Section 3.2 Byte Pair Encoding (BPE)].
 
-Count each distinct word once with its frequency, and after a merge update only the pairs that it touches. The result is the same as that of the slow procedure, which can serve as a test of the fast one.
+**To remember.** Count each distinct word once with its frequency, and after a merge update only the pairs that it touches. The result is the same as that of the slow procedure, which can serve as a test of the fast one.
 
 Unigram and SentencePiece: other ways to learn a vocabulary
 
@@ -173,7 +178,7 @@ The *unigram* method of Kudo works in the opposite direction. It starts from a l
 
 Which method leads to better models was tested by Bostrom and Durrett. Their unigram models matched or exceeded those with byte-pair encoding in English and Japanese [Bostrom and Durrett 2020, Abstract]. The models had the size and the training objective of RoBERTa-base, with 20,000 entries [Bostrom and Durrett 2020, Section 4 Downstream Task Experiments], that is, they filled in masked words and did not generate text, and each was pretrained only once [Bostrom and Durrett 2020, Table 4]. We found no such comparison for large generative models in the texts read.
 
-Read in a paper which method was used and whether the text was split at spaces, because both are choices. A result for one kind of model, such as small masked models, does not settle the question for another.
+**To remember.** Read in a paper which method was used and whether the text was split at spaces, because both are choices. A result for one kind of model, such as small masked models, does not settle the question for another.
 
 ## 3. Encoding and decoding
 
@@ -197,7 +202,7 @@ The result is ␣, re, load, s, with the identifiers 32, 257, 261, and 115.
 
 The order matters, and not the length of the entries. In “␣here”, the pair “r” and “e” is joined by the second merge, so the eighth, “e” and “r”, no longer applies. The tokens are ␣, h, e, re. A program that instead looked for the longest entry from left to right would find ␣, h, er, e. Both lists represent the same text, but the model was trained only on lists of the first kind.
 
-Apply the merges in the order in which they were learned. A program that searches for the longest entry produces valid tokens in a wrong division, and no error reports it.
+**To remember.** Apply the merges in the order in which they were learned. A program that searches for the longest entry produces valid tokens in a wrong division, and no error reports it.
 
 ### Decoding and the round trip
 
@@ -211,7 +216,7 @@ The difference matters when a probability was recorded for each token. In reinfo
 
 Decoding token by token raises a further question. The character “中” is three tokens in the small tokeniser, 228, 184, and 173, and the first of them alone is not a valid character. The UTF-8 standard requires programs to guard against such incomplete sequences [RFC 3629 (Yergeau 2003), ¶5]. GPT-2’s program replaces them by a substitute sign [openai/gpt-2: src/encoder.py, ¶6]. An answer that is sent to the user token by token, as Lecture 7.1 §1 describes, can therefore show a broken sign for a moment, unless the program holds back the bytes until the character is complete.
 
-A text survives encoding and decoding if the smallest units of the tokeniser are bytes and it does not normalise the text. A list of tokens need not survive the opposite way, so store the tokens themselves wherever each of them matters.
+**To remember.** A text survives encoding and decoding if the smallest units of the tokeniser are bytes and it does not normalise the text. A list of tokens need not survive the opposite way, so store the tokens themselves wherever each of them matters.
 
 ### Special tokens
 
@@ -221,7 +226,7 @@ The small tokeniser receives one special token, the end token, with the identifi
 
 Other special tokens mark the roles in a conversation, and Lecture 6.0 §1 shows how a dialogue is written with them. Each of them also has a written form, so that programs can display it. For cl100k, the end of a text is written `<|endoftext|>`. An ordinary document can contain exactly these characters, for example a guide to language models. If the tokeniser converts them into the special token, the document appears to end in the middle. Land and Bartolo suspect this cause where special tokens that should have been completely untrained had apparently been seen in training [Land and Bartolo 2024, Section 3.1.3 Special tokens]. In a service the consequence is more serious, because the message of a user could then open a false turn of the conversation (see Lecture 6.0 §2).
 
-Encode every text from outside, whether a document, a prompt, or the result of a search, so that it can never become a special token. Only the program that assembles the sequence may insert one.
+**To remember.** Encode every text from outside, whether a document, a prompt, or the result of a search, so that it can never become a special token. Only the program that assembles the sequence may insert one.
 
 ### One tokeniser for all stages
 
@@ -235,9 +240,11 @@ Speed of encoding
 
 A corpus has to be encoded at least once, and the time for this can be estimated from published measurements. Jiang and Gong measured widely used programs on English Wikipedia, with 30 processes side by side that each used one thread [Jiang and Gong 2026, H.1 Experiment Setup]. In one process, OpenAI’s tiktoken with the vocabulary cl100k encoded 11.2 MiB a second [Jiang and Gong 2026, Table 5], and Hugging Face’s library with the vocabulary of Llama 3.1 1.84 MiB a second [Jiang and Gong 2026, Table 5]. In both cases all articles were joined into one long text. When each article was encoded separately, the first program was about as fast as before, and the second reached 2.74 MiB a second [Jiang and Gong 2026, Table 5]. The authors measured these programs as the baseline for their own method. The two programs were run with different vocabularies, so the values do not show whether the program or the vocabulary causes the difference.
 
-The pretraining of Olmo 3 32B covered 5.5 trillion tokens [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. If a token holds 4.4 bytes, the value that the authors of another study give for the tokeniser of Llama 3 [Pagnoni et al. 2024, Section 5.1 Parameter Matched Compute Optimal Scaling Trends], this is about 24 TB of text. Encoding all of it once takes about 570 core-hours at the first speed and 3,500 at the second, which is 4.5 or 27 hours on 128 processor cores.Time to encode the pretraining data of Olmo 3 \| 5.5 trillion tokens × 4.4 bytes (assumed) = 24 TB \| At 11.2 MiB a second: 2.1 million seconds, or about 570 core-hours \| At 1.84 MiB a second: 12.5 million seconds, or about 3,500 core-hours \| On 128 cores: 4.5 hours and 27 hours \| At 2.74 MiB a second (separate documents): about 2,300 core-hours, or 18 hours on 128 cores Documents can be encoded independently of one another, so the work can be divided among as many cores as are available. With the speed for separate documents, the longer time falls to about 2,300 core-hours, or 18 hours. The estimate assumes that every core reaches the measured speed and that reading the files is not the limit.
+The pretraining of Olmo 3 32B covered 5.5 trillion tokens [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. If a token holds 4.4 bytes, the value that the authors of another study give for the tokeniser of Llama 3 [Pagnoni et al. 2024, Section 5.1 Parameter Matched Compute Optimal Scaling Trends], this is about 24 TB of text. Encoding all of it once takes about 570 core-hours at the first speed and 3,500 at the second, which is 4.5 or 27 hours on 128 processor cores. Documents can be encoded independently of one another, so the work can be divided among as many cores as are available. With the speed for separate documents, the longer time falls to about 2,300 core-hours, or 18 hours. The estimate assumes that every core reaches the measured speed and that reading the files is not the limit.
 
-Estimate the time to encode a corpus as its bytes divided by the speed of one core and by the number of cores. The work is slow for one core, but it is easily divided.
+> **Calculation.** Time to encode the pretraining data of Olmo 3: 5.5 trillion tokens × 4.4 bytes (assumed) = 24 TB; At 11.2 MiB a second: 2.1 million seconds, or about 570 core-hours; At 1.84 MiB a second: 12.5 million seconds, or about 3,500 core-hours; On 128 cores: 4.5 hours and 27 hours; At 2.74 MiB a second (separate documents): about 2,300 core-hours, or 18 hours on 128 cores
+
+**To remember.** Estimate the time to encode a corpus as its bytes divided by the speed of one core and by the number of cores. The work is slow for one core, but it is easily divided.
 
 Tokenisers of five recent models
 
@@ -255,9 +262,9 @@ Some reports explain their choice. Llama 3’s added tokens raised both the comp
 
 Two reasons for adopting a vocabulary are plausible: its quality is hard to judge (§6), and tools for it already exist.
 
-When a report names its tokeniser, find out whether the vocabulary was taken over, and from where, because an adopted vocabulary reflects the sample of its makers and not the training data of the new model.
+**To remember.** When a report names its tokeniser, find out whether the vocabulary was taken over, and from where, because an adopted vocabulary reflects the sample of its makers and not the training data of the new model.
 
-Store the tokeniser, with its rules for splitting text, together with the weights, and compare the token identifiers of a few test texts at every hand-over between stages.
+**To remember.** Store the tokeniser, with its rules for splitting text, together with the weights, and compare the token identifiers of a few test texts at every hand-over between stages.
 
 ## 4. Faults caused by tokenisation
 
@@ -275,7 +282,7 @@ Land and Bartolo, of the company Cohere, searched for hardly trained tokens in p
 
 Three models illustrate this. GPT-2 XL had 67 confirmed cases [Land and Bartolo 2024, Section 3.2 Model-specific observations] among 999 tested entries. GPT-J, a later model from other developers, used the same vocabulary with other training data and had 200 of 999 [Land and Bartolo 2024, Section 3.2 Model-specific observations]. “␣SolidGoldMagikarp” was confirmed in GPT-J but not in GPT-2 [Land and Bartolo 2024, Section 3.2 Model-specific observations]. GPT-NeoX 20B, whose tokeniser was trained on the same data set as the model [Land and Bartolo 2024, Section 3.2 Model-specific observations], had 10 of 993 [Land and Bartolo 2024, Section 3.2 Model-specific observations]. The models also differ in other respects, so this is an indication and not a controlled comparison.
 
-Test the entries of a vocabulary that was taken over from elsewhere. Ask the model to repeat each suspicious token, because an entry that is common in one corpus may hardly occur in another.
+**To remember.** Test the entries of a vocabulary that was taken over from elsewhere. Ask the model to repeat each suspicious token, because an entry that is common in one corpus may hardly occur in another.
 
 ### Numbers
 
@@ -295,7 +302,7 @@ Singh and Strouse measured the effect of this choice with models of OpenAI. They
 
 All these models date from 2023, and we found no repetition of the test with later models in the texts read, so the numbers do not describe present models. The results show an effect of the grouping within one model. They do not show which grouping is best for training. For that, the authors write, the same model would have to be trained on the same data with different groupings [Singh and Strouse 2024, Section 8 Discussion], an experiment that they could not carry out and that we did not find in the texts read.
 
-Before two models are compared in calculation, look at how each groups the digits, and write the numbers in a form that gives both the same groups. Otherwise the test measures the tokeniser as well as the model.
+**To remember.** Before two models are compared in calculation, look at how each groups the digits, and write the numbers in a form that gives both the same groups. Otherwise the test measures the tokeniser as well as the model.
 
 ### Prompts that end inside a token
 
@@ -309,7 +316,7 @@ It is different where complete words end inside a token. Chinese is written with
 
 Two remedies change only the generation and not the model. *Token healing* takes one or more tokens off the end of the prompt and allows only continuations that begin with the removed text [Xu et al. 2026, Section 2 Background on partial token problem]. An exact method, ByteSampler, considers all divisions into tokens that agree with the prompt, including those in which a token extends beyond its end [Xu et al. 2026, Section 5 Exploring inference-time solutions]. For the prompt “␣loa” of the example, it would also consider that the user has begun the token “␣load”. With Qwen3-32B, token healing raised the share in Chinese to 99% [Xu et al. 2026, Table 4], in German to 83% [Xu et al. 2026, Table 4], and in code to 94% [Xu et al. 2026, Table 4], and the exact method reached 100% in all three, at the price of about one additional pass through the model [Xu et al. 2026, Section 5.2 Results]. The team of DeepSeek-V3 chose another way and divided some joined tokens at random during the training (box “Tokenisers of five recent models” in §3), but did not publish a measurement of the effect.
 
-Let a prompt end where a token ends, and in English without a space at the end. A service that completes code, or text in languages without spaces or with long compounds, needs a method that repairs the end of the prompt.
+**To remember.** Let a prompt end where a token ends, and in English without a space at the end. A service that completes code, or text in languages without spaces or with long compounds, needs a method that repairs the end of the prompt.
 
 Counting letters, a fault with a disputed cause
 
@@ -321,7 +328,7 @@ Fu et al. obtained evidence against it. They asked eight models to count the let
 
 The two results do not contradict each other, because one concerns the learning of small models and the other the counting of finished ones. The cause remains open.
 
-Do not attribute an error to the tokeniser only because it concerns letters. Test it: give the same word with a space between the letters, and see whether the error remains.
+**To remember.** Do not attribute an error to the tokeniser only because it concerns letters. Test it: give the same word with a space between the letters, and see whether the error remains.
 
 ## 5. What a vocabulary costs
 
@@ -331,27 +338,33 @@ Lecture 1.1 counts about $6N$ operations for each training token of a model with
 
 ### Bytes per token
 
-The number of tokens of a text of $n_{\mathrm{byte}}$ bytes is $n_{\mathrm{byte}}/c$, so the training operations for it are about $6N\,n_{\mathrm{byte}}/c$. Raising $c$ lowers the cost of the same text in the same proportion. Liu et al. trained models with three SuperBPE tokenisers, which differ in the size at which the second stage begins. That of the strongest model reaches 6.09 bytes per token, against 4.46 for ordinary BPE with the same vocabulary of 200,000 [Liu et al. 2025b, Table 2] on their corpus. A document of 10,000 bytes then takes about 2,200 tokens with BPE and about 1,600 with SuperBPE, 27% fewer (the 33% of §2 belong to the variant that compresses best), and at the speed at which Olmo 3 32B was trained, 1,960 tokens per second on each GPU [Olmo Team 2025 (Olmo 3), Section 3.2 Modeling and Architecture, ‘Training’], one GPU would spend 0.8 seconds on it instead of 1.1.One document with two tokenisers \| 10,000 ÷ 4.46 = 2,242 tokens \| 10,000 ÷ 6.09 = 1,642 tokens \| 1,642 ÷ 2,242 = 0.73, or 27% fewer \| At 1,960 tokens a second on one GPU: 1.1 s against 0.8 s
+The number of tokens of a text of $n_{\mathrm{byte}}$ bytes is $n_{\mathrm{byte}}/c$, so the training operations for it are about $6N\,n_{\mathrm{byte}}/c$. Raising $c$ lowers the cost of the same text in the same proportion. Liu et al. trained models with three SuperBPE tokenisers, which differ in the size at which the second stage begins. That of the strongest model reaches 6.09 bytes per token, against 4.46 for ordinary BPE with the same vocabulary of 200,000 [Liu et al. 2025b, Table 2] on their corpus. A document of 10,000 bytes then takes about 2,200 tokens with BPE and about 1,600 with SuperBPE, 27% fewer (the 33% of §2 belong to the variant that compresses best), and at the speed at which Olmo 3 32B was trained, 1,960 tokens per second on each GPU [Olmo Team 2025 (Olmo 3), Section 3.2 Modeling and Architecture, ‘Training’], one GPU would spend 0.8 seconds on it instead of 1.1.
+
+> **Calculation.** One document with two tokenisers: 10,000 ÷ 4.46 = 2,242 tokens; 10,000 ÷ 6.09 = 1,642 tokens; 1,642 ÷ 2,242 = 0.73, or 27% fewer; At 1,960 tokens a second on one GPU: 1.1 s against 0.8 s
 
 The saving has a condition. It holds only if the model learns as much from each byte as before. A token that covers more bytes is also harder to predict, and whether the model trained on fewer, longer tokens is better or worse at equal cost can only be measured by training it (§6).
 
-Estimate the saving of a tokeniser as the ratio of bytes per token on your own data, and treat it as a saving only after a trained model confirms that quality did not fall.
+**To remember.** Estimate the saving of a tokeniser as the ratio of bytes per token on your own data, and treat it as a saving only after a trained model confirms that quality did not fall.
 
 ### The size of the vocabulary
 
 The vocabulary appears in the model twice: in the embedding matrix at the input, with $V$ rows of width $h$, and in the output layer, which computes a score for each of the $V$ entries. Unless the two share their values, they hold $2Vh$ parameters. The input matrix is only looked up, whereas the output layer is a matrix product and costs about $6hV$ operations for each training token. The $6N$ of Lecture 1.1 does not contain these terms, so a larger vocabulary adds cost that the usual estimate omits.
 
-Olmo 3 32B has a width of 5,120 [Olmo Team 2025 (Olmo 3), Table 33] and a vocabulary of about 100,000 [Ai2, Olmo 3 32B, configuration at step 1,000, ¶3], and its configuration describes the output layer as a separate part, which we read as two separate matrices. One matrix of $V \times h$ then holds about 510 million parameters, and two such matrices about 3% of the model. The output layer adds about 1.6% to the operations of each token.Share of the vocabulary in Olmo 3 32B \| One matrix: 100,000 × 5,120 = 512 million parameters \| Two matrices: 1.02 billion, or 3.2% of 32 billion \| Output layer: 6 × 512 million = 3.1 billion operations for each token \| Rest of the model, 64 layers with 31.2 billion parameters: 6 × 31.2 billion = 187 billion, so the output layer adds 1.6%
+Olmo 3 32B has a width of 5,120 [Olmo Team 2025 (Olmo 3), Table 33] and a vocabulary of about 100,000 [Ai2, Olmo 3 32B, configuration at step 1,000, ¶3], and its configuration describes the output layer as a separate part, which we read as two separate matrices. One matrix of $V \times h$ then holds about 510 million parameters, and two such matrices about 3% of the model. The output layer adds about 1.6% to the operations of each token.
 
-In a small model the share is much larger. The same vocabulary in a model with one billion other parameters and a width of 2,048 adds about a fifth to the operations of each token.The same vocabulary in a small model \| Output layer: 100,000 × 2,048 = 205 million parameters \| 205 million ÷ 1 billion other parameters = 20% more operations for each token A larger vocabulary has a second cost that is not counted in operations. Its entries are rare, so many of them are seldom trained (box below).
+> **Calculation.** Share of the vocabulary in Olmo 3 32B: One matrix: 100,000 × 5,120 = 512 million parameters; Two matrices: 1.02 billion, or 3.2% of 32 billion; Output layer: 6 × 512 million = 3.1 billion operations for each token; Rest of the model, 64 layers with 31.2 billion parameters: 6 × 31.2 billion = 187 billion, so the output layer adds 1.6%
+
+In a small model the share is much larger. The same vocabulary in a model with one billion other parameters and a width of 2,048 adds about a fifth to the operations of each token. A larger vocabulary has a second cost that is not counted in operations. Its entries are rare, so many of them are seldom trained (box below).
+
+> **Calculation.** The same vocabulary in a small model: Output layer: 100,000 × 2,048 = 205 million parameters; 205 million ÷ 1 billion other parameters = 20% more operations for each token
 
 Rare tokens and very large vocabularies
 
 The frequencies of tokens follow roughly Zipf’s law, so each entry added to a large vocabulary is rarer than the last. Rare entries receive few updates: in an experiment by Yu et al. on web text, 100M training tokens gave more than 100 updates to 97.6% of the entries of a 32K vocabulary, but only to 7.3% of those of a 2M vocabulary [Yu et al. 2025c, Section 3.2 Learning f-gram Embeddings with 𝓐 𝐟 ​ - ​ 𝐠𝐫𝐚𝐦 mathcalAmathrmftext-gram]. The same team trained GPT-2 models of 85 to 708 million parameters apart from the embeddings [Yu et al. 2025c, Appendix D Challenges of Scaling Vocabulary Size in Embedding Layers], with vocabularies from 32,000 to two million entries and found that the models became worse beyond 512K entries [Yu et al. 2025c, Section 1 Introduction]. An entry that was almost never trained can give an unpredictable output when a text contains it (§4). The vocabularies of the models named in §3 lie between about 100,000 and 200,000 entries.
 
-Weigh the compression of a larger vocabulary against the entries that will hardly be trained. The larger the vocabulary, the more training tokens it takes until each entry has been seen often enough.
+**To remember.** Weigh the compression of a larger vocabulary against the entries that will hardly be trained. The larger the vocabulary, the more training tokens it takes until each entry has been seen often enough.
 
-Count the vocabulary separately from the $6N$ of the model: about $2Vh$ parameters and $6hV$ operations for each token. With 100,000 entries, the output layer adds less than 2% to the operations of a model of 32 billion parameters and about a fifth to those of a model with one billion other parameters. With twice as many entries, both shares double.
+**To remember.** Count the vocabulary separately from the $6N$ of the model: about $2Vh$ parameters and $6hV$ operations for each token. With 100,000 entries, the output layer adds less than 2% to the operations of a model of 32 billion parameters and about a fifth to those of a model with one billion other parameters. With twice as many entries, both shares double.
 
 ### Differences between languages
 
@@ -359,7 +372,7 @@ A vocabulary learned mostly on English text cuts English into long tokens and ot
 
 The premium is paid three times: in the training operations for each document, in the amount of content that fits into a context of fixed length, and in the cost of each answer when the model is served. Teams that train for many languages therefore measure tokenisers language by language. The Apertus team, for example, compared four tokenisers on 55 languages and chose the one that treats the languages more evenly and has a smaller vocabulary [Apertus team 2025, Section 2.2 Tokenizer].
 
-Measure bytes per token, or tokens for the same content, separately for every language and domain of the mixture, because an average over the mixture hides the languages that pay several times as much.
+**To remember.** Measure bytes per token, or tokens for the same content, separately for every language and domain of the mixture, because an average over the mixture hides the languages that pay several times as much.
 
 ## 6. Comparing tokenisers
 
@@ -379,7 +392,7 @@ $$
 
 where $\mathcal{L}$ is the total cross-entropy of the text in nats (computed with the natural logarithm), $n_{\mathrm{tok}}$ its number of tokens, and $\ln 2$ converts nats into bits. The second form shows the two factors: tokens per byte, which is $1/c$, and bits per token. Lower values are better.
 
-Never compare loss per token between models with different tokenisers. Compare loss per byte, or scores on tasks.
+**To remember.** Never compare loss per token between models with different tokenisers. Compare loss per byte, or scores on tasks.
 
 ### What loss per byte does not show
 
@@ -389,17 +402,21 @@ $$
 \mathrm{BPB}_{\mathrm{untrained}} \;=\; \frac{\log_2 V}{c}.
 $$
 
-This value depends only on the tokeniser. With the two tokenisers of §5, which share a vocabulary of 200,000 entries, an untrained model scores about 3.95 bits per byte with BPE and about 2.89 with SuperBPE.Loss per byte of two models that have learned nothing \| Bits for each token: log₂ 200,000 = 17.61 \| Byte-pair encoding: 17.61 ÷ 4.46 = 3.95 bits per byte \| SuperBPE: 17.61 ÷ 6.09 = 2.89 bits per byte \| Difference: 1.06 SuperBPE thus starts with an advantage of about one bit per byte before any learning, simply because each of its tokens covers more bytes. Schaeffer and Koyejo measured the same effect on their own English corpus and found that the two released tokenisers lie 0.88 bits per byte apart, although the corpus is the same and neither model is trained [Schaeffer and Koyejo 2026, Section 2 Myth \#1: Bits-Per-Byte Is Agnostic to the Tokenizer and/or the Vocabulary Size]. The two values differ presumably because the corpora differ, but both describe the same bias (Schaeffer and Koyejo 2026).
+This value depends only on the tokeniser. With the two tokenisers of §5, which share a vocabulary of 200,000 entries, an untrained model scores about 3.95 bits per byte with BPE and about 2.89 with SuperBPE. SuperBPE thus starts with an advantage of about one bit per byte before any learning, simply because each of its tokens covers more bytes. Schaeffer and Koyejo measured the same effect on their own English corpus and found that the two released tokenisers lie 0.88 bits per byte apart, although the corpus is the same and neither model is trained [Schaeffer and Koyejo 2026, Section 2 Myth \#1: Bits-Per-Byte Is Agnostic to the Tokenizer and/or the Vocabulary Size]. The two values differ presumably because the corpora differ, but both describe the same bias (Schaeffer and Koyejo 2026).
+
+> **Calculation.** Loss per byte of two models that have learned nothing: Bits for each token: log₂ 200,000 = 17.61; Byte-pair encoding: 17.61 ÷ 4.46 = 3.95 bits per byte; SuperBPE: 17.61 ÷ 6.09 = 2.89 bits per byte; Difference: 1.06
 
 A second difficulty concerns trained models. At the end of training, SuperBPE’s 8B model and its BPE baseline were almost equal in loss, at 0.7482 against 0.7465 [Liu et al. 2025b, Section 4.1 Language modeling] bits per byte, so the initial advantage of SuperBPE no longer showed. On tasks, however, SuperBPE scored four points higher. The authors traced the remaining difference in loss to three very common words that BPE predicts cheaply as separate tokens: without these three kinds of token, SuperBPE has the lower loss per byte [Liu et al. 2025b, Section 4.2 Loss distribution analysis, ‘Low-loss tokens’].
 
-When loss per byte is compared between tokenisers, report the value of an untrained model, $\log_2 V / c$, beside it, because it shows how far the tokenisers differ before any learning. Do not rank trained models by loss per byte alone.
+**To remember.** When loss per byte is compared between tokenisers, report the value of an untrained model, $\log_2 V / c$, beside it, because it shows how far the tokenisers differ before any learning. Do not rank trained models by loss per byte alone.
 
 ### A fair comparison
 
 The comparison of Liu et al. shows the procedure that remains. They trained an 8B model with each tokeniser on the same corpus and kept the training operations equal: the model whose contexts contain fewer tokens is trained for more steps, until the totals match [Liu et al. 2025b, Section 3.1 Setup]. The model with SuperBPE scored on average 4.0 points higher than the BPE baseline over 30 tasks [Liu et al. 2025b, Abstract] and was better on 25 of them [Liu et al. 2025b, Section 3.2 Results on downstream tasks].
 
-Equal operations do not mean equal data. The context of each sequence was held at about 18,300 bytes, so the model with shorter token sequences took more steps, 107,982 against 76,543 [Liu et al. 2025b, Table 2], and read about 41% more bytes in total.Data read by the two models \| Byte-pair encoding: 76,543 steps × 18,262 bytes for each sequence = 1.40 billion \| SuperBPE: 107,982 × 18,268 = 1.97 billion \| 1.97 ÷ 1.40 = 1.41, for each sequence of the batch Part of its gain may therefore come from having read more text. The authors provide a control: a SuperBPE model of 11 billion parameters, trained with the same operations, read about as many bytes in training as the 8B model with BPE [Liu et al. 2025b, Section 3.1 Setup] and reached the same average score as the 8B SuperBPE model, 43.8 against 39.8 for BPE [Liu et al. 2025b, Table 5]. The additional data are therefore not the only possible source of the gain. Furthermore, the tokeniser that compressed best was not the best for the model: the highest compression does not necessarily make the best tokeniser for pretraining [Liu et al. 2025b, Section 2.3 Encoding efficiency]. The paper reports no repeated runs of a configuration.
+Equal operations do not mean equal data. The context of each sequence was held at about 18,300 bytes, so the model with shorter token sequences took more steps, 107,982 against 76,543 [Liu et al. 2025b, Table 2], and read about 41% more bytes in total. Part of its gain may therefore come from having read more text. The authors provide a control: a SuperBPE model of 11 billion parameters, trained with the same operations, read about as many bytes in training as the 8B model with BPE [Liu et al. 2025b, Section 3.1 Setup] and reached the same average score as the 8B SuperBPE model, 43.8 against 39.8 for BPE [Liu et al. 2025b, Table 5]. The additional data are therefore not the only possible source of the gain. Furthermore, the tokeniser that compressed best was not the best for the model: the highest compression does not necessarily make the best tokeniser for pretraining [Liu et al. 2025b, Section 2.3 Encoding efficiency]. The paper reports no repeated runs of a configuration.
+
+> **Calculation.** Data read by the two models: Byte-pair encoding: 76,543 steps × 18,262 bytes for each sequence = 1.40 billion; SuperBPE: 107,982 × 18,268 = 1.97 billion; 1.97 ÷ 1.40 = 1.41, for each sequence of the batch
 
 A comparison that is fair in the sense of this section consists of four elements: equal training operations, the amount of data read by each model, scores on the tasks for which the model is intended, and repeated runs to estimate the variation between runs (see Lecture 1.4). A study of smaller models, TokSuite, shows why the amount of data has to be stated. Its fourteen models use different published tokenisers and are otherwise identical [Altıntaş et al. 2026 (TokSuite), Abstract], with about one billion parameters each. They were trained on the same number of tokens, and therefore on different amounts of text, so four of them were trained again on the same text [Altıntaş et al. 2026 (TokSuite), G.2. Text-matched Models]. The authors conclude that the amount of text influences the scores on ordinary tasks but does not explain how much the models lose when the surface of a text is altered [Altıntaş et al. 2026 (TokSuite), 7. Discussion].
 
@@ -409,21 +426,23 @@ Length-MAX and SupraTok: two savings in tokens and how they were compared
 
 Two proposals for vocabularies report large savings in tokens, and their comparisons of trained models each leave a question open. Length-MAX, by Dong and Su, encodes text with 14 to 18% fewer tokens than BPE at vocabularies of 10,000 to 50,000 entries [Dong and Su 2025, Abstract], and with 9.8% fewer at 100,000 [Dong and Su 2025, Section 4.1 Tokenization Efficiency, ‘Vocabulary scaling’]. Its authors trained GPT-2 models of 124 million to 1.3 billion parameters, five times each [Dong and Su 2025, Abstract], and also report scores on tasks, but they measure the saving in training by the steps needed to reach the same validation loss [Dong and Su 2025, Section 4.2 Training and Inference Cost, ‘Convergence speed’], without stating whether this loss is counted per token. SupraTok, by Tănase and Pelican, which also merges across spaces, needs 15.0% fewer tokens [Tănase and Pelican 2025, Section 4.5 Generation Latency Evaluation] than BPE at a vocabulary of 64,000 entries. Its comparison of trained models fixes the number of training tokens, so that the more compressive tokeniser reads more of the original text within the same budget [Tănase and Pelican 2025, Section 4.1 Experimental Methodology]. In both cases a part of the reported gain may be due to the measure or to additional data.
 
-When a gain from fewer tokens is reported, ask whether the loss is counted per token or per byte, and whether both models read the same amount of text.
+**To remember.** When a gain from fewer tokens is reported, ask whether the loss is counted per token or per byte, and whether both models read the same amount of text.
 
 Three demands that no metric meets together
 
 Schaeffer and Koyejo ask three things of a measure for pairs of a tokeniser and a model. With the tokeniser fixed, only the true distribution of the data should score best. Two pairs that give every text the same probability should score the same, however their tokenisers cut the text. And models that have learned nothing should score the same under every tokeniser. They prove that no metric can meet all three demands, so that “choosing a metric is choosing a research question” [Schaeffer and Koyejo 2026, Abstract]. Bits per byte satisfies the first two and gives up the third, which is the untrained gap of the previous subsection. It answers the question which pair of tokeniser and model encodes a text in fewer bits, and not the question which model has learned more.
 
-State the question before choosing a measure for tokenisers, because no measure answers all of them.
+**To remember.** State the question before choosing a measure for tokenisers, because no measure answers all of them.
 
-Choose a tokeniser by training candidates at equal training operations, report how much data each model read, and decide on task scores from repeated runs. A single run, or a difference in loss alone, does not settle the choice.
+**To remember.** Choose a tokeniser by training candidates at equal training operations, report how much data each model read, and decide on task scores from repeated runs. A single run, or a difference in loss alone, does not settle the choice.
 
 #### Unigram-normalised loss (research level)
 
 A second measure, used to fit scaling laws for the size of the vocabulary, subtracts what the tokeniser alone predicts: $\mathcal{L}_{u}$ is the model’s loss per token, reduced by the loss that the tokeniser’s unigram distribution alone would give [Schaeffer and Koyejo 2026, Section 4 Myth \#3: Different “Tokenizer-Agnostic” Metrics Yield Consistent Results], where the unigram model predicts every token by its frequency and ignores the context. It inherits the dependence on the tokeniser, because $\mathcal{L}_{u}$, apart from the conversion to a value per token, is the amount by which the model’s bits per byte differ from those of its unigram model [Schaeffer and Koyejo 2026, Section 4 Myth \#3: Different “Tokenizer-Agnostic” Metrics Yield Consistent Results, ‘Unig…].
 
-Tao et al. chose this measure because, as they write, a model with a larger vocabulary has a higher loss per token without being worse [Tao et al. 2024, Section 2.2 Scaling law with vocabulary]. They trained models of 33 million to 3 billion parameters [Tao et al. 2024, Abstract] and concluded that larger models require larger vocabularies. For a model of the size of Llama 2 70B they predicted at least 216,000 entries instead of 32,000 [Tao et al. 2024, Abstract]. They also tested the prediction on models with about 3 billion parameters at equal training operations. With the predicted vocabulary, the average score on seven tasks rose at each of three budgets, by 0.6 points at the middle budget (from 47.9 to 48.5 [Tao et al. 2024, Table 2]) and by up to 1.3 points at the largest (from 50.3 to 51.6 [Tao et al. 2024, Table 3]).Average scores of Tao et al. on seven tasks \| Small budget: 43.9 − 43.2 = 0.7 points, with 24,000 entries \| Middle budget: 48.5 − 47.9 = 0.6 points, with 35,000 entries \| Large budget: 51.6 − 50.3 = 1.3 points, with 43,000 entries
+Tao et al. chose this measure because, as they write, a model with a larger vocabulary has a higher loss per token without being worse [Tao et al. 2024, Section 2.2 Scaling law with vocabulary]. They trained models of 33 million to 3 billion parameters [Tao et al. 2024, Abstract] and concluded that larger models require larger vocabularies. For a model of the size of Llama 2 70B they predicted at least 216,000 entries instead of 32,000 [Tao et al. 2024, Abstract]. They also tested the prediction on models with about 3 billion parameters at equal training operations. With the predicted vocabulary, the average score on seven tasks rose at each of three budgets, by 0.6 points at the middle budget (from 47.9 to 48.5 [Tao et al. 2024, Table 2]) and by up to 1.3 points at the largest (from 50.3 to 51.6 [Tao et al. 2024, Table 3]).
+
+> **Calculation.** Average scores of Tao et al. on seven tasks: Small budget: 43.9 − 43.2 = 0.7 points, with 24,000 entries; Middle budget: 48.5 − 47.9 = 0.6 points, with 35,000 entries; Large budget: 51.6 − 50.3 = 1.3 points, with 43,000 entries
 
 Tao et al. supported the measure by its correlation with loss per character across their runs. Schaeffer and Koyejo re-analysed the runs and found that the reported correlation of 0.989 with bits per byte is produced by a confounder, and that only 0.057 remains once this is corrected [Schaeffer and Koyejo 2026, Abstract]: the size of the model lowers both measures together, and within each size the correlation ranges from −0.61 to +0.48 [Schaeffer and Koyejo 2026, Section 4 Myth \#3: Different “Tokenizer-Agnostic” Metrics Yield Consistent Results, ‘The…].
 
@@ -431,7 +450,7 @@ They also examined how the 35,000 entries tested at the middle budget were obtai
 
 The re-analysis also doubts the scores on tasks at the middle budget. Each vocabulary was tested with a single trained model [Schaeffer and Koyejo 2026, Appendix E Table 2 of Tao et al. (2024) Does Not Support Their Law], by the critics’ reading of the stated spread no gain on a single task exceeded the standard error of a difference, calculated as if the two models had answered different questions [Schaeffer and Koyejo 2026, Appendix E Table 2 of Tao et al. (2024) Does Not Support Their Law], and the fitted law itself predicts almost the same loss for both models [Schaeffer and Koyejo 2026, Section 4 Myth \#3: Different “Tokenizer-Agnostic” Metrics Yield Consistent Results, ‘The…]. The critics add that this is not the right test, because both models answered the same questions, and that the data for a better one were not released (Schaeffer and Koyejo 2026). We found no discussion of the smallest and the largest budget in the re-analysis. There, too, the average rose, and Tao et al. report no repeated runs. All these scores compare vocabularies of 24,000 to 43,000 entries with one of 32,000 and say nothing about models of 70 billion parameters.
 
-Do not derive the size of a vocabulary from the unigram-normalised loss alone, because its optimum depends on the fit and the measure itself still depends on the tokeniser.
+**To remember.** Do not derive the size of a vocabulary from the unigram-normalised loss alone, because its optimum depends on the fit and the measure itself still depends on the tokeniser.
 
 ## 7. Models without a fixed vocabulary
 
@@ -443,7 +462,7 @@ The Byte Latent Transformer (BLT) groups bytes into patches of varying size, on 
 
 The two larger designs differ in how they affect the data loader (see Lecture 2.5 §4). H-Net places the grouping inside the model, so its loader delivers bytes and nothing else changes. BLT places the small model that finds the boundaries in the input path: the boundaries are found by a light preprocessing step while the data are loaded [Pagnoni et al. 2024, Section 2.3 Entropy Patching: Using Next-Byte Entropies from a Small Byte LM]. In the paper’s experiments this model is a transformer with 100M parameters [Pagnoni et al. 2024, Section 4.2 Entropy Model], which the loader runs on every byte. The frontier models whose reports were read for this lecture all use a fixed vocabulary (§3). The authors of BLT note that their implementations may still need more wall-clock time than tokenised models [Pagnoni et al. 2024, Section 9 Limitations and Future Work].
 
-Treat models that group bytes themselves as promising: one design has been tested up to 8 billion parameters, and no test beyond that size was found in the texts read. If one is adopted, budget the model that finds boundaries as part of the loader’s work, or place it inside the model.
+**To remember.** Treat models that group bytes themselves as promising: one design has been tested up to 8 billion parameters, and no test beyond that size was found in the texts read. If one is adopted, budget the model that finds boundaries as part of the loader’s work, or place it inside the model.
 
 ## 8. Summary
 
@@ -523,7 +542,7 @@ The conclusions of this lecture rest on three kinds of evidence, each with its o
 
 The descriptions of encoding, decoding, and vocabularies, where no source is marked, are common knowledge of the field. The costs of a vocabulary and the time to encode a corpus are our own estimates from published figures and stated assumptions. We found no measurement of one tokeniser on prose, code, and mathematics in the texts read, so the lecture says only that the number of bytes per token differs between them.
 
-Treat a difference between tokenisers from a single run of a small model as a hint, and repeat the comparison on your own data before changing a large run.
+**To remember.** Treat a difference between tokenisers from a single run of a small model as a hint, and repeat the comparison on your own data before changing a large run.
 
 Table of evidence
 

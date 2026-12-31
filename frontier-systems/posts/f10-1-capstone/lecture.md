@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f10-1-capstone/ · Version 0.13 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This last lecture follows one published run from the plan to the release and tests its numbers against one another. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text in this lecture). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture assumes the rest of the course and names the lecture that explains each step.*
+Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This last lecture follows one published run from the plan to the release and tests its numbers against one another. The lecture assumes the rest of the course and names the lecture that explains each step.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ One calculation connects all stages. The number of tokens, the measured throughp
 
 **Outline.** The background describes the run and its published files. §1 introduces the calculation. §2 to §5 follow the stages: plan and data, pretraining, the two short stages that complete the base model, and post-training with the release. §6 traces one early decision through all later stages. §7 compares all stages in one account, and §8 applies the calculation to larger runs. §9 contains exercises with the released files, and §10 closes the course with a list of questions for reading a new technical report.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Read the published numbers of a run as statements that can test one another. Three of them, together with the number of GPUs, contain one more than is needed, and this extra one is the test.
+**To remember.** Read the published numbers of a run as statements that can test one another. Three of them, together with the number of GPUs, contain one more than is needed, and this extra one is the test.
 
 ## Background: the run and its record
 
@@ -46,9 +45,9 @@ The ten stages, their decisions, and the lectures
 | 9\. Evaluation and release  | weights, data, code, model cards             | separate suites for separate purposes                   | Lecture 8.3 §5, Lecture 9.3 §4, Lecture 9.4    |
 | 10\. Olmo 3.1               | checkpoint of step 2,300                     | the last stage continued after the release              | Lecture 0.1 §1, Lecture 0.1 §3                 |
 
-For each stage of a run, name the artefact that leaves it. A stage whose output cannot be named cannot be checked.
+**To remember.** For each stage of a run, name the artefact that leaves it. A stage whose output cannot be named cannot be checked.
 
-Find the largest stage first. For this model, an error of a tenth in the pretraining changes the total more than the whole of mid-training does.
+**To remember.** Find the largest stage first. For this model, an error of a tenth in the pretraining changes the total more than the whole of mid-training does.
 
 ### Three groups of files
 
@@ -72,9 +71,9 @@ The table is our assessment from the public files. We did not run any of the scr
 
 The averages can be checked without any training, because the weights before and after averaging are public.
 
-Ask of every released file whether the run wrote it or whether it was prepared afterwards. Only the first kind shows what happened.
+**To remember.** Ask of every released file whether the run wrote it or whether it was prepared afterwards. Only the first kind shows what happened.
 
-When two texts disagree about a run, look for a file that the run wrote. In this case the list of checkpoints settles what report and model card state differently.
+**To remember.** When two texts disagree about a run, look for a file that the run wrote. In this case the list of checkpoints settles what report and model card state differently.
 
 ## 1. Three statements about one run
 
@@ -84,11 +83,23 @@ When two texts disagree about a run, look for a file that the run wrote. In this
 
 The report of Olmo 3 makes three statements about the pretraining of the 32B model. The run read 5.5 trillion tokens. It took about 9.5 days on 512 GPUs and a further 35 days on 1,024 GPUs [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. Each GPU processed 1,960 tokens per second [Olmo Team 2025 (Olmo 3), Section 3.2 Modeling and Architecture, ‘Training’].
 
-We first use tokens and rate, and calculate the time. On 1,024 GPUs the run processes about 173 billion tokens a day.Tokens in one day \| 1,024 GPUs × 1,960 tokens/s = 2.007 million tokens/s \| × 86,400 s = 173.4 billion tokens a day The 5.5 trillion tokens then take 31.7 days.Days for the pretraining \| 5.5 trillion ÷ 173.4 billion a day = 31.7 days
+We first use tokens and rate, and calculate the time. On 1,024 GPUs the run processes about 173 billion tokens a day. The 5.5 trillion tokens then take 31.7 days.
 
-The calendar gives more. Its two periods contain 976,896 GPU-hours, as many as 1,024 GPUs provide in 39.75 days.GPU-hours in the calendar \| 512 GPUs × 9.5 days × 24 h = 116,736 \| 1,024 GPUs × 35 days × 24 h = 860,160 \| Sum: 976,896 GPU-hours, ÷ (1,024 × 24 h) = 39.75 days on 1,024 GPUs About 8 days are missing from the first result. In GPU-hours, the tokens at the stated rate account for 80% of the calendar. This is the *explained share*: the time that follows from tokens and rate, divided by the calendar.Explained share with the tokens of the report \| 5.5 trillion ÷ 1,960 tokens/s ÷ 3,600 s = 779,478 GPU-hours \| ÷ 976,896 = 80%
+> **Calculation.** Tokens in one day: 1,024 GPUs × 1,960 tokens/s = 2.007 million tokens/s; × 86,400 s = 173.4 billion tokens a day
 
-The same comparison can be made in the other two directions. From tokens and calendar follows the average rate over all hours, 1,564 tokens per second and GPU.The average rate from tokens and calendar \| 5.5 trillion ÷ (976,896 × 3,600 s) = 1,564 tokens/s per GPU From rate and calendar follow the tokens that the run could have read without any pause, 6.89 trillion.The tokens from rate and calendar \| 976,896 GPU-hours × 3,600 s × 1,960 tokens/s = 6.89 trillion tokens
+> **Calculation.** Days for the pretraining: 5.5 trillion ÷ 173.4 billion a day = 31.7 days
+
+The calendar gives more. Its two periods contain 976,896 GPU-hours, as many as 1,024 GPUs provide in 39.75 days. About 8 days are missing from the first result. In GPU-hours, the tokens at the stated rate account for 80% of the calendar. This is the *explained share*: the time that follows from tokens and rate, divided by the calendar.
+
+> **Calculation.** GPU-hours in the calendar: 512 GPUs × 9.5 days × 24 h = 116,736; 1,024 GPUs × 35 days × 24 h = 860,160; Sum: 976,896 GPU-hours, ÷ (1,024 × 24 h) = 39.75 days on 1,024 GPUs
+
+> **Calculation.** Explained share with the tokens of the report: 5.5 trillion ÷ 1,960 tokens/s ÷ 3,600 s = 779,478 GPU-hours; ÷ 976,896 = 80%
+
+The same comparison can be made in the other two directions. From tokens and calendar follows the average rate over all hours, 1,564 tokens per second and GPU. From rate and calendar follow the tokens that the run could have read without any pause, 6.89 trillion.
+
+> **Calculation.** The average rate from tokens and calendar: 5.5 trillion ÷ (976,896 × 3,600 s) = 1,564 tokens/s per GPU
+
+> **Calculation.** The tokens from rate and calendar: 976,896 GPU-hours × 3,600 s × 1,960 tokens/s = 6.89 trillion tokens
 
 | Statement                     | Value in the report | Value from the other two | Kind                          |
 |:------------------------------|--------------------:|-------------------------:|:------------------------------|
@@ -98,7 +109,7 @@ The same comparison can be made in the other two directions. From tokens and cal
 
 The three rows show one discrepancy in three units and not three discrepancies. The ratio is the same in each, the explained share of 80%. It must be distinguished from the effective training time of Lecture 1.4 §3, the share of the time in which the job makes progress. The two would be equal if the job had trained at the stated rate throughout, all tokens had been counted, and all GPUs had been in use. In this run none of the three conditions holds exactly, and §3 obtains an effective training time of about 90% from the files. Multiplied by the utilisation, the effective training time gives the delivered share, with which Lecture 5.6 §1 plans a run.
 
-Tokens ÷ (rate × GPUs) gives the time. Compare it with the calendar before you use any of the three numbers, and state the result as the explained share. Do not call it the effective training time unless the pauses were measured.
+**To remember.** Tokens ÷ (rate × GPUs) gives the time. Compare it with the calendar before you use any of the three numbers, and state the result as the explained share. Do not call it the effective training time unless the pauses were measured.
 
 ### What a difference can mean
 
@@ -113,7 +124,7 @@ A share clearly above 100% would be a stronger sign. Pauses cannot explain it, b
 
 For most published runs the search ends here. For this one it can continue, because the checkpoints carry the times at which they were written. §3 shows that all four causes contributed.
 
-Treat a difference as a question about definitions: when was the rate measured, what does the calendar include, up to which step were the tokens counted, and how many GPUs were working?
+**To remember.** Treat a difference as a question about definitions: when was the rate measured, what does the calendar include, up to which step were the tokens counted, and how many GPUs were working?
 
 ## 2. The plan and the data
 
@@ -125,19 +136,25 @@ Treat a difference as a question about definitions: when was the rate measured, 
 
 *Numbers.* The learning rate follows a cosine planned for 5.93 trillion tokens and cut at 5.5 [Olmo Team 2025 (Olmo 3), Table 35]. Lecture 3.6 §4 treats such schedules.
 
-With the calculation of §1, a token budget becomes a duration before the run starts. At the stated rate on 1,024 GPUs, 5.93 trillion tokens require 34.2 days, and the part that was cut 2.5 days.The schedule as a duration \| 5.93 trillion ÷ (1,960 × 1,024 × 86,400 s) = 34.2 days \| The last 0.43 trillion: 2.5 days A plan would have to allow for pauses as well. Lecture 5.6 §2 shows how.
+With the calculation of §1, a token budget becomes a duration before the run starts. At the stated rate on 1,024 GPUs, 5.93 trillion tokens require 34.2 days, and the part that was cut 2.5 days. A plan would have to allow for pauses as well. Lecture 5.6 §2 shows how.
+
+> **Calculation.** The schedule as a duration: 5.93 trillion ÷ (1,960 × 1,024 × 86,400 s) = 34.2 days; The last 0.43 trillion: 2.5 days
 
 *What it cost.* Neither the duration nor the number of people is in the documents we read. The cost study counts 2.79 million GPU-hours of development [Morrison et al. 2026, Table 5] under pretraining, for both model sizes of the family together. This is 2.7 times the final pretraining of the 32B model.
 
 *Handed on:* a configuration, a schedule, and a token budget.
 
-Convert a token budget into days as soon as it is proposed. The result shows whether the plan fits the machines, and later it is the value with which the real run is compared.
+**To remember.** Convert a token budget into days as soon as it is proposed. The result shows whether the plan fits the machines, and later it is the value with which the real run is compared.
 
 ### The data
 
-*Decided.* The web part began with 252.6 billion documents [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Heuristic filtering’]. Rules and a language filter left 38.7 billion [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.1 CommonCrawl’], and deduplication left 9.7 billion [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’], or 3.8%.Web documents kept \| 9.7 ÷ 252.6 billion = 3.8% Lecture 2.1 §4 describes such rules, and Lecture 2.2 §4 deduplication at this size. The mixture of the sources was chosen with models of 30 million parameters, trained on 3 billion tokens each [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’] (see Lecture 2.3 §3).
+*Decided.* The web part began with 252.6 billion documents [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Heuristic filtering’]. Rules and a language filter left 38.7 billion [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.1 CommonCrawl’], and deduplication left 9.7 billion [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’], or 3.8%. Lecture 2.1 §4 describes such rules, and Lecture 2.2 §4 deduplication at this size. The mixture of the sources was chosen with models of 30 million parameters, trained on 3 billion tokens each [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’] (see Lecture 2.3 §3).
 
-*Numbers.* The mixture repeats the scarce sources and reads the common ones only in part.Mean number of passes \| Web pages: 4.51 ÷ 8.14 trillion = 0.55 \| Mathematical pages: 152 ÷ 34.1 billion = 4.46 \| All: 5.93 ÷ 9.31 trillion = 0.64
+> **Calculation.** Web documents kept: 9.7 ÷ 252.6 billion = 3.8%
+
+*Numbers.* The mixture repeats the scarce sources and reads the common ones only in part.
+
+> **Calculation.** Mean number of passes: Web pages: 4.51 ÷ 8.14 trillion = 0.55; Mathematical pages: 152 ÷ 34.1 billion = 4.46; All: 5.93 ÷ 9.31 trillion = 0.64
 
 | Source                              |     Available | In the mixture | Mean number of passes |
 |:------------------------------------|--------------:|---------------:|----------------------:|
@@ -152,7 +169,9 @@ Convert a token budget into days as soon as it is proposed. The result shows whe
 
 The two reported columns are from the report’s table [Olmo Team 2025 (Olmo 3), Table 4]. Lecture 2.3 §2 discusses how often data can be repeated usefully.
 
-The number of tokens can be confirmed independently of the report. The public list names 950 files of token numbers (allenai/Olmo-core: src/olmo_core/data/mixes/OLMo-mix-0925-of), and the files occupied 23.7 terabytes when we read their sizes. At 4 bytes for each token this is 5.93 trillion tokens, the budget of the plan.Tokens from the size of the files \| 23.7 terabytes ÷ 4 bytes = 5.93 trillion tokens
+The number of tokens can be confirmed independently of the report. The public list names 950 files of token numbers (allenai/Olmo-core: src/olmo_core/data/mixes/OLMo-mix-0925-of), and the files occupied 23.7 terabytes when we read their sizes. At 4 bytes for each token this is 5.93 trillion tokens, the budget of the plan.
+
+> **Calculation.** Tokens from the size of the files: 23.7 terabytes ÷ 4 bytes = 5.93 trillion tokens
 
 *What went wrong.* The scientific documents were completed substantially later than the other sources [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’]. A mixture found with all sources would have had to be searched again. The team kept the earlier result and searched only the share of the new part [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’].
 
@@ -164,9 +183,9 @@ What a model that reads images would add
 
 Olmo 3 reads only text. Many large models of 2026 also read images, and three parts of the record would then be longer. The plan would state whether an image encoder is trained, taken over, or omitted. The data would contain images with their own filters and deduplication. The account of §7 would list the visual tokens and the work of the encoder separately. The questions about each stage would remain the same. Lecture 3.5 §3 calculates these costs.
 
-For a model with image input, ask for the visual tokens separately. A total that contains both kinds cannot be compared with a run on text.
+**To remember.** For a model with image input, ask for the visual tokens separately. A total that contains both kinds cannot be compared with a run on text.
 
-Count tokens from the bytes of the token files whenever they are available. This count does not depend on the text of a report, and it needs only a list of file sizes.
+**To remember.** Count tokens from the bytes of the token files whenever they are available. This count does not depend on the text of a report, and it needs only a list of file sizes.
 
 ## 3. Pretraining
 
@@ -178,13 +197,15 @@ Count tokens from the bytes of the token files whenever they are available. This
 
 *Judging the run on the way.* A model in the middle of a run is difficult to evaluate, because its learning rate is still high. Lowering the rate on a copy was prohibitively expensive at this size, so the team averaged the weights of four checkpoints [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Evaluation during pretraining’] instead. Lecture 9.3 §6 describes how such evaluations are scheduled.
 
-Before a long run starts, decide how its quality will be judged halfway. The method costs GPU-hours and has to be in the plan.
+**To remember.** Before a long run starts, decide how its quality will be judged halfway. The method costs GPU-hours and has to be in the plan.
 
 ### The run as its checkpoints show it
 
 Each checkpoint states the step it belongs to and, in the times of its files, when it was written. Two checkpoints of one launch therefore give a rate, and the interval between two launches gives the time that was lost. We read these values for the first and last checkpoint of every launch.
 
-The longest launch wrote checkpoints from step 136,000 to step 332,000 between 5 and 14 October 2025. This gives 1,903 tokens per second and GPU, 97% of the published rate, although evaluations and the writing of checkpoints are included.Speed of the longest launch \| From step 136,000 to step 332,000: 196,000 × 8,388,608 = 1.644 trillion tokens \| In 843,548 s on 1,024 GPUs: 1,903 tokens/s per GPU The other launches with at least two listed checkpoints lie between 92% and 101%.
+The longest launch wrote checkpoints from step 136,000 to step 332,000 between 5 and 14 October 2025. This gives 1,903 tokens per second and GPU, 97% of the published rate, although evaluations and the writing of checkpoints are included. The other launches with at least two listed checkpoints lie between 92% and 101%.
+
+> **Calculation.** Speed of the longest launch: From step 136,000 to step 332,000: 196,000 × 8,388,608 = 1.644 trillion tokens; In 843,548 s on 1,024 GPUs: 1,903 tokens/s per GPU
 
 | Quantity                              |                          Value | Kind                                     |
 |:--------------------------------------|-------------------------------:|:-----------------------------------------|
@@ -199,7 +220,9 @@ The longest launch wrote checkpoints from step 136,000 to step 332,000 between 5
 | Rate on 1,024 GPUs, until 23 October  |         1,903 tokens/s per GPU | computed                                 |
 | Rate on 1,024 GPUs, afterwards        |         1,818 tokens/s per GPU | computed                                 |
 
-The duration of the report and the times of the files agree. Between launches, 4.6 days passed without progress, a tenth of the whole time.Time without progress \| 38 intervals, sum 111 hours = 4.6 days \| ÷ 44.5 days = 10% \| Median 2.1 hours, mean 2.9, longest 22.2 If evaluations and the writing of checkpoints within a launch are counted as training, the effective training time was thus about 90% of the calendar. Half of the 38 intervals were shorter than about 2.1 hours, and one of 22 hours accounts for a fifth of the sum. The lower rate after 23 October is visible in the files, but its cause is not. It does not fit the note in the report that the published rates describe the end of each phase, in some cases after improvements (§1). The 1,960 tokens per second probably describe training without evaluations and checkpoints (our reading).
+The duration of the report and the times of the files agree. Between launches, 4.6 days passed without progress, a tenth of the whole time. If evaluations and the writing of checkpoints within a launch are counted as training, the effective training time was thus about 90% of the calendar. Half of the 38 intervals were shorter than about 2.1 hours, and one of 22 hours accounts for a fifth of the sum. The lower rate after 23 October is visible in the files, but its cause is not. It does not fit the note in the report that the published rates describe the end of each phase, in some cases after improvements (§1). The 1,960 tokens per second probably describe training without evaluations and checkpoints (our reading).
+
+> **Calculation.** Time without progress: 38 intervals, sum 111 hours = 4.6 days; ÷ 44.5 days = 10%; Median 2.1 hours, mean 2.9, longest 22.2
 
 *What went wrong.* The report does not count the interruptions. The public history of the training code documents one recurring problem. A [note of 21 October 2025](https://github.com/allenai/OLMo-core/commit/b0816ea6b6d1b3bdffa65518ee07ef42d0b86fb3) describes consistent failures while checkpoints were written, often at a point where all processes wait for one another. It does not say which run or launches were affected. Lecture 5.2 §1 describes the writing of a checkpoint, and Lecture 1.5 §6 how processes come to wait for one another without end.
 
@@ -209,13 +232,17 @@ The files do not state why a launch ended, but they contain an indication. The t
 
 In the other 28 cases, a deliberate stop and a fault look the same. Up to 1,000 steps may have been repeated each time, which takes 72 to 75 minutes on 1,024 GPUs. A new launch was training again after about 11 minutes (median).
 
-Let a program write the reason for its end into the run record. Afterwards the reason can only be guessed from side effects.
+**To remember.** Let a program write the reason for its end into the run record. Afterwards the reason can only be guessed from side effects.
 
-If a project publishes checkpoints with their times, calculate the rate within launches and the time between them. These two values divide a slow run into slow training and lost time, which need different remedies.
+**To remember.** If a project publishes checkpoints with their times, calculate the rate within launches and the time between them. These two values divide a slow run into slow training and lost time, which need different remedies.
 
 ### Where the time went
 
-The report assigns its 44.5 days to 5.5 trillion tokens. By the times of the files, these days end with step 679,000, which is 5.70 trillion tokens. With this count, the explained share is 83% and not 80%, and the delivered share of Lecture 5.6 §1 is 0.31 in place of 0.30.Two steps in tokens \| 656,000 × 8,388,608 = 5.503 trillion \| 679,000 × 8,388,608 = 5.696 trillion \| Difference: 23,000 steps, 193 billion tokens, 3.4% of all steps \| Delivered share: 6 × 32 billion × 5.696 trillion ÷ (976,896 × 3,600 s × 989 TFLOP/s) = 0.31 The launches explain the remaining 17%, where we *assume* that each kept its GPUs until the next one started.Division of the calendar \| At the stated rate: 5.696 trillion ÷ 1,960 ÷ 3,600 = 807,237 \| Slower pace: 838,156 − 807,237 = 30,919 \| Between launches: 937,554 requested − 838,156 = 99,398 \| Not requested: 976,896 − 937,554 = 39,342
+The report assigns its 44.5 days to 5.5 trillion tokens. By the times of the files, these days end with step 679,000, which is 5.70 trillion tokens. With this count, the explained share is 83% and not 80%, and the delivered share of Lecture 5.6 §1 is 0.31 in place of 0.30. The launches explain the remaining 17%, where we *assume* that each kept its GPUs until the next one started.
+
+> **Calculation.** Two steps in tokens: 656,000 × 8,388,608 = 5.503 trillion; 679,000 × 8,388,608 = 5.696 trillion; Difference: 23,000 steps, 193 billion tokens, 3.4% of all steps; Delivered share: 6 × 32 billion × 5.696 trillion ÷ (976,896 × 3,600 s × 989 TFLOP/s) = 0.31
+
+> **Calculation.** Division of the calendar: At the stated rate: 5.696 trillion ÷ 1,960 ÷ 3,600 = 807,237; Slower pace: 838,156 − 807,237 = 30,919; Between launches: 937,554 requested − 838,156 = 99,398; Not requested: 976,896 − 937,554 = 39,342
 
 | Part of the 976,896 GPU-hours                                | GPU-hours | Share | Kind                                                                       |
 |:-------------------------------------------------------------|----------:|------:|:---------------------------------------------------------------------------|
@@ -226,15 +253,17 @@ The report assigns its 44.5 days to 5.5 trillion tokens. By the times of the fil
 
 The four causes named in §1 are all present: pauses, a rate that was not constant, tokens counted to an earlier step, and fewer GPUs than the periods state. The largest is the time between launches. If the GPUs were released earlier than assumed, a part of its 10.2% would belong to the last row, and the sum of the two, 14.2%, would not change. Lecture 5.3 §6 explains which stage of a restart to improve first.
 
-When a run is slower than its rate suggests, separate four parts: slower training, time between launches, GPUs that were not used, and tokens that were not counted.
+**To remember.** When a run is slower than its rate suggests, separate four parts: slower training, time between launches, GPUs that were not used, and tokens that were not counted.
 
 ### The checkpoint that went on
 
-*Handed on:* the checkpoint of step 656,000, with 64.5 GB of weights and the state of the optimiser. According to the checkpoint list, the main run continued to step 679,000 [Ai2, Olmo 3 32B checkpoint list, ¶12], whereas the published scripts for mid-training load step 656,000, the first listed checkpoint after 5.5 trillion tokens (our reading of the scripts). The report also states 5.5 trillion tokens for this stage. We conclude that the released model does not descend from the last 23,000 steps, which took 29 hours and about 29,700 GPU-hours.The steps after the checkpoint that went on \| 4 November 13:11 to 5 November 18:10: 29 hours \| × 1,024 GPUs = about 29,700 GPU-hours One observation speaks against this conclusion: the checkpoint list counts the tokens of the later stages from step 679,000 on [Ai2, Olmo 3 32B checkpoint list, ¶12]. The reason for the further steps is not in the documents we read.
+*Handed on:* the checkpoint of step 656,000, with 64.5 GB of weights and the state of the optimiser. According to the checkpoint list, the main run continued to step 679,000 [Ai2, Olmo 3 32B checkpoint list, ¶12], whereas the published scripts for mid-training load step 656,000, the first listed checkpoint after 5.5 trillion tokens (our reading of the scripts). The report also states 5.5 trillion tokens for this stage. We conclude that the released model does not descend from the last 23,000 steps, which took 29 hours and about 29,700 GPU-hours. One observation speaks against this conclusion: the checkpoint list counts the tokens of the later stages from step 679,000 on [Ai2, Olmo 3 32B checkpoint list, ¶12]. The reason for the further steps is not in the documents we read.
+
+> **Calculation.** The steps after the checkpoint that went on: 4 November 13:11 to 5 November 18:10: 29 hours; × 1,024 GPUs = about 29,700 GPU-hours
 
 The question matters for everyone who uses the checkpoints. If our conclusion is right, a reader who takes the last checkpoint of the main stage as the parent of the base model studies a sibling of its parent. Lecture 9.1 §3 explains how a record of parents prevents this error.
 
-Identify a parent checkpoint by its step and its file, not by the words “the end of pretraining”.
+**To remember.** Identify a parent checkpoint by its step and its file, not by the words “the end of pretraining”.
 
 ## 4. Mid-training and context extension
 
@@ -244,25 +273,31 @@ Identify a parent checkpoint by its step and its file, not by the words “the e
 
 *Decided.* The mixture was developed on earlier checkpoints while the pretraining was running, with five major rounds of integration tests [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Integration tests’]. Lecture 6.1 §1 describes how the data for this stage are chosen.
 
-*Numbers.* The stage consisted of two parallel runs on 512 GPUs, with 100 billion tokens each [Olmo Team 2025 (Olmo 3), Section 2.4 Costs], at 2,000 tokens per second and GPU [Olmo Team 2025 (Olmo 3), Table 34]. The calculation of §1 gives 27.1 hours for each run.Mid-training at the stated rate \| 100 billion ÷ (2,000 tokens/s × 512 GPUs) = 27.1 hours \| Two runs: 2 × 512 × 27.1 h = 27,778 GPU-hours The report states about 1.5 days, including averaging and evaluation. The remaining nine hours are the price of the decision which weights go on.
+*Numbers.* The stage consisted of two parallel runs on 512 GPUs, with 100 billion tokens each [Olmo Team 2025 (Olmo 3), Section 2.4 Costs], at 2,000 tokens per second and GPU [Olmo Team 2025 (Olmo 3), Table 34]. The calculation of §1 gives 27.1 hours for each run. The report states about 1.5 days, including averaging and evaluation. The remaining nine hours are the price of the decision which weights go on.
+
+> **Calculation.** Mid-training at the stated rate: 100 billion ÷ (2,000 tokens/s × 512 GPUs) = 27.1 hours; Two runs: 2 × 512 × 27.1 h = 27,778 GPU-hours
 
 *What went wrong.* In trials with data that contained the special markers of a chat, the models wrote these markers in their answers [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Leave special tokens for SFT stage’], and scores collapsed. The team removed them and used simple line breaks [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Leave special tokens for SFT stage’] (see Lecture 6.1 §1).
 
 *Handed on:* the average of the two final checkpoints. In the group of mathematics tests it scores 69.7, against 66.8 [Olmo Team 2025 (Olmo 3), Table 13] and 65.4 [Olmo Team 2025 (Olmo 3), Table 13] for the two runs alone. These values from the table of the report give gains of 2.9 and 4.3 points, whereas its text states 2.9 and 1.6 [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Model souping can improve midtraining performance’]. The second run cost 14,509 GPU-hours, 1.2% of the final runs.
 
-In a short stage, add the time for evaluation and for the decision to the training time. Here they add a third.
+**To remember.** In a short stage, add the time for evaluation and for the decision to the training time. Here they add a third.
 
 ### Context extension
 
 *Decided.* The averaged model was trained on a mixture with 34% long documents [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Olmo 3 long-context recipe’], in sequences of 65,536 tokens. Eight GPUs shared each sequence (see Lecture 4.2 §3). The positions were rescaled for the longer context (see Lecture 3.1 §4), but only in a quarter of the layers, for a reason that §6 explains.
 
-*Numbers.* One run on 1,024 GPUs read 100 billion tokens at 1,300 tokens per second and GPU [Olmo Team 2025 (Olmo 3), Table 34]. This gives 20.9 hours, in agreement with the report’s approximately one additional day [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. A token took 54% longer than in the stage before.Context extension at the stated rate \| 100 billion ÷ (1,300 tokens/s × 1,024 GPUs) = 20.9 hours \| Time per token: 2,000 ÷ 1,300 = 1.54 times as long The longer attention explains only 5 to 27% more operations. The upper value counts all scores of a sequence, and the lower one only those that are used, since a token attends only within its own document [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Intra-document masking’] and most tokens came from short documents.Operations per token in longer sequences \| All scores of a sequence: 16 layers with full attention, 8,192 → 65,536 positions, 12 operations × width 5,120 for each: + 27% \| Only scores that are used, in a document of 65,536 tokens: 16 layers, 4,096 → 32,768 on average, and 48 layers, 3,072 → 3,968: + 15% \| 34% of the tokens in such documents, the rest as in the pretraining: 0.34 × 15% = + 5% The rest may come from the exchange among the eight GPUs, but the report gives no cause.
+*Numbers.* One run on 1,024 GPUs read 100 billion tokens at 1,300 tokens per second and GPU [Olmo Team 2025 (Olmo 3), Table 34]. This gives 20.9 hours, in agreement with the report’s approximately one additional day [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. A token took 54% longer than in the stage before. The longer attention explains only 5 to 27% more operations. The upper value counts all scores of a sequence, and the lower one only those that are used, since a token attends only within its own document [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Intra-document masking’] and most tokens came from short documents. The rest may come from the exchange among the eight GPUs, but the report gives no cause.
+
+> **Calculation.** Context extension at the stated rate: 100 billion ÷ (1,300 tokens/s × 1,024 GPUs) = 20.9 hours; Time per token: 2,000 ÷ 1,300 = 1.54 times as long
+
+> **Calculation.** Operations per token in longer sequences: All scores of a sequence: 16 layers with full attention, 8,192 → 65,536 positions, 12 operations × width 5,120 for each: + 27%; Only scores that are used, in a document of 65,536 tokens: 16 layers, 4,096 → 32,768 on average, and 48 layers, 3,072 → 3,968: + 15%; 34% of the tokens in such documents, the rest as in the pretraining: 0.34 × 15% = + 5%
 
 *What went wrong.* The cost study labels this run with 50 billion tokens [Morrison et al. 2026, Table 4]. Report, script, and checkpoint list all state 100 billion. The calculation supports them: with 50 billion tokens in these hours, the run would have reached less than half of its stated rate.
 
 *Handed on:* the average of the last three checkpoints, released as the base model.
 
-When two sources disagree about the tokens, calculate the rate that each of them implies. The implausible rate identifies the wrong number.
+**To remember.** When two sources disagree about the tokens, calculate the rate that each of them implies. The implausible rate identifies the wrong number.
 
 ### What the two stages changed
 
@@ -277,7 +312,9 @@ The first three columns are averages over groups of tests. The rows are from [Ol
 
 How many tokens has the base model seen?
 
-Five counts can be found or calculated, and they answer different questions. The first two assume the descent from step 656,000, which §3 infers.Three counts of tokens \| One line of parents: 5.503 + 0.1 + 0.1 = 5.70 trillion \| Both mid-training runs: 5.80 trillion \| All tokens processed: 5.696 + 0.3 = 6.00 trillion
+Five counts can be found or calculated, and they answer different questions. The first two assume the descent from step 656,000, which §3 infers.
+
+> **Calculation.** Three counts of tokens: One line of parents: 5.503 + 0.1 + 0.1 = 5.70 trillion; Both mid-training runs: 5.80 trillion; All tokens processed: 5.696 + 0.3 = 6.00 trillion
 
 | Count                                                  |        Tokens | Kind     | What it contains                                                                     |
 |:-------------------------------------------------------|--------------:|:---------|:-------------------------------------------------------------------------------------|
@@ -289,9 +326,9 @@ Five counts can be found or calculated, and they answer different questions. The
 
 If the model descends from step 656,000, as we infer, use 5.80 trillion for questions about the data that influenced it. If it descends from step 679,000, the 5.98 trillion of the checkpoint list apply. Use 6.00 trillion for questions about the computing (Ai2, Olmo 3 32B checkpoint list) (Olmo Team 2025 (Olmo 3)).
 
-A count of tokens needs a second statement: along which line of parents it was made.
+**To remember.** A count of tokens needs a second statement: along which line of parents it was made.
 
-Compare the scores before and after every stage, including those that were not its aim. A stage can remove part of what the previous one gained.
+**To remember.** Compare the scores before and after every stage, including those that were not its aim. A stage can remove part of what the previous one gained.
 
 ## 5. Post-training, evaluation, and release
 
@@ -301,19 +338,23 @@ Compare the scores before and after every stage, including those that were not i
 
 *Decided.* For supervised fine-tuning (SFT), the team moved from its post-training code to its pretraining code and reports eight times the throughput [Olmo Team 2025 (Olmo 3), Section 4.2 Supervised Finetuning with Dolci Think SFT, ‘4.2.2 Training’]. Lecture 6.0 §6 describes such a job.
 
-*Numbers.* Four learning rates were tried in parallel, each on 256 GPUs for 36 hours, followed by about 12 hours of evaluation and averaging [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. One run contains 9,216 GPU-hours.GPU-hours of fine-tuning \| One run: 256 GPUs × 36 h = 9,216 \| All four: 4 × 9,216 = 36,864 The cost study reports 9,015 and 9,055 [Morrison et al. 2026, Table 4] for the two runs that were averaged. The two sources agree within 2%.
+*Numbers.* Four learning rates were tried in parallel, each on 256 GPUs for 36 hours, followed by about 12 hours of evaluation and averaging [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. One run contains 9,216 GPU-hours. The cost study reports 9,015 and 9,055 [Morrison et al. 2026, Table 4] for the two runs that were averaged. The two sources agree within 2%.
+
+> **Calculation.** GPU-hours of fine-tuning: One run: 256 GPUs × 36 h = 9,216; All four: 4 × 9,216 = 36,864
 
 *Handed on:* a weighted average of two of the four runs [Olmo Team 2025 (Olmo 3), Section 4.2 Supervised Finetuning with Dolci Think SFT, ‘4.2.2 Training’].
 
-Preference optimisation with DPO followed (see Lecture 6.2 §3). *What went wrong:* a sweep that needed about 18 hours extended over multiple days because the cluster was unstable [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. The final run took only 661 GPU-hours [Morrison et al. 2026, Table 4], or 5 to 10 hours on the 64 to 128 GPUs [Olmo 3 report, edition on Ai2’s site, t49] of the report.Length of the final run \| 661 GPU-hours ÷ 128 GPUs = 5 hours, ÷ 64 GPUs = 10 hours *Handed on:* one checkpoint.
+Preference optimisation with DPO followed (see Lecture 6.2 §3). *What went wrong:* a sweep that needed about 18 hours extended over multiple days because the cluster was unstable [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. The final run took only 661 GPU-hours [Morrison et al. 2026, Table 4], or 5 to 10 hours on the 64 to 128 GPUs [Olmo 3 report, edition on Ai2’s site, t49] of the report. *Handed on:* one checkpoint.
+
+> **Calculation.** Length of the final run: 661 GPU-hours ÷ 128 GPUs = 5 hours, ÷ 64 GPUs = 10 hours
 
 Two sources, two sets of settings for fine-tuning
 
 The report’s table of settings gives 45.2 billion tokens [Olmo 3 report, edition on Ai2’s site, t48] and averages the runs with learning rates of $10^{-4}$ and $5\times10^{-5}$ [Olmo 3 report, edition on Ai2’s site, t48]. The cost study gives about 22.1 billion tokens, and learning rates of $5\times10^{-5}$ and $8\times10^{-5}$ (Morrison et al. 2026). The tokens probably differ because the study counts one of two epochs (our reading). For the 7B model, twice the study’s 22.7 billion [Morrison et al. 2026, Table 4] equals the report’s 45.4 billion. Which second learning rate is right remains open.
 
-If two counts of tokens differ by a factor of two, ask first whether one of them counts a single epoch.
+**To remember.** If two counts of tokens differ by a factor of two, ask first whether one of them counts a single epoch.
 
-In a sweep, distinguish the runs that were used from the runs that were made. Here all four together held 36,864 GPU-hours, twice what the cost study counts as final.
+**To remember.** In a sweep, distinguish the runs that were used from the runs that were made. Here all four together held 36,864 GPU-hours, twice what the cost study counts as final.
 
 ### Reinforcement learning
 
@@ -321,9 +362,15 @@ In a sweep, distinguish the runs that were used from the runs that were made. He
 
 *Numbers.* The rate of the training GPUs says little about the duration of this stage, because they waited for data during 75% of the time [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘4.4.3 OlmoRL Infrast…]. A step can be completed only when enough answers have been written, and these contained more than 10,000 tokens on average [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘4.4.3 OlmoRL Infrast…]. The three statements therefore become steps, seconds for each step, and calendar.
 
-The model was released after 750 steps [Olmo 3 report, edition on Ai2’s site, t50]. For one of the main runs, the report gives an average of 1,000 seconds for each step [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘Fully asynchronous t…]. This gives 8.7 days, whereas the calendar states approximately 5 days, with at least a day lost to instability [Olmo Team 2025 (Olmo 3), Section 2.4 Costs].Days from steps \| 750 steps × 1,000 s ÷ 86,400 s = 8.7 days \| Backwards: 5 days ÷ 750 steps = 576 s per step \| Without the lost day: 4 days ÷ 750 steps = 461 s per step at most The report calls this run broadly representative [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘Fully asynchronous t…] of all its runs, so an exceptional run does not explain the difference. If the later continuation to step 2,300 is included, the average over the calendar is close to 1,000 seconds. However, neither part has this value by itself. The first has 576 seconds, or at most 461 without the lost day, and the later one 1,171.The first and the later part together \| (5 + 21) days × 86,400 s ÷ 2,300 steps = 977 s per step \| The later part alone: 21 days × 86,400 s ÷ 1,550 steps = 1,171 s per step Which run the 1,000 seconds describe is not in the documents we read.
+The model was released after 750 steps [Olmo 3 report, edition on Ai2’s site, t50]. For one of the main runs, the report gives an average of 1,000 seconds for each step [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘Fully asynchronous t…]. This gives 8.7 days, whereas the calendar states approximately 5 days, with at least a day lost to instability [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. The report calls this run broadly representative [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘Fully asynchronous t…] of all its runs, so an exceptional run does not explain the difference. If the later continuation to step 2,300 is included, the average over the calendar is close to 1,000 seconds. However, neither part has this value by itself. The first has 576 seconds, or at most 461 without the lost day, and the later one 1,171. Which run the 1,000 seconds describe is not in the documents we read.
 
-The GPU-hours show a larger difference. One run on 224 GPUs for five days contains 26,880, but the cost study counts 27,400 for training and 68,500 for generation [Morrison et al. 2026, Table 4], together 3.6 times as many.GPU-hours of reinforcement learning \| One run: 28 servers × 8 GPUs × 5 days × 24 h = 26,880 \| Cost study: 27,400 + 68,500 = 95,900, ÷ 26,880 = 3.6 \| On 160 generating GPUs: 68,500 ÷ 160 ÷ 24 = 17.8 days No source states which runs were counted. The box compares the possible explanations.
+> **Calculation.** Days from steps: 750 steps × 1,000 s ÷ 86,400 s = 8.7 days; Backwards: 5 days ÷ 750 steps = 576 s per step; Without the lost day: 4 days ÷ 750 steps = 461 s per step at most
+
+> **Calculation.** The first and the later part together: (5 + 21) days × 86,400 s ÷ 2,300 steps = 977 s per step; The later part alone: 21 days × 86,400 s ÷ 1,550 steps = 1,171 s per step
+
+The GPU-hours show a larger difference. One run on 224 GPUs for five days contains 26,880, but the cost study counts 27,400 for training and 68,500 for generation [Morrison et al. 2026, Table 4], together 3.6 times as many. No source states which runs were counted. The box compares the possible explanations.
+
+> **Calculation.** GPU-hours of reinforcement learning: One run: 28 servers × 8 GPUs × 5 days × 24 h = 26,880; Cost study: 27,400 + 68,500 = 95,900, ÷ 26,880 = 3.6; On 160 generating GPUs: 68,500 ÷ 160 ÷ 24 = 17.8 days
 
 *Handed on:* the checkpoint of step 750, released as Olmo 3 Think 32B.
 
@@ -336,15 +383,17 @@ The ratio of 68,500 to 27,400 is that of 20 to 8 servers, so the study probably 
 
 Neither explanation is confirmed. If the second were correct, the reinforcement learning of the first release would be missing from the account of §7.
 
-A number without a statement of the runs it contains can be used as an upper or lower bound at most, and not for a price per run.
+**To remember.** A number without a statement of the runs it contains can be used as an upper or lower bound at most, and not for a price per run.
 
-In reinforcement learning, ask for the steps, the seconds for each step, and the length of the answers. Tokens per second of the training GPUs do not determine the duration.
+**To remember.** In reinforcement learning, ask for the steps, the seconds for each step, and the length of the answers. Tokens per second of the training GPUs do not determine the duration.
 
 ### Evaluation, release, and Olmo 3.1
 
 *Decided.* The report uses separate collections of tests for early experiments, for the base model, and for the chat models. It keeps four benchmarks aside, so that the choice is not adapted to them [Olmo Team 2025 (Olmo 3), Section 3.3 Experimental Design and Evaluation, ‘3.3.4 OlmoBaseEval’] (see Lecture 8.3 §5). *Numbers.* While the recipe was developed at 7B, evaluation took 10 to 20% of the compute budget [Olmo Team 2025 (Olmo 3), Section 4.1 Main Results for Olmo 3 Think, ‘4.1.1 Evaluation Details’]. The value for 32B is not in the documents we read. *Handed on:* weights, intermediate checkpoints, data, code, and model cards (see Lecture 9.4).
 
-After the release, the team continued its best run for another 21 days on 224 GPUs [Olmo Team 2025 (Olmo 3), Section 2.4 Costs] to step 2,300, where it stopped for lack of compute [Olmo Team 2025 (Olmo 3), Section 4.1 Main Results for Olmo 3 Think, ‘4.1.2 Main Results’], although the scores had not yet fully saturated [Olmo Team 2025 (Olmo 3), Section 4.1 Main Results for Olmo 3 Think, ‘4.1.2 Main Results’]. This took 112,896 GPU-hours.GPU-hours of the later run \| 224 GPUs × 21 days × 24 h = 112,896
+After the release, the team continued its best run for another 21 days on 224 GPUs [Olmo Team 2025 (Olmo 3), Section 2.4 Costs] to step 2,300, where it stopped for lack of compute [Olmo Team 2025 (Olmo 3), Section 4.1 Main Results for Olmo 3 Think, ‘4.1.2 Main Results’], although the scores had not yet fully saturated [Olmo Team 2025 (Olmo 3), Section 4.1 Main Results for Olmo 3 Think, ‘4.1.2 Main Results’]. This took 112,896 GPU-hours.
+
+> **Calculation.** GPU-hours of the later run: 224 GPUs × 21 days × 24 h = 112,896
 
 | Test                                | After SFT | After DPO | Olmo 3 Think, step 750 | Olmo 3.1 Think, step 2,300 |
 |:------------------------------------|----------:|----------:|-----------------------:|---------------------------:|
@@ -357,7 +406,7 @@ After the release, the team continued its best run for another 21 days on 224 GP
 
 These are five of the 17 rows of the report, chosen by us to show gains and losses, among them IFBench [Olmo 3 report, edition on Ai2’s site, t15] and AlpacaEval [Olmo 3 report, edition on Ai2’s site, t15]. From step 750 to 2,300, 12 of the 17 rows rise and five fall. Lecture 8.1 §2 explains which differences exceed chance.
 
-A release is a point on a curve that may still be rising. Record the reason for stopping, because a limit of compute and a limit of the method lead to different next steps.
+**To remember.** A release is a point on a curve that may still be rising. Record the reason for stopping, because a limit of compute and a limit of the method lead to different next steps.
 
 ## 6. One decision through the later stages
 
@@ -371,7 +420,9 @@ A release is a point on a curve that may still be rising. Record the reason for 
 
 *Context extension.* The sequences become eight times as long. The windowed layers read no further back than before, so nearly all of the additional cost falls on the other 16 of the 64 layers. For the same reason, only these 16 encounter positions that did not occur in pretraining. The team therefore rescaled the positions in the layers with full attention and left the others unchanged [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Olmo 3 long-context recipe’]. From this stage on, the model has two rules for positions.
 
-*Serving.* For one sequence of 65,536 tokens, the cache holds 30% of the entries that it would hold with full attention in every layer.Cache for one sequence of 65,536 tokens \| 16 layers × 65,536 + 48 layers × 4,096 = 1,245,184 entries \| 64 layers × 65,536 = 4,194,304 entries \| 1,245,184 ÷ 4,194,304 = 30% This is the intended saving.
+*Serving.* For one sequence of 65,536 tokens, the cache holds 30% of the entries that it would hold with full attention in every layer. This is the intended saving.
+
+> **Calculation.** Cache for one sequence of 65,536 tokens: 16 layers × 65,536 + 48 layers × 4,096 = 1,245,184 entries; 64 layers × 65,536 = 4,194,304 entries; 1,245,184 ÷ 4,194,304 = 30%
 
 *Fine-tuning.* In October 2026 a user reported a difference between two programs. The project’s post-training code, with the library version that it prescribes, rescales the positions in every layer [OLMo 3 SFT under transformers 5.4.0 applies YaRN to sliding-, Summary]. The pretraining code and two serving programs rescale them in the full-attention layers only [OLMo 3 SFT under transformers 5.4.0 applies YaRN to sliding-, Summary]. A model fine-tuned with the first program is thus served with other positions than it was trained with. The supervised fine-tuning of the released 32B model used the pretraining code, which by this account applies the exception correctly. Its preference optimisation and reinforcement learning used the post-training code [allenai/open-instruct: scripts/train/olmo3/README.md, Overview]. Which rule the library applied in 2025 is not in the documents we read.
 
@@ -379,7 +430,7 @@ The report of the user was open and without an answer when we read it on 23 Dece
 
 A test would detect the difference. If the producer passes on a short and a long input together with the expected output probabilities, every receiving program can be compared with them. In this case the short input would probably suffice, because by the user’s calculation the rescaling also enlarges the attention scores in the windowed layers [OLMo 3 SFT under transformers 5.4.0 applies YaRN to sliding-, Repro (CPU, transformers 5.4.0, torch 2.10.0)], whatever the position. The long input tests the windows. Such a test is the fourth item of the handoff in Lecture 9.8 §4, a test in the receiver’s environment.
 
-An exception inside a model must be passed on with a test. The weights load without a message in a program that does not know the exception.
+**To remember.** An exception inside a model must be passed on with a test. The weights load without a message in a program that does not know the exception.
 
 Five further decisions with later consequences
 
@@ -393,7 +444,7 @@ Five further decisions with later consequences
 
 All quotations are from the report (Olmo Team 2025 (Olmo 3)). Several of the decisions reuse something that was made for the smaller model. This saves time, and it means that the reused part was not chosen for the model in which it is used.
 
-When a part is reused from a smaller model, note it as an untested assumption of the larger one.
+**To remember.** When a part is reused from a smaller model, note it as an untested assumption of the larger one.
 
 ## 7. All stages in one account
 
@@ -415,26 +466,32 @@ Figure 2 shows the same comparison relative to the calendar.
 
 **Figure 2.** The two records of one model agree for four stages and disagree for the fifth. The dashed line is the calendar, multiplied by the GPUs, and is set to 100% for each stage. The upper bar shows the hours at the published rate, where one is stated, and thus the explained share of §1 (83% for the pretraining, with all 5.70 trillion tokens), and the lower bar the hours of the cost study. For four stages the study lies between 79 and 108% of the calendar. For reinforcement learning it lies at 357%. *Simplified:* the periods of the report are rounded, and those of mid-training and context extension include averaging and evaluation. Preference optimisation is missing, because its GPU-hours by the calendar are not in the documents we read. All bars are computed.
 
-In mid-training and context extension the study lies between the pure training time and the calendar, as expected if it counts the runs without all of the evaluation. In pretraining it lies 7.5% above the calendar.The cost study against the calendar \| Pretraining: 1,050,287 ÷ 976,896 = 1.075 \| Mid-training: 29,058 ÷ 36,864 = 0.79 \| Extension: 23,497 ÷ 24,576 = 0.96 \| SFT, two runs: 18,070 ÷ 18,432 = 0.98 \| Pretraining against the GPU-hours requested: 1,050,287 ÷ 937,554 = 1.12 The 23,000 further steps of §3 do not explain this, because the calendar already contains them. Compared with the 937,554 GPU-hours that the launches requested (§3), the study is even 12% higher. The sources permit two explanations, and neither is confirmed.
+In mid-training and context extension the study lies between the pure training time and the calendar, as expected if it counts the runs without all of the evaluation. In pretraining it lies 7.5% above the calendar. The 23,000 further steps of §3 do not explain this, because the calendar already contains them. Compared with the 937,554 GPU-hours that the launches requested (§3), the study is even 12% higher. The sources permit two explanations, and neither is confirmed.
+
+> **Calculation.** The cost study against the calendar: Pretraining: 1,050,287 ÷ 976,896 = 1.075; Mid-training: 29,058 ÷ 36,864 = 0.79; Extension: 23,497 ÷ 24,576 = 0.96; SFT, two runs: 18,070 ÷ 18,432 = 0.98; Pretraining against the GPU-hours requested: 1,050,287 ÷ 937,554 = 1.12
 
 - *Scaling.* The study labels the row with 6 trillion tokens [Morrison et al. 2026, Table 4]. If its hours had been scaled to this number, or to the 5.93 trillion of the schedule, from the 5.70 that were read, more than half of the difference from the calendar would disappear.
 - *Attribution.* The study places all training in Texas [Morrison et al. 2026, Section 3.3 Hardware and data centers], whereas the configurations of the pretraining name a different cluster (our reading). The hours may have been collected in different systems.
 
 We use the calendar for statements about time, and the study for the shares of the stages, because it covers all of them in one way.
 
-Two records that were made for different purposes are a stronger test than one record read twice. State which of them you use for time and which for cost.
+**To remember.** Two records that were made for different purposes are a stronger test than one record read twice. State which of them you use for time and which for cost.
 
 ### Shares, and the price
 
-Of the 1,217,473 GPU-hours of the final runs, 86% belong to pretraining, 4% to the two short stages, and 9% to post-training. This counts all 95,900 hours of reinforcement learning, although no source states which runs they contain (§5). With the 26,880 hours of the calendar instead, pretraining would have 91%.Shares of the final runs \| Sum of the column: 1,217,473 GPU-hours \| Pretraining: 1,050,287 ÷ 1,217,473 = 86% \| Mid-training and extension: 52,555 ÷ 1,217,473 = 4% \| Post-training: 114,631 ÷ 1,217,473 = 9% \| Of the whole family: 1,217,473 ÷ 8,335,040 = 15% \| With one run of reinforcement learning: 1,217,473 − 95,900 + 26,880 = 1,148,453, and 1,050,287 ÷ 1,148,453 = 91% In days, post-training takes a larger part, 9 of 56 or 16%. Lecture 0.1 §2 and §3 explain why the two measures differ.
+Of the 1,217,473 GPU-hours of the final runs, 86% belong to pretraining, 4% to the two short stages, and 9% to post-training. This counts all 95,900 hours of reinforcement learning, although no source states which runs they contain (§5). With the 26,880 hours of the calendar instead, pretraining would have 91%. In days, post-training takes a larger part, 9 of 56 or 16%. Lecture 0.1 §2 and §3 explain why the two measures differ.
+
+> **Calculation.** Shares of the final runs: Sum of the column: 1,217,473 GPU-hours; Pretraining: 1,050,287 ÷ 1,217,473 = 86%; Mid-training and extension: 52,555 ÷ 1,217,473 = 4%; Post-training: 114,631 ÷ 1,217,473 = 9%; Of the whole family: 1,217,473 ÷ 8,335,040 = 15%; With one run of reinforcement learning: 1,217,473 − 95,900 + 26,880 = 1,148,453, and 1,050,287 ÷ 1,148,453 = 91%
 
 The final runs of this model are 15% of the 8.3 million GPU-hours [Morrison et al. 2026, Table 5] of the whole family. Final runs of the other models take 3%, and development 82%. This total covers H100 GPUs only. A further 4.9 million GPU-hours [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’] for synthetic data were used on another type of GPU, and the study reports them separately [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’] (see Lecture 0.1 §2).
 
 What the published price contains
 
-The report states 2.75 million dollars, at 2 dollars for a GPU-hour [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. This is the rent of 1,024 GPUs for 56 days, and not the sum of the runs.The price as a product \| 1,024 GPUs × 56 days × 24 h = 1,376,256 GPU-hours, × \$2 = \$2.75 million \| Runs with stated GPUs and days: 1,102,080 = 80% \| Second half of the cluster in the first 9.5 days: 116,736 = 8% The stages with stated GPUs and days fill 80% of the reserved hours. A further 8% belong to the half of the cluster that the pretraining did not use in its first 9.5 days. The remaining 11% lie in the nine days of post-training and are not assigned to a stage. Development is not included. Lecture 5.6 §7 compares this price with others.
+The report states 2.75 million dollars, at 2 dollars for a GPU-hour [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. This is the rent of 1,024 GPUs for 56 days, and not the sum of the runs. The stages with stated GPUs and days fill 80% of the reserved hours. A further 8% belong to the half of the cluster that the pretraining did not use in its first 9.5 days. The remaining 11% lie in the nine days of post-training and are not assigned to a stage. Development is not included. Lecture 5.6 §7 compares this price with others.
 
-Before comparing prices, establish whether a price covers a rented cluster, the final runs, or the whole project.
+> **Calculation.** The price as a product: 1,024 GPUs × 56 days × 24 h = 1,376,256 GPU-hours, × \$2 = \$2.75 million; Runs with stated GPUs and days: 1,102,080 = 80%; Second half of the cluster in the first 9.5 days: 116,736 = 8%
+
+**To remember.** Before comparing prices, establish whether a price covers a rented cluster, the final runs, or the whole project.
 
 What is missing from the record
 
@@ -450,9 +507,9 @@ What is missing from the record
 
 Curves of the training are linked from the documentation, where the logs are marked “coming soon” [OLMo-core, Olmo 3 README, Olmo 3 Model Training]. We did not open the linked pages.
 
-Write down what a record does not contain. The list protects against filling a gap with a plausible number.
+**To remember.** Write down what a record does not contain. The list protects against filling a gap with a plausible number.
 
-Report the share of the final runs together with the total. For this family, whoever knows only the final runs of one model knows a seventh of its H100 hours.
+**To remember.** Report the share of the final runs together with the total. For this family, whoever knows only the final runs of one model knows a seventh of its H100 hours.
 
 ## 8. Larger published runs
 
@@ -460,7 +517,9 @@ Report the share of the final runs together with the total. For this family, who
 
 ### The same calculation for other runs
 
-All reported values in this table are the developers’ own statements about their systems. The order follows the date of the report. The report on MAI-Base-2 bears no date in our copy and stands last. The average rate is computed.Average rates of the larger runs \| DeepSeek-V3: 14.8 trillion ÷ (2.664 million × 3,600 s) = 1,543 \| Beam: 23.8 trillion ÷ (3.23 million × 3,600 s) = 2,047 \| MAI-Base-2: 50 trillion ÷ (14.6 million × 3,600 s) = 952
+All reported values in this table are the developers’ own statements about their systems. The order follows the date of the report. The report on MAI-Base-2 bears no date in our copy and stands last. The average rate is computed.
+
+> **Calculation.** Average rates of the larger runs: DeepSeek-V3: 14.8 trillion ÷ (2.664 million × 3,600 s) = 1,543; Beam: 23.8 trillion ÷ (3.23 million × 3,600 s) = 2,047; MAI-Base-2: 50 trillion ÷ (14.6 million × 3,600 s) = 952
 
 | Run                                           | Parameters used for each token |        Tokens | GPUs and time                                               |                    Average rate per GPU |
 |:----------------------------------------------|-------------------------------:|--------------:|:------------------------------------------------------------|----------------------------------------:|
@@ -473,7 +532,9 @@ All reported values in this table are the developers’ own statements about the
 
 The average rates do not rank the runs. The models need different numbers of operations for each token, and the GPUs differ in peak rate. Lecture 5.6 §1 removes both effects with the delivered share. For MAI-Base-2 the tokens differ as well. Of its 50 trillion, 18% belong to data that combine images and text [Frontier Pre-training at Microsoft AI, ¶57], which the model reads without an image encoder [Frontier Pre-training at Microsoft AI, ¶57]. By the rule of §2, its total and its rate cannot be compared directly with those of a run on text.
 
-The reports also differ in what their numbers contain. DeepSeek states 180,000 GPU-hours, or 3.7 days on its cluster, for each trillion tokens [DeepSeek-AI et al. 2024b, Section 1 Introduction], and its total is 14.8 times this number. The 1,543 tokens per second are therefore probably a rate without pauses, and not an average over the calendar (our reading). For the calendar, the report states only less than two months [DeepSeek-AI et al. 2024b, Section 1 Introduction]. Without pauses, the GPU-hours correspond to 54 days on all 2,048 GPUs.Days of DeepSeek-V3 \| 2.664 million GPU-hours ÷ 2,048 GPUs ÷ 24 h = 54 days For Beam, 1.7 of the 21.9 days were given to other uses of the cluster [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’]. Whether these days are counted changes the average rate by 8%.
+The reports also differ in what their numbers contain. DeepSeek states 180,000 GPU-hours, or 3.7 days on its cluster, for each trillion tokens [DeepSeek-AI et al. 2024b, Section 1 Introduction], and its total is 14.8 times this number. The 1,543 tokens per second are therefore probably a rate without pauses, and not an average over the calendar (our reading). For the calendar, the report states only less than two months [DeepSeek-AI et al. 2024b, Section 1 Introduction]. Without pauses, the GPU-hours correspond to 54 days on all 2,048 GPUs. For Beam, 1.7 of the 21.9 days were given to other uses of the cluster [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’]. Whether these days are counted changes the average rate by 8%.
+
+> **Calculation.** Days of DeepSeek-V3: 2.664 million GPU-hours ÷ 2,048 GPUs ÷ 24 h = 54 days
 
 Sources of the table
 
@@ -482,13 +543,15 @@ Sources of the table
 - **Beam:** parameters [Team et al. 2026c, Abstract], tokens [Team et al. 2026c, Abstract], and GPUs and days [Team et al. 2026c, Figure 44].
 - **MAI-Base-2:** parameters [Frontier Pre-training at Microsoft AI, ¶1], tokens [Frontier Pre-training at Microsoft AI, ¶57], and GPUs and days [Frontier Pre-training at Microsoft AI, ¶10].
 
-For each number in a comparison, keep the sentence that states it. Two reports rarely mean the same by “training time”.
+**To remember.** For each number in a comparison, keep the sentence that states it. Two reports rarely mean the same by “training time”.
 
-If tokens, GPUs, and either days or GPU-hours are published, the average rate follows. If one of them is missing, state this and do not replace it by a guess. Check also whether the GPU-hours were counted or calculated from a rate, and whether the tokens are text alone.
+**To remember.** If tokens, GPUs, and either days or GPU-hours are published, the average rate follows. If one of them is missing, state this and do not replace it by a guess. Check also whether the GPU-hours were counted or calculated from a rate, and whether the tokens are text alone.
 
 ### What changes with the size
 
-Ten times the tokens would take 433 days on the cluster of this run.Ten times the tokens on the same cluster \| 10 × 43.3 days = 433 days Larger runs therefore use more GPUs, and two properties change.
+Ten times the tokens would take 433 days on the cluster of this run. Larger runs therefore use more GPUs, and two properties change.
+
+> **Calculation.** Ten times the tokens on the same cluster: 10 × 43.3 days = 433 days
 
 *Division of the model.* In this run each GPU processed one sequence per step, and the state fitted into groups of 64 GPUs. With many more GPUs at the same batch, the sequences or the model itself have to be divided (see Lecture 4.2 §1 and Lecture 4.5 §1).
 
@@ -496,13 +559,19 @@ Ten times the tokens would take 433 days on the cluster of this run.Ten times th
 
 This run’s stops on 16,384 GPUs
 
-*Assume* that a larger job is relaunched as often for each GPU-hour of progress as this one, and that each stop costs the same 2.9 hours, the mean of §3. On 16,384 GPUs, 1.35 hours would then pass between two stops, and the effective training time would be 31%.Effective training time on 16,384 GPUs \| Progress of the run: 838,156 GPU-hours ÷ 38 relaunches = 22,057 GPU-hours for each \| ÷ 16,384 GPUs = 1.35 hours between two stops \| 1.35 ÷ (1.35 + 2.93) = 31% \| With 47 minutes for a stop: 1.35 ÷ (1.35 + 0.78) = 63%
+*Assume* that a larger job is relaunched as often for each GPU-hour of progress as this one, and that each stop costs the same 2.9 hours, the mean of §3. On 16,384 GPUs, 1.35 hours would then pass between two stops, and the effective training time would be 31%.
 
-Beam provides a comparison. Its developer reports 103 recoveries [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’] and progress during 77.0% of the time [Team et al. 2026c, Table 26], from which we compute a loss of 47 minutes for each.Lost time for each recovery of Beam \| 21.9 days × (1 − 0.770) − 1.7 days of other uses = 3.34 days \| ÷ 103 recoveries = 47 minutes With this value, the share in our example rises to 63%. The report itself states that a typical restart cost roughly an hour [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’]. This is another count. It contains the phase after a restart in which Beam trained more slowly, but not the steps that had to be repeated. Our 47 minutes contain the repeated steps, but not the slower phase, in which the steps were kept (see Lecture 5.3 §1).
+> **Calculation.** Effective training time on 16,384 GPUs: Progress of the run: 838,156 GPU-hours ÷ 38 relaunches = 22,057 GPU-hours for each; ÷ 16,384 GPUs = 1.35 hours between two stops; 1.35 ÷ (1.35 + 2.93) = 31%; With 47 minutes for a stop: 1.35 ÷ (1.35 + 0.78) = 63%
 
-The first assumption is uncertain. On 512 GPUs, this run was relaunched 0.4 times a day, and in the four weeks after the change to 1,024 GPUs 0.8 times, about as the assumption requires. In the 2.8 days on 256 and 512 GPUs at the end of October, however, it was relaunched nearly three times a day.Relaunches for each day \| First 9.6 days, on 512 GPUs: 4 ÷ 9.6 = 0.4 \| 1 to 29 October, on 1,024 GPUs except for two hours: 21 ÷ 27.2 = 0.8 \| 29 to 31 October, on 256 and 512 GPUs: 8 ÷ 2.8 = 2.8 These numbers are too small for a conclusion, and some of the relaunches were deliberate.
+Beam provides a comparison. Its developer reports 103 recoveries [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’] and progress during 77.0% of the time [Team et al. 2026c, Table 26], from which we compute a loss of 47 minutes for each. With this value, the share in our example rises to 63%. The report itself states that a typical restart cost roughly an hour [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’]. This is another count. It contains the phase after a restart in which Beam trained more slowly, but not the steps that had to be repeated. Our 47 minutes contain the repeated steps, but not the slower phase, in which the steps were kept (see Lecture 5.3 §1).
 
-Expect more stops on more GPUs, and state which times the cost of a stop contains: start-up, repeated steps, or the slower phase afterwards.
+> **Calculation.** Lost time for each recovery of Beam: 21.9 days × (1 − 0.770) − 1.7 days of other uses = 3.34 days; ÷ 103 recoveries = 47 minutes
+
+The first assumption is uncertain. On 512 GPUs, this run was relaunched 0.4 times a day, and in the four weeks after the change to 1,024 GPUs 0.8 times, about as the assumption requires. In the 2.8 days on 256 and 512 GPUs at the end of October, however, it was relaunched nearly three times a day. These numbers are too small for a conclusion, and some of the relaunches were deliberate.
+
+> **Calculation.** Relaunches for each day: First 9.6 days, on 512 GPUs: 4 ÷ 9.6 = 0.4; 1 to 29 October, on 1,024 GPUs except for two hours: 21 ÷ 27.2 = 0.8; 29 to 31 October, on 256 and 512 GPUs: 8 ÷ 2.8 = 2.8
+
+**To remember.** Expect more stops on more GPUs, and state which times the cost of a stop contains: start-up, repeated steps, or the slower phase afterwards.
 
 Parts of the course that this run did not need
 
@@ -514,9 +583,9 @@ Parts of the course that this run did not need
 | Agents in environments                 | the rewards concern single answers                                           | Lecture 6.4                                   |
 | Operation of a product                 | the release consists of files                                                | Lectures 7.1 to 7.8, Lecture 8.4, Lecture 8.5 |
 
-Ask of every technique whether the run at hand needs it. Many techniques of this course become useful only above a certain size.
+**To remember.** Ask of every technique whether the run at hand needs it. Many techniques of this course become useful only above a certain size.
 
-At a larger scale, estimate what one stop costs before the run begins. The number of stops grows with the job, whereas their cost depends mainly on the software and can be reduced beforehand.
+**To remember.** At a larger scale, estimate what one stop costs before the run begins. The number of stops grows with the job, whereas their cost depends mainly on the software and can be reduced beforehand.
 
 ## 9. Exercises with the released files
 
@@ -551,7 +620,7 @@ In the bracket, the first two terms belong to the attention and the third to the
 
 **Exercise 4.** The matrices need $6(P-Vh)$ operations for each token, because the input table is only read. Attention adds $12hw$ in each layer, where $w$ is the number of positions read: 8,192 in 16 layers and 4,096 in 48. If only the used scores are counted, the averages are 4,096 and 3,072.
 
-Calculate the parameters of a model once from its configuration. Agreement to the last digit shows that you have understood every part of the block.
+**To remember.** Calculate the parameters of a model once from its configuration. Agreement to the last digit shows that you have understood every part of the block.
 
 Two exercises that need more
 
@@ -560,9 +629,9 @@ We describe these without having carried them out.
 - **The average of two runs.** Download the smallest weight file (number 14, about 1 GB) from the branches `stage2-ingredient1-step23842`, `stage2-ingredient2-step23842`, and `stage2-ingredient1+2-step23842` of the [base model](https://huggingface.co/allenai/Olmo-3-1125-32B/tree/main). Compare the mean of the first two with the third. *Expected:* equality up to rounding to 16 bits, if the average was formed from these files.
 - **Scores by stage.** With one accelerator, evaluate the [7B model](https://huggingface.co/allenai/Olmo-3-1025-7B/tree/main) before and after mid-training on the mathematics tests of the project’s evaluation code [Ai2, OLMES README, Open Language Model Evaluation System (OLMES)]. *Expected:* a large rise, in the report from 23.5 to 59.8 [Olmo Team 2025 (Olmo 3), Table 13]. Lecture 8.3 §3 explains why your values will differ from the published ones.
 
-A published average can be checked by any reader who has its ingredients. Choose the smallest file for a first test.
+**To remember.** A published average can be checked by any reader who has its ingredients. Choose the smallest file for a first test.
 
-Repeat one number of a report before you rely on the others. The attempt shows which definitions the report uses.
+**To remember.** Repeat one number of a report before you rely on the others. The attempt shows which definitions the report uses.
 
 ## 10. Reading a new technical report
 
@@ -593,7 +662,7 @@ For Olmo 3 Think 32B, the public record answers question 1 almost completely. Fo
 
 Not every question has the same weight for every reader. Who plans a run begins with 1, 3, and 4. Who wants to use the model begins with 7 and 9, and who studies its behaviour with 5 and 6.
 
-Begin with the first question. It takes a few minutes, needs four numbers, and shows how carefully the rest of the report has to be read.
+**To remember.** Begin with the first question. It takes a few minutes, needs four numbers, and shows how carefully the rest of the report has to be read.
 
 ## 11. Summary
 
@@ -615,7 +684,7 @@ Begin with the first question. It takes a few minutes, needs four numbers, and s
 | Two totals differ by a factor of two              | one of two epochs, or one of two runs                         | the same comparison for a smaller model                      |
 | GPU-hours of reinforcement learning seem too high | several runs were counted                                     | GPUs × days for one run                                      |
 
-Keep reported, computed, and assumed numbers apart in your own notes as well. A computed number that is later quoted as a reported one can no longer be tested.
+**To remember.** Keep reported, computed, and assumed numbers apart in your own notes as well. A computed number that is later quoted as a reported one can no longer be tested.
 
 ## 12. Open questions
 
@@ -675,7 +744,7 @@ Table of evidence
 | Failures while checkpoints were written (§3)         | a note in the public code, October 2025                         | names no launch                                                     |
 | Larger runs (§8)                                     | reports of their developers, 2024 to 2026                       | definitions of time and stops differ                                |
 
-Agreement between two records of one institute shows that its account is consistent. Only a repetition by others would show that the result can be reproduced.
+**To remember.** Agreement between two records of one institute shows that its account is consistent. Only a repetition by others would show that the result can be reproduced.
 
 ## Further reading
 

@@ -3,6 +3,7 @@
 Source: https://xserban.github.io/folia/background/posts/m7-coagulation/ · Version 0.4 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Han et al. 2024, §5, ¶3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
+
 *The introduction may be added in later versions.*
 
 ## Reader’s guide

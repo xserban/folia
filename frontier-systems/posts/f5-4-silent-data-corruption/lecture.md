@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f5-4-silent-data-corruption/ · Version 0.19 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a chip can calculate wrongly without any message, how such an error spreads through training, and how it is found. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (adds which units of a GPU fail, and the exact comparison of two runs). Closed boxes hold details for reference, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 1.4 §6 (correct and reproducible results), 5.1 (failure rates), and 5.3 (recovery after a failure).*
+Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a chip can calculate wrongly without any message, how such an error spreads through training, and how it is found. The lecture builds on 1.4 §6 (correct and reproducible results), 5.1 (failure rates), and 5.3 (recovery after a failure).*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ Three questions follow. How can a chip calculate wrongly without noticing it? Ho
 
 **Outline.** §1 to §3 use small numbers: how an arithmetic unit fails unnoticed, how one wrong value spreads through a training step, and how a checksum finds it. §4 asks how often such errors occur in large systems. §5 describes checks that repeat a calculation, §6 the search for the faulty GPU, and §7 tests between jobs. §8 covers the time after an alarm and calculates what a check may cost. Most of the evidence on GPUs comes from one company, as §12 discusses.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A silent error is a wrong result that nothing reports. It can enter the model and its checkpoints, so it has to be looked for.
+**To remember.** A silent error is a wrong result that nothing reports. It can enter the model and its checkpoints, so it has to be looked for.
 
 ## Background: outcomes of an error, and what is counted
 
@@ -35,7 +34,7 @@ In silent data corruption, the hardware produces a wrong result and no alarm is 
 
 Software can also deliver wrong results without a message. Such faults are the subject of Lecture 1.5. Here the program is correct, and the chip does not carry it out correctly.
 
-Silent data corruption is an error of the hardware that is not reported where it occurs. A later crash can be its consequence.
+**To remember.** Silent data corruption is an error of the hardware that is not reported where it occurs. A later crash can be its consequence.
 
 ### Three quantities that are counted
 
@@ -47,7 +46,7 @@ One defective GPU may calculate correctly for days, then return a single wrong n
 
 A cluster may contain many defective devices and have few cases, if the defects rarely take effect.
 
-Ask of every number whether it counts devices, cases, or wrong executions. Only cases per GPU-hour tell how often a job has to expect one.
+**To remember.** Ask of every number whether it counts devices, cases, or wrong executions. Only cases per GPU-hour tell how often a job has to expect one.
 
 ## 1. How a chip calculates wrongly without a message
 
@@ -67,11 +66,13 @@ Take an adder for numbers of four bits, and assume that one of its connections h
 | 11 + 6 | 1011 + 0110 | three positions           |             17 |                       17 |
 | 11 + 5 | 1011 + 0101 | four positions            |             16 |                    **0** |
 
-The first two sums are correct, and nothing distinguishes the third from them. The adder has no second result to compare it with. Only 8 of the 256 possible pairs of numbers need the longest path.Pairs of numbers that need the longest path \| All pairs of two four-bit numbers: 16 × 16 = 256 \| A carry starts in the rightmost position if both bits there are 1: one pair in 4 \| It passes a position if the two bits there differ: one in 2, for each of three positions \| 1/4 × 1/2 × 1/2 × 1/2 = 1/32, or 8 of the 256 pairs A test that does not contain one of these pairs finds no fault.
+The first two sums are correct, and nothing distinguishes the third from them. The adder has no second result to compare it with. Only 8 of the 256 possible pairs of numbers need the longest path. A test that does not contain one of these pairs finds no fault.
+
+> **Calculation.** Pairs of numbers that need the longest path: All pairs of two four-bit numbers: 16 × 16 = 256; A carry starts in the rightmost position if both bits there are 1: one pair in 4; It passes a position if the two bits there differ: one in 2, for each of three positions; 1/4 × 1/2 × 1/2 × 1/2 = 1/32, or 8 of the 256 pairs
 
 The example is ours and strongly simplified, but the mechanism is realistic. If the voltage falls or the chip becomes hotter, signals become slower, and the same pair can be correct at one moment and wrong at the next.
 
-A slight defect can make a chip wrong for a few inputs only, and only under some conditions. The result has the usual form and arrives at the usual time.
+**To remember.** A slight defect can make a chip wrong for a few inputs only, and only under some conditions. The result has the usual form and arrives at the usual time.
 
 ### Protected and unprotected parts
 
@@ -79,7 +80,7 @@ Stored and transmitted data can be protected with little effort. A memory adds a
 
 An arithmetic unit has no such reference, since its output is new. Meta, which studied defective processors, describes silent errors as defects in a part of the circuit that has no logic to detect the incorrect operation [Dixit et al. 2022, Abstract]. The developers of AEGIS, ByteDance’s system for detecting silent errors, give the same explanation for GPUs. In their training jobs they found errors of computation and memory but none caused by communication [Lei et al. 2026 (AEGIS), Section 8 Discussions and Experiences]. They suspect that the reason is the several layers of protection on the connections, whereas the arithmetic paths have fewer built-in checks [Lei et al. 2026 (AEGIS), Section 8 Discussions and Experiences].
 
-Memory and connections can check whether data have changed. An arithmetic unit produces new data and mostly has nothing to check them against.
+**To remember.** Memory and connections can check whether data have changed. An arithmetic unit produces new data and mostly has nothing to check them against.
 
 ### Properties of the defects found in practice
 
@@ -91,7 +92,7 @@ Memory and connections can check whether data have changed. An arithmetic unit p
 
 **They can develop late.** In the ByteDance study, vendors attributed the defects to resistances that change under repeated intensive use [Zheng et al. 2026 (SDCs in the Wild), Section 3 Characterizing SDC-defective GPUs]. This corresponds to the slower connection of our adder. A chip may also leave the factory with a defect that the tests there did not find.
 
-All cases that AEGIS found in production came from permanent defects that took effect irregularly. A GPU that has calculated wrongly once has to be expected to do so again.
+**To remember.** All cases that AEGIS found in production came from permanent defects that took effect irregularly. A GPU that has calculated wrongly once has to be expected to do so again.
 
 #### Which units fail (research level)
 
@@ -105,7 +106,7 @@ The protection of memory is not perfect either. In another case of AEGIS a singl
 
 The ByteDance study also compared the errors with the measured values of the GPUs. The counts of memory errors showed no relation to them, and clock frequencies and thermal limits showed nothing unusual [Zheng et al. 2026 (SDCs in the Wild), Section 3 Characterizing SDC-defective GPUs]. In this study, the health signals of 5.1 therefore gave no warning.
 
-A test of one kind of unit says little about another. In the one study that compared them, the usual error counters showed no relation to silent errors.
+**To remember.** A test of one kind of unit says little about another. In the one study that compared them, the usual error counters showed no relation to silent errors.
 
 ## 2. One wrong value in a training step
 
@@ -122,7 +123,11 @@ Suppose that four GPUs train the same model on different data, and consider a si
 | No error       |   0.2 |   0.1 |     0.3 |   0.2 |  0.2 |                    0.48 |
 | GPU 3 is wrong |   0.2 |   0.1 | **8.3** |   0.2 |  2.2 |                    0.28 |
 
-In the first row the weight decreases a little, to 0.48.The update without an error \| Sum: 0.2 + 0.1 + 0.3 + 0.2 = 0.8 \| Mean: 0.8 ÷ 4 = 0.2 \| New weight: 0.5 − 0.1 × 0.2 = 0.48 In the second, GPU 3 returns 8.3 instead of 0.3. The mean is now 2.2 and the new weight 0.28.The update with one wrong gradient \| Sum: 0.2 + 0.1 + 8.3 + 0.2 = 8.8 \| Mean: 8.8 ÷ 4 = 2.2 \| New weight: 0.5 − 0.1 × 2.2 = 0.28
+In the first row the weight decreases a little, to 0.48. In the second, GPU 3 returns 8.3 instead of 0.3. The mean is now 2.2 and the new weight 0.28.
+
+> **Calculation.** The update without an error: Sum: 0.2 + 0.1 + 0.3 + 0.2 = 0.8; Mean: 0.8 ÷ 4 = 0.2; New weight: 0.5 − 0.1 × 0.2 = 0.48
+
+> **Calculation.** The update with one wrong gradient: Sum: 0.2 + 0.1 + 8.3 + 0.2 = 8.8; Mean: 8.8 ÷ 4 = 2.2; New weight: 0.5 − 0.1 × 2.2 = 0.28
 
 Three things have happened. First, the error has left its origin: GPUs 1, 2, and 4 calculated correctly and hold the wrong weight too. Second, the trace of the origin has disappeared, because the mean does not reveal which contribution was wrong. Third, all copies agree. A comparison of the weights between the GPUs, which would find many other faults, reports that everything is in order.
 
@@ -134,7 +139,7 @@ In the next step, the wrong weight takes part in the calculation of every exampl
 
 The position of the comparison is therefore decisive. An error can be assigned to a GPU only before its result is combined with those of the others.
 
-After the sum, all copies of the model contain the same error, and its origin can no longer be seen. Check a result before it is combined with others.
+**To remember.** After the sum, all copies of the model contain the same error, and its origin can no longer be seen. Check a result before it is combined with others.
 
 ### What becomes visible
 
@@ -146,7 +151,7 @@ The size and the place of the wrong value determine what an engineer sees.
 
 **Nothing.** An error in the last digits disappears among the rounding of other operations. In AEGIS’s production jobs, only 3 of 18 cases became visible as a failure of the training [Lei et al. 2026 (AEGIS), Section 7.2 AEGIS in Production]. The other 15 were found only because the calculations were checked. Whether they would have become visible later is unknown, since faulty GPUs were removed when they were found [Lei et al. 2026 (AEGIS), Section 7.2 AEGIS in Production].
 
-Large errors show as loss spikes, wrong sizes as crashes in correct code, and most cases in the one published count had shown nothing when a check found them.
+**To remember.** Large errors show as loss spikes, wrong sizes as crashes in correct code, and most cases in the one published count had shown nothing when a check found them.
 
 ### Hardware or software?
 
@@ -156,7 +161,7 @@ A repetition helps to separate the two. ByteDance started ten runs on the same c
 
 This conclusion has two conditions. The runs must be deterministic, so that a healthy repetition gives the same bits (see Lecture 1.4 §6). The study does not state whether its ten runs were. In addition, a defect that takes effect at every execution returns at the same step as well, as long as the same GPU does the same work. The repetition should therefore also be made on other GPUs (see Lecture 1.5 §7 for the complete order of checks).
 
-A failure that returns at the same step on other GPUs points to the program or the data. One that comes and goes in a deterministic run points to a defective device.
+**To remember.** A failure that returns at the same step on other GPUs points to the program or the data. One that comes and goes in a deterministic run points to a defective device.
 
 Does an unnoticed error damage the model?
 
@@ -166,7 +171,7 @@ In the study LLM-PRISM, permanent faults from a simulation of the hardware were 
 
 For a large model, and for errors as rare as those in production, we found no measurement. A single small error probably has no lasting effect. A device that adds small errors for weeks is a different case, and the results above are a reason not to rely on the loss alone.
 
-In small models, most inserted faults did not change the final loss, but some models with an almost normal loss performed worse. For large models the effect has not been measured.
+**To remember.** In small models, most inserted faults did not change the final loss, but some models with an almost normal loss performed worse. For large models the effect has not been measured.
 
 ## 3. A checksum that finds the wrong value
 
@@ -186,34 +191,42 @@ A GPU has to multiply two matrices A and B.
 In the last entry one bit is wrong, so that 12 (01100 in binary) has become 28 (11100). The check proceeds in three steps.
 
 1.  **Sum the rows of B.** This gives 2 and 4.
-2.  **Multiply A by these two sums.** This gives 10 and 22. If the product is correct, these numbers are the row sums of the result.Row sums from the inputs \| Row sums of B: 2 + 0 = 2 and 1 + 3 = 4 \| First row of A: 1 × 2 + 2 × 4 = 10 \| Second row of A: 3 × 2 + 4 × 4 = 22
+2.  **Multiply A by these two sums.** This gives 10 and 22. If the product is correct, these numbers are the row sums of the result. [Calculation: Row sums from the inputs: Row sums of B: 2 + 0 = 2 and 1 + 3 = 4; First row of A: 1 × 2 + 2 × 4 = 10; Second row of A: 3 × 2 + 4 × 4 = 22]
 3.  **Sum the rows of the result, and compare.** The first row gives 4 + 6 = 10, as expected. The second gives 10 + 28 = 38 instead of 22.
 
 The second row therefore contains an error, and its size is 38 − 22 = 16.
 
 Why must the two sums agree? Each entry of a row is a sum of products of A with one column of B. Adding the entries of the row is the same as adding the columns of B first and multiplying afterwards. In a formula, (A B) 1 = A (B 1), where 1 stands for a column of ones.
 
-The same can be done for the columns. The second column should have the sum 18 and has 34, again 16 too much.Column sums \| Column sums of A: 1 + 3 = 4 and 2 + 4 = 6 \| First column: 4 × 2 + 6 × 1 = 14, and the result has 4 + 10 = 14 \| Second column: 4 × 0 + 6 × 3 = 18, but the result has 6 + 28 = 34 \| Difference: 34 − 18 = 16 If only one entry is wrong, it is the one in the second row and the second column, and 28 − 16 = 12 even gives the correct value.
+The same can be done for the columns. The second column should have the sum 18 and has 34, again 16 too much. If only one entry is wrong, it is the one in the second row and the second column, and 28 − 16 = 12 even gives the correct value.
 
-Two ways to the same sum must agree. Row sums show that a product is wrong and in which row. Together with column sums they give the position of a single wrong entry.
+> **Calculation.** Column sums: Column sums of A: 1 + 3 = 4 and 2 + 4 = 6; First column: 4 × 2 + 6 × 1 = 14, and the result has 4 + 10 = 14; Second column: 4 × 0 + 6 × 3 = 18, but the result has 6 + 28 = 34; Difference: 34 − 18 = 16
+
+**To remember.** Two ways to the same sum must agree. Row sums show that a product is wrong and in which row. Together with column sums they give the position of a single wrong entry.
 
 ### Why a check costs time
 
-**Additional arithmetic.** For two matrices with n rows and columns, the check needs about 2 ÷ n of the operations of the product. For n = 8,192, a typical order of magnitude in a large model, this is 0.024%.Operations of the product and of the check \| Product of two n × n matrices: about 2 × n × n × n operations \| Check: about 4 × n × n operations \| Ratio: 2 ÷ n \| n = 100: about 2% \| n = 8,192: 0.024% \| For 2 × 2 matrices exactly: 10 operations for the check, 12 for the product The larger the product, the cheaper its check.
+**Additional arithmetic.** For two matrices with n rows and columns, the check needs about 2 ÷ n of the operations of the product. For n = 8,192, a typical order of magnitude in a large model, this is 0.024%. The larger the product, the cheaper its check.
 
-**Reading from memory.** The arithmetic is not the largest part of the cost. If the check runs as a separate program after the product, it reads all three matrices again. On an H100, with every rate at its peak value, the reading takes about 11% of the time of the product, although the arithmetic is negligible.Reading the matrices again, on an H100 at its peak rates \| Product: 2 × 8,192³ operations ÷ 989 TFLOP/s = 1.1 ms \| Three matrices: 3 × 8,192² × 2 bytes = 403 MB \| 403 MB ÷ 3.35 TB/s = 0.12 ms \| 0.12 ÷ 1.1 = 11% A chip can calculate much faster than its memory delivers data (see Lecture 1.1). The check is therefore best placed inside the program for the product, where the numbers are already on the chip.
+> **Calculation.** Operations of the product and of the check: Product of two n × n matrices: about 2 × n × n × n operations; Check: about 4 × n × n operations; Ratio: 2 ÷ n; n = 100: about 2%; n = 8,192: 0.024%; For 2 × 2 matrices exactly: 10 operations for the check, 12 for the product
+
+**Reading from memory.** The arithmetic is not the largest part of the cost. If the check runs as a separate program after the product, it reads all three matrices again. On an H100, with every rate at its peak value, the reading takes about 11% of the time of the product, although the arithmetic is negligible. A chip can calculate much faster than its memory delivers data (see Lecture 1.1). The check is therefore best placed inside the program for the product, where the numbers are already on the chip.
+
+> **Calculation.** Reading the matrices again, on an H100 at its peak rates: Product: 2 × 8,192³ operations ÷ 989 TFLOP/s = 1.1 ms; Three matrices: 3 × 8,192² × 2 bytes = 403 MB; 403 MB ÷ 3.35 TB/s = 0.12 ms; 0.12 ÷ 1.1 = 11%
 
 **Keeping evidence.** A difference is only a suspicion as long as it may be caused by rounding. The system has to store the inputs of the suspicious calculation and repeat it later.
 
 According to the developers of AEGIS, its checksums together with the comparison of §5 slowed the training by less than 1.61% on average with row sums and 2.35% with row and column sums [Lei et al. 2026 (AEGIS), Section 7.4 Overhead], measured in jobs with up to 1,024 GPUs [Lei et al. 2026 (AEGIS), Section 7.4 Overhead]. In production they check only a sample of the products, and choose it such that the total overhead stays at 0.86% [Lei et al. 2026 (AEGIS), Section 7.4 Overhead].
 
-A checksum adds almost no arithmetic to a large product. Its cost lies in reading data and in storing evidence, so it belongs inside the program that calculates the product.
+**To remember.** A checksum adds almost no arithmetic to a large product. Its cost lies in reading data and in storing evidence, so it belongs inside the program that calculates the product.
 
 ### Rounding can hide the error
 
 With whole numbers the two sums agree exactly. Training uses numbers with few digits, and each rounding changes the sum a little.
 
-Suppose that a row of the result consists of 4.136, 2.872, and 1.449, with the sum 8.457, and that the GPU delivers its results with one decimal only. It then returns 4.1, 2.9, and 1.4, which add up to 8.4. The check reports a difference of 0.057 although nothing is wrong.Three outputs, exact and rounded to one decimal \| Exact: 4.136 + 2.872 + 1.449 = 8.457 \| Rounded: 4.1 + 2.9 + 1.4 = 8.4 \| Difference without any fault: 0.057 Now let a fault change the second number from 2.872 to 2.892. After rounding it is still 2.9, the sum is still 8.4, and the fault is invisible. Had the sum been formed before the rounding, it would be 8.477 instead of 8.457. The difference of 0.020 would show the error.
+Suppose that a row of the result consists of 4.136, 2.872, and 1.449, with the sum 8.457, and that the GPU delivers its results with one decimal only. It then returns 4.1, 2.9, and 1.4, which add up to 8.4. The check reports a difference of 0.057 although nothing is wrong. Now let a fault change the second number from 2.872 to 2.892. After rounding it is still 2.9, the sum is still 8.4, and the fault is invisible. Had the sum been formed before the rounding, it would be 8.477 instead of 8.457. The difference of 0.020 would show the error.
+
+> **Calculation.** Three outputs, exact and rounded to one decimal: Exact: 4.136 + 2.872 + 1.449 = 8.457; Rounded: 4.1 + 2.9 + 1.4 = 8.4; Difference without any fault: 0.057
 
 A GPU offers this possibility. Its matrix units take inputs in the short format BF16, but they add the products with higher precision [Lei et al. 2026 (AEGIS), Section 1 Introduction], in 32 bits (see Lecture 3.4 §2). Only the final result is rounded to BF16. AEGIS forms its checksum in 32 bits, before this rounding [Lei et al. 2026 (AEGIS), Section 5.1.1 Mixed-precision-aware Algorithmic Detection]. Figure 2 shows the difference for a product that your browser calculates.
 
@@ -223,13 +236,13 @@ In the experiments of AEGIS the gap was of a similar kind. Checksums from the ro
 
 Some rounding remains even in 32 bits. The check therefore needs a tolerance (see Lecture 1.5 §3). A tolerance that is too small causes false alarms, and one that is too large hides errors.
 
-A checksum can only find errors that are larger than the rounding in its sums. Form the sums before the result is rounded.
+**To remember.** A checksum can only find errors that are larger than the rounding in its sums. Form the sums before the result is rounded.
 
 ### What a checksum does not cover
 
 A checksum protects only the calculation to which it belongs. It does not notice an input that was already wrong, since both sums then use the same wrong number. Two errors in one row can cancel each other. Operations on single numbers, such as an activation function, have no such sum. The one additional defective GPU that AEGIS missed during its production use, and that was found by other means, had an error outside the main part of the network, where no check was installed [Lei et al. 2026 (AEGIS), Section 8 Discussions and Experiences]. The developers add that they cannot rule out further undetected errors [Lei et al. 2026 (AEGIS), Section 8 Discussions and Experiences].
 
-A checksum covers one kind of operation. State which part of the calculation your checks do not see.
+**To remember.** A checksum covers one kind of operation. State which part of the calculation your checks do not see.
 
 Choosing the tolerance, and a check for attention
 
@@ -239,7 +252,7 @@ The size of the rounding depends on the size of the numbers, which differs betwe
 
 **A sum in attention.** Fast attention kernels never write their intermediate matrices to memory, so no checksum can be formed from them. One property can still be used. The attention weights of each token come from a softmax and add up to 1 [Lei et al. 2026 (AEGIS), Section 5.1.1 Mixed-precision-aware Algorithmic Detection]. In the backward pass it follows that the column sums of the gradient that enters must equal those of the gradient of the values [Lei et al. 2026 (AEGIS), Section 5.1.1 Mixed-precision-aware Algorithmic Detection]. Two inexpensive sums thus check a complicated operation (Lei et al. 2026 (AEGIS)). The relation does not hold with dropout on the attention weights, and it does not cover the gradients of the queries and keys (our reading).
 
-Let the tolerance follow the recent differences, treat an excess as a suspicion, and decide by an exact repetition.
+**To remember.** Let the tolerance follow the recent differences, treat an excess as a suspicion, and decide by an exact repetition.
 
 ## 4. How often silent errors occur
 
@@ -266,23 +279,29 @@ Sources: (Dixit et al. 2021), (Dixit et al. 2022), (Mitra et al. 2025), (Lei et 
 
 **The fifth row is wider than the others.** It includes every interruption by a wrong or undefined number, whether or not a silent error was confirmed as its cause. All 37 were traced to only seven servers, about five to each, which in our view makes faulty hardware probable. A few devices that remain in service can thus dominate such a count.
 
-**The last row counts steps.** About 6% of the repeated steps were confirmed, which is 0.015% of all steps, or one in about 6,700.Steps with a confirmed corruption \| 0.25% × 6% = 0.015% \| 1 ÷ 0.015% = one step in about 6,700 The report does not state the number of chips or the duration of a step, so this cannot be converted into a rate per device and hour. The same holds for an earlier statement of Google, quoted in the ByteDance study, of one event every one to two weeks in its TPU clusters [Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction].
+**The last row counts steps.** About 6% of the repeated steps were confirmed, which is 0.015% of all steps, or one in about 6,700. The report does not state the number of chips or the duration of a step, so this cannot be converted into a rate per device and hour. The same holds for an earlier statement of Google, quoted in the ByteDance study, of one event every one to two weeks in its TPU clusters [Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction].
 
-About one chip in 1,000 was found defective at two companies, over chips that were not, or not only, GPUs. Before comparing two numbers, check what was counted and how it was noticed.
+> **Calculation.** Steps with a confirmed corruption: 0.25% × 6% = 0.015%; 1 ÷ 0.015% = one step in about 6,700
+
+**To remember.** About one chip in 1,000 was found defective at two companies, over chips that were not, or not only, GPUs. Before comparing two numbers, check what was counted and how it was noticed.
 
 ### An expected number for the running example
 
-How many silent errors should be expected in the 54 days of Llama 3? The run comprises 21.2 million GPU-hours. AEGIS found 18 cases in 35 million. At the same rate, about 11 cases would occur, or one about every five days.Expected cases in the running example \| Exposure: 16,384 GPUs × 54 days × 24 h = 21.2 million GPU-hours \| 18 ÷ 35 million × 21.2 million = 11 cases \| Uncertainty of a count of 18: 2 ÷ √18 = 47% \| 11 ± 47%: about 6 to 16 If the cases are independent and their rate is constant, a count of 18 is uncertain by about 47% (the rule of Lecture 5.1 §2), so the 95% range is about 6 to 16. This range covers only the uncertainty of the count. It does not include the difference between ByteDance’s clusters and that of Llama 3, and it is probably somewhat too narrow, because the 18 cases came from only 13 GPUs.
+How many silent errors should be expected in the 54 days of Llama 3? The run comprises 21.2 million GPU-hours. AEGIS found 18 cases in 35 million. At the same rate, about 11 cases would occur, or one about every five days. If the cases are independent and their rate is constant, a count of 18 is uncertain by about 47% (the rule of Lecture 5.1 §2), so the 95% range is about 6 to 16. This range covers only the uncertainty of the count. It does not include the difference between ByteDance’s clusters and that of Llama 3, and it is probably somewhat too narrow, because the 18 cases came from only 13 GPUs.
+
+> **Calculation.** Expected cases in the running example: Exposure: 16,384 GPUs × 54 days × 24 h = 21.2 million GPU-hours; 18 ÷ 35 million × 21.2 million = 11 cases; Uncertainty of a count of 18: 2 ÷ √18 = 47%; 11 ± 47%: about 6 to 16
 
 The transfer to Llama 3 rests on three further assumptions, and none of them has been confirmed.
 
 - **The hardware is equally reliable.** AEGIS’s developers do not name their GPU model, and Llama 3 used H100s.
-- **The share of defective GPUs is the same.** In the production of ByteDance, defective GPUs were removed as they were found. The first half of the period had 13 cases, and the second 5 [Lei et al. 2026 (AEGIS), Section 7.2 AEGIS in Production]. The rate of the first half would give about 16 cases for Llama 3, and that of the second about 6.The two halves of AEGIS’s count \| Each half: 35 ÷ 2 = 17.5 million GPU-hours \| First: 13 ÷ 17.5 million × 21.2 million = 16 \| Second: 5 ÷ 17.5 million × 21.2 million = 6 A cluster that has never been checked in this way may start with a higher rate.
+- **The share of defective GPUs is the same.** In the production of ByteDance, defective GPUs were removed as they were found. The first half of the period had 13 cases, and the second 5 [Lei et al. 2026 (AEGIS), Section 7.2 AEGIS in Production]. The rate of the first half would give about 16 cases for Llama 3, and that of the second about 6. [Calculation: The two halves of AEGIS’s count: Each half: 35 ÷ 2 = 17.5 million GPU-hours; First: 13 ÷ 17.5 million × 21.2 million = 16; Second: 5 ÷ 17.5 million × 21.2 million = 6] A cluster that has never been checked in this way may start with a higher rate.
 - **The same checks are used.** Only cases that AEGIS can see are counted, so the true number is probably larger.
 
-Meta reported 6 cases for this run, but these are interruptions, whereas the estimate includes cases without a visible effect. In AEGIS’s count only 3 of 18 cases were visible. At the same share, about two of the 11 cases would be visible, fewer than the six that Meta reported.Visible cases in the running example \| At the share of AEGIS: 11 × 3 ÷ 18 = 1.8 \| Reported: 6 \| Exact 95% ranges for 21.2 million GPU-hours, from the Poisson distribution: 0.4 to 5.3 by AEGIS’s three visible cases, 2.2 to 13.1 by Meta’s six There are three possible reasons. The cluster of Llama 3 may have had more errors, Meta may have recognised a larger share of them, or the difference is due to chance, since counts of three and six are very small.
+Meta reported 6 cases for this run, but these are interruptions, whereas the estimate includes cases without a visible effect. In AEGIS’s count only 3 of 18 cases were visible. At the same share, about two of the 11 cases would be visible, fewer than the six that Meta reported. There are three possible reasons. The cluster of Llama 3 may have had more errors, Meta may have recognised a larger share of them, or the difference is due to chance, since counts of three and six are very small.
 
-At ByteDance’s rate, a job on 16,384 GPUs has to expect a silent error about every five days. The count alone makes this estimate uncertain by about half its value. In addition, it assumes hardware, history, and checks as at ByteDance, and the error of this assumption is unknown.
+> **Calculation.** Visible cases in the running example: At the share of AEGIS: 11 × 3 ÷ 18 = 1.8; Reported: 6; Exact 95% ranges for 21.2 million GPU-hours, from the Poisson distribution: 0.4 to 5.3 by AEGIS’s three visible cases, 2.2 to 13.1 by Meta’s six
+
+**To remember.** At ByteDance’s rate, a job on 16,384 GPUs has to expect a silent error about every five days. The count alone makes this estimate uncertain by about half its value. In addition, it assumes hardware, history, and checks as at ByteDance, and the error of this assumption is unknown.
 
 ### When defects appear
 
@@ -292,19 +311,21 @@ Google also found most defects late. On one server platform, tests before use de
 
 The number of GPUs behind the percentages of ByteDance is not clear. The study analyses 23 defective GPUs and mentions 40 detections in total. The date on which a defect is found is also not the date on which it arose, since a rare error can remain unnoticed for a long time.
 
-In both studies, at least three quarters of the defects were found only after the hardware had been put into use. A test at delivery is necessary but not sufficient.
+**To remember.** In both studies, at least three quarters of the defects were found only after the hardware had been put into use. A test at delivery is necessary but not sufficient.
 
 How often does a defective accelerator err?
 
 The share of defective chips does not say how often each of them calculates wrongly. Two sources allow an impression.
 
-Google inserted checks into thousands of training jobs on chips already known to be defective, and checked 1% of their running time [Mitra et al. 2025, Observation 3: SDC-causing chips produce errors frequently]. The median was 916,000 wrong outputs in a billion chip hours [Mitra et al. 2025, Observation 3: SDC-causing chips produce errors frequently]. This is one wrong output in about 1,100 hours, or 45 days, for a defective chip.Wrong outputs of a defective accelerator \| 1 billion chip hours ÷ 916,000 = 1,092 hours of checked computing \| 1,092 ÷ 24 = about 45 days
+Google inserted checks into thousands of training jobs on chips already known to be defective, and checked 1% of their running time [Mitra et al. 2025, Observation 3: SDC-causing chips produce errors frequently]. The median was 916,000 wrong outputs in a billion chip hours [Mitra et al. 2025, Observation 3: SDC-causing chips produce errors frequently]. This is one wrong output in about 1,100 hours, or 45 days, for a defective chip.
+
+> **Calculation.** Wrong outputs of a defective accelerator: 1 billion chip hours ÷ 916,000 = 1,092 hours of checked computing; 1,092 ÷ 24 = about 45 days
 
 Zyphra trained a model on AMD GPUs and observed sudden loss spikes about once a week, all caused by one defective GPU [Anthony et al. 2025, V-F Fault Tolerance]. This GPU erred more often than Google’s median, and only the visible errors are counted here.
 
 Both numbers describe defective chips. They must not be multiplied by the number of all GPUs in a job.
 
-Even a defective accelerator can calculate correctly for weeks. A quiet week does not prove that it is healthy.
+**To remember.** Even a defective accelerator can calculate correctly for weeks. A quiet week does not prove that it is healthy.
 
 ## 5. Checks that repeat a calculation
 
@@ -322,7 +343,7 @@ The second limit concerns the place of the repetition. If a defect takes effect 
 
 Two different results do not show which one is correct. This requires a third execution or a trusted reference.
 
-Repetition checks every operation without a tolerance. On the same GPU it finds irregular errors only, and on another GPU also those that always occur.
+**To remember.** Repetition checks every operation without a tolerance. On the same GPU it finds irregular errors only, and on another GPU also those that always occur.
 
 ### Repetitions that training makes anyway
 
@@ -334,17 +355,21 @@ In AEGIS this method found 12 cases, and the checksums with their outlier warnin
 
 The comparison requires *deterministic* training, in which a repetition on a healthy GPU gives the same bits. Some fast kernels do not do this by default, because the order of their additions varies. Lecture 1.4 §6 explains how it is achieved and what it costs, and Lecture 3.4 §4 treats the attention kernels. Even then a difference does not prove a defective GPU. One alarm of AEGIS came from a fault in the training software, which had written outside its memory [Lei et al. 2026 (AEGIS), Section 8 Discussions and Experiences].
 
-Where training repeats calculations to save memory, compare the two results. This needs deterministic kernels and little additional time.
+**To remember.** Where training repeats calculations to save memory, compare the two results. This needs deterministic kernels and little additional time.
 
 ### Repetitions in idle time
 
-Recomputation covers the forward pass, but the backward pass is still calculated only once. Count one forward pass as one unit of work, and assume that the backward pass takes two. A step with full recomputation then has 1 + 1 + 2 = 4 units. Duplicating everything would add another 4. If the repeated forward pass already serves as a check, only the 2 units of the backward pass must be added, or 50%.Work of one training step, in units of one forward pass \| Forward 1 + repeated forward 1 + backward 2 = 4 \| Everything twice: 4 more, or 100% \| Only the backward pass twice: 2 more, or 50%
+Recomputation covers the forward pass, but the backward pass is still calculated only once. Count one forward pass as one unit of work, and assume that the backward pass takes two. A step with full recomputation then has 1 + 1 + 2 = 4 units. Duplicating everything would add another 4. If the repeated forward pass already serves as a check, only the 2 units of the backward pass must be added, or 50%.
 
-SpareTrain moves this remainder into time in which the GPU would otherwise wait. A GPU waits for data from other GPUs and, in pipeline parallelism, for its turn, which is the pipeline bubble of Lecture 4.3. In two example configurations the GPUs were idle for 68% and 77% of the time [Park et al. 2026 (SpareTrain), Section 3.2 D-DMR: LEVERAGING GPU IDLE TIME]. With 68% idle time, the duplicates fit into it by a wide margin.Do the duplicates fit into the idle time? \| Of 100 seconds, 68 are idle and 32 are spent computing \| Half of the work again: 32 × 50% = 16 seconds \| 16 is less than 68 In practice not all of them do, since each needs its input in memory and a gap that is long enough.
+> **Calculation.** Work of one training step, in units of one forward pass: Forward 1 + repeated forward 1 + backward 2 = 4; Everything twice: 4 more, or 100%; Only the backward pass twice: 2 more, or 50%
+
+SpareTrain moves this remainder into time in which the GPU would otherwise wait. A GPU waits for data from other GPUs and, in pipeline parallelism, for its turn, which is the pipeline bubble of Lecture 4.3. In two example configurations the GPUs were idle for 68% and 77% of the time [Park et al. 2026 (SpareTrain), Section 3.2 D-DMR: LEVERAGING GPU IDLE TIME]. With 68% idle time, the duplicates fit into it by a wide margin. In practice not all of them do, since each needs its input in memory and a gap that is long enough.
+
+> **Calculation.** Do the duplicates fit into the idle time?: Of 100 seconds, 68 are idle and 32 are spent computing; Half of the work again: 32 × 50% = 16 seconds; 16 is less than 68
 
 Its developers measured 3 to 14% more time than without protection, on up to 32 GPUs [Park et al. 2026 (SpareTrain), ABSTRACT]. Whether this holds for thousands of GPUs has not been shown.
 
-Duplicates cost little time only if GPUs would otherwise wait. The better a job uses its GPUs, the less room remains for them.
+**To remember.** Duplicates cost little time only if GPUs would otherwise wait. The better a job uses its GPUs, the less room remains for them.
 
 Three other forms of repetition
 
@@ -356,7 +381,7 @@ Repetition is also used for single operations, by voting between GPUs, and insid
 
 **Inside the chip.** Google’s Ironwood TPU repeats a random sample of the operations of its vector unit in slots that would otherwise be empty. The repetition runs on other arithmetic units of the same chip [Jouppi et al. 2026, Improved Resilience Over Time], so it can also reveal an error that always occurs (our conclusion). According to Google, this has no effect on the performance and has found defective chips that all other tests had missed [Jouppi et al. 2026, Improved Resilience Over Time]. No numbers are given.
 
-A repetition can cover one operation, a small part of the model, or a random sample inside the chip. Each form trades coverage for time.
+**To remember.** A repetition can cover one operation, a small part of the model, or a random sample inside the chip. Each form trades coverage for time.
 
 ## 6. Finding the faulty GPU
 
@@ -381,7 +406,7 @@ Up to stage 2 all fingerprints agree. The first difference appears after stage 3
 
 The job does not wait for more. The suspicious servers are removed, and training continues from the last verified checkpoint [Zheng et al. 2026 (SDCs in the Wild), Section 5.2 Phase 1: Lightweight Grouping]. The single GPU is identified afterwards, outside the job, by comparing every layer, since such detailed comparisons would slow the job considerably. In ByteDance’s production, training resumes within an hour after the faulty stage has been isolated, and the GPU is found within another hour [Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction]. Isolating the stage can take hours [Zheng et al. 2026 (SDCs in the Wild), Section 1 Introduction], although the paper’s conclusion suggests less than one.
 
-The first point at which two repetitions differ shows where the error arose. Two copies reveal a difference, and a third shows which one is wrong.
+**To remember.** The first point at which two repetitions differ shows where the error arose. Two copies reveal a difference, and a third shows which one is wrong.
 
 What comparisons cost: from coarse to fine
 
@@ -397,7 +422,7 @@ With a comparison after each kernel, a step takes almost eight times as long. Th
 
 Hence the order: a few cheap comparisons in the running job, and detailed ones later on the few servers under suspicion.
 
-Begin with a few comparisons at the boundaries between GPUs, and compare in detail only where a difference has appeared.
+**To remember.** Begin with a few comparisons at the boundaries between GPUs, and compare in detail only where a difference has appeared.
 
 ### Repeat on suspicion
 
@@ -405,7 +430,7 @@ If a repetition is quick, it can be started on a weak suspicion. Google reports 
 
 In this run 0.25% of the steps were repeated, and only 6% of the repetitions confirmed an error (§4). This is nevertheless favourable. The repetitions themselves cost about 0.25% of the training time (our estimate, if a repeated step takes as long as a normal one), and a wrong suspicion costs a single step. However, an error without a visible effect does not trigger a repetition.
 
-If a repetition costs a single step, many false suspicions are acceptable. Errors without any visible effect still need the checks of §3 and §5.
+**To remember.** If a repetition costs a single step, many false suspicions are acceptable. Errors without any visible effect still need the checks of §3 and §5.
 
 ### How well do the methods detect?
 
@@ -424,17 +449,19 @@ The last row holds only while the comparison is running. In production an alarm 
 
 The comparison was made by the authors of SDCHunter, on errors that they had chosen, with 128 and 512 GPUs [Zheng et al. 2026 (SDCs in the Wild), Section 6 Evaluation]. The percentages do not carry over to other kinds of errors. On GPUs with real defects, the same authors report 25% [Zheng et al. 2026 (SDCs in the Wild), Section 6.2 SDCHUNTER Overhead] for watching the loss or the gradient, 50% [Zheng et al. 2026 (SDCs in the Wild), Section 6.2 SDCHUNTER Overhead] for the limits of the optimiser, and 100% [Zheng et al. 2026 (SDCs in the Wild), Section 6.2 SDCHUNTER Overhead] for their own system. The last value is no rate for all defects, because only confirmed ones were counted [Zheng et al. 2026 (SDCs in the Wild), Section 6.3 SDCHUNTER Detection Ability]. A defect that no method found would be missing from the count.
 
-In a test with inserted errors, the loss revealed about one in six, after more than 100 steps on average. An unremarkable loss is no evidence of correct calculation.
+**To remember.** In a test with inserted errors, the loss revealed about one in six, after more than 100 steps on average. An unremarkable loss is no evidence of correct calculation.
 
 Errors that do not return
 
 A repetition confirms an error only if the error occurs again. For a rare one this can take very long.
 
-If a defect gives one wrong result in 10,000 executions, about 10,000 repetitions are needed on average until it shows, and about 30,000 to see it with 95% certainty.Repetitions needed for a rare fault \| One wrong result in 10,000 executions \| On average 10,000 repetitions until the first wrong result \| For 95% certainty: about 3 × 10,000 = 30,000 The ByteDance study estimates that the diagnosis of one such GPU would need about three times the compute of a complete training [Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining], for a model that is not specified.
+If a defect gives one wrong result in 10,000 executions, about 10,000 repetitions are needed on average until it shows, and about 30,000 to see it with 95% certainty. The ByteDance study estimates that the diagnosis of one such GPU would need about three times the compute of a complete training [Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining], for a model that is not specified.
+
+> **Calculation.** Repetitions needed for a rare fault: One wrong result in 10,000 executions; On average 10,000 repetitions until the first wrong result; For 95% certainty: about 3 × 10,000 = 30,000
 
 The authors therefore advise keeping the inputs that triggered the alarm and repeating exactly these [Zheng et al. 2026 (SDCs in the Wild), Section 8 Discussion]. As §1 showed, a defect may respond only to certain numbers. A repetition with other data might never contain them.
 
-Store the inputs of a suspicious step. A repetition with other data may never trigger a rare defect.
+**To remember.** Store the inputs of a suspicious step. A repetition with other data may never trigger a rare defect.
 
 #### The first difference between two runs (research level)
 
@@ -444,7 +471,7 @@ ByteDance’s OpGuard records a fingerprint at the boundaries of the main operat
 
 Meta uses a similar comparison outside the job. A tool trains deterministically on a single server [Salpekar et al. 2026, Section 2.2 Hardware Reliability, ‘Deterministic Training’] and compares the checkpoints of several runs [Salpekar et al. 2026, Section 2.2 Hardware Reliability, ‘Deterministic Training’].
 
-The first bit in which two deterministic runs differ locates faults of the hardware and of the software alike.
+**To remember.** The first bit in which two deterministic runs differ locates faults of the hardware and of the software alike.
 
 ## 7. Tests between jobs, and why they miss defects
 
@@ -456,7 +483,7 @@ It would be simpler to remove every defective GPU before the training. There are
 
 A test between jobs executes calculations with known results, or the same calculation on several GPUs, and compares. A defect passes it in the following cases.
 
-1.  **It occurs rarely.** Suppose that a defect affects one of 50 runs. A test with 50 runs then finds it with a probability of 64%. If it affects one of 10,000 runs, the probability is 0.5%.A test of 50 runs \| A fault in one of 50 runs: 1 − 0.98⁵⁰ = 64% \| A fault in one of 10,000 runs: 1 − 0.9999⁵⁰ = 0.5%
+1.  **It occurs rarely.** Suppose that a defect affects one of 50 runs. A test with 50 runs then finds it with a probability of 64%. If it affects one of 10,000 runs, the probability is 0.5%. [Calculation: A test of 50 runs: A fault in one of 50 runs: 1 − 0.98⁵⁰ = 64%; A fault in one of 10,000 runs: 1 − 0.9999⁵⁰ = 0.5%]
 2.  **It needs certain numbers.** The slow adder of §1 fails for 8 of 256 pairs. A test without them reports a healthy unit.
 3.  **It lies in another unit.** A program that loads the matrix units says little about the units for other operations.
 4.  **It does not exist yet.** In the ByteDance study, 40% of the defects were found after about a year (§4).
@@ -467,7 +494,7 @@ The error frequencies that the ByteDance study observed ranged from every execut
 
 A test of ten times the length thus finds only defects that are up to ten times rarer. In the figure this adds about 12.5 percentage points each time.
 
-A test finds defects that occur often, with its own numbers, in the units it uses, and on the day it runs. Each of the four conditions excludes some.
+**To remember.** A test finds defects that occur often, with its own numbers, in the units it uses, and on the day it runs. Each of the four conditions excludes some.
 
 ### Measured results
 
@@ -479,7 +506,7 @@ Three publications report how such tests judged GPUs or servers that proved to b
 
 It would be wrong to conclude that such tests miss 70 to 100% of all defective GPUs. In the last two cases, the servers entered the training only after they had passed a test. Whatever this test could find had already been removed. The developers of AEGIS state this themselves and cite 70% from another report [Lei et al. 2026 (AEGIS), Section 7.3 Analysis of Detection Capability] for comparison. The first case is probably affected in part as well, since three quarters of its defects were found only after the test before use (§4).
 
-The success of a test depends on which GPUs are tested. GPUs that have already passed a test contain mainly the defects that this test cannot find.
+**To remember.** The success of a test depends on which GPUs are tested. GPUs that have already passed a test contain mainly the defects that this test cannot find.
 
 Short tests during operation: Meta’s processors
 
@@ -489,7 +516,7 @@ The first form tests a server when it is out of service for maintenance anyway. 
 
 For accelerators, Google builds such a test into the chip. In the Ironwood TPU, a circuit in the matrix unit executes test patterns in manufacturing, in the first test in the data centre, and during operation [Jouppi et al. 2026, Improved Resilience Over Time]. Results have not been published.
 
-Long tests find more, and short tests during operation find it sooner. In Meta’s comparison neither replaced the other.
+**To remember.** Long tests find more, and short tests during operation find it sooner. In Meta’s comparison neither replaced the other.
 
 ## 8. After an alarm
 
@@ -501,17 +528,21 @@ After a crash, the job loads the latest checkpoint and continues (see Lecture 5.
 
 A checkpoint is *clean* if it was saved before the error occurred. Whether the latest one is clean depends on the time between the error and the alarm.
 
-Assume a checkpoint every 15 minutes, as in Lecture 1.4. In the test of §6, the loss gave the alarm after 127 steps on average. With steps of 6.2 s, this is 13 minutes. In this time a new checkpoint is saved with a probability of 87%, and it contains the error. The comparison of two halves, which was running during this test, needed 3 steps, or 19 s. With a permanent check that is equally fast, the latest checkpoint would be affected with a probability of only 2%.Is the latest checkpoint still clean? \| Loss: 127 steps × 6.2 s = 787 s = 13 min, and 13 ÷ 15 = 87% \| Comparison: 3 steps × 6.2 s = 19 s = 0.3 min, and 0.3 ÷ 15 = 2%
+Assume a checkpoint every 15 minutes, as in Lecture 1.4. In the test of §6, the loss gave the alarm after 127 steps on average. With steps of 6.2 s, this is 13 minutes. In this time a new checkpoint is saved with a probability of 87%, and it contains the error. The comparison of two halves, which was running during this test, needed 3 steps, or 19 s. With a permanent check that is equally fast, the latest checkpoint would be affected with a probability of only 2%.
+
+> **Calculation.** Is the latest checkpoint still clean?: Loss: 127 steps × 6.2 s = 787 s = 13 min, and 13 ÷ 15 = 87%; Comparison: 3 steps × 6.2 s = 19 s = 0.3 min, and 0.3 ÷ 15 = 2%
 
 The calculation assumes that every alarm takes exactly the average time, that the error occurs at a random moment between two checkpoints, and that the delays measured with 128 and 512 GPUs also apply here. It counts only errors that the method finds at all. For the permanent checks of §3 and §5 we found no published delay, so the 3 steps are an example.
 
-The delay itself costs little. With a late alarm, about 26 minutes of work and restart are lost, and with an early one about 13.Repeated work and restart after one case \| From the last clean checkpoint to the error: 15 ÷ 2 = 7.5 min on average \| Late alarm: 7.5 + 13 + 5 = about 26 min \| Early alarm: 7.5 + 0.3 + 5 = about 13 min The more serious problem of the late alarm is that it does not say when the error occurred, and the training may continue to save invalid checkpoints [Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining].
+The delay itself costs little. With a late alarm, about 26 minutes of work and restart are lost, and with an early one about 13. The more serious problem of the late alarm is that it does not say when the error occurred, and the training may continue to save invalid checkpoints [Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining].
+
+> **Calculation.** Repeated work and restart after one case: From the last clean checkpoint to the error: 15 ÷ 2 = 7.5 min on average; Late alarm: 7.5 + 13 + 5 = about 26 min; Early alarm: 7.5 + 0.3 + 5 = about 13 min
 
 Two measures follow. In addition to the last few checkpoints, a sparse series of older ones should be kept (see Lecture 5.2 §7). Furthermore, each checkpoint should be marked as *verified* if the checks reported nothing up to that point. Even so, “verified” means only that the checks found nothing, because no method finds every error.
 
 If no checkpoint is marked, deterministic training allows a search (our suggestion). Healthy GPUs in the same layout repeat the training from an older checkpoint that is believed to be clean, and compare their state with each later one that was stored. The first that differs in any bit was saved after the error. The repeated state is itself clean, so the job can continue from it. The search takes as long as the training of the repeated part, which can be a day or more if only daily checkpoints are left.
 
-Go back to the last checkpoint before the error, and not simply to the latest one. The later a method raises its alarm, the less the latest checkpoint can be trusted.
+**To remember.** Go back to the last checkpoint before the error, and not simply to the latest one. The later a method raises its alarm, the less the latest checkpoint can be trusted.
 
 ### Why the GPU has to be removed
 
@@ -521,15 +552,19 @@ After each loss spike at Zyphra, the run was restarted automatically and continu
 
 For a crash, Lecture 5.1 §7 recommends removing a server after the second failure with the same symptom. For a confirmed silent error we recommend removing it after the first. The next error would again give no message, and a server removed by mistake costs little. The ByteDance study gives similar advice: remove suspicious servers quickly, and confirm the defect later outside the job [Zheng et al. 2026 (SDCs in the Wild), Section 8 Discussion]. A test that finds nothing afterwards is no reason to return the GPU, as §7 has shown.
 
-A restart repairs the state and not the cause. We recommend removing the server after the first confirmed silent error, even if a later test finds nothing.
+**To remember.** A restart repairs the state and not the cause. We recommend removing the server after the first confirmed silent error, even if a later test finds nothing.
 
 ### What may a check cost?
 
-At ByteDance’s rate, one case is expected every 119 hours in the running example. The checks of AEGIS cost 0.86% of the time in production. Between two cases, they therefore cost about one hour of the entire job.Cost of the checks for each expected case \| Time between cases: 35 million ÷ 18 ÷ 16,384 = 119 h \| 0.86% × 119 h = 1.0 h \| Over 54 days: 0.86% × 1,296 h = 11 h, for 11 expected cases From this we derive a rule of our own: the checks are worthwhile if an error that is not found costs, on average, over one hour more than one that is found.
+At ByteDance’s rate, one case is expected every 119 hours in the running example. The checks of AEGIS cost 0.86% of the time in production. Between two cases, they therefore cost about one hour of the entire job. From this we derive a rule of our own: the checks are worthwhile if an error that is not found costs, on average, over one hour more than one that is found.
+
+> **Calculation.** Cost of the checks for each expected case: Time between cases: 35 million ÷ 18 ÷ 16,384 = 119 h; 0.86% × 119 h = 1.0 h; Over 54 days: 0.86% × 1,296 h = 11 h, for 11 expected cases
 
 The rule uses the difference, because an error that is found also costs time, about 13 minutes for the repeated work and the restart. It leaves out false alarms and the work of introducing the checks. If a job needs deterministic kernels only for the checks, their time has to be added. Even after optimisation it can be about 2% to 4% (see Lecture 1.4 §6), more than the checks themselves. The rate and the 0.86% belong together, since a larger sample would find more cases and cost more.
 
-What does an error cost if it is not found? An error without any effect on the model costs nothing. A visible one leads to a search, which took Meta between several hours and several days, although part of the job may continue meanwhile. An error that damages the model unnoticed can devalue all the work after it. How often each of these occurs is not known. In AEGIS’s count, 3 of 18 cases were visible. If the search for each of these had stopped the job for more than about 7.4 hours, the checks would already have paid for themselves (our conclusion).If only the visible cases cost anything \| Average cost needed for each undetected case: 61 min for the checks + 13 min for a detected error = 74 min \| 3 of 18 cases are visible, one in 6: 74 min × 6 = 7.4 h for each
+What does an error cost if it is not found? An error without any effect on the model costs nothing. A visible one leads to a search, which took Meta between several hours and several days, although part of the job may continue meanwhile. An error that damages the model unnoticed can devalue all the work after it. How often each of these occurs is not known. In AEGIS’s count, 3 of 18 cases were visible. If the search for each of these had stopped the job for more than about 7.4 hours, the checks would already have paid for themselves (our conclusion).
+
+> **Calculation.** If only the visible cases cost anything: Average cost needed for each undetected case: 61 min for the checks + 13 min for a detected error = 74 min; 3 of 18 cases are visible, one in 6: 74 min × 6 = 7.4 h for each
 
 The larger the job, the more often an error is expected, and the less each one has to cost for the checks to be worthwhile.
 
@@ -539,9 +574,11 @@ The larger the job, the more often an error is expected, and the less each one h
 |  16,384 |                 5 days |                                                    1 hour |
 | 131,072 |               15 hours |                                                 8 minutes |
 
-The table assumes the rate of ByteDance and 0.86% for every size.The same limit for other sizes \| 1,024 GPUs: 16 times longer between cases, 1.02 h × 16 = 16 h \| 131,072 GPUs: 8 times shorter, 61 min ÷ 8 = 8 min \| In GPU-hours, for every size: 35 million ÷ 18 × 0.86% = about 17,000 The uncertainty of the count of 18 alone means that the last two columns could be between about two thirds and nearly twice the values shown, and another cluster may have a different rate altogether. We nevertheless conclude that permanent checks are very probably worthwhile in a job with more than 100,000 GPUs. Even at a quarter of the rate, the limit would be only half an hour. In one with 1,000 GPUs, a repetition of suspicious steps and tests between jobs may suffice.
+The table assumes the rate of ByteDance and 0.86% for every size. The uncertainty of the count of 18 alone means that the last two columns could be between about two thirds and nearly twice the values shown, and another cluster may have a different rate altogether. We nevertheless conclude that permanent checks are very probably worthwhile in a job with more than 100,000 GPUs. Even at a quarter of the rate, the limit would be only half an hour. In one with 1,000 GPUs, a repetition of suspicious steps and tests between jobs may suffice.
 
-Our rule: multiply the share of time that the checks cost by the time between two expected cases. The checks are worthwhile if an undetected error costs more than a detected one by at least this amount.
+> **Calculation.** The same limit for other sizes: 1,024 GPUs: 16 times longer between cases, 1.02 h × 16 = 16 h; 131,072 GPUs: 8 times shorter, 61 min ÷ 8 = 8 min; In GPU-hours, for every size: 35 million ÷ 18 × 0.86% = about 17,000
+
+**To remember.** Our rule: multiply the share of time that the checks cost by the time between two expected cases. The checks are worthwhile if an undetected error costs more than a detected one by at least this amount.
 
 ### A sequence of actions
 
@@ -554,7 +591,7 @@ For a large job, the previous sections lead to the following order. It is our su
 5.  **Restart** from the last checkpoint before the first difference, and mark later ones as unusable.
 6.  **Afterwards,** find the single GPU outside the job with the stored inputs, and record the case for its server.
 
-Suspicion may be cheap and frequent. Confirmation has to be exact, and the removal should be quick.
+**To remember.** Suspicion may be cheap and frequent. Confirmation has to be exact, and the removal should be quick.
 
 ## 9. Summary
 
@@ -609,7 +646,7 @@ Answers
 5.  In a deterministic run, a fault in the program or the data would return at the same step. The changing steps point to a defective device. If the spike always occurs at step 8,120, the program and the data are more likely, but a defect that always takes effect is still possible. A repetition on other GPUs decides (§2).
 6.  A wrong count of tokens can lead to a buffer of the wrong size, and the program then ends in correct code. Repeat the step with the same data on the same and on other GPUs, and compare the counts before the place of the crash (§2, §6).
 7.  No. The repetition used the numbers that triggered the error, and the test did not. In AEGIS’s comparison the vendor’s test found only two of eight defective servers. The defect is probably permanent (§1, §7, §8).
-8.  You need the expected time between two cases, about 15 hours at ByteDance’s rate, and the additional cost of an undetected error compared with a detected one. One per cent of 15 hours is 9 minutes, which an undetected error must cost more on average. If only one in six is visible, as in AEGIS’s count, and the others cost nothing, each search must take over about 2.2 hours. Meta’s took several hours to several days, so the checks are advisable at this rate. At a quarter of it, the limit is about 5 hours, and the answer depends on your own searches.Exercise 8 \| Checks: 1% × 14.8 h = 9 min for each case \| With 13 min for a detected error, and one visible case in 6: (9 + 13) min × 6 = 2.2 h \| At a quarter of the rate: (36 + 13) min × 6 = about 5 h Watching the loss should continue as well, but in the published test it found only 16% of the inserted errors (§6, §8).
+8.  You need the expected time between two cases, about 15 hours at ByteDance’s rate, and the additional cost of an undetected error compared with a detected one. One per cent of 15 hours is 9 minutes, which an undetected error must cost more on average. If only one in six is visible, as in AEGIS’s count, and the others cost nothing, each search must take over about 2.2 hours. Meta’s took several hours to several days, so the checks are advisable at this rate. At a quarter of it, the limit is about 5 hours, and the answer depends on your own searches. [Calculation: Exercise 8: Checks: 1% × 14.8 h = 9 min for each case; With 13 min for a detected error, and one visible case in 6: (9 + 13) min × 6 = 2.2 h; At a quarter of the rate: (36 + 13) min × 6 = about 5 h] Watching the loss should continue as well, but in the published test it found only 16% of the inserted errors (§6, §8).
 
 ## 12. Limits of the evidence
 

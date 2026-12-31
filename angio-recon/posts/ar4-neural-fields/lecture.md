@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/angio-recon/posts/ar4-neural-fields/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Zha et al. 2022, Section 2.3 Model optimization and output], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a small network is fitted to the X-ray images of one patient without training cases, what such a fit recovers from two coronary views, and what it can only assume. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds a generative relative of these methods, hash tables and factorised grids, and the two added terms of NeCA++). Closed boxes hold tables and answers for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture builds on Lectures 1 to 4.*
+Text in square brackets, such as [Zha et al. 2022, Section 2.3 Model optimization and output], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a small network is fitted to the X-ray images of one patient without training cases, what such a fit recovers from two coronary views, and what it can only assume. This lecture builds on Lectures 1 to 4.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ The idea comes from computer vision, where a neural field is fitted to photograp
 
 **Outline.** The background describes the fit and its assumptions. §1 derives the rule for X-ray images from the rule for photographs and calculates one ray through two vessels with both. §2 explains why the network needs an encoding of the position, and how fine this encoding has to be for a narrowing. §3 examines two methods for two coronary views and compares them with trained networks. §4 separates a still background from moving vessels, and §5 applies this to the beating heart.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-For every fitted field, separate two sources of the result: what the images of this patient determine, and what the method prefers where they do not.
+**To remember.** For every fitted field, separate two sources of the result: what the images of this patient determine, and what the method prefers where they do not.
 
 ## Background: a field fitted to one patient
 
@@ -40,7 +39,7 @@ The procedure is the iteration of Lecture 2 with another unknown. There the valu
 
 A small remaining difference is therefore the normal result of a fit. It shows that the field explains the images, and with two views many different fields do.
 
-Do not judge a fitted field by its agreement with the images that were used for the fit. Ask for a comparison with a true shape, or with a view that was left out.
+**To remember.** Do not judge a fitted field by its agreement with the images that were used for the fit. Ask for a comparison with a true shape, or with a view that was left out.
 
 ### Assumptions of the fit
 
@@ -52,7 +51,7 @@ The main methods of this lecture take three things as given.
 
 **A pixel is a sum along its ray.** This holds for one energy and without scatter (see Lecture 1 §4). The fit attributes every deviation from this rule, such as scatter or noise, to the anatomy.
 
-List the assumptions of a fit before reading its result. If the geometry, the common shape, or the sum along the ray is wrong, the field absorbs the error as anatomy.
+**To remember.** List the assumptions of a fit before reading its result. If the geometry, the common shape, or the sum along the ray is wrong, the field absorbs the error as anatomy.
 
 ## 1. From photographs to X-ray images
 
@@ -72,7 +71,7 @@ Each piece contributes its colour, multiplied by two factors. The factor in brac
 
 The factor $T_i$ makes a photograph informative about depth. If a red object covers a blue one, the red one is nearer. This requires that the two objects differ in colour. If both looked the same, their order would not change the pixel. A single pixel also does not reveal the order, because a fainter object in front can give the same brightness. The information comes from the comparison with neighbouring pixels and other photographs, and the rule makes it available to the fit.
 
-In a photograph, the contribution of a point depends on everything in front of it. This is why photographs of objects with different colours contain information about their order.
+**To remember.** In a photograph, the contribution of a point depends on everything in front of it. This is why photographs of objects with different colours contain information about their order.
 
 ### Attenuation along an X-ray
 
@@ -90,13 +89,15 @@ This is the law of Beer and Lambert from Lecture 1 §4. NAF uses the same formul
 
 For the comparison we imagine the same two vessels in a photograph. The narrowing shines with brightness 1, the healthy vessel is dark, and their optical depths are the same two numbers. If the narrowing lies in front, the pixel has a brightness of 0.24, the share of its light that a body of this optical depth contributes. If the dark vessel lies in front, only 52% of this light passes it, and the brightness is 0.12. The exchange has halved the brightness of the pixel.
 
-In the X-ray image the signal is 0.27 + 0.66 = 0.93 in the first order and 0.66 + 0.27 = 0.93 in the second. The exchange has changed nothing.One ray through the narrowing and a healthy vessel \| Signals, from Lecture 1: narrowing 2.21 per cm × 0.12 cm = 0.27, healthy vessel 2.21 per cm × 0.30 cm = 0.66 \| Photograph, bright narrowing in front: 1 − exp(−0.27) = 0.24 \| Photograph, bright narrowing behind: exp(−0.66) × (1 − exp(−0.27)) = 0.52 × 0.24 = 0.12 \| X-ray image, first order: 0.27 + 0.66 = 0.93 \| X-ray image, second order: 0.66 + 0.27 = 0.93
+In the X-ray image the signal is 0.27 + 0.66 = 0.93 in the first order and 0.66 + 0.27 = 0.93 in the second. The exchange has changed nothing.
+
+> **Calculation.** One ray through the narrowing and a healthy vessel: Signals, from Lecture 1: narrowing 2.21 per cm × 0.12 cm = 0.27, healthy vessel 2.21 per cm × 0.30 cm = 0.66; Photograph, bright narrowing in front: 1 − exp(−0.27) = 0.24; Photograph, bright narrowing behind: exp(−0.66) × (1 − exp(−0.27)) = 0.52 × 0.24 = 0.12; X-ray image, first order: 0.27 + 0.66 = 0.93; X-ray image, second order: 0.66 + 0.27 = 0.93
 
 Figure 1 shows both orders side by side.
 
 **Figure 1.** Exchanging two vessels on a ray changes a photograph and leaves an X-ray image unchanged. In the photograph the narrowing shines and the healthy vessel is dark. *Try:* change the optical depth of the healthy vessel. The lower bar of the photograph changes and the upper one does not, whereas the two bars of the X-ray image stay equal. *Simplified:* one ray, one photon energy, and nothing on the ray except the two vessels. A photograph of vessels with these optical depths is imagined for the comparison.
 
-Calculate one ray in both orders if you are unsure what an imaging rule contains. A sum does not change when its terms are exchanged, so an X-ray image cannot show which of two vessels lies in front.
+**To remember.** Calculate one ray in both orders if you are unsure what an imaging rule contains. A sum does not change when its terms are exchanged, so an X-ray image cannot show which of two vessels lies in front.
 
 ### Consequences for the fit
 
@@ -104,11 +105,13 @@ The first consequence is favourable. The signal $y$ is linear in the attenuation
 
 The second consequence is a loss. In a single view, any arrangement along the ray with the same sum gives the same pixel.
 
-The signal of 0.93 does not even show that there are two vessels. A single vessel of 4.2 mm would produce it as well,One vessel with the same signal \| 0.93 ÷ 2.21 per cm = 0.42 cm, or 4.2 mm and so would a faint haze that extends along the whole ray. A field that is fitted to this view alone may choose any of them, and its error is zero in every case.
+The signal of 0.93 does not even show that there are two vessels. A single vessel of 4.2 mm would produce it as well, and so would a faint haze that extends along the whole ray. A field that is fitted to this view alone may choose any of them, and its error is zero in every case.
+
+> **Calculation.** One vessel with the same signal: 0.93 ÷ 2.21 per cm = 0.42 cm, or 4.2 mm
 
 A second view removes many of these possibilities, because its rays cross those of the first. It leaves others, among them the false crossings of two vessels (see Lecture 2 §4). A neural field does not change this count. It is a different way of writing down the volume, and it contains no additional measurement. Every statement about depth comes from another view or from a preference of the method. The next section describes a preference that every network has, even if nobody has chosen it.
 
-A neural field adds no measurement. If a result from one or two views shows depth that the crossing of the rays does not determine, look for the preference that supplied it.
+**To remember.** A neural field adds no measurement. If a result from one or two views shows depth that the crossing of the rays does not determine, look for the preference that supplied it.
 
 #### Other uses of radiance fields (research level)
 
@@ -116,7 +119,7 @@ Not every field that is applied to X-ray images reconstructs the attenuation of 
 
 The difference matters for the interpretation. From a single image, the calculation of this section leaves the depth open. A model that nevertheless shows the object from other directions has taken the depth from its training images. Its projections can be plausible, and its authors evaluate them as rendered images [Corona-Figueroa et al. 2022, III-B 2D DRR Rendering]. They are not a measurement of this patient.
 
-Ask of every field whether it was fitted to the images of the patient alone or also learned from other images. Only the first kind is limited by this section, and only the second can fill in anatomy.
+**To remember.** Ask of every field whether it was fitted to the images of the patient alone or also learned from other images. Only the first kind is limited by this section, and only the second can fill in anatomy.
 
 ## 2. Position encodings
 
@@ -132,7 +135,7 @@ For soft tissue this may be acceptable. A coronary artery is the opposite case: 
 
 The remedy is to change the input. Before the network, a fixed or adjustable rule turns the coordinates into a longer list of numbers in which neighbouring points differ clearly. This rule is called the *position encoding*.
 
-A blurred vessel does not have to come from the images. First ask whether the encoding of the field allows it to change over a distance as short as the narrowing.
+**To remember.** A blurred vessel does not have to come from the images. First ask whether the encoding of the field allows it to change over a distance as short as the narrowing.
 
 ### Waves and grids
 
@@ -142,7 +145,11 @@ Two kinds of encoding are in use, and both contain a range of scales.
 
 **Grids.** The space is covered by several grids of increasing fineness. At each grid point a few adjustable numbers are stored. For a point $\mathbf x$, the numbers at the surrounding grid points are averaged with weights that depend on the distance, and a small network turns the result into an attenuation. A change at one vessel only affects the cells there. The fine grids would need a large memory, so their numbers are kept in a table of limited size in which several grid points share one entry. The usual form is the *multiresolution hash encoding* of 2022 (Müller et al. 2022). The part for the Research depth explains why the sharing does little harm.
 
-How fine must the encoding be for the narrowing? Assume a field of 100 mm on each side. Among the waves, the seventh is the first whose half wave is shorter than the width of 1.2 mm.Wavelengths of the ten patterns \| Assumed field: 100 mm on each side. The longest wave has the length of the field, and each next one is half as long \| First: 100 mm, sixth: 100 ÷ 32 = 3.1 mm, seventh: 100 ÷ 64 = 1.6 mm, tenth: 100 ÷ 512 = 0.2 mm \| Half a wave: 1.6 mm for the sixth, 0.8 mm for the seventh \| The narrowing is 1.2 mm wide, so the seventh is the first whose half wave is shorter In a grid, 64 cells on each side give a cell of 1.6 mm, which is wider than the narrowing, and 128 cells give one of 0.8 mm.Width of a grid cell in a field of 100 mm \| 16 cells on each side: 100 ÷ 16 = 6.3 mm \| 64 cells on each side: 100 ÷ 64 = 1.6 mm \| 128 cells on each side: 100 ÷ 128 = 0.8 mm \| 256 cells on each side: 100 ÷ 256 = 0.4 mm The healthy part of the vessel, 3.0 mm wide, needs a less fine grid. A field can therefore show the vessel and miss the narrowing (Figure 2).
+How fine must the encoding be for the narrowing? Assume a field of 100 mm on each side. Among the waves, the seventh is the first whose half wave is shorter than the width of 1.2 mm. In a grid, 64 cells on each side give a cell of 1.6 mm, which is wider than the narrowing, and 128 cells give one of 0.8 mm. The healthy part of the vessel, 3.0 mm wide, needs a less fine grid. A field can therefore show the vessel and miss the narrowing (Figure 2).
+
+> **Calculation.** Wavelengths of the ten patterns: Assumed field: 100 mm on each side. The longest wave has the length of the field, and each next one is half as long; First: 100 mm, sixth: 100 ÷ 32 = 3.1 mm, seventh: 100 ÷ 64 = 1.6 mm, tenth: 100 ÷ 512 = 0.2 mm; Half a wave: 1.6 mm for the sixth, 0.8 mm for the seventh; The narrowing is 1.2 mm wide, so the seventh is the first whose half wave is shorter
+
+> **Calculation.** Width of a grid cell in a field of 100 mm: 16 cells on each side: 100 ÷ 16 = 6.3 mm; 64 cells on each side: 100 ÷ 64 = 1.6 mm; 128 cells on each side: 100 ÷ 128 = 0.8 mm; 256 cells on each side: 100 ÷ 256 = 0.4 mm
 
 **Figure 2.** A grid can describe the narrowing reliably only if its cells are smaller than the narrowing. The outline is the vessel of the running example, 3.0 mm wide and 1.2 mm at the narrowing. The colour shows the best description of this vessel that the chosen grid allows. With 32 cells, the blurred narrowing looks too narrow at one fixed threshold and too wide at half of its own peak. *Try:* choose 256 cells. *Simplified:* two dimensions in place of three, one grid alone in place of a combination of several, and an assumed field of 100 mm.
 
@@ -150,7 +157,7 @@ The boundary is not sharp. A grid with cells slightly wider than the narrowing c
 
 A fine grid is also not sufficient. It allows the field to contain the narrowing. Whether the field finds it depends on the images.
 
-Convert the finest wave or grid cell of a method into millimetres and compare it with the smallest diameter you need. If the cell is as wide as the narrowing, the measured width depends on where the vessel happens to lie in the grid.
+**To remember.** Convert the finest wave or grid cell of a method into millimetres and compare it with the smallest diameter you need. If the cell is as wide as the narrowing, the measured width depends on where the vessel happens to lie in the grid.
 
 ### Evidence for the choice of the encoding
 
@@ -158,17 +165,21 @@ NAF introduced the hash encoding for X-ray images. It was tested on simulated im
 
 A cleaner test comes from NeCA (2024), which reconstructs coronary arteries from two simulated views (§3). Its authors replaced the hash encoding by waves and kept the same geometry [Wang et al. 2024 (NeCA), 4. Discussions and Conclusions]. With waves, the method reconstructed no vessel in any case within 5,000 steps [Wang et al. 2024 (NeCA), 4. Discussions and Conclusions]. The limit on the steps belongs to the result. NeRF-CA (§5) uses waves and does reconstruct coronary arteries, but it runs for 5.5 hours [Maas et al. 2024, V-E Ablation Studies]. This time cannot be attributed to the waves, because the method also fits a background and ten phases of the heartbeat. The test of NeCA therefore supports grids as the faster choice for two views of a still tree. It does not show that waves cannot describe a coronary artery.
 
-Before you credit an encoding with an improvement, look for a test that exchanges the encoding and nothing else. Note also after how many steps the fits were stopped.
+**To remember.** Before you credit an encoding with an improvement, look for a test that exchanges the encoding and nothing else. Note also after how many steps the fits were stopped.
 
 #### Hash tables and factorised grids (research level)
 
-**Shared entries.** In the hash encoding every grid point is assigned to an entry of a table by a fixed scrambling function. Coarse grids have fewer points than the table has entries, so each point has its own [Müller et al. 2022, 3. Multiresolution Hash Encoding]. In fine grids several distant points share an entry, and nothing in the method detects this [Müller et al. 2022, 3. Multiresolution Hash Encoding]. A typical table has $2^{14}$ to $2^{24}$ entries. With $2^{19}$, the points of a grid with 64 cells on each side all have their own entry, while about 32 points share one at 256 cells.Grid points and entries of a hash table \| Table: 2¹⁹ = 524,288 entries \| 64 cells on each side: 65³ = 274,625 points, each with its own entry \| 128 cells on each side: 129³ = 2,146,689 points, about 4 for each entry \| 256 cells on each side: 257³ = 16,974,593 points, about 32 for each entry
+**Shared entries.** In the hash encoding every grid point is assigned to an entry of a table by a fixed scrambling function. Coarse grids have fewer points than the table has entries, so each point has its own [Müller et al. 2022, 3. Multiresolution Hash Encoding]. In fine grids several distant points share an entry, and nothing in the method detects this [Müller et al. 2022, 3. Multiresolution Hash Encoding]. A typical table has $2^{14}$ to $2^{24}$ entries. With $2^{19}$, the points of a grid with 64 cells on each side all have their own entry, while about 32 points share one at 256 cells.
+
+> **Calculation.** Grid points and entries of a hash table: Table: 2¹⁹ = 524,288 entries; 64 cells on each side: 65³ = 274,625 points, each with its own entry; 128 cells on each side: 129³ = 2,146,689 points, about 4 for each entry; 256 cells on each side: 257³ = 16,974,593 points, about 32 for each entry
 
 Two properties limit the damage. Points that collide in one grid are unlikely to collide in all grids at once [Müller et al. 2022, 3. Multiresolution Hash Encoding, ‘Implicit hash collision resolution’], so the network can tell them apart. And if points with different importance share an entry, the more important one determines its value [Müller et al. 2022, 3. Multiresolution Hash Encoding, ‘Implicit hash collision resolution’]. A coronary tree fills a small part of the volume, so most of the points that share an entry with a vessel lie in empty space or in uniform tissue. This argument suits angiograms, but we found no study that measured the effect of collisions on coronary arteries. For surfaces of other objects, the authors of the encoding report a visible roughness that they attribute to collisions [Müller et al. 2022, Figure 7]. A rough wall would matter for a diameter.
 
-**Factorised grids.** TensoRF (2022) stores a grid as a sum of products of planes and lines in place of all its points (Chen et al. 2022). NerT-CA (§5) uses this form for the still background, with 48 grid points on each side and three products for each axis. By our count this takes 21,168 numbers in place of 110,592.Numbers in the factorised grid of NerT-CA \| 3 axes × 3 products × (48 + 48²) = 21,168 \| Full grid: 48³ = 110,592, or 5.2 times as many The saving is a preference at the same time. A sum of a few products can describe smooth and extended structures, and it describes thin oblique vessels badly. In this method that is intended, because the vessels should not enter the background.
+**Factorised grids.** TensoRF (2022) stores a grid as a sum of products of planes and lines in place of all its points (Chen et al. 2022). NerT-CA (§5) uses this form for the still background, with 48 grid points on each side and three products for each axis. By our count this takes 21,168 numbers in place of 110,592. The saving is a preference at the same time. A sum of a few products can describe smooth and extended structures, and it describes thin oblique vessels badly. In this method that is intended, because the vessels should not enter the background.
 
-Treat every compressed encoding as a preference. Ask which structures it describes with few numbers and whether a thin, oblique vessel is one of them.
+> **Calculation.** Numbers in the factorised grid of NerT-CA: 3 axes × 3 products × (48 + 48²) = 21,168; Full grid: 48³ = 110,592, or 5.2 times as many
+
+**To remember.** Treat every compressed encoding as a preference. Ask which structures it describes with few numbers and whether a thin, oblique vessel is one of them.
 
 ## 3. Two coronary views
 
@@ -184,11 +195,13 @@ With two views, most of the volume is not determined, and a field has only its b
 
 Which element helps was tested by removing one at a time and averaging over three collections of cases. For the widest of the three narrower settings, the overlap with the true volume, measured by the Dice score (see Lecture 3), falls from 0.94 to 0.50 without the term along the rays [Meng et al. 2026, Table 2]. This is even lower than the 0.59 of plain NeCA. Without the preference for clear values it falls only to 0.93. The two stages mainly shorten the fit, from 632 to 58 seconds [Meng et al. 2026, Section 3.3 Ablation Study]. The gain therefore depends mainly on one preference about the direction in which the images are blind. The other two elements were removed one at a time and never together, so this preference was not tested by itself.
 
-Look for the test in which each added preference is removed. It shows how much of the result depends on this preference and not on the images alone.
+**To remember.** Look for the test in which each added preference is removed. It shows how much of the result depends on this preference and not on the images alone.
 
 ### Scores at four angles
 
-The authors of NeCA++ compared the methods with views at four angles, which they chose following clinical protocols, together with a right angle [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Datasets and Angle Configuration’]. By our calculation from the stated directions, the angles are 90, 63, 48, and 28 degrees for the right coronary artery and 90, 73, 48, and 31 degrees for the left one.Angles between the two views \| Beam directions as in Lecture 1 §3, for the right coronary artery \| LAO 40, CAU 20 and CRA 30: arccos 0.452 = 63 degrees \| LAO 40 and CRA 30: arccos 0.663 = 48 degrees \| LAO 40 and LAO 20, CRA 20: arccos 0.883 = 28 degrees \| Left coronary artery: 73, 48, and 31 degrees The images are simulated from artery trees of three collections. Two of them, ImageCAS and ASOCA, come from CT scans of patients (see Lecture 3), and the third is artificial. The table gives the mean Dice scores for the first, ImageCAS, with 40 cases.
+The authors of NeCA++ compared the methods with views at four angles, which they chose following clinical protocols, together with a right angle [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Datasets and Angle Configuration’]. By our calculation from the stated directions, the angles are 90, 63, 48, and 28 degrees for the right coronary artery and 90, 73, 48, and 31 degrees for the left one. The images are simulated from artery trees of three collections. Two of them, ImageCAS and ASOCA, come from CT scans of patients (see Lecture 3), and the third is artificial. The table gives the mean Dice scores for the first, ImageCAS, with 40 cases.
+
+> **Calculation.** Angles between the two views: Beam directions as in Lecture 1 §3, for the right coronary artery; LAO 40, CAU 20 and CRA 30: arccos 0.452 = 63 degrees; LAO 40 and CRA 30: arccos 0.663 = 48 degrees; LAO 40 and LAO 20, CRA 20: arccos 0.883 = 28 degrees; Left coronary artery: 73, 48, and 31 degrees
 
 | Method | How it obtains the 3D shape               |  90° | 63° or 73° |  48° | 28° or 31° |
 |:-------|:------------------------------------------|-----:|-----------:|-----:|-----------:|
@@ -206,7 +219,9 @@ Three conditions limit the comparison. The authors of NeCA++ ran all methods the
 
 A fourth condition concerns the size of the voxels.
 
-The volumes have 80 voxels on each side [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Baselines, Metrics, and Implementation’]. If they cover 100 mm, which lies within the 90 to 105 mm that DeepCA states for its volumes (see Lecture 4 §6), a voxel measures 1.25 mm, and the narrowing of 1.2 mm is about one voxel wide. The error of 0.15 mm, which can move a pressure ratio across the treatment threshold (see Lecture 1), is about a tenth of a voxel.Size of a voxel on the grid of NeCA++ \| Assumed field: 100 mm on each side, because the paper does not state it \| 100 ÷ 80 = 1.25 mm, and the narrowing is 1.2 ÷ 1.25 = 0.96 voxels wide \| An error of 0.15 mm is 0.15 ÷ 1.25 = 0.12 voxels A Dice score on this grid cannot show whether the narrowing has the right diameter.
+The volumes have 80 voxels on each side [Meng et al. 2026, Section 3.1 Experimental Settings, ‘Baselines, Metrics, and Implementation’]. If they cover 100 mm, which lies within the 90 to 105 mm that DeepCA states for its volumes (see Lecture 4 §6), a voxel measures 1.25 mm, and the narrowing of 1.2 mm is about one voxel wide. The error of 0.15 mm, which can move a pressure ratio across the treatment threshold (see Lecture 1), is about a tenth of a voxel. A Dice score on this grid cannot show whether the narrowing has the right diameter.
+
+> **Calculation.** Size of a voxel on the grid of NeCA++: Assumed field: 100 mm on each side, because the paper does not state it; 100 ÷ 80 = 1.25 mm, and the narrowing is 1.2 ÷ 1.25 = 0.96 voxels wide; An error of 0.15 mm is 0.15 ÷ 1.25 = 0.12 voxels
 
 The authors point out themselves that the coarse grid may have improved the scores [Meng et al. 2026, Section 3.2 Results]. When its results were enlarged and compared with true volumes of 256 voxels on each side, NeCA++ reached 0.71 on ImageCAS and 0.78 on a second collection [Meng et al. 2026, Section 3.2 Results]. The angle for these two values is not stated.
 
@@ -225,9 +240,9 @@ Two more collections were scored at the same settings: ASOCA, with 40 cases, and
 
 NeCA is lowest at the second setting in both collections. DeepCA has no consistent dependence on the angle.
 
-Check whether an unexpected order of scores returns in other collections. Here it does, so chance in one collection is an unlikely explanation.
+**To remember.** Check whether an unexpected order of scores returns in other collections. Here it does, so chance in one collection is an unlikely explanation.
 
-A fall of a score with the angle is an observation and not an explanation. Before you accept a cause, check whether it predicts the order of all values.
+**To remember.** A fall of a score with the angle is an observation and not an explanation. Before you accept a cause, check whether it predicts the order of all values.
 
 ### Fitted field or trained network
 
@@ -235,7 +250,9 @@ A trained network brings knowledge about arteries in general, and a fitted field
 
 The paper on NeCA supports the expectation. It compares the method with a trained U-Net that completes a back projection, on 67 right coronary arteries and 79 LADs [Wang et al. 2024 (NeCA), 2.1. Dataset], with two simulated views at angles that imitate those of the clinic [Wang et al. 2024 (NeCA), 2.1. Dataset]. The table with these angles was missing in the text that we read. For the right arteries NeCA had the better Dice score by 6%, and the U-Net the better clDice by 10% [Wang et al. 2024 (NeCA), 3.1. Quantitative Results, ‘Performance over Six Metrics’], both as relative differences. For the LAD the differences were 13% and again 10% [Wang et al. 2024 (NeCA), 3.1. Quantitative Results, ‘Performance over Six Metrics’]. The two values for clDice are identical in the paper, which may be an error (§9). The pictures do not fully agree with this measure: among five LADs shown, the U-Net missed branches and lost the connection [Wang et al. 2024 (NeCA), 3.2. Qualitative Results, ‘3D Reconstruction Results’] in some places. The results of NeCA were scored after very small loose pieces had been removed [Wang et al. 2024 (NeCA), 2.5. Evaluation Metrics].
 
-The paper on NeCA++ does not support the first half of the expectation. Away from 90 degrees there are nine comparisons between plain NeCA and the trained DeepCA, from three collections and three angles. NeCA had the better Dice score in two of them and the better clDice in none. The advantage of the field in overlap, reported in the first paper, therefore does not return. NerT-CA had a better Dice score than DeepCA in one of twelve comparisons. With the added preferences the picture changes again. NeCA++ had the better Dice score in all twelve comparisons. DeepCA had the better mean clDice in six of the twelve, among them all three at the narrowest angle.Counts over three collections and four settings \| NeCA++ against DeepCA: higher Dice in 12 of 12 \| DeepCA against NeCA++: higher clDice in 6 of 12, at the smallest angle in 3 of 3 \| NeCA against DeepCA without the setting of 90 degrees: higher Dice in 2 of 9, higher clDice in 0 of 9 \| NerT-CA against DeepCA: higher Dice in 1 of 12, higher clDice in 0 of 12 \| Right trees on which DeepCA was scored: a quarter of at most 40 is at most 10 for ImageCAS and for ASOCA, and a quarter of 100 is 25 for the artificial collection On ImageCAS at 28 or 31 degrees, for example, clDice was 0.90 for DeepCA [Meng et al. 2026, Table 1] and 0.75 for NeCA++ [Meng et al. 2026, Table 1].
+The paper on NeCA++ does not support the first half of the expectation. Away from 90 degrees there are nine comparisons between plain NeCA and the trained DeepCA, from three collections and three angles. NeCA had the better Dice score in two of them and the better clDice in none. The advantage of the field in overlap, reported in the first paper, therefore does not return. NerT-CA had a better Dice score than DeepCA in one of twelve comparisons. With the added preferences the picture changes again. NeCA++ had the better Dice score in all twelve comparisons. DeepCA had the better mean clDice in six of the twelve, among them all three at the narrowest angle. On ImageCAS at 28 or 31 degrees, for example, clDice was 0.90 for DeepCA [Meng et al. 2026, Table 1] and 0.75 for NeCA++ [Meng et al. 2026, Table 1].
+
+> **Calculation.** Counts over three collections and four settings: NeCA++ against DeepCA: higher Dice in 12 of 12; DeepCA against NeCA++: higher clDice in 6 of 12, at the smallest angle in 3 of 3; NeCA against DeepCA without the setting of 90 degrees: higher Dice in 2 of 9, higher clDice in 0 of 9; NerT-CA against DeepCA: higher Dice in 1 of 12, higher clDice in 0 of 12; Right trees on which DeepCA was scored: a quarter of at most 40 is at most 10 for ImageCAS and for ASOCA, and a quarter of 100 is 25 for the artificial collection
 
 Taken together, the two papers allow a limited conclusion. Overlap does not separate the two approaches, since its winner changes with the preferences of the field and with the compared network. The mean score for connection points in one direction. It favours the trained network in the paper on NeCA, at angles that we do not know, and in the paper on NeCA++ at the narrowest angle, there against all three fitted fields and in all three collections.
 
@@ -245,7 +262,7 @@ The direction agrees with the principle: a branch that is not visible as a separ
 
 The cost for each patient differs as well, because a field is fitted again every time. The Research part of Lecture 4 §2 compares the times for CT of the knee, and Lecture 6 §7 compares the times of several fits.
 
-If you need a connected tree from narrow angles, consider a trained network, provided that it was trained on similar cases, and check its branches in the images. Consider a fitted field if no such cases are available, and ask which preferences were added. In both cases, count the trees on which a comparison rests.
+**To remember.** If you need a connected tree from narrow angles, consider a trained network, provided that it was trained on similar cases, and check its branches in the images. Consider a fitted field if no such cases are available, and ask which preferences were added. In both cases, count the trees on which a comparison rests.
 
 ### Places that the images leave open
 
@@ -257,7 +274,7 @@ Suppose that ten fits to the two views show the narrowing with diameters between
 
 We found no study in the papers read here that carried out this test for coronary fields. Lecture 7 §6 discusses methods that produce several solutions on purpose, and how their disagreement can be checked.
 
-Repeat a fit with other starting values and other weights. Disagreement marks places that the images leave open, whereas agreement may only show a common preference.
+**To remember.** Repeat a fit with other starting values and other weights. Disagreement marks places that the images leave open, whereas agreement may only show a common preference.
 
 #### The two added terms (research level)
 
@@ -273,7 +290,7 @@ The term along the rays is printed as the sum of the derivatives of $\sigma$ in 
 
 With the size of the derivatives, the term favours few changes along each ray, that is, one compact piece over several scattered ones. For a single vessel this is reasonable. If two vessels lie behind each other, it may favour merging them, and we found no test of this case.
 
-Ask of every added term in which direction it pushes a wrong value. A term that only makes values definite makes errors definite as well.
+**To remember.** Ask of every added term in which direction it pushes a wrong value. A term that only makes values definite makes errors definite as well.
 
 ## 4. Still background and moving vessels
 
@@ -295,7 +312,7 @@ The formula does not lead to this result by itself. A rib can be stored in the s
 
 Fitting makes the ambiguity worse. If a pixel is wrong, the correction is passed to both parts in equal shares, because each enters the sum with the factor 1. The authors of a method for the brain, called VPAL, describe the consequence: points of the still background constantly change the moving part [Liu et al. 2024a, Section 3.2 Vessel Probability Guided Attenuation Learning, ‘3.2.1 Naive Solution’]. In their case the bones were already gone. The method is fitted to subtracted images, in which bones and muscles have been removed [Liu et al. 2024a, Section 3.1 DSA Imaging and Reconstruction, ‘3.1.1 DSA Imaging Process’], and we take the still background to be what the subtraction left. The transfer to coronary angiograms is ours: we expect the same effect to be stronger there, because the moving part could take up the ribs and the spine.
 
-A sum of two parts is not yet a separation. Ask which additional rule decides where a structure is stored, because the images do not decide it.
+**To remember.** A sum of two parts is not yet a separation. Ask which additional rule decides where a structure is stored, because the images do not decide it.
 
 ### A gate for the errors
 
@@ -311,13 +328,15 @@ The gate itself is learned from the same images, so it needs a preference too. T
 
 This result comes from subtracted images of the brain, so it does not show that the gate can separate bones. A second assumption does not hold for the heart either. The gate depends on the position and not on the time. In the brain that is natural, because the vessels stay in place and only the contrast agent moves [Liu et al. 2024a, Section 3.2 Vessel Probability Guided Attenuation Learning, ‘3.2.2 Vessel Probability Fie…]. A coronary artery changes its place.
 
-Assume that the healthy vessel, 3.0 mm wide, moves sideways by 9.6 mm during a heartbeat, the mean movement measured at one point of the LAD (see Lecture 1 §7). It crosses a strip of 12.6 mm, more than four times its own width.Region that the moving vessel crosses \| Assumed: the vessel of 3.0 mm moves sideways by 9.6 mm along a straight line \| 9.6 + 3.0 = 12.6 mm, or 4.2 times its width A gate without time has to be open in the whole strip, although most of the strip is background at any moment (Figure 3).
+Assume that the healthy vessel, 3.0 mm wide, moves sideways by 9.6 mm during a heartbeat, the mean movement measured at one point of the LAD (see Lecture 1 §7). It crosses a strip of 12.6 mm, more than four times its own width. A gate without time has to be open in the whole strip, although most of the strip is background at any moment (Figure 3).
+
+> **Calculation.** Region that the moving vessel crosses: Assumed: the vessel of 3.0 mm moves sideways by 9.6 mm along a straight line; 9.6 + 3.0 = 12.6 mm, or 4.2 times its width
 
 **Figure 3.** The gate decides which part of the field learns from an error. The upper drawing shows an invented attenuation along a line across the chest, with a rib that is still and a coronary vessel that moves. The bars below show where each part is corrected, with the plain sum and with the gate. *Try:* move the vessel through the heartbeat. The open part of the gate stays as wide as the whole path of the vessel. *Simplified:* one dimension, invented heights, and an ideal gate that is exactly 0 or 1. The rib is our transfer to the heart. The gate comes from a method for subtracted images of the brain, and its authors tested it neither with bones nor on coronary arteries.
 
 The authors of VPAL regard coronary images as outside the scope of their method, because of the few views and the motion of the heart [Liu et al. 2024a, Section 5.1 Clinical Validation and Evaluation Limitations]. We use the gate here because it shows the principle most clearly.
 
-A gate directs each correction to one part of the field. Before you rely on it in coronary images, check whether it was tested with bones in the image and whether it can follow a vessel that changes its place.
+**To remember.** A gate directs each correction to one part of the field. Before you rely on it in coronary images, check whether it was tested with bones in the image and whether it can follow a vessel that changes its place.
 
 ### Rules in the coronary methods
 
@@ -327,7 +346,7 @@ The methods for coronary arteries keep the plain sum and add other rules. **NeRF
 
 All these rules equate motion with vessel. The authors of NeRF-CA note that the heart and the ribs move too [Maas et al. 2024, IV-D Dynamic Reconstruction Components]. The edge of the heart then has the same claim to the moving part as the artery, and only the preference for few and thin structures keeps it out.
 
-Examine the moving part alone. Bones or the edge of the heart in it show that the rule failed, and gaps in an artery show that a piece was stored in the still part.
+**To remember.** Examine the moving part alone. Bones or the edge of the heart in it show that the rule failed, and gaps in an artery show that a piece was stored in the still part.
 
 ## 5. The beating heart
 
@@ -339,11 +358,13 @@ A film from one direction shows many images, but only one or a few for each mome
 
 The electrocardiogram assigns every image to a phase of the heartbeat (see Lecture 1 §7). NeRF-CA divides the heartbeat into equal parts, ten in its tests, and gives each part a learned list of numbers. The moving part of the field receives the position and the list of the present phase [Maas et al. 2024, IV-C Static and Dynamic Scene Decomposition]. All images with phase 3, from whatever direction, then inform the same shape. The use of the phase in place of the running time is what makes views that were taken one after the other comparable [Maas et al. 2024, IV-C Static and Dynamic Scene Decomposition].
 
-The gain is distributed unevenly. In the clinic two to four views for each patient [Maas et al. 2024, II-A X-ray Coronary Angiography] are usual, by the account of the same authors. With four views and ten phases there are 40 images, if each film contributes one heartbeat. The still background is seen in all 40. The artery at one phase is seen in four of them.Images for each part of the field \| 4 views × 10 heart phases = 40 images \| Still part: seen in all 40 images, from 4 directions \| Moving part at one heart phase: seen in 4 images For the artery the problem therefore remains a reconstruction from very few views. What connects the phases is only that one network describes them all, and the lists of the phases are learned separately. The paper names no rule that makes neighbouring phases similar.
+The gain is distributed unevenly. In the clinic two to four views for each patient [Maas et al. 2024, II-A X-ray Coronary Angiography] are usual, by the account of the same authors. With four views and ten phases there are 40 images, if each film contributes one heartbeat. The still background is seen in all 40. The artery at one phase is seen in four of them. For the artery the problem therefore remains a reconstruction from very few views. What connects the phases is only that one network describes them all, and the lists of the phases are learned separately. The paper names no rule that makes neighbouring phases similar.
+
+> **Calculation.** Images for each part of the field: 4 views × 10 heart phases = 40 images; Still part: seen in all 40 images, from 4 directions; Moving part at one heart phase: seen in 4 images
 
 Two conditions have to hold. The heart must have the same shape at the same phase in every beat, and nothing else may move. Breathing violates the second condition, and it is usually not recorded [Maas et al. 2024, II-A X-ray Coronary Angiography]. In the measurements cited in Lecture 1 it moved a point of the LAD by more than 5 mm, several times the width of our narrowing.
 
-Count the images that show the artery at one phase, and not all images of the films. This number decides how well the moving part is determined.
+**To remember.** Count the images that show the artery at one phase, and not all images of the films. This number decides how well the moving part is determined.
 
 ### Results on two digital phantoms
 
@@ -381,9 +402,9 @@ In the brain, the C-arm can rotate around the patient while the contrast agent f
 
 The reference needs care. It is the reconstruction by the scanner from all 133 views, which the authors call not fully accurate [Liu et al. 2024a, Section 4.1 Experimental Settings, ‘4.1.1 Dataset’]. It is shifted against the reconstructions, and its intensity is about four times as high [Liu et al. 2024a, Section 4.1 Experimental Settings, ‘4.1.4 Evaluation Metrics’], by the authors’ own account. They therefore moved each surface onto the reference before they measured the distance. An error of position common to the whole tree is removed by this step and does not appear in the result.
 
-Do not transfer these results to the coronary arteries. They rest on 30 or more views of vessels that stay in place, and the distances were measured after an alignment with an imperfect reference.
+**To remember.** Do not transfer these results to the coronary arteries. They rest on 30 or more views of vessels that stay in place, and the distances were measured after an alignment with an imperfect reference.
 
-Read these scores as evidence that a field with heart phases can work under ideal conditions. Before a use in patients, ask for tests with breathing, with real C-arm geometry, and with a comparison in 3D.
+**To remember.** Read these scores as evidence that a field with heart phases can work under ideal conditions. Before a use in patients, ask for tests with breathing, with real C-arm geometry, and with a comparison in 3D.
 
 ## 6. Summary
 
@@ -397,7 +418,7 @@ Read these scores as evidence that a field with heart phases can work under idea
 - **Still background and moving vessels** are fitted as a sum. The images do not determine the two parts, so each method adds a rule. The gate was tested only on subtracted images of the brain, without bones and without movement of the vessels.
 - **The beating heart** can be fitted with the phase of the heartbeat as an input. The evidence consists of two digital phantoms without breathing, scored on projected images.
 
-Before you trust a fitted field, ask for four facts: the angle between the views, the size of the smallest cell in millimetres, the added preferences, and whether the test contained motion, background, and errors of the geometry.
+**To remember.** Before you trust a fitted field, ask for four facts: the angle between the views, the size of the smallest cell in millimetres, the added preferences, and whether the test contained motion, background, and errors of the geometry.
 
 ## 7. Open questions
 
@@ -413,7 +434,7 @@ Before you trust a fitted field, ask for four facts: the angle between the views
 
 **A map of open places.** Repeated fits could show where the images do not determine the result. It is unknown how much of the uncertainty they miss because all repetitions share the same preferences.
 
-Most of these questions can be tested with simulated images before patients are needed. A new study with the direction of the views, the geometry, or the diameter as its variable would add more than another comparison of average scores.
+**To remember.** Most of these questions can be tested with simulated images before patients are needed. A new study with the direction of the views, the geometry, or the diameter as its variable would add more than another comparison of average scores.
 
 ## 8. Check yourself
 
@@ -465,9 +486,9 @@ The answers follow the order of the questions, with the section in which each is
 12. The image does not determine the depth. The model took it from its training images, so the side views show a typical chest and not a measurement of this one (§1, Research).
 13. The derivative is proportional to 1 − 2σ. It pushes a value above 0.5 to 1 and a value below 0.5 to 0, whether or not the value was correct. False structures become definite (§3, Research).
 
-If questions 4 and 7 were difficult, return to the main calculation in §1. The loss of the order along the ray is behind most of the limits in this lecture.
+**To remember.** If questions 4 and 7 were difficult, return to the main calculation in §1. The loss of the order along the ray is behind most of the limits in this lecture.
 
-Questions 8 and 9 concern skills that are useful for every new paper on this subject: finding what changed between two methods, and finding what a score did not measure.
+**To remember.** Questions 8 and 9 concern skills that are useful for every new paper on this subject: finding what changed between two methods, and finding what a score did not measure.
 
 ## 9. Limits of the evidence
 
@@ -496,9 +517,9 @@ The table lists the studies on which the statements of this lecture rest, with t
 | VPAL (Liu et al. 2024a)               | brain, subtracted images, 30 to 60 views                  | 30 patients, two hospitals                              | reconstruction by the scanner, after alignment   |
 | MedNeRF (Corona-Figueroa et al. 2022) | chest and knee, generative model                          | simulated radiographs                                   | true images                                      |
 
-No line of this table combines real coronary angiograms with a true 3D shape. The trees of NeCA and those of two collections of NeCA++ come from CT scans of patients, but their X-ray images were computed. A statement about accuracy with real angiograms needs evidence that these papers do not contain.
+**To remember.** No line of this table combines real coronary angiograms with a true 3D shape. The trees of NeCA and those of two collections of NeCA++ come from CT scans of patients, but their X-ray images were computed. A statement about accuracy with real angiograms needs evidence that these papers do not contain.
 
-Use the scores of this lecture to compare ideas under equal conditions. Do not use them as the accuracy to expect in a patient.
+**To remember.** Use the scores of this lecture to compare ideas under equal conditions. Do not use them as the accuracy to expect in a patient.
 
 ## Further reading
 
@@ -524,9 +545,9 @@ The list names what was read beyond the works above and what it contributed.
 
 **A fault in one paper.** The preprint on NeCA++ prints its term along the rays without absolute values. The Research part of §3 explains why we do not take this formula literally.
 
-Start with the papers on NeCA++ and NeRF-CA. The first shows what added preferences do with two views, and the second names what is still missing for real angiograms.
+**To remember.** Start with the papers on NeCA++ and NeRF-CA. The first shows what added preferences do with two views, and the second names what is still missing for real angiograms.
 
-When you read a new paper on fitted fields, compare its test conditions with the table of §9 first. The conditions differ more between these papers than the methods do.
+**To remember.** When you read a new paper on fitted fields, compare its test conditions with the table of §9 first. The conditions differ more between these papers than the methods do.
 
 ## References
 

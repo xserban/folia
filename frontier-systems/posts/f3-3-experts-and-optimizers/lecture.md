@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f3-3-experts-and-optimizers/ · Version 0.26 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Kimi Team 2025 (Kimi K2), Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a language model can hold many more parameters than a token uses, by means of a mixture of experts, and what this costs: a router that has to learn, experts that have to be kept equally busy, and traffic between accelerators. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the evidence on dropped tokens, an analysis of why the bias update converges, and a module for several draft steps). Closed boxes hold formulas, tables, and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lectures 1.1 and 3.1. The optimiser and the learning rate are the subject of Lecture 3.6.*
+Text in square brackets, such as [Kimi Team 2025 (Kimi K2), Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a language model can hold many more parameters than a token uses, by means of a mixture of experts, and what this costs: a router that has to learn, experts that have to be kept equally busy, and traffic between accelerators. This lecture builds on Lectures 1.1 and 3.1. The optimiser and the learning rate are the subject of Lecture 3.6.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ This separation has costs, which the lecture follows. All experts have to be kep
 
 **Outline.** After a short background section on the feed-forward network, §1 follows one token through an expert layer, shows how the router learns, and compares an expert model with a dense one. §2 treats the number and the size of the experts, and §3 the balance between them. §4 turns to multi-token prediction. It concerns the loss of the model and not its experts, and is treated here because DeepSeek-V3 introduced it into a large model together with them. How a batch of tokens becomes a change of the weights, and how the learning rate and the optimiser are chosen, is the subject of Lecture 3.6.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-In a mixture of experts, the operations for a token follow the parameters that the token uses, and the memory follows all of them.
+**To remember.** In a mixture of experts, the operations for a token follow the parameters that the token uses, and the memory follows all of them.
 
 ## Background: the feed-forward network and the router’s scores
 
@@ -35,7 +34,7 @@ A router assigns each expert a number, its *score*, for each token. Selecting th
 
 Training lowers the *loss*, a number that measures how badly the model predicted the next tokens of a batch. The *gradient* of the loss contains, for each weight, how fast the loss changes when that weight increases, and a training step moves every weight a little against its gradient (see Lecture 3.6 §1).
 
-The feed-forward network treats each token alone and holds most of the parameters, which makes it the part to divide into experts.
+**To remember.** The feed-forward network treats each token alone and holds most of the parameters, which makes it the part to divide into experts.
 
 ## 1. Sparse expert layers
 
@@ -49,7 +48,7 @@ An expert layer replaces the feed-forward network of a layer by $E$ networks of 
 
 In DeepSeek-V3, all feed-forward networks except those of the first three layers are expert layers of 1 shared and 256 routed experts with intermediate dimension 2048, 8 routed experts active per token [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’]. Each token therefore passes through 9 of the 257 experts of a layer.
 
-The stored parameters grow with the number of experts, and the operations for a token only with the number selected. Experts can therefore be added at an almost constant cost for each token, but not at a constant cost in memory.
+**To remember.** The stored parameters grow with the number of experts, and the operations for a token only with the number selected. Experts can therefore be added at an almost constant cost for each token, but not at a constant cost in memory.
 
 ### How the router learns
 
@@ -63,31 +62,39 @@ An invented token shows the effect. A layer has three experts, and the token pas
 | 2, selected     |    0.3 |                                       +0.2 |                  +0.10 | down                     |
 | 3, not selected |    0.2 |                               not computed |                  +0.03 | slightly down            |
 
-The gradient for a score is the weight of its expert, multiplied by the difference between the change that this expert causes and the weighted average of all changes. The third expert enters the average with zero, because its output is not part of the loss, and the average is −0.14 here. A step therefore raises the score of an expert that helped more than the average, here the first, and lowers the score of one that helped less or did harm, here the second.Gradients of the three scores \| Average change of the loss, weighted: 0.5 × (−0.4) + 0.3 × 0.2 + 0.2 × 0 = −0.14 \| Expert 1: 0.5 × (−0.4 + 0.14) = −0.13 \| Expert 2: 0.3 × (0.2 + 0.14) = 0.10 \| Expert 3: 0.2 × (0 + 0.14) = 0.03 The score of the third expert moves too, but only because the three weights share one sum. The step contains no judgement of this expert, since its output was never computed. It might have been the best of the three for this token. Clark et al. state the limit in general terms: the gradient describes a change of the multiplier, which is not the same as a better choice of experts, and the method is effective nevertheless [Clark et al. 2022, Section 3.1 Sparse Mixture-of-Experts via Weighting].
+The gradient for a score is the weight of its expert, multiplied by the difference between the change that this expert causes and the weighted average of all changes. The third expert enters the average with zero, because its output is not part of the loss, and the average is −0.14 here. A step therefore raises the score of an expert that helped more than the average, here the first, and lowers the score of one that helped less or did harm, here the second. The score of the third expert moves too, but only because the three weights share one sum. The step contains no judgement of this expert, since its output was never computed. It might have been the best of the three for this token. Clark et al. state the limit in general terms: the gradient describes a change of the multiplier, which is not the same as a better choice of experts, and the method is effective nevertheless [Clark et al. 2022, Section 3.1 Sparse Mixture-of-Experts via Weighting].
+
+> **Calculation.** Gradients of the three scores: Average change of the loss, weighted: 0.5 × (−0.4) + 0.3 × 0.2 + 0.2 × 0 = −0.14; Expert 1: 0.5 × (−0.4 + 0.14) = −0.13; Expert 2: 0.3 × (0.2 + 0.14) = 0.10; Expert 3: 0.2 × (0 + 0.14) = 0.03
 
 The experts learn under the same restriction. The weights of an expert receive a gradient only from the tokens that pass through it. An expert that is rarely selected therefore learns little, which is one reason for the balancing of §3.
 
-A router learns from the weights that it gives to the chosen experts, and only indirectly which experts to choose. It receives no information about how an expert that was not selected would have done.
+**To remember.** A router learns from the weights that it gives to the chosen experts, and only indirectly which experts to choose. It receives no information about how an expert that was not selected would have done.
 
 ### Total and active parameters
 
-The two counts can be calculated from the configuration. DeepSeek-V3 has 61 layers and hidden dimension 7168 [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’], which results in 671B parameters in total, 37B of them active for a token [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’]. One expert has three matrices. The experts together hold 656 billion parameters, almost all of the model, while a token passes through 23 billion of them.Expert parameters of DeepSeek-V3 \| One expert: 3 × 7,168 × 2,048 = 44.0 million \| Stored: 58 layers × 257 experts × 44.0 million = 656 billion, 98% of 671 billion \| Used by one token: 58 × 9 × 44.0 million = 23 billion, 62% of 37 billion \| Share of the expert parameters used by one token: 23 ÷ 656 = 3.5% With the count of Lecture 1.1 §1, a training token of DeepSeek-V3 costs about 222 billion operations, eighteen times fewer than a dense model with as many parameters would need.Operations for one training token \| DeepSeek-V3: 6 × 37 billion = 222 billion \| A dense model of the same total size: 6 × 671 billion = 4,026 billion, 18 times as many
+The two counts can be calculated from the configuration. DeepSeek-V3 has 61 layers and hidden dimension 7168 [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’], which results in 671B parameters in total, 37B of them active for a token [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’]. One expert has three matrices. The experts together hold 656 billion parameters, almost all of the model, while a token passes through 23 billion of them. With the count of Lecture 1.1 §1, a training token of DeepSeek-V3 costs about 222 billion operations, eighteen times fewer than a dense model with as many parameters would need.
+
+> **Calculation.** Expert parameters of DeepSeek-V3: One expert: 3 × 7,168 × 2,048 = 44.0 million; Stored: 58 layers × 257 experts × 44.0 million = 656 billion, 98% of 671 billion; Used by one token: 58 × 9 × 44.0 million = 23 billion, 62% of 37 billion; Share of the expert parameters used by one token: 23 ÷ 656 = 3.5%
+
+> **Calculation.** Operations for one training token: DeepSeek-V3: 6 × 37 billion = 222 billion; A dense model of the same total size: 6 × 671 billion = 4,026 billion, 18 times as many
 
 Memory for the weights, the gradients, and the optimiser’s state follows the total, because every expert has to be held somewhere (see Lecture 1.1 §3). A single token uses about 3.5% of the expert parameters.
 
-State both counts of an expert model. Memory follows the total parameters, and the operations for a token follow the active ones.
+**To remember.** State both counts of an expert model. Memory follows the total parameters, and the operations for a token follow the active ones.
 
 ### Experts against a dense model
 
 An expert model with 37 billion active parameters does not do the work of a dense model with 671 billion. The useful comparison is with a dense model that costs as much for each token. It asks how many tokens, and how much time, each of the two needs to reach the same quality.
 
-The makers of OLMoE ran this comparison with 1.3 billion active parameters on both sides (Muennighoff et al. 2024). The dense model has 1.3B parameters and the expert model 6.9B in total, with 8 of 64 experts active. Each was trained on 130B tokens with 128 H100 GPUs, in the same configuration apart from the experts [Muennighoff et al. 2024, Figure 4]. The expert model reached the final quality of the dense one with about a third of the tokens, and hence of the operations [Muennighoff et al. 2024, Section 4.1 MoE-specific Pretraining Settings, ‘4.1.1 Mixture-of-Experts vs. Dense’]. It was slower for each token, however. A GPU processed 23,600 tokens per second against 37,500 for the dense model, a difference that the authors attribute to the additional memory for all 7B parameters, so that the expert model was only about twice as fast in training time [Muennighoff et al. 2024, Section 4.1 MoE-specific Pretraining Settings, ‘4.1.1 Mixture-of-Experts vs. Dense’].The gain in time \| Dense against expert model, tokens per second: 37,500 ÷ 23,600 = 1.6 \| Gain in tokens divided by the loss of speed: 3 ÷ 1.6 = 1.9 They expect that optimisations could bring the gain in time closer to the gain in tokens [Muennighoff et al. 2024, Section 4.1 MoE-specific Pretraining Settings, ‘4.1.1 Mixture-of-Experts vs. Dense’].
+The makers of OLMoE ran this comparison with 1.3 billion active parameters on both sides (Muennighoff et al. 2024). The dense model has 1.3B parameters and the expert model 6.9B in total, with 8 of 64 experts active. Each was trained on 130B tokens with 128 H100 GPUs, in the same configuration apart from the experts [Muennighoff et al. 2024, Figure 4]. The expert model reached the final quality of the dense one with about a third of the tokens, and hence of the operations [Muennighoff et al. 2024, Section 4.1 MoE-specific Pretraining Settings, ‘4.1.1 Mixture-of-Experts vs. Dense’]. It was slower for each token, however. A GPU processed 23,600 tokens per second against 37,500 for the dense model, a difference that the authors attribute to the additional memory for all 7B parameters, so that the expert model was only about twice as fast in training time [Muennighoff et al. 2024, Section 4.1 MoE-specific Pretraining Settings, ‘4.1.1 Mixture-of-Experts vs. Dense’]. They expect that optimisations could bring the gain in time closer to the gain in tokens [Muennighoff et al. 2024, Section 4.1 MoE-specific Pretraining Settings, ‘4.1.1 Mixture-of-Experts vs. Dense’].
+
+> **Calculation.** The gain in time: Dense against expert model, tokens per second: 37,500 ÷ 23,600 = 1.6; Gain in tokens divided by the loss of speed: 3 ÷ 1.6 = 1.9
 
 A smaller experiment, on a model of about the ability of GPT-2, ended less well. The author of nanochat replaced the dense network by an expert layer with the same number of operations for each token [nanochat, experiment log, Implementation], which had 1 shared expert and 8 routed experts, 2 of them active [nanochat, experiment log, Implementation]. Each training step lowered the loss more, but the training was not faster in time, because of the overhead of the experts [nanochat, experiment log, 2026-02-19: Mixture of Experts (negative)]. At the size that interested the author, the result was worse for the same training time [nanochat, experiment log, Verdict].
 
 Both comparisons are small. The gain in operations is larger when a smaller share of the parameters is active and the training is longer, and Lecture 3.0 §5 describes a test in which it exceeded a factor of seven. In short runs it can disappear: by the law of Krajewski et al., expert models may do worse than dense ones under short training schedules [Krajewski et al. 2024, Section 6.3 MoE is Always More Efficient].
 
-Compare an expert model with a dense model of the same active parameters, and count the gain in training time as well as in operations. The gain in time is the smaller of the two when the experts slow the step.
+**To remember.** Compare an expert model with a dense model of the same active parameters, and count the gain in training time as well as in operations. The gain in time is the smaller of the two when the experts slow the step.
 
 ### Uneven loads
 
@@ -95,7 +102,7 @@ The router decides during the step how many tokens each expert receives, and not
 
 A larger capacity factor drops fewer tokens but computes more empty slots. Later systems remove the buffer instead. MegaBlocks treats the experts’ unequal shares as blocks of different height in one sparse matrix product, so that no token is dropped [Gale et al. 2022, Abstract]. DeepSeek-V3 drops no tokens in training or in inference [DeepSeek-AI et al. 2024b, Section 2.1 Basic Architecture, ‘No Token-Dropping’], which its authors credit to the balancing of §3 and, for inference, also to the way it is deployed. How unequal loads are handled across accelerators, and how many tokens real runs drop, is the subject of Lecture 4.4 §2.
 
-An expert with too many tokens either drops some of them or slows the step. Keeping the load even (§3) is what makes a layer without dropped tokens affordable.
+**To remember.** An expert with too many tokens either drops some of them or slows the step. Keeping the load even (§3) is what makes a layer without dropped tokens affordable.
 
 Two gating functions
 
@@ -117,7 +124,7 @@ Under a softmax the scores compete, because raising one lowers the others. Under
 
 The normalisation also decides what the router can learn from a token (our derivation). When it runs over all experts, the scores of the experts that were not selected move with the others, as in the example above. When it runs over the selected experts only, the prediction gives those other scores no gradient at all. With a single selected expert its gate weight would then always be 1, and the router would learn nothing from the prediction. Shazeer et al. normalise only over the selected experts, because they set the scores of all others to $-\infty$ before the softmax [Shazeer et al. 2017, Section 2.1 Gating Network, ‘Noisy Top-K Gating’], and, as Switch Transformer reports, they conjectured that more than one expert was needed for a useful gradient [Fedus et al. 2021, Section 2.1 Simplifying Sparse Routing]. Switch selects one expert, but its softmax runs over all of them, so that the gate value still carries a gradient to the router [Fedus et al. 2021, Section 2.1 Simplifying Sparse Routing].
 
-Sigmoid scores let each expert be judged on its own, which also makes the balancing of §3 easier to tune. With one expert for each token, do not normalise over the selected experts alone, since the weight is then always 1 and the router learns nothing from the prediction.
+**To remember.** Sigmoid scores let each expert be judged on its own, which also makes the balancing of §3 easier to tune. With one expert for each token, do not normalise over the selected experts alone, since the weight is then always 1 and the router learns nothing from the prediction.
 
 Experts that select their tokens
 
@@ -125,7 +132,7 @@ The selection can also run the other way. In *expert choice*, each expert select
 
 On quality the studies disagree. In models with 8 experts in every second layer, the makers of OLMoE found that the usual selection by tokens did better than expert choice on all tasks shown, for the same number of training tokens [Muennighoff et al. 2024, Section 4.1 MoE-specific Pretraining Settings, ‘4.1.4 Expert Choice vs. Token Choice’], whereas Zhou et al. had found the opposite. The makers of OLMoE attribute the difference to their own setting, in which no token is dropped and an additional loss keeps the load even. They confirm that expert choice runs about 20% faster [Muennighoff et al. 2024, Section 4.1 MoE-specific Pretraining Settings, ‘4.1.4 Expert Choice vs. Token Choice’].
 
-A method that balances by using later tokens of the same sequence leaks information about the future, and does not suit a decoder.
+**To remember.** A method that balances by using later tokens of the same sequence leaks information about the future, and does not suit a decoder.
 
 From 2017 to DeepSeek-V3
 
@@ -143,11 +150,13 @@ Five designs show how the expert layer took its present form. The inner width of
 
 The number of experts was not what changed, since the first designs already had thousands. The number active for a token fell from four to one and then rose again, the experts became narrower than the model instead of wider, some experts became shared, and the balance moved from additional losses towards a bias. The table lists designs, and does not show which change caused which gain.
 
-Layers with thousands of experts existed in 2017 already. The later designs differ in using more and narrower experts for each token, and in the way in which they balance the load.
+**To remember.** Layers with thousands of experts existed in 2017 already. The later designs differ in using more and narrower experts for each token, and in the way in which they balance the load.
 
 #### Evidence on dropped tokens (research level)
 
-In a sequence of 4,096 tokens, an expert of DeepSeek-V3 would receive 128 tokens if the load were even, and a capacity factor of 1.25 would allow 160.Load and capacity of an expert \| Balanced load: 8 × 4,096 ÷ 256 = 128 tokens \| Capacity at a factor of 1.25: 160 tokens The effect of dropped tokens on quality has been measured in several studies. In MegaBlocks’ language models on The Pile, an expert model with a capacity factor of 1 lowered the validation loss by 0.15, and one that dropped no tokens lowered it by 0.26 [Gale et al. 2022, Section 3 Motivation: Token Dropping in MoEs] against the dense baseline, and the three sizes trained without dropping reached the same validation loss 1.38, 1.37, and 1.18 times faster [Gale et al. 2022, Section 6.2 MoE Training With Token Dropping] than with systems that drop tokens at their best capacity factor. A larger capacity factor has a cost: raising it from 1.25 to 2.0 during training lengthened the step of ST-MoE’s 32B model by 14% [Zoph et al. 2022, Table 9], which more than offset the small gain in quality [Zoph et al. 2022, Table 9]. Microsoft states without numbers that models became worse in its experiments when tokens were dropped [Frontier Pre-training at Microsoft AI, ¶36]. Fine-tuning tolerates more. On SuperGLUE, a set of language tasks, ST-MoE models that dropped 10 to 15% of the tokens could perform about as well as models that dropped less than 1% [Zoph et al. 2022, Table 5]. JetBrains found for Mellum 2, with 12B parameters of which 2.5B are active, that capacity factors between 1.0 and 1.5 did not differ meaningfully in quality [Kojic et al. 2026 (Mellum2), Section 3.4 Training Setup, ‘3.4.5 MoE-Specific Training’] in short runs. It nevertheless chose not to drop tokens, and paid with steps that at first took about 15% longer [Kojic et al. 2026 (Mellum2), Section 3.4 Training Setup, ‘3.4.5 MoE-Specific Training’] than with a capacity factor of 1.5, a gap that shrank as the router learned to balance.
+In a sequence of 4,096 tokens, an expert of DeepSeek-V3 would receive 128 tokens if the load were even, and a capacity factor of 1.25 would allow 160. The effect of dropped tokens on quality has been measured in several studies. In MegaBlocks’ language models on The Pile, an expert model with a capacity factor of 1 lowered the validation loss by 0.15, and one that dropped no tokens lowered it by 0.26 [Gale et al. 2022, Section 3 Motivation: Token Dropping in MoEs] against the dense baseline, and the three sizes trained without dropping reached the same validation loss 1.38, 1.37, and 1.18 times faster [Gale et al. 2022, Section 6.2 MoE Training With Token Dropping] than with systems that drop tokens at their best capacity factor. A larger capacity factor has a cost: raising it from 1.25 to 2.0 during training lengthened the step of ST-MoE’s 32B model by 14% [Zoph et al. 2022, Table 9], which more than offset the small gain in quality [Zoph et al. 2022, Table 9]. Microsoft states without numbers that models became worse in its experiments when tokens were dropped [Frontier Pre-training at Microsoft AI, ¶36]. Fine-tuning tolerates more. On SuperGLUE, a set of language tasks, ST-MoE models that dropped 10 to 15% of the tokens could perform about as well as models that dropped less than 1% [Zoph et al. 2022, Table 5]. JetBrains found for Mellum 2, with 12B parameters of which 2.5B are active, that capacity factors between 1.0 and 1.5 did not differ meaningfully in quality [Kojic et al. 2026 (Mellum2), Section 3.4 Training Setup, ‘3.4.5 MoE-Specific Training’] in short runs. It nevertheless chose not to drop tokens, and paid with steps that at first took about 15% longer [Kojic et al. 2026 (Mellum2), Section 3.4 Training Setup, ‘3.4.5 MoE-Specific Training’] than with a capacity factor of 1.5, a gap that shrank as the router learned to balance.
+
+> **Calculation.** Load and capacity of an expert: Balanced load: 8 × 4,096 ÷ 256 = 128 tokens; Capacity at a factor of 1.25: 160 tokens
 
 Two further results show little harm from dropping. In a test of the Marin team, in which the sequences grew from 4,000 to 65,000 tokens, the dropped tokens rose from 7% to 37%, and the loss stayed within 0.01 of that of a run without dropping [Architecture Decisions for Marin 535B-A23B, Derisking EP token dropping]. The author of the test nevertheless wanted to avoid so many dropped tokens in the main run [Architecture Decisions for Marin 535B-A23B, Derisking EP token dropping]. In this project the loss was evaluated without drops. In an earlier test the version that drops tokens had looked far worse than the other, but came out ahead once nothing was dropped in the evaluation [Architecture Decisions for Marin 535B-A23B, Derisking EP token dropping]. Switch Transformer, which sends each token to one of 128 experts, reached a fixed quality after 62.8 hours at a capacity factor of 1.0, 65.0 hours at 1.25, and 72.8 hours at 2.0 [Fedus et al. 2021, Table 1], because the smaller buffers made each step faster. The model with two experts for each token in the same table reached this quality soonest with the largest buffers instead, after 68.7 hours at 2.0 [Fedus et al. 2021, Table 1], 80.7 at 1.25 [Fedus et al. 2021, Table 1], and 80.1 at 1.0 [Fedus et al. 2021, Table 1]. The quality after an equal number of steps was slightly lower at 1.0 for both. The same paper calls a low rate of dropped tokens important for larger expert models, and reports that typically less than 1% were dropped [Fedus et al. 2021, Section 2.2 Efficient Sparse Routing], and it found no benefit in sending the surplus tokens to another expert [Fedus et al. 2021, Appendix B Preventing Token Dropping with No-Token-Left-Behind]. The studies thus disagree on how much a dropped token costs. They differ in size, in the number of active experts, in the evenness of the load, and in whether tokens are also dropped when the model is evaluated. Where good balancing makes it affordable to keep all tokens, as in DeepSeek-V3, the question does not arise.
 
@@ -165,13 +174,17 @@ How far to go depends on what is limited. Abnar et al. trained models with diffe
 
 A limit on memory fixes the total number of parameters as well, and then more sparsity is a trade. Fewer parameters work on each token, but the token becomes cheaper, so that the same compute pays for more tokens. Which side wins depended on the size of the model. A model that is small for its compute already sees many tokens and gains little from more of them (our explanation). Such a model became worse when its sparsity passed a threshold, while a model that is large for its compute kept gaining [Abnar et al. 2025, Section 6 Discussion]. Two limits of the study matter for a decision. It counts operations only, and leaves out the memory and traffic of the experts. The loss is also not the whole result. On most tasks, models of similar loss did about equally well at any sparsity [Abnar et al. 2025, Section 6 Discussion], but on reading comprehension, denser models did better than sparser ones of similar loss [Abnar et al. 2025, Section 6 Discussion].
 
-Zhao et al. fixed the number of training tokens instead of the compute, so that a sparser model gained no additional tokens. At a fixed total, the loss first fell and then rose again as the share of active parameters grew [Zhao et al. 2025c, Section 4.2 Impact of Activated Model Size N a Na]. The result holds for one way of raising the share, in which the experts became larger and fewer [Zhao et al. 2025c, Section 4.2 Impact of Activated Model Size N a Na] and the number selected stayed the same. If more experts are selected instead, the authors expect that the loss generally falls [Zhao et al. 2025c, Appendix F Derivation of Theoretical and Practical Optimal N a / N Na/N]. Their fitted law places the lowest loss at a share of active parameters of 40% for a model of 30B parameters and 22% for one of 671B [Zhao et al. 2025c, Section 5.3 Implication-3: Optimal Activated Parameter Ratio N a / N Na/N]. DeepSeek-V3 uses 5.5%.Share of active parameters in DeepSeek-V3 \| 37 ÷ 671 = 5.5% The authors do not advise every model to go as far as the optimum. Near it the last gains are small and their cost keeps rising [Zhao et al. 2025c, Section 5.3 Implication-3: Optimal Activated Parameter Ratio N a / N Na/N], so they also give lower shares, beyond which one more percentage point of active parameters lowers the loss by less than a chosen threshold. For DeepSeek-V3.1, which has the same two counts as DeepSeek-V3, this share is 12% at a threshold of 0.001 and 5% at one of 0.005 [Zhao et al. 2025c, Table 4]. DeepSeek-V3 therefore agrees with the looser threshold only. Over all the models that they consider, the looser threshold gives 5 to 9% [Zhao et al. 2025c, Section 1 Introduction].
+Zhao et al. fixed the number of training tokens instead of the compute, so that a sparser model gained no additional tokens. At a fixed total, the loss first fell and then rose again as the share of active parameters grew [Zhao et al. 2025c, Section 4.2 Impact of Activated Model Size N a Na]. The result holds for one way of raising the share, in which the experts became larger and fewer [Zhao et al. 2025c, Section 4.2 Impact of Activated Model Size N a Na] and the number selected stayed the same. If more experts are selected instead, the authors expect that the loss generally falls [Zhao et al. 2025c, Appendix F Derivation of Theoretical and Practical Optimal N a / N Na/N]. Their fitted law places the lowest loss at a share of active parameters of 40% for a model of 30B parameters and 22% for one of 671B [Zhao et al. 2025c, Section 5.3 Implication-3: Optimal Activated Parameter Ratio N a / N Na/N]. DeepSeek-V3 uses 5.5%. The authors do not advise every model to go as far as the optimum. Near it the last gains are small and their cost keeps rising [Zhao et al. 2025c, Section 5.3 Implication-3: Optimal Activated Parameter Ratio N a / N Na/N], so they also give lower shares, beyond which one more percentage point of active parameters lowers the loss by less than a chosen threshold. For DeepSeek-V3.1, which has the same two counts as DeepSeek-V3, this share is 12% at a threshold of 0.001 and 5% at one of 0.005 [Zhao et al. 2025c, Table 4]. DeepSeek-V3 therefore agrees with the looser threshold only. Over all the models that they consider, the looser threshold gives 5 to 9% [Zhao et al. 2025c, Section 1 Introduction].
 
-A third study, by Wan et al., leaves the sparsity alone. All its models have 288 routed experts, 8 of them active, which fixes the sparsity [Wan et al. 2026, Appendix B Rationale behind choices of K K and N e Ne]. What changes is how much of the model stands in its experts, and with it the ratio of total to active parameters. At a fixed number of operations for each token, the loss rose sharply when this ratio came near 1, as in a dense model, and was almost flat between 18 and 25 [Wan et al. 2026, Section 5.3 Results and scaling laws derivation]. The ratio is 18 in DeepSeek-V3 and 32 in Kimi K2.Total against active parameters \| DeepSeek-V3: 671 ÷ 37 = 18 \| Kimi K2: 1,040 ÷ 32.6 = 32
+> **Calculation.** Share of active parameters in DeepSeek-V3: 37 ÷ 671 = 5.5%
+
+A third study, by Wan et al., leaves the sparsity alone. All its models have 288 routed experts, 8 of them active, which fixes the sparsity [Wan et al. 2026, Appendix B Rationale behind choices of K K and N e Ne]. What changes is how much of the model stands in its experts, and with it the ratio of total to active parameters. At a fixed number of operations for each token, the loss rose sharply when this ratio came near 1, as in a dense model, and was almost flat between 18 and 25 [Wan et al. 2026, Section 5.3 Results and scaling laws derivation]. The ratio is 18 in DeepSeek-V3 and 32 in Kimi K2.
+
+> **Calculation.** Total against active parameters: DeepSeek-V3: 671 ÷ 37 = 18; Kimi K2: 1,040 ÷ 32.6 = 32
 
 The three studies rest on small runs, hold different quantities fixed, and arrive at different best values. None of their numbers can therefore be carried over to a large model without a test.
 
-More experts lower the loss at equal operations, while memory and traffic grow with them. If compute is the limit, choose the sparsity at which the remaining gain no longer pays for the memory and traffic. If the total number of parameters is the limit, look for the best sparsity by experiment, because too much of it harms a model that is small for its compute.
+**To remember.** More experts lower the loss at equal operations, while memory and traffic grow with them. If compute is the limit, choose the sparsity at which the remaining gain no longer pays for the memory and traffic. If the total number of parameters is the limit, look for the best sparsity by experiment, because too much of it harms a model that is small for its compute.
 
 ### Size of an expert
 
@@ -179,11 +192,13 @@ The size of an expert can be chosen separately from the number active. DeepSeekM
 
 The number by which an expert is smaller is its expert granularity. Studies define it with different reference sizes, which differ by a factor of two, so a statement about the best granularity is meaningful only with its definition (box below). Here it is $2h$, twice the width of the model, divided by the inner width of an expert, the unit of Tian et al.
 
-In the units of Tian et al., the experts of DeepSeek-V3 have a granularity of 7.Granularity of the experts of DeepSeek-V3 \| 2 × 7,168 ÷ 2,048 = 7 Tian et al. found, in models trained on more tokens than the compute-optimal number, a loss that first falls and then rises with granularity, and an optimum that changed little and lay near 12 in their experiments [Tian et al. 2025, Section 4.1 Empirical Study on the Interplay between Efficiency Leverage and MoE Architec…]. The earlier law of Krajewski et al. found the loss falling throughout, and Lecture 3.0 §5 describes why the two laws differ.
+In the units of Tian et al., the experts of DeepSeek-V3 have a granularity of 7. Tian et al. found, in models trained on more tokens than the compute-optimal number, a loss that first falls and then rises with granularity, and an optimum that changed little and lay near 12 in their experiments [Tian et al. 2025, Section 4.1 Empirical Study on the Interplay between Efficiency Leverage and MoE Architec…]. The earlier law of Krajewski et al. found the loss falling throughout, and Lecture 3.0 §5 describes why the two laws differ.
+
+> **Calculation.** Granularity of the experts of DeepSeek-V3: 2 × 7,168 ÷ 2,048 = 7
 
 Smaller experts also cost efficiency. DeepSeekMoE 16B stopped at a quarter of a standard network because very small experts may make the computation less efficient [Dai et al. 2024a, Section 5.1 Experimental Setup, ‘Model Settings’]: small matrices keep the matrix units of an accelerator less busy, and more experts mean more routing work.
 
-Smaller experts help up to a point. Compare granularities only in one stated unit, and count the lower efficiency of small matrices against the gain.
+**To remember.** Smaller experts help up to a point. Compare granularities only in one stated unit, and count the lower efficiency of small matrices against the gain.
 
 ### Shared experts
 
@@ -191,7 +206,9 @@ A shared expert is meant to take in what all tokens need: every token passes thr
 
 Microsoft’s report on MAI-Thinking-1 names one condition, the place of the expert layers in the model. When every layer had experts, its models relied much more on shared experts, and when expert layers alternated with dense ones, adding shared experts brought little or no benefit [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.1 Model Architecture]. The dense layers may already take in what all tokens need (our reading).
 
-For models with experts in every layer, the report gives numbers. Exchanging one of 8 active routed experts for a shared one raised the efficiency in operations, measured against the design with alternating layers, from 0.94 to 1.03 [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.2.1 Scaling Ladder]. To reach the same loss, the version without a shared expert thus needed about 10% more operations.Operations with and without a shared expert \| Efficiency against the same baseline: 1.03 with, 0.94 without \| Without against with: 1.03 ÷ 0.94 = 1.10, or 10% more \| With against without: 0.94 ÷ 1.03 = 0.91, or 9% fewer In training time, both stayed behind the alternating design (see Lecture 3.0 §6).
+For models with experts in every layer, the report gives numbers. Exchanging one of 8 active routed experts for a shared one raised the efficiency in operations, measured against the design with alternating layers, from 0.94 to 1.03 [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.2.1 Scaling Ladder]. To reach the same loss, the version without a shared expert thus needed about 10% more operations. In training time, both stayed behind the alternating design (see Lecture 3.0 §6).
+
+> **Calculation.** Operations with and without a shared expert: Efficiency against the same baseline: 1.03 with, 0.94 without; Without against with: 1.03 ÷ 0.94 = 1.10, or 10% more; With against without: 0.94 ÷ 1.03 = 0.91, or 9% fewer
 
 The condition does not settle the matter, because reports on models with experts in every layer also differ among themselves, as the table shows. Most of its results are given without a measure of chance. The first six rows come from the makers of the models named there.
 
@@ -216,7 +233,7 @@ The kind of model can matter too. For language models that generate by diffusion
 
 One further result is often read as support and answers another question. When the shared expert of a trained DeepSeekMoE model was disabled and one more routed expert activated, the loss on the Pile rose from 1.808 to 2.414 [Dai et al. 2024a, Section 4.5 Analysis on Expert Specialization, ‘Shared Experts Are Irreplaceable by Route…], which the authors read as a sign that it holds knowledge that the others lack. This is what a trained model loses, and not what a model trained without a shared expert would lose.
 
-Decide on a shared expert by small runs of your own design. In one report it helped when every layer had experts, and hardly when expert layers alternated with dense ones, but reports on models with experts in every layer disagree. Compare at equal operations, and start with a single shared expert.
+**To remember.** Decide on a shared expert by small runs of your own design. In one report it helped when every layer had experts, and hardly when expert layers alternated with dense ones, but reports on models with experts in every layer disagree. Compare at equal operations, and start with a single shared expert.
 
 ### Traffic between accelerators
 
@@ -224,13 +241,15 @@ The experts of a large model are spread over many accelerators, and each active 
 
 *Latent experts* lower the width instead. A matrix first projects the token to a narrower width, the routed experts read and write vectors of that width, and a second matrix projects their sum back. In the original design, by NVIDIA, this divides the traffic of a standard expert layer by $\alpha$ [Elango et al. 2026, Section 3 LatentMoE Architecture], where $\alpha$ is the ratio of the two widths.
 
-Kimi K2 sends each token to 8 experts at its full width. Its successor Kimi K3 uses 16 experts at a latent width of 3,584, half of the model width [Team et al. 2026b, Table 1]. Both send 57,344 values in each direction, so K3 doubled the active experts at unchanged traffic for each layer. At full width it would send twice as many.Values sent for one token in one layer, in each direction \| Kimi K2: 8 experts × 7,168 = 57,344 \| Kimi K3: 16 experts × 3,584 = 57,344 \| Kimi K3 at full width: 16 × 7,168 = 114,688 Figure 1 draws both designs, and that of DeepSeek-V3.
+Kimi K2 sends each token to 8 experts at its full width. Its successor Kimi K3 uses 16 experts at a latent width of 3,584, half of the model width [Team et al. 2026b, Table 1]. Both send 57,344 values in each direction, so K3 doubled the active experts at unchanged traffic for each layer. At full width it would send twice as many. Figure 1 draws both designs, and that of DeepSeek-V3.
+
+> **Calculation.** Values sent for one token in one layer, in each direction: Kimi K2: 8 experts × 7,168 = 57,344; Kimi K3: 16 experts × 3,584 = 57,344; Kimi K3 at full width: 16 × 7,168 = 114,688
 
 **Figure 1.** Each line carries one copy of a token to one active expert and one result back. Kimi K3 first halves the vector, and can therefore send it to 16 experts for the traffic of 8. *Try:* Kimi K2 and DeepSeek-V3, whose copies have the full width. *Simplified:* shared experts are not drawn. How many copies cross between accelerators depends on where the experts are placed (see Lecture 4.4).
 
 NVIDIA’s design gained accuracy at 95B parameters without a normalisation in this narrow path (§8). Kimi K3 and Marin added one, because their activations grew too large or quality was lost without it (box below).
 
-The values a token sends are its active experts times their input width. A narrower input pays for more experts, but test whether the narrow path needs a normalisation.
+**To remember.** The values a token sends are its active experts times their input width. A narrower input pays for more experts, but test whether the narrow path needs a normalisation.
 
 Starting from a dense model
 
@@ -247,33 +266,39 @@ From about 600B tokens on, the OLMoE model trained from the beginning was the be
 
 The same idea can enlarge an existing expert model. K-EXAONE 2.0 was made from a smaller expert model by going from 48 to 78 layers and from 128 to 256 experts [Choi et al. 2026, Section 2.2 Model Upcycling]. There each expert was copied together with its row of the router, and two such copies receive identical gradients and never become different, so noise was added to them [Choi et al. 2026, Section 2.2 Model Upcycling, ‘Width up-scaling’].
 
-Starting from a trained dense model saves compute at first. The longer the expert model will be trained, the less the start is worth, so compare the planned run with the compute already spent on the dense model.
+**To remember.** Starting from a trained dense model saves compute at first. The longer the expert model will be trained, the less the start is worth, so compare the planned run with the compute already spent on the dense model.
 
 Three definitions of granularity
 
 Studies define it with different reference sizes. Krajewski et al. (Krajewski et al. 2024), whom Tian et al. cite as Ludziejewski et al., divide the inner width of a dense feed-forward network, usually $4h$, by that of an expert. Tian et al. divide $2h$ by it, so that the same expert has half the granularity in their units that it has in those of Krajewski et al.: in the notation of Tian et al., $G=2d_{\text{model}}/d_{\text{expert}}$ replaces $G=4d_{\text{model}}/d_{\text{expert}}$, to agree with the practice of leading models [Tian et al. 2025, Section 6.1 Comparison with Previous Works, ‘Comparison with Ludziejewski et al. (2024)’]. A third paper calls granularity the count of active experts for a token [Boix-Adsera and Rigollet 2025, Section 1 Introduction]. Tian et al. give their optimum as about 12 in one place and as between 8 and 12 [Tian et al. 2025, Section 1 Introduction] in another.
 
-State the unit of granularity with every value. The units of Krajewski et al. and Tian et al. differ by a factor of two.
+**To remember.** State the unit of granularity with every value. The units of Krajewski et al. and Tian et al. differ by a factor of two.
 
 Normalising the narrow path
 
-Kimi reports that the series of matrices on the path through the routed experts, at 2.8T parameters, made the activations on this path explode [Team et al. 2026b, Section 2.3 Stable LatentMoE]. Kimi K3 therefore normalises the sum of the experts’ outputs before the second projection, and uses an activation function with bounded values [Team et al. 2026b, Section 2.3 Stable LatentMoE]. Marin, an open project that trained a 535B model, first saw in small tests a compute efficiency of 0.74–0.75 [Architecture Decisions for Marin 535B-A23B, Normalized latent MoE]: the baseline reached the same loss with three quarters of the compute. The author links this to the initial values of the two projections, which scaled the path by 0.25 [Architecture Decisions for Marin 535B-A23B, Normalized latent MoE], so the result does not show a fault of latent experts in general. With a learnable normalisation of the latent vector it measured 1.25 times the compute efficiency [Architecture Decisions for Marin 535B-A23B, Normalized latent MoE] against, in our reading, the version without it. This would still leave the design slightly behind the baseline in loss for the same compute.Latent experts of Marin against the baseline \| 0.745 × 1.25 = 0.93 of the baseline’s compute efficiency Marin kept it for the halved traffic [Architecture Decisions for Marin 535B-A23B, Normalized latent MoE].
+Kimi reports that the series of matrices on the path through the routed experts, at 2.8T parameters, made the activations on this path explode [Team et al. 2026b, Section 2.3 Stable LatentMoE]. Kimi K3 therefore normalises the sum of the experts’ outputs before the second projection, and uses an activation function with bounded values [Team et al. 2026b, Section 2.3 Stable LatentMoE]. Marin, an open project that trained a 535B model, first saw in small tests a compute efficiency of 0.74–0.75 [Architecture Decisions for Marin 535B-A23B, Normalized latent MoE]: the baseline reached the same loss with three quarters of the compute. The author links this to the initial values of the two projections, which scaled the path by 0.25 [Architecture Decisions for Marin 535B-A23B, Normalized latent MoE], so the result does not show a fault of latent experts in general. With a learnable normalisation of the latent vector it measured 1.25 times the compute efficiency [Architecture Decisions for Marin 535B-A23B, Normalized latent MoE] against, in our reading, the version without it. This would still leave the design slightly behind the baseline in loss for the same compute. Marin kept it for the halved traffic [Architecture Decisions for Marin 535B-A23B, Normalized latent MoE].
 
-Test a narrow path with and without a normalisation of the latent vector, against a baseline that is trained with the same compute.
+> **Calculation.** Latent experts of Marin against the baseline: 0.745 × 1.25 = 0.93 of the baseline’s compute efficiency
+
+**To remember.** Test a narrow path with and without a normalisation of the latent vector, against a baseline that is trained with the same compute.
 
 Parameters in lookup tables
 
 Experts are one way to store parameters that a token does not use. A table of vectors is another. In DeepSeek’s module Engram, the last two to $n$ tokens at each position (an n-gram) are hashed, each hash selects one row of a table, and a gate decides how much of the fetched vector enters the residual stream. Unlike a router, the table does not need the hidden state. Which rows will be read is known before the forward pass begins [Cheng et al. 2026b, Section 2.5 System Efficiency: Decoupling Compute and Memory], so the tables can stay in the memory of the host and the rows can be fetched in advance.
 
-DeepSeek-V4.1-Flash holds 196B parameters in two such modules [DeepSeek-AI et al. 2026b, Section 2.4 Efficient Architectural Extensions, ‘2.4.2 Engram’], of which a token reads 48 rows.Parameters in the tables of DeepSeek-V4.1-Flash \| 2 modules × 3 lengths × 8 hashes × 16 million rows × 256 values = 197 billion \| Read by one token: 2 × 3 × 8 = 48 rows, or 12,288 values Qwen4-35B-A3B has 35B parameters with 3B active, and a further 20B in n-gram embeddings [Qwen Team 2026, Qwen4-35B-A3B model card, Model Overview].
+DeepSeek-V4.1-Flash holds 196B parameters in two such modules [DeepSeek-AI et al. 2026b, Section 2.4 Efficient Architectural Extensions, ‘2.4.2 Engram’], of which a token reads 48 rows. Qwen4-35B-A3B has 35B parameters with 3B active, and a further 20B in n-gram embeddings [Qwen Team 2026, Qwen4-35B-A3B model card, Model Overview].
+
+> **Calculation.** Parameters in the tables of DeepSeek-V4.1-Flash: 2 modules × 3 lengths × 8 hashes × 16 million rows × 256 values = 197 billion; Read by one token: 2 × 3 × 8 = 48 rows, or 12,288 values
 
 Whether a table is worth parameters taken from the experts is disputed. At a fixed total, both laboratories found the lowest loss at a similar share, each counted in its own way. In models of about 10B parameters, DeepSeek saw the validation loss fall from 1.7248 to 1.7109 with 20 to 25% of the inactive parameters in the table [Cheng et al. 2026b, Section 3.1 Optimal Allocation Ratio Between MoE and Engram, ‘Results and Analysis’], and Qwen saw 1.202 fall to 1.197 with 25% of the parameters in the table, and rise again to 1.201 at 50% [Qiu et al. 2026c, Table 8], a result it calls consistent with the earlier one [Qiu et al. 2026c, Section 2.3 N-gram Embedding, ‘Allocation under Fixed Parameter Budget’]. On benchmarks they differ. DeepSeek reports MMLU from 57.4 to 60.4 [Cheng et al. 2026b, Table 1] at 26.7B total parameters, whereas Qwen finds no clear gain on benchmarks over the model that has experts only [Qiu et al. 2026c, Section 2.3 N-gram Embedding, ‘Allocation under Fixed Parameter Budget’]. The two settings differ in size, training length, and placement of the tables, and neither repeated its runs, so the cause of the disagreement is not known.
 
-A lookup table adds parameters without traffic between experts, although its rows have to be fetched from wherever the table is held, in inference the memory of the host. At a fixed total its value on benchmarks is disputed.
+**To remember.** A lookup table adds parameters without traffic between experts, although its rows have to be fetched from wherever the table is held, in inference the memory of the host. At a fixed total its value on benchmarks is disputed.
 
 Configurations of four models
 
-The successors of the running example changed the three numbers in different directions. Sparsity is the ratio of routed experts to active ones.Sparsity of four models \| DeepSeek-V3: 256 ÷ 8 = 32 \| Kimi K2: 384 ÷ 8 = 48 \| DeepSeek-V4.1-Flash: 384 ÷ 6 = 64 \| Kimi K3: 896 ÷ 16 = 56
+The successors of the running example changed the three numbers in different directions. Sparsity is the ratio of routed experts to active ones.
+
+> **Calculation.** Sparsity of four models: DeepSeek-V3: 256 ÷ 8 = 32; Kimi K2: 384 ÷ 8 = 48; DeepSeek-V4.1-Flash: 384 ÷ 6 = 64; Kimi K3: 896 ÷ 16 = 56
 
 | Model               | Routed experts | Active | Shared | Sparsity | Inner width of an expert | Total and active parameters      |
 |:--------------------|---------------:|-------:|-------:|---------:|:-------------------------|:---------------------------------|
@@ -286,7 +311,7 @@ The successors of the running example changed the three numbers in different dir
 
 Both successors are sparser than their predecessors, but DeepSeek selects fewer experts than before and Kimi twice as many.
 
-Both successors are sparser than the running examples. The number of active experts moved in both directions, so neither count follows from the other.
+**To remember.** Both successors are sparser than the running examples. The number of active experts moved in both directions, so neither count follows from the other.
 
 ## 3. Load balancing
 
@@ -300,11 +325,13 @@ A router is trained like the rest of the model, and nothing in this training ask
 
 Uneven loads also cost time. The tokens of an expert are computed on the accelerator that holds it, and the other accelerators wait for the busiest one, so that an unbalanced load makes the computation less efficient when the experts are spread over accelerators [DeepSeek-AI et al. 2024b, Section 2.1 Basic Architecture, ‘Auxiliary-Loss-Free Load Balancing’]. Balance is measured by the *maximal violation* (MaxVio), the excess of the busiest expert over the balanced load, divided by that load: 0 means that the busiest expert has exactly its share, and 1 that it has twice its share.
 
-Uneven loads can reinforce themselves, and they waste parameters as well as time. A router needs a force that pushes towards balance.
+**To remember.** Uneven loads can reinforce themselves, and they waste parameters as well as time. A router needs a force that pushes towards balance.
 
 ### Balancing by an additional loss
 
-The classical remedy adds an *auxiliary loss* to the loss of the predictions. For each expert it multiplies the share of tokens that the expert received by the average score that the router gave it, and sums over the experts. Its gradient lowers the scores of experts that are both chosen often and rated highly, and thus pushes towards an even load. The value of the sum does not measure the balance, however, since an uneven load can also give a smaller sum.An uneven load with a smaller sum \| Two experts, four tokens. An even load with equal scores: 0.5 × 0.5 + 0.5 × 0.5 = 0.50 \| Uneven: three tokens go to expert 1 with scores of 0.51 and 0.49, and one to expert 2 with 0.01 and 0.99 \| Average scores: (3 × 0.51 + 0.01) ÷ 4 = 0.385 and 0.615 \| 0.75 × 0.385 + 0.25 × 0.615 = 0.44
+The classical remedy adds an *auxiliary loss* to the loss of the predictions. For each expert it multiplies the share of tokens that the expert received by the average score that the router gave it, and sums over the experts. Its gradient lowers the scores of experts that are both chosen often and rated highly, and thus pushes towards an even load. The value of the sum does not measure the balance, however, since an uneven load can also give a smaller sum.
+
+> **Calculation.** An uneven load with a smaller sum: Two experts, four tokens. An even load with equal scores: 0.5 × 0.5 + 0.5 × 0.5 = 0.50; Uneven: three tokens go to expert 1 with scores of 0.51 and 0.49, and one to expert 2 with 0.01 and 0.99; Average scores: (3 × 0.51 + 0.01) ÷ 4 = 0.385 and 0.615; 0.75 × 0.385 + 0.25 × 0.615 = 0.44
 
 The weight is a compromise. Wang et al. varied it at 1B parameters and found that a small weight lets the routing collapse, while a large one keeps the load even at a notable cost in the quality of the model [Wang et al. 2024a, Section 2.2 Auxiliary Loss for Load Balance, ‘The Dilemma Between Load Balance and Model…]. The makers of DeepSeekMoE kept the weight of their 16B model at 0.001 and state, without numbers, that a higher one would lower the performance of their model [Dai et al. 2024a, Section 5.1 Experimental Setup, ‘Training Settings’]. In SwinV2-S, a model that classifies images, with 32 experts and trained on ImageNet-22K, accuracy was 37.3% at a weight of $10^{-3}$, 37.8% at $10^{-2}$, and 34.7% at 1 [Hwang et al. 2022, Table 1].
 
@@ -316,7 +343,7 @@ These are two tests of one developer, on models of 1B and 3B parameters. Other r
 
 One possible reason is the treatment of surplus tokens. ST-MoE limits the number of tokens that an expert accepts and drops the rest (§1), while Microsoft’s model drops none. Microsoft observed that the best way of balancing can depend on this limit [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.1 Model Architecture]. That this explains the result of ST-MoE is our conjecture.
 
-An auxiliary loss balances through the gradient, which also has to serve the prediction. Give it a moderate weight, because too small a value fails to balance and too large a value costs quality. Test also over which tokens it counts the load. The whole batch was slightly better than the single sequence in two small tests, and a second developer reports a clear effect of this choice without numbers. A third found a wider count worse, in models that drop tokens.
+**To remember.** An auxiliary loss balances through the gradient, which also has to serve the prediction. Give it a moderate weight, because too small a value fails to balance and too large a value costs quality. Test also over which tokens it counts the load. The whole batch was slightly better than the single sequence in two small tests, and a second developer reports a clear effect of this choice without numbers. A third found a wider count worse, in models that drop tokens.
 
 ### Balancing by a bias
 
@@ -324,7 +351,9 @@ DeepSeek-V3 adopts the method of Wang et al. and adds a bias for each expert to 
 
 The update uses loads that have already been observed. If the load of the current sequence were used, a token’s choice of experts would depend on the tokens after it [Wang et al. 2024a, Section 3 Auxiliary-Loss-Free Load Balancing Strategy], which a model that predicts the next token must not see.
 
-Figure 2 simulates the update for an invented router with 16 experts. Each token selects 2 of them, and a batch has 512 tokens, so that the balanced load is 64 tokens for each expert. The router prefers some experts to others by a fixed amount. Without the bias, the busiest expert receives about three times its share in every batch, 186 tokens instead of 64 in the first.Load of the busiest expert in the figure \| Balanced load: 2 × 512 ÷ 16 = 64 tokens \| An excess of 1.9: (1 + 1.9) × 64 = 186 tokens With the bias, its excess falls below 0.3 of its share within a few dozen batches.
+Figure 2 simulates the update for an invented router with 16 experts. Each token selects 2 of them, and a batch has 512 tokens, so that the balanced load is 64 tokens for each expert. The router prefers some experts to others by a fixed amount. Without the bias, the busiest expert receives about three times its share in every batch, 186 tokens instead of 64 in the first. With the bias, its excess falls below 0.3 of its share within a few dozen batches.
+
+> **Calculation.** Load of the busiest expert in the figure: Balanced load: 2 × 512 ÷ 16 = 64 tokens; An excess of 1.9: (1 + 1.9) × 64 = 186 tokens
 
 **Figure 2.** A bias for each expert removes most of the uneven load of a simulated router. Above: tokens of each expert in one batch, with the balanced load dashed and the excess in magenta. Below: the excess of the busiest expert over 300 batches. *Try:* a step of 0.001, which balances slowly, and one of 0.03, which overshoots. *Simplified:* the preferences of the router are fixed, whereas in training they change.
 
@@ -332,7 +361,7 @@ At 1B parameters, the bias gave a perplexity of 9.50 and a MaxVio of 0.04, again
 
 The makers of DeepSeek-V3 compared the bias with auxiliary losses also in models of 15.7B and 228.7B parameters. These losses had the strengths used in DeepSeek-V2-Lite and DeepSeek-V2 [DeepSeek-AI et al. 2024b, Section 4.5 Discussion, ‘4.5.2 Ablation Studies for the Auxiliary-Loss-Free Balancin…’], earlier models of the same makers. The bias did better on most benchmarks. At the larger size, HumanEval rose from 40.2 to 46.3 [DeepSeek-AI et al. 2024b, Table 5], while MMLU fell from 68.3 to 67.2 [DeepSeek-AI et al. 2024b, Table 5]. The result does not show which loss was at fault. DeepSeek-V2 was trained with three additional losses, for the load of the experts, the load of the devices, and the traffic between them [DeepSeek-AI et al. 2024a, Section 2.2 DeepSeekMoE: Training Strong Models at Economical Costs, ‘2.2.3 Auxiliary Los…], and counted the first within one sequence [DeepSeek-AI et al. 2024a, Section 2.2 DeepSeekMoE: Training Strong Models at Economical Costs, ‘Expert-Level Balanc…]. The larger baseline probably had all three (our reading, since the report on DeepSeek-V3 names only their strengths). A comparison with a loss for the whole batch is not given at these sizes.
 
-A bias changes the choice of experts and not the weight of their outputs, so it balances without a competing gradient. Update it from past loads only, and test the size of its step. In quality it was better than a loss for each sequence in small models, better on most benchmarks than the older losses of the same developer in larger ones, and equal to a loss for the whole batch in two small tests.
+**To remember.** A bias changes the choice of experts and not the weight of their outputs, so it balances without a competing gradient. Update it from past loads only, and test the size of its step. In quality it was better than a loss for each sequence in small models, better on most benchmarks than the older losses of the same developer in larger ones, and equal to a loss for the whole batch in two small tests.
 
 Formulas of the two methods
 
@@ -356,7 +385,7 @@ $$
 
 The maximal violation is $\text{MaxVio}=\frac{\max_{i}\text{Load}_{i}-\overline{\text{Load}_{i}}}{\overline{\text{Load}_{i}}}$ [Wang et al. 2024a, Section 4.1 Experimental Setups, ‘Metrics’].
 
-The auxiliary loss acts through the scores, the bias through the selection alone.
+**To remember.** The auxiliary loss acts through the scores, the bias through the selection alone.
 
 Faster balancing for many experts
 
@@ -364,13 +393,13 @@ A fixed step is either slow or restless, as Figure 2 shows, and more so with man
 
 A quantile over a whole batch needs, taken literally, every score in one place. Kimi K3 approximates it with a histogram of 1,000 bins [Reflection 2026, Beam 2.0 post, Pretraining the Beam 2.0 foundation], as Reflection describes it. Beam 2.0 computes it exactly with four rounds of distributed radix histograms of 256 bins [Reflection 2026, Beam 2.0 post, Pretraining the Beam 2.0 foundation]: each round counts the scores by one of their four bytes and narrows the search to one bin, so that every expert sends 1,024 counts in all, about as many as the approximate method (our reading). Reflection reports a peak load per expert about 5 times lower early in training, and a stable load within 100 steps [Reflection 2026, Beam 2.0 post, Pretraining the Beam 2.0 foundation], without naming the method it compared with.
 
-With many hundreds of experts, consider setting the bias from the quantile of the scores, as two developers do, instead of moving it by a fixed step.
+**To remember.** With many hundreds of experts, consider setting the bias from the quantile of the scores, as two developers do, instead of moving it by a fixed step.
 
 Two kinds of token
 
 In a model that reads pictures, text and image tokens may prefer different experts. One bias for each expert balances only their sum, which may hide an imbalance within each kind [DeepSeek-AI et al. 2026b, Section 2.1 Overview, ‘Multimodal Auxiliary-loss-free Load Balancing for MoEs’]. DeepSeek-V4.1-Flash therefore keeps separate biases for text and for image tokens [DeepSeek-AI et al. 2026b, Section 2.1 Overview, ‘Multimodal Auxiliary-loss-free Load Balancing for MoEs’] and updates each from its own load. Youtu-VL 2.0 does the same with quantile balancing, with separate bias vectors for text and vision in every expert layer [Zhang et al. 2026 (Youtu-VL 2.0), Section 3.3 Modality-aware capacity, routing, and memory, ‘3.3.2 Modality-aware Quantile…], while all experts stay open to both kinds [Zhang et al. 2026 (Youtu-VL 2.0), Section 3.3 Modality-aware capacity, routing, and memory, ‘3.3.2 Modality-aware Quantile…]. Neither report gives a run without the separation. Baidu’s ERNIE 5.0 uses one router and one pool of experts for text, images, video, and audio, with no parameters or routing rules reserved for one kind of data [Wang et al. 2026 (ERNIE 5.0), Section 6.4 Discussion, ‘6.4.1 Modality-Agnostic Expert Routing’], and lowered the step of the bias from $1\times 10^{-4}$ in pretraining on sequences of 8K tokens [Wang et al. 2026 (ERNIE 5.0), Section 3.2 Training Recipe, ‘Stage 2: 32K&128K Mid-Training’] to a tenth of it in mid-training. Lecture 3.5 describes how pictures enter the model.
 
-When tokens of different kinds share the experts, measure the load of each kind separately. Two reports also balance each kind separately, without a test of the alternative.
+**To remember.** When tokens of different kinds share the experts, measure the load of each kind separately. Two reports also balance each kind separately, without a test of the alternative.
 
 The router z-loss
 
@@ -378,7 +407,7 @@ A second additional loss concerns numerical stability rather than balance. A sof
 
 OLMoE confirms the benefit at 1.3B active parameters: a z-loss improved stability and quality and lowered the speed by 2% [Muennighoff et al. 2024, Section 4.1 MoE-specific Pretraining Settings, ‘4.1.7 Router Z-loss’].
 
-For a softmax router, a small penalty on large logits improved stability in two studies, and in the first without the loss of quality that clipping brought.
+**To remember.** For a softmax router, a small penalty on large logits improved stability in two studies, and in the first without the loss of quality that clipping brought.
 
 #### Why the bias update converges (research level)
 
@@ -396,11 +425,15 @@ Gloeckle et al. proposed the idea in a simple form: at each position the model p
 
 DeepSeek-V3 predicts the additional tokens one after another instead [DeepSeek-AI et al. 2024b, Section 2.2 Multi-Token Prediction]. Its module receives the last hidden state of the main model and the embedding of the next token, which is known during training, and predicts the token after it with one additional layer [DeepSeek-AI et al. 2024b, Section 2.2 Multi-Token Prediction, ‘MTP Modules’]. The module shares the input embedding and the output layer with the main model (DeepSeek-AI et al. 2024b).
 
-DeepSeek-V3 uses one module, so that each position predicts one token beyond the next [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’]. Its loss has a weight of 0.3 for the first 10T tokens and of 0.1 for the remaining 4.8T [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Training Hyper-Parameters’]. The report does not give the size of the module. Assuming that its layer is as large as an average layer of the main model, and a vocabulary of about 129,000 tokens (the report gives 128K [DeepSeek-AI et al. 2024b, Section 4.1 Data Construction]), it costs as much as about 1.6 billion active parameters, or about 4% of the operations for a token. More than half of this is the second use of the output layer, which adds no parameters.Cost of one additional module \| One layer: 37 billion ÷ 61 = 0.6 billion active parameters \| Projection: 7,168 × 14,336 = 0.1 billion \| Second pass through the output layer, for a vocabulary of about 129,000 tokens (assumed): 7,168 × 129,280 = 0.9 billion \| Together 1.6 billion, 4% of 37 billion
+DeepSeek-V3 uses one module, so that each position predicts one token beyond the next [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’]. Its loss has a weight of 0.3 for the first 10T tokens and of 0.1 for the remaining 4.8T [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Training Hyper-Parameters’]. The report does not give the size of the module. Assuming that its layer is as large as an average layer of the main model, and a vocabulary of about 129,000 tokens (the report gives 128K [DeepSeek-AI et al. 2024b, Section 4.1 Data Construction]), it costs as much as about 1.6 billion active parameters, or about 4% of the operations for a token. More than half of this is the second use of the output layer, which adds no parameters.
 
-After training, the module can be discarded, or used for speculative decoding [DeepSeek-AI et al. 2024b, Section 2.2 Multi-Token Prediction, ‘MTP in Inference’]. In speculative decoding, a cheap guess of the next tokens is checked by the full model in one pass (see Lecture 7.4). For DeepSeek-V3, between 85% and 90% of the guesses are accepted [DeepSeek-AI et al. 2024b, Section 5.4 Discussion, ‘5.4.3 Multi-Token Prediction Evaluation’], and the report gives 1.8 times the speed, for one user in our view. With one guess, a pass of the full model yields 1.85 to 1.90 tokens on average.Tokens for each pass of the full model \| 1 + 0.85 = 1.85 to 1 + 0.90 = 1.90
+> **Calculation.** Cost of one additional module: One layer: 37 billion ÷ 61 = 0.6 billion active parameters; Projection: 7,168 × 14,336 = 0.1 billion; Second pass through the output layer, for a vocabulary of about 129,000 tokens (assumed): 7,168 × 129,280 = 0.9 billion; Together 1.6 billion, 4% of 37 billion
 
-An additional module turns each position into two training targets at a cost of a few per cent of the operations, and can later serve as a drafter for generation.
+After training, the module can be discarded, or used for speculative decoding [DeepSeek-AI et al. 2024b, Section 2.2 Multi-Token Prediction, ‘MTP in Inference’]. In speculative decoding, a cheap guess of the next tokens is checked by the full model in one pass (see Lecture 7.4). For DeepSeek-V3, between 85% and 90% of the guesses are accepted [DeepSeek-AI et al. 2024b, Section 5.4 Discussion, ‘5.4.3 Multi-Token Prediction Evaluation’], and the report gives 1.8 times the speed, for one user in our view. With one guess, a pass of the full model yields 1.85 to 1.90 tokens on average.
+
+> **Calculation.** Tokens for each pass of the full model: 1 + 0.85 = 1.85 to 1 + 0.90 = 1.90
+
+**To remember.** An additional module turns each position into two training targets at a cost of a few per cent of the operations, and can later serve as a drafter for generation.
 
 ### Evidence and practice
 
@@ -414,7 +447,7 @@ HumanEval rose in all three ablations of such a module, by 0.4 points in MiniMax
 
 Practice divided in 2026. DeepSeek left the module out of the pretraining [DeepSeek-AI et al. 2026b, Section 2.1 Overview] of V4.1-Flash and trained a separate drafting model afterwards. Marin avoided it because of its memory, its effect on utilisation, and the success of separate drafting models [Architecture Decisions for Marin 535B-A23B, Open questions and further considerations]. Kimi K3 keeps one such module [Team et al. 2026b, Table 1], as Kimi K2 did, and MiniMax-M4 trains with one so that the main model converges faster [MiniMax et al. 2026, Section 2.4 Additional Architectural Details, ‘2.4.3 Draft Model’], and later replaces it by a separate drafting model of five layers [MiniMax et al. 2026, Section 2.4 Additional Architectural Details, ‘2.4.3 Draft Model’]. None of these four reports gives a comparison of the same large model with and without the module. The larger ablation of DeepSeek-V3, at 228.7B parameters, is the largest test of the module as an objective among the reports used here.
 
-Treat multi-token prediction as optional. The ablations of such a module found gains on some benchmarks, HumanEval among them, and none or small losses on others, and one developer saw no significant benefit. Weigh this against its memory, and against a drafter that can be trained after pretraining.
+**To remember.** Treat multi-token prediction as optional. The ablations of such a module found gains on some benchmarks, HumanEval among them, and none or small losses on others, and one developer saw no significant benefit. Weigh this against its memory, and against a drafter that can be trained after pretraining.
 
 Parallel heads and sequential modules
 
@@ -440,13 +473,13 @@ $$
 
 where a transformer layer turns $\mathbf h'^{k}_t$ into $\mathbf h^{k}_t$, and the shared output layer turns that into probabilities, of which $p^k_t$ is the one given to the correct token $x_{t+k+1}$. Because each module sees the true intermediate token, the modules follow the order of the sequence at every depth.
 
-Parallel heads predict later tokens without the tokens in between. Sequential modules give each step the token before it.
+**To remember.** Parallel heads predict later tokens without the tokens in between. Sequential modules give each step the token before it.
 
 Results at smaller sizes
 
 Gloeckle et al. compared models of 0.3B to 13B parameters. On code, their 13B models solve 12% more HumanEval and 17% more MBPP problems than next-token models [Gloeckle et al. 2024, Abstract], but at small sizes the additional targets made the models worse than the baseline [Gloeckle et al. 2024, Figure 3]. On natural language at 7B, two tokens performed on par with one, and four performed worse [Gloeckle et al. 2024, Section 3.7 Multi-token prediction on natural language].
 
-The effect depends on size and task. In one study the additional targets help code at 13B parameters, and four of them harm models of 0.6B parameters and less.
+**To remember.** The effect depends on size and task. In one study the additional targets help code at 13B parameters, and four of them harm models of 0.6B parameters and less.
 
 #### One module for several draft steps (research level)
 
@@ -533,7 +566,7 @@ Three limits apply to the findings of this lecture.
 - **Authors as judges.** The bias, latent experts, and multi-token prediction were compared with their alternatives mostly by the teams that proposed or adopted them. OLMoE’s comparison with a dense model was made by the developers of the expert model.
 - **Reports without controls.** The reports used here do not compare, at the size of the running example, the choices that they made: one function for the scores against another (box in §1), a bias against an auxiliary loss, a shared expert against none, or multi-token prediction against none. DeepSeek-V3’s ablations stop at 228.7B parameters, and Kimi K2’s evidence for its sparsity comes from smaller runs.
 
-Most methods of this lecture were tested on small models and adopted on large ones. Before relying on one, test it on a model that shares the property on which it depends.
+**To remember.** Most methods of this lecture were tested on small models and adopted on large ones. Before relying on one, test it on a model that shares the property on which it depends.
 
 Table of evidence
 

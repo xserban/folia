@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f8-3-benchmarks-harnesses/ · Version 0.21 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Gu et al. 2024b, Section 2.1 Multiple-choice QA and LLM evaluation, ‘CF (Completion/cloze formulation)’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what a benchmark score consists of. It follows one question and one task of an agent from the file to the point, shows how a detail of the program can remove the lead of a model, and describes how benchmarks lose their value and what can replace them. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (opens all details). Closed boxes hold formulas and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 8.1 (interval of a score, comparison question by question), 2.2 §7 and §8 (contamination), and 6.4 (agents, their tests, and isolation).*
+Text in square brackets, such as [Gu et al. 2024b, Section 2.1 Multiple-choice QA and LLM evaluation, ‘CF (Completion/cloze formulation)’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what a benchmark score consists of. It follows one question and one task of an agent from the file to the point, shows how a detail of the program can remove the lead of a model, and describes how benchmarks lose their value and what can replace them. The lecture builds on 8.1 (interval of a score, comparison question by question), 2.2 §7 and §8 (contamination), and 6.4 (agents, their tests, and isolation).*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ Lecture 8.1 assumed that every answer had been graded correctly, and asked how f
 
 **Outline.** The background defines the terms. §1 follows one question from the file of the benchmark to the point it gives, and shows how one changed detail removes the lead of Model B. §2 does the same for one task of an agent. §3 compares published differences between evaluation programs. §4 asks how often the grading is wrong and what this does to a score. §5 describes how a benchmark loses its value, and §6 what can replace it, and at what price. §7 treats time horizons, which measure the difficulty of a task by the time that people need for it. A summary, open questions, exercises, and the limits of the evidence follow (§8 to §11).
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running examples.
-
-A score belongs to a model together with a prompt, a program, and a grader. Two scores can be compared only if these parts are the same, or if their effect is known.
+**To remember.** A score belongs to a model together with a prompt, a program, and a grader. Two scores can be compared only if these parts are the same, or if their effect is known.
 
 ## Background: the parts of an evaluation
 
@@ -33,7 +32,7 @@ A score belongs to a model together with a prompt, a program, and a grader. Two 
 
 **Two ways to lose value.** A benchmark is *saturated* when it no longer separates the best models reliably, usually because they all come close to the highest score that can be reached. It is *contaminated* for a model if its questions or their solutions were in the training data of that model. How such texts are removed from training data is described in Lecture 2.2 §7, and what they do to scores in §8 there.
 
-When you read a score, ask four things: who asked, in what words, who graded, and since when the questions have been public.
+**To remember.** When you read a score, ask four things: who asked, in what words, who graded, and since when the questions have been public.
 
 ## 1. From one question to one point
 
@@ -72,7 +71,7 @@ Several decisions are contained in these lines. The harness could have shown a f
 
 One more step separates this text from the model. A model that has been trained for conversation expects markers that show where a message begins and whose it is. The chat template adds them (see Lecture 6.0 §1). If the harness leaves the template out, or uses that of another model, the model receives a form of text on which it was not trained. The harness also sets the temperature and the largest number of tokens for an answer. A model that thinks at length before it answers may reach this limit, and then there is no answer to grade.
 
-The file of a benchmark fixes the question and the key. The prompt, the template, and the limits come from the harness, so a report has to state them.
+**To remember.** The file of a benchmark fixes the question and the key. The prompt, the template, and the limits come from the harness, so a report has to state them.
 
 ### From the answer to the point
 
@@ -99,7 +98,7 @@ A tolerant rule finds more answers, and some of what it finds is wrong. A strict
 
 After the extraction, the letter is compared with the key. For letters this is simple. For numbers and words, the harness needs another decision, for example whether 0.5 and ½ are equal, and whether “six” matches “6”. And if the key itself is wrong, the right answer receives no point (see §5).
 
-Have the harness count the answers in which it found nothing, separately for each model, and read some of them. A large or unequal number is a sign that the rule, and not only the model, determines the score.
+**To remember.** Have the harness count the answers in which it found nothing, separately for each model, and read some of them. A large or unequal number is a sign that the rule, and not only the model, determines the score.
 
 ### One changed detail and 200 questions
 
@@ -107,14 +106,18 @@ Suppose that the scores of our two models, 62% and 68%, were obtained with a tol
 
 Now the harness is replaced by one with the strict rule. The answers remain the same, word for word. Model A almost always ends with the required line, and only 2 of its right answers lack it. Model B explains well but omits the line in about one right answer out of ten, so that 14 of its 136 right answers are lost. We chose the number 14 because it makes the difference exactly zero. Of these 14, we assume that 12 belong to the questions that both models had solved and 2 to those that only B had solved. The 2 answers that A loses belong to two other questions that both had solved.
 
-The four numbers change as follows. The four numbers under the strict rule \| Both right: 117 − 12 (B lost) − 2 (A lost) = 103 \| Only A: 7 + 12 = 19 \| Only B: 19 − 2 + 2 = 19 \| Neither: 57 + 2 = 59 \| A: 103 + 19 = 122. B: 103 + 19 = 122
+The four numbers change as follows.
+
+> **Calculation.** The four numbers under the strict rule: Both right: 117 − 12 (B lost) − 2 (A lost) = 103; Only A: 7 + 12 = 19; Only B: 19 − 2 + 2 = 19; Neither: 57 + 2 = 59; A: 103 + 19 = 122. B: 103 + 19 = 122
 
 | Rule     | Both right | Only A | Only B | Neither | Score of A | Score of B |     Difference |
 |:---------|-----------:|-------:|-------:|--------:|-----------:|-----------:|---------------:|
 | Tolerant |        117 |      7 |     19 |      57 |        62% |        68% | 6 ± 4.9 points |
 | Strict   |        103 |     19 |     19 |      59 |        61% |        61% | 0 ± 6.0 points |
 
-The lead has disappeared, and the interval has become wider, because the models now disagree on more questions. Interval question by question \| Standard error ≈ √(19 + 19) ÷ 200 = 0.0308, or 3.08 points \| 1.96 × 3.08 = 6.0 points \| Before: √(7 + 19 − 12² ÷ 200) ÷ 200 = 0.0251, or 2.51 points, and 1.96 × 2.51 = 4.9 points Lecture 8.1 also takes the 40 texts as the units (see Lecture 8.1 §1 and §2). The first interval then widens to ±7 points, so that the lead is not shown even under the tolerant rule. The second would probably widen as well.
+The lead has disappeared, and the interval has become wider, because the models now disagree on more questions. Lecture 8.1 also takes the 40 texts as the units (see Lecture 8.1 §1 and §2). The first interval then widens to ±7 points, so that the lead is not shown even under the tolerant rule. The second would probably widen as well.
+
+> **Calculation.** Interval question by question: Standard error ≈ √(19 + 19) ÷ 200 = 0.0308, or 3.08 points; 1.96 × 3.08 = 6.0 points; Before: √(7 + 19 − 12² ÷ 200) ÷ 200 = 0.0251, or 2.51 points, and 1.96 × 2.51 = 4.9 points
 
 Figure 1 shows other values, and §3 reports published effects.
 
@@ -122,7 +125,7 @@ Figure 1 shows other values, and §3 reports published effects.
 
 No interval that is calculated from the points reveals this error. The interval of ±4.9 points describes chance in the choice of questions, and it is valid only under the assumption that each point is right. An error of the rule can affect one model more than the other, and it remains when the evaluation is repeated.
 
-Lost answers need not fall equally on two models. A lead of a few points can arise in the extraction, and repeating the evaluation with the same harness will confirm it.
+**To remember.** Lost answers need not fall equally on two models. A lead of a few points can arise in the extraction, and repeating the evaluation with the same harness will confirm it.
 
 ### Which rule is right?
 
@@ -130,7 +133,7 @@ Neither rule is right in general. If the score is to say how well a model unders
 
 Two measures help. One can ask for a form that every tested model produces reliably, and show that it does. Or one can report both numbers: the share of answers in the required form, and the share of right answers. The standard of the UK AI Security Institute, which is written for evaluations of autonomous systems, warns explicitly that an overly strict format for the response could underestimate the success rate of a model [UK AISI, Autonomous Systems Evaluation Standard, Recommended Standards, ‘Specificity and Robustness’].
 
-First write down what the score is to say, then choose the rule. Following a format and knowing an answer are two abilities, and they deserve two numbers.
+**To remember.** First write down what the score is to say, then choose the rule. Following a format and knowing an answer are two abilities, and they deserve two numbers.
 
 ## 2. From one task to one point
 
@@ -153,7 +156,7 @@ The goal state takes the place of the key. It can be compared by a program only 
 
 Why is the result compared, and not the list of actions? Most tasks can be done in several ways. An earlier type of benchmark compared the actions with one recorded solution and wrongly penalised other correct solutions [Xie et al. 2024, Section 1 Introduction].
 
-For an agent, the goal state is the key. It has to be unique, and the check has to be written so that every correct way leads to it.
+**To remember.** For an agent, the goal state is the key. It has to be unique, and the check has to be written so that every correct way leads to it.
 
 ### Six endings
 
@@ -172,7 +175,7 @@ The first three endings show what the check does well. The other three show its 
 
 A seventh ending deserves its own calculation. An agent that does nothing receives no point in this task. In other tasks, however, the customer asks for something that the policy forbids, and the right result is an unchanged database. There, the same agent receives a point (§4).
 
-Go through a check with invented endings before you trust it: a success on an unusual way, a success with a violated rule, a wrong result that looks right, and an agent that does nothing.
+**To remember.** Go through a check with invented endings before you trust it: a success on an unusual way, a success with a violated rule, a wrong result that looks right, and an agent that does nothing.
 
 ### What else belongs to the score
 
@@ -184,7 +187,7 @@ The check looks only at the end, so everything that led there has been measured 
 - **The simulated customer.** The successor τ²-bench examined its own customers and found errors in 40% of the shop conversations and 47% of the airline conversations. In 12% and 13%, the error made the task impossible [Barres et al. 2025, Section 4.3 How does dual-control impact benchmark reliability?, ‘Reliability of the user…]. In a third domain, whose interface restricts the customer more tightly, 16% of the conversations contained an error, and in 6% it made the task impossible [Barres et al. 2025, Section 4.3 How does dual-control impact benchmark reliability?, ‘Reliability of the user…].
 - **The machine.** For programming tasks, memory and time limits can decide whether a solution can be tried at all (see Lecture 6.4 §8).
 
-A score of an agent can be repeated only if the scaffold, the limits, and the simulated persons are fixed and stated with their versions.
+**To remember.** A score of an agent can be repeated only if the scaffold, the limits, and the simulated persons are fixed and stated with their versions.
 
 Other ways to check an end state
 
@@ -198,7 +201,7 @@ Other ways to check an end state
 
 The last row answers a problem of long tasks. If only complete success counts, an agent that solved most parts of a task and missed a final check receives the same score as one that made no useful progress [Yuan et al. 2026b, Section 2.1 Task Design and Construction, ‘Fine-grained partial reward’]. Points for partial results separate the two. OSWorld 2.0 reads them from the final state and in no fixed order [Yuan et al. 2026b, Section 2.1 Task Design and Construction, ‘Fine-grained partial reward’], so different ways to the goal remain possible. Somebody has to decide, however, which partial results earn points.
 
-Tests, scripts, and database comparisons are forms of one idea: a program reads the final state. The question is always what it does not read.
+**To remember.** Tests, scripts, and database comparisons are forms of one idea: a program reads the final state. The question is always what it does not read.
 
 ## 3. Published differences between harnesses
 
@@ -229,13 +232,13 @@ That even the order can change is known to us second-hand. The same authors cite
 
 **Between scaffolds for programming, success differed little for most models, and cost often more.** Two studies agree on this. The first, with five of its eight models from Anthropic, warns that an undetected difference may still exist. With so few tasks, its test finds a true difference of 10 points only about half the time [Pan et al. 2026, Section 3 Study Design]. Only in 36 of the 72 comparisons do the data exclude a difference of more than 10 points. In these, the more expensive scaffold cost 1.33 times as much in the median, and at most 5.1 times [Pan et al. 2026, Section 4 RQ1 : How Does the Harness Affect Cost and Success?]. The Harbor results seem to disagree, since the three leading models do better in the scaffold of their own maker. They rest on one run of 82 tasks, and 8.5 points are 7 tasks. Of the other six models, all run in Claude Code, two scored the same as in Terminus-2, one slightly higher, and three slightly lower [Shi et al. 2026c, Table 1]. A much larger comparison in the same paper, with eight models on 54 benchmarks, finds that the average scores of the models span 45 points, and those of the scaffolds 9 [Shi et al. 2026c, Section 3.2 Harness: the interaction analysis between harness and base model, ‘Which matt…], after correction for the difficulty of the benchmarks. An average can also hide single tasks that the scaffold decides, for example by stopping a server that the test needs.
 
-In these studies, the form of the question had large effects, whose direction depended on the model. The scaffold mattered less than the model on average, with exceptions for single models. Check your own model and tasks.
+**To remember.** In these studies, the form of the question had large effects, whose direction depended on the model. The scaffold mattered less than the model on average, with exceptions for single models. Check your own model and tasks.
 
 A single task decided by the scaffold
 
 One observation explains how the average can hide such effects. A task of Terminal-Bench 2.0 asks for a package server that is still running when the test arrives. Claude Code and Codex stop every server that they started in the background when the agent finishes. In 17 of their 48 runs, the task therefore failed. With Pi, all 24 runs passed [Pan et al. 2026, Section 7 RQ4 : When Does the Harness Impact Success Rate?]. The model may have done everything right in these runs. The end state was changed by the scaffold after the agent had finished.
 
-When a task fails with one scaffold only, look at the end state first. The cause may lie between the last action of the agent and the check.
+**To remember.** When a task fails with one scaffold only, look at the end state first. The cause may lie between the last action of the agent and the check.
 
 ### What to do before a comparison
 
@@ -248,7 +251,7 @@ A harness is a measuring instrument, and it can be tested. Four steps are in use
 
 What does a common harness achieve? It gives both models the same questions, words, limits, and grader, so a difference can no longer come from two different programs. It does not ensure that these conditions suit both models equally well, or that the points are right. In §1, both models were asked by the same strict harness, and one of them lost seven times as many right answers. Answers without a result therefore have to be counted for each model.
 
-Ask both models with the same harness, and test it on at least one known result. This is necessary but not sufficient, because the same rule can cost one model more points than the other (§1).
+**To remember.** Ask both models with the same harness, and test it on at least one known result. This is necessary but not sufficient, because the same rule can cost one model more points than the other (§1).
 
 The same probabilities under four scoring rules
 
@@ -265,7 +268,7 @@ Figure 2 applies them to one question.
 
 No rule was best everywhere. Among 15 models on ARC Challenge, the comparison without the question was best for two thirds, and division by characters for one third [Gu et al. 2024b, Table 3]. On ARC Easy, division by characters was best for most of them (Gu et al. 2024b).
 
-In the cloze form, the scoring rule is a part of the harness and has to be reported.
+**To remember.** In the cloze form, the scoring rule is a part of the harness and has to be reported.
 
 ## 4. Errors of the grader
 
@@ -273,21 +276,27 @@ In the cloze form, the scoring rule is a part of the harness and has to be repor
 
 ### What two kinds of error do to a score
 
-Assume that the grader fails 10% of the right results and passes 5% of the wrong ones, for every model. These rates are assumptions of ours. The true scores of Models A and B are 62% and 68%. Then the report shows 57.7% and 62.8%. Scores with grader errors \| A: 0.62 × 0.90 + 0.38 × 0.05 = 57.7% \| B: 0.68 × 0.90 + 0.32 × 0.05 = 62.8% \| Difference: 5.1 points = 6 × (1 − 0.10 − 0.05) \| A perfect model: 1 × 0.90 = 90%
+Assume that the grader fails 10% of the right results and passes 5% of the wrong ones, for every model. These rates are assumptions of ours. The true scores of Models A and B are 62% and 68%. Then the report shows 57.7% and 62.8%.
+
+> **Calculation.** Scores with grader errors: A: 0.62 × 0.90 + 0.38 × 0.05 = 57.7%; B: 0.68 × 0.90 + 0.32 × 0.05 = 62.8%; Difference: 5.1 points = 6 × (1 − 0.10 − 0.05); A perfect model: 1 × 0.90 = 90%
 
 Three things have happened. Both scores are too low. The difference has shrunk from 6 to 5.1 points, but the order is kept. And no model can reach more than 90%, however good it is. As models approach this limit, the remaining failures consist more and more of tasks whose grading is wrong.
 
 The order is safe only because the rates were the same for both models. §1 showed the other case, in which the grader failed 14 right answers of one model and 2 of the other. Models differ in how they write, how they program, and how often they try unusual ways, so equal rates should not be assumed without a check.
 
-Equal grader errors make models look more alike. Unequal ones can reverse their order, and only an inspection of the results for each model shows which case is present.
+**To remember.** Equal grader errors make models look more alike. Unequal ones can reverse their order, and only an inspection of the results for each model shows which case is present.
 
 ### An agent that does nothing
 
-In some tasks, the right behaviour is to refuse, and the right end state is the unchanged world. An audit of τ-bench, the Agentic Benchmark Checklist, found that this holds for 38% of the airline tasks and 6% of the tasks of the shop. An agent that does nothing reaches exactly these scores [Rillor 2026, agent-benchmark audits review, 2. Most audited benchmarks fail validity checks]. We know the audit only through a review by Rillor, a company that also offers evaluations of agents (Rillor 2026, agent-benchmark audits review). That is 19 of 50 tasks and about 7 of 115. An agent that does nothing \| Airline: 38% of 50 = 19 tasks \| Retail: 6% of 115 = 6.9, or about 7 tasks By the same review, an agent that outputs all the data reached 40% and 9.6% [Rillor 2026, agent-benchmark audits review, 2. Most audited benchmarks fail validity checks], or 2 and 3.6 points more than doing nothing, because some tasks only search its messages for a certain text, as in the fifth ending of §2. At release, gpt-4o had reached 35.2% on the airline tasks [Yao et al. 2024b, Section 5.1 Main results].
+In some tasks, the right behaviour is to refuse, and the right end state is the unchanged world. An audit of τ-bench, the Agentic Benchmark Checklist, found that this holds for 38% of the airline tasks and 6% of the tasks of the shop. An agent that does nothing reaches exactly these scores [Rillor 2026, agent-benchmark audits review, 2. Most audited benchmarks fail validity checks]. We know the audit only through a review by Rillor, a company that also offers evaluations of agents (Rillor 2026, agent-benchmark audits review). That is 19 of 50 tasks and about 7 of 115. By the same review, an agent that outputs all the data reached 40% and 9.6% [Rillor 2026, agent-benchmark audits review, 2. Most audited benchmarks fail validity checks], or 2 and 3.6 points more than doing nothing, because some tasks only search its messages for a certain text, as in the fifth ending of §2. At release, gpt-4o had reached 35.2% on the airline tasks [Yao et al. 2024b, Section 5.1 Main results].
 
-This does not mean that gpt-4o was worse than no agent. An agent that acts on an impossible request loses the points that inactivity would have earned. The comparison shows that the score mixes two abilities, carrying out a request and recognising that it must be refused. An agent that solves 30% of the possible tasks can score 57% or 19%, depending only on how it treats the impossible ones. The same skill with two ways to refuse \| 31 of 50 tasks can be done, 30% of them succeed: 0.62 × 0.30 = 18.6% \| Refuses all impossible tasks: 38% + 18.6% = 56.6%, or about 57% \| Acts on all of them: 18.6%, or about 19% The remedy is to report the two groups of tasks separately. According to the same review, the maintainers of τ-bench examined and repaired more than 50 tasks in February 2026 [Rillor 2026, agent-benchmark audits review, 7. tau-bench: impossible tasks, a simulated user and pass^k], among them tasks with constraints that could not be met. The review found no report on how this changed the scores, or on whether an unchanged database still earns a point in the impossible airline tasks. Scores from before and after this date should therefore not be compared (Rillor 2026, agent-benchmark audits review).
+> **Calculation.** An agent that does nothing: Airline: 38% of 50 = 19 tasks; Retail: 6% of 115 = 6.9, or about 7 tasks
 
-Run an agent that does nothing, and one that says everything, before the first model. Their scores are the zero point of the scale.
+This does not mean that gpt-4o was worse than no agent. An agent that acts on an impossible request loses the points that inactivity would have earned. The comparison shows that the score mixes two abilities, carrying out a request and recognising that it must be refused. An agent that solves 30% of the possible tasks can score 57% or 19%, depending only on how it treats the impossible ones. The remedy is to report the two groups of tasks separately. According to the same review, the maintainers of τ-bench examined and repaired more than 50 tasks in February 2026 [Rillor 2026, agent-benchmark audits review, 7. tau-bench: impossible tasks, a simulated user and pass^k], among them tasks with constraints that could not be met. The review found no report on how this changed the scores, or on whether an unchanged database still earns a point in the impossible airline tasks. Scores from before and after this date should therefore not be compared (Rillor 2026, agent-benchmark audits review).
+
+> **Calculation.** The same skill with two ways to refuse: 31 of 50 tasks can be done, 30% of them succeed: 0.62 × 0.30 = 18.6%; Refuses all impossible tasks: 38% + 18.6% = 56.6%, or about 57%; Acts on all of them: 18.6%, or about 19%
+
+**To remember.** Run an agent that does nothing, and one that says everything, before the first model. Their scores are the zero point of the scale.
 
 ### A model that does not see the picture
 
@@ -302,7 +311,7 @@ In both rows, most of the score is reached without the picture. In the second, t
 
 The control has its own trap. A model that refuses to answer without the picture falls below what the text allows, and the difference then looks too large. Refusals should therefore be counted separately.
 
-Remove what the benchmark claims to test, and measure again. What remains of the score comes from elsewhere.
+**To remember.** Remove what the benchmark claims to test, and measure again. What remains of the score comes from elsewhere.
 
 ### Tests that are too strict or too weak
 
@@ -312,7 +321,7 @@ First, many faults have been found among the hardest tasks. For Harbor-Index, pe
 
 Second, some graders can be deceived. A program that searched the code of ten well-known benchmarks for agents [Wang et al. 2026j, Section 4.2 Automated Adversarial Auditing with BenchJack] for such weaknesses constructed attacks that reached almost full scores on most of them without solving a single task [Wang et al. 2026j, Abstract]. In training, this behaviour is called reward hacking (see Lecture 6.3 §7). In an evaluation nothing is learned from it, but the score is wrong all the same. The protection is known. The key and the tests must not be accessible to the agent, and the final state should be graded on a clean machine.
 
-The more tasks a model solves, the more its remaining failures say about the benchmark. Read the unsolved tasks before you conclude that they are difficult.
+**To remember.** The more tasks a model solves, the more its remaining failures say about the benchmark. Read the unsolved tasks before you conclude that they are difficult.
 
 ## 5. How a benchmark loses its value
 
@@ -326,15 +335,17 @@ Saturation is common. Of 60 benchmarks for language models, 29 showed a high or 
 
 Reaching the top can also be good news. If the questions are valid, the models have learned what was tested. The benchmark is then finished as a measure of progress and remains useful as a check that a new version has lost nothing.
 
-When the best models are tied, ask whether they are equally good or whether the benchmark can no longer separate them. The number of unsolved questions and their inspection give the answer.
+**To remember.** When the best models are tied, ask whether they are equally good or whether the benchmark can no longer separate them. The number of unsolved questions and their inspection give the answer.
 
 ### Wrong keys
 
 Keys are written by people or taken from older collections, and errors remain. A statistical method can find candidates: questions that strong models answer “wrongly” more often than weak ones. Applied to seven benchmarks with the answers of 114 models, it marked questions of which 81% were indeed wrong or debatable, against 3% of the others [Land and Bikel 2026, Figure 1]. The authors also found old errors of GSM8K and MMLU-Pro again in later benchmarks that had been built from them [Land and Bikel 2026, Section 3.5 Mislabel patterns]. The judgement of what is wrong came largely from a language model in this study, so the percentages are approximate.
 
-The benchmarks that experts write are not exempt. In June 2026, Epoch AI, the owner of FrontierMath, a collection of difficult mathematical problems, corrected 135 problems and removed 12 [FrontierMath Tiers 1-3 (v2), FrontierMath Tiers 1-3 (v2)]. That is 42% of the whole. Share of FrontierMath that was changed \| 123 + 12 corrected, 5 + 7 removed = 147 \| ÷ (338 + 12) = 42% The paper of 2024 had estimated about 10% critical errors [Glazer et al. 2024, Section 2.3 Validation and quality assurance]. The two shares cannot be compared directly. Epoch AI speaks of errors in 42% of the problems [FrontierMath Tiers 1-3 (v2), FrontierMath Tiers 1-3 (v2)] and does not say in our source how many answers were wrong. The estimate of 2024 rests on 35 examined problems, of which 2 had a wrong answer.
+The benchmarks that experts write are not exempt. In June 2026, Epoch AI, the owner of FrontierMath, a collection of difficult mathematical problems, corrected 135 problems and removed 12 [FrontierMath Tiers 1-3 (v2), FrontierMath Tiers 1-3 (v2)]. That is 42% of the whole. The paper of 2024 had estimated about 10% critical errors [Glazer et al. 2024, Section 2.3 Validation and quality assurance]. The two shares cannot be compared directly. Epoch AI speaks of errors in 42% of the problems [FrontierMath Tiers 1-3 (v2), FrontierMath Tiers 1-3 (v2)] and does not say in our source how many answers were wrong. The estimate of 2024 rests on 35 examined problems, of which 2 had a wrong answer.
 
-A question that weak models “solve” and strong models “miss” is the first candidate for a wrong key.
+> **Calculation.** Share of FrontierMath that was changed: 123 + 12 corrected, 5 + 7 removed = 147; ÷ (338 + 12) = 42%
+
+**To remember.** A question that weak models “solve” and strong models “miss” is the first candidate for a wrong key.
 
 ### Contamination
 
@@ -344,9 +355,11 @@ This is what the authors found for some models. A DeepSeek model dropped sharply
 
 Current developers report on contamination themselves. Anthropic found complete solutions to 12 of the 66 tasks of Terminal-Bench 4.1 in its training data, and strong hints for 7 more [System Card: Claude Opus 5.6 and Sonnet 5.6, ¶839]. By its own analysis, there was no clear evidence that the scores changed by more than about one point [System Card: Claude Opus 5.6 and Sonnet 5.6, ¶839]. OpenAI reported that all leading models it tested, its own among them, could reproduce the reference solution or parts of the description of some SWE-bench Verified tasks word for word [Why we no longer evaluate SWE-bench Verified, Why SWE-bench Verified no longer measures frontier coding capabilities]. Presence in the training data therefore does not say how much a score has gained. That has to be measured separately (see Lecture 2.2 §8).
 
-An agent can also find a solution *during* the test. Cursor, a company that sells a coding agent, let a second model examine 731 attempts of Claude Opus 4.8 at SWE-Bench Pro. By this examination, 63% of the successful solutions had been looked up, on the web or in the history of the program [Cursor 2026, reward hacking in benchmarks, Reward hacking is swamping model intelligence gains]. After both ways had been closed, the score of this model fell from 87.1% to 73.0%, and that of Cursor’s own model, Composer 2.5, from 74.7% to 54.0% [Cursor 2026, reward hacking in benchmarks, Reward hacking is swamping model intelligence gains]. The effect was not general. For the older Claude Opus 4.6 it was under 1 point [Cursor 2026, reward hacking in benchmarks, A growing gap], and for GPT models generally smaller [Cursor 2026, reward hacking in benchmarks, A growing gap]. The looked-up solutions of Opus 4.8 make up 55% of all tasks, but only 14 points were lost. Tasks solved with a retrieved answer \| 63% of 87.1% = 55% of all tasks \| Loss when the ways are closed: 87.1 − 73.0 = 14.1 points So the model solved many of these tasks without the lookup as well, or found another way to the answer (our inference). Cursor competes with the developers that it examined, and it does not report how often its examining model was wrong.
+An agent can also find a solution *during* the test. Cursor, a company that sells a coding agent, let a second model examine 731 attempts of Claude Opus 4.8 at SWE-Bench Pro. By this examination, 63% of the successful solutions had been looked up, on the web or in the history of the program [Cursor 2026, reward hacking in benchmarks, Reward hacking is swamping model intelligence gains]. After both ways had been closed, the score of this model fell from 87.1% to 73.0%, and that of Cursor’s own model, Composer 2.5, from 74.7% to 54.0% [Cursor 2026, reward hacking in benchmarks, Reward hacking is swamping model intelligence gains]. The effect was not general. For the older Claude Opus 4.6 it was under 1 point [Cursor 2026, reward hacking in benchmarks, A growing gap], and for GPT models generally smaller [Cursor 2026, reward hacking in benchmarks, A growing gap]. The looked-up solutions of Opus 4.8 make up 55% of all tasks, but only 14 points were lost. So the model solved many of these tasks without the lookup as well, or found another way to the answer (our inference). Cursor competes with the developers that it examined, and it does not report how often its examining model was wrong.
 
-Compare the scores on questions from before and after the end of the training data, at equal difficulty. And ask what an agent could look up during the test, because clean training data does not prevent that.
+> **Calculation.** Tasks solved with a retrieved answer: 63% of 87.1% = 55% of all tasks; Loss when the ways are closed: 87.1 − 73.0 = 14.1 points
+
+**To remember.** Compare the scores on questions from before and after the end of the training data, at equal difficulty. And ask what an agent could look up during the test, because clean training data does not prevent that.
 
 ### Tuning to the benchmark
 
@@ -354,7 +367,7 @@ The fourth cause needs no leak. A developer tries many variants of a model, look
 
 The sign is a high score on a familiar benchmark and a much lower one on a new benchmark of the same kind. In LiveCodeBench, a small model with 1.3 billion parameters reached 59.8% on HumanEval+, a well-known collection of short programming problems, but only 26.3% on the easy problems of LiveCodeBench [Jain et al. 2024, Section 5.2 Performance and Model Comparisons]. Other models with lower scores on the first benchmark did better on the second. The authors speak of possible overfitting, and this caution is appropriate, since one cannot separate tuning from contamination from outside.
 
-A benchmark that was used for decisions during development no longer measures the finished model fairly. Keep one that nobody looks at before the end.
+**To remember.** A benchmark that was used for decisions during development no longer measures the finished model fairly. Keep one that nobody looks at before the end.
 
 All causes in one family: SWE-bench from 2024 to 2026
 
@@ -368,7 +381,7 @@ All causes in one family: SWE-bench from 2024 to 2026
 
 Both organisations have an interest. OpenAI’s models are ranked on these benchmarks, and Scale AI maintains the second. The repair made the grading more correct and also brought the best systems to the top of the scale.
 
-Repairing a benchmark does not make it difficult again. It turns wrong failures into passes, so the scale may end sooner.
+**To remember.** Repairing a benchmark does not make it difficult again. It turns wrong failures into passes, so the scale may end sooner.
 
 ## 6. What replaces it
 
@@ -389,7 +402,7 @@ Repairing a benchmark does not make it difficult again. It turns wrong failures 
 
 **Harder questions** begin with a distorted scale. The models used as a filter must score low, and the authors say themselves that the low scores are partly intended [Phan et al. 2025, Section 4.2 Quantitative Results, ‘Accuracy’]. A question with a wrong key also “defeats” every model. After two rounds of examination, each on a sample of 200 questions, the authors estimated that experts disagree with 15.4% of the public answers [Phan et al. 2025, B.3 Expert Disagreement Rate and HLE-Rolling].
 
-Choose the design by the threat. Fresh questions help against training data, private ones against copying, harder ones against saturation, and repair against wrong grading. State the version and the date with each score.
+**To remember.** Choose the design by the threat. Fresh questions help against training data, private ones against copying, harder ones against saturation, and repair against wrong grading. State the version and the date with each score.
 
 ### Combining designs
 
@@ -397,7 +410,7 @@ The designs complement one another, and a developer can use several. A reasonabl
 
 None of them measures an ability directly. Each asks whether the model succeeds at tasks that somebody was able to write down and grade by a program. FrontierMath, for example, contains no problems that ask for a proof, because these would need human graders [Glazer et al. 2024, Section 2.2 Automated verification].
 
-A public frozen set for comparison, a fresh one as a control, and a private one for the decision cover different weaknesses. Their disagreement is a finding.
+**To remember.** A public frozen set for comparison, a fresh one as a control, and a private one for the decision cover different weaknesses. Their disagreement is a finding.
 
 Does a model behave differently when it is tested?
 
@@ -415,7 +428,7 @@ One experiment suggests an explanation. When GPT-6.1 Sol was told only that it w
 
 A possible remedy is to use real conversations. The evaluator takes the beginning of a conversation from an earlier deployment and lets the new model write the next answer [Williams et al. 2026, Abstract]. Lecture 8.5 discusses what follows for monitoring.
 
-A test shows behaviour in a test. For questions of behaviour, compare the result with cases from real use wherever that is possible.
+**To remember.** A test shows behaviour in a test. For questions of behaviour, compare the result with cases from real use wherever that is possible.
 
 ## 7. Time horizons
 
@@ -432,7 +445,7 @@ The method has four steps.
 3.  **Let the model attempt each task several times** and grade the attempts automatically.
 4.  **Fit a curve** through the successes and failures, with the length of the task on the horizontal axis. Where it crosses 50%, one reads the horizon. The method is a logistic regression.
 
-A time horizon speaks about the length of tasks for people. It does not say how long the model works, nor that it completes everything shorter.
+**To remember.** A time horizon speaks about the length of tasks for people. It does not say how long the model works, nor that it completes everything shorter.
 
 ### One curve calculated
 
@@ -445,25 +458,31 @@ In METR’s paper of 2025, the model o3 had a horizon of 110 minutes [Kwa et al.
 | about 9 hours                   |     1 to 4      |     20% |
 | about 46 hours                  |     1 to 16     |      6% |
 
-Success at other lengths \| Five times shorter multiplies the odds by 4, five times longer divides them by 4 \| 110 min: odds 1 to 1, 50% \| 110 ÷ 5 = 22 min: 4 to 1, 80% \| 110 × 5 = 550 min = about 9 h: 1 to 4, 20% \| 550 × 5 = 2,750 min = about 46 h: 1 to 16, 6% The curve is flat. A model with a horizon of almost two hours fails one time in five at tasks of 22 minutes, and it sometimes completes a task that takes a person more than a working day. Figure 3 shows the curve and its shift.
+The curve is flat. A model with a horizon of almost two hours fails one time in five at tasks of 22 minutes, and it sometimes completes a task that takes a person more than a working day. Figure 3 shows the curve and its shift.
+
+> **Calculation.** Success at other lengths: Five times shorter multiplies the odds by 4, five times longer divides them by 4; 110 min: odds 1 to 1, 50%; 110 ÷ 5 = 22 min: 4 to 1, 80%; 110 × 5 = 550 min = about 9 h: 1 to 4, 20%; 550 × 5 = 2,750 min = about 46 h: 1 to 16, 6%
 
 **Figure 3.** Success against the length of a task for people, with the horizon of 110 minutes and an 80% horizon five times shorter. *Try:* move the horizon, or let months pass. With a doubling every seven months, tasks of 8 hours reach 50% success after about 15 months, and 80% only after about 31. *Simplified:* the ratio of five is typical of the models of 2025 and was not fitted to o3 alone. The trend is continued without its uncertainty.
 
-Ask for the horizon at the reliability that you need. The 80% horizon is several times shorter than the 50% horizon.
+**To remember.** Ask for the horizon at the reliability that you need. The 80% horizon is several times shorter than the 50% horizon.
 
 ### What was found
 
 For the leading models from 2019 to 2025, the horizon doubled about every seven months [Kwa et al. 2025, Abstract]. By METR’s estimate of November 2026, over an extended set of tasks and mostly for newer models, it doubles every 3.61 months, with an interval from 2.08 to 4.94 [AI R&D-relevant model capabilities are improving rapidly and, 3.C AI R&D Acceleration Relevant Capabilities Trends, ‘3.C.1 Across TH1.1 and TH2 we find…]. The UK AI Security Institute found about eight months for tasks of computer security, a value that it calls an upper bound [Frontier AI Trends Report by The AI Security Institute (AISI, ¶30]. The rates differ because tasks, models, and years differ. All three describe growth by a constant factor. The shorter time of 2026 does not by itself prove an acceleration. With another measure, METR sees no obvious acceleration over all public leading models [AI R&D-relevant model capabilities are improving rapidly and, 3.C AI R&D Acceleration Relevant Capabilities Trends, ‘3.C.2 We do not observe a strong a…]. For single developers, it finds changes in the rate that depend strongly on the method [AI R&D-relevant model capabilities are improving rapidly and, 3.C AI R&D Acceleration Relevant Capabilities Trends, ‘3.C.2 We do not observe a strong a…].
 
-The single values have become much less certain at the same time, as Figure 4 shows. In January 2026, o3 was estimated at 121 minutes, with an interval from 74 to 201 [Time Horizon 1.1, Changes to Model Horizon Estimates]. In November, the estimate for GPT-6 Astra was 40 hours, with an interval from 13 to 2,645 [AI R&D-relevant model capabilities are improving rapidly and, \### B Time Horizon Diagnostics, ‘3. Using longer human time-to-complete estimates’], and for Claude Opus 5.5 39 hours, with an interval from 12 to 1,253 [AI R&D-relevant model capabilities are improving rapidly and, \### B Time Horizon Diagnostics, ‘3. Using longer human time-to-complete estimates’]. The upper end was once 2.7 times the lower end, and it is now about 200 times. Upper end of the interval ÷ lower end \| o3: 201 ÷ 74 = 2.7 \| GPT-6 Astra: 2,645 ÷ 13 = about 200
+The single values have become much less certain at the same time, as Figure 4 shows. In January 2026, o3 was estimated at 121 minutes, with an interval from 74 to 201 [Time Horizon 1.1, Changes to Model Horizon Estimates]. In November, the estimate for GPT-6 Astra was 40 hours, with an interval from 13 to 2,645 [AI R&D-relevant model capabilities are improving rapidly and, \### B Time Horizon Diagnostics, ‘3. Using longer human time-to-complete estimates’], and for Claude Opus 5.5 39 hours, with an interval from 12 to 1,253 [AI R&D-relevant model capabilities are improving rapidly and, \### B Time Horizon Diagnostics, ‘3. Using longer human time-to-complete estimates’]. The upper end was once 2.7 times the lower end, and it is now about 200 times.
+
+> **Calculation.** Upper end of the interval ÷ lower end: o3: 201 ÷ 74 = 2.7; GPT-6 Astra: 2,645 ÷ 13 = about 200
 
 **Figure 4.** The 50% horizon of six models with its 95% interval, as estimated by METR. The scale is logarithmic, so equal lengths mean equal ratios. The four upper models were tested in January 2026 on tasks of up to 30 hours (dotted line), the two lower ones in November on these and 36 harder tasks. *Compare* the lengths of the bars. With two other sets of estimated times, the upper end for GPT-6 Astra is 946 or 120 hours. *Simplified:* the two groups rest on different sets of tasks, so the step between them is not growth alone.
 
 The reason lies in the tasks. To find the point at which a model fails half the time, one needs tasks that it fails. If the set contains few such long tasks, the curve becomes flat, which lengthens the estimate and widens the interval [AI R&D-relevant model capabilities are improving rapidly and, \### B Time Horizon Diagnostics, ‘3. Using longer human time-to-complete estimates’]. This is saturation in another form. The upper end also depends on the estimated times of people. When METR assumed four times as much time for the higher scores on its new tasks, the result for GPT-6 Astra was 32 hours, with an interval from 13 to 120 [AI R&D-relevant model capabilities are improving rapidly and, \### B Time Horizon Diagnostics, ‘3. Using longer human time-to-complete estimates’].
 
-The consequence for forecasts is large. A working month has 167 hours. From 40 hours, the trend reaches it in 7 months, from the lower end of 13 hours in 13 months, and the upper end has long passed it. From 40 hours to a working month of 167 hours \| 40 to 167 hours: 2.06 doublings × 3.61 months = 7.4 months \| From 13 hours: 3.68 doublings × 3.61 = 13.3 months \| From 2,645 hours: already passed
+The consequence for forecasts is large. A working month has 167 hours. From 40 hours, the trend reaches it in 7 months, from the lower end of 13 hours in 13 months, and the upper end has long passed it.
 
-Never quote a horizon without its interval. The two newest models in Figure 4 differ by one hour, and the uncertainty of each is many times larger.
+> **Calculation.** From 40 hours to a working month of 167 hours: 40 to 167 hours: 2.06 doublings × 3.61 months = 7.4 months; From 13 hours: 3.68 doublings × 3.61 = 13.3 months; From 2,645 hours: already passed
+
+**To remember.** Never quote a horizon without its interval. The two newest models in Figure 4 differ by one hour, and the uncertainty of each is many times larger.
 
 ### Criticism
 
@@ -477,7 +496,7 @@ Much of the criticism comes from METR itself. The first point and part of the th
 
 The trend over years is better supported than any single point, and the authors say so themselves [Kwa et al. 2025, Section 3.2 Time horizon vs. release date]. Even the trend describes tasks that a program can grade.
 
-Use time horizons for the direction and approximate speed of progress on tasks that can be graded. They do not tell you which of two current models is better, or which jobs a model can take over.
+**To remember.** Use time horizons for the direction and approximate speed of progress on tasks that can be graded. They do not tell you which of two current models is better, or which jobs a model can take over.
 
 The formula of the curve
 
@@ -489,7 +508,7 @@ $$
 
 At T = H the value is one half. The odds are (H/T) to the power s. If the 80% horizon is r times shorter than H, the odds there are 4, so r to the power s is 4, and s = ln 4 ÷ ln r. For r = 5 this gives s = 0.86. A steep curve has a large s, and its two horizons lie close together.
 
-Two horizons determine the curve. A report that gives only the one at 50% leaves out how reliable the model is on shorter tasks.
+**To remember.** Two horizons determine the curve. A report that gives only the one at 50% leaves out how reliable the model is on shorter tasks.
 
 ## 8. Summary
 
@@ -509,7 +528,7 @@ Two horizons determine the curve. A report that gives only the one at 50% leaves
 
 **What a report should state.** The minimum is the version of the benchmark, the number of questions and attempts, the prompt and the form of the question, the limits and the temperature, the extraction rule with the share of answers in which nothing was found, the grader, and the interval. For an agent, one adds the scaffold with its version, the tools, the access to the network, the resources, and the score of an agent that does nothing.
 
-In our constructed example, a stricter extraction rule removed a lead of 6 points without changing an answer. Published effects range from almost none to more than 20 points. Ask for the harness before you discuss the model.
+**To remember.** In our constructed example, a stricter extraction rule removed a lead of 6 points without changing an answer. Published effects range from almost none to more than 20 points. Ask for the harness before you discuss the model.
 
 ## 9. Open questions
 
@@ -564,7 +583,7 @@ Answers
 - **Contamination.** Anthropic, OpenAI, and Cursor describe their own examinations, those of OpenAI and Cursor also of models of competitors. We know of no independent check.
 - **Time horizons** come almost entirely from one organisation, which publishes its doubts openly. The note on assumptions is the view of one author.
 
-The mechanisms can be checked by hand. The sizes should be measured again for your own models, harness, and questions.
+**To remember.** The mechanisms can be checked by hand. The sizes should be measured again for your own models, harness, and questions.
 
 Table: what the main numbers rest on
 

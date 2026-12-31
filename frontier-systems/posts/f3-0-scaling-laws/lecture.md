@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f3-0-scaling-laws/ · Version 0.16 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Hoffmann et al. 2022, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a training run that can be afforded only once is planned from far smaller runs: how the loss depends on model size and data, how such a law is fitted and extended, how serving changes the best size, and how small experiments decide between designs. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with one formula, its worked numbers, and the calculations), or Research (adds laws in which size and data interact, the cost of a scaling study, laws from public models, capability after reinforcement learning, and the disagreements between laws for mixtures of experts). Closed boxes hold derivations, further results, and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and 2.3, and opens Part 3.*
+Text in square brackets, such as [Hoffmann et al. 2022, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a training run that can be afforded only once is planned from far smaller runs: how the loss depends on model size and data, how such a law is fitted and extended, how serving changes the best size, and how small experiments decide between designs. This lecture builds on 1.1 and 2.3, and opens Part 3.*
 
 ## Introduction
 
@@ -13,15 +14,15 @@ The main pretraining run of a model is usually planned to happen once (see Lectu
 
 Two tools carry the extrapolation. The first is the scaling law, a formula fitted to the losses of many small runs. It predicts the loss of a larger run from its size and its data, and from it a team derives how to divide a compute budget between parameters and tokens. The second is the ablation, a small run that changes one thing and compares the result with a baseline. A scaling law extrapolates a number, whereas an ablation extrapolates a ranking: the design that wins at small scale is assumed to win at large scale.
 
-**Running example.** The planning of Llama 3 405B, a dense model published by Meta in 2024, follows both steps and is described in its report. The team trained small models with budgets from $6\times 10^{18}$ to $10^{22}$ operations [Grattafiori et al. 2024, Section 3.2 Model Architecture, ‘3.2.1 Scaling Laws’], fitted a scaling law to their losses, and extended it to the budget of the main run, $3.8\times 10^{25}$ operations, for which the law recommended 402B parameters and 16.55T tokens [Grattafiori et al. 2024, Section 3.2 Model Architecture, ‘3.2.1 Scaling Laws’]. The team settled on 405B parameters for its largest model [Grattafiori et al. 2024, Section 3.2 Model Architecture, ‘3.2.1 Scaling Laws’], on 15.6T text tokens [Grattafiori et al. 2024, Section 1 Introduction]. The largest experiment was thus about 3,800 times smaller than the main run.Distance of the extrapolation \| 3.8 × 10²⁵ ÷ 10²² = 3,800 The same small runs also served to forecast the scores of the large model on benchmarks (§3).
+**Running example.** The planning of Llama 3 405B, a dense model published by Meta in 2024, follows both steps and is described in its report. The team trained small models with budgets from $6\times 10^{18}$ to $10^{22}$ operations [Grattafiori et al. 2024, Section 3.2 Model Architecture, ‘3.2.1 Scaling Laws’], fitted a scaling law to their losses, and extended it to the budget of the main run, $3.8\times 10^{25}$ operations, for which the law recommended 402B parameters and 16.55T tokens [Grattafiori et al. 2024, Section 3.2 Model Architecture, ‘3.2.1 Scaling Laws’]. The team settled on 405B parameters for its largest model [Grattafiori et al. 2024, Section 3.2 Model Architecture, ‘3.2.1 Scaling Laws’], on 15.6T text tokens [Grattafiori et al. 2024, Section 1 Introduction]. The largest experiment was thus about 3,800 times smaller than the main run. The same small runs also served to forecast the scores of the large model on benchmarks (§3).
+
+> **Calculation.** Distance of the extrapolation: 3.8 × 10²⁵ ÷ 10²² = 3,800
 
 Lecture 2.3 treats the division of the tokens among sources of data, and Lecture 0.1 §4 the reasons for testing design choices in small runs.
 
 **Outline.** The background section explains the loss, power laws, and small runs as substitutes. §1 builds the formula for the loss and derives from it the best division of a compute budget. §2 shows how such a law is fitted and how well its forecasts have held. §3 turns from the loss to scores on benchmarks, and §4 to models that will answer many requests. §5 extends the laws to mixtures of experts and to several kinds of data. §6 treats the small experiments that decide between designs, and §7 plans such experiments for a 7B model and compares the plan with the cost of real projects.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Every decision about a main run rests on an extrapolation from small runs. Estimate how uncertain each extrapolation is before relying on it.
+**To remember.** Every decision about a main run rests on an extrapolation from small runs. Estimate how uncertain each extrapolation is before relying on it.
 
 ## Background: loss, power laws, and small runs
 
@@ -37,15 +38,17 @@ The loss cannot reach zero, because data are not fully predictable: after “The
 
 The value of a loss depends on the tokeniser and on the held-out data. A loss of 2.0 in one study and of 2.0 in another need not mean the same quality, and a difference of 0.02 can be large or small depending on how far the loss still is from its floor (§2).
 
-Compare losses only on the same held-out data and with the same tokeniser, and judge a difference against the reducible part of the loss, not against the whole.
+**To remember.** Compare losses only on the same held-out data and with the same tokeniser, and judge a difference against the reducible part of the loss, not against the whole.
 
 ### Power laws
 
-A power law is a relation in which multiplying one quantity by a fixed factor multiplies the other by another fixed factor, wherever one starts. If the reducible loss falls as a power law in the model size with exponent 0.3, then each tenfold increase in size multiplies it by about one half, and three tenfold steps by about one eighth.Three steps along a power law \| One factor: 10 to the power −0.3 = 0.50 \| Two factors of ten: 0.50 × 0.50 = 0.25 \| Three factors of ten: 10 to the power −0.9 = 0.126 In symbols the relation is $y = c\,x^{-\gamma}$, where the exponent $\gamma$ says how fast $y$ falls.
+A power law is a relation in which multiplying one quantity by a fixed factor multiplies the other by another fixed factor, wherever one starts. If the reducible loss falls as a power law in the model size with exponent 0.3, then each tenfold increase in size multiplies it by about one half, and three tenfold steps by about one eighth. In symbols the relation is $y = c\,x^{-\gamma}$, where the exponent $\gamma$ says how fast $y$ falls.
+
+> **Calculation.** Three steps along a power law: One factor: 10 to the power −0.3 = 0.50; Two factors of ten: 0.50 × 0.50 = 0.25; Three factors of ten: 10 to the power −0.9 = 0.126
 
 Taking logarithms turns this into $\log y = \log c - \gamma \log x$, a straight line with slope $-\gamma$ when both axes are drawn logarithmically. This is why a scaling law can be extended: a straight line measured over three or four powers of ten in small runs can be prolonged to a run a thousand times larger. It is also why the extension can fail. Nothing guarantees that the line stays straight beyond the measured range, and an error in its slope grows with the distance.
 
-A power law removes the same share of the reducible loss for each tenfold increase. On logarithmic axes it is a straight line, which can be extended, and its errors grow with the length of the extension.
+**To remember.** A power law removes the same share of the reducible loss for each tenfold increase. On logarithmic axes it is a straight line, which can be extended, and its errors grow with the length of the extension.
 
 ### Small runs as substitutes
 
@@ -53,7 +56,7 @@ A proxy model is a small model trained to predict how a choice would affect the 
 
 A run depends on a random seed, which fixes the initial weights and the order of the data. Two runs that differ only in their seed end at slightly different losses and scores. A difference between two designs is evidence only if it is clearly larger than this variation. Lecture 1.4 §7 explains how variation between runs is measured and how many pairs of runs a comparison needs, and §6 applies it to small training runs.
 
-A difference between two small runs counts only if it exceeds the variation between runs that differ in nothing but their seed.
+**To remember.** A difference between two small runs counts only if it exceeds the variation between runs that differ in nothing but their seed.
 
 ## 1. Loss, model size, and data
 
@@ -67,7 +70,11 @@ Kaplan et al. found that the loss follows a power law in each of three quantitie
 
 The published constants of Hoffmann et al. contained an error (§2). Besiroglu et al. refitted the same formula to those of the runs that they could read from a figure of the paper, and obtained $A$ = 482.01, $B$ = 2085.43, $E$ = 1.8172, $\alpha$ = 0.3478, and $\beta$ = 0.3658, from 240 data points [Besiroglu et al. 2024, Table 1]. These values are used throughout the lecture.
 
-For Chinchilla, with 70 billion parameters and 1.4 trillion tokens, the floor is 1.817, the deficit of the model 0.081, and the deficit of the data 0.075, so the predicted loss is 1.974 nats per token.The loss of a model with 70 billion parameters and 1.4 trillion tokens \| Model: 482 ÷ (70 billion to the power 0.3478) = 482 ÷ 5,915 = 0.0815 \| Data: 2,085 ÷ (1.4 trillion to the power 0.3658) = 2,085 ÷ 27,737 = 0.0752 \| Loss: 1.8172 + 0.0815 + 0.0752 = 1.974 Doubling the parameters would remove about a fifth of the first deficit, and doubling the tokens about a fifth of the second.Twice the parameters or twice the tokens \| 2 to the power −0.3478 = 0.786, so the first deficit falls by 21% \| 2 to the power −0.3658 = 0.776, so the second falls by 22% The two deficits are almost equal, which the next subsection explains.
+For Chinchilla, with 70 billion parameters and 1.4 trillion tokens, the floor is 1.817, the deficit of the model 0.081, and the deficit of the data 0.075, so the predicted loss is 1.974 nats per token. Doubling the parameters would remove about a fifth of the first deficit, and doubling the tokens about a fifth of the second. The two deficits are almost equal, which the next subsection explains.
+
+> **Calculation.** The loss of a model with 70 billion parameters and 1.4 trillion tokens: Model: 482 ÷ (70 billion to the power 0.3478) = 482 ÷ 5,915 = 0.0815; Data: 2,085 ÷ (1.4 trillion to the power 0.3658) = 2,085 ÷ 27,737 = 0.0752; Loss: 1.8172 + 0.0815 + 0.0752 = 1.974
+
+> **Calculation.** Twice the parameters or twice the tokens: 2 to the power −0.3478 = 0.786, so the first deficit falls by 21%; 2 to the power −0.3658 = 0.776, so the second falls by 22%
 
 In symbols, with the notation of Lecture 2.3,
 
@@ -77,13 +84,15 @@ $$
 
 where $\bar{\mathcal L}_\infty = 1.817$ is the floor, $c_N = 482$ and $\gamma_N = 0.348$ describe the deficit of the model, and $c_D = 2{,}085$ and $\gamma_D = 0.366$ that of the data. This is their equation (2) [Hoffmann et al. 2022, Section 3.3 Approach 3: Fitting a parametric loss function], in which Hoffmann et al. write $E$, $A$, $B$, $\alpha$, and $\beta$ for the five constants. The constants hold for one family of models, one data set, and one tokeniser: another team must fit its own.
 
-Read a scaling law as a floor plus two deficits, one from the finite model and one from the finite data. Its constants describe one recipe and one data set, and do not transfer to others.
+**To remember.** Read a scaling law as a floor plus two deficits, one from the finite model and one from the finite data. Its constants describe one recipe and one data set, and do not transfer to others.
 
 ### The best split of a compute budget
 
 Training costs about $C \approx 6ND$ operations (see Lecture 1.1 §1). For a fixed $C$, a larger model therefore reads fewer tokens: the deficit of the model falls, and that of the data rises. Their sum is lowest where a further step in either direction would raise one deficit more than it lowers the other. This split is called compute-optimal, and its size and tokens are written $N^\star(C)$ and $D^\star(C)$.
 
-The table divides Gopher’s compute of $5.76 \times 10^{23}$ operations among five model sizes and gives each the tokens that the compute allows.One row of the table \| Tokens: 5.76 × 10²³ ÷ (6 × 36 billion) = 2.67 trillion \| Tokens per parameter: 2.67 trillion ÷ 36 billion = 74 \| Deficits: 0.103 + 0.059 = 0.162 At 72 billion parameters the two deficits are nearly equal, and their sum is lowest. Halving and doubling the size raise the sum by the same amount, about 0.005, and a factor of four raises it by about 0.020.
+The table divides Gopher’s compute of $5.76 \times 10^{23}$ operations among five model sizes and gives each the tokens that the compute allows. At 72 billion parameters the two deficits are nearly equal, and their sum is lowest. Halving and doubling the size raise the sum by the same amount, about 0.005, and a factor of four raises it by about 0.020.
+
+> **Calculation.** One row of the table: Tokens: 5.76 × 10²³ ÷ (6 × 36 billion) = 2.67 trillion; Tokens per parameter: 2.67 trillion ÷ 36 billion = 74; Deficits: 0.103 + 0.059 = 0.162
 
 | Parameters | Tokens | Tokens per parameter | Deficit of the model | Deficit of the data |   Sum |
 |-----------:|-------:|---------------------:|---------------------:|--------------------:|------:|
@@ -95,11 +104,13 @@ The table divides Gopher’s compute of $5.76 \times 10^{23}$ operations among f
 
 Figure 1 draws the same division for every size. At other budgets the best split moves along with the compute: the refitted law gives 24.6 tokens per parameter at $6 \times 10^{18}$ operations, 20.4 at $10^{22}$, and 16.5 at Llama 3’s budget, so the ratio stays near twenty over seven powers of ten.
 
-The ratio gives a quick estimate. With $D = 20N$, the compute is $120N^2$, so the size is the square root of the compute divided by 120. For Gopher’s budget this gives 69 billion parameters on 1.4 trillion tokens.The size from the ratio of 20 \| Compute = 6 × N × 20 N = 120 N² \| 5.76 × 10²³ ÷ 120 = 4.8 × 10²¹ \| Square root: 69 billion parameters \| Tokens: 20 × 69 billion = 1.4 trillion
+The ratio gives a quick estimate. With $D = 20N$, the compute is $120N^2$, so the size is the square root of the compute divided by 120. For Gopher’s budget this gives 69 billion parameters on 1.4 trillion tokens.
+
+> **Calculation.** The size from the ratio of 20: Compute = 6 × N × 20 N = 120 N²; 5.76 × 10²³ ÷ 120 = 4.8 × 10²¹; Square root: 69 billion parameters; Tokens: 20 × 69 billion = 1.4 trillion
 
 **Figure 1.** The best division of a fixed compute between model size and tokens, by the refitted law. Each size receives the tokens that the compute allows. The deficit of the model falls with size, the deficit of the data rises, and their sum has a flat minimum where the two are nearly equal, at about 20 tokens per parameter. At Gopher’s compute the minimum lies at 72B, close to Chinchilla’s 70B, while Gopher’s own 280B lies far up the side of the curve, drawn at the stated compute and therefore at 343B tokens rather than its 300B. *Try:* change the compute. The minimum moves to larger models, and the ratio of tokens to parameters changes only slowly. *Simplified:* the law describes one data set and one recipe, and it is extended beyond the runs that it was fitted to.
 
-At fixed compute, enlarge the model until the deficit of the model and that of the data are about equal. For the data of this law that is about 20 tokens per parameter, so the size is roughly the square root of the compute divided by 120.
+**To remember.** At fixed compute, enlarge the model until the deficit of the model and that of the data are about equal. For the data of this law that is about 20 tokens per parameter, so the size is roughly the square root of the compute divided by 120.
 
 The derivation of the best split
 
@@ -123,29 +134,37 @@ $$
 
 with $D^\star = C/(6N^\star)$ and $G_{\mathrm H} = (\gamma_N c_N / \gamma_D c_D)^{1/(\gamma_N + \gamma_D)}$. This is Hoffmann et al.’s closed form, $G={\left(\frac{\alpha A}{\beta B}\right)}^{\frac{1}{\alpha+\beta}}$, $a=\frac{\beta}{\alpha+\beta}$, and $b=\frac{\alpha}{\alpha+\beta}$ [Hoffmann et al. 2022, Section 3.3 Approach 3: Fitting a parametric loss function, ‘Efficient frontier’] in their symbols. With the refitted values, $a_N = 0.513$: ten times the compute buys 3.3 times the parameters and 3.1 times the tokens, and the ratio of tokens to parameters falls slowly. The share of extra compute that goes to the model is set by the exponent of the *data*: the faster the loss falls with data, the more compute is given to parameters. Substituting the optimum back gives the best loss as a power law in compute, with exponent $\gamma_N\gamma_D/(\gamma_N + \gamma_D) = 0.178$.
 
-At the optimum the two deficits stand in the ratio of their exponents, and the exponent of the data decides how fast the model grows with compute.
+**To remember.** At the optimum the two deficits stand in the ratio of their exponents, and the exponent of the data decides how fast the model grows with compute.
 
 ### A test at full scale
 
-Hoffmann et al. tested the prediction with one large run. Gopher, an earlier model of their team, had 280 Billion parameters and 300 Billion training tokens [Hoffmann et al. 2022, Table 1], at a compute of $5.76\times 10^{23}$ [Hoffmann et al. 2022, Figure 2] operations. They predicted that the best model for this compute would have a quarter of Gopher’s parameters and read four times as many tokens, and they tested this with Chinchilla, a model of 70B parameters trained on 1.4 trillion tokens. Chinchilla performed better than the much larger Gopher [Hoffmann et al. 2022, Section 1 Introduction]. By $6ND$ the two runs used similar compute.Compute of the two models \| Gopher: 6 × 280 billion × 300 billion = 5.0 × 10²³ \| Chinchilla: 6 × 70 billion × 1.4 trillion = 5.9 × 10²³ Gopher’s stated compute of $5.76 \times 10^{23}$ is 14% higher than its $6ND$, and Hoffmann et al.’s own count, $6.3\times 10^{23}$ [Hoffmann et al. 2022, Appendix F FLOPs computation], is 25% higher. The reason is not known, since the original report’s method of counting was not read. For models of up to 6.8 billion parameters, Hoffmann et al. report only a very small difference in compute [Hoffmann et al. 2022, Appendix F FLOPs computation] between a full count and $6ND$, at most 10%. The table and Figure 1 divide the stated compute by $6N$ and therefore give a model of Gopher’s size 343 billion tokens, not its 300 billion.Gopher at its stated compute \| 5.76 × 10²³ ÷ 5.04 × 10²³ = 1.14 \| Hoffmann et al.’s count: 6.3 × 10²³ ÷ 5.04 × 10²³ = 1.25 \| Tokens: 5.76 × 10²³ ÷ (6 × 280 billion) = 343 billion
+Hoffmann et al. tested the prediction with one large run. Gopher, an earlier model of their team, had 280 Billion parameters and 300 Billion training tokens [Hoffmann et al. 2022, Table 1], at a compute of $5.76\times 10^{23}$ [Hoffmann et al. 2022, Figure 2] operations. They predicted that the best model for this compute would have a quarter of Gopher’s parameters and read four times as many tokens, and they tested this with Chinchilla, a model of 70B parameters trained on 1.4 trillion tokens. Chinchilla performed better than the much larger Gopher [Hoffmann et al. 2022, Section 1 Introduction]. By $6ND$ the two runs used similar compute. Gopher’s stated compute of $5.76 \times 10^{23}$ is 14% higher than its $6ND$, and Hoffmann et al.’s own count, $6.3\times 10^{23}$ [Hoffmann et al. 2022, Appendix F FLOPs computation], is 25% higher. The reason is not known, since the original report’s method of counting was not read. For models of up to 6.8 billion parameters, Hoffmann et al. report only a very small difference in compute [Hoffmann et al. 2022, Appendix F FLOPs computation] between a full count and $6ND$, at most 10%. The table and Figure 1 divide the stated compute by $6N$ and therefore give a model of Gopher’s size 343 billion tokens, not its 300 billion.
+
+> **Calculation.** Compute of the two models: Gopher: 6 × 280 billion × 300 billion = 5.0 × 10²³; Chinchilla: 6 × 70 billion × 1.4 trillion = 5.9 × 10²³
+
+> **Calculation.** Gopher at its stated compute: 5.76 × 10²³ ÷ 5.04 × 10²³ = 1.14; Hoffmann et al.’s count: 6.3 × 10²³ ÷ 5.04 × 10²³ = 1.25; Tokens: 5.76 × 10²³ ÷ (6 × 280 billion) = 343 billion
 
 The test confirms the direction of the advice, a smaller model trained much longer, and not the exact ratio, since one pair of runs cannot locate a flat minimum. It also changed more than the split. Chinchilla was trained with a different optimiser, AdamW in place of Adam, because it lowered the language-modelling loss and gave better results on downstream tasks after fine-tuning [Hoffmann et al. 2022, Section 4.1 Model and training details], and with a slightly modified tokeniser. Part of its lead may therefore come from these changes.
 
-One large run can confirm the direction of a scaling law, not its exact optimum, and it confirms it only as far as nothing else was changed.
+**To remember.** One large run can confirm the direction of a scaling law, not its exact optimum, and it confirms it only as far as nothing else was changed.
 
 ### The cost of a wrong size
 
-The minimum of the sum is flat, as the table above shows. By the refitted law, a model 1.5 times larger or 1.5 times smaller than the best size, trained on the tokens that the same compute allows, wastes about 6% of the compute: the best split would reach the same loss with the remaining 94%. Half the best size wastes about 16%, and so does twice the best size.The cost of half and of twice the best size \| Sum of the deficits: best 0.15724, half 0.16205, twice 0.16209 \| Half: 0.16205 ÷ 0.15724 = 1.0306 \| The deficits at the best split fall with compute to the power 0.178: 1.0306 to the power 1 ÷ 0.178 = 1.1841 \| 1 − 1 ÷ 1.1841 = 15.6%, and 15.7% for twice the size In training, the two directions therefore cost the same, but afterwards they differ, because the larger model costs more for every token it generates (§4). Gopher, about four times the best size, reached a loss that the best split reaches with about half of its compute.
+The minimum of the sum is flat, as the table above shows. By the refitted law, a model 1.5 times larger or 1.5 times smaller than the best size, trained on the tokens that the same compute allows, wastes about 6% of the compute: the best split would reach the same loss with the remaining 94%. Half the best size wastes about 16%, and so does twice the best size. In training, the two directions therefore cost the same, but afterwards they differ, because the larger model costs more for every token it generates (§4). Gopher, about four times the best size, reached a loss that the best split reaches with about half of its compute.
 
-Aim for a size within a factor of 1.5 of the best one, which by this law wastes at most about 6% of the compute. When in doubt between two such sizes, the smaller one is cheaper to serve.
+> **Calculation.** The cost of half and of twice the best size: Sum of the deficits: best 0.15724, half 0.16205, twice 0.16209; Half: 0.16205 ÷ 0.15724 = 1.0306; The deficits at the best split fall with compute to the power 0.178: 1.0306 to the power 1 ÷ 0.178 = 1.1841; 1 − 1 ÷ 1.1841 = 15.6%, and 15.7% for twice the size
+
+**To remember.** Aim for a size within a factor of 1.5 of the best one, which by this law wastes at most about 6% of the compute. When in doubt between two such sizes, the smaller one is cheaper to serve.
 
 ### Why two studies disagreed
 
-Two careful studies gave different answers. Kaplan et al. found that the best model size follows a power law in the compute very closely, $N\propto C_{\rm min}^{0.73}$ [Kaplan et al. 2020, Section 6.1 Optimal Performance and Allocations]. Hoffmann et al. found instead that the parameters and the training tokens should grow by the same factor [Hoffmann et al. 2022, Section 1 Introduction]. For ten times the compute, the first rule gives about five times the parameters and the second about three.Ten times the compute \| Kaplan et al.: 10 to the power 0.73 = 5.4 times the parameters \| Hoffmann et al.: 10 to the power 0.5 = 3.2 times the parameters and the tokens
+Two careful studies gave different answers. Kaplan et al. found that the best model size follows a power law in the compute very closely, $N\propto C_{\rm min}^{0.73}$ [Kaplan et al. 2020, Section 6.1 Optimal Performance and Allocations]. Hoffmann et al. found instead that the parameters and the training tokens should grow by the same factor [Hoffmann et al. 2022, Section 1 Introduction]. For ten times the compute, the first rule gives about five times the parameters and the second about three.
+
+> **Calculation.** Ten times the compute: Kaplan et al.: 10 to the power 0.73 = 5.4 times the parameters; Hoffmann et al.: 10 to the power 0.5 = 3.2 times the parameters and the tokens
 
 The cause lay in the small models. Pearce and Song trace much of the disagreement to the combination of two features of Kaplan et al.’s study: the parameters were counted without the embeddings, and the analysis was made on small models [Pearce and Song 2024, Abstract]. In a small model the embeddings, the table of vectors for the tokens, are a large share of all parameters, so leaving them out changes the size axis most where Kaplan et al. had most of their runs. Porian et al. also name the counting of the last layer’s cost, the length of the warmup, and the tuning of the small models (box below) (Porian et al. 2024).
 
-A scaling law inherits how its runs counted parameters and how its small models were tuned. Count all parameters and all compute, and tune each size, before trusting an exponent.
+**To remember.** A scaling law inherits how its runs counted parameters and how its small models were tuned. Count all parameters and all compute, and tune each size, before trusting an exponent.
 
 The steps between the two studies, and the ratio in other models
 
@@ -155,7 +174,7 @@ Porian et al. reproduced Kaplan’s result and removed the difference step by st
 
 The ratio of twenty belongs to one data set and one way of counting. DeepSeek applied one fitting procedure to three data sets, with the size of a model measured in operations per token, without the embeddings, and not in parameters [DeepSeek-AI et al. 2024c, Section 3 Scaling Laws]. It found exponents for the model of 0.450 on early data, 0.524 on cleaner data, and 0.578 on OpenWebText2 [DeepSeek-AI et al. 2024c, Table 4], and concluded that additional compute should go into a larger model to a greater extent when the data are of higher quality [DeepSeek-AI et al. 2024c, Section 3 Scaling Laws]. Teams that train mixtures of experts, in which only some parameters work on each token (§5), report other values in tokens per active parameter. The Marin team found that its mixtures of experts reached the compute optimum at about 60 tokens per active parameter [Architecture Decisions for Marin 535B-A23B, Sizing the model], and Microsoft AI describes 100-200 tokens per active parameter as near the Chinchilla optimal region [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.2.1 Scaling Ladder] for its ablations.
 
-Treat twenty tokens per parameter as a property of one data set and one dense model, and measure the ratio for your own.
+**To remember.** Treat twenty tokens per parameter as a property of one data set and one dense model, and measure the ratio for your own.
 
 #### Laws in which size and data interact (research level)
 
@@ -163,7 +182,7 @@ In the formula above, the benefit of more data does not depend on the size of th
 
 The two laws disagree on that direction. Fitted to Farseer’s own runs, Skaling’s exponents give a best ratio $D^{\star}/N^{\star}$ that falls as compute grows [Videau et al. 2026, Section 4.2 Results, ‘Allocation direction’], and its authors attribute the direction of the trend to the data set and do not regard it as a general property of laws of this form [Videau et al. 2026, Section 4.2 Results, ‘Allocation direction’], since on their own runs the formula for the optimum gives a ratio that rises with compute [Videau et al. 2026, Section 4.2 Results, ‘Allocation direction’]. Hoffmann et al. had already seen that very small models, when their trend is extended, do not give the same forecast as larger ones [Hoffmann et al. 2022, Appendix E Curvature of the FLOP-loss frontier]. All these laws fit the measured runs well and disagree far beyond them, where a team needs them most.
 
-Laws that fit the same runs equally well can disagree on whether the best ratio rises or falls with compute. Only runs at the budget in question settle it.
+**To remember.** Laws that fit the same runs equally well can disagree on whether the best ratio rises or falls with compute. Only runs at the budget in question settle it.
 
 ## 2. Fitting a law and forecasting a run
 
@@ -183,7 +202,7 @@ The procedure assumes that the line through the minima stays straight beyond the
 
 **Figure 2.** A scaling study and its extension, on invented runs. The first panel shows the loss of seven model sizes at each of ten budgets, with the fitted parabolas and their minima (open circles). The second shows these minima against compute, the fitted line extended to 3.8 × 10²⁵ operations, and the true best size (dashed). *Try:* draw new noise several times and compare the planned size with the wasted compute. Then select the relation that bends: the runs barely change, and the plan misses. *Simplified:* the runs follow the refit of §1, every run is perfectly tuned, and the noise and the bend are our choices.
 
-Measure the best size at several budgets and draw a line through the minima. A clean line shows that the measurements agree, not that the line continues beyond them.
+**To remember.** Measure the best size at several budgets and draw a line through the minima. A clean line shows that the measurements agree, not that the line continues beyond them.
 
 ### How a fit can be wrong
 
@@ -191,13 +210,15 @@ Hoffmann et al. also fitted the formula of §1 directly to all runs. Its publish
 
 The problem is not limited to one paper. Li et al. surveyed more than 50 studies and found that most of them report no meaningful validation of their scaling law [Li et al. 2025f, Section 6 How are we optimizing the fit?, ‘Validating the Scaling Law’]. Even a fit that converges fully is not unique. Mlodozeniec et al. find on four published sets of runs that fits can all come within $1\%$ of the lowest fitting loss found and still differ by $3\times$ to $9\times$ in the compute efficiency that they predict at $300\times$ the largest training compute [Mlodozeniec and Frei 2026, Section 1 Introduction], a range that their search underestimates, and conclude that a forecast at larger scale should take all such nearly equal fits into account and not rest on one chosen arbitrarily [Mlodozeniec and Frei 2026, Section 1 Introduction]. The spread of a fit can be estimated with the bootstrap: the fit is repeated on many resamples of the runs, and the range of its predictions is reported with it.
 
-Report every extrapolated number with its spread over resampled or nearly equal fits, and state how the fit was validated. A good fit inside the range does not certify the extension.
+**To remember.** Report every extrapolated number with its spread over resampled or nearly equal fits, and state how the fit was validated. A good fit inside the range does not certify the extension.
 
 The printed law of Llama 3
 
-The report gives the fitted law with rounded constants, $(\alpha,A)=(0.53,0.29)$ [Grattafiori et al. 2024, Section 3.2 Model Architecture, ‘3.2.1 Scaling Laws’], for the best number of tokens. These printed constants give 10.5 trillion tokens at the main budget, and at most 14.3 trillion within their rounding, not 16.55. The recommendation itself does not satisfy $6ND$ either, whereas the model that was trained does.Llama 3 and 6ND \| Recommended: 6 × 402 billion × 16.55 trillion = 4.0 × 10²⁵, 5% above the budget \| Trained: 6 × 405 billion × 15.6 trillion = 3.8 × 10²⁵ The report does not say how the compute was counted, so the source of the difference is unknown.
+The report gives the fitted law with rounded constants, $(\alpha,A)=(0.53,0.29)$ [Grattafiori et al. 2024, Section 3.2 Model Architecture, ‘3.2.1 Scaling Laws’], for the best number of tokens. These printed constants give 10.5 trillion tokens at the main budget, and at most 14.3 trillion within their rounding, not 16.55. The recommendation itself does not satisfy $6ND$ either, whereas the model that was trained does. The report does not say how the compute was counted, so the source of the difference is unknown.
 
-Publish the constants of a fitted law with enough digits, and the rule by which compute was counted, so that others can reproduce the recommendation.
+> **Calculation.** Llama 3 and 6ND: Recommended: 6 × 402 billion × 16.55 trillion = 4.0 × 10²⁵, 5% above the budget; Trained: 6 × 405 billion × 15.6 trillion = 3.8 × 10²⁵
+
+**To remember.** Publish the constants of a fitted law with enough digits, and the rule by which compute was counted, so that others can reproduce the recommendation.
 
 Fitting the formula directly, and the intervals of the original fit
 
@@ -207,7 +228,7 @@ Two causes explain the difference. The optimiser of the fit stopped too early. H
 
 The confidence intervals of the original fit were also too narrow. Hoffmann et al. reported an interval from $0.454$ to $0.455$ [Besiroglu et al. 2024, Hoffmann et al. report implausibly narrow confidence intervals] for $a$, the exponent with which the best size grows with compute, whereas the refit gives a standard error of 0.018 [Besiroglu et al. 2024, Hoffmann et al. report implausibly narrow confidence intervals]. Since standard errors shrink with the square root of the number of runs, an interval that narrow would need $50^{2}$, or $2500$, times as many [Besiroglu et al. 2024, Hoffmann et al. report implausibly narrow confidence intervals] runs. With its own uncertainty, the refit allows any ratio between 4 and 40 tokens per parameter for models trained with $10^{26}$ operations or more [Besiroglu et al. 2024, Discussion], a factor of ten exactly where a team needs the ratio.
 
-A confidence interval much narrower than the number of runs allows indicates an error in the fit, not a precise result.
+**To remember.** A confidence interval much narrower than the number of runs allows indicates an error in the fit, not a precise result.
 
 ### Forecasts tested on larger runs
 
@@ -225,15 +246,21 @@ Delphi is a suite of dense models of the Marin project. Its first recipe produce
 
 A law therefore describes a recipe, including its rules for changing the learning rate and batch size with size and length (see Lecture 3.6 §3), and a clean fit does not show that those rules hold further out.
 
-Test the recipe, not only the fit: run at least one model well beyond the fitted range before relying on the forecast.
+**To remember.** Test the recipe, not only the fit: run at least one model well beyond the fitted range before relying on the forecast.
 
 ### From an error in loss to compute
 
 A forecast that misses by 1% appears precise, but its error has to be judged in compute. Lecture 2.3 (Background) explains how a law converts a difference in loss into compute, and the same method applies to the error of a forecast. The Marin team writes the law of its later baseline, from May 2026, as L(C) = 1.6 + A·C^−0.0941 [Architecture Decisions for Marin 535B-A23B, Component decisions], with a floor of 1.6 and an exponent of 0.0941. Doubling the compute then removes only about 6% of the reducible loss.
 
-The forecast for the 129B run was 2.252, and the run ended at 2.234. Above the floor, these are 0.652 and 0.634, a ratio of 1.028. To lower the reducible loss by that ratio, the law requires the compute to grow by 1.028 to the power $1/0.0941$, which is 1.35.The error of one forecast in compute \| Part above the floor: 2.252 − 1.6 = 0.652, and 2.234 − 1.6 = 0.634 \| 0.652 ÷ 0.634 = 1.028 \| 1.028 to the power 1 ÷ 0.0941 = 1.35 The run thus did as well as the law expects from 35% more compute. In the same way, 1% of a loss of 2.234 is worth a factor of 1.44 in compute.One per cent of the loss \| 0.01 × 2.234 = 0.022, which is 3.5% of 0.634 \| 1.035 to the power 1 ÷ 0.0941 = 1.44 \| With a floor of 1.5: 1.38 On the refitted law of §1, whose exponent for compute is 0.178 (box in §1), 1% of the loss at the best split of Gopher’s compute is worth a factor of 1.94.One per cent on the refitted law \| Best loss at Gopher’s compute: 1.817 + 0.157 = 1.974 \| 0.01 × 1.974 = 0.020, which is 12.6% of 0.157 \| 1.126 to the power 1 ÷ 0.178 = 1.94 The factor depends on the law, the floor, and the loss at which it is read.
+The forecast for the 129B run was 2.252, and the run ended at 2.234. Above the floor, these are 0.652 and 0.634, a ratio of 1.028. To lower the reducible loss by that ratio, the law requires the compute to grow by 1.028 to the power $1/0.0941$, which is 1.35. The run thus did as well as the law expects from 35% more compute. In the same way, 1% of a loss of 2.234 is worth a factor of 1.44 in compute. On the refitted law of §1, whose exponent for compute is 0.178 (box in §1), 1% of the loss at the best split of Gopher’s compute is worth a factor of 1.94. The factor depends on the law, the floor, and the loss at which it is read.
 
-State the error of a forecast in compute as well as in loss, together with the law and the floor used for the conversion, because the same 1% is worth 1.4 times the compute on one law and almost twice on another.
+> **Calculation.** The error of one forecast in compute: Part above the floor: 2.252 − 1.6 = 0.652, and 2.234 − 1.6 = 0.634; 0.652 ÷ 0.634 = 1.028; 1.028 to the power 1 ÷ 0.0941 = 1.35
+
+> **Calculation.** One per cent of the loss: 0.01 × 2.234 = 0.022, which is 3.5% of 0.634; 1.035 to the power 1 ÷ 0.0941 = 1.44; With a floor of 1.5: 1.38
+
+> **Calculation.** One per cent on the refitted law: Best loss at Gopher’s compute: 1.817 + 0.157 = 1.974; 0.01 × 1.974 = 0.020, which is 12.6% of 0.157; 1.126 to the power 1 ÷ 0.178 = 1.94
+
+**To remember.** State the error of a forecast in compute as well as in loss, together with the law and the floor used for the conversion, because the same 1% is worth 1.4 times the compute on one law and almost twice on another.
 
 Further forecasts
 
@@ -243,19 +270,19 @@ The method of fitting matters as much as the runs. Two weeks into the 129B run, 
 
 The floor used in a conversion is itself a fitted estimate. For the 129B run the team had assumed 1.6 [Experiment: 1e23 MoE Run (marin-community/marin \#4697), Comment (ClassicLarry, 2026-05-20)], the value that the team later called, for its law of May, an initial estimate, set too high [Architecture Decisions for Marin 535B-A23B, Sizing the scaling ladder]. With a floor of 1.5, the same 1% is a factor of 1.38. Delphi’s own bootstrap interval grew from ±0.5% at $10^{21}$ operations to ±4% at $10^{23}$ [Scaling Laws That Extrapolate 300× past the Fit, Seed spread is 10× tighter than the forecast CI], which on the Marin team’s conversion, borrowed here for scale only, is a factor of about four in compute, so its error of 0.2% was smaller than the method led one to expect.
 
-A statement that a forecast held, without the error and the date of the forecast, cannot be used as a test.
+**To remember.** A statement that a forecast held, without the error and the date of the forecast, cannot be used as a test.
 
 #### The cost of a scaling study (research level)
 
 A scaling study is itself an experiment with a budget, and much of it goes into tuning. Porian et al. observed that their search for hyperparameters cost about as much as an experiment that fits a scaling law [Porian et al. 2024, Section 1 Introduction, ‘Our contribution’]. Lourie et al. report for models of 4M to 34M parameters that no scaling law can be seen when four configurations are tried at each size [Lourie et al. 2026, Section 3.2 The Importance of Hyperparameter Tuning], and that of the numbers tested, only 256 gave an accurate law [Lourie et al. 2026, Section 3.2 The Importance of Hyperparameter Tuning]. Several methods try to spend less. SL² starts from the observation that the fit of a law for planning a training run of several million dollars can cost millions itself [Li et al. 2026f, Abstract], and chooses the next run by how much it narrows the extrapolation. With a tenth of the full cost, it is at least as good as every competing method on all tasks [Li et al. 2026f, Section 5.2 Results Analysis, ‘Overall trends’] of its benchmark. These methods were tested on existing sets of runs, not on a new main run.
 
-Budget the tuning of the small runs as part of the scaling study, because an untuned set of runs can show no law at all.
+**To remember.** Budget the tuning of the small runs as part of the scaling study, because an untuned set of runs can show no law at all.
 
 #### Comparing models by their loss (research level)
 
 Losses of models with different tokenisers cannot be compared per token. Reflection therefore reports the validation loss of base models in bits per byte, measured on three held-out data sets, which makes models with different tokenisers comparable [Reflection 2026, Beam 2.0 post, Key takeaways]. Even in this unit, the tokeniser itself influences the value (see Lecture 2.4 §6). The ranking still depended on how the documents were formatted: when code was scored with its file names and neighbouring files, Beam 2.0 Base came first, whereas on raw files Amazon Ergo did [Reflection 2026, Beam 2.0 post, Formatting bias]. The authors kept raw files, each scored alone, for their main private evaluation on code [Reflection 2026, Beam 2.0 post, Formatting bias], the setting in which their own model does not lead, and ask for an independent procedure by which all models are evaluated on one common held-out data set [Reflection 2026, Beam 2.0 post, The path ahead].
 
-A comparison of losses across laboratories holds only for one format of the held-out data, and cannot be checked when the data are private.
+**To remember.** A comparison of losses across laboratories holds only for one format of the held-out data, and cannot be checked when the data are private.
 
 ## 3. Forecasting benchmark scores
 
@@ -267,7 +294,7 @@ A forecast of the loss tells a team how good the model will be at predicting the
 
 The loss changes smoothly with scale because it averages a probability over every token. A multiple-choice question counts as solved only when the correct answer receives a higher probability than every other answer. A small model may raise the probability of the correct answer steadily without ranking it first, so its accuracy stays at the level of chance. Once the correct answer is ranked first more often, accuracy rises steeply, and near the maximum it flattens. On logarithmic axes the result is an S-shaped curve, not a straight line, and the small runs often lie entirely in its flat lower part, where there is no trend to extend.
 
-Expect accuracy to stay at chance while the loss falls. A small model at chance gives no trend from which to forecast a score.
+**To remember.** Expect accuracy to stay at chance while the loss falls. A small model at chance gives no trend from which to forecast a score.
 
 ### Forecasts in two steps
 
@@ -277,13 +304,13 @@ Llama 3 used exactly these two steps. The team first related training compute to
 
 Bhagia et al. measured the error of the method more systematically. With small models that took only 1% of the compute of the target models [Bhagia et al. 2024, Abstract], they forecast two models of 7B and 13B parameters and came within 2 points of the measured accuracy on four tasks [Bhagia et al. 2024, Section 1 Introduction]. Over all eight tasks, the error was larger, on average 3.8 points for the 7B model and 4.2 points for the 13B model [Bhagia et al. 2024, Section 3.3 Chaining the two steps, ‘Results preview’]. The targets belonged to the authors’ own family of models.
 
-Forecast a smooth quantity, the probability of the correct answer, before converting it into a score, and expect errors of a few points on single tasks.
+**To remember.** Forecast a smooth quantity, the probability of the correct answer, before converting it into a score, and expect errors of a few points on single tasks.
 
 ### When a task cannot be forecast
 
 A score need not improve smoothly while the loss does. Lourie et al. re-examined a published set of 46 tasks and found that only 18 of them, or 39%, improved smoothly and predictably [Lourie et al. 2025, Figure 1] as the loss fell. The others fell, rose and fell, were noisy, showed no trend, or jumped along an S-shaped curve that is difficult to extrapolate [Lourie et al. 2025, Figure 2]. The choice of held-out data also matters: a trend can reverse when the perplexity is measured on another validation set [Lourie et al. 2025, Section 1 Introduction], so that one corpus appears better than another under one validation set and worse under a second.
 
-Before extending a forecast for a task, check on the small models that its score improves smoothly with compute, and check the main conclusions on more than one validation set.
+**To remember.** Before extending a forecast for a task, check on the small models that its score improves smoothly with compute, and check the main conclusions on more than one validation set.
 
 How accurate published forecasts were
 
@@ -293,19 +320,19 @@ Any forecast is limited by the variation of the target itself. Heineman et al. s
 
 Loss and scores can also disagree about a change to the model. The Qwen team reports that a change can improve the loss without the accuracy on downstream tasks, or the accuracy but hardly the loss [Qiu et al. 2026c, Section 1 Introduction, ‘Evaluation’]. A change that lowers the loss is therefore a good first sign, and the benchmarks remain a separate test.
 
-Judge a published forecast of a score by the distance of its extension and by whether its target came from the authors’ own family of models.
+**To remember.** Judge a published forecast of a score by the distance of its extension and by whether its target came from the authors’ own family of models.
 
 #### Loss and capability after reinforcement learning (research level)
 
 The forecasts above concern the model at the end of pretraining. Later training with reinforcement learning “can greatly increase what a model can do without changing its pretraining loss” [Kaplan 2026 (Anthropic), measuring capabilities, Disadvantage 1: Loss only includes pretraining progress], in the words of Jared Kaplan of Anthropic, who compared published losses of OpenAI models with an index of capability that combines many benchmarks. GPT-4.5 had the lower loss, about 0.876 against o3’s 0.902, but its index was only 137 [Kaplan 2026 (Anthropic), measuring capabilities, Disadvantage 1: Loss only includes pretraining progress], against 149 for o3. The index is Anthropic’s internal measure and cannot be checked from outside. For models released in 2026, the index rises as the loss falls, but the relation has not been stable over time [Kaplan 2026 (Anthropic), measuring capabilities, Disadvantage 1: Loss only includes pretraining progress]. A scaling law for the loss forecasts the pretrained model, not the product that is released.
 
-Use a forecast of pretraining loss for the base model only. The capability after reinforcement learning needs its own evidence.
+**To remember.** Use a forecast of pretraining loss for the base model only. The capability after reinforcement learning needs its own evidence.
 
 #### Laws from public models (research level)
 
 Ruan et al. avoid training altogether. Their observational scaling law is fitted to about 100 publicly available models [Ruan et al. 2024, Abstract], using a few combinations of benchmark scores in place of compute as the measure of scale. They report that models scoring only slightly above chance are often enough to forecast accurately where performance passes from near-random to high [Ruan et al. 2024, Section 4.1 Predictability of “Emergent” Capabilities]. The method compares existing models and does not replace a team’s own small runs: for optimising the settings of pretraining, the authors regard the high cost of compute scaling laws as unavoidable [Ruan et al. 2024, Section 1 Introduction].
 
-Laws fitted across public models can forecast capabilities of existing families, but not the effect of a team’s own choices in pretraining.
+**To remember.** Laws fitted across public models can forecast capabilities of existing families, but not the effect of a team’s own choices in pretraining.
 
 ## 4. Models that will answer many requests
 
@@ -319,13 +346,15 @@ Generating a token with a model of $N$ parameters costs about $2N$ operations, a
 
 The choice has to be made before training, and it rests on a forecast of demand: the analysis assumes that a developer can estimate the demand for inference before training starts [Sardana et al. 2023, Section 2 Computational Optimality].
 
-For a model that will be served, minimise the compute of training and serving together. Serving grows with the size alone, so heavy use favours a smaller model trained longer.
+**To remember.** For a model that will be served, minimise the compute of training and serving together. Serving grows with the size alone, so heavy use favours a smaller model trained longer.
 
 ### How far the best size moves
 
 The size of the change depends on how the tokens served compare with the tokens of training.
 
-The calculation with the refitted law of §1 starts from the quality of the best model for Gopher’s compute, 72 billion parameters on 1.33 trillion tokens. For each demand, every smaller size receives the tokens it needs to reach the same loss, and the size with the lowest total compute is chosen. At 10 trillion served tokens the best model has 34 billion parameters and 3.73 trillion tokens. Its training costs 32% more, and its total compute is 29% lower.The best model for 10 trillion served tokens \| Best split without serving: 6 × 72 billion × 1.33 trillion + 2 × 72 billion × 10 trillion = 2.02 × 10²⁴ \| Smaller model: 6 × 34 billion × 3.73 trillion + 2 × 34 billion × 10 trillion = 1.44 × 10²⁴ \| Saving: 29% \| Training alone: 1.32 times as much
+The calculation with the refitted law of §1 starts from the quality of the best model for Gopher’s compute, 72 billion parameters on 1.33 trillion tokens. For each demand, every smaller size receives the tokens it needs to reach the same loss, and the size with the lowest total compute is chosen. At 10 trillion served tokens the best model has 34 billion parameters and 3.73 trillion tokens. Its training costs 32% more, and its total compute is 29% lower.
+
+> **Calculation.** The best model for 10 trillion served tokens: Best split without serving: 6 × 72 billion × 1.33 trillion + 2 × 72 billion × 10 trillion = 2.02 × 10²⁴; Smaller model: 6 × 34 billion × 3.73 trillion + 2 × 34 billion × 10 trillion = 1.44 × 10²⁴; Saving: 29%; Training alone: 1.32 times as much
 
 | Tokens served | Parameters | Training tokens | Tokens per parameter | Saving over the life |
 |--------------:|-----------:|----------------:|---------------------:|---------------------:|
@@ -336,7 +365,7 @@ The calculation with the refitted law of §1 starts from the quality of the best
 
 Teams accordingly train small models far past twenty tokens per parameter. The Llama 3 team states the practice: at the same inference budget, its smaller models surpass compute-optimal ones, thanks to much longer training [Grattafiori et al. 2024, Section 1 Introduction]. Olmo 3 7B was trained at about 850 tokens per parameter (see Lecture 2.3 §1). Microsoft AI reports that its main run typically goes far past the optimum, from 100-200 to 500-1,000 tokens per active parameter (§5), which gives a relatively compact model suited to heavy inference [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.2.1 Scaling Ladder].
 
-Estimate the tokens that a model will serve before choosing its size. When they exceed the tokens of training several times, a model of half the compute-optimal size trained longer saves a large share of the total compute.
+**To remember.** Estimate the tokens that a model will serve before choosing its size. When they exceed the tokens of training several times, a model of half the compute-optimal size trained longer saves a large share of the total compute.
 
 ### Limits of long training
 
@@ -344,13 +373,13 @@ The calculation above assumes that the law still holds at a hundred or more toke
 
 A law fitted near twenty tokens per parameter thus favours too small a model for heavy use. The table also counts an operation of serving at the same price as one of training (box below).
 
-Fit the law on small runs at the ratio of tokens to parameters that is planned for the main run, because a law fitted near twenty overestimates the gain from long training.
+**To remember.** Fit the law on small runs at the ratio of tokens to parameters that is planned for the main run, because a law fitted near twenty overestimates the gain from long training.
 
 Costs beyond operations
 
 Generating one token at a time uses accelerators less efficiently than training, so an operation of serving costs more than an operation of training. Counted in operations alone, Sardana et al. find for high demand that a developer who expects $10^{13}$ tokens of inference from a model of 30B-Chinchilla quality can save 28% of all operations with a model of 13.6B parameters trained on 2.84 $\times$ the data [Sardana et al. 2023, Section 2 Computational Optimality]. They then priced the two phases with assumed rates of utilisation. For a demand of 2 trillion tokens, Chinchilla-70B uses only 1.3% more operations, serving included, than the model of the same quality that needs the fewest, but costs 36% more than the cheapest one [Sardana et al. 2023, Section 6 Estimating Real-World Cost Optimality], a difference that arises because an output token is computed at a utilisation 50 $\times$ lower than in training [Sardana et al. 2023, Section 6 Estimating Real-World Cost Optimality]. These utilisations are assumptions of their model, not measurements, and real values depend on the batch size, the hardware, and the serving system (Part 7).
 
-Count serving at its real cost per operation, which is usually higher than that of training, so the best model for heavy use is smaller still than an operation count suggests.
+**To remember.** Count serving at its real cost per operation, which is usually higher than that of training, so the best model for heavy use is smaller still than an operation count suggests.
 
 #### Long training and later stages (research level)
 
@@ -358,7 +387,7 @@ A model is not served straight from pretraining. Springer et al. find that fine-
 
 The price of long training in training compute is known only roughly. For ten times the compute-optimal ratio, the Marin team reports for its mixtures of experts a loss of compute efficiency by a factor of roughly 2 [Architecture Decisions for Marin 535B-A23B, Sizing the model]. For the dense Delphi models it comes out at roughly 6× the compute [Scaling Laws That Extrapolate 300× past the Fit, Quantifying the cost of leaving compute-optimal], an extension of a fit to runs that only reach 2× [Scaling Laws That Extrapolate 300× past the Fit, Quantifying the cost of leaving compute-optimal] the optimal ratio. The refitted law of §1 gives about 1.6. The three values come from different models, data, and fits, and cannot be compared directly.
 
-Treat the published prices of long training as rough, and check heavily overtrained models for how well they can be fine-tuned.
+**To remember.** Treat the published prices of long training as rough, and check heavily overtrained models for how well they can be fine-tuned.
 
 ## 5. Laws for other models and data
 
@@ -370,11 +399,13 @@ The law of §1 was fitted to dense models trained on text that was read about on
 
 In a mixture-of-experts layer, a router sends each token to a few of many small networks, the experts (see Lecture 3.3 §1). The model then has a large total number of parameters, of which only a share works on each token. The share of the experts that work on a token is the activation ratio. Compute per token follows the active parameters, while the capacity of the model follows, at least in part, the total.
 
-Tian et al. summarise the advantage of such a design by its efficiency leverage, $EL(\mathcal{X}_{\text{MoE}}\mid\mathcal{X}_{\text{Dense}})=\frac{C_{\text{dense}}}{C_{\text{moe}}}$ [Tian et al. 2025, Section 1 Introduction]: the compute a dense model needs to reach a given loss divided by the compute the mixture of experts needs. From over 300 models they find that the leverage depends mainly on the activation ratio of the experts and on the total compute, with a predictable power law for each [Tian et al. 2025, Abstract]. It grows as the activation ratio falls and as the compute grows. They tested the law with a model of 17.5B total and 0.85B active parameters, trained on 1T tokens of high-quality data and compared with a dense model of 6.1B parameters [Tian et al. 2025, Section 1 Introduction], and report that the mixture of experts was more than 7 times as efficient [Tian et al. 2025, Section 1 Introduction]. The mixture of experts thus matched a dense model with about seven times as many active parameters on the same tokens.Active parameters at equal loss \| 6.1 billion ÷ 0.85 billion = 7.2
+Tian et al. summarise the advantage of such a design by its efficiency leverage, $EL(\mathcal{X}_{\text{MoE}}\mid\mathcal{X}_{\text{Dense}})=\frac{C_{\text{dense}}}{C_{\text{moe}}}$ [Tian et al. 2025, Section 1 Introduction]: the compute a dense model needs to reach a given loss divided by the compute the mixture of experts needs. From over 300 models they find that the leverage depends mainly on the activation ratio of the experts and on the total compute, with a predictable power law for each [Tian et al. 2025, Abstract]. It grows as the activation ratio falls and as the compute grows. They tested the law with a model of 17.5B total and 0.85B active parameters, trained on 1T tokens of high-quality data and compared with a dense model of 6.1B parameters [Tian et al. 2025, Section 1 Introduction], and report that the mixture of experts was more than 7 times as efficient [Tian et al. 2025, Section 1 Introduction]. The mixture of experts thus matched a dense model with about seven times as many active parameters on the same tokens.
+
+> **Calculation.** Active parameters at equal loss: 6.1 billion ÷ 0.85 billion = 7.2
 
 This is a single comparison, with 3.1% of the experts and about 5% of all parameters active. Such laws count operations, not the cost of moving tokens between accelerators, which a mixture of experts adds (see Lecture 4.4). Their small models reach tens of billions of parameters, while the designs they are meant to plan have hundreds of billions.
 
-Count the active parameters for the compute of a mixture of experts, expect an advantage over a dense model that grows as the share of active parameters falls, and fit the law on runs of your own design.
+**To remember.** Count the active parameters for the compute of a mixture of experts, expect an advantage over a dense model that grows as the share of active parameters falls, and fit the law on runs of your own design.
 
 ### Repeated data, and several kinds of data
 
@@ -382,7 +413,7 @@ The law of §1 assumes that every training token is new. A repeated token is wor
 
 A model trained on text and pictures has a separate loss for each kind of data. The losses need not move together, and their average can hide a large difference (second box below).
 
-Fit a separate law for each kind of data, and let small runs repeat their data as the main run will, because an average over kinds of data and a count of tokens that ignores repetition both hide what the main run will see.
+**To remember.** Fit a separate law for each kind of data, and let small runs repeat their data as the main run will, because an average over kinds of data and a count of tokens that ignores repetition both hide what the main run will see.
 
 A law with repeated data
 
@@ -394,19 +425,19 @@ $$
 
 their equation (5) [Muennighoff et al. 2023, Section 3.1 Parametric Fit], written with $n_{\mathrm{ep}} - 1$ for their number of repetitions and $n^\star$ for their fitted constant. They found $R_{D}^{*}\approx 15$, that is, 15 repetitions or 16 epochs [Muennighoff et al. 2023, Section 6 Results: Resource Return for Data-Constrained Scaling]. Four epochs are then worth 3.72 times the unique data, 93% of four epochs of new data, and sixteen epochs 10.5 times, 66% of their nominal value. $D'$ replaces $D$ in the law of §1. In the same way, an effective number of parameters replaces $N$ [Muennighoff et al. 2023, Section 3.1 Parametric Fit], because a model far larger than its unique data justify gains little from further parameters. In their fit, parameters beyond the best size for one epoch lose value sooner than repeated tokens do [Muennighoff et al. 2023, Section 5 Results: Resource Allocation for Data-Constrained Scaling]. The resulting allocation therefore differs from Chinchilla’s: when data are limited, most of any additional compute should go into further epochs, not into parameters [Muennighoff et al. 2023, Section 5 Results: Resource Allocation for Data-Constrained Scaling]. A later study measured the value of each repeated token directly and found it lower than this formula implies after the second epoch. Lecture 2.3 §2 gives both results.
 
-When data are repeated, replace both the tokens and the parameters by effective numbers, and fit both constants on your own runs.
+**To remember.** When data are repeated, replace both the tokens and the parameters by effective numbers, and fit both constants on your own runs.
 
 Laws for text and pictures
 
 A model trained on text and pictures has a separate loss for each kind of data, and the losses need not move together. Liew et al. find that when pictures enter training, the losses first leave the course of the text pretraining and then fall along a power law [Liew et al. 2026, Section 4.1 Base Decomposition and Exchange Rates, ‘Observation’]. Brown et al. compared designs for such models and found that a design without a separate encoder for pictures takes about three times the compute of one with an encoder to reach the same result [Brown et al. 2026, §5.4, ¶1] on questions about pictures. An average can hide this: at one size the averaged losses of the two are equal, although the encoder is ahead by 4.8 points [Brown et al. 2026, Appendix 4.4 (paragraph heading 2), ¶1] on questions about pictures. Lecture 3.5 describes these designs.
 
-Report the loss for each kind of data separately, because two designs with the same average can differ clearly on questions about pictures.
+**To remember.** Report the loss for each kind of data separately, because two designs with the same average can differ clearly on questions about pictures.
 
 #### Where laws for experts disagree (research level)
 
 The laws disagree on how small each expert should be. Krajewski et al. (2024) define the expert granularity as $G=d_{\text{ff}}/d_{\text{expert}}$ [Krajewski et al. 2024, Section 4 Granularity], how many times smaller an expert is than the feed-forward layer it replaces, and find that the best granularity rises with the compute budget [Krajewski et al. 2024, Table 2]. Tian et al. find instead that the best value hardly changes and is around 12 in their experiments [Tian et al. 2025, Section 4.1 Empirical Study on the Interplay between Efficiency Leverage and MoE Architec…], and note that finding an optimum at a fixed budget disagrees with Ludziejewski et al. (2024) [Tian et al. 2025, Section 4.1 Empirical Study on the Interplay between Efficiency Leverage and MoE Architec…], the same paper. Part of the contrast is a matter of definition, since Tian et al. define expert granularity as $G=2d_{\text{model}}/d_{\text{expert}}$ [Tian et al. 2025, Section 2.1 Mixture-of-Expert Transformers, ‘Granularity of Experts’], relative to the width of the model. Zhao et al. use the number of active experts under the same letter and find one optimum that does not change, $G_{opt}\approx 6.78$ [Zhao et al. 2025c, Section 5.1 Implication-1: Optimal Number of Activated Experts G G]. Their models reach up to 28B parameters [Tian et al. 2025, Section 1 Introduction] in Tian et al.’s study and 3.7B parameters [Krajewski et al. 2024, Section 5 Scaling Laws] in Krajewski et al.’s, far below the models they would plan. How the size of an expert is chosen in practice is the subject of Lecture 3.3 §2.
 
-State which definition of granularity a law uses before comparing its optimum with another, and treat the published optima as starting points for your own runs.
+**To remember.** State which definition of granularity a law uses before comparing its optimum with another, and treat the published optima as starting points for your own runs.
 
 ## 6. Small experiments that decide
 
@@ -420,23 +451,29 @@ The aim, according to Hugging Face’s account of training SmolLM3, is to learn 
 
 Their suite, DataDecide, trains 1,050 models, which combine 25 data recipes, 14 model scales, and 3 random seeds [Magnusson et al. 2025, Section 2.1 The DataDecide Suite], up to one billion parameters, at 100 tokens per parameter [Magnusson et al. 2025, Section 2.1 The DataDecide Suite]. Below one billion, the second and third runs stop at a quarter of the compute [Magnusson et al. 2025, Section 2.1 The DataDecide Suite]. They find that ranking the recipes with models of one small size, for example 150M parameters, is already a strong baseline for choosing the best at the target scale of 1B, with $\sim 80$ % of comparisons correct [Magnusson et al. 2025, Abstract]. This is the only measured rate that we found, and its target has one billion parameters.
 
-Judge an ablation by how often its winner is the winner at full size. The one measured rate, about four decisions in five, holds for a target of one billion parameters.
+**To remember.** Judge an ablation by how often its winner is the winner at full size. The one measured rate, about four decisions in five, holds for a target of one billion parameters.
 
 ### Differences and noise
 
 Two runs that differ only in their seed reach different scores. For its 1B models, DataDecide found standard deviations between runs of up to 2 percentage points in accuracy on most tasks, for some of the recipes [Magnusson et al. 2025, Section 2.1 The DataDecide Suite], and states the consequence: two recipes can be told apart only if they differ by more than the combined noise of the runs of both [Magnusson et al. 2025, Section 3.4 How can we make evaluation benchmarks more predictable?]. How many pairs of runs a comparison needs follows from the rule of Lecture 1.4 §7, and Lecture 8.1 §2 derives it.
 
-Take three runs of each option, a standard deviation of 2 points for one run, and independent noise in the two options. The difference between the two options then has a standard deviation of 2.8 points from pair to pair. The rule of Lecture 1.4 §7 sets the number of pairs to 8 times the square of this standard deviation divided by the smallest difference to be detected, plus 2. By this rule, three pairs detect only a difference of about 8 points, and with so few pairs they do so in about 70% of cases, not in the intended 80%. Compared as two groups of three, without pairs, the same runs detect about 6 points.Three runs of each option, t distribution \| Three pairs, true difference of 8 points: found in 71% of cases \| Two groups of three, true difference of 6 points: found in 78% of cases If the standard deviation is known in advance from many earlier runs, the two extra pairs of the rule are not needed, and the limit falls to about 4.6 points.The smallest difference that three pairs can detect \| Standard deviation of the difference: 2 × √2 = 2.8 points \| Rule of Lecture 1.4 §7: 3 = 8 × (2.8 ÷ difference)² + 2, so the difference is 2.8 × √8 = 8 points \| Standard deviation known: 3 = 8 × (2.8 ÷ difference)², so it is 2.8 × √(8 ÷ 3) = 4.6 points To detect a difference of 2 points, the same rule requires about 18 pairs.Pairs for a difference of 2 points \| 8 × (2.8 ÷ 2)² + 2 = 18
+Take three runs of each option, a standard deviation of 2 points for one run, and independent noise in the two options. The difference between the two options then has a standard deviation of 2.8 points from pair to pair. The rule of Lecture 1.4 §7 sets the number of pairs to 8 times the square of this standard deviation divided by the smallest difference to be detected, plus 2. By this rule, three pairs detect only a difference of about 8 points, and with so few pairs they do so in about 70% of cases, not in the intended 80%. Compared as two groups of three, without pairs, the same runs detect about 6 points. If the standard deviation is known in advance from many earlier runs, the two extra pairs of the rule are not needed, and the limit falls to about 4.6 points. To detect a difference of 2 points, the same rule requires about 18 pairs.
+
+> **Calculation.** Three runs of each option, t distribution: Three pairs, true difference of 8 points: found in 71% of cases; Two groups of three, true difference of 6 points: found in 78% of cases
+
+> **Calculation.** The smallest difference that three pairs can detect: Standard deviation of the difference: 2 × √2 = 2.8 points; Rule of Lecture 1.4 §7: 3 = 8 × (2.8 ÷ difference)² + 2, so the difference is 2.8 × √8 = 8 points; Standard deviation known: 3 = 8 × (2.8 ÷ difference)², so it is 2.8 × √(8 ÷ 3) = 4.6 points
+
+> **Calculation.** Pairs for a difference of 2 points: 8 × (2.8 ÷ 2)² + 2 = 18
 
 A cheaper remedy than 18 pairs of runs is a less noisy measure. Continuous measures such as the probability of the correct answer vary much less than accuracy, and averaging the scores of the last few checkpoints of a run removes part of the remaining noise (box below).
 
-Calculate the smallest difference that an ablation can detect before running it. With three runs per option and accuracy as the measure, it is 5 to 8 points when single runs vary by 2 points, so prefer smooth measures and averaged checkpoints to more runs.
+**To remember.** Calculate the smallest difference that an ablation can detect before running it. With three runs per option and accuracy as the measure, it is 5 to 8 points when single runs vary by 2 points, so prefer smooth measures and averaged checkpoints to more runs.
 
 Measures that react at small scale
 
 A benchmark is useful for ablations only if it separates the options at the size of the proxy. SmolLM3’s team asked that it improve steadily, have low noise, score above chance early, and rank two approaches early in training as it ranks them later [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Understanding What Works:…]. Heineman et al. turn this into a number, the signal-to-noise ratio: the signal is how well a benchmark separates better models from weaker ones [Heineman et al. 2025, Abstract], and the noise its variation between the last checkpoints of one run. On DataDecide’s models they find that this ratio correlates strongly with decision accuracy ( $R=0.791$ , $R^{2}=0.626$ ) [Heineman et al. 2025, Section 4.1 Higher signal -to- noise ratio indicates higher decision accuracy], and averaging the last checkpoints raised decision accuracy by 2.4% on average over 30 tasks [Heineman et al. 2025, Section 5.2 Averaging checkpoint-to-checkpoint noise leads to better predictions]. DataDecide itself finds that with continuous likelihood measures, small experiments at just 0.01% of the compute make the results at 1B more than 80% predictable on benchmarks that include MMLU, ARC, HellaSwag, MBPP, and HumanEval [Magnusson et al. 2025, Abstract].
 
-Choose benchmarks for ablations by their signal-to-noise ratio, and use the probability of the correct answer rather than accuracy.
+**To remember.** Choose benchmarks for ablations by their signal-to-noise ratio, and use the probability of the correct answer rather than accuracy.
 
 ### Fair comparisons
 
@@ -444,7 +481,7 @@ Choose benchmarks for ablations by their signal-to-noise ratio, and use the prob
 
 Small experiments also have a reputation as unreliable. Lourie et al. dispute that large models are therefore needed and identify the tuning of hyperparameters as the confounding factor [Lourie et al. 2026, Abstract]. Rules that carry tuned settings from small to large models are the subject of Lecture 3.6 §3.
 
-Change one design choice per comparison, and tune the settings of each option at each size, because a mistuned small run can show an effect that is not there.
+**To remember.** Change one design choice per comparison, and tune the settings of each option at each size, because a mistuned small run can show an effect that is not there.
 
 ### The ladder of sizes
 
@@ -456,13 +493,13 @@ A law fitted to the losses of the baseline on all rungs measures each change in 
 
 Accepted changes can interact, so Beam’s team from time to time combined many proposed changes and trained the next larger model of the ladder with them [Team et al. 2026c, Section 2.1 Recipe, ‘Scaling Ladder and Ablations’]. Neither report says how often a change accepted on the ladder later failed in the main run.
 
-Measure a change by its gain in compute on several sizes, and accept it only if the gain clears the noise and does not shrink from size to size.
+**To remember.** Measure a change by its gain in compute on several sizes, and accept it only if the gain clears the noise and does not shrink from size to size.
 
 Operations and time
 
 A gain in operations can be a loss in time. In one comparison at Microsoft AI, a design with experts in every layer had an EG of 1.03 in FLOPs [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.2.3 Model Ablation Examples] but 0.82 [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.2.1 Scaling Ladder] in training time, and the team kept its alternating layout. Its next model nevertheless moved to MoE in every layer [Frontier Pre-training at Microsoft AI, t1], for which the passage read gives no reason. A verdict in time holds for one software stack and one cluster.
 
-Measure the gain of a change in time as well as in operations, and repeat the measurement when the software or the hardware changes.
+**To remember.** Measure the gain of a change in time as well as in operations, and repeat the measurement when the software or the hardware changes.
 
 ### When the ranking reverses
 
@@ -470,13 +507,13 @@ Lecture 0.1 §4 quotes the experience of Hugging Face that a choice that hurts a
 
 One comparison of curated data did transfer (box below), but it is a single case. A rate exists only for small targets, DataDecide’s four in five for a target of one billion parameters. As of December 2026 we found no decision accuracy for a larger target.
 
-Test the decisions that would be most expensive to get wrong close to the final size, because a small-scale ranking can reverse and its reliability above one billion parameters is unmeasured.
+**To remember.** Test the decisions that would be most expensive to get wrong close to the final size, because a small-scale ranking can reverse and its reliability above one billion parameters is unmeasured.
 
 A comparison that transferred across sizes
 
 DatologyAI, which sells the curation that it tested, found at five sizes that its curated data lowered the loss in bits per byte by 11-12% against matched baselines, a relative gain that hardly changed with scale [Data Quality Doesn’t Wash Out, ¶11]. The gain did not hold for every task: on Natural Questions and on TriviaQA with short answers, the curated models were worse than their baselines at all three scales [Data Quality Doesn’t Wash Out, ¶107] at which these were tested.
 
-Check transfer for each task separately, because a gain in the average loss can hold across sizes while single tasks lose.
+**To remember.** Check transfer for each task separately, because a gain in the average loss can hold across sizes while single tasks lose.
 
 ## 7. A plan of experiments
 
@@ -505,31 +542,45 @@ The model is dense, with 7 billion parameters, trained on 5.93 trillion tokens l
 | Data for the last stage, by short runs from a checkpoint (see Lecture 2.3 §5) | the 7B model, 10B tokens each                                                 |    5 |                 0.84% |
 | **Total**                                                                     |                                                                               |  126 |              **8.4%** |
 
-Each row is calculated in the same way. The architecture row trains 15 models of one billion parameters on 45 billion tokens each, which costs 1.6% of the main run.One row of the plan \| 15 runs × 6 × 1 billion × 45 billion = 4.1 × 10²¹ \| Final run: 6 × 7 billion × 5.93 trillion = 2.5 × 10²³ \| Share: 1.6% In the scaling study, the tokens are a multiple of the size, so the cost grows with the square of the size, and the four runs of the largest model account for most of the 2.1%.The scaling study \| Squares of the sizes: 0.19² + 0.37² + 0.76² + 1.3² = 2.44 billion² \| Tokens per parameter: 20 + 40 + 100 + 200 = 360 \| 6 × 360 × 2.44 billion² = 5.3 × 10²¹, or 2.1% of the final run
+Each row is calculated in the same way. The architecture row trains 15 models of one billion parameters on 45 billion tokens each, which costs 1.6% of the main run. In the scaling study, the tokens are a multiple of the size, so the cost grows with the square of the size, and the four runs of the largest model account for most of the 2.1%.
 
-The plan spends most on the decisions that are most expensive to get wrong, the architecture and the data, and least on the screen, which only rules out poor options. Its weak points follow from §6. With three seeds, the comparisons detect only differences of 5 to 8 points in accuracy (§6), so the plan relies on continuous measures. All proxies except the data confirmation and the short runs train at 200 tokens per parameter or fewer, most of them at 100 or fewer, against 850 in the main run, so they cannot show an effect that grows or reverses over a long run. Every comparison rests on one size. A ladder of 0.5B, 1B, and 2B for one option, at 45 tokens per parameter with three seeds each, would cost 1.7% of the main run, and for all five architecture options 8.5%, as much as the whole plan.Three sizes for one design \| 3 runs × 6 × 45 × (0.5² + 1² + 2²) billion² = 4.3 × 10²¹ \| Share of the final run: 1.7% \| Five designs: 8.5% A small team can therefore afford a ladder for one or two decisions.
+> **Calculation.** One row of the plan: 15 runs × 6 × 1 billion × 45 billion = 4.1 × 10²¹; Final run: 6 × 7 billion × 5.93 trillion = 2.5 × 10²³; Share: 1.6%
 
-Spend the experiments on the decisions that would be most costly to get wrong, and use a ladder of sizes for the one or two that matter most.
+> **Calculation.** The scaling study: Squares of the sizes: 0.19² + 0.37² + 0.76² + 1.3² = 2.44 billion²; Tokens per parameter: 20 + 40 + 100 + 200 = 360; 6 × 360 × 2.44 billion² = 5.3 × 10²¹, or 2.1% of the final run
+
+The plan spends most on the decisions that are most expensive to get wrong, the architecture and the data, and least on the screen, which only rules out poor options. Its weak points follow from §6. With three seeds, the comparisons detect only differences of 5 to 8 points in accuracy (§6), so the plan relies on continuous measures. All proxies except the data confirmation and the short runs train at 200 tokens per parameter or fewer, most of them at 100 or fewer, against 850 in the main run, so they cannot show an effect that grows or reverses over a long run. Every comparison rests on one size. A ladder of 0.5B, 1B, and 2B for one option, at 45 tokens per parameter with three seeds each, would cost 1.7% of the main run, and for all five architecture options 8.5%, as much as the whole plan. A small team can therefore afford a ladder for one or two decisions.
+
+> **Calculation.** Three sizes for one design: 3 runs × 6 × 45 × (0.5² + 1² + 2²) billion² = 4.3 × 10²¹; Share of the final run: 1.7%; Five designs: 8.5%
+
+**To remember.** Spend the experiments on the decisions that would be most costly to get wrong, and use a ladder of sizes for the one or two that matter most.
 
 ### Planned and actual cost
 
-The few published accounts of real projects report much higher costs, in GPU-hours rather than operations. For SmolLM3, a model of 3 billion parameters, Hugging Face reports that ablations and debugging took 161,280 GPU-hours, against 276,480 for the main training run [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’], or 58% of it.Ablations and debugging of SmolLM3 \| 161,280 ÷ 276,480 = 58% The team ran over 100 ablations across SmolLM3’s development [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’]. Those for pretraining, the part comparable with the plan, took 69,120 GPU-hours [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’], a quarter of the main run.Pretraining ablations of SmolLM3 \| 69,120 ÷ 276,480 = 25%
+The few published accounts of real projects report much higher costs, in GPU-hours rather than operations. For SmolLM3, a model of 3 billion parameters, Hugging Face reports that ablations and debugging took 161,280 GPU-hours, against 276,480 for the main training run [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’], or 58% of it. The team ran over 100 ablations across SmolLM3’s development [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’]. Those for pretraining, the part comparable with the plan, took 69,120 GPU-hours [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’], a quarter of the main run.
 
-For Olmo 3, Morrison et al. counted all development, post-training included: development, with its experiments, failed runs, and ablations, made up 82.2% of the compute [Morrison et al. 2026, Abstract], out of 8.34M GPU-hours for all stages from pretraining to post-training [Morrison et al. 2026, Figure 1]. Development thus cost about 4.6 times the final runs (all runs together 5.6 times, the figure of Lecture 0.1 §2), and in pretraining alone, with 2,789,689 GPU-hours of development against 1,284,762 for the final runs [Morrison et al. 2026, Table 5], about 2.2 times.Development of Olmo 3 against its final runs \| All stages: 82.2 ÷ 17.8 = 4.6 \| All runs together: 100 ÷ 17.8 = 5.6 \| Pretraining: 2,789,689 ÷ 1,284,762 = 2.2
+> **Calculation.** Ablations and debugging of SmolLM3: 161,280 ÷ 276,480 = 58%
+
+> **Calculation.** Pretraining ablations of SmolLM3: 69,120 ÷ 276,480 = 25%
+
+For Olmo 3, Morrison et al. counted all development, post-training included: development, with its experiments, failed runs, and ablations, made up 82.2% of the compute [Morrison et al. 2026, Abstract], out of 8.34M GPU-hours for all stages from pretraining to post-training [Morrison et al. 2026, Figure 1]. Development thus cost about 4.6 times the final runs (all runs together 5.6 times, the figure of Lecture 0.1 §2), and in pretraining alone, with 2,789,689 GPU-hours of development against 1,284,762 for the final runs [Morrison et al. 2026, Table 5], about 2.2 times.
+
+> **Calculation.** Development of Olmo 3 against its final runs: All stages: 82.2 ÷ 17.8 = 4.6; All runs together: 100 ÷ 17.8 = 5.6; Pretraining: 2,789,689 ÷ 1,284,762 = 2.2
 
 The planned 8% and these accounts differ in what they count. The plan counts the operations of planned pretraining experiments for one model, and its rows are smaller than in practice: for the data of mathematics alone, Olmo 3 made 80 short runs from a checkpoint (see Lecture 2.3 §5), where the plan has five for all data. The accounts count GPU-hours of whole projects, including runs that failed, debugging, restarts, experiments repeated after a surprise, and later stages. Both accounts concern open models of at most 32 billion parameters, and as of December 2026 we found no such account for a frontier model.
 
-Expect real development to cost several times a written plan of experiments, and give the unplanned work, failures, debugging, and repetitions, a budget of its own.
+**To remember.** Expect real development to cost several times a written plan of experiments, and give the unplanned work, failures, debugging, and repetitions, a budget of its own.
 
 The plan in detail
 
 The choices behind the rows follow the earlier sections. The scaling study uses the four sizes of Bhagia et al. (§3). With at most 200 tokens per parameter it still extrapolates in the ratio, against the advice of §4. The screening proxy matches the setting of DataDecide, 150M parameters at 100 tokens per parameter, although Beam’s team, whose ladder ran from about 300M parameters to 6B, below a target of 23B active parameters [Team et al. 2026c, Section 2.1 Recipe, ‘Scaling Ladder and Ablations’], saw little signal in models with less than 0.5B active parameters [Team et al. 2026c, Section 2.1 Recipe, ‘Scaling Ladder and Ablations’].
 
-For the loss, the plan assumes a standard deviation of 0.002 nats per run. Porian et al. trained the smaller models of their grid with seven seeds, tuned settings, and $20N$ tokens each [Porian et al. 2024, Appendix D Additional data analysis details, ‘Estimating loss noise’] and chose $0.002$ by a heuristic wherever the loss is below $3$ [Porian et al. 2024, Appendix D Additional data analysis details, ‘Estimating loss noise’], on one data set and at 20 tokens per parameter, where the variation seems to level off near the sampling error [Porian et al. 2024, Appendix D Additional data analysis details, ‘Estimating loss noise’] of their validation set. On their second data set they let the value fall from $0.1$ at a loss of $6$ to $0.01$ at a loss of $3$ [Porian et al. 2024, Appendix D Additional data analysis details, ‘Estimating loss noise’], five times the plan’s value near the losses of its proxies. With the plan’s value, three seeds of each option detect a difference of about 0.008 nats by the rule of Lecture 1.4 §7, or 0.005 if the standard deviation is known. At the architecture proxy these correspond to about 8% and 5% of compute on the Marin law of §2, which was fitted to mixtures of experts on other data.The smallest difference in loss, three pairs \| Standard deviation of the difference: 0.002 × √2 = 0.0028 nats \| Rule of Lecture 1.4 §7: 0.0028 × √8 = 0.008 nats, and 0.0028 × √(8 ÷ 3) = 0.0046 if it is known \| One run costs 2.7 × 10²⁰ operations, at which the reducible loss on the Marin law, 88.9 × C^−0.0941, is 1.06 \| In compute: 8% and 5% The plan can thus confirm gains near Beam’s threshold of 5% only in the better case. For accuracy, the plan assumes DataDecide’s worst case of 2 points per run at every size, which gives the limits of §6.
+For the loss, the plan assumes a standard deviation of 0.002 nats per run. Porian et al. trained the smaller models of their grid with seven seeds, tuned settings, and $20N$ tokens each [Porian et al. 2024, Appendix D Additional data analysis details, ‘Estimating loss noise’] and chose $0.002$ by a heuristic wherever the loss is below $3$ [Porian et al. 2024, Appendix D Additional data analysis details, ‘Estimating loss noise’], on one data set and at 20 tokens per parameter, where the variation seems to level off near the sampling error [Porian et al. 2024, Appendix D Additional data analysis details, ‘Estimating loss noise’] of their validation set. On their second data set they let the value fall from $0.1$ at a loss of $6$ to $0.01$ at a loss of $3$ [Porian et al. 2024, Appendix D Additional data analysis details, ‘Estimating loss noise’], five times the plan’s value near the losses of its proxies. With the plan’s value, three seeds of each option detect a difference of about 0.008 nats by the rule of Lecture 1.4 §7, or 0.005 if the standard deviation is known. At the architecture proxy these correspond to about 8% and 5% of compute on the Marin law of §2, which was fitted to mixtures of experts on other data. The plan can thus confirm gains near Beam’s threshold of 5% only in the better case. For accuracy, the plan assumes DataDecide’s worst case of 2 points per run at every size, which gives the limits of §6.
+
+> **Calculation.** The smallest difference in loss, three pairs: Standard deviation of the difference: 0.002 × √2 = 0.0028 nats; Rule of Lecture 1.4 §7: 0.0028 × √8 = 0.008 nats, and 0.0028 × √(8 ÷ 3) = 0.0046 if it is known; One run costs 2.7 × 10²⁰ operations, at which the reducible loss on the Marin law, 88.9 × C^−0.0941, is 1.06; In compute: 8% and 5%
 
 The two checks of the final recipe have one run per option. They can catch a large regression, but they cannot confirm a gain.
 
-State the noise that a plan assumes for each measure and each size, because the detectable differences, and with them the value of each row, follow from it.
+**To remember.** State the noise that a plan assumes for each measure and each size, because the detectable differences, and with them the value of each row, follow from it.
 
 ## 8. Summary
 
@@ -595,7 +646,7 @@ The laws and studies of this lecture are papers and technical reports, mostly re
 - **Few independent tests.** The refit of the Chinchilla law by Besiroglu et al. is the clearest independent re-analysis, and it had to read the data from a figure. The forecasts of §2 were made and checked by the teams that trained the models, and only Delphi’s second forecast is described by its author as registered before the run, without a date. The earliest record of Marin’s that we found is an issue dated two days after the start.
 - **Counted in operations.** Almost all laws count operations, and serving is counted at the price of training unless a model of costs is added (§4).
 
-Treat every statement about frontier scale in this lecture as an extension of results from much smaller models, tested by the teams themselves.
+**To remember.** Treat every statement about frontier scale in this lecture as an extension of results from much smaller models, tested by the teams themselves.
 
 ## Further reading
 

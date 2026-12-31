@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f0-2-reference-architecture/ · Version 0.15 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture describes the systems with which large language models are trained, evaluated, and served: the scheduler, the trainer, the data platform, the storage, the evaluation service, the serving fleet, and the services around them. It explains how each works in outline and how they depend on each other. A reference architecture is a general plan of such systems, which represents no particular organisation. Select a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked examples and one formula), or Research (adds one derivation, on the amount of data that must be in flight to use the full bandwidth of a long-distance link). Folded boxes contain comparisons, tables, and further examples, and the text can be understood without them. Terms with a dotted underline show a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. Lecture 0.1 describes the stages of a model’s life and is recommended as preparation.*
+Text in square brackets, such as [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture describes the systems with which large language models are trained, evaluated, and served: the scheduler, the trainer, the data platform, the storage, the evaluation service, the serving fleet, and the services around them. It explains how each works in outline and how they depend on each other. A reference architecture is a general plan of such systems, which represents no particular organisation. Select a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked examples and one formula), or Research (adds one derivation, on the amount of data that must be in flight to use the full bandwidth of a long-distance link). Folded boxes contain comparisons, tables, and further examples, and the text can be understood without them. Lecture 0.1 describes the stages of a model’s life and is recommended as preparation.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ A fault in one system often becomes visible in another. A trainer waits because 
 
 **Outline.** The background explains three terms: the job, the interface, and the checkpoint. §1 gives an overview of a stack. §2 describes the main systems one after another, and §3 shows how they work together during a run. §4 asks what two systems have to agree on, and §5 examines one interface in depth. §6 treats what changes with scale, and §7 how a team builds a stack and locates its faults.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running examples.
-
-For each system of a stack, learn three things: its function, what it needs from the others, and how its failure appears to them. The cause of a fault often lies in another system than the one in which it is noticed.
+**To remember.** For each system of a stack, learn three things: its function, what it needs from the others, and how its failure appears to them. The cause of a fault often lies in another system than the one in which it is noticed.
 
 ## Background: jobs, interfaces, and checkpoints
 
@@ -31,7 +30,7 @@ A *run* is the training of one model as the team plans it. The machines execute 
 
 Each machine is a *node*, one server with its accelerators, usually eight GPUs (some papers call it a host). On each GPU runs one *process*, and the processes are numbered, so that each knows its share of the work. This number is called the rank. A job on 48 nodes with eight GPUs each thus has 384 processes, which exchange data over the network. One update of the weights is a *step*. All processes take part in every step.
 
-A training job is one computation that is divided over many processes. It differs in this from a service, whose machines work independently of each other.
+**To remember.** A training job is one computation that is divided over many processes. It differs in this from a service, whose machines work independently of each other.
 
 ### Components and interfaces
 
@@ -39,17 +38,19 @@ The systems of a stack are developed by different teams, or come from different 
 
 **An example.** The data platform converts text into tokens, stores each as a number, and writes the numbers one after another into files. The trainer reads these files. The two systems need not know how the other works, and either can be replaced, as long as both follow the same contract. The contract states how many bytes a number occupies. If the data platform writes 4 bytes for each token and the trainer reads 2, the file opens without an error, and the model is trained on meaningless numbers. The format alone is not sufficient either. The file can be in the right format and still be incomplete, outdated, or prepared for another tokenizer.
 
-An interface is more than a file format. Verify also that the object is complete, recent enough, and intended for this model.
+**To remember.** An interface is more than a file format. Verify also that the object is complete, recent enough, and intended for this model.
 
 ### What a checkpoint contains
 
 The third term is the object that connects most systems of a stack. A training checkpoint is the state of a run, saved so that the run can resume after an interruption. The *weights* are the parameters of the model, and they are only one part of this state. The optimiser, the algorithm that updates the weights, maintains further values for every parameter, called the optimiser state. The checkpoint also records the position that the run has reached in its data. Without these parts training could be restarted from the weights, but it would not continue in the same way.
 
-**A worked size.** Llama 3 405B has 405 billion parameters. In a common configuration the optimiser state holds three values of 4 bytes for each of them: a copy of the weight in higher precision, and two running averages of its gradient and squared gradient (see Lecture 1.1 §3). These alone occupy about 4.9 TB. Inference, the use of the finished model, requires only the weights. At 2 bytes per parameter these are about 810 GB, one sixth as much.Two sizes of the same model \| Optimiser state: 405 billion × 3 × 4 bytes = 4.86 TB \| Weights: 405 billion × 2 bytes = 810 GB \| 4.86 TB ÷ 810 GB = 6 (During training the GPUs hold more, about 16 bytes per parameter, see Lecture 1.1 §3.)
+**A worked size.** Llama 3 405B has 405 billion parameters. In a common configuration the optimiser state holds three values of 4 bytes for each of them: a copy of the weight in higher precision, and two running averages of its gradient and squared gradient (see Lecture 1.1 §3). These alone occupy about 4.9 TB. Inference, the use of the finished model, requires only the weights. At 2 bytes per parameter these are about 810 GB, one sixth as much. (During training the GPUs hold more, about 16 bytes per parameter, see Lecture 1.1 §3.)
+
+> **Calculation.** Two sizes of the same model: Optimiser state: 405 billion × 3 × 4 bytes = 4.86 TB; Weights: 405 billion × 2 bytes = 810 GB; 4.86 TB ÷ 810 GB = 6
 
 The smaller form is called an exported checkpoint in this lecture. The two also differ in layout. A training checkpoint consists of many files, because each process of the training job writes its own part, whereas an exported checkpoint is arranged so that other systems can read it.
 
-A training checkpoint is several times larger than the weights, so transfer only the weights to a reader that requires nothing else.
+**To remember.** A training checkpoint is several times larger than the weights, so transfer only the weights to a reader that requires nothing else.
 
 ## 1. Overview of a stack
 
@@ -69,7 +70,7 @@ SmolLM3 has 3 billion parameters. Hugging Face trained it on 384 GPUs in 48 node
 
 The team also had to connect these functions. The list contains two such connections: a save triggers an upload, and a save triggers an evaluation. On the first day of the run a third connection failed, the one between the storage and the trainer. §7 describes how the team identified the fault.
 
-Even a small run requires scheduling, storage, checkpointing, evaluation, and records, but most of these functions can be covered by existing tools.
+**To remember.** Even a small run requires scheduling, storage, checkpointing, evaluation, and records, but most of these functions can be covered by existing tools.
 
 ### The reference architecture of a large stack
 
@@ -85,7 +86,7 @@ Figure 1 shows such a stack as nine components in three groups, listed here from
 
 The labels on the arrows name twelve interfaces. They show for each component what it receives and what it delivers, for example data, checkpoints, or weights. The panels of Figure 1 name the lectures that treat each component.
 
-To understand an unfamiliar stack, assign each of its systems to one of three groups: shared infrastructure, model production and serving, or evaluation and tracking. A group that remains empty points to a function that nobody has taken over.
+**To remember.** To understand an unfamiliar stack, assign each of its systems to one of three groups: shared infrastructure, model production and serving, or evaluation and tracking. A group that remains empty points to a function that nobody has taken over.
 
 What six organisations have published
 
@@ -113,7 +114,7 @@ Three limitations apply to the table.
 
 Of Google DeepMind we found only the documentation of a platform for packaging, running, and tracking experiments [XManager README, XManager: A framework for managing machine learning experiments 🧑‍🔬]. For xAI, and for the stacks of Anthropic and OpenAI as a whole, there is no comparable description among the texts that we hold.
 
-None of the six organisations has described its complete stack, and the absence of a component from a paper does not imply that the organisation lacks it.
+**To remember.** None of the six organisations has described its complete stack, and the absence of a component from a paper does not imply that the organisation lacks it.
 
 ### Where to separate two components
 
@@ -123,7 +124,7 @@ In our view two functions should be separated when they require different machin
 
 **An example: evaluation on older machines.** ByteDance evaluates its checkpoints outside the training cluster, and the first criterion applies. Training requires the newest GPUs with the fastest interconnect, whereas evaluations “run effectively on older, more cost-efficient hardware” [Chen et al. 2026 (OSDI), Section 3 Cross-DCCompanion Evaluation]. Small evaluation jobs would also fragment the large groups of free machines that training requires [Chen et al. 2026 (OSDI), Section 3 Cross-DCCompanion Evaluation]. The separation has a cost, however. Every checkpoint to be evaluated must now be transferred from one cluster to the other, which at ByteDance is often located in a different data centre [Chen et al. 2026 (OSDI), Section 3 Cross-DCCompanion Evaluation]. The decision kept the newest GPUs available for training, and it created the slow transfer that §5 examines.
 
-Separate two functions when they require different machines, serve different users, or change at a different pace. Each separation creates an interface that has to be maintained.
+**To remember.** Separate two functions when they require different machines, serve different users, or change at a different pace. Each separation creates an interface that has to be maintained.
 
 ## 2. The main systems
 
@@ -158,7 +159,7 @@ Machines are the most expensive resource of a stack, and many teams want them at
 
 **Limits and failures.** The scheduler knows that a process exists, but not whether it advances. A job whose processes wait for each other forever appears healthy to it, unless the trainer or a monitor reports the lack of progress. The scheduler itself is limited by the state that it has to maintain about all nodes and jobs (§6). If it fails, running jobs usually continue, but no new job starts and no failed one is replaced. Lecture 5.5 treats queues, placement, and sharing in detail.
 
-A scheduler restores machines, and not the state of a training run. A job can be restarted automatically only if its trainer finds and loads the last complete checkpoint without help. Test this before a long run.
+**To remember.** A scheduler restores machines, and not the state of a training run. A job can be restarted automatically only if its trainer finds and loads the last complete checkpoint without help. Test this before a long run.
 
 Quotas and the place of the data at Meta
 
@@ -168,7 +169,7 @@ Meta’s scheduler MAST shows how two of these rules work in practice.
 
 **The place of the data.** The scheduler considers the free machines and the place of the data together. For a job that is submitted for the first time, if no region has both the data and the right hardware, the data are moved, and the job waits for them [Choudhury et al. 2024 (MAST), Section 3.1 Context of Data Placement]. In Meta’s production data, only a small part of these first-time jobs required such a transfer [Choudhury et al. 2024 (MAST), Section 3.1 Context of Data Placement].
 
-Before you submit a job with new data, find out whether the data are stored where suitable machines are, because the job may otherwise wait until they have been moved.
+**To remember.** Before you submit a job with new data, find out whether the data are stored where suitable machines are, because the job may otherwise wait until they have been moved.
 
 ### The trainer
 
@@ -182,17 +183,21 @@ The trainer performs the computation for which the other systems exist. It reads
 4.  **Exchange.** The copies have seen different data, so their gradients differ. They are averaged over all copies in an all-reduce, an operation in which all processes take part and after which all have the same result. This requires the network between the nodes.
 5.  **Update.** The optimiser changes the weights. All copies apply the same average, and therefore remain identical.
 
-**The step of SmolLM3.** The team trained 192 copies of the model, each divided over two GPUs of the same node [Hugging Face, Smol Training Playbook, Optimizing Training Throughput, ‘Finding the Optimal Parallelism Configuration’], which gives the 384 GPUs. In each step every copy processed three sequences of 4,096 tokens, so that a batch contained about 2.3 million tokens [Hugging Face, Smol Training Playbook, Optimizing Training Throughput, ‘Finding the Optimal Parallelism Configuration’]. The team expected a throughput of 13,500 to 14,000 tokens per second [Hugging Face, Smol Training Playbook, Staying the Course, ‘Training Monitoring: Beyond Loss Curves’]. We read this as a value for each GPU, because the team compared its configurations in this unit [Hugging Face, Smol Training Playbook, Optimizing Training Throughput, ‘Finding the Optimal Parallelism Configuration’], and because only then do the 11 trillion tokens of the run fit into a month. Without any interruption they would take about 24 days. One step then took less than half a second.One step of SmolLM3 \| Batch: 192 copies × 3 sequences × 4,096 tokens = 2.36 million tokens \| All GPUs: 384 × 13,750 tokens per second = 5.28 million tokens per second \| One step: 2.36 million ÷ 5.28 million = 0.45 s \| The whole run: 11 trillion tokens ÷ 5.28 million per second = 24 days In this time all 384 processes had to read their data, compute, and exchange their results.
+**The step of SmolLM3.** The team trained 192 copies of the model, each divided over two GPUs of the same node [Hugging Face, Smol Training Playbook, Optimizing Training Throughput, ‘Finding the Optimal Parallelism Configuration’], which gives the 384 GPUs. In each step every copy processed three sequences of 4,096 tokens, so that a batch contained about 2.3 million tokens [Hugging Face, Smol Training Playbook, Optimizing Training Throughput, ‘Finding the Optimal Parallelism Configuration’]. The team expected a throughput of 13,500 to 14,000 tokens per second [Hugging Face, Smol Training Playbook, Staying the Course, ‘Training Monitoring: Beyond Loss Curves’]. We read this as a value for each GPU, because the team compared its configurations in this unit [Hugging Face, Smol Training Playbook, Optimizing Training Throughput, ‘Finding the Optimal Parallelism Configuration’], and because only then do the 11 trillion tokens of the run fit into a month. Without any interruption they would take about 24 days. One step then took less than half a second. In this time all 384 processes had to read their data, compute, and exchange their results.
+
+> **Calculation.** One step of SmolLM3: Batch: 192 copies × 3 sequences × 4,096 tokens = 2.36 million tokens; All GPUs: 384 × 13,750 tokens per second = 5.28 million tokens per second; One step: 2.36 million ÷ 5.28 million = 0.45 s; The whole run: 11 trillion tokens ÷ 5.28 million per second = 24 days
 
 **Why one process stops all.** The exchange in part 4 cannot finish until every process has contributed. If one process ends, or its node fails, the others wait in the all-reduce, until a time limit ends the job. They cannot simply continue without it, because the members of the exchange and their shares of the work were fixed at the start. The report on Llama 3 states that with synchronous training the failure of one GPU can force the whole job to start again [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…]. When the job ends, the contents of the GPU memory are lost on all nodes, also those of the copies that were intact. The restart therefore begins from the last checkpoint, and all steps since then are computed again. Methods that keep more of the state exist, but they need preparation (see Lecture 5.2 §5 and Lecture 5.3 §5).
 
-A slow process has a similar effect. The others wait for it in every step, and the whole job advances at its speed. Such a process is called a straggler. During the tests of Hugging Face, one overheated node was sufficient to reduce the speed of an exchange, when it was extended from 14 to 16 nodes, from 350 to 100 GB per second [Hugging Face, Smol Training Playbook, Building Resilient Training Systems, ‘Node Health Monitoring and Replacement’]. If one of 48 nodes needs 10% more time for each step, the job loses as much as if more than four nodes were missing.One slow node of 48 \| Every step takes 1.1 times as long, so the job reaches 1 ÷ 1.1 = 91% of its speed \| 48 nodes × (1 − 1 ÷ 1.1) = 4.4 nodes
+A slow process has a similar effect. The others wait for it in every step, and the whole job advances at its speed. Such a process is called a straggler. During the tests of Hugging Face, one overheated node was sufficient to reduce the speed of an exchange, when it was extended from 14 to 16 nodes, from 350 to 100 GB per second [Hugging Face, Smol Training Playbook, Building Resilient Training Systems, ‘Node Health Monitoring and Replacement’]. If one of 48 nodes needs 10% more time for each step, the job loses as much as if more than four nodes were missing.
+
+> **Calculation.** One slow node of 48: Every step takes 1.1 times as long, so the job reaches 1 ÷ 1.1 = 91% of its speed; 48 nodes × (1 − 1 ÷ 1.1) = 4.4 nodes
 
 **What it needs and what it delivers.** From the scheduler the trainer needs all its nodes at once, and information about the other processes. From the data platform it needs the next batch before the present step ends, and from the storage a quick answer when it saves or loads a checkpoint. The network between its nodes has to carry the exchange of every step. It delivers checkpoints, and a continuous series of metrics: the loss, the throughput, and the size of the gradients. The loss shows whether the model learns, and the throughput whether the machines are used. Neither shows a fault that makes the model learn less well while the loss still falls. This is one reason for a separate evaluation service.
 
 In reinforcement learning (RL), in which a model learns from its own scored answers, the trainer has two further partners: machines that generate the answers and receive the new weights, and often sandboxes in which the answers are tested (see Lecture 6.5 §1).
 
-A synchronous trainer is as fast as its slowest process and as reliable as all its nodes together. Watch the time of each step on every node, and not only the average, because one node determines the speed of all.
+**To remember.** A synchronous trainer is as fast as its slowest process and as reliable as all its nodes together. Watch the time of each step on every node, and not only the average, because one node determines the speed of all.
 
 ### The data platform
 
@@ -206,7 +211,7 @@ A model learns from what the data platform delivers, and the trainer cannot chec
 
 **Its connection with the scheduler.** Data have a place, and a job can run efficiently only near them. A scheduler that knows where the data are can place the job beside them, or have the data moved before the job starts.
 
-Late data reduce the throughput and are noticed at once, whereas wrong data give no alarm. Inspect some batches exactly as the trainer receives them before a long run.
+**To remember.** Late data reduce the throughput and are noticed at once, whereas wrong data give no alarm. Inspect some batches exactly as the trainer receives them before a long run.
 
 ### The storage system and the checkpoint store
 
@@ -222,7 +227,7 @@ Speed, size, and price cannot all be good at once, so most stacks combine severa
 
 **How it fails.** A storage system can stop entirely, which is noticed at once. More difficult to recognise is a store that is full, or slow for some of its users because of others. Other systems then only appear slow themselves: a trainer pauses at each checkpoint, or a loader delivers late. Lecture 5.5 §5 treats the storage of a whole cluster, and Lecture 5.2 the writing of checkpoints.
 
-Ask of every file which tier holds it, who may delete it, and whether a second copy exists. A disk inside a node is lost with the node.
+**To remember.** Ask of every file which tier holds it, who may delete it, and whether a second copy exists. A disk inside a node is lost with the node.
 
 ### The evaluation service
 
@@ -236,7 +241,7 @@ The service can detect faults that the metrics of the trainer do not show. In th
 
 **How it fails.** The service fails in ways that are easily overlooked. If a result is missing, no alarm is raised, and this looks the same as a good result. If the service is slow, the training continues on a damaged model until the score arrives. If a question set or a grading rule has been changed, the score moves although the model has not.
 
-Treat a missing score as an alarm, and record the version of the evaluation with every score. The time between a checkpoint and its score is time in which a fault in the model remains undetected.
+**To remember.** Treat a missing score as an alarm, and record the version of the evaluation with every score. The time between a checkpoint and its score is time in which a fault in the model remains undetected.
 
 ### The serving fleet
 
@@ -250,7 +255,7 @@ A finished model earns its cost only when it answers requests. The *serving flee
 
 In reinforcement learning the answers from which the model learns are generated by similar machines and engines, so Figure 1 assigns them to the same component. Their user is the trainer, and their weights change every few steps (§4).
 
-A fleet consists of independent replicas, so a failure costs a part of the capacity. A trainer is one computation, so a failure costs the time of all its nodes. Plan spare capacity for the first, and fast restarts for the second.
+**To remember.** A fleet consists of independent replicas, so a failure costs a part of the capacity. A trainer is one computation, so a failure costs the time of all its nodes. Plan spare capacity for the first, and fast restarts for the second.
 
 ### The sandbox service
 
@@ -260,13 +265,13 @@ A request to such a service resembles a small job: it names the installed softwa
 
 A failed sandbox does not stop the trainer or the evaluation. It leaves one answer without a valid grade. Whether this counts as a failure of the model or is discarded has to be decided in advance, because it changes the score and what the model learns (see Lecture 6.4 §4, which also treats isolation).
 
-Record for every executed answer whether the code failed or the sandbox failed. Otherwise a fault of the infrastructure is counted as a fault of the model.
+**To remember.** Record for every executed answer whether the code failed or the sandbox failed. Otherwise a fault of the infrastructure is counted as a fault of the model.
 
 Sandboxes at DeepSeek in numbers
 
 A request to DeepSeek’s platform states the type of the sandbox, the image with the installed software, limits for processors, memory, and lifetime, and the rules for access to the network [Huang et al. 2026j, Section 2.1 SDK Entry Point]. A single training or evaluation job may request up to 32,000 sandboxes [Huang et al. 2026j, Section 1 Introduction], and one unit of the platform, with nearly 160 CPU nodes [Huang et al. 2026j, Section 2.4 Deployment Scale], holds up to about 380,000 at the same time [Huang et al. 2026j, Section 2.4 Deployment Scale].
 
-Plan a sandbox service for its peak: how many sandboxes are open at once, and how much memory they keep while they wait.
+**To remember.** Plan a sandbox service for its peak: how many sandboxes are open at once, and how much memory they keep while they wait.
 
 ### The research control plane
 
@@ -276,7 +281,7 @@ Poolside describes such a system in detail. Every job is started by registering 
 
 The other systems work without it, so its failure is noticed late: when a result cannot be reproduced, or when nobody can say which models were trained on a faulty file. A small team can begin with a file for each run (see Lecture 9.1 §2). The relation to the scheduler should be clear. The scheduler knows jobs and nodes, and the research control plane knows runs and their meaning. One run may consist of many jobs, because each restart is a new one.
 
-Let the same action start a job and create its record. A record that is written afterwards is often incomplete.
+**To remember.** Let the same action start a job and create its record. A record that is written afterwards is often incomplete.
 
 ## 3. SmolLM3: one training run across the systems
 
@@ -290,7 +295,7 @@ SmolLM3 did not wait in a queue, because its 48 nodes were reserved for the enti
 
 The data also had to be in place. After the first launch and its difficulties with the shared store, which §7 describes, the run was launched again, and each node now held its own copy of the dataset, about 24 TB [Hugging Face, Smol Training Playbook, Scaling Surprises, ‘Mystery \#1—The Vanishing Throughput’], on its local disks. The trainer no longer depended on the shared store for its data. In exchange, every node now contained something that a new node would lack.
 
-Before a run, list what a node must have in order to take part: working GPUs, the software, and the data. A replacement node needs all of it too.
+**To remember.** Before a run, list what a node must have in order to take part: working GPUs, the software, and the data. A replacement node needs all of it too.
 
 ### The normal state
 
@@ -302,7 +307,7 @@ Once the run has started, the systems work at three rhythms.
 
 The rhythm determines how urgent a failure is. If the data loader stops, the GPUs are idle within seconds. If the remote store fails, the training continues, but from then on a failure of a node costs more, because the last safe checkpoint becomes older. If the evaluation stops, nothing happens at all, until a fault in the model remains undetected.
 
-Ask of each system how long the run can continue without it. The answer ranges from seconds for the data loader to weeks for the records, and it determines how quickly its failure has to be repaired.
+**To remember.** Ask of each system how long the run can continue without it. The answer ranges from seconds for the data loader to weeks for the records, and it determines how quickly its failure has to be repaired.
 
 ### A node fails
 
@@ -318,23 +323,27 @@ Between the failure and the recovery, four systems act one after another, in fiv
 4.  **Storage.** All nodes load the last complete checkpoint, here the one of hour 4.
 5.  **Trainer.** It continues at the recorded position in the data. The steps between hour 4 and the failure are computed a second time, because their result was only in the memory of the GPUs.
 
-The team of SmolLM3 removed the slowest of these parts. It kept a spare node in its reservation, on which the dataset was already loaded [Hugging Face, Smol Training Playbook, Scaling Surprises, ‘Mystery \#1—The Vanishing Throughput’]. Until it was needed, the node ran evaluations and development jobs [Hugging Face, Smol Training Playbook, Scaling Surprises, ‘Mystery \#1—The Vanishing Throughput’]. In our example this reduces the loss from 3 h 05 min to 1 h 35 min.Time lost after the failure in the example \| With the spare node: 10 min detection + 15 min restart + 70 min of repeated steps = 95 min, or 608 GPU-hours on 384 GPUs \| Without it: 95 min + 90 min for copying the data = 185 min, or 1,184 GPU-hours With the spare node, the repeated steps are the largest part. They depend on the checkpoint interval, so the next improvement would be to save more often, and not to restart faster.
+The team of SmolLM3 removed the slowest of these parts. It kept a spare node in its reservation, on which the dataset was already loaded [Hugging Face, Smol Training Playbook, Scaling Surprises, ‘Mystery \#1—The Vanishing Throughput’]. Until it was needed, the node ran evaluations and development jobs [Hugging Face, Smol Training Playbook, Scaling Surprises, ‘Mystery \#1—The Vanishing Throughput’]. In our example this reduces the loss from 3 h 05 min to 1 h 35 min. With the spare node, the repeated steps are the largest part. They depend on the checkpoint interval, so the next improvement would be to save more often, and not to restart faster.
+
+> **Calculation.** Time lost after the failure in the example: With the spare node: 10 min detection + 15 min restart + 70 min of repeated steps = 95 min, or 608 GPU-hours on 384 GPUs; Without it: 95 min + 90 min for copying the data = 185 min, or 1,184 GPU-hours
 
 The example shows why the systems cannot be improved separately. The spare node belongs to the scheduler, its data to the data platform, and the interval to the trainer and the storage. After the replacement, the evaluations have lost the node on which they ran and need another. Lecture 5.3 treats detection and replacement, and Lecture 5.2 §2 the best interval.
 
-After a failure, add up detection, replacement, data, loading, and repeated steps, and reduce the largest part first. It often belongs to another system than the one that failed.
+**To remember.** After a failure, add up detection, replacement, data, loading, and repeated steps, and reduce the largest part first. It often belongs to another system than the one that failed.
 
 ### A fault that stops nothing
 
 The most expensive fault of the run caused no interruption. After the throughput had been repaired (§7) and the run launched again, it continued for about two days, and nothing in the logs suggested a problem. After about 1 trillion tokens the evaluations showed that the model, with 3 billion parameters, performed worse than its predecessor with 1.7 billion at the same point of the training [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’]. The loss curve had looked fine [Hugging Face, Smol Training Playbook, Staying the Course, ‘Training Monitoring: Beyond Loss Curves’]. The comparison was possible only because checkpoints and scores of the earlier run had been kept.
 
-The team then looked for the difference between the two runs. The changes in architecture and data had been tested in small experiments before the launch, so the suspicion fell on the training software, and first on the division of each copy of the model over two GPUs, which the smaller model had not needed. The team trained a model of the smaller size with and without this division, and the divided one was consistently worse [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’]. Both GPUs had started from the same random numbers, although each holds a different part of the weights and requires its own [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’]. The fault was corrected within a day of its discovery [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’], and the run was started again [Hugging Face, Smol Training Playbook, Staying the Course, ‘Fix and Restart vs. Fix on the Fly’], as we read it from the beginning, since half of the weights had been initialised wrongly [Hugging Face, Smol Training Playbook, Staying the Course, ‘Fix and Restart vs. Fix on the Fly’]. By our estimate the discarded steps had cost about 20,000 GPU-hours. The team counted about 46,000 for the restart and the debugging together [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’] (see Lecture 0.1 §4), about 76 times the failure of a node in our example.Cost of the fault \| Discarded steps: 1 trillion tokens ÷ 5.28 million tokens per second = 53 hours \| 53 h × 384 GPUs = 20,000 GPU-hours \| With the debugging, by the team: 46,080 GPU-hours \| 46,080 ÷ 608 = 76
+The team then looked for the difference between the two runs. The changes in architecture and data had been tested in small experiments before the launch, so the suspicion fell on the training software, and first on the division of each copy of the model over two GPUs, which the smaller model had not needed. The team trained a model of the smaller size with and without this division, and the divided one was consistently worse [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’]. Both GPUs had started from the same random numbers, although each holds a different part of the weights and requires its own [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’]. The fault was corrected within a day of its discovery [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’], and the run was started again [Hugging Face, Smol Training Playbook, Staying the Course, ‘Fix and Restart vs. Fix on the Fly’], as we read it from the beginning, since half of the weights had been initialised wrongly [Hugging Face, Smol Training Playbook, Staying the Course, ‘Fix and Restart vs. Fix on the Fly’]. By our estimate the discarded steps had cost about 20,000 GPU-hours. The team counted about 46,000 for the restart and the debugging together [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’] (see Lecture 0.1 §4), about 76 times the failure of a node in our example.
+
+> **Calculation.** Cost of the fault: Discarded steps: 1 trillion tokens ÷ 5.28 million tokens per second = 53 hours; 53 h × 384 GPUs = 20,000 GPU-hours; With the debugging, by the team: 46,080 GPU-hours; 46,080 ÷ 608 = 76
 
 Three systems took part in finding this fault. The storage had kept the checkpoints, the evaluation service produced the scores, and the records served twice: those of the earlier run gave the standard of comparison, and those of the small experiments made other causes unlikely. The trainer, in which the fault lay, reported nothing.
 
 After this restart, the rest of the month was interrupted only by occasional restarts after failures of nodes [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’]. What remains at the end of a run is the final checkpoint, the scores, and the record from which both can be explained.
 
-Keep the checkpoints and scores of earlier runs, evaluated at the same points of the training. Without a comparison, a model that learns too slowly looks like one that learns.
+**To remember.** Keep the checkpoints and scores of earlier runs, evaluated at the same points of the training. Without a comparison, a model that learns too slowly looks like one that learns.
 
 ## 4. What passes between the systems
 
@@ -358,7 +367,7 @@ The side that delivers knows what it has made, and the side that receives knows 
 
 The owner decides on changes and also on access, because the weights of a large model are among the most valuable assets of a company (see Lecture 9.6 §3).
 
-Document name, format, completeness, compatibility, load, retention, and owner. Test completeness and retention with particular care, because a gap in either causes a fault only when the timing is unfavourable.
+**To remember.** Document name, format, completeness, compatibility, load, retention, and owner. Test completeness and retention with particular care, because a gap in either causes a fault only when the timing is unfavourable.
 
 The seven answers for a checkpoint
 
@@ -374,7 +383,7 @@ The table answers all seven questions for one object, a training checkpoint. The
 | **Retention.** How long is it kept, and who may delete it?                    | the last ten for a week, every twentieth for good    | a file is deleted while another team still requires it |
 | **Owner.** Who may change the format, and who may read the object?            | the training team, and three named teams             | a change by one team breaks the tools of another       |
 
-An answer is precise enough if another team could write its side of the interface from it without asking.
+**To remember.** An answer is precise enough if another team could write its side of the interface from it without asking.
 
 ### Recognising an unfinished object
 
@@ -384,13 +393,13 @@ The usual remedy is a completion marker that is written after everything else. I
 
 Small objects need a marker too, because an evaluation that was cancelled can leave a file that already contains scores.
 
-Write a completion marker last, and let no reader use an object without it, because an incomplete object can appear complete.
+**To remember.** Write a completion marker last, and let no reader use an object without it, because an incomplete object can appear complete.
 
 A completion marker for small files
 
 In the log files of Inspect, a framework for evaluating models, a status field serves as the marker. Its users are told to verify the status before they use the results [Inspect documentation, log files, EvalLog].
 
-Before you use a file of scores, check the field that says whether the evaluation was finished.
+**To remember.** Before you use a file of scores, check the field that says whether the evaluation was finished.
 
 ### Jobs and signals between scheduler and trainer
 
@@ -400,7 +409,7 @@ The second message requires an agreement on time. If the scheduler stops a job a
 
 The last question concerns the end of a job. A job can end because it is finished, because a node failed, or because the code contains an error. The first must not be started again, the second should be, and the third would fail again in the same way. The trainer therefore has to report the cause, and the scheduler needs a limit for the number of restarts.
 
-Agree on three signals between scheduler and trainer: a warning before a stop, a confirmation that the state is saved, and the cause of an end. Without the third, a faulty job is restarted again and again.
+**To remember.** Agree on three signals between scheduler and trainer: a warning before a stop, a confirmation that the state is saved, and the cause of an end. Without the third, a faulty job is restarted again and again.
 
 ### Code for sandboxes, and its results
 
@@ -408,13 +417,13 @@ A trainer in reinforcement learning, or an evaluation, sends code to a sandbox a
 
 The result needs at least three values and not two: passed, failed, or not executed. The third describes a fault of the sandbox itself. If it is reported as a failure, the model is penalised for an error that it did not make.
 
-Store the limits of the sandbox with every result, and give a failed sandbox a result of its own.
+**To remember.** Store the limits of the sandbox with every result, and give a failed sandbox a result of its own.
 
 ### Large objects
 
 The remaining objects are larger. Some would fill thousands of disks, and others are a few lines of text. Some are read for years, whereas others are outdated after a minute. They therefore require different methods of transfer. The size alone does not determine the load, because the number of readers differs as well. A checkpoint is written once and usually read by a few systems, while the weights of a released model are read by every replica.
 
-Compare the size of an object with the number of its readers. Weights are smaller than a checkpoint, but a hundred replicas may read them.
+**To remember.** Compare the size of an object with the number of its readers. Weights are smaller than a checkpoint, but a hundred replicas may read them.
 
 Published sizes of datasets, checkpoints, and weights
 
@@ -429,7 +438,7 @@ The table gives one or two published sizes for each kind of object.
 
 The sizes of datasets and checkpoints are from training runs at ByteDance (Chen et al. 2026 (OSDI)), and the size of the weights is from the documentation of the inference engine vLLM (vLLM documentation, architecture). A PB is a thousand TB.
 
-Plan with the size for your kind of data: a dataset with images and video can be several hundred times as large as one of text.
+**To remember.** Plan with the size for your kind of data: a dataset with images and video can be several hundred times as large as one of text.
 
 ### Datasets
 
@@ -439,13 +448,15 @@ Images and video are different. The batches are loaded and preprocessed in advan
 
 Both kinds share a requirement that is easily overlooked: the position in the data. A run that lasts for weeks will be interrupted many times. When it resumes, it has to know which batches it has already used and in which order the remaining ones should follow. Otherwise some data are read twice and others never. This position belongs in the checkpoint, together with the weights.
 
-Save the exact position in the data with every checkpoint, so that a resumed run neither repeats nor omits any. The volume is seldom a limit for text, but the preprocessing of images and video can be.
+**To remember.** Save the exact position in the data with every checkpoint, so that a resumed run neither repeats nor omits any. The volume is seldom a limit for text, but the preprocessing of images and video can be.
 
 How much text a cluster reads per second
 
-For text a cluster needs only a small read throughput, as one published run shows. The research institute Ai2 and Google Cloud pretrained a model on 14 trillion tokens in 17.8 days [Ai2 and Google Cloud 2026, ¶8]. If each token occupies 4 bytes and is read once, the entire cluster requires a throughput of about 36 MB per second.Read throughput of a text model \| 14 × 10¹² tokens ÷ (17.8 × 86,400 s) = 9.1 million tokens per second \| 9.1 million × 4 bytes = 36 MB/s A single ordinary disk drive can deliver that.
+For text a cluster needs only a small read throughput, as one published run shows. The research institute Ai2 and Google Cloud pretrained a model on 14 trillion tokens in 17.8 days [Ai2 and Google Cloud 2026, ¶8]. If each token occupies 4 bytes and is read once, the entire cluster requires a throughput of about 36 MB per second. A single ordinary disk drive can deliver that.
 
-Multiply the tokens per second of the whole cluster by the bytes per token, before you buy fast storage for text.
+> **Calculation.** Read throughput of a text model: 14 × 10¹² tokens ÷ (17.8 × 86,400 s) = 9.1 million tokens per second; 9.1 million × 4 bytes = 36 MB/s
+
+**To remember.** Multiply the tokens per second of the whole cluster by the bytes per token, before you buy fast storage for text.
 
 Three ways to hand over data
 
@@ -465,7 +476,7 @@ Three published designs differ in how they deliver data to the trainer and in wh
 
 Lecture 2.5 §3 explains loaders whose order is independent of the number of machines.
 
-Before a run resumes on a different number of machines, identify the component that determines the order of the data.
+**To remember.** Before a run resumes on a different number of machines, identify the component that determines the order of the data.
 
 ### Checkpoints
 
@@ -473,13 +484,15 @@ The trainer writes a checkpoint primarily for itself, so that the same job can r
 
 The layout of the files usually suits the writer and not these readers, because each machine writes its own part at the highest possible throughput. According to the authors of a later study at ByteDance, the standard layouts are optimised almost exclusively for these parallel writes [Chen et al. 2026 (OSDI), Section 3.5 Future Directions]. A reader that requires only the weights then has to collect many small tensors from many files. §5 shows what this can cost.
 
-When you choose a checkpoint format, consider who will read it, because a format optimised for the writer transfers the cost to the readers.
+**To remember.** When you choose a checkpoint format, consider who will read it, because a format optimised for the writer transfers the cost to the readers.
 
 Who causes the resharding: a count at ByteDance
 
-ByteDance counted the resharding operations on its platform over six months, for models of text, images, and video. About 1,900 served to resume a pretraining run, 13,100 to start another stage, and 19,800 to evaluate [Wan et al. 2024, Section 2.2 Checkpoint Resharding Scenarios]. Evaluation thus accounts for 57% of the cases, and the resumed run for only 5%. A restart on the same number of machines requires no resharding and is not included in this count.Reasons for resharding a checkpoint \| 1,870 + 13,080 + 19,844 = 34,794 \| Resume a run: 1,870 ÷ 34,794 = 5% \| Start another stage: 13,080 ÷ 34,794 = 38% \| Evaluate: 19,844 ÷ 34,794 = 57%
+ByteDance counted the resharding operations on its platform over six months, for models of text, images, and video. About 1,900 served to resume a pretraining run, 13,100 to start another stage, and 19,800 to evaluate [Wan et al. 2024, Section 2.2 Checkpoint Resharding Scenarios]. Evaluation thus accounts for 57% of the cases, and the resumed run for only 5%. A restart on the same number of machines requires no resharding and is not included in this count.
 
-Count the readers of your checkpoints before you choose a layout, because the trainer that wrote them may be the rarest.
+> **Calculation.** Reasons for resharding a checkpoint: 1,870 + 13,080 + 19,844 = 34,794; Resume a run: 1,870 ÷ 34,794 = 5%; Start another stage: 13,080 ÷ 34,794 = 38%; Evaluate: 19,844 ÷ 34,794 = 57%
+
+**To remember.** Count the readers of your checkpoints before you choose a layout, because the trainer that wrote them may be the rarest.
 
 Three checkpoint formats
 
@@ -497,13 +510,15 @@ The function of the file in Orbax is inferred from its name. Sources: the docume
 
 The last row has a practical consequence. A training checkpoint depends on the software that wrote it. If it must remain readable, the weights should be exported, or the software archived with it.
 
-Export the weights if they must remain readable for years, because training formats may change.
+**To remember.** Export the weights if they must remain readable for years, because training formats may change.
 
 ### Weights for serving and for reinforcement learning
 
 Whenever the weights have changed, the machines that generate text need the new ones. This occurs in two different situations, and each has its own route.
 
-**A release.** A finished model is stored as a file, and every replica, a running copy of the model on its own GPUs, reads it. With 810 GB of weights, a hundred replicas read 81 TB in total.A release to a hundred replicas \| 100 × 810 GB = 81 TB This load can be distributed over hours.
+**A release.** A finished model is stored as a file, and every replica, a running copy of the model on its own GPUs, reads it. With 810 GB of weights, a hundred replicas read 81 TB in total. This load can be distributed over hours.
+
+> **Calculation.** A release to a hundred replicas: 100 × 810 GB = 81 TB
 
 **Reinforcement learning.** Here a model learns from its own answers, and two groups of GPUs share the work. The first group, the *generators*, runs the present model and writes answers to many tasks. The second group, the trainer, receives these answers with their grades and updates the weights. After a few steps the weights in the trainer differ from those in the generators. The generators would then continue to write answers with an outdated model, and the trainer would learn from answers that the present model might no longer give. The new weights are therefore copied from the GPUs of the trainer to the GPUs of the generators, again and again during the whole training.
 
@@ -511,7 +526,7 @@ A transfer through files would add a delay each time. At Poolside the weights ar
 
 The copy that the generators receive must be complete before it is used: a generator should not compute any step of an answer with a mixture of old and new weights. A long answer may still begin with one version and end with the next, so the version has to be recorded with it (see Lecture 6.5 §4).
 
-A release is a file read by many machines. In reinforcement learning new weights are required every few steps, so they are often sent directly from GPU to GPU.
+**To remember.** A release is a file read by many machines. In reinforcement learning new weights are required every few steps, so they are often sent directly from GPU to GPU.
 
 The two routes side by side
 
@@ -527,7 +542,7 @@ The table compares the two routes for new weights by five of the seven questions
 
 Besides the old weights, one more object has to be discarded: the KV cache, the intermediate results that a server stores for each text that it is generating. They were computed with the old weights and are invalid for the new ones. At Poolside each update therefore resets this cache [Abadji et al. 2026, Section 4.4 Agentic RL, ‘4.4.4 Trainer-to-inference Weight Sync’].
 
-Everything computed from the old weights must be discarded when new ones arrive.
+**To remember.** Everything computed from the old weights must be discarded when new ones arrive.
 
 ### What must travel with the weights
 
@@ -540,13 +555,13 @@ A model can give poor answers although its weights were transferred correctly, b
 
 A simple test covers all four: provide both sides with the same input, and compare the outputs. They need not agree to the last digit, so a small tolerance has to be allowed (see Lecture 1.5 §3). The inputs and reference outputs can be stored with the weights for every later user of the file.
 
-Chat template, tokenizer, image preprocessing, and model code must match as well. Compare the outputs of both sides, because a mismatch causes no error message.
+**To remember.** Chat template, tokenizer, image preprocessing, and model code must match as well. Compare the outputs of both sides, because a mismatch causes no error message.
 
 Three faults that degraded the answers of a service
 
 A degradation of this kind can remain in a system in service for weeks. How difficult such degradation is to detect was seen in 2025 with faults of another kind, such as requests routed to the wrong servers. Three faults in Anthropic’s serving infrastructure intermittently degraded the quality of answers between August and early September [Anthropic 2025, postmortem, ¶1].
 
-Compare the quality of the answers in service with a fixed reference regularly, because such a loss causes no error message.
+**To remember.** Compare the quality of the answers in service with a fixed reference regularly, because such a loss causes no error message.
 
 ### Configurations, results, and their origin
 
@@ -558,7 +573,7 @@ The result of a run can be compared, reproduced, and explained only with the hel
 
 **The origin** states what an object was produced from: a checkpoint names its run, and a score names its checkpoint. This record is called the lineage of an object. Such records must be made when the object is created (see Lecture 9.1).
 
-Store each score with its procedure and each object with its lineage, because otherwise scores cannot be compared and objects cannot be traced.
+**To remember.** Store each score with its procedure and each object with its lineage, because otherwise scores cannot be compared and objects cannot be traced.
 
 Records at Poolside, and scores of one model that differ
 
@@ -568,7 +583,7 @@ The first case shows complete records in practice, and the second what happens t
 
 **Scores.** A team at Ai2 collected published scores of one model, Llama 2 7B, on one benchmark. Those obtained with the same general question format, as far as this is known, ranged from 43.2 to 53.1 [Gu et al. 2024b, Table 1]. The model was the same, but the procedures differed.
 
-Compare two scores only if both were obtained by the same procedure, and record this procedure when the score is produced.
+**To remember.** Compare two scores only if both were obtained by the same procedure, and record this procedure when the score is produced.
 
 ## 5. One interface in depth: from the trainer to the evaluation
 
@@ -593,17 +608,23 @@ While MM-L is being trained, its checkpoints are evaluated in a second cluster, 
 
 The times are from Table 3 of the paper, which counts the first two steps entirely as input and output of data (I/O), that is, reading, transferring, and writing. I/O accounts for about 57% of the cycle [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks], and most of that is the merge, which reads about 2.6 TB [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks]. The evaluation itself takes less than half.
 
-Training continues during these four hours. A step of MM-L takes about 18 seconds, so the trainer has completed about 850 further steps when the score arrives.Steps during one cycle \| 4 h 16 min = 15,360 s \| 15,360 s ÷ 18.17 s = 845 steps If the score reveals a regression, all of them may be lost. Faster GPUs for the evaluation would have shortened only the smaller part of the cycle.
+Training continues during these four hours. A step of MM-L takes about 18 seconds, so the trainer has completed about 850 further steps when the score arrives. If the score reveals a regression, all of them may be lost. Faster GPUs for the evaluation would have shortened only the smaller part of the cycle.
 
-Measure every step of a cycle before optimising one. Here data transfer accounted for more than half of the time.
+> **Calculation.** Steps during one cycle: 4 h 16 min = 15,360 s; 15,360 s ÷ 18.17 s = 845 steps
+
+**To remember.** Measure every step of a cycle before optimising one. Here data transfer accounted for more than half of the time.
 
 ### Why the transfer was slow
 
-For the link between the two data centres the paper gives an available capacity of 60 Gbit/s [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks], or 7.5 GB per second. The maximum rate at which a link can transfer data is its *bandwidth*. The *throughput*, the rate actually achieved, was on average 0.36 GB per second in the first step, which also includes the writing of the merged files. This is about 5% of the stated capacity, although the link was not defective. The paper does not say whether one reader could use all of this capacity (Chen et al. 2026 (OSDI)).Average throughput of the first step \| 2,631 GB ÷ 7,380 s = 0.36 GB/s \| 60 Gbit/s ÷ 8 = 7.5 GB/s \| 0.36 ÷ 7.5 = 5%
+For the link between the two data centres the paper gives an available capacity of 60 Gbit/s [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks], or 7.5 GB per second. The maximum rate at which a link can transfer data is its *bandwidth*. The *throughput*, the rate actually achieved, was on average 0.36 GB per second in the first step, which also includes the writing of the merged files. This is about 5% of the stated capacity, although the link was not defective. The paper does not say whether one reader could use all of this capacity (Chen et al. 2026 (OSDI)).
+
+> **Calculation.** Average throughput of the first step: 2,631 GB ÷ 7,380 s = 0.36 GB/s; 60 Gbit/s ÷ 8 = 7.5 GB/s; 0.36 ÷ 7.5 = 5%
 
 A second property, the latency, matters when the reader waits for responses. The round-trip time is the time from sending a request to receiving the start of the response. Between two machines of the same data centre it is around a millisecond or less. On this long-distance link it is about 100 milliseconds [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks], a tenth of a second.
 
-**A small example.** A reader requests 16 KB, waits for the response, and only then sends the next request. It receives ten responses per second, or 160 KB, and the link is idle almost all the time. If the reader requests 16 MB at a time, a thousand times as much, up to 160 MB can arrive per second. If it also keeps 50 such requests *outstanding*, that is, sent and not yet answered, the limit is 50 times higher again, at 8 GB per second. This exceeds the bandwidth of the link, so only a faster link would increase the throughput further.Three ways to read over the long-distance link \| One outstanding request of 16 KB: 16 KB ÷ 0.1 s = 160 KB/s \| One outstanding request of 16 MB: 16 MB ÷ 0.1 s = 160 MB/s \| 50 outstanding requests of 16 MB: 50 × 160 MB/s = 8 GB/s, more than the bandwidth of 7.5 GB/s
+**A small example.** A reader requests 16 KB, waits for the response, and only then sends the next request. It receives ten responses per second, or 160 KB, and the link is idle almost all the time. If the reader requests 16 MB at a time, a thousand times as much, up to 160 MB can arrive per second. If it also keeps 50 such requests *outstanding*, that is, sent and not yet answered, the limit is 50 times higher again, at 8 GB per second. This exceeds the bandwidth of the link, so only a faster link would increase the throughput further.
+
+> **Calculation.** Three ways to read over the long-distance link: One outstanding request of 16 KB: 16 KB ÷ 0.1 s = 160 KB/s; One outstanding request of 16 MB: 16 MB ÷ 0.1 s = 160 MB/s; 50 outstanding requests of 16 MB: 50 × 160 MB/s = 8 GB/s, more than the bandwidth of 7.5 GB/s
 
 In general, let $n$ be the number of outstanding requests, $s$ the size of each, $\tau$ the time that a request waits for its response, and $B$ the bandwidth. The throughput $R$ cannot exceed the smaller of two limits:
 
@@ -617,7 +638,7 @@ The first limit is set by latency, and the second by bandwidth. If a request req
 
 **What limited the transfer.** The authors identify two causes. The first is latency. Over 60% of the tensors in the checkpoint are smaller than 16 KB [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks], and the evaluation side requested each tensor separately. Even when several requests were sent concurrently, each required several round trips [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks]. The second cause was contention, the competition of several tasks for the same link. The authors regard latency as the dominant cause [Chen et al. 2026 (OSDI), Section 1 Introduction].
 
-A reader that waits for many small responses cannot use the bandwidth of a long link. Request large pieces, and keep many requests outstanding.
+**To remember.** A reader that waits for many small responses cannot use the bandwidth of a long link. Request large pieces, and keep many requests outstanding.
 
 How the transfer was measured, and what remains open
 
@@ -631,7 +652,7 @@ How the transfer was measured, and what remains open
 
 **What cannot be calculated.** The paper does not state how many requests were outstanding, so the contribution of each cause cannot be calculated.
 
-Before you compare a measured throughput with the capacity of a link, find out what else the measured time contains, and who shares the link.
+**To remember.** Before you compare a measured throughput with the capacity of a link, find out what else the measured time contains, and who shares the link.
 
 #### How much data must be in flight (research level)
 
@@ -643,7 +664,9 @@ $$
 n\,s \;=\; B\,\tau .
 $$
 
-The product on the right is the bandwidth-delay product. It is the amount of data that the link carries during one round trip, and the minimum that must be requested and still on its way, or *in flight*, to saturate the link. For 7.5 GB per second and 100 milliseconds it is 750 MB. That corresponds to six requests of 128 MB, or about 47,000 of 16 KB.Data in flight to saturate the link \| 7.5 GB/s × 0.1 s = 750 MB \| 750 MB ÷ 128 MB = 5.9 \| 750 MB ÷ 16 KB = 46,875 If only 1 GB per second is available, 100 MB are sufficient.
+The product on the right is the bandwidth-delay product. It is the amount of data that the link carries during one round trip, and the minimum that must be requested and still on its way, or *in flight*, to saturate the link. For 7.5 GB per second and 100 milliseconds it is 750 MB. That corresponds to six requests of 128 MB, or about 47,000 of 16 KB. If only 1 GB per second is available, 100 MB are sufficient.
+
+> **Calculation.** Data in flight to saturate the link: 7.5 GB/s × 0.1 s = 750 MB; 750 MB ÷ 128 MB = 5.9; 750 MB ÷ 16 KB = 46,875
 
 This amount is necessary but not always sufficient. If each request takes $k$ round trips, $k$ times as much is required. A few large requests also require more, because each takes time to transfer, and a single connection can have a limit of its own.
 
@@ -653,11 +676,13 @@ $$
 t \;\ge\; \max\!\left(\frac{m\,k\,\tau}{n},\; \frac{V}{B}\right).
 $$
 
-For the transfer of MM-L the paper gives neither $m$, $k$, nor $n$, so only examples are possible. Assume 10,000 requests with three to seven round trips each. Sent one after another, they wait 50 to 117 minutes, and the upper value is close to the 2 h 03 min of the transfer. With 16 of them outstanding, only 3 to 7 minutes remain. The transfer of 2,631 GB takes 44 minutes at 1 GB per second and 110 minutes at 0.4.Two lower bounds for the transfer \| Latency, one request after another: 10,000 × 3 × 0.1 s = 50 min, and 10,000 × 7 × 0.1 s = 117 min \| Latency, 16 requests outstanding: 50 min ÷ 16 = 3 min, and 117 min ÷ 16 = 7 min \| Transfer: 2,631 GB ÷ 1 GB/s = 44 min, and 2,631 GB ÷ 0.4 GB/s = 110 min The result thus depends mainly on $n$. From the published values we cannot derive that latency dominated, as the authors found in their system.
+For the transfer of MM-L the paper gives neither $m$, $k$, nor $n$, so only examples are possible. Assume 10,000 requests with three to seven round trips each. Sent one after another, they wait 50 to 117 minutes, and the upper value is close to the 2 h 03 min of the transfer. With 16 of them outstanding, only 3 to 7 minutes remain. The transfer of 2,631 GB takes 44 minutes at 1 GB per second and 110 minutes at 0.4. The result thus depends mainly on $n$. From the published values we cannot derive that latency dominated, as the authors found in their system.
+
+> **Calculation.** Two lower bounds for the transfer: Latency, one request after another: 10,000 × 3 × 0.1 s = 50 min, and 10,000 × 7 × 0.1 s = 117 min; Latency, 16 requests outstanding: 50 min ÷ 16 = 3 min, and 117 min ÷ 16 = 7 min; Transfer: 2,631 GB ÷ 1 GB/s = 44 min, and 2,631 GB ÷ 0.4 GB/s = 110 min
 
 On the system itself one measurement can distinguish the two causes: copy one large file over the same link at the same hour. If this transfer is fast, latency is the cause.
 
-To use the full bandwidth of a link, keep at least the product of bandwidth and round-trip time in flight.
+**To remember.** To use the full bandwidth of a link, keep at least the product of bandwidth and round-trip time in flight.
 
 ### What was changed, and what the delay had cost
 
@@ -665,11 +690,15 @@ An obvious remedy would have been a faster link. It would have increased the ban
 
 The storage system was changed to use this regularity. It now begins to replicate such a checkpoint as soon as the trainer begins to save it [Chen et al. 2026 (OSDI), Section 3.3 Training-Aware I/OOptimization], in large pieces, and keeps the copy close to the machines that run the evaluations. In addition, if a run shows signs of an anomaly, its evaluation is allocated bandwidth before less urgent traffic [Chen et al. 2026 (OSDI), Section 3.3 Training-Aware I/OOptimization].
 
-For MM-L the duration of the merge decreased by about 71% [Chen et al. 2026 (OSDI), Section 3.4 Evaluation], from 123 to about 36 minutes. If nothing else changed, the entire cycle would take 2 h 49 min.The cycle after the change \| 123 min × (1 − 0.708) = 36 min \| 256 min − 123 min + 36 min = 169 min = 2 h 49 min
+For MM-L the duration of the merge decreased by about 71% [Chen et al. 2026 (OSDI), Section 3.4 Evaluation], from 123 to about 36 minutes. If nothing else changed, the entire cycle would take 2 h 49 min.
 
-The gain is larger than these minutes suggest, because the training cluster continues to compute until the result arrives. Over all 19 training tasks, delays in I/O had wasted 16,800 GPU-hours per regression, and afterwards 4,000 [Chen et al. 2026 (OSDI), Section 3.4 Evaluation]. For 156 regressions, 16,800 each amount to the 2.6 million GPU-hours of the introduction.From one regression to all of them \| 156 × 16,800 GPU-hours = 2.6 million GPU-hours
+> **Calculation.** The cycle after the change: 123 min × (1 − 0.708) = 36 min; 256 min − 123 min + 36 min = 169 min = 2 h 49 min
 
-The trainer knew when the next evaluation was due. Sharing information that one side already has can be cheaper than a faster link.
+The gain is larger than these minutes suggest, because the training cluster continues to compute until the result arrives. Over all 19 training tasks, delays in I/O had wasted 16,800 GPU-hours per regression, and afterwards 4,000 [Chen et al. 2026 (OSDI), Section 3.4 Evaluation]. For 156 regressions, 16,800 each amount to the 2.6 million GPU-hours of the introduction.
+
+> **Calculation.** From one regression to all of them: 156 × 16,800 GPU-hours = 2.6 million GPU-hours
+
+**To remember.** The trainer knew when the next evaluation was due. Sharing information that one side already has can be cheaper than a faster link.
 
 ## 6. What changes with scale
 
@@ -681,21 +710,25 @@ The bottleneck of §5 can be identified by measuring the times. Other faults rem
 
 A synchronous job stops when any of its nodes fails (§2). With twice as many nodes, a failure is therefore about twice as frequent, if all nodes are equally reliable. Each failure also stops twice as many GPUs. The GPU-hours lost to interruptions thus grow with the square of the size of the job, as long as the time for a recovery remains the same.
 
-**An example.** During 54 days of the training of Llama 3 on up to 16,384 GPUs, Meta counted 466 interruptions [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], of which 419 were unexpected [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…]. That is one unexpected interruption about every three hours, if all GPUs were in use for the whole period. At the same rate for each GPU, a job of the size of SmolLM3 would be interrupted about once in 5.5 days.Time between interruptions at two sizes \| Large job: 54 days × 24 h ÷ 419 = 3.1 h between interruptions \| Small job: 3.1 h × 16,384 ÷ 384 = 132 h = 5.5 days A recovery by hand may be acceptable for the small job. For the large one it has to be automatic. In the period described by Meta, significant manual work was required only three times [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…]. Lecture 5.1 derives how the rate of failures grows with the size.
+**An example.** During 54 days of the training of Llama 3 on up to 16,384 GPUs, Meta counted 466 interruptions [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], of which 419 were unexpected [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…]. That is one unexpected interruption about every three hours, if all GPUs were in use for the whole period. At the same rate for each GPU, a job of the size of SmolLM3 would be interrupted about once in 5.5 days. A recovery by hand may be acceptable for the small job. For the large one it has to be automatic. In the period described by Meta, significant manual work was required only three times [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…]. Lecture 5.1 derives how the rate of failures grows with the size.
+
+> **Calculation.** Time between interruptions at two sizes: Large job: 54 days × 24 h ÷ 419 = 3.1 h between interruptions; Small job: 3.1 h × 16,384 ÷ 384 = 132 h = 5.5 days
 
 The same applies to slow processes. All machines wait for the slowest, and the more machines there are, the more likely it is that one of them is slow.
 
-Plan recovery for the size of the job. If the job becomes ten times as large, the same recovery time costs about a hundred times as many GPU-hours.
+**To remember.** Plan recovery for the size of the job. If the job becomes ten times as large, the same recovery time costs about a hundred times as many GPU-hours.
 
 The cost of interruptions and of slow hosts in numbers
 
 Two estimates show how strongly the losses depend on the size of a job and on its slowest host.
 
-**Interruptions.** The example compares the training of Llama 3 with a job of the size of SmolLM3 over a month. If each recovery took one hour, the large job would lose about 3.8 million GPU-hours in a month, a third of its time, and the small one about 2,100.GPU-hours lost at two sizes \| Large job in 30 days: 720 h ÷ 3.1 h × 16,384 GPUs × 1 h = 3.8 million GPU-hours \| Small job in 30 days: 720 h ÷ 132 h × 384 GPUs × 1 h = 2,100 GPU-hours The hour is an assumption, and Meta did not lose a third: it reports more than 90% effective training time [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], so an interruption probably cost far less than an hour on average (see Lecture 5.3 §1).
+**Interruptions.** The example compares the training of Llama 3 with a job of the size of SmolLM3 over a month. If each recovery took one hour, the large job would lose about 3.8 million GPU-hours in a month, a third of its time, and the small one about 2,100. The hour is an assumption, and Meta did not lose a third: it reports more than 90% effective training time [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], so an interruption probably cost far less than an hour on average (see Lecture 5.3 §1).
+
+> **Calculation.** GPU-hours lost at two sizes: Large job in 30 days: 720 h ÷ 3.1 h × 16,384 GPUs × 1 h = 3.8 million GPU-hours; Small job in 30 days: 720 h ÷ 132 h × 384 GPUs × 1 h = 2,100 GPU-hours
 
 **Slow hosts.** In a run on images and video at ByteDance, loading the data for one sampled step took 5.35 seconds on average, but up to 42.72 on the slowest host [Chen et al. 2026 (OSDI), Section 5.2 Transformation Stalls].
 
-Repeat the first estimate with the recovery time that you have measured, because the loss is proportional to it.
+**To remember.** Repeat the first estimate with the recovery time that you have measured, because the loss is proportional to it.
 
 ### Starting many processes at once
 
@@ -705,7 +738,7 @@ For every decision the scheduler reads and changes the state of all nodes, which
 
 After the placement the nodes have to be prepared, for example by loading the software. At Meta this takes some minutes, and longer for very large jobs. Together with the more frequent interruptions of the preceding part, these minutes occur many times in a run (see Lecture 5.5 §3).
 
-Measure the time from the request to the first training step at full size. At a small size the start is short, and it is paid only once.
+**To remember.** Measure the time from the request to the first training step at full size. At a small size the start is short, and it is paid only once.
 
 Bursts at OpenAI and start-up times at Meta
 
@@ -713,7 +746,7 @@ Bursts at OpenAI and start-up times at Meta
 
 **Start-up.** At Meta, over training jobs of all sizes, the preparation of the nodes took 150 seconds at the median, and it can take 10 minutes or longer for very large language models [Choudhury et al. 2024 (MAST), Section 5.5 Scheduling Latency].
 
-The published median covers jobs of all sizes, so measure the start of a large job separately.
+**To remember.** The published median covers jobs of all sizes, so measure the start of a large job separately.
 
 ### Many readers at the same moment
 
@@ -721,7 +754,9 @@ The third system that is strained by size is the storage. The load on a checkpoi
 
 They also read far more than was written. Large jobs train several replicas of the model in parallel, each on different data (data parallelism, Lecture 4.1). The replicas are identical [Wan et al. 2024, Section 4.1 Optimized Plan Generation], so only one is saved, and all machines share the work of writing it. At the restart the memory of every GPU has to be filled again.
 
-**An example.** In a training run on text at ByteDance, each machine, or *host*, wrote 7 GB of a checkpoint and read 607 GB at a restart [Chen et al. 2026 (OSDI), Section 2.2.2 Data Types] on average. The paper does not state the number of hosts. We assume 1,250. The checkpoint then has a size of about 9 TB. The hosts read about 760 TB, or 86 times as much.Bytes written and read \| Written: 1,250 × 7.03 GB = 8.8 TB \| Read: 1,250 × 606.57 GB = 758 TB \| 606.57 ÷ 7.03 = 86 The factor of 86 does not depend on our assumption.
+**An example.** In a training run on text at ByteDance, each machine, or *host*, wrote 7 GB of a checkpoint and read 607 GB at a restart [Chen et al. 2026 (OSDI), Section 2.2.2 Data Types] on average. The paper does not state the number of hosts. We assume 1,250. The checkpoint then has a size of about 9 TB. The hosts read about 760 TB, or 86 times as much. The factor of 86 does not depend on our assumption.
+
+> **Calculation.** Bytes written and read: Written: 1,250 × 7.03 GB = 8.8 TB; Read: 1,250 × 606.57 GB = 758 TB; 606.57 ÷ 7.03 = 86
 
 **Read once and broadcast.** The hosts of one replica read the checkpoint together and pass the parts on to all others over the fast network between them. With the values above, the store would deliver about 9 TB, regardless of the number of replicas in the job. Figure 4 compares the two methods for our example.
 
@@ -729,7 +764,7 @@ They also read far more than was written. Large jobs train several replicas of t
 
 A store can also keep several copies of the files that all hosts request. This shortens the queue for each file, but the store still delivers every byte. Which method is preferable depends on which resource has spare capacity at the restart, the store or the network between the hosts, and on whether other jobs would be disturbed. The folded part “Two ways to relieve the store at a restart” compares the methods.
 
-Estimate what the store must deliver when all machines read simultaneously, because this can be many times the size of the checkpoint.
+**To remember.** Estimate what the store must deliver when all machines read simultaneously, because this can be many times the size of the checkpoint.
 
 Two ways to relieve the store at a restart
 
@@ -745,31 +780,39 @@ The load on a store at a restart can be reduced by more copies of the files, or 
 | Bytes from the store, in our example | about 760 TB                        | about 9 TB                                        |
 | Requirement                          | a store that accepts advance notice | a fast network with spare capacity at that moment |
 
-**The assumptions of our example.** If a host has 8 GPUs, 607 GB correspond to about 76 GB per GPU.Bytes loaded per GPU \| 606.57 GB ÷ 8 GPUs = 76 GB The assumed 1,250 hosts give a checkpoint of about 9 TB. This is consistent with the 5 to 10 TB that the paper reports for this model.Number of hosts consistent with the published size \| 5 TB ÷ 7.03 GB = 711 hosts \| 10 TB ÷ 7.03 GB = 1,422 hosts The paper does not state whether some of the 607 GB were received from other machines. If so, the store delivered less.
+**The assumptions of our example.** If a host has 8 GPUs, 607 GB correspond to about 76 GB per GPU. The assumed 1,250 hosts give a checkpoint of about 9 TB. This is consistent with the 5 to 10 TB that the paper reports for this model. The paper does not state whether some of the 607 GB were received from other machines. If so, the store delivered less.
 
-If the store in our example delivers the 760 TB in the 110 seconds that loading took on average, it requires a throughput of 6.9 TB per second.Throughput at the restart \| 606.57 GB ÷ 109.79 s = 5.5 GB/s per host \| 1,250 × 5.5 GB/s = 6.9 TB/s The store that Meta used to train Llama 3 reaches a peak of 7 TB per second [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’], so this load would use almost the full peak throughput of such a store.
+> **Calculation.** Bytes loaded per GPU: 606.57 GB ÷ 8 GPUs = 76 GB
+
+> **Calculation.** Number of hosts consistent with the published size: 5 TB ÷ 7.03 GB = 711 hosts; 10 TB ÷ 7.03 GB = 1,422 hosts
+
+If the store in our example delivers the 760 TB in the 110 seconds that loading took on average, it requires a throughput of 6.9 TB per second. The store that Meta used to train Llama 3 reaches a peak of 7 TB per second [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’], so this load would use almost the full peak throughput of such a store.
+
+> **Calculation.** Throughput at the restart: 606.57 GB ÷ 109.79 s = 5.5 GB/s per host; 1,250 × 5.5 GB/s = 6.9 TB/s
 
 ByteDance’s later paper gives reasons against unrestricted peer-to-peer transfer between any two machines. Several jobs share the network, and such traffic would disrupt the communication of the others [Chen et al. 2026 (OSDI), Q1: What if we used Peer-to-Peer (P2P) distribution for model loading?]. One slow machine would also delay the start of the entire job [Chen et al. 2026 (OSDI), Q1: What if we used Peer-to-Peer (P2P) distribution for model loading?]. The same paper names a broadcast of limited scope, or a combination of both methods, [Chen et al. 2026 (OSDI), Section 4.5 Future Directions] as a direction for the future. Meta uses an intermediate design, with spare memory in the GPU hosts as a distributed cache [Meta 2026, AI storage blueprint, Dealing With Spikes and Hot Spots], which serves on average 80% of all requests, not only of those at a restart [Meta 2026, AI storage blueprint, Dealing With Spikes and Hot Spots].
 
 The texts that we hold do not compare these methods on the same job. The choice depends on which resource has spare capacity at the restart, the store or the network between the hosts. If the store is shared with others and the network has spare capacity at the start, reading once is the natural choice. If other jobs load the network, copies in the store disturb them less.
 
-More copies distribute the requests, whereas reading once and broadcasting also reduces the bytes that the store delivers.
+**To remember.** More copies distribute the requests, whereas reading once and broadcasting also reduces the bytes that the store delivers.
 
 ### Messages that grow faster than the cluster
 
 Besides data, the machines of a cluster exchange control traffic, short messages about which machines are present, which are busy, and where a service can be found. We call the services that maintain this information the *cluster manager*. In Kubernetes, a widely used one, they are named the control plane, but they are unrelated to the research control plane of §2. The messages are small, so they are easily omitted from a plan.
 
-The difficulty lies in their number. Assume that every machine maintains a list of all machines, and that the list is sent to every machine when it changes. With 100 machines, 100 lists of 100 entries are sent, or 10,000 entries. With 1,000 machines it is a million.Entries sent after one change \| 100 × 100 = 10,000 \| 1,000 × 1,000 = 1,000,000 \| Ten times the machines, a hundred times the entries The traffic thus grows quadratically: ten times the machines cause a hundred times the traffic, and a test on a tenth of the cluster shows only a hundredth of the load.
+The difficulty lies in their number. Assume that every machine maintains a list of all machines, and that the list is sent to every machine when it changes. With 100 machines, 100 lists of 100 entries are sent, or 10,000 entries. With 1,000 machines it is a million. The traffic thus grows quadratically: ten times the machines cause a hundred times the traffic, and a test on a tenth of the cluster shows only a hundredth of the load.
+
+> **Calculation.** Entries sent after one change: 100 × 100 = 10,000; 1,000 × 1,000 = 1,000,000; Ten times the machines, a hundred times the entries
 
 **An example.** This occurred in a cluster of 7,500 machines at OpenAI. The traffic for such lists grew with the square of the number of machines and occasionally reached 1 GB per second or more [OpenAI, Kubernetes at 7,500 nodes, API servers]. A new version of the interface, which divides the list into small parts, reduced this load by a factor of 1,000 [OpenAI, Kubernetes at 7,500 nodes, API servers].
 
-If every machine requests information about every other, ten times the machines cause a hundred times the traffic, and a small test does not reveal it.
+**To remember.** If every machine requests information about every other, ten times the machines cause a hundred times the traffic, and a small test does not reveal it.
 
 An outage caused by control traffic
 
 OpenAI had a serious outage of this kind in December 2024. A new monitoring service caused every machine to send requests to the cluster manager whose cost increased with the size of the cluster [OpenAI incident report, December 2024, ¶14]. Tests had not detected it, because the effect was strongest in the largest clusters, and addresses cached on each machine initially concealed the failure [OpenAI incident report, December 2024, ¶14]. Lecture 9.5 §3 analyses the outage.
 
-Introduce a service that runs on every machine step by step, and observe the load on the cluster manager at each step.
+**To remember.** Introduce a service that runs on every machine step by step, and observe the load on the cluster manager at each step.
 
 ### Estimating the load on an interface before it is built
 
@@ -777,11 +820,11 @@ Three quantities often show in advance whether an interface will be fast enough:
 
 **An example.** A team plans a cluster of 2,000 machines. A checkpoint of 5 TB is to be evaluated every hour in another data centre. The link is shared, and 1 GB per second is available for this task. All values are assumed.
 
-- **Bytes.** Divide the volume by the bandwidth that is actually available. 5 TB at 1 GB per second take 83 minutes.The volume for the planned cluster \| Bytes: 5 TB ÷ 1 GB/s = 5,000 s = 83 min The next checkpoint is saved after 60, so the transfers fall further and further behind. The team must transfer less, for example only the weights, or evaluate less often.
+- **Bytes.** Divide the volume by the bandwidth that is actually available. 5 TB at 1 GB per second take 83 minutes. [Calculation: The volume for the planned cluster: Bytes: 5 TB ÷ 1 GB/s = 5,000 s = 83 min] The next checkpoint is saved after 60, so the transfers fall further and further behind. The team must transfer less, for example only the weights, or evaluate less often.
 - **Requests.** Estimate the total latency: the number of requests, times the round trips of each, times the round-trip time, divided by the number of requests outstanding.
 - **Messages.** Multiply the number of machines that send requests by the size of the response.
 
-Estimate bytes, requests, and messages at peak load, and compare each with the capacity of the system.
+**To remember.** Estimate bytes, requests, and messages at peak load, and compare each with the capacity of the system.
 
 Requests and messages of the planned cluster
 
@@ -789,9 +832,11 @@ The same plan is continued here for the other two quantities, again with assumed
 
 **Requests.** The round-trip time to the other data centre is assumed to be 10 milliseconds, a tenth of that in §5. If 100,000 tensors require two round trips each, they wait 2,000 seconds one after another, and 100 seconds with 20 requests outstanding. That is small compared with 83 minutes.
 
-**Messages.** If each machine requests a list of all machines once a minute, with 1 KB per entry, the responses amount to 67 MB per second. With 20,000 machines it would be 6.7 GB per second.Requests and messages of the planned cluster \| Latency, one request after another: 100,000 × 2 × 0.01 s = 2,000 s \| Latency, 20 requests outstanding: 2,000 s ÷ 20 = 100 s \| Messages: 2,000 × 2,000 × 1 KB ÷ 60 s = 67 MB/s \| Messages with 20,000 machines: 20,000 × 20,000 × 1 KB ÷ 60 s = 6.7 GB/s
+**Messages.** If each machine requests a list of all machines once a minute, with 1 KB per entry, the responses amount to 67 MB per second. With 20,000 machines it would be 6.7 GB per second.
 
-Repeat the estimate for ten times the machines. The quantity that then exceeds its limit first deserves the test at full scale.
+> **Calculation.** Requests and messages of the planned cluster: Latency, one request after another: 100,000 × 2 × 0.01 s = 2,000 s; Latency, 20 requests outstanding: 2,000 s ÷ 20 = 100 s; Messages: 2,000 × 2,000 × 1 KB ÷ 60 s = 67 MB/s; Messages with 20,000 machines: 20,000 × 20,000 × 1 KB ÷ 60 s = 6.7 GB/s
+
+**To remember.** Repeat the estimate for ten times the machines. The quantity that then exceeds its limit first deserves the test at full scale.
 
 Published sizes
 
@@ -811,7 +856,7 @@ The table lists published sizes as initial values for an estimate. All are repor
 
 The stores of Meta and DeepSeek are from 2024, and the other rows are from 2024 to 2026.
 
-Use each value on its own, because values from different companies and years do not describe one system.
+**To remember.** Use each value on its own, because values from different companies and years do not describe one system.
 
 ## 7. Building and running a stack
 
@@ -825,7 +870,7 @@ A team that starts today finds mature free software for the parts that are simil
 
 A training framework has to meet similar requirements in every organisation, so many organisations can improve one version together. Storage and quotas, in contrast, depend on the hardware and the practices of a single organisation.
 
-Adopt existing trainers and formats, which are freely available, and allocate your own effort to machines, storage, and records.
+**To remember.** Adopt existing trainers and formats, which are freely available, and allocate your own effort to machines, storage, and records.
 
 What can be adopted for each component
 
@@ -843,7 +888,7 @@ The projects in the table are examples, and the last column is the more importan
 | Storage system         | rented stores, or free software                               | capacity, throughput, and protection against data loss |
 | Research control plane | Marin, which keeps records of its runs, or a rented dashboard | the complete recording of every run                    |
 
-For each component that you adopt, write down who in the team takes over what the project leaves open.
+**To remember.** For each component that you adopt, write down who in the team takes over what the project leaves open.
 
 Eight open projects
 
@@ -864,7 +909,7 @@ The table shows what eight open projects cover. Some are a single component, suc
 
 **Boundaries move.** torchtitan now covers reinforcement learning [PyTorch 2026, TorchTitan and TitanRL post, TitanRL], while Ai2 refers users of its post-training project to a separate one for evaluation. We expect code to be integrated where two sides must agree in every detail, and to be separated where many different users require it. Lecture 9.2 examines the design of such projects.
 
-Projects are usually connected by converting checkpoints, so the conversion requires a test.
+**To remember.** Projects are usually connected by converting checkpoints, so the conversion requires a test.
 
 ### Who is responsible for an interface
 
@@ -878,7 +923,7 @@ The reports that we read say much about how machines are allocated to teams (see
 
 In that case the training team would own the checkpoint, and the evaluation team would supply the test: read a full checkpoint from the other data centre within half an hour. With a transfer time of two hours, the test would have failed. Lecture 9.8 §4 treats handovers between teams.
 
-Assign each interface one owner, and let its heaviest consumer write the test, because this team bears the cost first.
+**To remember.** Assign each interface one owner, and let its heaviest consumer write the test, because this team bears the cost first.
 
 Documented divisions between teams
 
@@ -894,7 +939,7 @@ The table shows what five reports say about the division of work between teams. 
 
 The paper by ByteDance names the teams only in its acknowledgements. It describes the information that passes from the trainer to the store, but not which team is responsible for it.
 
-The allocation of machines to teams is well documented, whereas the ownership of interfaces is not documented at all.
+**To remember.** The allocation of machines to teams is well documented, whereas the ownership of interfaces is not documented at all.
 
 ### Finding the faulty interface
 
@@ -913,7 +958,7 @@ Each component has its own metrics, and all of them can appear normal while the 
 
 **The case of SmolLM3.** Within hours of the launch, the training throughput fell steeply, and single sharp drops recurred [Hugging Face, Smol Training Playbook, Scaling Surprises, ‘Mystery \#1—The Vanishing Throughput’]. Two faults had produced a similar symptom. The large fall came from the storage: a shared store that was full had removed parts of the training data, which then had to be retrieved again [Hugging Face, Smol Training Playbook, Scaling Surprises, ‘Mystery \#1—The Vanishing Throughput’]. The single drops came from the data loader, whose memory use grew with the number of steps [Hugging Face, Smol Training Playbook, Long run (3.2M steps)]. In the terms of §4, the question of retention had remained open: the store was free to remove the files, and the trainer relied on them (Hugging Face, Smol Training Playbook). The repair of the first fault did not prove that it was the only one. Lecture 1.5 §5 follows the search step by step.
 
-Compare what one side sent with what the other received. After each repair, verify that the symptom has disappeared.
+**To remember.** Compare what one side sent with what the other received. After each repair, verify that the symptom has disappeared.
 
 How the two faults of SmolLM3 were separated
 
@@ -923,7 +968,7 @@ Other teams used the same shared store. When it is full, it evicts files that ha
 
 The team moved the data to the local disks of the nodes, but the single drops continued [Hugging Face, Smol Training Playbook, Scaling Surprises, ‘Mystery \#2—The Persistent Throughput Drops’]. A test on a single node reproduced the same drops, regardless of which node was used, which ruled out the hardware as the cause [Hugging Face, Smol Training Playbook, Scaling Surprises, ‘Mystery \#2—The Persistent Throughput Drops’]. Only the number of steps remained. The data loader built one index whose size grew with the number of steps [Hugging Face, Smol Training Playbook, Long run (3.2M steps)], and its increasing use of memory caused the drops [Hugging Face, Smol Training Playbook, Long run (3.2M steps)].
 
-List what differs between the run that works and the run that fails, and test one difference at a time.
+**To remember.** List what differs between the run that works and the run that fails, and test one difference at a time.
 
 ### Deciding what to build next
 
@@ -935,9 +980,11 @@ The most frequent complaint is a poor criterion for what should be improved firs
 4.  Determine whether one side already has information that would help the other (§5).
 5.  Eliminate first the risks that could stop the entire run, such as a restart that has never been tested. Then begin where most GPU-hours are lost.
 
-**An example.** A team has 1,000 GPUs and has tested its restart. All values are assumed. The job is interrupted four times a month, and each restart takes 30 minutes, which costs 2,000 GPU-hours. Evaluation results arrive four hours late, and once a month they would have stopped a degraded run, which costs 4,000. The configurations of runs are not recorded, and once a month a result must be reproduced, which occupies 200 GPUs for three days and costs 14,400.GPU-hours lost each month in the example \| Restarts: 4 × 0.5 h × 1,000 GPUs = 2,000 GPU-hours \| Late evaluation results: 4 h × 1,000 GPUs = 4,000 GPU-hours \| Reproduced runs: 200 GPUs × 72 h = 14,400 GPU-hours Probably the cheapest of the three improvements, a file with the configuration of every run, saves the most.
+**An example.** A team has 1,000 GPUs and has tested its restart. All values are assumed. The job is interrupted four times a month, and each restart takes 30 minutes, which costs 2,000 GPU-hours. Evaluation results arrive four hours late, and once a month they would have stopped a degraded run, which costs 4,000. The configurations of runs are not recorded, and once a month a result must be reproduced, which occupies 200 GPUs for three days and costs 14,400. Probably the cheapest of the three improvements, a file with the configuration of every run, saves the most.
 
-First eliminate the risks that could stop the entire run. Then begin where most GPU-hours are lost.
+> **Calculation.** GPU-hours lost each month in the example: Restarts: 4 × 0.5 h × 1,000 GPUs = 2,000 GPU-hours; Late evaluation results: 4 h × 1,000 GPUs = 4,000 GPU-hours; Reproduced runs: 200 GPUs × 72 h = 14,400 GPU-hours
+
+**To remember.** First eliminate the risks that could stop the entire run. Then begin where most GPU-hours are lost.
 
 ## 8. Summary
 
@@ -1017,7 +1064,7 @@ The texts that we hold do not compare two designs of a stack for the same work. 
 - **Much rests on few sources.** The run in §3 is one account by its own team. The case of §5 and the restart in §6 are from the same study by ByteDance. Most of its times were measured in production, and those for additional copies in the store in an experiment. The authors of the measurements had also developed the remedy.
 - **Large stacks are documented only in part.** The reference architecture combines components from different companies and years.
 
-Treat the reference architecture as our proposal, and each number as an example from one system.
+**To remember.** Treat the reference architecture as our proposal, and each number as an example from one system.
 
 Table of evidence
 

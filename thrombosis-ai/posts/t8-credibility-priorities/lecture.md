@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/thrombosis-ai/posts/t8-credibility-priorities/ · Version 0.28 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Sarrami-Foroushani et al. 2021 (FD-PASS), In-silico trial of intracranial flow diverters replicates and expands insights from conve…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture asks when a model of thrombosis is good enough to inform a decision about a patient or a device, and which evidence is still missing. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main argument and the test of an error band against a threshold), or Research (opens the folded parts, with the factors of the standard, the failure modes of the series, and the numbers of two reviews). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture closes the series and assumes Lectures 1 to 10, to which it links where it uses them.*
+Text in square brackets, such as [Sarrami-Foroushani et al. 2021 (FD-PASS), In-silico trial of intracranial flow diverters replicates and expands insights from conve…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture asks when a model of thrombosis is good enough to inform a decision about a patient or a device, and which evidence is still missing. This lecture closes the series and assumes Lectures 1 to 10, to which it links where it uses them.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ A second example serves where the lecture needs a decision with harm on both sid
 
 **Outline.** The background section defines verification, validation, and uncertainty quantification, the question of interest and the context of use, and the kinds of document that regulate models. §1 separates three kinds of evidence and the rungs of evidence on outcomes. §2 explains how the evidence a model needs depends on its use, with a blood pump that one model served for one use and not for another. §3 compares an error with the distance to the threshold at which a decision changes, and asks where that threshold comes from. §4 extends the argument to pipelines of models and to models that are retrained after release, and holds the dated rules in one box. §5 names the evidence that is scarcest. §6 gathers the lecture into a checklist and applies it to one study that goes from blood values to a patient’s outcome. §10 lists the evidence behind the main results.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Before you judge whether a model can be believed, write down the decision it is to inform, the threshold at which that decision would change, and the kind of reference against which the model’s error was measured. Without these three the reported accuracy cannot be read.
+**To remember.** Before you judge whether a model can be believed, write down the decision it is to inform, the threshold at which that decision would change, and the kind of reference against which the model’s error was measured. Without these three the reported accuracy cannot be read.
 
 ## Background: the words of a credibility argument
 
@@ -35,7 +34,7 @@ On the running example, the three activities look as follows. Running the flow s
 
 A learned surrogate of the solver adds a fourth comparison: its agreement with the solver on which it was trained. This comparison fits none of the three activities cleanly. It resembles verification in its role, because it compares one model with another and not with the real system, so it is not validation. Unlike calculation verification, however, it has no theory that says how the error shrinks as more effort is spent, and it holds only for inputs like those of the training set. This classification is ours. §1 shows why it matters that the agreement of a surrogate with its solver is not counted as validation.
 
-When a paper says that a model was “validated”, find out against what. Agreement with another model, even a more exact one, is not validation in the sense of this lecture.
+**To remember.** When a paper says that a model was “validated”, find out against what. Agreement with another model, even a more exact one, is not validation in the sense of this lecture.
 
 ### Credibility, question of interest, and context of use
 
@@ -45,7 +44,7 @@ The two are easily confused, and the difference is simple to state. The question
 
 For the running example, a question of interest could be: does a new design of the flow diverter slow the blood in the sac at least as much as the present design? One context of use is that the simulated reduction of the mean velocity in 20 aneurysm shapes is used to decide which designs are worth testing on the bench, and the decision about the design rests on the bench tests. Another context of use is that the simulation replaces the bench tests. The question is the same in both, while the role of the model differs, and §2 shows that the evidence it needs differs as well. The question and both contexts are constructed for this lecture.
 
-Write the question of interest as a decision about a patient or a device, and the context of use as the role of the model beside the other evidence. A credibility argument without both has nothing to be judged against.
+**To remember.** Write the question of interest as a decision about a patient or a device, and the context of use as the role of the model beside the other evidence. A credibility argument without both has nothing to be judged against.
 
 ### Laws, regulations, guidance, and standards
 
@@ -53,7 +52,7 @@ Rules for models come in four kinds of document, which differ in whether they bi
 
 The lecture uses documents of the US regulator only. No official European text is held for this series, so European rules are not covered.
 
-Before relying on a rule, check which kind of document states it and whether that document is final. A draft guidance and a consultant’s summary of it are not the rule.
+**To remember.** Before relying on a rule, check which kind of document states it and whether that document is final. A draft guidance and a consultant’s summary of it are not the rule.
 
 ## 1. Three kinds of evidence
 
@@ -79,7 +78,7 @@ The running example has one study of each kind, and the boundary between them ma
 
 The closure study assigned aneurysms, not patients, at random to training and testing [Paliwal et al. 2018, Methods], so with 84 aneurysms in 80 patients two aneurysms of one patient may lie on both sides (see Lecture 1 §6).
 
-Before comparing two reported errors, check that both were measured against the same kind of reference. An error against a solver and an accuracy on patients are not two values on one scale.
+**To remember.** Before comparing two reported errors, check that both were measured against the same kind of reference. An error against a solver and an accuracy on patients are not two values on one scale.
 
 ### The solver’s error is inherited
 
@@ -97,9 +96,11 @@ $$
 \tilde I - I_{\text{true}} \;=\; (\tilde I - I_h) \;+\; (I_h - I_{\text{true}}) ,
 $$
 
-the surrogate’s error against the solver plus the solver’s error against reality. As a constructed example, a solver predicts 110 for a true value of 100, and its surrogate predicts 105. The surrogate’s error of +5 is then −5 against the solver plus +10 of the solver, so the two parts partly cancel Signed parts of a surrogate’s error, constructed \| Surrogate against solver: 105 − 110 = −5 \| Solver against the true value: 110 − 100 = 10 \| Surrogate against the true value: −5 + 10 = 5. A surrogate that reproduced its solver exactly would keep the whole +10. Close agreement with the solver therefore shows nothing about the second term, which only a measurement can estimate (see Lecture 6 §6 for how such parts combine). The identity and the example are ours.
+the surrogate’s error against the solver plus the solver’s error against reality. As a constructed example, a solver predicts 110 for a true value of 100, and its surrogate predicts 105. The surrogate’s error of +5 is then −5 against the solver plus +10 of the solver, so the two parts partly cancel . A surrogate that reproduced its solver exactly would keep the whole +10. Close agreement with the solver therefore shows nothing about the second term, which only a measurement can estimate (see Lecture 6 §6 for how such parts combine). The identity and the example are ours.
 
-For a surrogate trained only on a solver, ask for the solver’s own validation. If there is none, the surrogate’s accuracy against the solver is an upper bound on what it can show about patients, and not evidence about them.
+> **Calculation.** Signed parts of a surrogate’s error, constructed: Surrogate against solver: 105 − 110 = −5; Solver against the true value: 110 − 100 = 10; Surrogate against the true value: −5 + 10 = 5
+
+**To remember.** For a surrogate trained only on a solver, ask for the solver’s own validation. If there is none, the surrogate’s accuracy against the solver is an upper bound on what it can show about patients, and not evidence about them.
 
 ### Rungs of evidence on outcomes
 
@@ -115,7 +116,7 @@ The rungs mix two questions: where the test patients come from (the same source 
 
 **Figure 1.** Few clinical prediction models reach the upper rungs of evidence. For two systematic reviews, the bars give the share of included studies that report internal validation, external validation, and data collected prospectively: 35 studies of learned models for the dose of warfarin, and 17 studies of learned models for clots in the deep veins. *Try:* switch the bars to the share of studies at high risk of bias. *Simplified:* the bar for prospective data counts a design of the data used to build a model, not a prospective test of a finished model. None of these models uses a simulation of blood flow, and neither review, as read, reports an impact study.
 
-Beside every reported performance of a clinical model, write the rung it reached. A high value on the second rung says little about patients at another hospital.
+**To remember.** Beside every reported performance of a clinical model, write the rung it reached. A high value on the second rung says little about patients at another hospital.
 
 ### Ranking and risk
 
@@ -123,7 +124,7 @@ A clinical model can be good in two separate ways. Its discrimination is how wel
 
 Most reviews report discrimination only. The review of models for clots in the deep veins pooled an AUC of 0.85 [Liu et al. 2026 (DVT prediction review), Meta-analysis] over 10 of its 17 studies, those with validation data suitable for pooling [Liu et al. 2026 (DVT prediction review), Conclusion], with substantial heterogeneity between them [Liu et al. 2026 (DVT prediction review), Discussion], and warned that a good ranking by itself does not make a model useful in the clinic, since calibration, external validation, interpretability, and the practicality of its use count as much [Liu et al. 2026 (DVT prediction review), Discussion]. The study of second clots reported both. Its best classifier, the highest of thirteen on the test patients, reached an AUC of 0.872, with a 95% interval from 0.768 to 0.956 [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.4. Machine Learning Classification of RVTE Risk from Simulated Clot Size and Hematologi…], and its calibration slope was 1.278, with an interval from 0.725 to 2.588 [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.5. Calibration and Clinical Utility]. A calibration slope of 1 means that the stated risks spread exactly as much as the observed ones. The authors judge the calibration acceptable, call it exploratory (§6), and note that both intervals of calibration, of the intercept and of the slope, include their ideal values [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.5. Calibration and Clinical Utility]. In our reading, an interval from below 1 to above 2 is consistent with good calibration and with poor calibration alike, which is what 15 events allow.
 
-Ask for calibration as well as discrimination, and read the width of its interval. With a few dozen events, a calibration that “includes the ideal value” may include almost any value.
+**To remember.** Ask for calibration as well as discrimination, and read the width of its interval. With a few dozen events, a calibration that “includes the ideal value” may include almost any value.
 
 The two reviews in numbers
 
@@ -140,7 +141,7 @@ The review of clots in the deep veins is not consistent in its counts. Its text 
 
 Both reviews concern models fitted to hospital records and not models that contain a simulation of the flow.
 
-A review’s pooled performance and its count of external validations belong together. Quote neither without the other.
+**To remember.** A review’s pooled performance and its count of external validations belong together. Quote neither without the other.
 
 ## 2. A model and its use
 
@@ -160,7 +161,7 @@ The two are combined, often in a grid of model risk [Aycock et al. 2024 (hierarc
 
 **Figure 2.** More influence on the decision means more evidence for the model. One question of interest, whether a new design of the flow diverter slows the blood in the sac as much as the present one, with three contexts of use of the same flow simulation: A, it only chooses which designs go to bench tests, and the bench tests decide. B, it counts as much as the bench tests. C, it replaces the bench tests. The consequence of a wrong decision is the same in all three, because it belongs to the question. *Try:* select A, B, and C, and watch the target for validation rise. *Simplified:* the levels, the way they combine, and the targets are our choice. The standard leaves all three to the user, and the question and its contexts are constructed.
 
-When a model is proposed for a decision, grade its influence and the consequence of a wrong decision separately, and write both down before any evidence is collected. The consequence follows from the question, the influence from the role of the model.
+**To remember.** When a model is proposed for a decision, grade its influence and the consequence of a wrong decision separately, and write both down before any evidence is collected. The consequence follows from the question, the influence from the role of the model.
 
 ### Six groups of factors
 
@@ -175,13 +176,13 @@ The credibility factors are the elements of the evidence for which a goal is set
 
 For each factor the user writes a gradation of increasing effort, for example for software quality assurance no assurance, unit tests, or full assurance by a standard [Galappaththige et al. 2022 (credibility of patient-specific models), 1. Introduction], and the model risk decides which level is the goal. Applicability is the group that a learned surrogate strains most. Morrison and colleagues judge it by the overlap between the conditions of the validation and the conditions of the use [Morrison et al. 2019 (V&V 40 blood-pump example), Credibility Assessment—COU1, ‘Relevance of the Validation Activities to the COU’], and a surrogate applied outside its training range, or a solver validated in a bench model and used in a patient, has little overlap however good its other evidence.
 
-Read the evidence for a model group by group, and give the most attention to applicability: a validation helps only as far as its conditions overlap with those of the use.
+**To remember.** Read the evidence for a model group by group, and give the most attention to applicability: a validation helps only as far as its conditions overlap with those of the use.
 
 The thirteen factors and their sub-factors
 
 The six groups hold thirteen factors at the top level, in the list of Galappaththige and colleagues: two for code verification, three for calculation verification, and two in each of the four other groups. Five of them are divided further: model form and model inputs [Galappaththige et al. 2022 (credibility of patient-specific models), 1. Introduction], test samples and test conditions, and the comparison of outputs. The number of everything for which a goal can be set is therefore larger than thirteen, and it depends on the edition of the standard, which was not read for this lecture. Uncertainty quantification is no factor of its own. It enters through the model inputs, the comparator, and the comparison of outputs.
 
-Count factors by the edition of the standard in use. The six groups are stable, the exact number is not.
+**To remember.** Count factors by the edition of the standard in use. The six groups are stable, the exact number is not.
 
 ### A blood pump in two uses
 
@@ -205,7 +206,7 @@ In the first use the decisive answers came from the laboratory, and in the secon
 
 Three conditions of this result should be kept with it. The example is hypothetical, with modified data. Its two uses differ in the class of the device as well as in the role of the model, and the authors note that the class of a device need not follow the consequence of a wrong decision [Morrison et al. 2019 (V&V 40 blood-pump example), Discussion]. And for simplicity the same approved pump served as the reference in both uses [Morrison et al. 2019 (V&V 40 blood-pump example), Validation Comparators, ‘Acceptance criterion for hemolysis predictions’], although the two uses would in practice be compared with different devices.
 
-Expect the evidence a model needs to rise with its influence on the decision, and judge a model’s credibility only together with its use. The same simulation can be sufficient where the laboratory has the last word and insufficient where it has none.
+**To remember.** Expect the evidence a model needs to rise with its influence on the decision, and judge a model’s credibility only together with its use. The same simulation can be sufficient where the laboratory has the last word and insufficient where it has none.
 
 ### When the goals are not met
 
@@ -213,7 +214,7 @@ A model that falls short is not therefore useless. Morrison and colleagues list 
 
 For the running example, the same choice is open. A simulation of the flow diverter whose validation does not reach the goal for replacing bench tests can still be used to choose which designs to test (context A of Figure 2). This lowers what the simulation must show, at the price of the bench tests that it was meant to save.
 
-When a model falls short of its goals, consider first whether the decision can rely on it less. Reducing its influence is often cheaper than raising its evidence, and it is honest about what the evidence supports.
+**To remember.** When a model falls short of its goals, consider first whether the decision can rely on it less. Reducing its influence is often cheaper than raising its evidence, and it is honest about what the evidence supports.
 
 ## 3. Error and threshold
 
@@ -241,35 +242,49 @@ $$
 
 so that only the edge on the side of the threshold decides. For a symmetric band, $w_- = w_+ = w$, this is the test above. Replacing a lopsided band by a symmetric one with the larger of the two edges gives away margin on one side, and with the smaller it hides the danger on the other.
 
-Second, a band can be stated as a percentage of the predicted value, as the conformal interval in the constructed example of Lecture 6 §5 is, whereas the distance to the threshold is in the units of the quantity. A relative half-width has to be multiplied by the prediction before it is compared with that distance. The difference is easy to miss when the quantity is itself a percentage, as the reduction of the mean velocity in the flow diverter is: a relative half-width of 10% around a predicted reduction of 42% is 4.2 percentage points, and not ten A relative half-width in percentage points \| 10% of a predicted reduction of 42%: 0.10 × 42 = 4.2 percentage points \| Band: from 42 − 4.2 = 37.8% to 42 + 4.2 = 46.2%. Read correctly, such a band places the prediction clear of the threshold of 35%, whereas the band of ten points in the running example below does not. These two forms of the test are our own statement of what Lecture 6 implies.
+Second, a band can be stated as a percentage of the predicted value, as the conformal interval in the constructed example of Lecture 6 §5 is, whereas the distance to the threshold is in the units of the quantity. A relative half-width has to be multiplied by the prediction before it is compared with that distance. The difference is easy to miss when the quantity is itself a percentage, as the reduction of the mean velocity in the flow diverter is: a relative half-width of 10% around a predicted reduction of 42% is 4.2 percentage points, and not ten . Read correctly, such a band places the prediction clear of the threshold of 35%, whereas the band of ten points in the running example below does not. These two forms of the test are our own statement of what Lecture 6 implies.
+
+> **Calculation.** A relative half-width in percentage points: 10% of a predicted reduction of 42%: 0.10 × 42 = 4.2 percentage points; Band: from 42 − 4.2 = 37.8% to 42 + 4.2 = 46.2%
 
 The test here takes the band as given and states the choice that produced it. A verdict that changes when the band is built in another defensible way is not a verdict the decision should rest on.
 
-Compare the edge of a prediction’s band that faces the threshold with the threshold, and not with a tolerance chosen in advance. Convert a relative band into the units of the threshold first, and name how the band was built, because the verdict can depend on it.
+**To remember.** Compare the edge of a prediction’s band that faces the threshold with the threshold, and not with a tolerance chosen in advance. Convert a relative band into the units of the threshold first, and name how the band was built, because the verdict can depend on it.
 
 ### The pump’s operating conditions
 
-Condition 1, at low flow, is the simplest case. There the paper calls the computed value five times lower than an established safety threshold [Morrison et al. 2019 (V&V 40 blood-pump example), Credibility Assessment—COU1, ‘Assessment → Agreement of Output Comparison’], for which it cites a separate reference, and the measured value differed from it by about 40% (§2). The paper does not say that this safety threshold equals a relative haemolysis of 1, the level of the approved pump. If it does, which is our reading, the prediction is about 0.2. For this condition the paper also gives the difference between simulation and experiment, 0.1, and the uncertainty of the experiment, ± 0.4 [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. With both added, the half-width of the band is still smaller than the distance Band and distance at the low-flow condition \| Prediction, if the threshold is a relative haemolysis of 1: 1 ÷ 5 = 0.2 \| Distance to the threshold: 1 − 0.2 = 0.8 \| Half-width of the band from the two values of the paper: 0.1 + 0.4 = 0.5, less than the distance. The verdict holds, although the uncertainty of the experiment alone is half the distance. The paper gives no value for the uncertainty of the simulation itself at this condition, but it states that this uncertainty was estimated there as well and did not change the verdict [Morrison et al. 2019 (V&V 40 blood-pump example), Validation, ‘Assessment → agreement of output comparison’].
+Condition 1, at low flow, is the simplest case. There the paper calls the computed value five times lower than an established safety threshold [Morrison et al. 2019 (V&V 40 blood-pump example), Credibility Assessment—COU1, ‘Assessment → Agreement of Output Comparison’], for which it cites a separate reference, and the measured value differed from it by about 40% (§2). The paper does not say that this safety threshold equals a relative haemolysis of 1, the level of the approved pump. If it does, which is our reading, the prediction is about 0.2. For this condition the paper also gives the difference between simulation and experiment, 0.1, and the uncertainty of the experiment, ± 0.4 [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. With both added, the half-width of the band is still smaller than the distance . The verdict holds, although the uncertainty of the experiment alone is half the distance. The paper gives no value for the uncertainty of the simulation itself at this condition, but it states that this uncertainty was estimated there as well and did not change the verdict [Morrison et al. 2019 (V&V 40 blood-pump example), Validation, ‘Assessment → agreement of output comparison’].
 
-The two further conditions of the second use show the test at its edge. At condition 4, the computed relative haemolysis was 0.4 ± 0.1 [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. The authors assumed that the two quantities of condition 1 also held here: the mean difference between simulation and experiment, 0.1, and the uncertainty of the experiment, ± 0.4 [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. They concluded that the relative haemolysis stays below 1 even with the difference and the uncertainty of the experiment included [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. The sentence of the verdict names two parts, and with these two added to the prediction at their upper edge the value stays below 1 Condition 4, the two parts named in the verdict \| 0.4 + 0.1 + 0.4 = 0.9, below 1. The next sentence of the paper, which begins “in other words”, speaks of all uncertainties in the experiments and in the simulation [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. If the simulation’s own ± 0.1 is added at its upper edge as well, the band reaches the threshold exactly Condition 4, all parts added at their upper edge \| 0.4 + 0.1 + 0.1 + 0.4 = 1.0 \| Distance to the threshold: 1 − 0.4 = 0.6 \| Half-width of the band: 0.1 + 0.1 + 0.4 = 0.6, equal to the distance, so that the margin is nil. The paper does not say how it combined the parts. The nil margin is our reading, and it holds only if that second sentence is read as adding the simulation’s own ± 0.1 at its upper edge. With the two parts that the verdict names, the margin is 0.1.
+> **Calculation.** Band and distance at the low-flow condition: Prediction, if the threshold is a relative haemolysis of 1: 1 ÷ 5 = 0.2; Distance to the threshold: 1 − 0.2 = 0.8; Half-width of the band from the two values of the paper: 0.1 + 0.4 = 0.5, less than the distance
 
-At condition 5, the computed relative haemolysis was 0.55 ± 0.25 [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’], little more than half the threshold. Yet the authors judged that with the uncertainties of the experiments and of the model form included, the result was not credible enough to judge the safety of the pump at this condition [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’], and that the relative haemolysis exceeds 1 if the difference between simulation and experiment is as large here as at the other conditions [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. The paper gives a difference between simulation and experiment as a number only for condition 1. Taking that 0.1 here as well, which is our assumption, the same addition shows why Condition 5, the same way \| 0.55 + 0.25 + 0.1 + 0.4 = 1.3 \| Distance: 1 − 0.55 = 0.45 \| Half-width: 0.25 + 0.1 + 0.4 = 0.75, more than the distance: the half-width of the band is larger than the distance. Even the two parts named for condition 4 alone carry it above the threshold Condition 5, the two parts alone \| 0.55 + 0.1 + 0.4 = 1.05, above 1. They add that the model might become credible for this condition if the uncertainties of experiment and simulation could be reduced [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. Both verdicts at conditions 4 and 5 also rest on the assumption that the difference and the uncertainty measured at another condition carry over, which is the same step that a surrogate takes when it is applied away from its training data.
+The two further conditions of the second use show the test at its edge. At condition 4, the computed relative haemolysis was 0.4 ± 0.1 [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. The authors assumed that the two quantities of condition 1 also held here: the mean difference between simulation and experiment, 0.1, and the uncertainty of the experiment, ± 0.4 [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. They concluded that the relative haemolysis stays below 1 even with the difference and the uncertainty of the experiment included [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. The sentence of the verdict names two parts, and with these two added to the prediction at their upper edge the value stays below 1 . The next sentence of the paper, which begins “in other words”, speaks of all uncertainties in the experiments and in the simulation [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. If the simulation’s own ± 0.1 is added at its upper edge as well, the band reaches the threshold exactly , so that the margin is nil. The paper does not say how it combined the parts. The nil margin is our reading, and it holds only if that second sentence is read as adding the simulation’s own ± 0.1 at its upper edge. With the two parts that the verdict names, the margin is 0.1.
+
+> **Calculation.** Condition 4, the two parts named in the verdict: 0.4 + 0.1 + 0.4 = 0.9, below 1
+
+> **Calculation.** Condition 4, all parts added at their upper edge: 0.4 + 0.1 + 0.1 + 0.4 = 1.0; Distance to the threshold: 1 − 0.4 = 0.6; Half-width of the band: 0.1 + 0.1 + 0.4 = 0.6, equal to the distance
+
+At condition 5, the computed relative haemolysis was 0.55 ± 0.25 [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’], little more than half the threshold. Yet the authors judged that with the uncertainties of the experiments and of the model form included, the result was not credible enough to judge the safety of the pump at this condition [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’], and that the relative haemolysis exceeds 1 if the difference between simulation and experiment is as large here as at the other conditions [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. The paper gives a difference between simulation and experiment as a number only for condition 1. Taking that 0.1 here as well, which is our assumption, the same addition shows why : the half-width of the band is larger than the distance. Even the two parts named for condition 4 alone carry it above the threshold . They add that the model might become credible for this condition if the uncertainties of experiment and simulation could be reduced [Morrison et al. 2019 (V&V 40 blood-pump example), Applicability, ‘Apply the Model to the COU’]. Both verdicts at conditions 4 and 5 also rest on the assumption that the difference and the uncertainty measured at another condition carry over, which is the same step that a surrogate takes when it is applied away from its training data.
+
+> **Calculation.** Condition 5, the same way: 0.55 + 0.25 + 0.1 + 0.4 = 1.3; Distance: 1 − 0.55 = 0.45; Half-width: 0.25 + 0.1 + 0.4 = 0.75, more than the distance
+
+> **Calculation.** Condition 5, the two parts alone: 0.55 + 0.1 + 0.4 = 1.05, above 1
 
 Figure 3 shows the three conditions and lets the reader move a prediction against the threshold.
 
 **Figure 3.** A prediction keeps its side of the threshold only if the half-width of its band is smaller than its distance to it. Three operating conditions of the blood pump, with the computed relative haemolysis, its band, and the threshold of 1: condition 1 at low flow far below it, condition 4 with a band that reaches it when all three parts are added, and condition 5, at little more than half the threshold, with a band that crosses it. The bands add the parts given in the paper at their upper edge. *Try:* switch the band to leave out the simulation’s own uncertainty, and see condition 4 clear the threshold while condition 5 still crosses it. Then move the prediction of condition 5 down until its band clears the threshold. *Simplified:* condition 1 is drawn at 0.2, which reads the paper’s safety threshold as a relative haemolysis of 1, with the difference of 0.1 and the experimental uncertainty of 0.4 that the paper gives for it, and without an uncertainty of the simulation: the paper states that it was estimated there and did not change the verdict, but gives no value that could be drawn. Adding the parts at their upper edge, and the difference of 0.1 at condition 5, are ours.
 
-Read a verdict of “credible” or “not credible” as a statement about distance and half-width together. A prediction near the middle of the safe range can still fail, and a large error far from the threshold can still pass.
+**To remember.** Read a verdict of “credible” or “not credible” as a statement about distance and half-width together. A prediction near the middle of the safe range can still fail, and a large error far from the threshold can still pass.
 
 ### The running example against its threshold
 
-For the flow diverter, the decision is whether an aneurysm is expected to close, and the rule of the virtual trial places the threshold at a reduction of the mean velocity of 35% (Introduction). Suppose, as a constructed example, that a simulation predicts a reduction of 42% and that its band, from the mesh, the inflow, and the shape, has a half-width of ten percentage points, an amount in the units of the reduction itself and not a percentage of the prediction. The band then runs from 32% to 52% and contains the threshold, so the simulation cannot say on which side of the rule this aneurysm lies, although its prediction is above the threshold. A prediction of 55% with the same band clears it, and a prediction of 25% with a band of half-width five points lies wholly below it Three constructed predictions against 35% \| 42% ± 10: from 32% to 52%, the band contains 35% \| 55% ± 10: from 45% to 65%, above the threshold \| 25% ± 5: from 20% to 30%, below the threshold. The test works in the same way from either side: what matters is whether the band contains the threshold, not on which side the prediction lies.
+For the flow diverter, the decision is whether an aneurysm is expected to close, and the rule of the virtual trial places the threshold at a reduction of the mean velocity of 35% (Introduction). Suppose, as a constructed example, that a simulation predicts a reduction of 42% and that its band, from the mesh, the inflow, and the shape, has a half-width of ten percentage points, an amount in the units of the reduction itself and not a percentage of the prediction. The band then runs from 32% to 52% and contains the threshold, so the simulation cannot say on which side of the rule this aneurysm lies, although its prediction is above the threshold. A prediction of 55% with the same band clears it, and a prediction of 25% with a band of half-width five points lies wholly below it . The test works in the same way from either side: what matters is whether the band contains the threshold, not on which side the prediction lies.
+
+> **Calculation.** Three constructed predictions against 35%: 42% ± 10: from 32% to 52%, the band contains 35%; 55% ± 10: from 45% to 65%, above the threshold; 25% ± 5: from 20% to 30%, below the threshold
 
 The test has a blind spot here. It treats the threshold as exact, while the rule of 35% was demonstrated in 12 patients, in a study that the virtual trial cites [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods]. A threshold supported by so few cases has an uncertainty of its own, which the paper that the virtual trial cites would have to report. With the papers we hold, this uncertainty cannot be stated, and it may well be larger than the band of the simulation. In that case a better simulation would not make the decision more reliable, whereas more patients behind the threshold would. This conclusion is ours.
 
 If the threshold had an interval of its own, the test would apply to the signed difference between prediction and threshold, $\tilde I - I^\ast$. The band of that difference combines the uncertainty of the prediction with that of the threshold (see Lecture 6 §6 for the ways of combining them), and the prediction supports the decision only if the whole band lies on one side of zero. A verdict whose sign stays the same under an assumed threshold shows only that it is stable under that assumption, and not that the threshold is right for patients. This form of the test is ours.
 
-Before improving a simulation to sharpen a decision, ask how well the threshold itself is known. A threshold from a dozen patients can be the largest uncertainty in the pipeline.
+**To remember.** Before improving a simulation to sharpen a decision, ask how well the threshold itself is known. A threshold from a dozen patients can be the largest uncertainty in the pipeline.
 
 ### What each wrong decision costs
 
@@ -281,7 +296,9 @@ $$
 p \;>\; p_t \;=\; \frac{H}{H + B} .
 $$
 
-As a constructed example, if the harm avoided by treating a patient who would have had a stroke is counted four times as heavy as the harm caused by treating a patient who would not, $B = 4H$, the threshold is a risk of 20%, and if nine times as heavy, 10% Threshold from the two harms \| Treat when p × B \> (1 − p) × H, so p \> H ÷ (H + B) \| B = 4 H: 1 ÷ 5 = 20% \| B = 9 H: 1 ÷ 10 = 10%. These weights are invented for the illustration and are not clinical values. Three consequences follow. First, the threshold depends on values that a clinician and a patient weigh, and not on the model, whose task is to state a risk $p$ that is right. Second, a model whose risks are wrong, however well it ranks, moves patients across this threshold, which is why calibration (§1) matters for a decision by threshold. Third, the test of the band applies to $p$ as to any other prediction: a stated risk of 25% with a band of half-width ten points straddles a threshold of 20%.
+As a constructed example, if the harm avoided by treating a patient who would have had a stroke is counted four times as heavy as the harm caused by treating a patient who would not, $B = 4H$, the threshold is a risk of 20%, and if nine times as heavy, 10% . These weights are invented for the illustration and are not clinical values. Three consequences follow. First, the threshold depends on values that a clinician and a patient weigh, and not on the model, whose task is to state a risk $p$ that is right. Second, a model whose risks are wrong, however well it ranks, moves patients across this threshold, which is why calibration (§1) matters for a decision by threshold. Third, the test of the band applies to $p$ as to any other prediction: a stated risk of 25% with a band of half-width ten points straddles a threshold of 20%.
+
+> **Calculation.** Threshold from the two harms: Treat when p × B \> (1 − p) × H, so p \> H ÷ (H + B); B = 4 H: 1 ÷ 5 = 20%; B = 9 H: 1 ÷ 10 = 10%
 
 A net benefit expresses this weighting in one number. At a threshold $p_t$, each patient treated without need counts as $p_t/(1-p_t)$ of a patient treated with need, and the net benefit subtracts the weighted share of patients treated without need from the share of patients treated with need, both counted among all $n$ patients:
 
@@ -289,9 +306,11 @@ $$
 \text{NB} \;=\; \frac{\text{TP}}{n} \;-\; \frac{\text{FP}}{n}\,\frac{p_t}{1-p_t} ,
 $$
 
-with TP the patients treated who have the event and FP those treated who do not. The study of second clots after a first clot in a vein, judged in §6, reports it on its 70 test patients: 0.168 at a threshold of 10%, 0.143 at 20%, and 0.084 at 30% [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.5. Calibration and Clinical Utility]. Treating all 70 patients would give a net benefit that falls quickly as the threshold rises Net benefit of treating everyone in the test set \| 15 of 70 patients had a second clot, 55 did not \| At 10%: (15 − 55 × 1/9) ÷ 70 = 0.127 \| At 20%: (15 − 55 × 1/4) ÷ 70 = 0.018 \| At 30%: (15 − 55 × 3/7) ÷ 70 = −0.122, so the model’s advantage over treating everyone is small at 10% (0.168 against 0.127, and the interval of the model’s value, from 0.073 to 0.271, contains 0.127) and larger at 20% (0.143 against 0.018). At 30%, treating everyone does worse than treating no one, whose net benefit is 0, so there the model’s advantage over the better default is 0.084, with an interval from 0.007 to 0.169. These comparisons are ours. The study weighed a second clot against unneeded treatment, and its authors name what is missing: bleeding as a competing outcome, because the decision about anticoagulation has to balance the risk of a second clot against the risk of bleeding [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.7. Limitations and Future Directions].
+with TP the patients treated who have the event and FP those treated who do not. The study of second clots after a first clot in a vein, judged in §6, reports it on its 70 test patients: 0.168 at a threshold of 10%, 0.143 at 20%, and 0.084 at 30% [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.5. Calibration and Clinical Utility]. Treating all 70 patients would give a net benefit that falls quickly as the threshold rises , so the model’s advantage over treating everyone is small at 10% (0.168 against 0.127, and the interval of the model’s value, from 0.073 to 0.271, contains 0.127) and larger at 20% (0.143 against 0.018). At 30%, treating everyone does worse than treating no one, whose net benefit is 0, so there the model’s advantage over the better default is 0.084, with an interval from 0.007 to 0.169. These comparisons are ours. The study weighed a second clot against unneeded treatment, and its authors name what is missing: bleeding as a competing outcome, because the decision about anticoagulation has to balance the risk of a second clot against the risk of bleeding [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.7. Limitations and Future Directions].
 
-Ask where a decision threshold comes from. If it should come from the harms of the two errors, the model’s task is a correct risk and not a verdict, and an evaluation that leaves out one of the two harms cannot show that the model helps.
+> **Calculation.** Net benefit of treating everyone in the test set: 15 of 70 patients had a second clot, 55 did not; At 10%: (15 − 55 × 1/9) ÷ 70 = 0.127; At 20%: (15 − 55 × 1/4) ÷ 70 = 0.018; At 30%: (15 − 55 × 3/7) ÷ 70 = −0.122
+
+**To remember.** Ask where a decision threshold comes from. If it should come from the harms of the two errors, the model’s task is a correct risk and not a verdict, and an evaluation that leaves out one of the two harms cannot show that the model helps.
 
 ## 4. Pipelines and changes
 
@@ -305,7 +324,7 @@ A credible stage does not make a credible pipeline. Morrison and colleagues say 
 
 The virtual trial of the flow diverter is such a case. It compared the share of aneurysms that its rule declared closed with the shares observed in clinical trials, a validation on the population (see Lecture 9). An agreement of the shares can arise even if the simulation declares the wrong aneurysms closed, because errors in both directions cancel in a share. The agreement supports the average of the pipeline, and it does not show that each stage predicts correctly.
 
-For a pipeline, ask for evidence on each stage and on the whole. An agreement of the final result with patients, especially an agreement of averages, does not show that the stages that produced it are right.
+**To remember.** For a pipeline, ask for evidence on each stage and on the whole. An agreement of the final result with patients, especially an agreement of averages, does not show that the stages that produced it are right.
 
 ### The last stage is a model
 
@@ -313,13 +332,13 @@ Simulations compute physical quantities over seconds or a heartbeat, whereas the
 
 In the running example, the rule that a reduction of the mean velocity by more than 35% means closure is this last stage. It is a rule from 12 patients [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods], and it carries the whole step from a computed flow to an outcome after months. A pipeline whose flow stage has been verified, validated against bench measurements, and quantified for uncertainty is still no better at predicting closure than this rule allows.
 
-Find the stage of a pipeline that turns a physical quantity into an outcome, and ask how many patients it rests on. It is often the weakest stage and the least examined.
+**To remember.** Find the stage of a pipeline that turns a physical quantity into an outcome, and ask how many patients it rests on. It is often the weakest stage and the least examined.
 
 ### Models of one patient
 
 A pipeline built for one patient raises two questions that a model of a device alone does not. The paper by Galappaththige and colleagues observes that how to judge the credibility of models built from the images of one patient had hardly been studied [Galappaththige et al. 2022 (credibility of patient-specific models), 1. Introduction], and it names both. The first is the outline of the vessel. Where a person outlines it by hand for each new patient, the variation within and between users may need to be measured as part of verification [Galappaththige et al. 2022 (credibility of patient-specific models), Section 2.2 Verification, validation and uncertainty quantification for cardiac EP PSM, ‘…]. A segmentation network removes this variation between users and replaces it with its own error, which then needs the same measurement (Lecture 3 shows an outline that was too large and lowered the wall shear stress). The second is the patients of the validation. When a model is validated against patients, one must ask how representative those patients are of the whole population on which the model will be used [Galappaththige et al. 2022 (credibility of patient-specific models), 4. Evaluating patient-specific models using ASME V&V40].
 
-For a model of one patient, count the outline of the vessel as a source of error, whether a person or a network draws it, and compare the validation patients with the patients of the intended use.
+**To remember.** For a model of one patient, count the outline of the vessel as a source of error, whether a person or a network draws it, and compare the validation patients with the patients of the intended use.
 
 ### Two families of rules, and a stage between them
 
@@ -327,7 +346,7 @@ The rules that regulators have written fall into two families. One covers models
 
 The surrogate of a solver sits exactly on the border. The regulator’s guidance on computational models states that, for its purposes, it covers models built on first principles, and not statistical or data-driven ones such as machine learning [Federal Register, 17 Nov 2023 (CM&S credibility guidance), ¶1]. A surrogate is learned, so this guidance can exclude it. It is not an ordinary learned model either, because its training data, its range, and its error all come from a physical model whose credibility those rules govern. The dates and the status of these documents are in the dated box below. The lasting question is which document claims each stage of a pipeline, and whether any document claims the joins between them.
 
-Map each stage of a pipeline to the document that claims it, and mark the stages that no document claims. A surrogate of a solver and the outcome model at the end of the pipeline are the usual gaps.
+**To remember.** Map each stage of a pipeline to the document that claims it, and mark the stages that no document claims. A surrogate of a solver and the outcome model at the end of the pipeline are the usual gaps.
 
 ### Planned changes
 
@@ -337,7 +356,7 @@ The principle outlasts the particular document. The acceptance criteria are writ
 
 For the running example, a plan could allow the surrogate of the flow solver to be retrained each year on new solver runs for new aneurysm shapes. Its acceptance criteria would compare the retrained surrogate with fresh solver runs that were not used for training, inside and outside the old training range, and on the cases of earlier patients. Such a plan keeps the surrogate close to the solver. It does nothing for the solver’s own agreement with patients or for the rule of 35% from 12 patients, which remain questions for §2 and §3. This plan is constructed.
 
-If a learned stage will be retrained, write its acceptance tests before the first release, include tests against fresh runs of the solver and against cases outside the training range, and state which stages the retraining leaves unchanged.
+**To remember.** If a learned stage will be retrained, write its acceptance tests before the first release, include tests against fresh runs of the solver and against cases outside the training range, and state which stages the retraining leaves unchanged.
 
 Dated: documents of the US regulator, as of December 2026
 
@@ -357,7 +376,7 @@ Rules, guidances, and drafts change, and this box gathers everything in the lect
 
 Two points of the box bear on this lecture. The guidance for computational models excludes data-driven models in its notice and “standalone” learned models on the regulator’s page, and a surrogate trained on a solver is data-driven without being standalone, so its status under this guidance is unsettled in the texts held. The final guidance on change control plans concerns learned software functions, while the law behind it applies to devices in general.
 
-Treat every entry of this box as a date to be checked. The questions of §2 and §4 last longer than any document that asks them.
+**To remember.** Treat every entry of this box as a date to be checked. The questions of §2 and §4 last longer than any document that asks them.
 
 ## 5. The scarcest evidence
 
@@ -371,13 +390,13 @@ Of the five rungs of §1, the series has examples of the first three and none of
 
 What such a test would need follows from the earlier sections. The model, including its thresholds and every fitted part, is fixed before the first patient is enrolled. The patients come from centres that contributed nothing to its development. The outcome is recorded after the prediction, by people who do not know it. And the comparison is with what is decided without the model. A scientific statement on digital models of thrombosis places such work on a timetable: validation studies and shared regulatory standards in the next two years, multi-centre clinical trials and models that update in real time in two to five years [de Vecchi et al. 2026, Conclusion]. It names the comparison as well, criticising a common clinical score of the risk of stroke in atrial fibrillation because it considers only other diseases and demographic factors, and not the shape of the heart, its electrical activity, or the flow of blood [de Vecchi et al. 2026, The Paradigm Shift towards Digital Twins for Stroke Risk Prediction]. A model of the flow would have to improve on such a score, and on patients it has not seen.
 
-When a paper reports a model of thrombosis tested on patients, check four things: whether the model was fixed before the patients were enrolled, whether they came from another centre, whether the outcome was recorded after the prediction, and what the model was compared with. Among the texts held for this series, no study meets all four.
+**To remember.** When a paper reports a model of thrombosis tested on patients, check four things: whether the model was fixed before the patients were enrolled, whether they came from another centre, whether the outcome was recorded after the prediction, and what the model was compared with. Among the texts held for this series, no study meets all four.
 
 ### Measurements under controlled flow
 
 The second gap concerns the error of the equations themselves. Only a measurement can estimate how far a solver’s equations are from blood, and in thrombosis the measurements are sparse. The statement observes, with multiscale models of the heart as its example, that when a multiscale model disagrees with data, it is often unclear whether the reason lies in missing mechanisms of the cells, in features of the anatomy, or in wrong material laws [de Vecchi et al. 2026, Integration of Machine Learning and Multiscale Modelling]. Separating these causes needs measurements at each layer, under conditions that are known. Channels a fraction of a millimetre wide, in which blood flows over a coated surface at a set shear rate, provide such conditions (Lecture 1 §6 shows one), and the statement finds that such platforms would be an excellent reference for fitting models, and modellers make too little use of them [de Vecchi et al. 2026, Calibration and Validation: Data and Computational Requirements for AI]. In the texts held for the series we found no standard set of such measurements, covering the attachment of platelets, the formation of fibrin, the contraction of the clot, and its dissolution under several shear rates, against which a multiscale model has been calibrated.
 
-For a model whose decision rests on its equations, ask which measurement under controlled flow estimated their error, and at which shear rates. A validation in one regime of flow does not cover another (see Lecture 1 §6).
+**To remember.** For a model whose decision rests on its equations, ask which measurement under controlled flow estimated their error, and at which shear rates. A validation in one regime of flow does not cover another (see Lecture 1 §6).
 
 ### Three gaps that other lectures own
 
@@ -389,7 +408,7 @@ For a model whose decision rests on its equations, ask which measurement under c
 
 These three gaps would reduce the error of a surrogate against its solver and widen the range in which it applies. They would not supply the two kinds of evidence of this section’s first two parts, which are the ones that the questions of §2 and §3 need.
 
-When a remedy is proposed for a gap, check whether the evidence for it is a result or a plan, and against what it was measured. Most remedies in this field are tested against simulations, and the scarce evidence is against measurements and outcomes.
+**To remember.** When a remedy is proposed for a gap, check whether the evidence for it is a result or a plan, and against what it was measured. Most remedies in this field are tested against simulations, and the scarce evidence is against measurements and outcomes.
 
 ## 6. A checklist, applied to one study
 
@@ -423,7 +442,7 @@ The checklist below gathers the questions of §1 to §5. It is ours, and it is m
 11. What is the model compared with: the decision made without it, or a simpler score (§5)?
 12. If a stage will be retrained or changed, are the changes and their acceptance tests fixed in advance, and which stages does a change leave unvalidated (§4)?
 
-Run the twelve questions on any model of thrombosis before relying on its reported accuracy. The answers that matter most are usually those to questions 3, 5, 7, and 8, and they are often missing from the paper.
+**To remember.** Run the twelve questions on any model of thrombosis before relying on its reported accuracy. The answers that matter most are usually those to questions 3, 5, 7, and 8, and they are often missing from the paper.
 
 ### The study of second clots
 
@@ -433,7 +452,9 @@ A study from one clinic in Brazil asked whether a patient’s blood values, pass
 
 **The stages (questions 4 to 6).** The model of clotting was fitted to separate the patients by outcome, not to measured thrombin curves: the network’s parameters were optimised to maximise the separation between the simulated thrombin potentials of patients with and without a second clot [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 2.2. Hybrid Model]. The eight kinetic constants are therefore effective quantities from an optimisation, not measured biochemical constants [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4. Discussion], and several of their associations run against known clinical directions of risk [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4. Discussion]. The simulation of clot growth was validated in an earlier paper [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 2.3. PDE Model], which is not held for this series, so question 5 cannot be answered from the texts we have. The simulation is two-dimensional and uses no vessel of the patient, so its geometry and flow do not overlap with the patient’s in the sense of question 6. It serves as a mapping from kinetic constants to one number.
 
-**The evidence on outcomes (questions 7 to 10).** The authors state that every choice of algorithm, feature, and threshold was made on the training patients, and the 70 test patients were used once, after all decisions [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3. Results]. Their own account of the choices shows otherwise in one step and suggests it in a second. The configuration of the clotting model was chosen among sixteen on the combined results of its separation score and its classification [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.1. Metaheuristic Optimization and Selection of the ANN-ODE Hybrid Model], and these results were computed on the test patients [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.1. Metaheuristic Optimization and Selection of the ANN-ODE Hybrid Model]. The classifier reported afterwards is the one with the highest point estimate among thirteen classifiers evaluated on the test patients [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.4. Machine Learning Classification of RVTE Risk from Simulated Clot Size and Hematologi…]. The test patients therefore entered the choice of the clotting model, and probably of the classifier, so the AUC of 0.872 is no longer an independent estimate. A choice made on the test patients biases such an estimate upward on average. How far, and even in which direction, this one value differs from the performance on new patients is unknown, and the paper does not estimate the bias. The study is on the second rung by its design, a held-out split from the same clinic, but its test result lies somewhere between apparent and internal performance. This reading is ours. With 15 events in the test set, the reported sensitivity of 0.800 and specificity of 0.909 [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.4. Machine Learning Classification of RVTE Risk from Simulated Clot Size and Hematologi…] translate into small counts Counts in the test set \| 15 of 70 had a second clot, 55 did not \| Found: 0.800 × 15 = 12 of 15 \| Correctly cleared: 0.909 × 55 = 50 of 55, so 5 false alarms \| Accuracy: (12 + 50) ÷ 70 = 0.886 \| Predicting “no second clot” for all: 55 ÷ 70 = 0.786, so a classifier that never predicts a second clot would be right for 79% of the test patients, against 89% for the model. The calibration was reported. The authors call it acceptable (§1), and they also call it exploratory, because its intervals were wide with only 15 events and the calibration curve pointed to risks that were too low where the predictions were high [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.5. Binary Classification of RVTE Risk].
+**The evidence on outcomes (questions 7 to 10).** The authors state that every choice of algorithm, feature, and threshold was made on the training patients, and the 70 test patients were used once, after all decisions [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3. Results]. Their own account of the choices shows otherwise in one step and suggests it in a second. The configuration of the clotting model was chosen among sixteen on the combined results of its separation score and its classification [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.1. Metaheuristic Optimization and Selection of the ANN-ODE Hybrid Model], and these results were computed on the test patients [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.1. Metaheuristic Optimization and Selection of the ANN-ODE Hybrid Model]. The classifier reported afterwards is the one with the highest point estimate among thirteen classifiers evaluated on the test patients [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.4. Machine Learning Classification of RVTE Risk from Simulated Clot Size and Hematologi…]. The test patients therefore entered the choice of the clotting model, and probably of the classifier, so the AUC of 0.872 is no longer an independent estimate. A choice made on the test patients biases such an estimate upward on average. How far, and even in which direction, this one value differs from the performance on new patients is unknown, and the paper does not estimate the bias. The study is on the second rung by its design, a held-out split from the same clinic, but its test result lies somewhere between apparent and internal performance. This reading is ours. With 15 events in the test set, the reported sensitivity of 0.800 and specificity of 0.909 [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 3.4. Machine Learning Classification of RVTE Risk from Simulated Clot Size and Hematologi…] translate into small counts , so a classifier that never predicts a second clot would be right for 79% of the test patients, against 89% for the model. The calibration was reported. The authors call it acceptable (§1), and they also call it exploratory, because its intervals were wide with only 15 events and the calibration curve pointed to risks that were too low where the predictions were high [A Hybrid Mechanistic–Machine Learning Framework for Patient-, 4.5. Binary Classification of RVTE Risk].
+
+> **Calculation.** Counts in the test set: 15 of 70 had a second clot, 55 did not; Found: 0.800 × 15 = 12 of 15; Correctly cleared: 0.909 × 55 = 50 of 55, so 5 false alarms; Accuracy: (12 + 50) ÷ 70 = 0.886; Predicting “no second clot” for all: 55 ÷ 70 = 0.786
 
 Question 8 is the decisive one, and the authors answer it themselves. The kinetic constants and the clot size were fitted on the training patients with knowledge of their outcomes, and the authors draw the consequence:
 
@@ -445,7 +466,7 @@ They explain what this does and does not affect. Because the test patients were 
 
 **Judgement.** The study is careful in much of its design. It kept its test patients out of the fitting of the clotting model, though not out of the choice of the model, reported calibration and net benefit, and stated its main weakness itself. It stands on the second rung by design, with a test result exposed to an upward bias of unknown size, 15 test events, one clinic, a single split, outcomes observed partly under treatment, and no model of bleeding. Its central feature was fitted with knowledge of the outcome, so the study cannot show that the simulation of clot growth adds knowledge about blood beyond what the network learned from the 18 values. It does not support a decision about treatment, and its authors do not claim that it does. This judgement is ours, and it follows the authors’ own limitations closely.
 
-When a simulated quantity predicts an outcome well, ask how the simulation’s parameters were fitted. If they were fitted to separate the outcomes, a held-out test measures the whole pipeline and says nothing yet about the simulation, and a cohort kept out of every stage of fitting, which the authors ask for, gives an unbiased test of the pipeline but does not separate the two by itself: that also needs a simulation whose parameters were not fitted to the outcomes (§8).
+**To remember.** When a simulated quantity predicts an outcome well, ask how the simulation’s parameters were fitted. If they were fitted to separate the outcomes, a held-out test measures the whole pipeline and says nothing yet about the simulation, and a cohort kept out of every stage of fitting, which the authors ask for, gives an unbiased test of the pipeline but does not separate the two by itself: that also needs a simulation whose parameters were not fitted to the outcomes (§8).
 
 Failures documented in the series, with the question that catches them
 
@@ -464,7 +485,7 @@ The earlier lectures documented failures of learned and reduced models, each in 
 
 Several of these settings are synthetic or idealised, and the errors in the first four rows and in the seventh are measured against simulations, not against measurements. The rows are not samples of how often a failure occurs.
 
-Match the evidence for a model against the failures already documented for its kind. A paper that reports only one-step errors, only in-range tests, or only synthetic data has not ruled any of them out.
+**To remember.** Match the evidence for a model against the failures already documented for its kind. A paper that reports only one-step errors, only in-range tests, or only synthetic data has not ruled any of them out.
 
 ## 7. Summary
 
@@ -480,7 +501,7 @@ Match the evidence for a model against the failures already documented for its k
 
 In the running example these points come together. A simulation of the flow diverter can in principle be verified and validated against bench measurements, and a surrogate could be trained to match it, although none of the learned flow models of Lecture 3 was tested on an aneurysm with a device (see Lecture 3 §6). Whether an aneurysm closes still rests on a rule from 12 patients, on a population validation that agrees in averages, and on no test of patients enrolled after the rule was fixed. Before a simulation of the device replaces a bench test or informs a treatment, that missing evidence matters more than a further gain in the accuracy of the flow.
 
-Judge a model of thrombosis by four things together: the decision it serves, the kind and rung of its evidence, the edge of its band against the threshold, and the evidence for each stage of its pipeline.
+**To remember.** Judge a model of thrombosis by four things together: the decision it serves, the kind and rung of its evidence, the edge of its band against the threshold, and the evidence for each stage of its pipeline.
 
 ## 8. Open questions
 
@@ -490,7 +511,7 @@ Judge a model of thrombosis by four things together: the decision it serves, the
 - **What does a decision about treatment cost in each direction?** The harms of a stroke and of a bleed, or of a second clot and of a bleed, are weighed by clinicians and patients. A model that leaves out one of the two outcomes cannot show that it helps. We found no model of thrombosis among the texts held that predicts both.
 - **Which measurements would calibrate a multiscale model?** A shared set of measurements under controlled flow, across several shear rates and stages of clot formation, is proposed but was not found among the texts held (§5).
 
-Read each open question as a missing piece of evidence. Most of them concern patients and thresholds, not the accuracy of solvers.
+**To remember.** Read each open question as a missing piece of evidence. Most of them concern patients and thresholds, not the accuracy of solvers.
 
 ## 9. Check yourself
 
@@ -537,7 +558,7 @@ Read each open question as a missing piece of evidence. Most of them concern pat
 29. Gather more evidence at a higher level of the factors that fell short, or reduce the simulation’s influence by using it to choose the conditions for the bench tests while keeping all three tests. The second is cheaper and honest about what the evidence supports, at the price of the saved test. A third way is to restrict the context of use to designs close to those validated (§2).
 30. First calibration with its interval, and the number of events. Then an external validation at other hospitals, or at least on patients treated later. Then a comparison with the decision made without the model, with the risk of bleeding included. Finally a prospective evaluation of the model fixed in advance (§1, §3, §5).
 31. The changes that are planned and their limits, a protocol with acceptance criteria fixed in advance, tests against fresh solver runs not used for training, inside and outside the old range and on earlier patients’ cases, and an assessment of each change alone and of all together, within the intended use. The plan does not cover the solver’s own validation or the rule of 35% from 12 patients, which retraining leaves unchanged (§4).
-32. Five parts, two points each, and full credit for a reasoned decision to defer use. (a) *Domain:* the network was trained on 95 semi-idealised shapes of untreated aneurysms and tested on 10 others of the same kind and on four aneurysms of patients, against the solver (§1). Its error rose from 1.6% to 11% on the patients’ shapes, and the paper did not test it against measured flow. (b) *Cost:* the treated solve remains for every patient, so the network saves at most the untreated solve, and its training runs must be counted before it saves anything (see Lecture 2 §6). (c) *Error through the ratio:* the reduction is $1 - \bar v_{\text{treated}}/\bar v_{\text{untreated}}$, so an error in the untreated mean velocity enters the decision directly. As a constructed example, a reduction of 42% computed with the solver in both states becomes 34.8%, just below the rule, if the network underestimates the untreated mean velocity by 11%, and 47.7% if it overestimates it by 11%. The rule of 35% is reached at an underestimate of 10.8% A constructed error through the ratio \| Treated over untreated with the solver: 1 − 0.42 = 0.58 \| Untreated underestimated by 11%: 1 − 0.58 ÷ 0.89 = 0.348 \| Overestimated by 11%: 1 − 0.58 ÷ 1.11 = 0.477 \| Rule reached at an underestimate of 1 − 0.58 ÷ 0.65 = 0.108. This treats the network’s average error of the velocity field as an error of the mean velocity in the sac, which the paper does not report (§3). (d) *Threshold:* the rule of 35% was demonstrated in 12 patients in a study that the virtual trial cites, and its own uncertainty may exceed that of the simulation (§3). (e) *Evaluation:* a test on patients kept apart at the level of patients, with the model and the threshold fixed in advance, the outcome recorded after the prediction, and a comparison with the decision made without the model (§5). First measurement: the outcome in such patients, or at least the network’s error of the untreated mean velocity in the sac against the solver on patients’ aneurysms, since (c) decides whether the network can change a decision.
+32. Five parts, two points each, and full credit for a reasoned decision to defer use. (a) *Domain:* the network was trained on 95 semi-idealised shapes of untreated aneurysms and tested on 10 others of the same kind and on four aneurysms of patients, against the solver (§1). Its error rose from 1.6% to 11% on the patients’ shapes, and the paper did not test it against measured flow. (b) *Cost:* the treated solve remains for every patient, so the network saves at most the untreated solve, and its training runs must be counted before it saves anything (see Lecture 2 §6). (c) *Error through the ratio:* the reduction is $1 - \bar v_{\text{treated}}/\bar v_{\text{untreated}}$, so an error in the untreated mean velocity enters the decision directly. As a constructed example, a reduction of 42% computed with the solver in both states becomes 34.8%, just below the rule, if the network underestimates the untreated mean velocity by 11%, and 47.7% if it overestimates it by 11%. The rule of 35% is reached at an underestimate of 10.8% [Calculation: A constructed error through the ratio: Treated over untreated with the solver: 1 − 0.42 = 0.58; Untreated underestimated by 11%: 1 − 0.58 ÷ 0.89 = 0.348; Overestimated by 11%: 1 − 0.58 ÷ 1.11 = 0.477; Rule reached at an underestimate of 1 − 0.58 ÷ 0.65 = 0.108]. This treats the network’s average error of the velocity field as an error of the mean velocity in the sac, which the paper does not report (§3). (d) *Threshold:* the rule of 35% was demonstrated in 12 patients in a study that the virtual trial cites, and its own uncertainty may exceed that of the simulation (§3). (e) *Evaluation:* a test on patients kept apart at the level of patients, with the model and the threshold fixed in advance, the outcome recorded after the prediction, and a comparison with the decision made without the model (§5). First measurement: the outcome in such patients, or at least the network’s error of the untreated mean velocity in the sac against the solver on patients’ aneurysms, since (c) decides whether the network can change a decision.
 
 ## 10. Limits of the evidence
 
@@ -552,7 +573,7 @@ Four limitations concern the conclusions most.
 
 The checklist, the reading of the rungs, the triangle inequality and the signed decomposition for a surrogate, the test against a threshold that has an interval of its own, the threshold from two harms, and all constructed numbers in the running example and the cost example are ours. Statements without a coloured underline are general knowledge of statistics and decision theory, or our own summary.
 
-Treat the procedure of §2 and the test of §3 as reliable, the dated rules as a snapshot to be checked, and the statements about missing evidence as a description of the texts held, not of the field.
+**To remember.** Treat the procedure of §2 and the test of §3 as reliable, the dated rules as a snapshot to be checked, and the statements about missing evidence as a description of the texts held, not of the field.
 
 Table of evidence
 
@@ -571,7 +592,7 @@ The table lists the main sources with the kind of evidence behind each.
 | Closure at more than 35% lower mean velocity                         | FD-PASS 2021, citing another study                               | patients                                                      | 12                                                                  |
 | Calibration benchmarks under-used, priorities by period              | De Vecchi et al. 2026                                            | scientific statement                                          | opinion of the authors                                              |
 
-Weigh each result of the lecture by the row it rests on. Most rows describe methods and rules, and only two describe patients.
+**To remember.** Weigh each result of the lecture by the row it rests on. Most rows describe methods and rules, and only two describe patients.
 
 ## Further reading
 

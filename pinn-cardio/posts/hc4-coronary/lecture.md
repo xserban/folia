@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/pinn-cardio/posts/hc4-coronary/ · Version 0.12 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Zhu et al. 2026a, Section 2.1 Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what a pressure ratio calculated from a CT scan of the coronary arteries rests on. It follows a made-up patient with a ratio of 0.86, calculates how the small vessels behind the narrowing change it, and asks what networks add and whether patients fared better in trials. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. It helps to have read Lecture 1, which introduces the pressure ratio and the levels of evidence. Other medical knowledge is not needed. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Zhu et al. 2026a, Section 2.1 Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what a pressure ratio calculated from a CT scan of the coronary arteries rests on. It follows a made-up patient with a ratio of 0.86, calculates how the small vessels behind the narrowing change it, and asks what networks add and whether patients fared better in trials. It helps to have read Lecture 1, which introduces the pressure ratio and the levels of evidence. Other medical knowledge is not needed. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -27,9 +28,7 @@ The two patients have the same narrowing and different ratios. This is no mistak
 
 **Outline.** §1 contains the main calculation. It shows how strongly the ratio depends on the resistance of the small vessels, which the image does not show. §2 asks what a network learns from a solver, and §3 how well learned ratios agree with the wire. §4 presents the randomised trials in which a ratio guided the treatment, first the ratio from CT and then the ratio from X-ray images. §5 returns to the resistance and asks what equations can add in the training of a network. §6 treats a second quantity in the same arteries, the friction of the blood on the wall. The levels of evidence are defined in Lecture 1 §4, and official clearances belong to Lecture 10 §2.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Do not translate a percentage of narrowing into a pressure ratio. Ask for the ratio itself, and then for the flow or the resistance that was assumed to obtain it.
+**To remember.** Do not translate a percentage of narrowing into a pressure ratio. Ask for the ratio itself, and then for the flow or the resistance that was assumed to obtain it.
 
 ## 1. The resistance behind the narrowing
 
@@ -49,21 +48,31 @@ $$
 
 The pressure behind the narrowing is what remains for the small vessels, so the pressure ratio is $R\,Q/p_a$. The numbers $a$ and $b$ describe the shape of the narrowing. They can be calculated from the image. The number $R$ cannot.
 
-Read the pressure ratio as a division of the pressure between two resistances. A value near 1 can mean a harmless narrowing, or small vessels that let little blood pass.
+**To remember.** Read the pressure ratio as a division of the pressure between two resistances. A value near 1 can mean a harmless narrowing, or small vessels that let little blood pass.
 
 ### The ratio for another resistance
 
 The second patient has an artery of 3 mm that narrows smoothly to 1.5 mm. For this shape, $a = 1.15$ mmHg·s/mL and $b = 0.72$ mmHg·s²/mL². The pressure in the aorta is 100 mmHg. The solver has assumed that the artery would carry 4.24 mL/s at its maximal flow if it were open, which corresponds to a mean velocity of 0.6 m/s. The resistance of the small vessels is then 100 ÷ 4.24 = 23.6 mmHg·s/mL.
 
-With the narrowing, a flow of 3.66 mL/s satisfies the equation. The narrowing takes away 14 mmHg, 4 by friction and 10 in the eddies, and 86 mmHg remain. The ratio is 0.86. The ratio for the assumed resistance \| Friction: 1.15 × 3.66 = 4.2 mmHg \| Eddies: 0.72 × 3.66² = 9.6 mmHg \| Small vessels: 23.58 × 3.657 = 86.2 mmHg \| Together: 100 mmHg, the pressure in the aorta \| Ratio: 86.2 ÷ 100 = 0.86
+With the narrowing, a flow of 3.66 mL/s satisfies the equation. The narrowing takes away 14 mmHg, 4 by friction and 10 in the eddies, and 86 mmHg remain. The ratio is 0.86.
 
-Now let the true resistance of the small vessels be 26% lower, 17.5 mmHg·s/mL. More blood flows, 4.57 mL/s, and the narrowing takes away 20 mmHg. The true ratio is just below 0.80. The ratio for a resistance 26% lower \| Resistance: 0.74 × 23.6 = 17.5 mmHg·s/mL \| Flow for which the three pressures add up to 100 mmHg: 4.57 mL/s \| Loss: 1.15 × 4.57 + 0.72 × 4.57² = 20.3 mmHg \| Ratio: 1 − 0.203 = 0.80
+> **Calculation.** The ratio for the assumed resistance: Friction: 1.15 × 3.66 = 4.2 mmHg; Eddies: 0.72 × 3.66² = 9.6 mmHg; Small vessels: 23.58 × 3.657 = 86.2 mmHg; Together: 100 mmHg, the pressure in the aorta; Ratio: 86.2 ÷ 100 = 0.86
+
+Now let the true resistance of the small vessels be 26% lower, 17.5 mmHg·s/mL. More blood flows, 4.57 mL/s, and the narrowing takes away 20 mmHg. The true ratio is just below 0.80.
+
+> **Calculation.** The ratio for a resistance 26% lower: Resistance: 0.74 × 23.6 = 17.5 mmHg·s/mL; Flow for which the three pressures add up to 100 mmHg: 4.57 mL/s; Loss: 1.15 × 4.57 + 0.72 × 4.57² = 20.3 mmHg; Ratio: 1 − 0.203 = 0.80
 
 The program has seen nothing of this. It would show 0.86, and the patient would not be referred. The wire would show a value at the limit. The 26% was chosen by us so that the limit is reached. The last part of this section compares it with measurements.
 
-Two limits belong to this result. First, it holds for a ratio near 0.80. By the same formula, a narrowing of 40% of the diameter has a ratio of 0.93, and the resistance would have to be 55% lower to reach the limit. A narrowing of 60% has a ratio of 0.73, and a resistance 30% higher would bring it to 0.80. The same calculation for two other narrowings \| 40% of the diameter: ratio 0.93, and 0.80 is reached with a resistance 55% lower \| 60% of the diameter: ratio 0.73, and 0.80 is reached with a resistance 30% higher Second, the resistance is not the most sensitive quantity. Per cent for per cent, an error of the smallest diameter changes the ratio about two and a half times as much. One per cent of each quantity \| Diameter 1.485 mm instead of 1.50 mm: the ratio falls by 0.0048 \| Resistance 1% lower: the ratio falls by 0.0019 \| 0.0048 ÷ 0.0019 = 2.5 The resistance matters because it can be wrong by many per cent, and because the image does not show it.
+Two limits belong to this result. First, it holds for a ratio near 0.80. By the same formula, a narrowing of 40% of the diameter has a ratio of 0.93, and the resistance would have to be 55% lower to reach the limit. A narrowing of 60% has a ratio of 0.73, and a resistance 30% higher would bring it to 0.80. Second, the resistance is not the most sensitive quantity. Per cent for per cent, an error of the smallest diameter changes the ratio about two and a half times as much. The resistance matters because it can be wrong by many per cent, and because the image does not show it.
 
-This is the mechanism of Lecture 1 §3, seen from its cause. The lower resistance raises the flow by a quarter The change of the flow \| 4.57 ÷ 3.66 = 1.25, and a larger flow loses more pressure in the same narrowing. In Lecture 1 the change went the other way. The true flow was smaller, and a computed 0.78 became a true value above 0.80. The two directions lead to opposite errors:
+> **Calculation.** The same calculation for two other narrowings: 40% of the diameter: ratio 0.93, and 0.80 is reached with a resistance 55% lower; 60% of the diameter: ratio 0.73, and 0.80 is reached with a resistance 30% higher
+
+> **Calculation.** One per cent of each quantity: Diameter 1.485 mm instead of 1.50 mm: the ratio falls by 0.0048; Resistance 1% lower: the ratio falls by 0.0019; 0.0048 ÷ 0.0019 = 2.5
+
+This is the mechanism of Lecture 1 §3, seen from its cause. The lower resistance raises the flow by a quarter , and a larger flow loses more pressure in the same narrowing. In Lecture 1 the change went the other way. The true flow was smaller, and a computed 0.78 became a true value above 0.80. The two directions lead to opposite errors:
+
+> **Calculation.** The change of the flow: 4.57 ÷ 3.66 = 1.25
 
 | Small vessels, compared with the assumption | True flow | True ratio | Error of a computed value near 0.80   |
 |:--------------------------------------------|:----------|:-----------|:--------------------------------------|
@@ -72,7 +81,9 @@ This is the mechanism of Lecture 1 §3, seen from its cause. The lower resistanc
 
 The second row can apply when the small vessels are themselves diseased. A clinical review states that the ratio measured with the wire is influenced by the resistance of the small vessels [Sparasci et al. 2026, 3.1. Functional Assessment of Epicardial CAD], and that contradictions between it and pressure indices measured at rest are more frequent when the small vessels are diseased [Sparasci et al. 2026, 3.1. Functional Assessment of Epicardial CAD]. A higher ratio is then no computing error of the wire. The wire measures what the narrowing does at the flow that this patient can reach. A program that assumes healthy small vessels answers a different question.
 
-The first patient fits into the same picture. With the same narrowing, the model gives 0.78 if the resistance is 31% lower than in the second patient. A ratio of 0.78 with the same narrowing \| Resistance: 0.69 × 23.6 = 16.3 mmHg·s/mL \| Flow: 4.80 mL/s \| Loss: 1.15 × 4.80 + 0.72 × 4.80² = 22 mmHg The same narrowing therefore fits 0.86 and 0.78, depending on how much muscle the artery supplies.
+The first patient fits into the same picture. With the same narrowing, the model gives 0.78 if the resistance is 31% lower than in the second patient. The same narrowing therefore fits 0.86 and 0.78, depending on how much muscle the artery supplies.
+
+> **Calculation.** A ratio of 0.78 with the same narrowing: Resistance: 0.69 × 23.6 = 16.3 mmHg·s/mL; Flow: 4.80 mL/s; Loss: 1.15 × 4.80 + 0.72 × 4.80² = 22 mmHg
 
 **Figure 1.** The computed ratio stays where it is while the true one moves with the resistance of the small vessels. The curve shows the true ratio of the second patient for different resistances, the dashed line the value that the program computes with its assumption, and the thin line the limit of 0.80. *Try:* move the resistance until the true ratio falls below 0.80. Then set it to “as assumed” and let the program trace the channel too narrow. *Simplified:* one vessel, a steady flow, a formula instead of a solver, and no pressure in the veins.
 
@@ -86,7 +97,7 @@ Where 1.15 and 0.72 come from
 
 **Check against a solver.** The two formulas are approximations. For the same shape and nearly the same conditions, the solver of cm10 §2 in the series on computational cardiovascular modelling finds 0.85 instead of 0.86. The margin to the limit is then smaller. According to cm10, a resistance 20% lower, or a narrowest point of 1.38 mm, is enough to reach 0.80.
 
-Check a simple formula against a solver once for the shape in question. It then shows which assumption matters. The exact point at which the class changes should come from the solver.
+**To remember.** Check a simple formula against a solver once for the shape in question. It then shows which assumption matters. The exact point at which the class changes should come from the solver.
 
 ### The traced channel
 
@@ -94,7 +105,7 @@ The shape itself is measured, but not without error. The loss in the narrowing d
 
 Two unknowns thus act on the same number, and the number does not reveal which of them is wrong. Drugs add a third point. When the scan is made, nitrates are given to widen the arteries, as in the catheter examination, and the document on the first program admitted in the United States warns that the results may suffer without them [FDA De Novo DEN130045 (FFRCT v1.4), LIMITATIONS].
 
-Near 0.80, repeat the calculation with another resistance and with a channel traced slightly narrower and wider. If the class changes within the plausible range, the scan does not settle the decision, however exact the solver is. Fix the range beforehand and from measurements, because a very small range confirms nearly every value and a very large one none.
+**To remember.** Near 0.80, repeat the calculation with another resistance and with a channel traced slightly narrower and wider. If the class changes within the plausible range, the scan does not settle the decision, however exact the solver is. Fix the range beforehand and from measurements, because a very small range confirms nearly every value and a very large one none.
 
 ### How programs choose the resistance
 
@@ -102,13 +113,17 @@ A solver cannot start without a value for the small vessels. A review of 2026 ca
 
 Such rules give every patient the average of a group with the same muscle mass. They can be right on average and still miss the individual patient whose small vessels differ. The review notes that the resistance of the branches and the effect of the drug are rarely observed directly [Zhu et al. 2026a, Section 3.1.1 Full-order CFD] in routine work.
 
-Ask the maker of a program how the resistance is set and what happens in patients with diseased small vessels. A value that comes from the muscle mass describes a group, not the patient.
+**To remember.** Ask the maker of a program how the resistance is set and what happens in patients with diseased small vessels. A value that comes from the muscle mass describes a group, not the patient.
 
 ### How widely the resistance differs between patients
 
-The resistance can be measured during a catheter examination. Gallinoro et al. let salt solution at room temperature flow into the artery and calculated the blood flow from the temperature of the mixture (Gallinoro et al. 2021). They divided the pressure behind the large artery by this flow [Gallinoro et al. 2021, Microcirculation Assessment With Intracoronary Continuous Thermodilution], which is the $R$ of our calculation. The 108 patients [Gallinoro et al. 2021, Baseline and Clinical Characteristics] of one hospital had suspected angina and no narrowing above 50% [Gallinoro et al. 2021, Patients Included] in the artery that was examined, the one on the front of the heart. At maximal flow, the median resistance was 371 Wood units, and the middle half of the patients lay between 302 and 444 [Gallinoro et al. 2021, Hemodynamics]. In the units of this lecture the median is 22.3 mmHg·s/mL, close to the 23.6 of the second patient. The measured resistances in the units of this lecture \| One Wood unit is 1 mmHg·min/L = 0.06 mmHg·s/mL \| Median: 371 × 0.06 = 22.3 mmHg·s/mL \| Lower end of the middle half: 302 × 0.06 = 18.1 mmHg·s/mL, 19% below the median \| Upper end: 444.3 × 0.06 = 26.7 mmHg·s/mL, 20% above it
+The resistance can be measured during a catheter examination. Gallinoro et al. let salt solution at room temperature flow into the artery and calculated the blood flow from the temperature of the mixture (Gallinoro et al. 2021). They divided the pressure behind the large artery by this flow [Gallinoro et al. 2021, Microcirculation Assessment With Intracoronary Continuous Thermodilution], which is the $R$ of our calculation. The 108 patients [Gallinoro et al. 2021, Baseline and Clinical Characteristics] of one hospital had suspected angina and no narrowing above 50% [Gallinoro et al. 2021, Patients Included] in the artery that was examined, the one on the front of the heart. At maximal flow, the median resistance was 371 Wood units, and the middle half of the patients lay between 302 and 444 [Gallinoro et al. 2021, Hemodynamics]. In the units of this lecture the median is 22.3 mmHg·s/mL, close to the 23.6 of the second patient.
 
-One patient in four thus had a resistance at least 19% below the median. For a deviation of 26% or more we estimate about one patient in six. Share of patients at least 26% below the median, estimated from the middle half \| Limit: 0.74 × 371 = 275 Wood units \| If the values follow a bell curve, its standard deviation is (444 − 302) ÷ 1.35 = 105 \| (371 − 275) ÷ 105 = 0.91 standard deviations below the median, and 18% of the curve lie beyond \| If the logarithms follow a bell curve, the share is 15% The deviation in the main calculation is therefore neither extreme nor typical.
+> **Calculation.** The measured resistances in the units of this lecture: One Wood unit is 1 mmHg·min/L = 0.06 mmHg·s/mL; Median: 371 × 0.06 = 22.3 mmHg·s/mL; Lower end of the middle half: 302 × 0.06 = 18.1 mmHg·s/mL, 19% below the median; Upper end: 444.3 × 0.06 = 26.7 mmHg·s/mL, 20% above it
+
+One patient in four thus had a resistance at least 19% below the median. For a deviation of 26% or more we estimate about one patient in six. The deviation in the main calculation is therefore neither extreme nor typical.
+
+> **Calculation.** Share of patients at least 26% below the median, estimated from the middle half: Limit: 0.74 × 371 = 275 Wood units; If the values follow a bell curve, its standard deviation is (444 − 302) ÷ 1.35 = 105; (371 − 275) ÷ 105 = 0.91 standard deviations below the median, and 18% of the curve lie beyond; If the logarithms follow a bell curve, the share is 15%
 
 This is not yet the frequency with which a program errs by 26%. A program may set the resistance according to the size of the heart muscle, and a part of the spread comes from this size. What remains can be smaller. A further part is error of the measurement, which the paper does not separate. The patients also had milder narrowings than ours, and only one of the coronary arteries was examined.
 
@@ -123,9 +138,9 @@ Two results that we know only through other papers also suggest that the resista
 - A review reports that in patients with diabetes, whose small vessels are at higher risk, the accuracy of a learned ratio did not change [Bednarek et al. 2025, ‘Overview of AI solutions’]. This is weaker evidence than it seems. In the measurements of Gallinoro et al., the resistance at maximal flow did not differ clearly between patients with and without diabetes [Gallinoro et al. 2021, Hemodynamics] either, although only 21 had diabetes.
 - In a study cited by Li et al., the smallest diameter had a larger effect on the ratio than the resistance [Li et al. 2024, Discussion]. This agrees with the comparison per cent for per cent above.
 
-If a group with diseased small vessels shows no loss of accuracy, ask whether its resistance at maximal flow was different at all.
+**To remember.** If a group with diseased small vessels shows no loss of accuracy, ask whether its resistance at maximal flow was different at all.
 
-The resistance at maximal flow differs widely between patients. How much of this a program captures is known only if its assumed values are compared with measured ones. Ask for this comparison before you blame the small vessels for an error, or rule them out.
+**To remember.** The resistance at maximal flow differs widely between patients. How much of this a program captures is known only if its assumed values are compared with measured ones. Ask for this comparison before you blame the small vessels for an error, or rule them out.
 
 ## 2. A network trained on a solver
 
@@ -143,9 +158,11 @@ Three things follow from this construction:
 - **The assumed resistance is part of what was learned.** It was fixed by a rule when the examples were computed. A patient who breaks the rule receives the answer for a patient who follows it.
 - **The shape comes from the scan, as before.** The channel still has to be traced, and an error in the tracing enters the network in the same way as the solver.
 
-For the second patient, the copy returns 0.86, as its solver does. The copying error of the network of 2016 had a standard deviation of 0.004 [Itu et al. 2016 (abstract), ¶4] in 87 patients. It is as large as the effect of a resistance about 2% below the assumption. The effect of a resistance 26% below it is 0.06, about fifteen times as large. Copying error beside the effect of the resistance \| Effect of the resistance: 0.86 − 0.80 = 0.06 \| Standard deviation of the copying error: 0.0039 \| 0.06 ÷ 0.0039 = 15
+For the second patient, the copy returns 0.86, as its solver does. The copying error of the network of 2016 had a standard deviation of 0.004 [Itu et al. 2016 (abstract), ¶4] in 87 patients. It is as large as the effect of a resistance about 2% below the assumption. The effect of a resistance 26% below it is 0.06, about fifteen times as large.
 
-Before you train a better copy, compare its error with the uncertainty of the inputs. If the copying error is much smaller, further training does not help the patient.
+> **Calculation.** Copying error beside the effect of the resistance: Effect of the resistance: 0.86 − 0.80 = 0.06; Standard deviation of the copying error: 0.0039; 0.06 ÷ 0.0039 = 15
+
+**To remember.** Before you train a better copy, compare its error with the uncertainty of the inputs. If the copying error is much smaller, further training does not help the patient.
 
 ### Agreement with the solver and with the wire
 
@@ -153,7 +170,7 @@ Two comparisons are possible, and they answer different questions. In the same 1
 
 The copy is thus as good as its original, and no better. Under two conditions this has to be so on average. If the copying error is zero on average and has nothing to do with the error of the solver, the copy cannot come closer to the wire than the solver does, measured by the mean squared difference. Correlations and classes can deviate a little by chance. Lecture 1 §4 states the rule, and Lecture 10 §1 calculates an example.
 
-Report the comparison with the solver as a check of the training, and the comparison with the wire as the result. If only the first is available, the accuracy in patients is unknown, unless the solver itself was compared with the wire in similar patients.
+**To remember.** Report the comparison with the solver as a check of the training, and the comparison with the wire as the result. If only the first is available, the accuracy in patients is unknown, unless the solver itself was compared with the wire in similar patients.
 
 ### Two learned programs on the same scans
 
@@ -161,7 +178,7 @@ If every learned program copied the same solver with the same assumptions, all o
 
 The wire was used in too few patients to say which program was closer to the truth. The difference between the programs was related to the quality of the images, and to a displacement of the vessel within them [Li et al. 2024, Influence factor], which points to the traced channel. The study does not separate the causes within the programs. They may trace the channel differently, assume different resistances, or have been trained on different examples. The authors note that one of the two had no approval from the Chinese authority [Li et al. 2024, Discussion]. For the reader the practical point remains that “a learned ratio from CT” is not one method.
 
-An accuracy belongs to a named program in a named version. Do not transfer it to another program because both are trained networks and use the same abbreviation.
+**To remember.** An accuracy belongs to a named program in a named version. Do not transfer it to another program because both are trained networks and use the same abbreviation.
 
 ## 3. Learned ratios against the wire
 
@@ -171,11 +188,17 @@ Agreement with the wire is the question that matters to the patient, and for the
 
 ### The registry and the other studies
 
-In the registry of Coenen et al. the learned ratio was right in 78% of the vessels, against 58% for the visual assessment of the CT scan [Coenen et al. 2018 (abstract), ¶4]. Counted by patient, it was 85% against 71% [Coenen et al. 2018 (abstract), ¶4]. The gain came largely from false alarms. Of 85 patients with a false alarm in the visual assessment, 62 were classified correctly [Coenen et al. 2018 (abstract), ¶4]. The abstract does not say how many patients were changed from a right class into a wrong one. If the gain came only from corrected false alarms, the shares lead to about 13. If the learned ratio also found patients whom the visual assessment had missed, there were more. Patients whose class was changed for the worse \| More patients right: (85% − 71%) × 351 = 49 \| Corrected: 62 \| Changed for the worse: 62 − 49 = 13, or between about 10 and 16 with the rounding of the shares
+In the registry of Coenen et al. the learned ratio was right in 78% of the vessels, against 58% for the visual assessment of the CT scan [Coenen et al. 2018 (abstract), ¶4]. Counted by patient, it was 85% against 71% [Coenen et al. 2018 (abstract), ¶4]. The gain came largely from false alarms. Of 85 patients with a false alarm in the visual assessment, 62 were classified correctly [Coenen et al. 2018 (abstract), ¶4]. The abstract does not say how many patients were changed from a right class into a wrong one. If the gain came only from corrected false alarms, the shares lead to about 13. If the learned ratio also found patients whom the visual assessment had missed, there were more.
 
-A share of right answers has a meaning only beside a simple rule. In this registry, 60% of the vessels were not significant according to the counts in a later table [Lian and Zhang 2025, Studies and selection]. Someone who always answered “not significant” would be right in 60%. Right and wrong classes in the registry \| Significant narrowings: 171 found, 41 missed \| Other narrowings: 239 right, 74 false alarms \| Right: 410 of 525 = 78%, wrong: 115 of 525 = 22% \| The rule “never significant”: 313 of 525 = 60% The learned ratio is clearly better than this rule, and it is still wrong in about one vessel of five.
+> **Calculation.** Patients whose class was changed for the worse: More patients right: (85% − 71%) × 351 = 49; Corrected: 62; Changed for the worse: 62 − 49 = 13, or between about 10 and 16 with the rounding of the shares
 
-The visual assessment, with 58%, was no better than the rule by this share. The gain of 20 percentage points was thus made over a weak rival that uses the same scan. The areas under the curve, 0.84 against 0.69 [Coenen et al. 2018 (abstract), ¶4], are the fairer comparison, because they do not depend on the limit chosen for the visual assessment. The same check belongs beside the network of 2016. It was right in 83% of the 125 narrowings [Itu et al. 2016 (abstract), ¶4], and “never significant” would have been right in 70% without any method. The rule “never significant” in the group of 2016 \| Narrowings above 0.80 on the wire: 125 − 38 = 87 \| 87 ÷ 125 = 70%
+A share of right answers has a meaning only beside a simple rule. In this registry, 60% of the vessels were not significant according to the counts in a later table [Lian and Zhang 2025, Studies and selection]. Someone who always answered “not significant” would be right in 60%. The learned ratio is clearly better than this rule, and it is still wrong in about one vessel of five.
+
+> **Calculation.** Right and wrong classes in the registry: Significant narrowings: 171 found, 41 missed; Other narrowings: 239 right, 74 false alarms; Right: 410 of 525 = 78%, wrong: 115 of 525 = 22%; The rule “never significant”: 313 of 525 = 60%
+
+The visual assessment, with 58%, was no better than the rule by this share. The gain of 20 percentage points was thus made over a weak rival that uses the same scan. The areas under the curve, 0.84 against 0.69 [Coenen et al. 2018 (abstract), ¶4], are the fairer comparison, because they do not depend on the limit chosen for the visual assessment. The same check belongs beside the network of 2016. It was right in 83% of the 125 narrowings [Itu et al. 2016 (abstract), ¶4], and “never significant” would have been right in 70% without any method.
+
+> **Calculation.** The rule “never significant” in the group of 2016: Narrowings above 0.80 on the wire: 125 − 38 = 87; 87 ÷ 125 = 70%
 
 The rule itself has a limit. It finds no significant narrowing at all, and it is right more frequently the rarer these are. If the learned ratio recognised the same shares as in the registry, the rule would be right more frequently as soon as fewer than about 23% of the vessels were significant, and it would still be useless.
 
@@ -185,7 +208,7 @@ Is the learned ratio more accurate than the computed one? A review reports anoth
 
 Near the limit, the accuracy falls. The same review cites a report in which one learned program was right in only 62% of the narrowings between 0.70 and 0.79 [Bednarek et al. 2025, ‘Overview of AI solutions’]. The passage gives no number of narrowings, and it does not say whether the range refers to the wire or to the program. A lower accuracy near the limit agrees with the calculation of §1, but it does not show that the resistance is the cause. An error of any origin changes the class of a narrowing at 0.79 more easily than of one at 0.60.
 
-Compare a share of right answers with the share that the simplest fixed answer would reach in the same group, and ask separately how many significant narrowings were missed. Then ask for the results between about 0.70 and 0.90, because the decisions in question are made there.
+**To remember.** Compare a share of right answers with the share that the simplest fixed answer would reach in the same group, and ask separately how many significant narrowings were missed. Then ask for the results between about 0.70 and 0.90, because the decisions in question are made there.
 
 ### Calcium and image quality
 
@@ -197,17 +220,19 @@ The calcium problem belongs to the image, and so it affects computed ratios as w
 
 If the image is very poor, no ratio is produced at all. In two large collections, 3% and 8% of the scans [Zhu et al. 2026a, Section 4.1 Workflow integration, quality control, and failure modes] were rejected, mostly because the heart had moved [Zhu et al. 2026a, Section 4.1 Workflow integration, quality control, and failure modes]. Lecture 1 §7 gives further shares and explains why these patients must be counted.
 
-Before you trust a ratio, look at the scan beside it. Much calcium at the narrowing, or a blurred vessel, puts the traced channel in doubt, and no later step can repair that.
+**To remember.** Before you trust a ratio, look at the scan beside it. Much calcium at the narrowing, or a blurred vessel, puts the traced channel in doubt, and no later step can repair that.
 
 ### Networks without a flow model
 
 The detour through a solver is not the only way. A network can also be trained on images with the ratio from the wire as the answer. It then contains no equation of the flow and no assumed resistance. It is the real rival of the learned copy, because it could in principle also learn from the images what the solver leaves out.
 
-Peters et al. tested such a network on 322 vessels of 275 patients from two hospitals [Peters et al. 2026, Abstract]. It receives images along the vessel and answers only whether the ratio is at most 0.80. It had been trained on scans labelled with measured ratios [Peters et al. 2026, CT-FFRAI model]. Of the 224 vessels with a measured FFR, it classified 83% correctly when a senior radiologist had checked the centre line of the vessel [Peters et al. 2026, Diagnostic value of CT-FFRAI] and 79% with a junior one. These two values did not differ significantly [Peters et al. 2026, Diagnostic value of CT-FFRAI]. Without any check the share fell to 61% [Peters et al. 2026, Diagnostic value of CT-FFRAI]. In this group, the answer “never significant” would have been right in 70%. The rule “never significant” in this group \| Narrowings above 0.80 on the wire: 224 − 68 = 156 \| 156 ÷ 224 = 70% By this count, the checked network was better than the rule, and the unchecked one was worse. Calcium was the only factor examined with a significant effect on the accuracy [Peters et al. 2026, Effect of patient- and CCTA image-related factors].
+Peters et al. tested such a network on 322 vessels of 275 patients from two hospitals [Peters et al. 2026, Abstract]. It receives images along the vessel and answers only whether the ratio is at most 0.80. It had been trained on scans labelled with measured ratios [Peters et al. 2026, CT-FFRAI model]. Of the 224 vessels with a measured FFR, it classified 83% correctly when a senior radiologist had checked the centre line of the vessel [Peters et al. 2026, Diagnostic value of CT-FFRAI] and 79% with a junior one. These two values did not differ significantly [Peters et al. 2026, Diagnostic value of CT-FFRAI]. Without any check the share fell to 61% [Peters et al. 2026, Diagnostic value of CT-FFRAI]. In this group, the answer “never significant” would have been right in 70%. By this count, the checked network was better than the rule, and the unchecked one was worse. Calcium was the only factor examined with a significant effect on the accuracy [Peters et al. 2026, Effect of patient- and CCTA image-related factors].
+
+> **Calculation.** The rule “never significant” in this group: Narrowings above 0.80 on the wire: 224 − 68 = 156; 156 ÷ 224 = 70%
 
 The 83% lie close to the 78% of the registry, but the patients were different, so the two values do not rank the methods. The text we read does not say whether patients of the two hospitals had taken part in the training.
 
-A network without a flow model needs measured ratios for training, while a copy needs only computing time. To compare the two, apply both to the same vessels, and count the work of the person who prepares the input.
+**To remember.** A network without a flow model needs measured ratios for training, while a copy needs only computing time. To compare the two, apply both to the same vessels, and count the work of the person who prepares the input.
 
 ## 4. Trials of treatment guided by the ratio
 
@@ -236,9 +261,15 @@ A hazard ratio compares how frequently an event occurs over time in two groups. 
 
 **Figure 2.** The strategies with the ratio led to fewer catheter examinations without a finding or consequence, and to no fewer treatments. Each row compares the two groups of one trial, as patients of every 100 who were assigned to the group. A green line means fewer patients with the ratio, a red line more. *Try:* compare the direction of the two rows of TARGET, and then of PRECISE. *Simplified:* shares without intervals. In TARGET, “without consequence” includes examinations that found a relevant narrowing but were followed by no treatment within 90 days. In the other two trials, only examinations without a relevant narrowing count.
 
-**TARGET** tested a learned ratio. The published shares refer to patients who were examined with a catheter, and fewer were examined with the ratio, 69% against 79% [Yang et al. 2023 (TARGET, abstract), ¶4]. The two groups that are compared were therefore no longer formed by chance alone. Counted among all patients who were assigned, 20% against 37% had an examination without consequence. Catheter examinations without consequence, of all patients in each group \| With the ratio: 119 of 608 = 20% \| Usual care: 223 of 608 = 37% \| Difference: 17 percentage points, 95% interval 12 to 22 The difference of 17 percentage points is almost the same as the published one of 18, so the result does not depend on this choice. Interval of the published difference \| 119 of 421 = 28.3%, 223 of 483 = 46.2% \| Difference: 18 percentage points, 95% interval 12 to 24
+**TARGET** tested a learned ratio. The published shares refer to patients who were examined with a catheter, and fewer were examined with the ratio, 69% against 79% [Yang et al. 2023 (TARGET, abstract), ¶4]. The two groups that are compared were therefore no longer formed by chance alone. Counted among all patients who were assigned, 20% against 37% had an examination without consequence. The difference of 17 percentage points is almost the same as the published one of 18, so the result does not depend on this choice.
 
-It does depend on the definition of the end point. An examination counts as without consequence if no treatment follows, so the number falls by itself when more patients are treated. The published counts show both effects. Of the 104 patients by whom the two groups differ, 62 are due to fewer examinations and 42, about 40%, to more treatments. The two parts of the difference in TARGET \| Examined and not treated: 421 − 302 = 119 with the ratio, 483 − 260 = 223 with usual care \| Fewer examinations: 483 − 421 = 62 \| More treatments: 302 − 260 = 42 \| Together: 62 + 42 = 104 = 223 − 119, of which 42 are 40% Only the first part consists of examinations that did not take place. The second is a gain only if the additional treatments helped the patients. The design of 2020 had named a narrower end point, only the examinations without a relevant narrowing [Yang et al. 2020 (TARGET design), Endpoint of the study]. More treatments do not lower this number. The abstract gives no separate result for it, and we do not know when and why the end point was changed.
+> **Calculation.** Catheter examinations without consequence, of all patients in each group: With the ratio: 119 of 608 = 20%; Usual care: 223 of 608 = 37%; Difference: 17 percentage points, 95% interval 12 to 22
+
+> **Calculation.** Interval of the published difference: 119 of 421 = 28.3%, 223 of 483 = 46.2%; Difference: 18 percentage points, 95% interval 12 to 24
+
+It does depend on the definition of the end point. An examination counts as without consequence if no treatment follows, so the number falls by itself when more patients are treated. The published counts show both effects. Of the 104 patients by whom the two groups differ, 62 are due to fewer examinations and 42, about 40%, to more treatments. Only the first part consists of examinations that did not take place. The second is a gain only if the additional treatments helped the patients. The design of 2020 had named a narrower end point, only the examinations without a relevant narrowing [Yang et al. 2020 (TARGET design), Endpoint of the study]. More treatments do not lower this number. The abstract gives no separate result for it, and we do not know when and why the end point was changed.
+
+> **Calculation.** The two parts of the difference in TARGET: Examined and not treated: 421 − 302 = 119 with the ratio, 483 − 260 = 223 with usual care; Fewer examinations: 483 − 421 = 62; More treatments: 302 − 260 = 42; Together: 62 + 42 = 104 = 223 − 119, of which 42 are 40%
 
 The other results are mixed. The costs tended to be lower with the ratio, but the interval of the difference includes zero [Yang et al. 2023 (TARGET, abstract), ¶4]. More patients were treated with a stent or an operation, 50% against 43% [Yang et al. 2023 (TARGET, abstract), ¶4]. The hazard ratio for serious events within a year was 0.88, with an interval from 0.59 to 1.30 [Yang et al. 2023 (TARGET, abstract), ¶4], so neither a benefit nor a harm is shown. Symptoms and quality of life improved to a similar degree in both groups [Yang et al. 2023 (TARGET, abstract), ¶4]. In the usual care of this trial, the first test was in most cases an exercise test with an electrocardiogram [Douglas et al. 2023 (PRECISE), Discussion], according to the authors of PRECISE. In a hospital with other tests the gain can be smaller or larger. In PRECISE, where only 11% of the comparison group [Douglas et al. 2023 (PRECISE), Trial Intervention: Initial Testing] began with such an exercise test, the difference was large as well.
 
@@ -266,9 +297,9 @@ Nous et al. asked what a learned ratio would have changed in patients who had al
 
 The study also shows the price of such a rule. Three patients with a ratio above 0.80 were later treated with a stent or an operation [Nous et al. 2020 (CRESCENT), Potential impact of CT-FFR on ICA and revascularization], and two infarctions occurred in patients with such a ratio [Nous et al. 2020 (CRESCENT), Safety]. So few cases do not show whether the ratio was wrong. The doctors did not know the ratios [Nous et al. 2020 (CRESCENT), Limitations], and the study did not compare them with the wire.
 
-A calculation afterwards shows how many decisions a rule would touch. Whether the changed decisions would have been better is known only after a trial.
+**To remember.** A calculation afterwards shows how many decisions a rule would touch. Whether the changed decisions would have been better is known only after a trial.
 
-Read a trial of a strategy with four questions. What did the other group receive? Which part of the end point made the difference? Could the end point improve without a benefit, for example because more patients were treated? What happened to the results that were not in the end point? Fewer needless examinations are a gain, and they are not the same as fewer infarctions.
+**To remember.** Read a trial of a strategy with four questions. What did the other group receive? Which part of the end point made the difference? Could the end point improve without a benefit, for example because more patients were treated? What happened to the results that were not in the end point? Fewer needless examinations are a gain, and they are not the same as fewer infarctions.
 
 ### The ratio from angiograms
 
@@ -276,7 +307,9 @@ During a catheter examination, X-ray films of the arteries are taken while a dye
 
 The input differs in an important way. The films show how fast the dye moves, so an estimate of the flow velocity [Andersen et al. 2023 (FAVOR III Europe Japan design), Introduction] of this patient is available. A CT scan taken at one moment lacks it (§5).
 
-Several trials compared the results for patients. Some of them were planned as trials of **non-inferiority**. They ask whether the new strategy is at most a little worse than the old one. The margin that is still accepted is fixed in advance, and the whole confidence interval has to stay below it. “Non-inferior” thus does not mean “equally good”. In the two trials of the table that showed it, the margin would have accepted 42% and 49% more events than in the comparison group. Additional events that the margins accept \| FLAVOUR II: margin 2.5 points at 6.0% events, 2.5 ÷ 6.0 = 42% \| ALL-RISE: margin 3.5 points at 7.1% events, 3.5 ÷ 7.1 = 49%
+Several trials compared the results for patients. Some of them were planned as trials of **non-inferiority**. They ask whether the new strategy is at most a little worse than the old one. The margin that is still accepted is fixed in advance, and the whole confidence interval has to stay below it. “Non-inferior” thus does not mean “equally good”. In the two trials of the table that showed it, the margin would have accepted 42% and 49% more events than in the comparison group.
+
+> **Calculation.** Additional events that the margins accept: FLAVOUR II: margin 2.5 points at 6.0% events, 2.5 ÷ 6.0 = 42%; ALL-RISE: margin 3.5 points at 7.1% events, 3.5 ÷ 7.1 = 49%
 
 All end points in the table are combinations of deaths, infarctions, and further procedures within one year, with small differences between the trials.
 
@@ -294,7 +327,9 @@ The trials differ in the comparator, the program, the patients, and the margin a
 
 Details of three trials, and whether the programs are learned
 
-**PIONEER IV, interim and final.** An interim analysis of the first 1,270 patients found 6.9% against 6.8%, and non-inferiority [Serruys et al. 2026 (PIONEER IV), ¶13]. Its authors wrote that this had to be confirmed in all patients [Serruys et al. 2026 (PIONEER IV), ¶15]. It was not. The news page of the final result calls 3.44% the absolute risk difference [American College of Cardiology 2026 (PIONEER IV news page), PIONEER IV: Angiography-Derived FFR vs. Usual Care in Patients Undergoing PCI], although the two shares differ by 1.3 points. Difference between the two arms \| 7.4 − 6.1 = 1.3 percentage points We read 3.44 as the upper end of the interval, which lies above the margin of 3.2. Failing to show non-inferiority is not proof of inferiority. Among the patients who were treated according to the plan, the shares were 5.5 and 5.3%, and non-inferiority held [American College of Cardiology 2026 (PIONEER IV news page), PIONEER IV: Angiography-Derived FFR vs. Usual Care in Patients Undergoing PCI]. This group, however, is no longer formed by chance alone. One of the investigators explains the higher rate mainly by infarctions in the region of arteries that had not been treated, and by departures from the ratio and the planned stent [American College of Cardiology 2026 (PIONEER IV news page), PIONEER IV: Angiography-Derived FFR vs. Usual Care in Patients Undergoing PCI].
+**PIONEER IV, interim and final.** An interim analysis of the first 1,270 patients found 6.9% against 6.8%, and non-inferiority [Serruys et al. 2026 (PIONEER IV), ¶13]. Its authors wrote that this had to be confirmed in all patients [Serruys et al. 2026 (PIONEER IV), ¶15]. It was not. The news page of the final result calls 3.44% the absolute risk difference [American College of Cardiology 2026 (PIONEER IV news page), PIONEER IV: Angiography-Derived FFR vs. Usual Care in Patients Undergoing PCI], although the two shares differ by 1.3 points. We read 3.44 as the upper end of the interval, which lies above the margin of 3.2. Failing to show non-inferiority is not proof of inferiority. Among the patients who were treated according to the plan, the shares were 5.5 and 5.3%, and non-inferiority held [American College of Cardiology 2026 (PIONEER IV news page), PIONEER IV: Angiography-Derived FFR vs. Usual Care in Patients Undergoing PCI]. This group, however, is no longer formed by chance alone. One of the investigators explains the higher rate mainly by infarctions in the region of arteries that had not been treated, and by departures from the ratio and the planned stent [American College of Cardiology 2026 (PIONEER IV news page), PIONEER IV: Angiography-Derived FFR vs. Usual Care in Patients Undergoing PCI].
+
+> **Calculation.** Difference between the two arms: 7.4 − 6.1 = 1.3 percentage points
 
 The usual care was a strong opponent as well, since doctors there used a pressure wire or a calculated ratio in 41% of the narrowings [Serruys et al. 2026 (PIONEER IV), ¶10] in the interim analysis. The authors place this between the 100% of FAVOR III Europe and the 0% of FAVOR III China [Serruys et al. 2026 (PIONEER IV), ¶14] and see in it a reason for the different results. ALL-RISE, which also compared with the wire, does not fit this order.
 
@@ -302,9 +337,9 @@ The usual care was a strong opponent as well, since doctors there used a pressur
 
 **Learned or classical?** The abstract of the European trial calls QFR a computational method based on angiography [Andersen et al. 2024 (FAVOR III Europe, abstract), ¶4], and a review counts it among the methods with a simplified relation of pressure and flow [Zhu et al. 2026a, Section 3.1.2 Fast physics and reduced-order formulations for imaging-derived FFR]. The design paper of ALL-RISE says that FFRangio calculates the flow with a model of resistances, and uses artificial intelligence to reduce the manual steps [Redfors et al. 2025 (ALL-RISE design), Abstract]. For FLAVOUR II, both programs belong to the QFR family, and the paper that names them says nothing of a learned part. The news page on ALL-RISE, which speaks of support by artificial intelligence, should be read with this in mind.
 
-Wait for the final analysis of a trial. An interim result can lie on the other side of the margin.
+**To remember.** Wait for the final analysis of a trial. An interim result can lie on the other side of the margin.
 
-Before you compare two trials, compare their comparators and their programs. “Not much worse than usual care”, “not much worse than the wire”, and “better than the eye” are three different results, and the margin says what “not much” means.
+**To remember.** Before you compare two trials, compare their comparators and their programs. “Not much worse than usual care”, “not much worse than the wire”, and “better than the eye” are three different results, and the margin says what “not much” means.
 
 ### What follows for the second patient
 
@@ -312,7 +347,7 @@ Under the rule of TARGET, the second patient with a learned ratio of 0.86 would 
 
 The average includes patients whose true ratio was lower than the calculated one. How many there were, and what became of them, the trials do not say, because patients above 0.80 were usually not measured. For patients like this one, the trials show that the strategy leads to fewer catheter examinations. They leave open whether it leads to more or fewer infarctions, and they do not show that 0.86 is right.
 
-Use a trial to choose a strategy for a group, and the errors of §1 and §3 to judge a single value. If the symptoms persist although the ratio is above 0.80, the question is open again, and the resistance of the small vessels is one of the reasons to consider.
+**To remember.** Use a trial to choose a strategy for a group, and the errors of §1 and §3 to judge a single value. If the symptoms persist although the ratio is above 0.80, the question is open again, and the resistance of the small vessels is one of the reasons to consider.
 
 ## 5. Where physics could help
 
@@ -322,11 +357,13 @@ A physics-informed network is trained so that its output obeys the equations of 
 
 ### The loss in the narrowing
 
-For a given shape, flow, and resistance, the equations determine the ratio. Solvers find it, and so do networks that are trained on the equations. Xie et al. tested a physics-informed operator, a network that accepts a new vessel without new training, on X-ray images of 215 vessels from 184 persons [Xie et al. 2025 (abstract), ¶4] and compared it with the wire. We hold only the abstract, but a review reports the numbers. The operator classified 91.6% of the vessels correctly, a flow simulation 92.1%, and a physics-informed network trained for each case 92.6% [Zhu et al. 2026a, Section 3.3.2 Beyond classic PINNs: Neural operators and hybrid frameworks]. If all 215 vessels were tested, these differences amount to one and two vessels. The differences in numbers of vessels, if all 215 were tested \| Simulation against operator: (0.921 − 0.916) × 215 = 1 vessel \| PINN against operator: (0.926 − 0.916) × 215 = 2 vessels The gain is time. The operator needed less than a second, the simulation 200 seconds [Zhu et al. 2026a, Section 3.3.2 Beyond classic PINNs: Neural operators and hybrid frameworks], and the network that was trained for each case was the slowest, with 480 seconds. The review names neither the solver nor the computers.
+For a given shape, flow, and resistance, the equations determine the ratio. Solvers find it, and so do networks that are trained on the equations. Xie et al. tested a physics-informed operator, a network that accepts a new vessel without new training, on X-ray images of 215 vessels from 184 persons [Xie et al. 2025 (abstract), ¶4] and compared it with the wire. We hold only the abstract, but a review reports the numbers. The operator classified 91.6% of the vessels correctly, a flow simulation 92.1%, and a physics-informed network trained for each case 92.6% [Zhu et al. 2026a, Section 3.3.2 Beyond classic PINNs: Neural operators and hybrid frameworks]. If all 215 vessels were tested, these differences amount to one and two vessels. The gain is time. The operator needed less than a second, the simulation 200 seconds [Zhu et al. 2026a, Section 3.3.2 Beyond classic PINNs: Neural operators and hybrid frameworks], and the network that was trained for each case was the slowest, with 480 seconds. The review names neither the solver nor the computers.
+
+> **Calculation.** The differences in numbers of vessels, if all 215 were tested: Simulation against operator: (0.921 − 0.916) × 215 = 1 vessel; PINN against operator: (0.926 − 0.916) × 215 = 2 vessels
 
 Solver and network were thus about equally accurate. This does not show that they agree in every vessel, because each can be wrong in different ones. An equation in the training helps to reach this answer with fewer examples, or for a shape that no example resembles. For the same inputs, it does not change the answer that the equations determine.
 
-If a physics-informed network is as accurate as the solver, count it as another solver and compare the time, which can be shorter or longer. Look for a gain in accuracy only where it uses information that the solver did not have.
+**To remember.** If a physics-informed network is as accurate as the solver, count it as another solver and compare the time, which can be shorter or longer. Look for a gain in accuracy only where it uses information that the solver did not have.
 
 ### Information about the small vessels
 
@@ -336,17 +373,27 @@ The model of Zhang et al. shows what a network does with it in practice (Zhang e
 
 What would a measurement have to achieve? The formula of §1 gives an answer, because a known flow makes the resistance unnecessary. The loss in the narrowing follows directly from the flow.
 
-Suppose that the maximal flow of the second patient could be measured, and that it is 4.57 mL/s. The formula then gives a ratio of 0.80, without any assumption about the small vessels. If the measurement is 10% too high, the result is 0.76, and if it is 10% too low, 0.83. The ratio from a measured flow \| Flow 4.57 mL/s: ratio 1 − 0.203 = 0.80 \| 10% too high, 5.03 mL/s: 1 − 0.240 = 0.76 \| 10% too low, 4.12 mL/s: 1 − 0.169 = 0.83 A flow with an error of 10% is thus better than a resistance that is wrong by a quarter, but it still does not settle a case at the limit. Farther from the limit less accuracy is enough. If the true ratio is 0.86, the flow may be measured 24% too high before the result falls to 0.80. How accurate the flow has to be farther from the limit \| With a ratio of 0.86 the flow is 3.66 mL/s \| 0.80 is reached at 4.54 mL/s \| 4.54 ÷ 3.66 = 1.24
+Suppose that the maximal flow of the second patient could be measured, and that it is 4.57 mL/s. The formula then gives a ratio of 0.80, without any assumption about the small vessels. If the measurement is 10% too high, the result is 0.76, and if it is 10% too low, 0.83. A flow with an error of 10% is thus better than a resistance that is wrong by a quarter, but it still does not settle a case at the limit. Farther from the limit less accuracy is enough. If the true ratio is 0.86, the flow may be measured 24% too high before the result falls to 0.80.
 
-The channel, by contrast, matters more with a measured flow. If it is traced at 1.33 mm instead of 1.50 mm, the result for 4.57 mL/s is 0.65 instead of 0.80. A channel traced at 1.33 mm, with a measured flow of 4.57 mL/s \| Friction: 1.52 × 4.57 = 6.9 mmHg \| Eddies: 1.33 × 4.57² = 27.8 mmHg \| Ratio: 1 − 0.347 = 0.65 If the program is given the resistance of 17.5 mmHg·s/mL and not the flow, the same error lowers the ratio only to 0.71, because a narrower channel then also reduces the calculated flow. The same channel, with a given resistance of 17.5 mmHg·s/mL \| Flow for which the pressures add up to 100 mmHg: 4.096 mL/s \| Loss: 1.52 × 4.096 + 1.33 × 4.096² = 28.53 mmHg \| Ratio: 1 − 0.2853 = 0.71
+> **Calculation.** The ratio from a measured flow: Flow 4.57 mL/s: ratio 1 − 0.203 = 0.80; 10% too high, 5.03 mL/s: 1 − 0.240 = 0.76; 10% too low, 4.12 mL/s: 1 − 0.169 = 0.83
 
-Films of the dye contain such information, since its movement depends on the velocity. How much it brings was tested in the pilot study of FAVOR, which we know from its abstract (Tu et al. 2016 (FAVOR pilot, abstract)). The ratio was calculated for 84 vessels in 73 patients [Tu et al. 2016 (FAVOR pilot, abstract), ¶4] from X-ray images in three ways: with an assumed velocity, with one estimated from the dye without the drug, and with one measured from the films under the drug, at maximal flow. Compared with the wire, 80%, 86%, and 87% [Tu et al. 2016 (FAVOR pilot, abstract), ¶4] of the vessels were on the right side of 0.80. “Never significant” would have been right in 68%. The pilot study in numbers of vessels \| The rule “never significant”: (84 − 27) ÷ 84 = 68% \| From the assumed to the measured velocity: (87% − 80%) × 84 = 6 vessels The standard deviation of the difference from the wire was 0.068, 0.059, and 0.065 [Tu et al. 2016 (FAVOR pilot, abstract), ¶4].
+> **Calculation.** How accurate the flow has to be farther from the limit: With a ratio of 0.86 the flow is 3.66 mL/s; 0.80 is reached at 4.54 mL/s; 4.54 ÷ 3.66 = 1.24
+
+The channel, by contrast, matters more with a measured flow. If it is traced at 1.33 mm instead of 1.50 mm, the result for 4.57 mL/s is 0.65 instead of 0.80. If the program is given the resistance of 17.5 mmHg·s/mL and not the flow, the same error lowers the ratio only to 0.71, because a narrower channel then also reduces the calculated flow.
+
+> **Calculation.** A channel traced at 1.33 mm, with a measured flow of 4.57 mL/s: Friction: 1.52 × 4.57 = 6.9 mmHg; Eddies: 1.33 × 4.57² = 27.8 mmHg; Ratio: 1 − 0.347 = 0.65
+
+> **Calculation.** The same channel, with a given resistance of 17.5 mmHg·s/mL: Flow for which the pressures add up to 100 mmHg: 4.096 mL/s; Loss: 1.52 × 4.096 + 1.33 × 4.096² = 28.53 mmHg; Ratio: 1 − 0.2853 = 0.71
+
+Films of the dye contain such information, since its movement depends on the velocity. How much it brings was tested in the pilot study of FAVOR, which we know from its abstract (Tu et al. 2016 (FAVOR pilot, abstract)). The ratio was calculated for 84 vessels in 73 patients [Tu et al. 2016 (FAVOR pilot, abstract), ¶4] from X-ray images in three ways: with an assumed velocity, with one estimated from the dye without the drug, and with one measured from the films under the drug, at maximal flow. Compared with the wire, 80%, 86%, and 87% [Tu et al. 2016 (FAVOR pilot, abstract), ¶4] of the vessels were on the right side of 0.80. “Never significant” would have been right in 68%. The standard deviation of the difference from the wire was 0.068, 0.059, and 0.065 [Tu et al. 2016 (FAVOR pilot, abstract), ¶4].
+
+> **Calculation.** The pilot study in numbers of vessels: The rule “never significant”: (84 − 27) ÷ 84 = 68%; From the assumed to the measured velocity: (87% − 80%) × 84 = 6 vessels
 
 Information about the flow thus helped, but less than the calculation of §1 may suggest. The area under the curve rose by 0.04 from the assumed to the estimated velocity [Tu et al. 2016 (FAVOR pilot, abstract), ¶4], and the velocity measured under the drug brought no further gain. Most of the disagreement with the wire remained when the flow was measured. It must have other causes, such as the traced channel, the error of the measured flow, or the wire itself. The group is small, the intervals overlap, and CT images were not tested.
 
 That the films show the movement of the dye may still be an advantage of the ratio from angiograms, but they require the catheter. For CT, the flow would have to come from another examination. The review also describes methods that use a pressure measured in the artery to determine the flow and the resistance [Zhu et al. 2026a, Section 3.1.2 Fast physics and reduced-order formulations for imaging-derived FFR]. They answer a different question, because the ratio is then already known.
 
-Direct the effort at a measurement of the flow and at the traced channel, and only then at the network. Before you build on such a measurement, calculate how accurate it has to be for the decision. Then test in the same vessels, against the wire, how much it improves the result.
+**To remember.** Direct the effort at a measurement of the flow and at the traced channel, and only then at the network. Before you build on such a measurement, calculate how accurate it has to be for the decision. Then test in the same vessels, against the wire, how much it improves the result.
 
 ### Training without solved cases
 
@@ -361,9 +408,9 @@ We know the following two only from the review of Zhu et al. (Zhu et al. 2026a).
 
 The correlations are higher than the 0.73 of the network of 2016. They come from other patients, and a correlation depends on how widely the values are spread in the group (see Lecture 1 §5).
 
-Do not rank methods by correlations from different groups. Ask for the differences from the wire, in units of the ratio, and for the results between 0.70 and 0.90.
+**To remember.** Do not rank methods by correlations from different groups. Ask for the differences from the wire, in units of the ratio, and for the results between 0.70 and 0.90.
 
-An equation can replace examples. It cannot replace a measurement of the patient. For the ratio from CT the examples are cheap, since a solver produces them. The measurement of the flow is missing, and the traced channel remains uncertain. The pilot study suggests that one of the two alone may bring little.
+**To remember.** An equation can replace examples. It cannot replace a measurement of the patient. For the ratio from CT the examples are cheap, since a solver produces them. The measurement of the flow is missing, and the traced channel remains uncertain. The pilot study suggests that one of the two alone may bring little.
 
 ## 6. Wall shear stress and plaque
 
@@ -379,17 +426,19 @@ This changes the meaning of a test. For the pressure ratio, there is the wire. F
 
 Alamir et al. trained a network on simulated vessels of 40 patients and on artificial variants of them, and tested it on 10 others. This was repeated five times, so that every patient was tested once. The vessels had been reconstructed from X-ray films, and the flow was estimated from the movement of the dye [Alamir et al. 2024, Section 2.1 Patient data, ‘2.1.2 Computational fluid dynamics data’]. The network answers in 35 milliseconds, where a simulation takes between 20 minutes and 3 hours [Alamir et al. 2024, Section 3.1 Overall model assessment]. The simulations were computed with a commercial solver, ANSYS [Alamir et al. 2024, Section 2.2 Synthetic data generation]. The paper names a graphics card for the network and no computer for the simulations.
 
-The mean error is 2.0 Pa [Alamir et al. 2024, Section 3.1 Overall model assessment], or 6% of the range from the smallest to the largest value [Alamir et al. 2024, Section 3.1 Overall model assessment]. The 6% sounds small because a few very high values in the narrowings make the range wide. The authors give two scales for comparison. For arteries in general they cite 1 to 7 Pa, and for straight arteries 1.5 to 2.5 Pa [Alamir et al. 2024, Section 4 Discussion]. In the open part of an average vessel of their study, a simple formula gives about 1.6 Pa. Wall shear stress of the open part of an average vessel of the study \| Steady flow in a straight tube: 8 × viscosity × mean velocity ÷ diameter \| 8 × 0.0035 Pa·s × 0.13 m/s ÷ 0.00232 m = 1.6 Pa
+The mean error is 2.0 Pa [Alamir et al. 2024, Section 3.1 Overall model assessment], or 6% of the range from the smallest to the largest value [Alamir et al. 2024, Section 3.1 Overall model assessment]. The 6% sounds small because a few very high values in the narrowings make the range wide. The authors give two scales for comparison. For arteries in general they cite 1 to 7 Pa, and for straight arteries 1.5 to 2.5 Pa [Alamir et al. 2024, Section 4 Discussion]. In the open part of an average vessel of their study, a simple formula gives about 1.6 Pa.
+
+> **Calculation.** Wall shear stress of the open part of an average vessel of the study: Steady flow in a straight tube: 8 × viscosity × mean velocity ÷ diameter; 8 × 0.0035 Pa·s × 0.13 m/s ÷ 0.00232 m = 1.6 Pa
 
 The mean error of 2 Pa is as large as these normal values. It is an average over all points, and errors were higher in the narrowings, so the error in a quiet region may be smaller. The paper does not give it separately. For the average, smallest, and largest values of short vessel segments, the difference from the simulation lay mostly between −3.6 and +3.4 Pa [Alamir et al. 2024, Section 4.2 Model results]. The authors write themselves that this may matter where the stress is low [Alamir et al. 2024, Section 4.2 Model results], and that it is good in narrowings, where the simulations reach over 70 Pa. Low stress, however, is what another paper on coronary arteries connects with the growth of plaques, and it calls values below about 1 Pa pathologically low [Luo et al. 2026, Motivation]. If the errors in such regions are as large as the average, the network cannot reliably recognise them. The paper does not show whether they are. Its authors observed that the values tend to be too high outside the narrowings [Alamir et al. 2024, Section 3.2 Patient-level WSS prediction], which would hide low stress.
 
 At the narrowing, the network differed from its simulation about as much as two simulation programs differ from each other in another study [Alamir et al. 2024, Section 4.2 Model results]. In that study, however, the shapes of the vessels had also been reconstructed with two different programs [Alamir et al. 2024, Section 4.2 Model results], whereas the network and its simulation used the same shape. The result is favourable to the network, but less so than the equal numbers suggest. The spread also shows how uncertain the reference is. Lecture 6 §2 treats the spread between simulation teams.
 
-Compare an error with the values on which a decision would depend, not with the largest value in the data. For wall shear stress, ask for the error where the stress is low.
+**To remember.** Compare an error with the values on which a decision would depend, not with the largest value in the data. For wall shear stress, ask for the error where the stress is low.
 
 Physical conditions in the training do not remove this difficulty either. Luo et al. added such conditions to a graph network. It was trained and tested on 1,000 artificial vessels made from those of 40 people [Luo et al. 2026, Physics-informed graph neural networks for real-time prediction of wall shear stress in s…], with a mean error of 1.05 Pa [Luo et al. 2026, Physics-informed graph neural networks for real-time prediction of wall shear stress in s…]. The division into training and test was made among the artificial vessels [Luo et al. 2026, Training configuration], so the test does not show the error for a new person. The reference is again a simulation, and the velocity at the entrance was prescribed and not measured in the person [Luo et al. 2026, CFD simulation setup].
 
-A learned wall shear stress is a fast simulation. Whether the simulated value itself predicts the course of the disease has to be shown in patients who are followed over time. A fast copy can make such a study easier, but its agreement with the simulation does not replace it.
+**To remember.** A learned wall shear stress is a fast simulation. Whether the simulated value itself predicts the course of the disease has to be shown in patients who are followed over time. A fast copy can make such a study easier, but its agreement with the simulation does not replace it.
 
 ## 7. Summary
 
@@ -469,7 +518,7 @@ Answers
 - **Medical recommendations.** We do not hold the guidelines themselves. The paper of PRECISE, published in 2023, reports that the American guideline recommends the ratio from CT for narrowings of 40 to 90% with class 2a [Douglas et al. 2023 (PRECISE), Introduction], a recommendation of moderate strength. Where the lecture gives a medical limit, it comes from a clinical review or a trial.
 - **What the table of trials leaves out.** The trials differ in patients, drugs, and definitions of an infarction. The table is no ranking.
 
-Take from this lecture the way of asking and not the numbers. An accuracy and a trial result belong to one program, one version, and one kind of patient.
+**To remember.** Take from this lecture the way of asking and not the numbers. An accuracy and a trial result belong to one program, one version, and one kind of patient.
 
 Table of evidence
 
@@ -496,7 +545,7 @@ Table of evidence
 | Learned wall shear stress with physical conditions           | Luo et al. 2026                                  | authors’ own test, compared with simulations, artificial vessels divided | 1,000 artificial vessels made from 40 people                                   |
 | Resistance, diameter, flow                                   | ours                                             | calculation                                                              | made-up vessel                                                                 |
 
-Read the third column first. A trial of a strategy, a comparison with the wire, and a comparison with a simulation support different sentences.
+**To remember.** Read the third column first. A trial of a strategy, a comparison with the wire, and a comparison with a simulation support different sentences.
 
 ## Further reading
 

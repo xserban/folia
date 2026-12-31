@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/ct-vlm/posts/p5-1-capstone-data-encoders/ · Version 0.28 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Wang et al. 2026b, Section 4.4 Scaling CT vision–language pretraining with Astra-generated reports], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture joins the choices of the series into one design and explains how they limit each other. Its main argument is that a design should be planned with the strictest licence among its parts, until the holders of the rights or a lawyer have confirmed a wider use. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the chain from the licence to the memory, a table of fifteen decisions, and two designs with a calculation of their memory), or Research (opens a part on how the grades of the evidence were given). Closed boxes hold details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes the ideas of Lectures 1.1 to 4.5 and links to the section that examines each of them. It states what licences say and is no legal advice. The tests before a release and the use in a hospital are the subject of Lecture 5.2.*
+Text in square brackets, such as [Wang et al. 2026b, Section 4.4 Scaling CT vision–language pretraining with Astra-generated reports], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture joins the choices of the series into one design and explains how they limit each other. Its main argument is that a design should be planned with the strictest licence among its parts, until the holders of the rights or a lawyer have confirmed a wider use. The lecture assumes the ideas of Lectures 1.1 to 4.5 and links to the section that examines each of them. It states what licences say and is no legal advice. The tests before a release and the use in a hospital are the subject of Lecture 5.2.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ We therefore ask which decision has to come first, what each decision leaves ope
 
 **Outline.** The background lists the parts of a system and explains what a licence is. §1 names four constraints that are fixed before any model is chosen. §2 contains the main argument, that the product should be planned with the strictest licence among its parts. This is a rule of caution and no legal finding. §3 follows the consequences from the licence to the weights, the grid, the tokens, and the memory. §4 lists fifteen decisions, each with a default, an alternative, and the strength of its evidence. §5 works out the two designs and calculates how much memory they need at least on the GPU of the hospital.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Write down what the finished system will be used for before you compare any models. If the system is to be sold, this sentence can exclude more options than a benchmark, and it costs nothing.
+**To remember.** Write down what the finished system will be used for before you compare any models. If the system is to be sold, this sentence can exclude more options than a benchmark, and it costs nothing.
 
 ## Background
 
@@ -42,7 +41,7 @@ Licences such as MIT and Apache 2.0 contain none of the last three. They permit 
 
 Conditions can stand in several places. A data set may have a licence and, in addition, terms that have to be accepted before the download. For a model, the model card, a page that describes its training and its intended use, may contain a restriction that the licence file does not. The code of a model and its weights often have different licences.
 
-For each part, look for conditions in four places: the licence file, the terms of access, the model card, and the licences of the data on which the part was trained.
+**To remember.** For each part, look for conditions in four places: the licence file, the terms of access, the model card, and the licences of the data on which the part was trained.
 
 ## 1. Constraints
 
@@ -54,7 +53,7 @@ By this rule, four constraints stand before the model.
 
 - **Use.** A system can serve a study inside one hospital, be published with its weights, assist radiologists in daily work, or be sold. These uses are treated differently by the licences (§2), and the last two also bring the rules for medical products (see Lecture 5.2 §5).
 - **Terms.** Given the use, the terms of data, code, and weights sort the parts into permitted, excluded, and unclear ones.
-- **Own data.** The number of own scans with reports, and the right to train on them. The hospital has 2,200 scans for training, 9% of the number in CT-RATE, a large public collection of chest CTs with reports. Its training part has 24,128 studies [Wang et al. 2026b, Section 4.4 Scaling CT vision–language pretraining with Astra-generated reports] Own scans against the scans of CT-RATE \| 2,200 ÷ 24,128 = 9%. The fewer own reports there are, the more a system depends on parts that have already been trained on CT, and thus on their licences.
+- **Own data.** The number of own scans with reports, and the right to train on them. The hospital has 2,200 scans for training, 9% of the number in CT-RATE, a large public collection of chest CTs with reports. Its training part has 24,128 studies [Wang et al. 2026b, Section 4.4 Scaling CT vision–language pretraining with Astra-generated reports] [Calculation: Own scans against the scans of CT-RATE: 2,200 ÷ 24,128 = 9%]. The fewer own reports there are, the more a system depends on parts that have already been trained on CT, and thus on their licences.
 - **Hardware.** The memory for training and for use. They can differ if a larger GPU is rented for the training. Patient data then leave the building, which has to be permitted as well.
 
 The findings that matter also belong on this page. A system that is meant to find nodules of 6 mm needs finer tokens than one for effusions, and this requirement competes with the memory (§3).
@@ -63,7 +62,7 @@ The findings that matter also belong on this page. A system that is meant to fin
 
 The plan “first a study, then a product” contains a trap. If the study is built from parts that exclude a sale, our cautious rule (§2) permits none of its weights to be carried over, and only the experience remains. This may be acceptable, but it should be known at the beginning.
 
-Put use, terms, own data, and hardware on one page before the first experiment, and decide there whether a later product must be able to reuse the weights.
+**To remember.** Put use, terms, own data, and hardware on one page before the first experiment, and decide there whether a later product must be able to reuse the weights.
 
 ## 2. Licences
 
@@ -75,7 +74,7 @@ CT-RATE is the largest public source of chest CTs with reports in this series, a
 
 Two words in the licence need care. “Non-commercial” does not describe the user but the purpose. The licence defines it as “not primarily intended for or directed towards commercial advantage or monetary compensation” (Creative Commons, CC BY-NC-SA 4.0 legal code). The second is “derivative works”. The page of CT-RATE asks that they be shared under similar terms [ibrahimhamamci/CT-RATE, Terms and Conditions for Using the CT-RATE Dataset]. The licence itself speaks of adapted material and means works whose change needs a permission under copyright. It names a translation as an example. Whether the weights of a network are such a work is not said there. Our copy of the licence is of 4 December 2026.
 
-Read the terms of access as well as the licence. For CT-RATE, the former add rules that the abbreviation CC BY-NC-SA does not show.
+**To remember.** Read the terms of access as well as the licence. For CT-RATE, the former add rules that the abbreviation CC BY-NC-SA does not show.
 
 ### The terms of the weights
 
@@ -96,7 +95,7 @@ Weights without CT-RATE are not free of conditions either. The encoder Curia is 
 
 For language models the situation is simpler. The makers of Qwen3 state that all its open weights have the licence Apache 2.0 [Qwen3 repository, License Agreement] (copy of 4 December 2026). The report on Qwen3-VL, the versions that also read images, says of the whole family [Bai et al. 2025b, Conclusion] that it is released under the same licence (copy of 2 December 2026). This is a sentence in a report. We do not hold the licence file of these weights, and it has to be read before use. Other families have terms of their makers (see Lecture 3.1 §7).
 
-A licence on a model tells you what its maker permits. It does not tell you whether the data permitted it. Trace every set of weights back to the scans behind it.
+**To remember.** A licence on a model tells you what its maker permits. It does not tell you whether the data permitted it. Trace every set of weights back to the scans behind it.
 
 ### Planning with the strictest statement
 
@@ -116,11 +115,11 @@ Three licences with unusual conditions
 - **One program with two licences.** TotalSegmentator, which outlines organs, has a main task under Apache 2.0. Other tasks, among them finer chambers of the heart, need a separate licence, which is free only for non-commercial use [TotalSegmentator repository, Subtasks].
 - **Code and weights apart.** For the segmentation model VISTA3D, the code is under Apache 2.0 [VISTA3D model card, Code License] and the weights are under another licence, NCLS v1 [VISTA3D model card, Model Weights License], whose text we do not hold (copy of 4 December 2026).
 
-Name the exact task, version, and file that you use. A licence that holds for a project in general may not hold for this file.
+**To remember.** Name the exact task, version, and file that you use. A licence that holds for a project in general may not hold for this file.
 
 The effect on quality is unknown. We searched the held papers, which are the publications collected for this series, for a comparison of a report generator made only of parts that permit a sale with one made of all public parts. We found none. Wherever this lecture says that we found no test or no study, the same papers were searched.
 
-Make a table with one line for each part: name, version, licence, exact words of any restriction, and date. Plan with the strictest line, and repeat the reading before every release, because terms change.
+**To remember.** Make a table with one line for each part: name, version, licence, exact words of any restriction, and date. Plan with the strictest line, and repeat the reading before every release, because terms change.
 
 ### Questions for a lawyer
 
@@ -135,7 +134,7 @@ The answers may depend on the country, the contract, and the date. An engineer c
 
 The own scans raise questions as well, namely whether reports of patients may be used for training, for a product, and outside the building. We hold no legal text on this and only name the question.
 
-Bring facts and not interpretations to a lawyer: parts, words, dates, origin, and use. Until there is an answer, plan with the strictest reading, because the opposite error can invalidate the whole training.
+**To remember.** Bring facts and not interpretations to a lawyer: parts, words, dates, origin, and use. Until there is an answer, plan with the strictest reading, because the opposite error can invalidate the whole training.
 
 ## 3. Dependencies
 
@@ -151,27 +150,37 @@ Figure 2 shows the chain for the two uses of the hospital. Each step limits the 
 
 **From the weights to the grid.** An encoder has learned what a patch looks like at one spacing and in one range of CT values. NV-Reason-CT, whose encoder started from COLIPRI [NV-Reason-CT model card, Model Architecture], reads voxels of 2 mm [NV-Reason-CT model card, Input]. Its patches have 8 voxels along each side. The constructed scan becomes a cube of 192 voxels in this grid, with air added along the body. Whoever feeds another spacing gives the encoder nodules and vessels of an unfamiliar size. How much this costs in the reports has hardly been tested (see Lecture 1.1 §5). It is prudent to keep the grid of the encoder and to change it only together with a further training of the encoder.
 
-**From the grid to the tokens.** The number of tokens is the covered volume divided by the volume of a patch. At 2 mm and with patches of 8 voxels, the constructed scan has 13,824 tokens Visual tokens of the constructed scan at 2 mm \| 384 mm ÷ 2 mm = 192 voxels along each side \| 192 ÷ 8 = 24 patches along each side \| 24³ = 13,824. Some encoders reduce the number further in their own layers. Pillar-0 cuts 65,536 patches from a chest scan of 256 × 256 × 256 voxels [Agrawal et al. 2025b, Table 7]. It works at three levels of detail. The middle one is a grid of 4 × 4 × 64 tokens [Wang et al. 2026a, Appendix 0.B Training and Implementation Details, ‘0.B.2 Training and Implementation Deta…]. The statements on the levels come from groups that use the encoder, and not from its makers. One of them, DCP-PD, passes this middle level on to its own model as 1,024 tokens. The other also states 1,024 tokens with 384 numbers each [Wang et al. 2026d, A.1 Rad-VL-JEPA Architecture and Training, ‘Architecture’].
+**From the grid to the tokens.** The number of tokens is the covered volume divided by the volume of a patch. At 2 mm and with patches of 8 voxels, the constructed scan has 13,824 tokens . Some encoders reduce the number further in their own layers. Pillar-0 cuts 65,536 patches from a chest scan of 256 × 256 × 256 voxels [Agrawal et al. 2025b, Table 7]. It works at three levels of detail. The middle one is a grid of 4 × 4 × 64 tokens [Wang et al. 2026a, Appendix 0.B Training and Implementation Details, ‘0.B.2 Training and Implementation Deta…]. The statements on the levels come from groups that use the encoder, and not from its makers. One of them, DCP-PD, passes this middle level on to its own model as 1,024 tokens. The other also states 1,024 tokens with 384 numbers each [Wang et al. 2026d, A.1 Rad-VL-JEPA Architecture and Training, ‘Architecture’].
 
-**From the tokens to the memory.** While the report is written, the language model stores values for every token that it has read. This store is called the cache. During training, it keeps the intermediate results of every token. With the same language model and LoRA, 13,824 tokens need about 80 GB in training if everything is kept Research design without recomputation \| 14,138 tokens × 32 layers × 139,264 bytes = 63 GB \| 16.7 + 63.0 + 0.3 = 80 GB, and 1,024 tokens about 23 GB. For the first number, there is a remedy at the end of the chain: recomputation, which stores less and calculates more, brings it to 23 GB as well (§5).
+> **Calculation.** Visual tokens of the constructed scan at 2 mm: 384 mm ÷ 2 mm = 192 voxels along each side; 192 ÷ 8 = 24 patches along each side; 24³ = 13,824
 
-When a part is replaced, follow the chain to its end and recalculate the grid, the tokens, and the memory. Do not assume that the other settings of the design still fit.
+**From the tokens to the memory.** While the report is written, the language model stores values for every token that it has read. This store is called the cache. During training, it keeps the intermediate results of every token. With the same language model and LoRA, 13,824 tokens need about 80 GB in training if everything is kept , and 1,024 tokens about 23 GB. For the first number, there is a remedy at the end of the chain: recomputation, which stores less and calculates more, brings it to 23 GB as well (§5).
+
+> **Calculation.** Research design without recomputation: 14,138 tokens × 32 layers × 139,264 bytes = 63 GB; 16.7 + 63.0 + 0.3 = 80 GB
+
+**To remember.** When a part is replaced, follow the chain to its end and recalculate the grid, the tokens, and the memory. Do not assume that the other settings of the design still fit.
 
 ### Consequences in the other direction
 
 The chain also has to be read backwards. A requirement at its end can exclude a part at its beginning.
 
-The size of the smallest finding is such a requirement. In the grid of 2 mm, one token stands for a cube of 16 mm, and the nodule of 6 mm fills 2.8% of it (see Lecture 1.1 §6). For the input of Pillar-0, a table by another group gives voxels of 1.25 mm and a cube of 320 mm [Yu et al. 2026, Table S22], and the authors of DCP-PD use the same voxels [Wang et al. 2026a, Appendix 0.B Training and Implementation Details, ‘0.B.1 Dataset and Preprocessing’]. If the scan is brought to this cube by cropping or filling up [Wang et al. 2026a, Section 3.1 Data Pre-processing], as in DCP-PD, and not by resizing, each of the 1,024 tokens stands for a slab of 80 × 80 × 5 mm. This is 7.8 times the volume, and the volume of the nodule is 0.35% of a slab Part of the chest behind one token \| Research design: 16 mm × 16 mm × 16 mm = 4,096 mm³ \| Product design: 320 mm ÷ 4 = 80 mm in both directions of the slice, 320 mm ÷ 64 = 5 mm along the body, 80 × 80 × 5 = 32,000 mm³ \| Ratio: 32,000 ÷ 4,096 = 7.8 \| Nodule of 6 mm: π ÷ 6 × 6³ = 113 mm³, or 2.8% and 0.35%. Since the nodule is 6 mm high and a slab only 5 mm, it is always divided between at least two slabs.
+The size of the smallest finding is such a requirement. In the grid of 2 mm, one token stands for a cube of 16 mm, and the nodule of 6 mm fills 2.8% of it (see Lecture 1.1 §6). For the input of Pillar-0, a table by another group gives voxels of 1.25 mm and a cube of 320 mm [Yu et al. 2026, Table S22], and the authors of DCP-PD use the same voxels [Wang et al. 2026a, Appendix 0.B Training and Implementation Details, ‘0.B.1 Dataset and Preprocessing’]. If the scan is brought to this cube by cropping or filling up [Wang et al. 2026a, Section 3.1 Data Pre-processing], as in DCP-PD, and not by resizing, each of the 1,024 tokens stands for a slab of 80 × 80 × 5 mm. This is 7.8 times the volume, and the volume of the nodule is 0.35% of a slab . Since the nodule is 6 mm high and a slab only 5 mm, it is always divided between at least two slabs.
 
-The slab changes the other findings of the constructed scan as well. Of the fullest cube of 16 mm, the pleural effusion fills 69% and the pericardial effusion 46%. Of the fullest slab they fill 9% and 34% Fluid in the fullest token of the constructed scan \| Counted in the shapes of Lecture 1.1, in steps of 1 × 1 × 0.5 mm \| Cubes of 16 mm: pleural effusion 69%, pericardial effusion 46% \| Slabs of 80 × 80 × 5 mm: pleural effusion 9%, pericardial effusion 34%. The pleural effusion is a layer of at most 12 mm at the back of the chest, and a slab of 80 mm contains mostly other tissue beside it. Its share therefore falls nearly as much as the volume of a token grows. The pericardial effusion also covers the top of the heart, where it lies nearly parallel to the flat slab.
+> **Calculation.** Part of the chest behind one token: Research design: 16 mm × 16 mm × 16 mm = 4,096 mm³; Product design: 320 mm ÷ 4 = 80 mm in both directions of the slice, 320 mm ÷ 64 = 5 mm along the body, 80 × 80 × 5 = 32,000 mm³; Ratio: 32,000 ÷ 4,096 = 7.8; Nodule of 6 mm: π ÷ 6 × 6³ = 113 mm³, or 2.8% and 0.35%
+
+The slab changes the other findings of the constructed scan as well. Of the fullest cube of 16 mm, the pleural effusion fills 69% and the pericardial effusion 46%. Of the fullest slab they fill 9% and 34% . The pleural effusion is a layer of at most 12 mm at the back of the chest, and a slab of 80 mm contains mostly other tissue beside it. Its share therefore falls nearly as much as the volume of a token grows. The pericardial effusion also covers the top of the heart, where it lies nearly parallel to the flat slab.
+
+> **Calculation.** Fluid in the fullest token of the constructed scan: Counted in the shapes of Lecture 1.1, in steps of 1 × 1 × 0.5 mm; Cubes of 16 mm: pleural effusion 69%, pericardial effusion 46%; Slabs of 80 × 80 × 5 mm: pleural effusion 9%, pericardial effusion 34%
 
 These shares are no measure of performance. The encoder has seen patches of 10 × 10 × 5 mm before, and between its levels information flows in both directions [Wang et al. 2026a, Appendix 0.A Method Details, ‘0.A.1 Multi Scale Attention’], so that a token can carry details from the finer level. The shares only show how much one token has to carry. We found no test of how well a small nodule or a small effusion is recognised from the 1,024 tokens. The hospital can make it with a small classifier on the tokens, for nodules and effusions of different sizes.
 
-The memory is another one. If the hospital wanted the grid of 1 mm with the same patches, the scan would have 110,592 tokens. The weights and the cache together would need 31 GB in use, before the temporary values, and a training step about 62 GB Grid of 1 mm with the same patches \| 384 ÷ 8 = 48 patches along each side, 48³ = 110,592 tokens \| Cache: 110,906 tokens × 131,072 bytes = 14.5 GB \| Weights and cache in use: 30.6 GB \| Intermediate results in training with recomputation: 44.5 GB \| Training: 16.7 + 44.5 + 0.3 = 62 GB. This choice does not fit on its GPU. The hospital then has three options: a crop, which shows less of the body, a compression by the projector, or an encoder with larger patches (see Lecture 2.1 §6). Each of them returns to a decision that seemed to be settled. A second GPU helps only if the calculation of one scan is divided between the two (see Lecture 4.5 §6).
+The memory is another one. If the hospital wanted the grid of 1 mm with the same patches, the scan would have 110,592 tokens. The weights and the cache together would need 31 GB in use, before the temporary values, and a training step about 62 GB . This choice does not fit on its GPU. The hospital then has three options: a crop, which shows less of the body, a compression by the projector, or an encoder with larger patches (see Lecture 2.1 §6). Each of them returns to a decision that seemed to be settled. A second GPU helps only if the calculation of one scan is divided between the two (see Lecture 4.5 §6).
+
+> **Calculation.** Grid of 1 mm with the same patches: 384 ÷ 8 = 48 patches along each side, 48³ = 110,592 tokens; Cache: 110,906 tokens × 131,072 bytes = 14.5 GB; Weights and cache in use: 30.6 GB; Intermediate results in training with recomputation: 44.5 GB; Training: 16.7 + 44.5 + 0.3 = 62 GB
 
 A third example is the report itself. If the output begins with a list of findings, the labels for this list have to come from somewhere. For own scans they must be extracted from the reports, by a program or a language model that has its own licence and its own errors.
 
-Test a design from both ends. Start with the licence and move forward to the memory, then start with the smallest finding that must be reported and move back to the encoder.
+**To remember.** Test a design from both ends. Start with the licence and move forward to the memory, then start with the smallest finding that must be reported and move back to the encoder.
 
 ### Decisions that can wait
 
@@ -179,7 +188,7 @@ Some decisions hardly affect others, and they can be made late. The learning rat
 
 This division says where a mistake is expensive. An error in the licence or the encoder is found late and costs the whole training. An error in a learning rate is found on the validation set after a day.
 
-Spend the time for discussion on the use, the encoder, and the grid. For learning rates and thresholds, an experiment is faster than an argument.
+**To remember.** Spend the time for discussion on the use, the encoder, and the grid. For learning rates and thresholds, an experiment is faster than an argument.
 
 ## 4. The table of decisions
 
@@ -198,7 +207,7 @@ The evidence behind the defaults differs so much that a table without grades wou
 
 In a comparison that counts for the first two grades, the option was the only thing that changed. Where the authors tested their own method, the lecture named in the last column says so.
 
-Read the grade before the default. Two neighbouring lines can look equally definite and differ completely in what is behind them.
+**To remember.** Read the grade before the default. Two neighbouring lines can look equally definite and differ completely in what is behind them.
 
 ### Fifteen decisions
 
@@ -232,7 +241,7 @@ Four lines need a remark, because the short form hides something.
 
 **Evaluation (14).** The list belongs to the design because it has to exist before the first training. The tests before a release are a separate subject (see Lecture 5.2 §2).
 
-Use the column “Evidence” as a plan for your own experiments. A line with “no comparison” or “mixed” that matters for your findings deserves a test on your own scans, and a line with “calculated” needs a test run with the longest input instead.
+**To remember.** Use the column “Evidence” as a plan for your own experiments. A line with “no comparison” or “mixed” that matters for your findings deserves a test on your own scans, and a line with “calculated” needs a test run with the longest input instead.
 
 #### How the grades were given (research level)
 
@@ -242,7 +251,7 @@ Five lines were hard to decide. For the projector, a single controlled study tes
 
 For the list of findings, “several groups” holds for the direction and not for the size. The four groups tested different models with different lists, and each tested its own method.
 
-Two readers can give different grades to the same studies. State the rule by which you count, so that others can disagree with a line and not with the whole table.
+**To remember.** Two readers can give different grades to the same studies. State the rule by which you count, so that others can disagree with a line and not with the whole table.
 
 ### Findings before the text
 
@@ -252,7 +261,7 @@ The size of the last gain should not be transferred. The model without the list 
 
 This points to the limit of the whole default. In the other three studies, the reports recovered more findings. In the first, the model that answered questions before the list, trained with a higher weight for missed findings (see Lecture 3.3 §6), had a precision of 57% and a recall of 71%, against 58 and 32% [Lee et al. 2026, Table 3] for the direct report. By our estimates in Lecture 3.3 §6, false findings fell in none of the five models of the second study, and stayed about equal in the third. With a list, the models of these two studies decide earlier and more often. The two studies do not show that the single decision becomes more accurate. A list also restricts the training to the findings that have a name in the list, which are 18 in most of these studies. Whatever is not on the list has to be written without this help.
 
-Adopt the list of findings, and set the threshold for each finding on separate scans. Compare its false findings with those of a plain classifier before you count the higher F1 as progress.
+**To remember.** Adopt the list of findings, and set the threshold for each finding on separate scans. Compare its false findings with those of a plain classifier before you count the higher F1 as progress.
 
 ## 5. Two designs
 
@@ -264,7 +273,9 @@ Both designs use the same language model, so that the comparison shows only what
 
 Three things change when the encoder for photographs is replaced by one for CT. First, its projector leaves as well, because it joins 2 × 2 vectors of this encoder into one token [Bai et al. 2025b, Model Architecture]. The hospital trains a new one. Second, Qwen3-VL adds features from three depths of its encoder in the first three layers of the language model [Bai et al. 2025b, Section 2.2 DeepStack]. With one projector behind the last layer of another encoder, this additional entry remains unused (see Lecture 3.1 §4). The makers of Qwen3-VL measured a gain from 74.7 to 76.0 on average [Bai et al. 2025b, Table 9] with it, on the validation sets of benchmarks for general images and documents, with another language model and directly after the pretraining. In the one test on chest CT that we found, such an entry did not raise the F1 (see Lecture 3.1 §4). What our designs lose without it is therefore unknown. Third, the axes were made for time, height, and width [Bai et al. 2025b, Section 2.1 Interleaved MRoPE]. In a scan, the slices take the place of time. The study *Resolution Meets Reduction* used Qwen3-VL in this way [Suprijadi et al. 2026, Section 2.5 Language Models], also with another encoder, for projectors that keep the grid. We infer that the model has to learn in the training that steps along this axis are distances in the body.
 
-The memory is calculated by the formulas of Lecture 2.4 §1, Lecture 3.2 §2, and Lecture 4.5 §3 with the sizes of Llama 3.1 8B, as in the whole series. The larger candidate is built on Qwen3 8B, which has 36 layers [Yang et al. 2025, Table 1] in place of 32. With the same widths, the cache would be an eighth larger, the intermediate results with recomputation 8% larger, and the training of the first design would still need about 23 GB The research design with 36 layers \| Cache: 1.85 × 36 ÷ 32 = 2.08 GB \| Weights and training values: 16.06 + 0.75 = 16.8 GB. Intermediate results with recomputation: 6.1 GB. Scores: 0.3 GB \| Together 23.2 GB in training. The further assumptions are the following.
+The memory is calculated by the formulas of Lecture 2.4 §1, Lecture 3.2 §2, and Lecture 4.5 §3 with the sizes of Llama 3.1 8B, as in the whole series. The larger candidate is built on Qwen3 8B, which has 36 layers [Yang et al. 2025, Table 1] in place of 32. With the same widths, the cache would be an eighth larger, the intermediate results with recomputation 8% larger, and the training of the first design would still need about 23 GB . The further assumptions are the following.
+
+> **Calculation.** The research design with 36 layers: Cache: 1.85 × 36 ÷ 32 = 2.08 GB; Weights and training values: 16.06 + 0.75 = 16.8 GB. Intermediate results with recomputation: 6.1 GB. Scores: 0.3 GB; Together 23.2 GB in training
 
 - The request has 64 tokens and the report 250. One scan is processed at a time.
 - Weights are stored in 16 bits, and a trained weight needs 16 bytes with its training values.
@@ -273,7 +284,7 @@ The memory is calculated by the formulas of Lecture 2.4 §1, Lecture 3.2 §2, an
 - The encoder is frozen. In training, its output is calculated once and stored, so that it occupies no memory of the GPU.
 - The calculated values contain neither the projector nor temporary values. They are a lower limit, and how much a real program needs in addition cannot be derived from them (see Lecture 4.5 §3). A design can be excluded by calculation. That it runs is shown only by a test with the longest input.
 
-Write the assumptions of a memory calculation beside its result. The number of tokens, the trained weights, and the number of scans per step change it more than any detail of the model.
+**To remember.** Write the assumptions of a memory calculation beside its result. The number of tokens, the trained weights, and the number of scans per step change it more than any detail of the model.
 
 ### Research design
 
@@ -289,11 +300,17 @@ Write the assumptions of a memory calculation beside its result. The number of t
 
 Lecture 3.2 §6 advises to start from a system that has already been trained on CT. NV-Reason-CT is such a system, and training it further is the second path of the study. We calculate the composed system, because its language model has about twice as many weights. We expect that it needs more memory than the other path.
 
-In use, the language model needs about 27 GB for the weights, the cache, and a rest that is probably temporary values. The encoder and the projector, which have to process every new scan first, are not included. The 27 GB are the peak that was measured for 13,824 visual tokens [Liang et al. 2026c, Table 8] with Llama 3.1 8B on a larger GPU, and the 250 tokens of the report add little Memory in use, research design \| Weights: 16.06 GB \| Cache: 13,824 + 64 + 250 = 14,138 tokens × 131,072 bytes = 1.85 GB \| Rest of the measured peak, probably temporary values, with the cache of 13,888 tokens: 27.1 − 16.06 − 1.82 = 9.2 GB \| Together 16.06 + 1.85 + 9.2 = 27.1 GB. In training with LoRA, the calculated values are 23 GB with recomputation Memory in training, research design \| Weights and training values with LoRA of rank 16: 16.7 GB \| Intermediate results with recomputation: 14,138 tokens × (32 × 8,192 + 139,264) bytes = 5.7 GB \| Scores of the output layer: 0.3 GB \| Together 22.7 GB, 47% of 48 GB. This leaves 25 of the 48 GB for the projector and the temporary values, whose size in training was not measured. With the same 9 GB as in use, the step would take about 32 GB. Without recomputation, 80 GB would be needed. Full training of all 8 billion weights is excluded as long as everything stays on the GPU, because the weights and training values alone need about 128 GB Full training of 8 billion weights \| 8.03 billion × 16 bytes = 128 GB.
+In use, the language model needs about 27 GB for the weights, the cache, and a rest that is probably temporary values. The encoder and the projector, which have to process every new scan first, are not included. The 27 GB are the peak that was measured for 13,824 visual tokens [Liang et al. 2026c, Table 8] with Llama 3.1 8B on a larger GPU, and the 250 tokens of the report add little . In training with LoRA, the calculated values are 23 GB with recomputation . This leaves 25 of the 48 GB for the projector and the temporary values, whose size in training was not measured. With the same 9 GB as in use, the step would take about 32 GB. Without recomputation, 80 GB would be needed. Full training of all 8 billion weights is excluded as long as everything stays on the GPU, because the weights and training values alone need about 128 GB .
+
+> **Calculation.** Memory in use, research design: Weights: 16.06 GB; Cache: 13,824 + 64 + 250 = 14,138 tokens × 131,072 bytes = 1.85 GB; Rest of the measured peak, probably temporary values, with the cache of 13,888 tokens: 27.1 − 16.06 − 1.82 = 9.2 GB; Together 16.06 + 1.85 + 9.2 = 27.1 GB
+
+> **Calculation.** Memory in training, research design: Weights and training values with LoRA of rank 16: 16.7 GB; Intermediate results with recomputation: 14,138 tokens × (32 × 8,192 + 139,264) bytes = 5.7 GB; Scores of the output layer: 0.3 GB; Together 22.7 GB, 47% of 48 GB
+
+> **Calculation.** Full training of 8 billion weights: 8.03 billion × 16 bytes = 128 GB
 
 By this calculation the design can fit, but only with recomputation, one scan at a time, and an encoder that is not trained. A test with the longest input has to confirm it. If the hospital wished to train the encoder as well, its memory would come in addition, and a published encoder needed more than the whole GPU for this (see Lecture 4.5 §3).
 
-In a design with all visual tokens, plan recomputation and a frozen encoder from the beginning. Without them the calculated memory exceeds 48 GB. Whether it stays below 48 GB with them is shown by a test with the longest input.
+**To remember.** In a design with all visual tokens, plan recomputation and a frozen encoder from the beginning. Without them the calculated memory exceeds 48 GB. Whether it stays below 48 GB with them is shown by a test with the longest input.
 
 ### Product design
 
@@ -306,15 +323,23 @@ In a design with all visual tokens, plan recomputation and a frozen encoder from
 - **Output and evaluation.** As in the study, with labels extracted by a program whose licence permits it. A test in a second hospital is added, because the product is meant for others.
 - **Before release.** The tests and conditions of Lecture 5.2.
 
-By calculation, the memory is no longer the tightest limit. In use, weights and cache need about 16 GB Memory in use, product design \| Weights: 16.1 GB \| Cache: 1,024 + 64 + 250 = 1,338 tokens × 131,072 bytes = 0.18 GB \| Without temporary values: 16.2 GB, and the total should lie well below the 27 GB of the first design. In training with LoRA, the calculated values are 23 GB even without recomputation Memory in training, product design \| Weights and training values with LoRA of rank 16: 16.7 GB \| All intermediate results kept: 1,338 tokens × 32 layers × 139,264 bytes = 6.0 GB \| Scores of the output layer: 0.3 GB \| Together 23.0 GB without recomputation, 17.5 GB with it. For the 2,200 own scans, the stored output of the encoder shrinks from 53 to 1.7 GB. With the scans of CT-RATE, the research design has to store about 630 GB Stored output of the encoder for 2,200 scans \| Research design: 13,824 tokens × 864 numbers × 2 bytes = 23.9 MB for each scan, 53 GB together \| Product design: 1,024 tokens × 384 numbers × 2 bytes = 0.79 MB for each scan, 1.7 GB together \| Research design with the 24,128 scans of CT-RATE as well: 26,328 × 23.9 MB = 629 GB.
+By calculation, the memory is no longer the tightest limit. In use, weights and cache need about 16 GB , and the total should lie well below the 27 GB of the first design. In training with LoRA, the calculated values are 23 GB even without recomputation . For the 2,200 own scans, the stored output of the encoder shrinks from 53 to 1.7 GB. With the scans of CT-RATE, the research design has to store about 630 GB .
 
-Two other limits replace the memory. The first is detail. A token stands for a slab of 80 × 80 × 5 mm (§3), and the cube of 320 mm is 64 mm narrower than the constructed scan in the plane of the slices. The encoder also has a finer level with 65,536 tokens. We found no report generator that passes this level to its language model as tokens. It would bring the memory back as the limit, with 43 of the 48 GB by calculation, even with recomputation Training with the finest tokens of Pillar-0 \| 32 × 32 × 64 = 65,536 tokens, with text 65,850 \| With recomputation: 16.7 + 26.4 + 0.3 = 43 GB. The second limit is the amount of data. In the study, the projector and LoRA learn from CT-RATE before they see the own scans. In the product, 2,200 reports have to teach a language model that has never received a visual token of a CT. The studies on this amount of data disagree (see Lecture 3.2 §4).
+> **Calculation.** Memory in use, product design: Weights: 16.1 GB; Cache: 1,024 + 64 + 250 = 1,338 tokens × 131,072 bytes = 0.18 GB; Without temporary values: 16.2 GB
+
+> **Calculation.** Memory in training, product design: Weights and training values with LoRA of rank 16: 16.7 GB; All intermediate results kept: 1,338 tokens × 32 layers × 139,264 bytes = 6.0 GB; Scores of the output layer: 0.3 GB; Together 23.0 GB without recomputation, 17.5 GB with it
+
+> **Calculation.** Stored output of the encoder for 2,200 scans: Research design: 13,824 tokens × 864 numbers × 2 bytes = 23.9 MB for each scan, 53 GB together; Product design: 1,024 tokens × 384 numbers × 2 bytes = 0.79 MB for each scan, 1.7 GB together; Research design with the 24,128 scans of CT-RATE as well: 26,328 × 23.9 MB = 629 GB
+
+Two other limits replace the memory. The first is detail. A token stands for a slab of 80 × 80 × 5 mm (§3), and the cube of 320 mm is 64 mm narrower than the constructed scan in the plane of the slices. The encoder also has a finer level with 65,536 tokens. We found no report generator that passes this level to its language model as tokens. It would bring the memory back as the limit, with 43 of the 48 GB by calculation, even with recomputation . The second limit is the amount of data. In the study, the projector and LoRA learn from CT-RATE before they see the own scans. In the product, 2,200 reports have to teach a language model that has never received a visual token of a CT. The studies on this amount of data disagree (see Lecture 3.2 §4).
+
+> **Calculation.** Training with the finest tokens of Pillar-0: 32 × 32 × 64 = 65,536 tokens, with text 65,850; With recomputation: 16.7 + 26.4 + 0.3 = 43 GB
 
 **The closest published system.** DCP-PD resembles this design (Wang et al. 2026a). It joins the frozen Pillar-0, a projector that reduces the 1,024 tokens to 256 [Wang et al. 2026a, Appendix 0.B Training and Implementation Details, ‘0.B.2 Training and Implementation Deta…], and Llama 3 with 8 billion weights [Wang et al. 2026a, Section 4.1 Experimental Setup] and LoRA. Its version without the findings of a classifier was trained on the reports of CT-RATE. Its authors measured a macro F1 of 0.440 on the validation scans of CT-RATE [Wang et al. 2026a, Table 1], and 0.395 on RAD-ChestCT (§4). A language model can thus write reports from these tokens that name a part of the findings. The result does not transfer to the product. The system was trained with about ten times as many reports, which the product cannot use by our rule. Its projector passes on only a quarter of the tokens, and its LoRA had rank 128 [Wang et al. 2026a, Appendix 0.B Training and Implementation Details, ‘0.B.2 Training and Implementation Deta…] in place of 16. The authors tested their own system and report no values by the size of a finding.
 
 The encoder itself need not be the weaker one. In a test by a third group, a simple classifier on the output of Pillar-0 recognised the 18 findings on the validation scans of CT-RATE with a macro AUROC of 0.849, and one on COLIPRI with 0.841 [Ko et al. 2026, Table S12]. The intervals overlap. COLIPRI had even been trained on scans of CT-RATE, and Pillar-0 had not. The same paper also contains results in the other direction. On RAD-ChestCT, with classifiers for the 16 findings that both data sets share [Ko et al. 2026, S6 Foundation scale, ‘RAD-ChestCT protocol’], trained on scans of this data set and tested on 360 others, COLIPRI reached 0.792 and Pillar-0 0.784 [Ko et al. 2026, Table S15], again with overlapping intervals. When the findings were only named in short texts, without a trained classifier, COLIPRI was clearly ahead on CT-RATE, with 0.772 against 0.708 [Ko et al. 2026, Table S13]. These three tests use labels for whole scans. In a fourth one, classifiers on the output at the place of a nodule separated malignant from benign nodules with an AUROC of 0.820 for COLIPRI and 0.830 for Pillar-0 [Ko et al. 2026, Table S16], once more with overlapping intervals. The place was given, and the paper does not divide this result by the size of the nodules, so that it does not show whether small nodules are found. None of these four tests concerns the writing of reports. They show that an encoder trained without CT-RATE is not necessarily worse, and that such a test costs little.
 
-When a licence removes a part, recalculate where the limit now lies. In our example it moves from the memory to the detail and the number of reports. More memory would help with the detail, if a finer level of the encoder is used, and not with the number of reports.
+**To remember.** When a licence removes a part, recalculate where the limit now lies. In our example it moves from the memory to the detail and the number of reports. More memory would help with the detail, if a finer level of the encoder is used, and not with the number of reports.
 
 ### If the first candidate fails
 
@@ -322,13 +347,15 @@ The product design depends on one open licence. A second path should therefore e
 
 **Permission.** The hospital writes to the providers of CT-RATE and to the makers of the encoders. If a permission is granted, the first design could become the basis of the product. The answer may take time, so that the letter should be sent at the start.
 
-**Another encoder.** VoxForge was trained only on data that permit commercial use [Anirudh and Thiagarajan 2026, Section 3.1 Pretraining data]. If its weights are released, their licence has to be read like every other. One cube of 160 voxels at 2 mm gives 8,000 tokens [Anirudh and Thiagarajan 2026, Section 3.2 Model, objective and staged pretraining]. LoRA would need 54 GB with all intermediate results and 20 GB with recomputation, so that recomputation would return to the design The product design with VoxForge \| 8,000 + 64 + 250 = 8,314 tokens \| All intermediate results kept: 16.7 + 37.1 + 0.3 = 54 GB \| With recomputation: 16.7 + 3.3 + 0.3 = 20.3 GB \| 160 voxels × 2 mm = 320 mm along each side, against 384 mm in the plane of the constructed scan: (384 − 320) ÷ 2 = 32 mm less on each side. The cube is as wide as that of Pillar-0. By the widths given in Lecture 1.1 §7, it holds both lungs in most scans and cuts off parts of the chest wall. The encoder was trained without reports. On CT, its authors tested whether it recognises COVID-19 and injuries of abdominal organs [Anirudh and Thiagarajan 2026, Section 5.1 VoxForge tops MRI classification and matches the CT specialists]. We found no test on the 18 findings of CT-RATE.
+**Another encoder.** VoxForge was trained only on data that permit commercial use [Anirudh and Thiagarajan 2026, Section 3.1 Pretraining data]. If its weights are released, their licence has to be read like every other. One cube of 160 voxels at 2 mm gives 8,000 tokens [Anirudh and Thiagarajan 2026, Section 3.2 Model, objective and staged pretraining]. LoRA would need 54 GB with all intermediate results and 20 GB with recomputation, so that recomputation would return to the design . The cube is as wide as that of Pillar-0. By the widths given in Lecture 1.1 §7, it holds both lungs in most scans and cuts off parts of the chest wall. The encoder was trained without reports. On CT, its authors tested whether it recognises COVID-19 and injuries of abdominal organs [Anirudh and Thiagarajan 2026, Section 5.1 VoxForge tops MRI classification and matches the CT specialists]. We found no test on the 18 findings of CT-RATE.
+
+> **Calculation.** The product design with VoxForge: 8,000 + 64 + 250 = 8,314 tokens; All intermediate results kept: 16.7 + 37.1 + 0.3 = 54 GB; With recomputation: 16.7 + 3.3 + 0.3 = 20.3 GB; 160 voxels × 2 mm = 320 mm along each side, against 384 mm in the plane of the constructed scan: (384 − 320) ÷ 2 = 32 mm less on each side
 
 **Own training.** The hospital trains an encoder on its own scans. With 3,000 scans this is not promising for a large network by itself. It can be an addition to a permitted encoder.
 
 A fourth path leaves the language model out of the reading of the scan. A classifier on the permitted encoder gives a list of findings, and prepared sentences turn it into a draft. It needs few labels and little memory, and it is the comparison that every report generator has to beat (see Lecture 3.3 §6).
 
-Prepare a second path for every part whose licence is open, and calculate its tokens and memory in advance. A replacement that is found only after a refusal can change the whole design.
+**To remember.** Prepare a second path for every part whose licence is open, and calculate its tokens and memory in advance. A replacement that is found only after a refusal can change the whole design.
 
 ### What the comparison shows
 
@@ -344,7 +371,7 @@ Prepare a second path for every part whose licence is open, and calculate its to
 
 No line of this table comes from an experiment on reports. Whether the product design writes worse reports than the research design is the question that the hospital can answer best, because it can train both. It should do so with the same language model, the same 400 test scans, and three trainings of each design. The difference is the price of the licence, for the data and the encoder together. Whether the first design still counts as research when it serves a decision about a product is a question for the holders of the rights (§2). If the difference is large, asking for permission is worth more effort. If its interval excludes a loss that matters, the hospital can begin with the permitted parts. A small difference alone does not show this, because 400 scans contain few cases of a rare finding. Once these scans have served for the choice, the final test needs others (see Lecture 1.3 §5).
 
-Measure the price of the strict licence early: train each design on all data that it may use, and compare their findings on the same scans. A clear difference is a reason to negotiate or to collect more reports. If none is seen, look at the interval before you call the licence free of cost.
+**To remember.** Measure the price of the strict licence early: train each design on all data that it may use, and compare their findings on the same scans. A clear difference is a reason to negotiate or to collect more reports. If none is seen, look at the interval before you call the licence free of cost.
 
 ## 6. Summary
 
@@ -355,7 +382,7 @@ Measure the price of the strict licence early: train each design on all data tha
 - **Research design.** With COLIPRI, 13,824 tokens, and a language model of 8 billion weights, use needs about 27 GB for the language model alone, as measured with Llama 3.1 8B, and training with LoRA 23 GB with recomputation. The second value is calculated and is a lower limit. Both are below 48 GB, without room for a training of the encoder (§5).
 - **Product design.** With Pillar-0 and 1,024 tokens, the calculated value for LoRA is 23 GB even without recomputation. A token then stands for a slab of 80 × 80 × 5 mm. The limits are then the open licence, the detail for small findings, and the 2,200 own reports (§5).
 
-A design is complete when each part has a permitted use, a calculated place in the memory, and a grade for the evidence behind it. A missing entry shows what to clarify next.
+**To remember.** A design is complete when each part has a permitted use, a calculated place in the memory, and a grade for the evidence behind it. A missing entry shows what to clarify next.
 
 ## 7. Open questions
 
@@ -367,7 +394,7 @@ We searched the held papers. Other publications may have answered some of these 
 - **What happens to an encoder outside its grid?** We found no report generator for chest CT that was trained on several grids with everything else equal.
 - **Does a nodule survive in 1,024 tokens?** The tests with Pillar-0 cited in §5 used labels for whole scans, whole reports, or nodules whose place was given. A test by size of the nodule would answer it.
 
-Any group that can train two systems can give a first answer to the first question. Such a result would help every project that is meant to leave research.
+**To remember.** Any group that can train two systems can give a first answer to the first question. Such a result would help every project that is meant to leave research.
 
 ## 8. Check yourself
 
@@ -437,11 +464,11 @@ What each main statement rests on
 | 0.440 with Pillar-0 and a language model                                         | measured by the authors        | DCP-PD (Wang et al. 2026a), preprint                                      | trained on CT-RATE, 256 tokens after the projector. Macro F1, findings read from the reports by a language model [Wang et al. 2026a, Section 4.1 Experimental Setup], on RAD-ChestCT 16 instead of 18 [Wang et al. 2026a, Appendix 0.D Additional Experimental Results, ‘0.D.1 Additional Results of DCP1 and DCP2’] |
 | 0.198 to 0.568 with findings first                                               | measured by the authors        | ORGANIC-3D (Liu et al. 2026b), preprint                                   | low starting value, false findings not given. Mean over the findings [Liu et al. 2026b, Section 3.4 Alignment metrics], on 3,002 volumes of CT-RATE, and 5,109 abdominal scans for the second pair of values [Liu et al. 2026b, Section 4.1 Datasets]. We found no name of the program that reads the findings       |
 
-The statements on licences are exact but can become outdated. The statements on memory last longer and are incomplete. Check the first before a release and measure the second before a purchase.
+**To remember.** The statements on licences are exact but can become outdated. The statements on memory last longer and are incomplete. Check the first before a release and measure the second before a purchase.
 
 The grades in §4 count studies and do not weigh them. Two studies of one group, or two preprints with the same data set, are less independent than the number suggests. Nearly all studies behind them used CT-RATE, so that even “several groups” means mostly one hospital.
 
-Treat both designs as worked examples of a method. Repeat the steps with your own parts, terms, and numbers of tokens, and do not copy the result.
+**To remember.** Treat both designs as worked examples of a method. Repeat the steps with your own parts, terms, and numbers of tokens, and do not copy the result.
 
 ## Further reading
 

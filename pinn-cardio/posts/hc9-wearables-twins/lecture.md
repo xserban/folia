@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/pinn-cardio/posts/hc9-wearables-twins/ · Version 0.11 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Hove et al. 2026, Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what one can conclude from the blood pressure that a watch or ring shows without a cuff. It follows a made-up patient whose watch reports that his pressure hardly falls at night, and compares devices with a rival that always repeats the value of its calibration. Further parts treat two networks with a rule or an equation from physiology, the interval for a person whom a network does not know, the tests and guidelines as of December 2026, and digital twins. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. It helps to have read Lecture 1, which introduces the levels of evidence and the limits of agreement. Other medical knowledge is not needed. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Hove et al. 2026, Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what one can conclude from the blood pressure that a watch or ring shows without a cuff. It follows a made-up patient whose watch reports that his pressure hardly falls at night, and compares devices with a rival that always repeats the value of its calibration. Further parts treat two networks with a rule or an equation from physiology, the interval for a person whom a network does not know, the tests and guidelines as of December 2026, and digital twins. It helps to have read Lecture 1, which introduces the levels of evidence and the limits of agreement. Other medical knowledge is not needed. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -27,9 +28,7 @@ The question of the whole series is how far one gets without the learned model, 
 
 **Outline.** §1 follows this rival through the usual tests and finds the kind of test that exposes it and its stronger relatives. §2 describes a network that contains a rule from physiology, tested in 15 volunteers. §3 turns to a model of the arteries inside a network, and to a flow that was borrowed from another device. §4 asks how wide an interval has to be for a new person. §5 collects what was tested in commercial and new devices, and what the guidelines say. §6 is about digital twins. The levels of evidence are defined in Lecture 1 §4.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-If a device without a cuff shows a pressure, ask when it was last set with a cuff, and whether it was tested while the pressure of the same person changed.
+**To remember.** If a device without a cuff shows a pressure, ask when it was last set with a cuff, and whether it was tested while the pressure of the same person changed.
 
 ## 1. A device that never moves
 
@@ -41,7 +40,7 @@ Most watches use photoplethysmography: a small lamp shines into the skin, and a 
 
 The level in mmHg is not in the signal. It comes from outside, as in every pressure that is calculated from motion (see Lecture 5 §1). Many devices take it from a cuff at the beginning, and again after days or weeks [Cohen et al. 2026 (AHA statement), MECHANISMS OF CUFFLESS BP MEASUREMENT]. Others start from age, sex, and body size [Cohen et al. 2026 (AHA statement), MECHANISMS OF CUFFLESS BP MEASUREMENT]. The American Heart Association draws the consequence in a statement of 2026: the signal serves only to follow changes from the level of the calibration [Cohen et al. 2026 (AHA statement), MECHANISMS OF CUFFLESS BP MEASUREMENT], although the display looks like a measured pressure.
 
-A calibrated watch contains two things: a level that the cuff supplied, and changes that the signal is supposed to supply. A test has to show that the second part works.
+**To remember.** A calibrated watch contains two things: a level that the cuff supplied, and changes that the signal is supposed to supply. A test has to show that the second part works.
 
 ### At rest
 
@@ -53,18 +52,22 @@ This was tried with real data. Some of the authors of a review of 2025 took two 
 
 Two other common proofs fail as well.
 
-- **A high correlation over many people.** People differ in their usual pressure. A constant watch carries this difference, because each was set for its owner. If the usual pressures scatter by 20 mmHg between people, and the pressure of one person by 5 mmHg, the constant watches reach a correlation of 0.94 with the cuff. Correlation of the constant device in many people \| Spread of the usual pressure between people 20 mmHg, changes within one person 5 mmHg, both at the calibration and later \| Shared part of the variance: 20² ÷ (20² + 5²) = 400 ÷ 425 = 0.94 \| Within each person the displayed value does not change, so it has no correlation with the pressure Within each person, they follow nothing.
+- **A high correlation over many people.** People differ in their usual pressure. A constant watch carries this difference, because each was set for its owner. If the usual pressures scatter by 20 mmHg between people, and the pressure of one person by 5 mmHg, the constant watches reach a correlation of 0.94 with the cuff. [Calculation: Correlation of the constant device in many people: Spread of the usual pressure between people 20 mmHg, changes within one person 5 mmHg, both at the calibration and later; Shared part of the variance: 20² ÷ (20² + 5²) = 400 ÷ 425 = 0.94; Within each person the displayed value does not change, so it has no correlation with the pressure] Within each person, they follow nothing.
 - **Many readings.** A thousand readings of a constant watch are one reading, repeated.
 
-A small error at rest shows that a watch stays near its calibration value while the pressure does so too. A constant value does the same. Whether the watch follows a change remains open, and an error of the cuff that served for both the calibration and the test remains hidden.
+**To remember.** A small error at rest shows that a watch stays near its calibration value while the pressure does so too. A constant value does the same. Whether the watch follows a change remains open, and an error of the cuff that served for both the calibration and the test remains hidden.
 
 ### At night and after a drug
 
 A watch may also be only partly broken. Let it follow a fixed share of every true change. A share of 0 is the constant watch, a share of 1 a perfect one. As long as the pressure hardly changes, all of them pass the test at rest.
 
-The watch of our patient follows half of each change. His pressure falls from 140 to 119 mmHg, and the watch shows 129.5 mmHg, a fall of 7.5% instead of 15%. The night on a watch that shows half of each change \| True: 140 → 119 mmHg, a fall of 21 mmHg = 15% \| Shown: 140 − 21 ÷ 2 = 129.5 mmHg, a fall of 7.5% \| The shown fall stays below 10% if the watch follows less than 10 ÷ 15 = 67% of the change The doctor reads that the fall at night is not sufficient. This is wrong, and the error is in the watch and not in the patient.
+The watch of our patient follows half of each change. His pressure falls from 140 to 119 mmHg, and the watch shows 129.5 mmHg, a fall of 7.5% instead of 15%. The doctor reads that the fall at night is not sufficient. This is wrong, and the error is in the watch and not in the patient.
 
-Some weeks later he takes a drug, and his pressure by day falls by 10 mmHg to 130 mmHg. The watch shows 135 mmHg. A drug that lowers the pressure by 10 mmHg \| True: 140 → 130 mmHg \| Shown with half of the change: 140 − 10 ÷ 2 = 135 mmHg The drug seems to work only half as well as it does, and the next step might be a higher dose.
+> **Calculation.** The night on a watch that shows half of each change: True: 140 → 119 mmHg, a fall of 21 mmHg = 15%; Shown: 140 − 21 ÷ 2 = 129.5 mmHg, a fall of 7.5%; The shown fall stays below 10% if the watch follows less than 10 ÷ 15 = 67% of the change
+
+Some weeks later he takes a drug, and his pressure by day falls by 10 mmHg to 130 mmHg. The watch shows 135 mmHg. The drug seems to work only half as well as it does, and the next step might be a higher dose.
+
+> **Calculation.** A drug that lowers the pressure by 10 mmHg: True: 140 → 130 mmHg; Shown with half of the change: 140 − 10 ÷ 2 = 135 mmHg
 
 **Figure 1.** A watch that always shows its calibration value has a small error at rest. It is wrong at night and after a drug. The solid line is the true pressure of our patient, the dashed line the watch. *Try:* let the watch follow a larger share of each change, and see from which share the shown fall at night reaches 10%. *Simplified:* one person, no noise, and the same share for every kind of change. Real devices can follow one kind and miss another.
 
@@ -72,11 +75,15 @@ In Figure 1, the pressure at rest varies by 5 mmHg. A constant watch would fail 
 
 What exposes the constant watch is a change within one person. The night is such a change, and it can be tested with an arm cuff that inflates by itself for 24 hours, the ambulatory measurement. It is the reference for the pressure at night [Hove et al. 2026, Introduction]. For each person one calculates the fall by the cuff and the fall by the watch, and compares the two.
 
-A watch that follows only part of a change can make a normal night look flat and an effective drug look weak. Both errors stay invisible in a test at rest.
+**To remember.** A watch that follows only part of a change can make a normal night look flat and an effective drug look weak. Both errors stay invisible in a test at rest.
 
 ### Stronger rivals for the night
 
-A constant value is the weakest rival. For the night, a stronger one costs just as little. The pressure of most people falls during sleep. A program that knows the time can subtract an average fall every night, without any signal from the skin. Two studies of 2026 allow a calculation of how far one gets. Hove et al. compared a device on the upper arm with an ambulatory cuff in 50 people in Oslo (Hove et al. 2026). Hongyo et al. did the same with a wristband in 78 treated patients in Osaka (Hongyo et al. 2026). The rivals are our calculation from the published mean and standard deviation of the measured fall. Two simple rivals in the 50 people in Oslo \| Measured fall at night 14.3 ± 7.2 mmHg \| Watch that shows no fall: error −14.3 ± 7.2 mmHg \| Fixed fall of 14.3 mmHg for everybody: error 0 ± 7.2 mmHg, no correlation with the measured fall \| Fixed fall of 16.8 mmHg, the average of Osaka: error 2.5 ± 7.2 mmHg The same rivals in the 78 patients in Osaka \| Measured fall at night 16.8 ± 13.1 mmHg \| No fall shown: error −16.8 ± 13.1 mmHg \| Fixed fall of 16.8 mmHg for everybody: error 0 ± 13.1 mmHg
+A constant value is the weakest rival. For the night, a stronger one costs just as little. The pressure of most people falls during sleep. A program that knows the time can subtract an average fall every night, without any signal from the skin. Two studies of 2026 allow a calculation of how far one gets. Hove et al. compared a device on the upper arm with an ambulatory cuff in 50 people in Oslo (Hove et al. 2026). Hongyo et al. did the same with a wristband in 78 treated patients in Osaka (Hongyo et al. 2026). The rivals are our calculation from the published mean and standard deviation of the measured fall.
+
+> **Calculation.** Two simple rivals in the 50 people in Oslo: Measured fall at night 14.3 ± 7.2 mmHg; Watch that shows no fall: error −14.3 ± 7.2 mmHg; Fixed fall of 14.3 mmHg for everybody: error 0 ± 7.2 mmHg, no correlation with the measured fall; Fixed fall of 16.8 mmHg, the average of Osaka: error 2.5 ± 7.2 mmHg
+
+> **Calculation.** The same rivals in the 78 patients in Osaka: Measured fall at night 16.8 ± 13.1 mmHg; No fall shown: error −16.8 ± 13.1 mmHg; Fixed fall of 16.8 mmHg for everybody: error 0 ± 13.1 mmHg
 
 | Error of the systolic fall at night, in mmHg | Oslo, 50 people                                                          | Osaka, 78 patients                                                                                                                          |
 |:---------------------------------------------|:-------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------|
@@ -95,7 +102,7 @@ The table also contains good news. Both devices scattered less than the average 
 
 What the devices followed need not be the pressure. This leads to a third rival, a program that knows only the clock and the heart rate. The heart rate falls during sleep and rises with exercise, and both changes differ between people. Such a program could therefore show different falls in different people, and partly the right ones. A review of 2023 asks that a test rule out that a device relies too much on the heart rate [Validating cuffless devices (review), ‘Key Findings’]. We found no test of this third rival in the papers we hold. The European recommendations contain no comparison with simple rivals, for practical reasons [Mukkamala et al. 2025, New Work Toward Validation Standards].
 
-Ask for a test in people whose pressure changes by different amounts. A useful device recognises who changes much and who little, and does so better than the calibration value, better than the average change, and better than a program with only the clock and the heart rate.
+**To remember.** Ask for a test in people whose pressure changes by different amounts. A useful device recognises who changes much and who little, and does so better than the calibration value, better than the average change, and better than a program with only the clock and the heart rate.
 
 ## 2. A network with a rule from physiology
 
@@ -113,13 +120,15 @@ $$
 
 This is a Taylor approximation, the straight line that touches a curve. The training punishes deviations from it, for every pair of neighbouring heartbeats. It needs no measured pressure for this, so that heartbeats without a cuff value take part in the training as well. These include the signals of the heartbeats on which the network is tested later [Sel et al. 2023, Physics-informed neural network model for cuffless BP estimation], though not their pressures. The rule comes from mathematics, and physiology enters through the choice of the three quantities. That this choice matters was shown by a control: with three arbitrary quantities from inside the network [Sel et al. 2023, Ablation study on physiological features used in Taylor's approximation], the training became unstable or the error grew.
 
-“Physics-informed” can mean a law of nature or a rule of smoothness. Here it is the second. It makes neighbouring heartbeats consistent with each other, and does not contain a law for the pressure.
+**To remember.** “Physics-informed” can mean a law of nature or a rule of smoothness. Here it is the second. It makes neighbouring heartbeats consistent with each other, and does not contain a law for the pressure.
 
 ### The division of the data
 
 The volunteers were adults of 19 to 31 years, 14 men and one woman [Sel et al. 2023, Study description and human participation]. They squeezed a hand grip or held a hand in ice water, which raises the pressure. The reference was a cuff on the finger that follows every heartbeat [Sel et al. 2023, Study design]. This cuff is a recognised method, though not a measurement inside the artery.
 
-For the main result, each volunteer had an own network. From the recording, one heartbeat was given for each step of 1 mmHg [Sel et al. 2023, Model training with minimally labeled data], and all others were used for the test. In the example of the paper, this meant 65 of 878 heartbeats [Sel et al. 2023, Interpretation of Taylor polynomial parameters], about 7%. Labels of the example \| 65 ÷ 878 beats = 7.4%, one for each step of 1 mmHg
+For the main result, each volunteer had an own network. From the recording, one heartbeat was given for each step of 1 mmHg [Sel et al. 2023, Model training with minimally labeled data], and all others were used for the test. In the example of the paper, this meant 65 of 878 heartbeats [Sel et al. 2023, Interpretation of Taylor polynomial parameters], about 7%.
+
+> **Calculation.** Labels of the example: 65 ÷ 878 beats = 7.4%, one for each step of 1 mmHg
 
 **Figure 2.** If one heartbeat is given for each step of 1 mmHg, every tested heartbeat has a close neighbour with known pressure. The line is an invented recording in which the pressure rises twice, and the dots are the heartbeats whose pressure is given to the network. *Try:* choose the four calibration points for a new person, or the lowest and highest values, which §3 uses. *Simplified:* the recording is ours, and only the systolic pressure is shown.
 
@@ -127,7 +136,7 @@ Figure 2 shows that a small share of given heartbeats does not make the test a t
 
 A division by person asks the harder question. The network learns from 14 volunteers and is tested on the fifteenth, which is called leave-one-subject-out. Four pressures of the new person are still given, the first, the last, the lowest, and the highest [Sel et al. 2023, DISCUSSIONS]. The authors say themselves that the lowest and the highest cannot be found in real use [Sel et al. 2023, DISCUSSIONS].
 
-Ask of every wearable whether the tested heartbeats belong to people from the training. Heartbeats of one recording resemble each other, and a division by heartbeat cannot show how the network does in another recording or another person.
+**To remember.** Ask of every wearable whether the tested heartbeats belong to people from the training. Heartbeats of one recording resemble each other, and a division by heartbeat cannot show how the network does in another recording or another person.
 
 ### What was found
 
@@ -139,13 +148,15 @@ Ask of every wearable whether the tested heartbeats belong to people from the tr
 
 Fifteen volunteers. We do not hold the supplement of the paper.
 
-With few given heartbeats, the rule halves the error, from 14.5 to 7.7 mmHg with mean and spread taken together. Error with and without the rule \| With: √(1.3² + 7.6²) = 7.7 mmHg \| Without: √(1.8² + 14.4²) = 14.5 mmHg Against stronger rivals the gain is smaller. Here the paper gives root mean square errors averaged over its three datasets, which probably explains why the value of the network differs a little from the 7.7 mmHg above. Classical learned methods reached 8.9 to 10.8 mmHg against 7.1 mmHg [Sel et al. 2023, PINN model training, testing and performance evaluation], although some of them were given 75% or more of the heartbeats. For a new person, the spread was 1.3 times lower than that of the best rival for the systolic and 1.1 times lower for the diastolic pressure.
+With few given heartbeats, the rule halves the error, from 14.5 to 7.7 mmHg with mean and spread taken together. Against stronger rivals the gain is smaller. Here the paper gives root mean square errors averaged over its three datasets, which probably explains why the value of the network differs a little from the 7.7 mmHg above. Classical learned methods reached 8.9 to 10.8 mmHg against 7.1 mmHg [Sel et al. 2023, PINN model training, testing and performance evaluation], although some of them were given 75% or more of the heartbeats. For a new person, the spread was 1.3 times lower than that of the best rival for the systolic and 1.1 times lower for the diastolic pressure.
+
+> **Calculation.** Error with and without the rule: With: √(1.3² + 7.6²) = 7.7 mmHg; Without: √(1.8² + 14.4²) = 14.5 mmHg
 
 The rule also helped where the middle of the range was missing in the training. Networks that saw only the low and the high pressures of a person had an error of −1.3 ± 7.0 mmHg in between [Sel et al. 2023, Model performance under out-of-distribution and intersubject evaluation strategies]. The spread was 1.5 times lower than with the best rival. This is a gap inside the known range. Pressures outside it were not tested.
 
 How does the network compare with the constant value of §1? The main text does not say. Take a device that always shows the mean pressure of the whole recording. Its error is as large as the spread of the pressure in this recording. If the pressure of a new person varied by about 12 mmHg, the device would do as well as the network, and if it varied more, clearly worse. The average error and the average correlation that the paper gives for the known persons allow both. The device would also know a mean that nobody knows in advance. The values of the single persons, which could decide this, are not in the main text.
 
-The rule makes good use of few given heartbeats of a known person. Whether it follows the pressure of an unknown person better than a constant value cannot be read from the main text of the paper.
+**To remember.** The rule makes good use of few given heartbeats of a known person. Whether it follows the pressure of an unknown person better than a constant value cannot be read from the main text of the paper.
 
 ## 3. An artery model in the network
 
@@ -168,7 +179,7 @@ The study has 6 presumably healthy people with a ring and 23 patients with high 
 | Systolic and diastolic pressure                         | 25%            | 12%                    |
 | Whole pressure curve                                    | 8%             | 0.5%                   |
 
-Our averages over both training sizes from table 1 of the paper, for the variant that the authors name as the best. Reduction of the error by the artery model, averages over two training sizes \| Systolic and diastolic: ring 25%, wristband 12% \| Whole curve: ring 8%, wristband 0.5%
+Our averages over both training sizes from table 1 of the paper, for the variant that the authors name as the best. [Calculation: Reduction of the error by the artery model, averages over two training sizes: Systolic and diastolic: ring 25%, wristband 12%; Whole curve: ring 8%, wristband 0.5%]
 
 In absolute terms, the systolic error of the wristband fell from 8.4 to 7.0 mmHg [Osman et al. 2026 (PMC copy), Cuffless blood pressure validation] with 10% of the heartbeats.
 
@@ -176,7 +187,7 @@ Other variants of the artery model
 
 With a resistance and compliance calculated anew for each heartbeat, some networks were worse than the one without the model. A variant with a third element lowered the wristband error of the whole curve more clearly, from 7.2 to 6.7 mmHg [Osman et al. 2026 (PMC copy), Cuffless blood pressure validation] with 10% of the heartbeats. The best variant was chosen by these same results, so that its gain may be smaller in new recordings.
 
-The artery model lowers the error at the highest and the lowest point of the pulse by up to about 2 mmHg. It was tested on people whom the network already knew.
+**To remember.** The artery model lowers the error at the highest and the lowest point of the pulse by up to about 2 mmHg. It was tested on people whom the network already knew.
 
 ### The borrowed flow
 
@@ -192,7 +203,7 @@ What happens if the borrowed volume is wrong? Take the pressure of our patient b
 | Mean pressure  | 103 mmHg                   | 103 mmHg                 |
 | Pressure curve |                            | the same                 |
 
-The same pressure with two flows. The two values of 1.27 agree by chance. Resistance and compliance with the flow read 10% too high \| Mean pressure 85 + 55 ÷ 3 = 103.3 mmHg, mean flow 70 mL × 70 ÷ 60 s = 81.67 mL/s \| Resistance 103.3 ÷ 81.67 = 1.265, with 10% more flow 103.3 ÷ 89.83 = 1.150 mmHg·s/mL \| Compliance 70 ÷ 55 = 1.27, with 10% more flow 77 ÷ 55 = 1.40 mL/mmHg \| Mean pressure: 81.67 × 1.265 = 89.83 × 1.150 = 103.3 mmHg
+The same pressure with two flows. The two values of 1.27 agree by chance. [Calculation: Resistance and compliance with the flow read 10% too high: Mean pressure 85 + 55 ÷ 3 = 103.3 mmHg, mean flow 70 mL × 70 ÷ 60 s = 81.67 mL/s; Resistance 103.3 ÷ 81.67 = 1.265, with 10% more flow 103.3 ÷ 89.83 = 1.150 mmHg·s/mL; Compliance 70 ÷ 55 = 1.27, with 10% more flow 77 ÷ 55 = 1.40 mL/mmHg; Mean pressure: 81.67 × 1.265 = 89.83 × 1.150 = 103.3 mmHg]
 
 If the flow is multiplied by a number, the equation keeps the same solution $P$ as soon as the compliance is multiplied and the resistance divided by this number. The pressure cannot reveal such an error. The resistance is too low by 9% and the compliance too high by 10%, and both look like properties of the patient. Only an error in the shape of the flow would change the pressure curve. That a pressure alone fixes only the product of the two is the subject of pn5 §2.
 
@@ -204,7 +215,7 @@ The authors name the borrowed volume as a limitation [Osman et al. 2026 (PMC cop
 
 When the equation was solved directly, with the parameters found by the network, the pressure was wrong by 21 to 24 mmHg [Osman et al. 2026 (PMC copy), Cuffless blood pressure validation]. With this flow and these parameters, the equation thus does not reproduce the pressure of these people. In the network it acts as a guide for the training, beside the signal and the given heartbeats.
 
-For every parameter of a patient, ask which quantity fixed its size. If that quantity was borrowed from another device, the parameter is at least as uncertain as the loan, even if the pressure fits perfectly.
+**To remember.** For every parameter of a patient, ask which quantity fixed its size. If that quantity was borrowed from another device, the parameter is at least as uncertain as the loan, even if the pressure fits perfectly.
 
 ## 4. Interval for a new person
 
@@ -212,15 +223,19 @@ For every parameter of a patient, ask which quantity fixed its size. If that qua
 
 A single number on the display hides how far it can be wrong. An honest device would show a range. The width of this range is usually taken from the errors of the test, as 1.96 times their standard deviation (see Lecture 1 §5). The question is which errors.
 
-Suppose the watch of our patient contained the network of §2, and the manufacturer printed the interval from the known people, ± 15 mmHg. Our patient is a new person. For new people the errors scattered by 12.1 mmHg, and only about 78% of them lie within ± 15 mmHg. Interval from known people, used for a new person \| Width from known people: ± 1.96 × 7.6 = ± 14.9 mmHg \| Errors of a new person: 0.2 ± 12.1 mmHg, assumed to be normally distributed \| Share within ± 14.9 mmHg: 78% \| Width needed for 95%: ± 1.96 × 12.1 = ± 23.7 mmHg In every fourth or fifth reading, the true pressure would lie outside the printed range. An interval for 95% would have to be about ± 24 mmHg wide. A reading of 129 mmHg at night would then mean a pressure between about 105 and 153 mmHg. For our patient, even this is probably too narrow. The 12.1 mmHg were reached in volunteers of 19 to 31 years, with four given pressures. He is 61, and his watch was set once.
+Suppose the watch of our patient contained the network of §2, and the manufacturer printed the interval from the known people, ± 15 mmHg. Our patient is a new person. For new people the errors scattered by 12.1 mmHg, and only about 78% of them lie within ± 15 mmHg. In every fourth or fifth reading, the true pressure would lie outside the printed range. An interval for 95% would have to be about ± 24 mmHg wide. A reading of 129 mmHg at night would then mean a pressure between about 105 and 153 mmHg. For our patient, even this is probably too narrow. The 12.1 mmHg were reached in volunteers of 19 to 31 years, with four given pressures. He is 61, and his watch was set once.
+
+> **Calculation.** Interval from known people, used for a new person: Width from known people: ± 1.96 × 7.6 = ± 14.9 mmHg; Errors of a new person: 0.2 ± 12.1 mmHg, assumed to be normally distributed; Share within ± 14.9 mmHg: 78%; Width needed for 95%: ± 1.96 × 12.1 = ± 23.7 mmHg
 
 The calculation assumes a bell-shaped distribution. It also treats all new people alike, which is probably too favourable. If one person is read too high all the time and another too low, the printed interval is right almost always in some people and hardly ever in others. The paper averages the spread over the 15 people, so that these differences are hidden.
 
 This matters for the average of a night as well. If 50 readings scatter by chance, their average is much more accurate than a single one. If the watch reads this patient 10 mmHg too high throughout, the average of 50 readings is 10 mmHg too high. Only the changing part of an error becomes smaller by averaging, as pn5 §3 shows with a calculation.
 
-The remedy is to calibrate the interval with people and not with heartbeats. Each person counts once, for example with the largest error, and the method of pn5 §7 then turns these values into an interval. For 95%, this method needs at least 19 people. The 15 volunteers of §2 allow 94% at best. People needed for an interval of 95% \| With n people, the largest value covers n ÷ (n + 1) of the new people on average \| 15 people: 15 ÷ 16 = 94% \| 19 people: 19 ÷ 20 = 95% Several hundred would be a solid basis. An interval from the largest errors promises more than the usual one: it contains all readings of 95% of the people, and is therefore wider.
+The remedy is to calibrate the interval with people and not with heartbeats. Each person counts once, for example with the largest error, and the method of pn5 §7 then turns these values into an interval. For 95%, this method needs at least 19 people. The 15 volunteers of §2 allow 94% at best. Several hundred would be a solid basis. An interval from the largest errors promises more than the usual one: it contains all readings of 95% of the people, and is therefore wider.
 
-An interval holds for the kind of case from which it was made. For a watch that is sold to strangers, it has to come from the errors in strangers.
+> **Calculation.** People needed for an interval of 95%: With n people, the largest value covers n ÷ (n + 1) of the new people on average; 15 people: 15 ÷ 16 = 94%; 19 people: 19 ÷ 20 = 95%
+
+**To remember.** An interval holds for the kind of case from which it was made. For a watch that is sold to strangers, it has to come from the errors in strangers.
 
 ## 5. Devices and guidelines
 
@@ -245,7 +260,7 @@ Why the position of the arm is tested
 
 The height of the sensor matters because the blood has weight. If the wrist hangs 10 cm below the heart, the pressure in it is about 8 mmHg higher. The American statement calls devices on the wrist and hand highly susceptible to this error [Cohen et al. 2026 (AHA statement), Table 1].
 
-Read in a test report how much the reference itself changed. If the change is small or not given, a constant value could have passed as well. If it is large, compare the error with it.
+**To remember.** Read in a test report how much the reference itself changed. If the change is small or not given, a constant value could have passed as well. If it is large, compare the error with it.
 
 ### What was found
 
@@ -265,13 +280,17 @@ The review of 2025 calls two of the older studies independent, one of the Aktiia
 
 **A closer look at the most complete study.** Qiu et al. say that theirs is the first study to follow the European recommendations fully [Qiu et al. 2026, DISCUSSION]. They also name a deviation, fewer readings by day and night than asked for [Qiu et al. 2026, DISCUSSION]. In the drug test, 90 patients were measured after four weeks of treatment, with an error of 2.9 ± 4.7 mmHg [Qiu et al. 2026, The Photoplethysmography‐Based Monitor Demonstrated High Accuracy and Met Guideline Stand…]. The main text does not say how much the drugs had lowered the pressure. Without this number, the reader cannot see whether the calibration value alone would have failed. It may stand in the supplement, which we do not hold.
 
-The night gives more information. The device showed a mean fall of 9.5 mmHg, the cuff 10.9 mmHg, and the correlation of the two falls over the people was 0.95 [Qiu et al. 2026, The Photoplethysmography‐Based Monitor Demonstrated High Accuracy and Met Guideline Stand…]. Fall at night from the mean values of the 107 people \| Arm cuff: 130.05 − 119.20 = 10.9 mmHg \| Finger device: 127.61 − 118.14 = 9.5 mmHg At high pressures the error grew with the pressure [Qiu et al. 2026, DISCUSSION]. A second group with other patients should repeat the tests.
+The night gives more information. The device showed a mean fall of 9.5 mmHg, the cuff 10.9 mmHg, and the correlation of the two falls over the people was 0.95 [Qiu et al. 2026, The Photoplethysmography‐Based Monitor Demonstrated High Accuracy and Met Guideline Stand…]. At high pressures the error grew with the pressure [Qiu et al. 2026, DISCUSSION]. A second group with other patients should repeat the tests.
 
-The newer studies report that a device without a cuff can follow the fall at night, on average and also from person to person, with correlations of the falls from about 0.75 to 0.95. What is missing are independent repetitions, comparisons with the simple rivals, and more people whose pressure stays the same or rises at night.
+> **Calculation.** Fall at night from the mean values of the 107 people: Arm cuff: 130.05 − 119.20 = 10.9 mmHg; Finger device: 127.61 − 118.14 = 9.5 mmHg
+
+**To remember.** The newer studies report that a device without a cuff can follow the fall at night, on average and also from person to person, with correlations of the falls from about 0.75 to 0.95. What is missing are independent repetitions, comparisons with the simple rivals, and more people whose pressure stays the same or rises at night.
 
 ### Passing a test, and one patient
 
-The study in Osaka shows what a passed test means for one patient. The wristband of Hongyo et al. met all three criteria [Hongyo et al. 2026, Fulfillment of ESH evaluation criteria]. It has no cuff calibration and uses age, height, and weight [Hongyo et al. 2026, Structure and measurement principle] besides the signal. It read too low by day and slightly too high at night [Hongyo et al. 2026, 24-h, awake, and asleep blood pressure values], so that it showed about 75% of the true fall. Fall at night in the 78 patients \| Shown 12.6 mmHg, measured 16.8 mmHg \| 12.59 ÷ 16.76 = 75% The authors also counted how the patients were classified.
+The study in Osaka shows what a passed test means for one patient. The wristband of Hongyo et al. met all three criteria [Hongyo et al. 2026, Fulfillment of ESH evaluation criteria]. It has no cuff calibration and uses age, height, and weight [Hongyo et al. 2026, Structure and measurement principle] besides the signal. It read too low by day and slightly too high at night [Hongyo et al. 2026, 24-h, awake, and asleep blood pressure values], so that it showed about 75% of the true fall. The authors also counted how the patients were classified.
+
+> **Calculation.** Fall at night in the 78 patients: Shown 12.6 mmHg, measured 16.8 mmHg; 12.59 ÷ 16.76 = 75%
 
 | Arm cuff                         | Wristband: fall of 10% or more |                                Wristband: less than 10% |
 |:---------------------------------|-------------------------------:|--------------------------------------------------------:|
@@ -280,11 +299,13 @@ The study in Osaka shows what a passed test means for one patient. The wristband
 
 Classification of the fall at night in Osaka, with two groups of the paper joined.
 
-Of 30 patients with an insufficient fall, 28 were recognised. But 12 of 48 with a sufficient fall were called insufficient as well. If the wristband reports an insufficient fall, it is right in 28 of 40 cases. Patients without a sufficient fall, according to the wristband \| Arm cuff: 30 without a sufficient fall, 28 of them recognised = 93% \| Arm cuff: 15 + 33 = 48 with a sufficient fall, 1 + 11 = 12 of them called insufficient = 25% \| Called insufficient: 28 + 12 = 40, of which 70% correctly In a group with more people whose fall is sufficient, this share would be lower.
+Of 30 patients with an insufficient fall, 28 were recognised. But 12 of 48 with a sufficient fall were called insufficient as well. If the wristband reports an insufficient fall, it is right in 28 of 40 cases. In a group with more people whose fall is sufficient, this share would be lower.
+
+> **Calculation.** Patients without a sufficient fall, according to the wristband: Arm cuff: 30 without a sufficient fall, 28 of them recognised = 93%; Arm cuff: 15 + 33 = 48 with a sufficient fall, 1 + 11 = 12 of them called insufficient = 25%; Called insufficient: 28 + 12 = 40, of which 70% correctly
 
 The watch of our patient makes the same kind of mistake, with another device in another group: a fall of 15% is shown as 7.5%. Its report is a reason to look more closely and no diagnosis. The arm cuff for 24 hours is the better evidence, at the price of one uncomfortable night. Because one night differs from another, a single recording leaves some doubt too, most of all if the fall is close to 10%.
 
-A limit of ± 5 and ± 8 mmHg is generous compared with the quantity in question. For a pressure of 140 mmHg, the border between a sufficient and an insufficient fall lies at 14 mmHg.
+**To remember.** A limit of ± 5 and ± 8 mmHg is generous compared with the quantity in question. For a pressure of 140 mmHg, the border between a sufficient and an insufficient fall lies at 14 mmHg.
 
 ### Guidelines
 
@@ -305,7 +326,7 @@ Promise and risk, in the words of the American statement
 
 The American statement describes the promise, an incredible potential [Cohen et al. 2026 (AHA statement), CONCLUSION AND FUTURE DIRECTIONS], and the risk of unsuitable care [Cohen et al. 2026 (AHA statement), CONCLUSION AND FUTURE DIRECTIONS] if the devices guide treatment before the open questions are answered.
 
-Permission to sell, a passed test, and a recommendation by a guideline are three different things. Ask for each separately, with the year.
+**To remember.** Permission to sell, a passed test, and a recommendation by a guideline are three different things. Ask for each separately, with the year.
 
 ## 6. Digital twins
 
@@ -319,7 +340,7 @@ Permission to sell, a passed test, and a recommendation by a guideline are three
 
 **The test for our patient.** Before he takes the new drug, his twin states the pressure that is to be expected in four weeks, by day and at night, with an interval. The number is written down. After four weeks, the arm cuff measures for 24 hours. This is repeated in many patients. The rivals are again simple: no change, and the average effect of the drug in other patients. If the drug lowers the pressure by 10 mmHg on average, the twin adds something for the single patient only if it states better than “10 mmHg” who will have 4 and who 16. Two recordings differ also without a drug, and an unusually high value in the first is mostly followed by a lower one in the second. A rule that knows only the first recording can therefore predict a part of the change. A group without a change of treatment shows how large this part is.
 
-Ask of a digital twin what you ask of any other model: predictions written down before the event, and in many patients a smaller error than “no change” and the average change. A good fit does not show this.
+**To remember.** Ask of a digital twin what you ask of any other model: predictions written down before the event, and in many patients a smaller error than “no change” and the average change. A good fit does not show this.
 
 ## 7. Summary
 
@@ -401,7 +422,7 @@ Answers
 - **References.** The finger cuff of §2 and §3 has errors of its own as well. A part of every scatter between device and cuff belongs to the cuff.
 - **Not treated.** Children, pregnancy, irregular heart rhythm, and use in intensive care, where other rules apply. Several of the studies excluded such people.
 
-The numbers for the devices are a picture of 2026. The two questions behind them last longer: did the pressure change in the test, and was the person new?
+**To remember.** The numbers for the devices are a picture of 2026. The two questions behind them last longer: did the pressure change in the test, and was the person new?
 
 Table of evidence
 
@@ -418,7 +439,7 @@ Table of evidence
 | Six tests, finger                       | Qiu et al. 2026                             | against catheter and cuffs, by the developers                                                              | 768 people. Whether they were new to the program: not stated in the main text                                  |
 | Digital twins                           | Lwele and Chikweto 2026, preprint           | review                                                                                                     |                                                                                                                |
 
-Only one row tests a physics-informed network in people whom it did not know. It has 15 volunteers and four given pressures.
+**To remember.** Only one row tests a physics-informed network in people whom it did not know. It has 15 volunteers and four given pressures.
 
 ## Further reading
 

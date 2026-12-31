@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/ · Version 0.24 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Patel et al. 2023, III Characterization], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what happens to a request from its arrival to the last token of its answer, and how a serving engine processes many requests together. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds pipelines and the case for separate machines). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, which introduces the key-value cache and the time of a step. Lecture 7.2 continues with the memory for the caches, and 7.3 with separate machines for the two phases.*
+Text in square brackets, such as [Patel et al. 2023, III Characterization], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what happens to a request from its arrival to the last token of its answer, and how a serving engine processes many requests together. This lecture builds on 1.1, which introduces the key-value cache and the time of a step. Lecture 7.2 continues with the memory for the caches, and 7.3 with separate machines for the two phases.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ The program that manages the exchange is the *serving engine*. It accepts reques
 
 **Outline.** The background describes the example and the work of an engine. §1 follows the request from its arrival to its last token while the GPUs have nothing else to do. §2 places the same request in a batch with others and calculates what the operator gains and the user loses. §3 defines the latency objectives of a service and explains how they are measured. §4 treats scheduling, in particular what happens to all other answers when a long prompt arrives. §5 describes the work of the CPU between two steps, §6 the allocation of memory, and §7 answers in a fixed format. §8 shows how published comparisons of engines can be read.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A serving engine lets many requests share one copy of a model. Sharing makes each token cheaper for the operator and slower for the user, and the engine has to keep both within limits.
+**To remember.** A serving engine lets many requests share one copy of a model. Sharing makes each token cheaper for the operator and slower for the user, and the engine has to keep both within limits.
 
 ## Background: the example and the engine
 
@@ -43,7 +42,7 @@ A *replica* is one copy of the model with the accelerators on which it runs and 
 
 A large service has many replicas. The program that chooses a replica for each request is the control plane, and Lecture 7.6 treats it. Here there is only one replica.
 
-Each step reads all weights once, whether it produces one token or a hundred. The engine decides at every step which requests share this reading.
+**To remember.** Each step reads all weights once, whether it produces one token or a hundred. The engine decides at every step which requests share this reading.
 
 ## 1. One request alone
 
@@ -55,31 +54,39 @@ The replica is idle when the request arrives, so nothing delays it. This case gi
 
 The request arrives as text. The engine applies the template of the chat, converts the text into tokens on the CPU, and enters the request in the list of waiting requests. As no other request is running, it allocates memory for the cache of the prompt and starts the prefill at once.
 
-The prompt has 3,840 tokens, and all of them can be processed in the same pass because all are known. The pass needs 538 trillion operations, which take four H100s at least 136 ms. The prompt \| 3,840 tokens × 140 GFLOP = 538 TFLOP \| Four H100s: 4 × 989 = 3,956 TFLOP/s \| 538 ÷ 3,956 = 136 ms This is a lower bound, like all calculated times that follow (§2). Reading the weights takes only 10.45 ms and happens during this time. The arithmetic is therefore the limit.
+The prompt has 3,840 tokens, and all of them can be processed in the same pass because all are known. The pass needs 538 trillion operations, which take four H100s at least 136 ms. This is a lower bound, like all calculated times that follow (§2). Reading the weights takes only 10.45 ms and happens during this time. The arithmetic is therefore the limit.
+
+> **Calculation.** The prompt: 3,840 tokens × 140 GFLOP = 538 TFLOP; Four H100s: 4 × 989 = 3,956 TFLOP/s; 538 ÷ 3,956 = 136 ms
 
 At the end of the pass, the model has a probability for each token of its vocabulary at the last position of the prompt. The engine selects one according to the settings of the request. This is the first token of the answer. It is converted back into text and sent to the user, who has seen nothing until now.
 
-The first token requires the computation of the complete prompt. On an idle replica, its delay grows in proportion to the length of the prompt.
+**To remember.** The first token requires the computation of the complete prompt. On an idle replica, its delay grows in proportion to the length of the prompt.
 
 ### One token after another
 
 The second token cannot be computed together with the first, since the first is part of its input. Each further token therefore needs a pass of its own.
 
-A pass for a single token needs very few operations. But it has to read all 140 GB of weights, which takes four GPUs 10.45 ms. The cache grows from 3,840 to 4,352 tokens while the answer is written, with an average of 4,096. Reading it adds 0.10 ms. One token takes at least 10.55 ms, so the user receives at most 95 tokens a second. One token of the answer, alone \| Weights: 140 GB ÷ (4 × 3.35 TB/s) = 10.45 ms \| Cache: 4,096 × 327,680 bytes = 1.34 GB, ÷ 13.4 TB/s = 0.10 ms \| Together 10.55 ms, or 95 tokens a second The remaining 511 tokens take 5.4 s, and the whole request 5.5 s. The whole request, alone \| 511 further tokens × 10.55 ms = 5.39 s \| With the prompt: 0.14 + 5.39 = 5.53 s \| × 4 GPUs = 22 GPU-seconds
+A pass for a single token needs very few operations. But it has to read all 140 GB of weights, which takes four GPUs 10.45 ms. The cache grows from 3,840 to 4,352 tokens while the answer is written, with an average of 4,096. Reading it adds 0.10 ms. One token takes at least 10.55 ms, so the user receives at most 95 tokens a second. The remaining 511 tokens take 5.4 s, and the whole request 5.5 s.
+
+> **Calculation.** One token of the answer, alone: Weights: 140 GB ÷ (4 × 3.35 TB/s) = 10.45 ms; Cache: 4,096 × 327,680 bytes = 1.34 GB, ÷ 13.4 TB/s = 0.10 ms; Together 10.55 ms, or 95 tokens a second
+
+> **Calculation.** The whole request, alone: 511 further tokens × 10.55 ms = 5.39 s; With the prompt: 0.14 + 5.39 = 5.53 s; × 4 GPUs = 22 GPU-seconds
 
 Figure 1 shows the course of this request and compares it with one that shares the replica. The prompt has more than seven times as many tokens as the answer, but it accounts for only 2% of the time. The model stops when it produces a special token for the end of the answer, or when the limit set in the request is reached. The engine then releases the memory of the request.
 
 **Figure 1.** The example request on four H100s, alone and with others. The upper part shows the first 400 ms, with one mark for each token of the answer. The lower part shows the whole duration. The first token is equally late in both cases, but the later ones are further apart in the batch. *Try:* raise the number of other requests and compare the duration with the cost of the request. *Simplified:* all requests of the batch are of equal length and have already finished their prompts, no request arrives later, and all times are lower bounds. In two published cases, measured steps for few requests were about five times as long (§2).
 
-In decode, each token requires that all weights are read once. A single answer is therefore limited by the bandwidth of the memory and not by arithmetic.
+**To remember.** In decode, each token requires that all weights are read once. A single answer is therefore limited by the bandwidth of the memory and not by arithmetic.
 
 ### What the request costs
 
-The request occupies four GPUs for 5.5 seconds, or 22 GPU-seconds. During decode it uses only 0.34% of the arithmetic that is available. Use of the arithmetic in decode \| Available in one step: 3,956 TFLOP/s × 10.55 ms = 41.7 TFLOP \| Used: 0.14 TFLOP, or 0.34%
+The request occupies four GPUs for 5.5 seconds, or 22 GPU-seconds. During decode it uses only 0.34% of the arithmetic that is available.
+
+> **Calculation.** Use of the arithmetic in decode: Available in one step: 3,956 TFLOP/s × 10.55 ms = 41.7 TFLOP; Used: 0.14 TFLOP, or 0.34%
 
 The operator pays for the GPUs by the hour, regardless of how much they compute. More GPUs for the same request would not lower its cost. With eight of them the weights are read in half the time, but twice as many GPUs are occupied. The unused arithmetic can only be used by the tokens of other requests, which need the same weights at the same moment.
 
-A request that has a replica to itself is fast and expensive. It pays for reading all weights at each token and uses less than one percent of the arithmetic.
+**To remember.** A request that has a replica to itself is fast and expensive. It pays for reading all weights at each token and uses less than one percent of the arithmetic.
 
 ## 2. Many requests in one batch
 
@@ -89,7 +96,9 @@ The request is now one of several. First, all of them are in decode, so that onl
 
 ### The same request with 31 others
 
-Our request has received its first token and now runs together with 31 others of the same length. A step reads the weights once, computes one token for each of the 32 requests, and reads the caches of all 32. It takes 13.65 ms, compared with 10.55 ms for a single request. One step for 32 requests \| Weights, read once: 10.45 ms \| Caches: 32 × 1.342 GB = 42.9 GB, ÷ 13.4 TB/s = 3.21 ms \| Together 13.65 ms, or 73 tokens a second for each user \| Computing 32 tokens takes only 1.13 ms and is hidden by the reading of the weights
+Our request has received its first token and now runs together with 31 others of the same length. A step reads the weights once, computes one token for each of the 32 requests, and reads the caches of all 32. It takes 13.65 ms, compared with 10.55 ms for a single request.
+
+> **Calculation.** One step for 32 requests: Weights, read once: 10.45 ms; Caches: 32 × 1.342 GB = 42.9 GB, ÷ 13.4 TB/s = 3.21 ms; Together 13.65 ms, or 73 tokens a second for each user; Computing 32 tokens takes only 1.13 ms and is hidden by the reading of the weights
 
 The three parts of the work behave differently:
 
@@ -97,9 +106,11 @@ The three parts of the work behave differently:
 - **The caches** add 0.1 ms for each request, because each one brings its own.
 - **The arithmetic** grows with the number of requests, but it takes place while the weights are read and does not extend the step. By the balance point of Lecture 1.1 §2, this would change only at about 295 tokens in one step.
 
-Users notice the step time, and it has increased by 29%. The operator divides the step among 32 tokens. A token now costs 1.7 GPU-milliseconds, and it cost 42 before. Cost of one token \| Alone: 4 GPUs × 10.55 ms = 42 GPU-milliseconds \| With 32: 4 × 13.65 ms ÷ 32 = 1.7 GPU-milliseconds \| 42.2 ÷ 1.71 = 25 times cheaper, and 1.3 times slower
+Users notice the step time, and it has increased by 29%. The operator divides the step among 32 tokens. A token now costs 1.7 GPU-milliseconds, and it cost 42 before.
 
-A batch divides the reading of the weights among its requests. Each further request extends the step only by the time to read its own cache.
+> **Calculation.** Cost of one token: Alone: 4 GPUs × 10.55 ms = 42 GPU-milliseconds; With 32: 4 × 13.65 ms ÷ 32 = 1.7 GPU-milliseconds; 42.2 ÷ 1.71 = 25 times cheaper, and 1.3 times slower
+
+**To remember.** A batch divides the reading of the weights among its requests. Each further request extends the step only by the time to read its own cache.
 
 ### Cost against speed
 
@@ -119,11 +130,13 @@ No size of the batch is therefore best for everyone. Figure 2 shows the curve fo
 
 **Figure 2.** Cost of a token against speed for each user. Every point of a curve is one size of the batch, from a single request at the top to a full memory at the lower left. Each horizontal line is twice the cost of the line below it. At first the cost falls almost vertically, at little loss of speed. Later each further saving costs more speed. *Try:* move the batch from 1 to 8 and then from 95 to 134. *Simplified:* decode only, all contexts of 4,096 tokens, no reserve of memory, and no communication or CPU time. Real steps are longer (§2, last part).
 
-At small batches, additional requests lower the cost much more than the speed. At large ones, both change in similar proportion, so the choice depends on what the users need.
+**To remember.** At small batches, additional requests lower the cost much more than the speed. At large ones, both change in similar proportion, so the choice depends on what the users need.
 
 ### How many requests fit
 
-The curve ends where the memory is full. The weights occupy 140 GB of the 320 GB of the four GPUs, and each context of 4,096 tokens needs 1.34 GB. At most 134 requests fit, if they are at different points of their answers. Requests that fit \| Free memory: 4 × 80 − 140 = 180 GB \| 180 ÷ 1.342 = 134 requests A real engine admits fewer, because it also needs memory for intermediate results and for its recorded steps (§5). Lecture 8.6 continues from the cost of a token to the cost of a solved task.
+The curve ends where the memory is full. The weights occupy 140 GB of the 320 GB of the four GPUs, and each context of 4,096 tokens needs 1.34 GB. At most 134 requests fit, if they are at different points of their answers. A real engine admits fewer, because it also needs memory for intermediate results and for its recorded steps (§5). Lecture 8.6 continues from the cost of a token to the cost of a solved task.
+
+> **Calculation.** Requests that fit: Free memory: 4 × 80 − 140 = 180 GB; 180 ÷ 1.342 = 134 requests
 
 The number depends strongly on the length of the context. With 1,024 tokens, 536 requests would fit, and with 16,384 only 33. Smaller caches therefore raise the number of requests directly (see Lectures 3.2 §1 and 7.2).
 
@@ -139,9 +152,9 @@ The weights are stored once in each replica, so every added GPU increases the me
 
 Two GPUs hold the weights and hardly anything else. A replica that is only just large enough for the model is therefore expensive to operate. The gain from four to eight is smaller, and the communication between the GPUs, which this calculation omits, increases. With eight GPUs and 372 requests, the arithmetic of the layers already takes longer than the reading of the weights. The requests beyond about 295 slow all answers and no longer lower the cost of a token.
 
-A replica needs clearly more memory than the weights occupy. Otherwise only a few requests share the cost of the GPUs.
+**To remember.** A replica needs clearly more memory than the weights occupy. Otherwise only a few requests share the cost of the GPUs.
 
-Requests that fit = (memory of all GPUs − weights) ÷ (length of the context × cache bytes for each token). In decode alone, each further request lowers the cost of a token until the memory is full, but only up to about 295 requests, where the arithmetic becomes the limit.
+**To remember.** Requests that fit = (memory of all GPUs − weights) ÷ (length of the context × cache bytes for each token). In decode alone, each further request lowers the cost of a token until the memory is full, but only up to about 295 requests, where the arithmetic becomes the limit.
 
 ### The cost of the prompts
 
@@ -149,31 +162,39 @@ The table above assumes that all requests are in decode. In operation, however, 
 
 Suppose first that prompts are computed in steps of their own. A prompt then gains nothing from company. Its 3,840 tokens already share the reading of the weights with each other, and its time is determined by arithmetic. Two prompts together need twice the operations of one, so they take twice as long. This holds for prompts above the balance point of about 295 tokens, which lies higher in practice (§12). Shorter prompts do become cheaper together.
 
-Each request like ours brings 136 ms of prefill. In a full batch, its share of the decode steps is 91 ms. The four GPUs therefore work longer on the prompts than on the answers, although each token of a prompt costs very little. If prompts and decode steps take turns, one request is completed every 227 ms. In a full replica, a new request enters only when another one leaves, so each request stays while 134 requests are completed. This takes 134 × 0.227 s, or 30 s. In this time it receives 512 tokens, or one every 59 ms on average, and not every 24 ms, because the replica spends more than half of the time on prompts. The full replica in continuous operation \| Prompt: 136 ms for each request \| Answer: 511 × 23.87 ms ÷ 134 = 91 ms for each request \| One request finished every 136 + 91 = 227 ms, or 4.4 a second \| Each one stays 134 × 0.227 s = 30.4 s, so its tokens come every 59 ms on average \| Output: 512 × 4.41 ÷ 4 = 564 tokens a second for each GPU
+Each request like ours brings 136 ms of prefill. In a full batch, its share of the decode steps is 91 ms. The four GPUs therefore work longer on the prompts than on the answers, although each token of a prompt costs very little. If prompts and decode steps take turns, one request is completed every 227 ms. In a full replica, a new request enters only when another one leaves, so each request stays while 134 requests are completed. This takes 134 × 0.227 s, or 30 s. In this time it receives 512 tokens, or one every 59 ms on average, and not every 24 ms, because the replica spends more than half of the time on prompts.
+
+> **Calculation.** The full replica in continuous operation: Prompt: 136 ms for each request; Answer: 511 × 23.87 ms ÷ 134 = 91 ms for each request; One request finished every 136 + 91 = 227 ms, or 4.4 a second; Each one stays 134 × 0.227 s = 30.4 s, so its tokens come every 59 ms on average; Output: 512 × 4.41 ÷ 4 = 564 tokens a second for each GPU
 
 The whole request costs 0.9 GPU-seconds in this case, compared with 22 when it was alone. Of the 0.9 GPU-seconds, 60% are due to the prompt. With a longer answer this share would decrease, and with a short answer to a long document almost all of the cost would come from the prompt.
 
 These numbers are estimates for one schedule. The engine can also compute a few tokens of a prompt in the same step as the answers, where they use arithmetic that decode leaves idle. By the balance point, about 295 − 32 = 263 such tokens fit into each step with 32 running requests, but only 161 with 134. §4 calculates how far this helps.
 
-Long prompts do not become cheaper by being computed together. Only the arithmetic that decode steps leave idle can absorb a part of them (§4). An output rate that was measured or calculated for decode alone therefore overstates what a full replica delivers with real requests.
+**To remember.** Long prompts do not become cheaper by being computed together. Only the arithmetic that decode steps leave idle can absorb a part of them (§4). An output rate that was measured or calculated for decode alone therefore overstates what a full replica delivers with real requests.
 
 ### Estimate and measurement
 
-How far is such a lower bound from the time that is measured? The authors of Splitwise measured a model of the same size, Llama-70B, with vLLM on a machine with 8 H100 GPUs [Patel et al. 2023, III Characterization]. Without batching, on requests from a chat service with a median prompt of 1,020 tokens [Patel et al. 2023, III-A Number of prompt and generated tokens], the median time for one further token was 28 ms, and the first token took 84 ms [Patel et al. 2023, Table in III-F Power utilization]. Our lower bounds for this case are 5.2 ms and 18 ms, if the weights have two bytes each, which the paper does not state for this table. Lower bounds for the measured case \| One token: 140 GB ÷ (8 × 3.35 TB/s) = 5.2 ms, and 28 ÷ 5.2 = 5.4 \| Prompt of 1,020 tokens: 142.8 TFLOP ÷ (8 × 989 TFLOP/s) = 18 ms, and 84 ÷ 18 = 4.7 The measured times are about five times as long.
+How far is such a lower bound from the time that is measured? The authors of Splitwise measured a model of the same size, Llama-70B, with vLLM on a machine with 8 H100 GPUs [Patel et al. 2023, III Characterization]. Without batching, on requests from a chat service with a median prompt of 1,020 tokens [Patel et al. 2023, III-A Number of prompt and generated tokens], the median time for one further token was 28 ms, and the first token took 84 ms [Patel et al. 2023, Table in III-F Power utilization]. Our lower bounds for this case are 5.2 ms and 18 ms, if the weights have two bytes each, which the paper does not state for this table. The measured times are about five times as long.
 
-The gap is not limited to the engines of 2023. The authors of Refit measured Llama-3.3-70B with vLLM v0.33.0 on four H200 GPUs in 2026. A decode step took about 35 ms for up to 64 requests, and 100 ms for 1,024 [Jiang et al. 2026d, Section 6.4 Search Performance and Accuracy (RQ3)]. The lower bound for few requests is 7.3 ms, again for weights of two bytes, which this paper does not state either. A newer case, four H200s \| Weights: 140 GB ÷ (4 × 4.8 TB/s) = 7.3 ms, and 35 ÷ 7.3 = 4.8 \| Difference: 35 − 7.3 = 28 ms, and 28 − 5.2 = 23 ms in the first case
+> **Calculation.** Lower bounds for the measured case: One token: 140 GB ÷ (8 × 3.35 TB/s) = 5.2 ms, and 28 ÷ 5.2 = 5.4; Prompt of 1,020 tokens: 142.8 TFLOP ÷ (8 × 989 TFLOP/s) = 18 ms, and 84 ÷ 18 = 4.7
+
+The gap is not limited to the engines of 2023. The authors of Refit measured Llama-3.3-70B with vLLM v0.33.0 on four H200 GPUs in 2026. A decode step took about 35 ms for up to 64 requests, and 100 ms for 1,024 [Jiang et al. 2026d, Section 6.4 Search Performance and Accuracy (RQ3)]. The lower bound for few requests is 7.3 ms, again for weights of two bytes, which this paper does not state either.
+
+> **Calculation.** A newer case, four H200s: Weights: 140 GB ÷ (4 × 4.8 TB/s) = 7.3 ms, and 35 ÷ 7.3 = 4.8; Difference: 35 − 7.3 = 28 ms, and 28 − 5.2 = 23 ms in the first case
 
 Neither paper divides the difference into its causes, so what explains it remains open.
 
-If a similar 23 to 28 ms were added in our example, a single request would receive a token about every 35 ms, and not every 10.5 ms. The advantage of the batch would remain, because its requests also share this additional time. How much a batch slows the step is less certain. At 64 requests, the step was unchanged in the newer study, whereas in the older one the time between tokens doubled [Patel et al. 2023, III-C Latency]. Our calculation gives an increase of 17% for contexts of 1,150 tokens. 64 requests on eight H100s \| 64 × 1,150 × 327,680 bytes = 24.1 GB, ÷ 26.8 TB/s = 0.90 ms \| 0.90 ÷ 5.2 = 17%
+If a similar 23 to 28 ms were added in our example, a single request would receive a token about every 35 ms, and not every 10.5 ms. The advantage of the batch would remain, because its requests also share this additional time. How much a batch slows the step is less certain. At 64 requests, the step was unchanged in the newer study, whereas in the older one the time between tokens doubled [Patel et al. 2023, III-C Latency]. Our calculation gives an increase of 17% for contexts of 1,150 tokens.
+
+> **Calculation.** 64 requests on eight H100s: 64 × 1,150 × 327,680 bytes = 24.1 GB, ÷ 26.8 TB/s = 0.90 ms; 0.90 ÷ 5.2 = 17%
 
 What may explain the difference
 
 We consider three causes plausible. The memory does not reach its peak rate. The GPUs have to add up their partial results twice in each of the 80 layers. On eight A100s, replacing NVIDIA’s library NCCL by a faster one for this exchange shortened the decode step of a 70B model by a factor of 1.11 on average [Hwang et al. 2025a, 7.3. LLM Inference]. Compared with vLLM’s own kernel for one server, the factor was only 1.04 [Hwang et al. 2025a, 7.3. LLM Inference]. The step thus depends on the library, so the exchange takes a noticeable part of the step. Its full share is not stated. Finally, the CPU has to start the operations and to prepare each step (§5). The last two do not become shorter when more GPUs share the weights.
 
-The causes have not been separated. Exchange and CPU work do not shrink when more GPUs share the weights, so they would weigh most when many GPUs divide a small batch.
+**To remember.** The causes have not been separated. Exchange and CPU work do not shrink when more GPUs share the weights, so they would weigh most when many GPUs divide a small batch.
 
-The calculation shows which resource limits a step and why a batch lowers the cost. It is not a forecast, since real steps for few requests took up to five times as long. Measure before you promise a latency.
+**To remember.** The calculation shows which resource limits a step and why a batch lowers the cost. It is not a forecast, since real steps for few requests took up to five times as long. Measure before you promise a latency.
 
 ## 3. Latency objectives
 
@@ -191,17 +212,19 @@ The duration of a request follows from the first two: TTFT + TPOT × (number of 
 
 Which of them matters depends on the use. In a conversation, the user reads along. The first token should come soon, and beyond the reading speed a faster answer brings little. A program that waits for the complete answer, such as an agent that calls a tool, is concerned with the whole duration, and for long answers the TPOT determines it. The same applies to a reasoning model as long as its reasoning is not displayed.
 
-TTFT describes the wait for the start, TPOT the average speed of one answer, and TBT each single pause. State which one a number refers to.
+**To remember.** TTFT describes the wait for the start, TPOT the average speed of one answer, and TBT each single pause. State which one a number refers to.
 
 ### Percentiles, and what they hide
 
 Latencies vary from request to request, so services report percentiles. The 99th percentile (P99) is the value that 99% of the measurements do not exceed. It matters over which measurements it is taken: one value for each request (TTFT, TPOT), or one for each token (TBT).
 
-Suppose that the example request runs with 31 others, and that once during its answer a long prompt of another user extends one interval to 304 ms. (§4 explains why this happens.) All other intervals are 13.65 ms. The TPOT of the request is then 14.2 ms, which looks normal. The P99 of its TBT also remains 13.65 ms, because only one interval in 511 is long. A stall in one answer \| 510 intervals of 13.65 ms and one of 304 ms \| (510 × 13.65 + 304) ÷ 511 = 14.2 ms \| 1 ÷ 511 = 0.2% of the intervals, less than the 1% above the 99th percentile The user has nevertheless seen the text stop for almost a third of a second. Frequent stalls do become visible. If the engine computed every new prompt as a whole, the 32 requests that arrive during one answer would interrupt 6% of its intervals, and the P99 would show it.
+Suppose that the example request runs with 31 others, and that once during its answer a long prompt of another user extends one interval to 304 ms. (§4 explains why this happens.) All other intervals are 13.65 ms. The TPOT of the request is then 14.2 ms, which looks normal. The P99 of its TBT also remains 13.65 ms, because only one interval in 511 is long. The user has nevertheless seen the text stop for almost a third of a second. Frequent stalls do become visible. If the engine computed every new prompt as a whole, the 32 requests that arrive during one answer would interrupt 6% of its intervals, and the P99 would show it.
+
+> **Calculation.** A stall in one answer: 510 intervals of 13.65 ms and one of 304 ms; (510 × 13.65 + 304) ÷ 511 = 14.2 ms; 1 ÷ 511 = 0.2% of the intervals, less than the 1% above the 99th percentile
 
 A measurement by engineers of AMD shows how far the tail can lie from the typical value. In one run with 64 clients, the 99.9th percentile of the intervals was 1,392 ms, and the median 21.7 ms [Raina et al. 2026a, Section 3.4 Discrete-event simulator (DES)]. The authors name the same cause, newly admitted prompts, but do not state the P99 (Raina et al. 2026a). For long answers, it is therefore useful to report the longest interval of each request, and then a percentile of this value over the requests.
 
-A mean over a request hides a rare pause. So does the P99 over all tokens if pauses are rarer than one token in a hundred. Ask which values were counted before you trust a percentile.
+**To remember.** A mean over a request hides a rare pause. So does the P99 over all tokens if pauses are rarer than one token in a hundred. Ask which values were counted before you trust a percentile.
 
 ### Objectives and goodput
 
@@ -211,9 +234,11 @@ A service-level objective (SLO) is a limit for such a quantity together with the
 
 The throughput of a service is useful only as far as the objectives are met. Goodput for each GPU is therefore defined as the highest request rate at which the required share of requests still meets the objectives, for each GPU [Zhong et al. 2024, Section 1 Introduction]. Other authors call the corresponding rate of the whole system its capacity [Agrawal et al. 2024b, Section 2.4 Performance Metrics].
 
-In our calculation for decode alone, a limit of 20 ms for each step permits a batch of 95 requests, although the memory could hold 134. Largest batch for 20 ms \| 95 requests: 10.45 + 95 × 0.100 = 19.96 ms \| 96 requests: 20.06 ms The stricter objective raises the cost of a token from 0.71 to 0.84 GPU-milliseconds. This is the price of the speed. The calculation is a lower bound, however. The systems measured in §2 would not meet this limit even with one request.
+In our calculation for decode alone, a limit of 20 ms for each step permits a batch of 95 requests, although the memory could hold 134. The stricter objective raises the cost of a token from 0.71 to 0.84 GPU-milliseconds. This is the price of the speed. The calculation is a lower bound, however. The systems measured in §2 would not meet this limit even with one request.
 
-An objective needs a quantity, a limit, and a share of requests. Goodput is the load that a system sustains while it meets the objective. Its value for each GPU determines the cost of the service.
+> **Calculation.** Largest batch for 20 ms: 95 requests: 10.45 + 95 × 0.100 = 19.96 ms; 96 requests: 20.06 ms
+
+**To remember.** An objective needs a quantity, a limit, and a share of requests. Goodput is the load that a system sustains while it meets the objective. Its value for each GPU determines the cost of the service.
 
 ### How the load is produced
 
@@ -227,7 +252,7 @@ The same engine can appear fast or slow depending on how requests are sent to it
 
 **Steady state.** The first requests find an empty engine, and some preparations, such as the recording of steps (§5), may still be going on [MEETING SLOS, SLASHING HOURS: AUTOMATED ENTERPRISE LLM OPTIM, Section 4.3 Benchmarker: Performance Testing Tool]. A measurement therefore begins after a warm-up and has to be long enough to show whether the queue grows.
 
-Measure from the arrival, under an open load with realistic lengths, and after a warm-up. A closed loop shows the speed at a fixed number of users, but not how long a queue becomes.
+**To remember.** Measure from the arrival, under an open load with realistic lengths, and after a warm-up. A closed loop shows the speed at a fixed number of users, but not how long a queue becomes.
 
 A measure of what a reader notices
 
@@ -241,7 +266,7 @@ For a reader with 4.8 tokens a second and a desired first token after 1 s, an an
 
 An engine that knows the reading speed can interrupt an answer that is far ahead of its reader and serve another one. For their setting, the authors estimate that 2.3 times as many requests could be served in the ideal case, without any cost of the interruptions [Liu et al. 2024d, Section 2.3 Opportunities for Improving User Experience]. In their test of this setting, 1.4 times as many were reached [Liu et al. 2024d, Section 6.3 Performance Under Controlled Burstiness, ‘How Much Potential Gain was Realize…]. If a program reads the answer, this reserve does not exist.
 
-For a reader, a late start and a pace below the reading speed count. Tokens that arrive earlier than they can be read do not.
+**To remember.** For a reader, a late start and a pace below the reading speed count. Tokens that arrive earlier than they can be read do not.
 
 ## 4. Scheduling
 
@@ -257,17 +282,19 @@ The Orca system introduced a finer schedule, in which requests can enter and lea
 
 When a new request enters, its prompt has to be computed. Engines at the time of the Sarathi-Serve paper (2024) admitted new requests at the first opportunity, whenever memory was available [Agrawal et al. 2024b, Section 2.5 Scheduling Policies for LLM Inference]. This makes the batch large early, but it interrupts the others.
 
-Continuous batching decides again at every step who takes part. Finished requests leave at once, and waiting ones enter without delay by the slowest member of a group.
+**To remember.** Continuous batching decides again at every step who takes part. Finished requests leave at once, and waiting ones enter without delay by the slowest member of a group.
 
 ### A long prompt arrives
 
-Our request runs together with 31 others, and each user receives a token every 13.7 ms. Now another user sends a prompt of 8,192 tokens. Its prefill takes 290 ms. If the engine processes it immediately and as a whole, the 32 running answers receive no token during this time. The interval between two of their tokens is 304 ms, 22 times the usual one. A prompt of 8,192 tokens arrives \| Prompt: 8,192 × 140 GFLOP ÷ 3,956 TFLOP/s = 290 ms \| Next step, now with the cache of the new request: 13.9 ms \| Interval for the others: 304 ms, or 22 times the usual 13.7 ms
+Our request runs together with 31 others, and each user receives a token every 13.7 ms. Now another user sends a prompt of 8,192 tokens. Its prefill takes 290 ms. If the engine processes it immediately and as a whole, the 32 running answers receive no token during this time. The interval between two of their tokens is 304 ms, 22 times the usual one.
+
+> **Calculation.** A prompt of 8,192 tokens arrives: Prompt: 8,192 × 140 GFLOP ÷ 3,956 TFLOP/s = 290 ms; Next step, now with the cache of the new request: 13.9 ms; Interval for the others: 304 ms, or 22 times the usual 13.7 ms
 
 The authors of Sarathi-Serve call such a pause a *generation stall*. In their measurements with vLLM, stalls could last several seconds [Agrawal et al. 2024b, Section 1 Introduction]. It does not help to put the prompt and the 32 decode tokens into the same step, since the step then lasts as long as the prompt.
 
 The opposite rule, to finish the running answers first, protects them completely. But then the new user waits for all of them. If the running answers have 200 steps left, the first token of the new request comes after 3 s, although its prefill takes only 0.29 s.
 
-A long prompt that is computed in one step stops every other answer for as long as the prefill takes. This is the most important conflict between requests that share a replica.
+**To remember.** A long prompt that is computed in one step stops every other answer for as long as the prefill takes. This is the most important conflict between requests that share a replica.
 
 ### Prompts in pieces
 
@@ -275,7 +302,9 @@ The solution uses the balance point. A decode step of 32 requests is limited by 
 
 Sarathi-Serve divides a prompt into pieces and computes them in successive steps, together with the running answers [Agrawal et al. 2024b, Section 1 Introduction]. This is chunked prefill. A token budget limits the number of tokens in each step. It is filled first with one token for each running answer, then with pieces of prompts that have already been started, and then with new prompts [Agrawal et al. 2024b, Section 4.2 Stall-free batching].
 
-With a budget of 512 tokens, each step carries the 32 tokens of the running answers and up to 480 tokens of the new prompt. The prompt needs 18 steps. By our calculation, the longest of them takes 21.5 ms, and the first token of the new request comes after 378 ms. The prompt in pieces, budget of 512 \| Each step: 32 tokens of answers and 480 of the prompt, so 17 full pieces and one of 32 \| Layers: 512 × 140 GFLOP ÷ 3,956 TFLOP/s = 18.1 ms \| Caches: 3.2 ms for the 32 answers and up to 0.2 ms for the earlier pieces \| Longest step 21.5 ms, and all 18 steps 378 ms
+With a budget of 512 tokens, each step carries the 32 tokens of the running answers and up to 480 tokens of the new prompt. The prompt needs 18 steps. By our calculation, the longest of them takes 21.5 ms, and the first token of the new request comes after 378 ms.
+
+> **Calculation.** The prompt in pieces, budget of 512: Each step: 32 tokens of answers and 480 of the prompt, so 17 full pieces and one of 32; Layers: 512 × 140 GFLOP ÷ 3,956 TFLOP/s = 18.1 ms; Caches: 3.2 ms for the 32 answers and up to 0.2 ms for the earlier pieces; Longest step 21.5 ms, and all 18 steps 378 ms
 
 Figure 3 and the following table compare the four schedules. All times are lower bounds without communication, CPU time, and the arithmetic of attention. The latter would extend the longest step with pieces to about 24 ms, because the last pieces are compared with all earlier tokens.
 
@@ -290,7 +319,7 @@ With pieces, the new user waits 88 ms longer than in the fastest case. In exchan
 
 **Figure 3.** Four schedules for the same event. While 32 answers are being written, a prompt of 8,192 tokens arrives at time zero. Each block is one step. The line below the blocks marks the longest interval between two tokens of a running answer. Only the last schedule keeps both this interval and the wait of the new user short. *Try:* raise the budget to 2,048 tokens and observe that the interval grows much more than the wait shrinks. *Simplified:* one arriving prompt, all running contexts of 4,096 tokens, and lower bounds of the time, which real engines exceed (§2).
 
-Chunked prefill uses the arithmetic that decode steps leave idle, and beyond this reserve it extends the steps. The token budget limits the duration of each step, whatever the length of the prompts.
+**To remember.** Chunked prefill uses the arithmetic that decode steps leave idle, and beyond this reserve it extends the steps. The token budget limits the duration of each step, whatever the length of the prompts.
 
 ### Choosing the budget
 
@@ -309,13 +338,17 @@ The objective for the time between tokens therefore determines the largest permi
 
 The traffic determines the smallest useful one. If requests like ours arrive continuously, prompts have to be computed as fast as answers end.
 
-A replica with 32 running requests has to compute 240 prompt tokens in each step on average, so a budget of 512 is sufficient. Together with the 32 tokens of the answers this is less than the balance point, so in our calculation the idle arithmetic absorbs the prompts almost completely. A full replica with 134 requests would need 1,007 of them, and only about 160 fit into the idle arithmetic. Its steps would last at least 54 ms, more than twice the 24 ms of decode alone. Prompt tokens that have to be computed in each step \| 32 requests: each is replaced after 511 steps, so 32 ÷ 511 × 3,840 = 240 tokens \| 134 requests: 134 ÷ 511 × 3,840 = 1,007 tokens \| Step with 1,007 + 134 tokens: 40.4 ms for the layers + 13.4 ms for the caches = 54 ms
+A replica with 32 running requests has to compute 240 prompt tokens in each step on average, so a budget of 512 is sufficient. Together with the 32 tokens of the answers this is less than the balance point, so in our calculation the idle arithmetic absorbs the prompts almost completely. A full replica with 134 requests would need 1,007 of them, and only about 160 fit into the idle arithmetic. Its steps would last at least 54 ms, more than twice the 24 ms of decode alone.
 
-This also changes the cost. With 32 requests, one request takes 218 ms of the replica, prompt included. With 134 it takes 205 ms, only 6% less, although each user waits four times as long for a token. Time of the replica for one request, with mixed steps \| 32 requests: 511 × 13.65 ms ÷ 32 = 218 ms \| 134 requests: 511 × 53.8 ms ÷ 134 = 205 ms \| Taking turns, for comparison: 354 ms and 227 ms \| With 25 ms more for each step (§2): 617 ms and 300 ms In this calculation, the idle arithmetic is used up at about 35 requests, and larger batches then save nothing. A real engine also divides its additional time among the requests (§2). With 25 ms more for each step, 134 requests would still halve the time.
+> **Calculation.** Prompt tokens that have to be computed in each step: 32 requests: each is replaced after 511 steps, so 32 ÷ 511 × 3,840 = 240 tokens; 134 requests: 134 ÷ 511 × 3,840 = 1,007 tokens; Step with 1,007 + 134 tokens: 40.4 ms for the layers + 13.4 ms for the caches = 54 ms
+
+This also changes the cost. With 32 requests, one request takes 218 ms of the replica, prompt included. With 134 it takes 205 ms, only 6% less, although each user waits four times as long for a token. In this calculation, the idle arithmetic is used up at about 35 requests, and larger batches then save nothing. A real engine also divides its additional time among the requests (§2). With 25 ms more for each step, 134 requests would still halve the time.
+
+> **Calculation.** Time of the replica for one request, with mixed steps: 32 requests: 511 × 13.65 ms ÷ 32 = 218 ms; 134 requests: 511 × 53.8 ms ÷ 134 = 205 ms; Taking turns, for comparison: 354 ms and 227 ms; With 25 ms more for each step (§2): 617 ms and 300 ms
 
 If the budget that the objective permits is smaller than the traffic requires, the queue grows. No schedule solves this. The service then needs smaller batches and more replicas, a reuse of prompts, or separate GPUs for prefill (see Lecture 7.3).
 
-Choose the largest token budget that keeps a step within the objective. Then check that it is sufficient for the prompts that arrive. If it is not, the replica is overloaded.
+**To remember.** Choose the largest token budget that keeps a step within the objective. Then check that it is sufficient for the prompts that arrive. If it is not, the replica is overloaded.
 
 A limit in time and not in tokens
 
@@ -323,7 +356,7 @@ A token budget limits the duration of a step only if all tokens cost about the s
 
 Engines have therefore begun to estimate the duration itself. In DeepSeek’s engine, each prefill step has a time budget [deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Data-parallel load balancing]. For Kimi K3.1 Pro, vLLM limits the step by its estimated time and schedules long prompts last [Optimizing Kimi K3.1 Pro on NVIDIA Vera Rubin: Up to 8× the, ¶18]. Both limits apply to GPUs that compute only prompts and therefore do not protect running answers. For Kimi, the limit balances the work, because all GPUs of a group wait for the slowest one in each step [Optimizing Kimi K3.1 Pro on NVIDIA Vera Rubin: Up to 8× the, ¶16].
 
-After a long context, a token is more expensive, so a limit on the number of tokens no longer bounds the duration of a step. A limit on the estimated time does, as far as the estimate is accurate. We expect the same advantage where prompts and answers share a step.
+**To remember.** After a long context, a token is more expensive, so a limit on the number of tokens no longer bounds the duration of a step. A limit on the estimated time does, as far as the estimate is accurate. We expect the same advantage where prompts and answers share a step.
 
 ### What has been measured
 
@@ -343,7 +376,7 @@ The method combines pieces of prompts with mixed steps, which contain prompt and
 
 Whole prompts give the shortest wait for the first token and the longest pauses. Pieces alone remove the pauses and lengthen the wait. The combination keeps the short pauses and recovers a large part of the wait. Division into pieces has a cost of its own, at most about 25% of the prefill time with pieces of 512 tokens [Agrawal et al. 2024b, Section 5.4 Ablation Study, ‘5.4.1 Overhead of chunked-prefills’] in their tests.
 
-Pieces shorten the pauses, and mixed steps recover most of the lost time. The method needs both.
+**To remember.** Pieces shorten the pauses, and mixed steps recover most of the lost time. The method needs both.
 
 #### Pipelines, and the case for separate machines (research level)
 
@@ -351,7 +384,7 @@ If the layers of a model are divided into stages of a pipeline (see Lecture 4.3 
 
 The authors of DistServe object that pieces exchange TTFT for TPOT and cannot eliminate the interference [Zhong et al. 2024, Section 2.2 LLM Serving Optimization] between the two phases. Our table agrees with this for budgets above the balance point. The prompt needs the same arithmetic in every schedule, and the budget only determines how it is distributed over time. Below the balance point, the table shows almost no interference (13.9 ms and not 13.7 ms), but such a small budget is sufficient only for light traffic. DistServe therefore gives each phase its own GPUs and transfers the cache between them. Lecture 7.3 examines when this is worth its cost.
 
-Pieces of prompts distribute the interference between the phases more evenly. They avoid it only while the prompts fit into the idle arithmetic of the decode steps. Separate GPUs remove it at any load, at the price of moving the cache and of giving up this idle arithmetic.
+**To remember.** Pieces of prompts distribute the interference between the phases more evenly. They avoid it only while the prompts fit into the idle arithmetic of the decode steps. Separate GPUs remove it at any load, at the price of moving the cache and of giving up this idle arithmetic.
 
 ## 5. The engine between the steps
 
@@ -363,21 +396,25 @@ The calculations so far contain only the GPUs. A step also requires work on the 
 
 Before a step, the scheduler selects the requests, allocates memory, and prepares the inputs. After it, the new tokens are converted into text, checked for the end of the answer, and sent to the users. The time for this hardly depends on the size of the model, but a small model has short steps. The developers of vLLM observed the problem with Llama-8B on an H100, where a step takes only about 5 ms on the GPU [vLLM team 2025, V1 announcement, 1. Optimized Execution Loop & API Server].
 
-Assume that 2 ms of CPU work lie between two steps of our replica and that the GPUs are idle during this time. For the single request, this lengthens each token by 19%. For the full batch it is 8%. Two milliseconds between the steps \| Alone: 2 ÷ 10.55 ms = 19% \| Full: 2 ÷ 23.87 ms = 8%
+Assume that 2 ms of CPU work lie between two steps of our replica and that the GPUs are idle during this time. For the single request, this lengthens each token by 19%. For the full batch it is 8%.
+
+> **Calculation.** Two milliseconds between the steps: Alone: 2 ÷ 10.55 ms = 19%; Full: 2 ÷ 23.87 ms = 8%
 
 Two measures reduce the loss. The first is to do the work at the same time as the GPU step. In vLLM since version V1, one process contains only the scheduler and the execution of the model, while the conversion between text and tokens and the communication with the users run beside it [vLLM team 2025, V1 announcement, 1. Optimized Execution Loop & API Server]. The second is to do less of it. V1 keeps the inputs of the previous step and changes only what is different [vLLM team 2025, V1 announcement, 5. Efficient Input Preparation].
 
-Work of the CPU between two steps delays every request of the batch. It matters most for small models, small batches, and models divided among many GPUs, since their steps are short.
+**To remember.** Work of the CPU between two steps delays every request of the batch. It matters most for small models, small batches, and models divided among many GPUs, since their steps are short.
 
 ### Recorded steps
 
 A step consists of many operations on the GPU, and the CPU normally starts each of them. A CUDA graph records the whole sequence once and then starts it with a single call (see Lecture 1.3 §2). The recording removes the overhead of starting operations, but it does not reduce the arithmetic or accelerate the operations themselves [LMSYS 2026, CUDA graphs in SGLang, BCG in Diffusion]. It therefore helps in the same cases as the measures above.
 
-A recorded graph has fixed sizes and memory addresses, but the batch changes at every step. For decode, engines record graphs for several sizes, for instance for 1, 2, 4, 8, 16, 24, and 32 requests. A batch of 9 uses the graph for 16, and the seven unused rows are filled with padding. These are 44% of the rows. Unused rows \| 9 requests in 16 rows: 7 ÷ 16 = 44% \| 100 requests in 104 rows: 4 ÷ 104 = 4% This wastes arithmetic but little time, because a decode step is limited by the reading of the weights, and unused rows have no cache to read. In prefill, where arithmetic is the limit, padding costs real time [LMSYS 2026, CUDA graphs in SGLang, What does the padding cost?].
+A recorded graph has fixed sizes and memory addresses, but the batch changes at every step. For decode, engines record graphs for several sizes, for instance for 1, 2, 4, 8, 16, 24, and 32 requests. A batch of 9 uses the graph for 16, and the seven unused rows are filled with padding. These are 44% of the rows. This wastes arithmetic but little time, because a decode step is limited by the reading of the weights, and unused rows have no cache to read. In prefill, where arithmetic is the limit, padding costs real time [LMSYS 2026, CUDA graphs in SGLang, What does the padding cost?].
+
+> **Calculation.** Unused rows: 9 requests in 16 rows: 7 ÷ 16 = 44%; 100 requests in 104 rows: 4 ÷ 104 = 4%
 
 The graphs are usually recorded before the engine accepts its first request. They lengthen the start of a replica (see Lecture 1.3 §6), and they occupy memory that is then not available for caches.
 
-A recorded step saves the time to start operations. It requires fixed sizes, so engines record several and pad each batch to the next one. More sizes mean less padding, a longer start, and less memory for requests.
+**To remember.** A recorded step saves the time to start operations. It requires fixed sizes, so engines record several and pad each batch to the next one. More sizes mean less padding, a longer start, and less memory for requests.
 
 Complete and divided graphs
 
@@ -385,7 +422,7 @@ Attention is difficult to record, because it depends on the length of each reque
 
 For prefill, the developers of SGLang compared several ways in August 2026, with gpt-oss-120b on four GB300 GPUs, one request at a time and one output token. A completely recorded prefill was 1.93 times as fast as an unrecorded one, and two divided forms 1.70 and 1.45 times [LMSYS 2026, CUDA graphs in SGLang, Prefill benchmark]. A single request with fixed length shows the overhead at its largest. In a loaded engine, we expect a smaller gain.
 
-Pure decode steps can usually be recorded completely, steps with prompts often only in part. The gain is largest when a step contains little arithmetic.
+**To remember.** Pure decode steps can usually be recorded completely, steps with prompts often only in part. The gain is largest when a step contains little arithmetic.
 
 ## 6. Memory for the running requests
 
@@ -397,17 +434,21 @@ Pure decode steps can usually be recorded completely, steps with prompts often o
 
 The cache of a request grows by one token at each step, and its final length is unknown. Early engines avoided the problem and reserved memory for the maximum length of a request, regardless of its actual one [Kwon et al. 2023, 3.1. Memory Management in Existing Systems].
 
-If the replica permits contexts of 16,384 tokens and reserves this length for everyone, 33 requests fit instead of 134. Since the average length is 4,096 tokens, three quarters of the reserved memory remain empty. Reserving the longest length \| 16,384 × 327,680 bytes = 5.37 GB for each request \| 180 ÷ 5.37 = 33 requests \| Used on average: 4,096 ÷ 16,384 = 25%
+If the replica permits contexts of 16,384 tokens and reserves this length for everyone, 33 requests fit instead of 134. Since the average length is 4,096 tokens, three quarters of the reserved memory remain empty.
+
+> **Calculation.** Reserving the longest length: 16,384 × 327,680 bytes = 5.37 GB for each request; 180 ÷ 5.37 = 33 requests; Used on average: 4,096 ÷ 16,384 = 25%
 
 The authors of vLLM measured this waste in 2023. In the systems that they examined, only 20.4% to 38.2% of the memory for caches held the state of actual tokens [Kwon et al. 2023, 1. Introduction]. Even a perfect prediction of the final length would leave a part of it, because the space for the last token is needed only at the end.
 
-Memory that is reserved for a possible length cannot serve another request. A reservation for the longest case can reduce the batch to a fraction of what would fit.
+**To remember.** Memory that is reserved for a possible length cannot serve another request. A reservation for the longest case can reduce the batch to a fraction of what would fit.
 
 ### Allocation in blocks
 
 The solution of vLLM, called PagedAttention, is taken from operating systems. The memory for caches is divided into blocks of equal size, each for a fixed number of tokens. A request receives a new block only when its last one is full. The blocks of a request can lie anywhere in the memory. A *block table* records for each request which block contains which part of its context, as a page table does for a program (Kwon et al. 2023). The attention operation uses the table to find the keys and values.
 
-vLLM’s first version used 16 tokens for each block [Kwon et al. 2023, 7.2. Impact of Block Size]. In the example, such a block has 5.2 MB. The prompt of our request occupies 240 blocks, and 32 more are added while the answer is written. At any time, at most 15 places are unused, or 4.9 MB of more than 1.2 GB. Blocks of the example request \| 16 × 327,680 bytes = 5.2 MB \| Prompt: 3,840 ÷ 16 = 240 blocks, and at the end 4,352 ÷ 16 = 272 \| Unused: at most 15 tokens, or 4.9 MB
+vLLM’s first version used 16 tokens for each block [Kwon et al. 2023, 7.2. Impact of Block Size]. In the example, such a block has 5.2 MB. The prompt of our request occupies 240 blocks, and 32 more are added while the answer is written. At any time, at most 15 places are unused, or 4.9 MB of more than 1.2 GB.
+
+> **Calculation.** Blocks of the example request: 16 × 327,680 bytes = 5.2 MB; Prompt: 3,840 ÷ 16 = 240 blocks, and at the end 4,352 ÷ 16 = 272; Unused: at most 15 tokens, or 4.9 MB
 
 With this and its other mechanisms, the authors report 2 to 4 times the throughput of FasterTransformer and Orca at the same latency [Kwon et al. 2023, Abstract]. The measurement used A100 GPUs and models of 2022 and 2023. Allocation in blocks later became the usual method in engines for language models [Prabhu et al. 2024, 1. Introduction].
 
@@ -421,9 +462,9 @@ The table has to be prepared by the CPU and followed by the GPU at every step. T
 
 These numbers concern single operations and versions of 2023 and 2024. vAttention itself avoids the table. It uses the virtual memory of the GPU, so that a cache appears contiguous although its memory is allocated in parts. Lecture 7.2 compares such methods.
 
-The table makes single operations slower. The larger batch usually outweighs this, but the two effects have to be measured together.
+**To remember.** The table makes single operations slower. The larger batch usually outweighs this, but the two effects have to be measured together.
 
-Allocation in blocks gives each request only the memory that it uses, apart from less than one block. The attention operation then has to follow a table, which costs some time.
+**To remember.** Allocation in blocks gives each request only the memory that it uses, apart from less than one block. The attention operation then has to follow a table, which costs some time.
 
 ### When the blocks run out
 
@@ -432,17 +473,21 @@ Growth without reservation has a consequence. An engine can admit more requests 
 - **Copying.** The blocks are copied to the memory of the CPU and back again.
 - **Computing again.** The cache is discarded. Later, the prompt and all tokens produced so far are processed as one new prompt.
 
-The second way requires additional work. Interrupted after half of its answer, the example request has 4,096 tokens. Computing them again occupies the whole replica for 145 ms, compared with about 180 ms the first time in a full batch. The user, however, waits for a shorter time, since computing again can be much faster than the original computation [Kwon et al. 2023, 4.5. Scheduling and Preemption] when all tokens are known. The 256 answer tokens alone first took at least 6.1 s. Computing a cache again \| 4,096 tokens as one prompt: 145 ms \| 256 tokens in steps of 23.9 ms: 6.1 s \| First computation, time of the replica: 135.9 ms + 256 × 23.87 ms ÷ 134 = 181.5 ms
+The second way requires additional work. Interrupted after half of its answer, the example request has 4,096 tokens. Computing them again occupies the whole replica for 145 ms, compared with about 180 ms the first time in a full batch. The user, however, waits for a shorter time, since computing again can be much faster than the original computation [Kwon et al. 2023, 4.5. Scheduling and Preemption] when all tokens are known. The 256 answer tokens alone first took at least 6.1 s.
+
+> **Calculation.** Computing a cache again: 4,096 tokens as one prompt: 145 ms; 256 tokens in steps of 23.9 ms: 6.1 s; First computation, time of the replica: 135.9 ms + 256 × 23.87 ms ÷ 134 = 181.5 ms
 
 For the user, a preemption is a long pause in the answer. If it occurs regularly, the engine admits too many requests.
 
-Without reservation, the memory can run out in the middle of an answer. An interrupted request loses its place, not its text, and its cache is copied back or computed again.
+**To remember.** Without reservation, the memory can run out in the middle of an answer. An interrupted request loses its place, not its text, and its cache is copied back or computed again.
 
 ### Sharing a common beginning
 
 The cache of a token depends only on this token and those before it. Two requests that begin with the same text therefore have the same cache for this part, and it can be used twice. This is prefix caching. It applies to the instructions that a service places before each conversation, to a document about which several questions are asked, and to a conversation that is sent again with each new message. Several answers to one prompt can share its cache in the same way (see Lecture 7.8 §5).
 
-If the first 3,072 tokens of our prompt are already in the cache, only 768 remain. The prefill takes 27 ms and not 136 ms. The shared blocks occupy 1.0 GB, once for all requests that use them. A shared beginning of 3,072 tokens \| Left to compute: 768 tokens, 27 ms and not 136 ms \| Memory: 3,072 × 327,680 bytes = 1.0 GB, once for all
+If the first 3,072 tokens of our prompt are already in the cache, only 768 remain. The prefill takes 27 ms and not 136 ms. The shared blocks occupy 1.0 GB, once for all requests that use them.
+
+> **Calculation.** A shared beginning of 3,072 tokens: Left to compute: 768 tokens, 27 ms and not 136 ms; Memory: 3,072 × 327,680 bytes = 1.0 GB, once for all
 
 This avoids work that a batch does not make cheaper (§2). But blocks that are kept for possible reuse compete with the running requests for the same memory. SGLang, for example, removes the least recently used parts when space is needed [Zheng et al. 2023, Section 3 Efficient KV Cache Reuse with RadixAttention]. For agents that send a growing conversation with each call, most of the input can come from the cache. In one week of an internal pilot at IBM and Red Hat in 2026, it was 96% [Day 2 with llm-d: Measurements from Production, Day 2 with llm-d: Measurements from Production]. Lecture 7.2 examines reuse, and Lecture 7.6 what happens if the caches of all open sessions no longer fit.
 
@@ -452,9 +497,9 @@ A request whose beginning is in the cache receives its first token sooner. If th
 
 The simplest protection is a separate cache for each customer, which loses the reuse between customers. According to the survey in the same paper, commercial services share caches only within an organisation or a smaller unit, whereas vLLM has no such separation by default [Pennas et al. 2026, Table 3].
 
-A cache that is shared among customers can reveal through its speed what others have sent. Decide the scope of sharing before you activate it.
+**To remember.** A cache that is shared among customers can reveal through its speed what others have sent. Decide the scope of sharing before you activate it.
 
-Requests with the same beginning can share its cache and skip its prefill. The saving is large for conversations and agents, but the stored blocks reduce the space for running requests.
+**To remember.** Requests with the same beginning can share its cache and skip its prefill. The saving is large for conversations and agents, but the stored blocks reduce the space for running requests.
 
 ## 7. Output in a fixed format
 
@@ -468,11 +513,13 @@ At the end of each step, the model has a score for every token of the vocabulary
 
 The difficulty lies in the time to compute the mask. A vocabulary can contain 128,000 tokens. In nested formats such as JSON, the permitted tokens also depend on all brackets that are still open. The authors of XGrammar found that the validity of most tokens does not depend on them. They compute this part in advance and check only the remaining tokens at each step [Dong et al. 2024b, Section 1 Introduction]. On their test machine, a mask for JSON took less than 40 µs [Dong et al. 2024b, Section 4.1 Mask generation efficiency].
 
-Each request needs its own mask, so the time grows with the batch. If one processor core computes the masks one after another at 40 µs each, this takes 1.3 ms for 32 requests and 5.4 ms for 134, or 9% and 22% of the step. The mask against the step \| 32 × 0.04 ms = 1.3 ms, or 9% of 13.7 ms \| 134 × 0.04 ms = 5.4 ms, or 22% of 23.9 ms A method that is ten times slower would take almost as long as the step for 32 requests, and more than twice as long for 134.
+Each request needs its own mask, so the time grows with the batch. If one processor core computes the masks one after another at 40 µs each, this takes 1.3 ms for 32 requests and 5.4 ms for 134, or 9% and 22% of the step. A method that is ten times slower would take almost as long as the step for 32 requests, and more than twice as long for 134.
+
+> **Calculation.** The mask against the step: 32 × 0.04 ms = 1.3 ms, or 9% of 13.7 ms; 134 × 0.04 ms = 5.4 ms, or 22% of 23.9 ms
 
 The same remedy as in §5 applies. The mask can be computed while the GPU works on the step, or on several cores at once. A mask ensures a valid form at every step, but not a correct content. The answer also remains incomplete if it reaches its maximum length before the format is closed.
 
-A mask makes an invalid format impossible as long as the answer is completed. Its computation belongs to the work of the CPU and has to be finished before each token is selected.
+**To remember.** A mask makes an invalid format impossible as long as the answer is completed. Its computation belongs to the work of the CPU and has to be finished before each token is selected.
 
 Two libraries in two engines
 
@@ -483,7 +530,7 @@ The company SqueezeBits compared XGrammar and LLGuidance in September 2025, in v
 
 At that time, SGLang computed the masks during the GPU step and vLLM did not, and vLLM slowed down noticeably from a batch of 8 [SqueezeBits 2025, guided-decoding benchmark, Efficiency Benchmark, ‘Performance on Repetitive Schemas’]. Both programs have been changed since.
 
-The best library depends on how often the schema changes, so test it with your own mixture of schemas.
+**To remember.** The best library depends on how often the schema changes, so test it with your own mixture of schemas.
 
 ## 8. Comparing engines
 
@@ -502,7 +549,7 @@ Six conditions influence the result as strongly as the engine itself:
 5.  **Objective.** The highest throughput, or the throughput at a given latency. The two can lead to opposite results.
 6.  **Settings.** The size of the batch, the token budget, and the memory for caches. A developer usually tunes its own engine better than the others.
 
-Before you compare two results, check version, model, hardware, load, objective, and settings. If one of them differs, the difference may come from it and not from the engine.
+**To remember.** Before you compare two results, check version, model, hardware, load, objective, and settings. If one of them differs, the difference may come from it and not from the engine.
 
 ### Examples with their conditions
 
@@ -525,7 +572,7 @@ Some of the conditions can be fixed by rules. In the closed division of MLPerf I
 
 Common rules make the results comparable, but not necessarily relevant to one’s own service. The participants are mostly vendors, who tune for the given load. For a decision, use such results to select two or three candidates. Then measure these with a sample of your own requests, at your own objective, and with equal effort for the settings of each.
 
-Public results help to select candidates. The decision requires a measurement with your own load and objective, and it should be repeated when the versions change.
+**To remember.** Public results help to select candidates. The decision requires a measurement with your own load and objective, and it should be repeated when the versions change.
 
 ## 9. Summary
 

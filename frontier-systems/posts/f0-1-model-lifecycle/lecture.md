@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f0-1-model-lifecycle/ · Version 0.15 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows a large language model from the first plan to its retirement, and shows what changes when the model is large. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds one derivation, on how often to check a training run for faults). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture opens the course and assumes no other.*
+Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture follows a large language model from the first plan to its retirement, and shows what changes when the model is large. This lecture opens the course and assumes no other.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ One particular stage determines the plan for all the others: the long pretrainin
 
 **Outline.** The background section explains the terms and units. §1 describes the stages, the checks between them, and the effects of scale, §2 the compute of each stage, and §3 the time. §4 uses these figures to estimate the cost of a fault and discusses how faults can be detected early. §5 follows the model from its release to its retirement. Most facts come from the developers’ own reports, and §9 discusses the limits of this evidence.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A model is the result of many interdependent stages, and its lifecycle continues after training. Scale determines how expensive each stage is, and how much of the work can be repeated.
+**To remember.** A model is the result of many interdependent stages, and its lifecycle continues after training. Scale determines how expensive each stage is, and how much of the work can be repeated.
 
 ## Background: terms and units
 
@@ -37,19 +36,23 @@ A checkpoint is the state of a run, saved to storage. It allows the run to resum
 
 **A small example.** To choose between two data mixtures, a team trains one small model on each for a day and compares their benchmark scores. These two runs are ablations. It then trains a large model on the better mixture for a month and saves a checkpoint every hour. This is a final run, and its last checkpoint, the configuration, and the scores are the artefacts that the next stage receives. If the large run is interrupted in the second week, it resumes from the most recent hourly checkpoint.
 
-A final run contributes to the released model, and all other runs are development.
+**To remember.** A final run contributes to the released model, and all other runs are development.
 
 ### Units of compute and time
 
-GPUs are the processors on which most such models are trained. They are installed in servers, called *nodes*, and many nodes joined by a fast network form a *cluster*. One GPU held for one hour is one GPU-hour. A cluster of 1,024 GPUs held for a day therefore uses 24,576 GPU-hours.One day of a cluster \| 1,024 GPUs × 24 h = 24,576 GPU-hours
+GPUs are the processors on which most such models are trained. They are installed in servers, called *nodes*, and many nodes joined by a fast network form a *cluster*. One GPU held for one hour is one GPU-hour. A cluster of 1,024 GPUs held for a day therefore uses 24,576 GPU-hours.
+
+> **Calculation.** One day of a cluster: 1,024 GPUs × 24 h = 24,576 GPU-hours
 
 A GPU-hour is a unit of reservation. An idle GPU counts as much as a busy one, and an hour on an old GPU counts as much as an hour on a new and faster one. The work itself is measured in FLOPs, the number of arithmetic operations performed. No run attains the peak rate of its GPUs, because they also transfer data and wait for each other. During the pretraining of Olmo 3 32B, the operations required by the model accounted for about 41% of the GPUs’ peak rate [Olmo Team 2025 (Olmo 3), Section 3.2 Modeling and Architecture, ‘Training’].
 
 The third unit is the day. Durations in days measure elapsed time, or wall-clock time, which includes all waiting, failures, and restarts.
 
-**A worked example.** A run holds 1,024 GPUs for 10 days, which is 245,760 GPU-hours. The same number of GPU-hours corresponds to 512 GPUs for 20 days.Two ways to use the same GPU-hours \| 1,024 GPUs × 10 days × 24 h = 245,760 GPU-hours \| 512 GPUs × 20 days × 24 h = 245,760 GPU-hours The two allocations are equal in GPU-hours but not in their consequences. The second result arrives ten days later, although a job on fewer GPUs often has a lower overhead from communication and failures. A plan therefore has to state both quantities, the GPU-hours and the days.
+**A worked example.** A run holds 1,024 GPUs for 10 days, which is 245,760 GPU-hours. The same number of GPU-hours corresponds to 512 GPUs for 20 days. The two allocations are equal in GPU-hours but not in their consequences. The second result arrives ten days later, although a job on fewer GPUs often has a lower overhead from communication and failures. A plan therefore has to state both quantities, the GPU-hours and the days.
 
-GPU-hours measure reserved hardware, whether or not it performs useful work.
+> **Calculation.** Two ways to use the same GPU-hours: 1,024 GPUs × 10 days × 24 h = 245,760 GPU-hours; 512 GPUs × 20 days × 24 h = 245,760 GPU-hours
+
+**To remember.** GPU-hours measure reserved hardware, whether or not it performs useful work.
 
 ## 1. The pipeline
 
@@ -67,7 +70,7 @@ Each stage starts from the results of preceding ones. There is also *feedback*, 
 
 **Figure 1.** The ten stages of the pipeline, from the first plan to retirement. The three stages before the main run reduce uncertainty, and the stages after it can be repeated without it. Solid feedback arrows stay within one model. Dashed ones lead into the next model: a released model can generate training data for it, and experience from its use informs the plan. *Try:* open “Pretrain” and “Serve and maintain” and compare how their results are verified. *Simplified:* the stages can overlap, and a late fault can send work back to any stage (§4).
 
-Early stages reduce uncertainty before the main run, and later stages can be repeated without it.
+**To remember.** Early stages reduce uncertainty before the main run, and later stages can be repeated without it.
 
 ### The stages one by one
 
@@ -99,7 +102,7 @@ The stage delivers one or more candidates for release.
 
 **10. Retire.** The provider announces the retirement of the model, supports its users in migrating to another, and ends the service. The stage releases the hardware for other uses, and delivers a decision on which weights and records are preserved.
 
-The stages depend on each other’s results, but they can overlap in time. For each stage, identify what it receives, what it does, and what it delivers.
+**To remember.** The stages depend on each other’s results, but they can overlap in time. For each stage, identify what it receives, what it does, and what it delivers.
 
 ### Checks between stages
 
@@ -119,7 +122,7 @@ Every stage depends on what it receives, which can be data, weights, or a tested
 
 **Who checks.** The authors of a result have expectations about it, and may overlook evidence against them. The report on Llama 3 describes two rules that separate development from evaluation. The pretraining data were prepared by a separate team with a strong incentive to prevent contamination with benchmark questions [Grattafiori et al. 2024, Section 10 Conclusion]. Access to the human evaluations was restricted to “a small set of researchers who do not contribute to model development” [Grattafiori et al. 2024, Section 10 Conclusion]. Lecture 9.8 §2 describes how teams divide the work. We found no published figures on the size of the staff in each stage.
 
-Evaluate a result by the requirements of the next stage, record its lineage, and have it verified independently of its authors.
+**To remember.** Evaluate a result by the requirements of the next stage, record its lineage, and have it verified independently of its authors.
 
 ### A documented example: 56 days of Olmo 3
 
@@ -127,15 +130,21 @@ The general description does not show how the stages are scheduled in a real pro
 
 **Figure 2.** In the training of Olmo 3 Think 32B, one long stage is followed by several short ones. Pretraining accounts for 44.5 of the 56 days. The calendar is drawn to scale, and the height of a bar shows the number of GPUs held. *Try:* step from pretraining to reinforcement learning and compare the heights of the bars. *Simplified:* the stages are drawn one after another, and for reinforcement learning the bar shows a single run. For hatched parts the length or the number of GPUs is not published. The later run has its own axis, which begins again at 0.
 
-Pretraining took about 9.5 days on 512 GPUs and a further 35 days on 1024 GPUs [Olmo Team 2025 (Olmo 3), Section 2.4 Costs], or 79% of the 56 days.The first part of the 56 days \| 9.5 + 35 = 44.5 days of pretraining \| 44.5 ÷ 56 = 79% \| With 1.5 days of mid-training and 1 of extension: 47 ÷ 56 = 84% Mid-training followed in about 1.5 days, as two parallel runs whose weights were merged [Olmo Team 2025 (Olmo 3), Section 2.4 Costs], and the long-context extension in one day [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. Post-training took about 9 days [Olmo Team 2025 (Olmo 3), Section 2.4 Costs] for its three steps.
+Pretraining took about 9.5 days on 512 GPUs and a further 35 days on 1024 GPUs [Olmo Team 2025 (Olmo 3), Section 2.4 Costs], or 79% of the 56 days. Mid-training followed in about 1.5 days, as two parallel runs whose weights were merged [Olmo Team 2025 (Olmo 3), Section 2.4 Costs], and the long-context extension in one day [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. Post-training took about 9 days [Olmo Team 2025 (Olmo 3), Section 2.4 Costs] for its three steps.
 
-The short stages consist of more than training. For SFT the team ran four versions with different learning rates in parallel for 36 hours [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. The learning rate determines the size of each weight update. A further 12 hours, approximately, were spent on evaluation, merging, and confirmation of the checkpoint [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. A quarter of the duration of this stage thus falls after the end of training.Time after the last SFT step \| 12 ÷ (36 + 12) hours = 25%
+> **Calculation.** The first part of the 56 days: 9.5 + 35 = 44.5 days of pretraining; 44.5 ÷ 56 = 79%; With 1.5 days of mid-training and 1 of extension: 47 ÷ 56 = 84%
 
-This lecture uses two estimates of the GPU-hours of pretraining. The product of GPUs and days gives about 977,000, whereas the cost study reports about 1,050,000 [Morrison et al. 2026, Table 4], or about 8% more.Two counts for the pretraining of Olmo 3 \| 512 GPUs × 9.5 days × 24 h + 1,024 GPUs × 35 days × 24 h = 976,896 GPU-hours \| 1,050,287 ÷ 976,896 = 1.08 The sources do not explain the discrepancy. It corresponds to about three days of the entire cluster, which is more than rounding of the durations is likely to account for. Lecture 10.1 §7 compares possible reasons. All shares and costs below use the figure of the cost study, except the comparison of days and GPU-hours in §3.
+The short stages consist of more than training. For SFT the team ran four versions with different learning rates in parallel for 36 hours [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. The learning rate determines the size of each weight update. A further 12 hours, approximately, were spent on evaluation, merging, and confirmation of the checkpoint [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. A quarter of the duration of this stage thus falls after the end of training.
+
+> **Calculation.** Time after the last SFT step: 12 ÷ (36 + 12) hours = 25%
+
+This lecture uses two estimates of the GPU-hours of pretraining. The product of GPUs and days gives about 977,000, whereas the cost study reports about 1,050,000 [Morrison et al. 2026, Table 4], or about 8% more. The sources do not explain the discrepancy. It corresponds to about three days of the entire cluster, which is more than rounding of the durations is likely to account for. Lecture 10.1 §7 compares possible reasons. All shares and costs below use the figure of the cost study, except the comparison of days and GPU-hours in §3.
+
+> **Calculation.** Two counts for the pretraining of Olmo 3: 512 GPUs × 9.5 days × 24 h + 1,024 GPUs × 35 days × 24 h = 976,896 GPU-hours; 1,050,287 ÷ 976,896 = 1.08
 
 The 56 days are not the length of the whole project. The training recipe had been developed on models of 7B parameters or smaller and was then rapidly applied to 32B [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. The report does not state the duration of that development, or of the preparation of data and system.
 
-One long stage is followed by several short ones, and the evaluations and merges between them also require time in the schedule.
+**To remember.** One long stage is followed by several short ones, and the evaluations and merges between them also require time in the schedule.
 
 ### What can be repeated
 
@@ -148,7 +157,7 @@ Post-training is the stage that is repeated most frequently.
 
 Pretraining can be continued as well, but the cost approaches that of a second main run. Kimi K2.5 started from a late checkpoint of Kimi K2 and trained on another 15T tokens of text and images [Kimi Team 2026 (Kimi K2.5), Section 4.3 Pre-training Pipeline, ‘Joint Training Stages’], as many tokens as K2 itself had been trained on [Kimi Team 2026 (Kimi K2.5), Section 4.1 Foundation: Kimi K2 Base Model].
 
-Post-training is repeated frequently, and the main run rarely.
+**To remember.** Post-training is repeated frequently, and the main run rarely.
 
 ### What changes with scale
 
@@ -160,7 +169,11 @@ Small and large models pass through largely the same stages. What changes with t
 | One lost day of all GPUs, in GPU-hours                            |   9,000 |          25,000 |      384,000 |
 | Mean time between unplanned interruptions, at the rate of Llama 3 |  5 days |          2 days |      3 hours |
 
-The numbers of GPUs are taken from the reports (the passages are given above for Olmo 3 and in §4 for the other two), and the other two rows are our calculation.One lost day of the whole cluster \| 384 GPUs × 24 h = 9,216 GPU-hours \| 1,024 GPUs × 24 h = 24,576 GPU-hours \| 16,000 GPUs × 24 h = 384,000 GPU-hours \| 384,000 ÷ 276,480 = 1.4 times the main run of SmolLM3Interruptions at the rate of Llama 3 \| Unplanned: (466 − 47) ÷ 54 days = 7.8 a day on 16,000 GPUs \| 1,024 GPUs: 7.8 × 1,024 ÷ 16,000 = 0.5 a day, or one in 2 days \| 384 GPUs: 7.8 × 384 ÷ 16,000 = 0.19 a day, or one in about 5 days The last row assumes that the number of interruptions is proportional to the number of GPUs, at the rate per GPU observed for Llama 3. Other clusters can be more or less reliable. Scale has three consequences.
+The numbers of GPUs are taken from the reports (the passages are given above for Olmo 3 and in §4 for the other two), and the other two rows are our calculation. The last row assumes that the number of interruptions is proportional to the number of GPUs, at the rate per GPU observed for Llama 3. Other clusters can be more or less reliable. Scale has three consequences.
+
+> **Calculation.** One lost day of the whole cluster: 384 GPUs × 24 h = 9,216 GPU-hours; 1,024 GPUs × 24 h = 24,576 GPU-hours; 16,000 GPUs × 24 h = 384,000 GPU-hours; 384,000 ÷ 276,480 = 1.4 times the main run of SmolLM3
+
+> **Calculation.** Interruptions at the rate of Llama 3: Unplanned: (466 − 47) ÷ 54 days = 7.8 a day on 16,000 GPUs; 1,024 GPUs: 7.8 × 1,024 ÷ 16,000 = 0.5 a day, or one in 2 days; 384 GPUs: 7.8 × 384 ÷ 16,000 = 0.19 a day, or one in about 5 days
 
 - **Repeating the main run becomes expensive.** At each of these sizes the main run occupies the GPUs for weeks, so a repetition delays every later stage. The cost of the repetition, however, increases with scale: for Llama 3, a single lost day of the cluster corresponds to more GPU-hours than the entire main run of SmolLM3. More therefore has to be validated before the start, and mostly on smaller models.
 - **Failures become routine.** On a few hundred GPUs, interruptions are infrequent enough to be handled manually. On 16,000 they occur several times a day, so checkpointing and recovery have to be automated.
@@ -168,7 +181,7 @@ The numbers of GPUs are taken from the reports (the passages are given above for
 
 Scale also affects the operation of the model. For a model with many users, serving can soon require more compute than the final training did (§5).
 
-The stages remain largely the same at every scale. With increasing scale, repetition becomes expensive, failures become routine, and small tests provide weaker evidence.
+**To remember.** The stages remain largely the same at every scale. With increasing scale, repetition becomes expensive, failures become routine, and small tests provide weaker evidence.
 
 ### How pipelines differ between models
 
@@ -180,7 +193,7 @@ The stages above are a general description, from which real projects deviate. Th
 
 **The first use of images.** Some models also accept images as input. Kimi K3, from the company Moonshot AI, was trained on text and images together from the start of pretraining [Team et al. 2026b, Section 3.3 Training Recipe]. The base model of NVIDIA’s Nemotron 3.5 Super was trained on text alone, and images were added in SFT [NVIDIA et al. 2026c, Section 3.1 Supervised Fine Tuning].
 
-The order is similar, but the names of stages, the form of post-training, and the first use of images differ between models.
+**To remember.** The order is similar, but the names of stages, the form of post-training, and the first use of images differ between models.
 
 Merging several experts, and further examples
 
@@ -204,7 +217,7 @@ If several models are post-trained in parallel, they have to be merged into one 
 
 Lecture 3.5 compares the designs, and Lecture 2.3 §3 the shares of data.
 
-Post-training can be a sequence or several branches that are merged, and images can enter at three different stages.
+**To remember.** Post-training can be a sequence or several branches that are merged, and images can enter at three different stages.
 
 ## 2. Compute by stage
 
@@ -222,7 +235,7 @@ Three questions establish what such a figure means.
 - **Which runs?** A figure may cover the final runs of one model, all runs of a family of models, or all research of a company.
 - **Which stages?** Some figures cover pretraining only. Data preparation, evaluation, and serving are often excluded.
 
-Identify the unit, the runs, and the stages that a figure includes.
+**To remember.** Identify the unit, the runs, and the stages that a figure includes.
 
 What six sources count
 
@@ -239,7 +252,7 @@ The six sources of this section differ in scope. The table shows what each of th
 
 The sources are the reports on DeepSeek-V3 and Beam, the cost study, the Playbook, and an estimate by the research group Epoch AI (DeepSeek-AI et al. 2024b) (Team et al. 2026c) (Morrison et al. 2026) (Hugging Face, Smol Training Playbook) (Epoch AI, R&D and training compute).
 
-Pay attention to the scope of each figure. Two figures are directly comparable only if they cover the same runs and stages in the same unit.
+**To remember.** Pay attention to the scope of each figure. Two figures are directly comparable only if they cover the same runs and stages in the same unit.
 
 ### Compute of the final runs
 
@@ -253,19 +266,25 @@ The narrowest scope is that of the final runs, the compute that led directly to 
 | Post-training          |                                    5 |  0.2% |                                                                                                               115 |  9.4% |
 | All final runs         |                                2,788 |       |                                                                                                             1,217 |       |
 
-For DeepSeek-V3 the table of the report gives post-training as a single figure, about 5,000 GPU-hours. For Olmo 3 the 115,000 GPU-hours are our sum of the individual steps: about 9,000 [Morrison et al. 2026, Table 4] and 9,100 [Morrison et al. 2026, Table 4] GPU-hours for the two runs of SFT whose weights were merged, 661 [Morrison et al. 2026, Table 4] for DPO, and 27,400 [Morrison et al. 2026, Table 4] and 68,500 [Morrison et al. 2026, Table 4] for reinforcement learning.Shares of the final runs \| DeepSeek-V3: 2,664,000 ÷ 2,788,000 = 95.6% \| Olmo 3 mid-training: 14,549 + 14,509 = 29,058 \| SFT, DPO, and RL: 18,070 + 661 + 95,900 = 114,631 \| All stages: 1,217,473, of which pretraining is 86.3% The shares of the two models can be compared approximately, whereas the absolute hours cannot, because the H800 and the H100 are different GPUs.
+For DeepSeek-V3 the table of the report gives post-training as a single figure, about 5,000 GPU-hours. For Olmo 3 the 115,000 GPU-hours are our sum of the individual steps: about 9,000 [Morrison et al. 2026, Table 4] and 9,100 [Morrison et al. 2026, Table 4] GPU-hours for the two runs of SFT whose weights were merged, 661 [Morrison et al. 2026, Table 4] for DPO, and 27,400 [Morrison et al. 2026, Table 4] and 68,500 [Morrison et al. 2026, Table 4] for reinforcement learning. The shares of the two models can be compared approximately, whereas the absolute hours cannot, because the H800 and the H100 are different GPUs.
+
+> **Calculation.** Shares of the final runs: DeepSeek-V3: 2,664,000 ÷ 2,788,000 = 95.6%; Olmo 3 mid-training: 14,549 + 14,509 = 29,058; SFT, DPO, and RL: 18,070 + 661 + 95,900 = 114,631; All stages: 1,217,473, of which pretraining is 86.3%
 
 In both models pretraining is by far the largest component. The share of post-training is much larger in Olmo 3, and most of it is reinforcement learning. A likely reason is that Olmo 3 Think is a reasoning model, whereas DeepSeek-V3 is not. In reinforcement learning the model generates its own training data, one token after another, and the responses of a reasoning model are long.
 
-The compute of this stage can exceed that of pretraining. Beam, a model of 2026 from the company Reflection, was pretrained for 21.9 days [Team et al. 2026c, Section 6.3 Compute Fleet and Workload Placement, ‘GPU Training and Inference’] on 6,144 GPUs [Team et al. 2026c, Table 24]. Its reinforcement learning ran for about four weeks [Team et al. 2026c, Section 6.3 Compute Fleet and Workload Placement, ‘GPU Training and Inference’] on about 10,500 GPUs [Team et al. 2026c, Table 24]. The product of GPUs and days gives about 3.2M GPU-hours for pretraining and up to 7.1M for reinforcement learning.GPU time of Beam \| Pretraining: 6,144 GPUs × 21.9 days × 24 h = 3.2M GPU-hours \| Reinforcement learning, at most: about 10,500 GPUs × 28 days × 24 h = 7.1M \| 7.1M ÷ 3.2M = 2.2 \| Both equal at 3.2M ÷ (28 days × 24 h) = about 4,800 GPUs on average The second figure is probably an overestimate, because the number of GPUs varied during the stage, the four weeks may include trial runs [Team et al. 2026c, Section 4.4 RL Infrastructure], and about 10,500 is the maximum that was configured [Team et al. 2026c, Section 4.4 RL Infrastructure]. Reinforcement learning nevertheless used more GPU time than pretraining if it held more than about 4,800 GPUs on average.
+The compute of this stage can exceed that of pretraining. Beam, a model of 2026 from the company Reflection, was pretrained for 21.9 days [Team et al. 2026c, Section 6.3 Compute Fleet and Workload Placement, ‘GPU Training and Inference’] on 6,144 GPUs [Team et al. 2026c, Table 24]. Its reinforcement learning ran for about four weeks [Team et al. 2026c, Section 6.3 Compute Fleet and Workload Placement, ‘GPU Training and Inference’] on about 10,500 GPUs [Team et al. 2026c, Table 24]. The product of GPUs and days gives about 3.2M GPU-hours for pretraining and up to 7.1M for reinforcement learning. The second figure is probably an overestimate, because the number of GPUs varied during the stage, the four weeks may include trial runs [Team et al. 2026c, Section 4.4 RL Infrastructure], and about 10,500 is the maximum that was configured [Team et al. 2026c, Section 4.4 RL Infrastructure]. Reinforcement learning nevertheless used more GPU time than pretraining if it held more than about 4,800 GPUs on average.
 
-Pretraining accounted for 86% and 96% of the compute of the final runs in two documented models, but extensive reinforcement learning can require more.
+> **Calculation.** GPU time of Beam: Pretraining: 6,144 GPUs × 21.9 days × 24 h = 3.2M GPU-hours; Reinforcement learning, at most: about 10,500 GPUs × 28 days × 24 h = 7.1M; 7.1M ÷ 3.2M = 2.2; Both equal at 3.2M ÷ (28 days × 24 h) = about 4,800 GPUs on average
+
+**To remember.** Pretraining accounted for 86% and 96% of the compute of the final runs in two documented models, but extensive reinforcement learning can require more.
 
 ### Compute of a whole project
 
 A budget based on the final runs alone would be a substantial underestimate. It must also cover the experiments that precede them, failed runs, and work that few reports include.
 
-The cost study includes all runs for the Olmo 3 family, which comprises models of two sizes in several variants. The total is 8.34M GPU-hours [Morrison et al. 2026, Figure 1], of which 82.2% went into development, that is, experiments, failed runs, and ablations [Morrison et al. 2026, Abstract]. The final runs account for the remaining 17.8%.All runs and final runs of Olmo 3 \| 8,335,040 ÷ 1,485,329 = 5.6 \| 1,485,329 ÷ 8,335,040 = 17.8% \| Pretraining: 48.9% of all runs and 86.5% of the final ones The table breaks down both totals by stage [Morrison et al. 2026, Table 5].
+The cost study includes all runs for the Olmo 3 family, which comprises models of two sizes in several variants. The total is 8.34M GPU-hours [Morrison et al. 2026, Figure 1], of which 82.2% went into development, that is, experiments, failed runs, and ablations [Morrison et al. 2026, Abstract]. The final runs account for the remaining 17.8%. The table breaks down both totals by stage [Morrison et al. 2026, Table 5].
+
+> **Calculation.** All runs and final runs of Olmo 3: 8,335,040 ÷ 1,485,329 = 5.6; 1,485,329 ÷ 8,335,040 = 17.8%; Pretraining: 48.9% of all runs and 86.5% of the final ones
 
 | Stage                                           | All runs, thousand GPU-hours | Share | Final runs, thousand GPU-hours | Share |
 |:------------------------------------------------|-----------------------------:|------:|-------------------------------:|------:|
@@ -278,7 +297,9 @@ The cost study includes all runs for the Olmo 3 family, which comprises models o
 
 The final runs here are those of all variants, so their totals are larger than in the previous table. The largest increase in share occurs in mid-training. Its final runs are short, but many data mixtures were evaluated before them, so its share increases from 4.2% to 29.8%. That of pretraining decreases from 86.5% to about half, because its final runs are large compared with the experiments before them [Morrison et al. 2026, Section 4.3 Development costs, ‘Post-training stages are especially iteration-heavy’].
 
-The share of development depends on the project. For SmolLM3, a model of 3B parameters from Hugging Face, the main pretraining run occupied 384 GPUs for 30 days, or about 276,000 GPU-hours [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’]. The total includes two further components. Ablations required about 115,000 GPU-hours, the sum of those for pretraining [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’] and for mid-training [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’]. A restart after a fault, with the debugging, required about 46,000 [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’]. The total is about 438,000 GPU-hours [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’]. Ablations and debugging thus account for about 161,000 GPU-hours, or 37%, and the main run remained the larger component.SmolLM3, pretraining only \| Main run: 384 GPUs × 30 days × 24 h = 276,480 \| Ablations: 192 GPUs × (15 + 10) days × 24 h = 115,200 \| Restart and debugging: 384 GPUs × 3 days × 24 h + 192 GPUs × 4 days × 24 h = 46,080 \| Total: 276,480 + 115,200 + 46,080 = 437,760 \| Ablations and debugging: 161,280 ÷ 437,760 = 37% \| Main run: 276,480 ÷ 437,760 = 63% \| For the pretraining ablations the table of the source gives 15 days, whereas its text gives 20. With 20 days on 192 GPUs the share of ablations and debugging would be 40% This figure excludes post-training and is not directly comparable with the 82.2%. For entire companies, external estimates indicate, as in Olmo 3, that final runs are the smaller part of the compute spending on research and development.
+The share of development depends on the project. For SmolLM3, a model of 3B parameters from Hugging Face, the main pretraining run occupied 384 GPUs for 30 days, or about 276,000 GPU-hours [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’]. The total includes two further components. Ablations required about 115,000 GPU-hours, the sum of those for pretraining [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’] and for mid-training [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’]. A restart after a fault, with the debugging, required about 46,000 [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’]. The total is about 438,000 GPU-hours [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’]. Ablations and debugging thus account for about 161,000 GPU-hours, or 37%, and the main run remained the larger component. This figure excludes post-training and is not directly comparable with the 82.2%. For entire companies, external estimates indicate, as in Olmo 3, that final runs are the smaller part of the compute spending on research and development.
+
+> **Calculation.** SmolLM3, pretraining only: Main run: 384 GPUs × 30 days × 24 h = 276,480; Ablations: 192 GPUs × (15 + 10) days × 24 h = 115,200; Restart and debugging: 384 GPUs × 3 days × 24 h + 192 GPUs × 4 days × 24 h = 46,080; Total: 276,480 + 115,200 + 46,080 = 437,760; Ablations and debugging: 161,280 ÷ 437,760 = 37%; Main run: 276,480 ÷ 437,760 = 63%; For the pretraining ablations the table of the source gives 15 days, whereas its text gives 20. With 20 days on 192 GPUs the share of ablations and debugging would be 40%
 
 Two further components are often missing from published figures, although they can be substantial.
 
@@ -287,7 +308,7 @@ Two further components are often missing from published figures, although they c
 
 Lecture 5.6 shows how GPU-hours are planned (§1), what capacity costs (§4 and §5), and what experiments added in published cases (§7).
 
-In the Olmo 3 project, all runs together required more than five times the compute of the final runs.
+**To remember.** In the Olmo 3 project, all runs together required more than five times the compute of the final runs.
 
 Spending of whole companies
 
@@ -295,7 +316,7 @@ In the Olmo 3 project, development required much more compute than the final run
 
 The 17.8% of Olmo 3 lies in the same range, but this agreement is weaker evidence than it appears. The estimates measure the compute spending of a company on all its research over a period of time, whereas the cost study measures the GPU-hours of one family of models. The authors of the estimates also caution, mainly with regard to the differences between the companies, that they have no more than three data points, each of them with a wide margin of error [Epoch AI, R&D and training compute, R&D compute and catch-up growth].
 
-External estimates agree in direction, but they measure spending and not GPU-hours.
+**To remember.** External estimates agree in direction, but they measure spending and not GPU-hours.
 
 ## 3. Time by stage
 
@@ -307,7 +328,9 @@ A budget in GPU-hours does not determine when the model will be ready. Some stag
 
 It seems plausible that a stage with little compute is also short, and that additional GPUs shorten any stage. Neither holds in general.
 
-Two stages of the running example illustrate this. The later run of reinforcement learning, for Olmo 3.1, held 224 GPUs for 21 days. This corresponds to 47% of the days of pretraining, but only 12% of its GPU-hours.Days and GPU-hours of two stages of Olmo 3 \| Later run: 224 GPUs × 21 days × 24 h = 112,896 GPU-hours \| Pretraining: 512 GPUs × 9.5 days × 24 h + 1,024 GPUs × 35 days × 24 h = 976,896 \| Days: 21 ÷ 44.5 = 47% \| GPU-hours: 112,896 ÷ 976,896 = 12%
+Two stages of the running example illustrate this. The later run of reinforcement learning, for Olmo 3.1, held 224 GPUs for 21 days. This corresponds to 47% of the days of pretraining, but only 12% of its GPU-hours.
+
+> **Calculation.** Days and GPU-hours of two stages of Olmo 3: Later run: 224 GPUs × 21 days × 24 h = 112,896 GPU-hours; Pretraining: 512 GPUs × 9.5 days × 24 h + 1,024 GPUs × 35 days × 24 h = 976,896; Days: 21 ÷ 44.5 = 47%; GPU-hours: 112,896 ÷ 976,896 = 12%
 
 Pretraining can use an entire cluster, because its work parallelises well. The data are distributed over the GPUs, and if necessary the model as well. Up to a limit, doubling the number of GPUs reduces the duration to little more than half. In other stages the duration can depend on factors that additional GPUs do not affect. Three are common.
 
@@ -317,7 +340,7 @@ Pretraining can use an entire cluster, because its work parallelises well. The d
 
 A plan should therefore identify the limiting factor of each stage. If it is the amount of computation, additional GPUs help. If it is the generation of long responses, faster generation or shorter responses help. If it is a decision, the evaluations should be ready when the run ends, and the responsibility for the decision should be assigned.
 
-Estimate what limits a stage before allocating more GPUs. They shorten it only if the limit is the amount of computation.
+**To remember.** Estimate what limits a stage before allocating more GPUs. They shorten it only if the limit is the amount of computation.
 
 ### Typical durations
 
@@ -331,11 +354,13 @@ Published durations provide a reference for the planning of a main run. The tabl
 | DeepSeek-V3                              | 2024 | less than two months [DeepSeek-AI et al. 2024b, Section 1 Introduction]                                       | 2,048 H800                                                                                                                        |
 | Apertus 70B, from a Swiss public project | 2025 | roughly 3 months [Coles et al. 2026, I Introduction]                                                          | up to 4,096 [Coles et al. 2026, IV-A From Sandbox to Production, ‘IV-A 1 Interplay Between Linux, GPU Drivers, Interconne…] GH200 |
 
-The last column names types of NVIDIA chips. H800 and GH200 belong to the same generation as the H100, and GB200 and GB300 to the next one. The sources are the reports on these models (Team et al. 2026c) (Frontier Pre-training at Microsoft AI) (Mistral Large 4) (DeepSeek-AI et al. 2024b) (Coles et al. 2026). MAI-Base-2 took fewer days than Mistral Large 4 but about 3.5 times as many GPU-hours, on the same type of GPU.Two pretraining runs on GB200 GPUs \| MAI-Base-2: about 16,000 GPUs × 38 days × 24 h = 14.6M GPU-hours \| Mistral Large 4: 3,840 GPUs × 45 days × 24 h = 4.15M \| 14.6M ÷ 4.15M = 3.5
+The last column names types of NVIDIA chips. H800 and GH200 belong to the same generation as the H100, and GB200 and GB300 to the next one. The sources are the reports on these models (Team et al. 2026c) (Frontier Pre-training at Microsoft AI) (Mistral Large 4) (DeepSeek-AI et al. 2024b) (Coles et al. 2026). MAI-Base-2 took fewer days than Mistral Large 4 but about 3.5 times as many GPU-hours, on the same type of GPU.
+
+> **Calculation.** Two pretraining runs on GB200 GPUs: MAI-Base-2: about 16,000 GPUs × 38 days × 24 h = 14.6M GPU-hours; Mistral Large 4: 3,840 GPUs × 45 days × 24 h = 4.15M; 14.6M ÷ 4.15M = 3.5
 
 A duration can be interpreted only if its start and its end are known. “Five weeks” can be the length of a pretraining run, the time from the start of training to the release, or the last of several attempts. Reports differ in the interval that they measure.
 
-The five pretraining runs in the table took from about three weeks to three months. A duration has to be stated with its start and end.
+**To remember.** The five pretraining runs in the table took from about three weeks to three months. A duration has to be stated with its start and end.
 
 Further durations
 
@@ -354,7 +379,7 @@ Every row is the developer’s own account (Olmo Team 2025 (Olmo 3)) (Ai2 and Go
 
 Epoch AI collected the training times of many frontier models and estimates that they have grown by about 1.4x per year since 2020 [Epoch AI, longest training run, Learn more about this graph]. It also identifies economic reasons against runs of more than about nine months [Epoch AI, longest training run, Learn more about this graph]. All runs listed in this section are well below that limit.
 
-Durations that start and end at different points should not be ranked.
+**To remember.** Durations that start and end at different points should not be ranked.
 
 ### Time before and after training
 
@@ -362,7 +387,7 @@ The training stages are only a part of the schedule. They are preceded by planni
 
 The period after training can be long as well. Before the launch of GPT-4, OpenAI spent six months on research on safety, the assessment of risks, and improvement [GPT-4 System Card, Section 2.12 Acceleration]. Safety work can also interrupt the training itself. In 2026 OpenAI reported a two-week pause in the reinforcement learning of its latest models [OpenAI 2026, pacing model development, Pacing model development in an era of cyber-critical capabilities], because more capable models also pose greater risks when they are trained and tested inside a company. During the pause it strengthened the security and the monitoring of the environments in which they are trained [OpenAI 2026, pacing model development, Pacing model development in an era of cyber-critical capabilities].
 
-Preparation and safety work can take months, so a schedule has to allocate time for them as well.
+**To remember.** Preparation and safety work can take months, so a schedule has to allocate time for them as well.
 
 ## 4. Faults and checks
 
@@ -378,7 +403,7 @@ All three practices reach a limit at the main run. The model cannot be rebuilt f
 
 The other stages are closer to conventional software development. Most of their steps are short enough to be repeated, and the system that serves a model can be tested and modified like any other software. Particular care is required where a repetition is most expensive. Design choices should therefore be tested and refined before the main run, in small runs that take hours or days, whereas changes during the main run should be rare and well justified.
 
-The main run cannot be repeated for each test, and reverting a change discards training progress. Test and iterate before it starts, in small and short runs.
+**To remember.** The main run cannot be repeated for each test, and reverting a change discards training progress. Test and iterate before it starts, in small and short runs.
 
 ### A fault found early: SmolLM3
 
@@ -390,9 +415,11 @@ Two common indicators had not revealed the fault. The first is the *loss*, the e
 
 The fault became visible through a reference that did not contain it. SmolLM2 was small enough for one GPU and had been trained without this code [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’], and evaluations of its intermediate checkpoints were available [Hugging Face, Smol Training Playbook, Staying the Course, ‘Training Monitoring: Beyond Loss Curves’].
 
-The restart and the debugging together required about 46,000 GPU-hours [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’], or 17% of the roughly 276,000 [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’] of the main run.Cost of the fault in SmolLM3 \| All: 46,080 ÷ 276,480 = 17% \| Three days on 384 GPUs: 27,648 GPU-hours, or 10% \| Four days on 192 GPUs: 18,432 GPU-hours, or 7% \| Found after 1 of 11 trillion tokens: 9% The larger part of this, about 10%, was probably the repeated training, because the fault had been present from the start and was detected after one eleventh of the tokens. Without the restart, the team expected a model no better than its predecessor, at almost twice the training cost [Hugging Face, Smol Training Playbook, Staying the Course, ‘Fix and Restart vs. Fix on the Fly’].
+The restart and the debugging together required about 46,000 GPU-hours [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’], or 17% of the roughly 276,000 [Hugging Face, Smol Training Playbook, Batch size, sequence length and total training for 30B tokens, ‘Estimating Ablation Cost’] of the main run. The larger part of this, about 10%, was probably the repeated training, because the fault had been present from the start and was detected after one eleventh of the tokens. Without the restart, the team expected a model no better than its predecessor, at almost twice the training cost [Hugging Face, Smol Training Playbook, Staying the Course, ‘Fix and Restart vs. Fix on the Fly’].
 
-Evaluate during the run, and compare with a reference model whose results are known. A normal loss curve does not demonstrate that a run is free of faults.
+> **Calculation.** Cost of the fault in SmolLM3: All: 46,080 ÷ 276,480 = 17%; Three days on 384 GPUs: 27,648 GPU-hours, or 10%; Four days on 192 GPUs: 18,432 GPU-hours, or 7%; Found after 1 of 11 trillion tokens: 9%
+
+**To remember.** Evaluate during the run, and compare with a reference model whose results are known. A normal loss curve does not demonstrate that a run is free of faults.
 
 ### The cost of a fault
 
@@ -400,9 +427,13 @@ The case of SmolLM3 suggests that the cost of a fault depends on the time of its
 
 When a fault cannot be repaired in place, the team returns to the last *clean state*, that is, to the last saved weights that the fault has not affected. All training between that state and the moment of detection has to be repeated.
 
-**A fault found at the end.** Suppose that a fault is present in the pretraining of Olmo 3 Think 32B from its first day and is detected after the reinforcement learning. All final runs have to be repeated, about 1,217,000 GPU-hours. If the fault is instead introduced at the start of mid-training, the pretrained weights are unaffected, and about 167,000 GPU-hours are repeated. The first fault costs about seven times as much as the second, because pretraining accounts for most of the GPU-hours.Repeated work when the fault is found at the end \| From the start of pretraining: all stages, 1,217,473 GPU-hours \| From the start of mid-training: 1,217,473 − 1,050,287 = 167,186 \| 1,217,473 ÷ 167,186 = 7.3
+**A fault found at the end.** Suppose that a fault is present in the pretraining of Olmo 3 Think 32B from its first day and is detected after the reinforcement learning. All final runs have to be repeated, about 1,217,000 GPU-hours. If the fault is instead introduced at the start of mid-training, the pretrained weights are unaffected, and about 167,000 GPU-hours are repeated. The first fault costs about seven times as much as the second, because pretraining accounts for most of the GPU-hours.
 
-**The same fault found early.** If the fault in pretraining is detected after one eleventh of the run, as in SmolLM3, no later stage has begun, and about 95,000 GPU-hours are repeated instead of 1.2 million.The same fault found early \| 1,050,287 ÷ 11 = 95,481 GPU-hours \| 95,481 ÷ 1,217,473 = 8% This is less than for the fault in mid-training that is detected at the end. Figure 3 shows how the cost increases with the time until detection.
+> **Calculation.** Repeated work when the fault is found at the end: From the start of pretraining: all stages, 1,217,473 GPU-hours; From the start of mid-training: 1,217,473 − 1,050,287 = 167,186; 1,217,473 ÷ 167,186 = 7.3
+
+**The same fault found early.** If the fault in pretraining is detected after one eleventh of the run, as in SmolLM3, no later stage has begun, and about 95,000 GPU-hours are repeated instead of 1.2 million. This is less than for the fault in mid-training that is detected at the end. Figure 3 shows how the cost increases with the time until detection.
+
+> **Calculation.** The same fault found early: 1,050,287 ÷ 11 = 95,481 GPU-hours; 95,481 ÷ 1,217,473 = 8%
 
 **Figure 3.** The later a fault is detected, the more GPU-hours have to be repeated. The example is Olmo 3 Think 32B. If detected on day 56, a fault from the start of pretraining costs 1.22 million GPU-hours, and one from the start of mid-training 0.17 million. The mark shows the same pretraining fault detected after one eleventh of the run, as in SmolLM3. The upper line becomes steeper on day 9.5, when the number of GPUs doubled. *Try:* move the day of detection and compare day 7 with day 44. *Simplified:* only final runs are counted, and no later clean checkpoint is available. That the GPU-hours are distributed evenly over the GPUs and days of each stage is our assumption.
 
@@ -410,7 +441,7 @@ The actual cost can be higher, because the diagnosis takes time, and the hyperpa
 
 One quantity in this example is uncertain. The cost study reports 3.6 times as many GPU-hours for reinforcement learning as one run of five days accounts for, and no source states which runs were included. This affects the factor of seven, but not the conclusion.
 
-The cost of a fault depends on the last clean state and on the time of detection, not only on the stage.
+**To remember.** The cost of a fault depends on the last clean state and on the time of detection, not only on the stage.
 
 Repeated work for every stage
 
@@ -433,11 +464,13 @@ $$
 
 The row for DPO shows that a fault in an inexpensive stage can be costly. The stage itself requires 661 GPU-hours, but the reinforcement learning starts from its weights.
 
-A fault in an inexpensive stage can be costly, because later stages depend on it.
+**To remember.** A fault in an inexpensive stage can be costly, because later stages depend on it.
 
 How uncertain hours change the result
 
-This box examines the sensitivity of the calculation above to one uncertain quantity, the 95,900 GPU-hours of reinforcement learning. The report on Olmo 3 states that this stage ran on 8 nodes for training and 20 for generating responses [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘4.4.3 OlmoRL Infrast…], with 8 GPUs each, and that the final runs took about 5 days [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. One such run amounts to 26,880 GPU-hours, which is the bar in Figure 2. The figure of the cost study is 3.6 times as large.Two records of the same stage \| One run: 224 GPUs × 5 days × 24 h = 26,880 GPU-hours \| Cost study: 27,400 + 68,500 = 95,900 \| 95,900 ÷ 26,880 = 3.6 \| The later run: 224 GPUs × 21 days × 24 h = 112,896 It may include several runs. It cannot include the whole later run of 21 days, which alone amounts to 112,896 GPU-hours. Neither source states which runs were included.
+This box examines the sensitivity of the calculation above to one uncertain quantity, the 95,900 GPU-hours of reinforcement learning. The report on Olmo 3 states that this stage ran on 8 nodes for training and 20 for generating responses [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘4.4.3 OlmoRL Infrast…], with 8 GPUs each, and that the final runs took about 5 days [Olmo Team 2025 (Olmo 3), Section 2.4 Costs]. One such run amounts to 26,880 GPU-hours, which is the bar in Figure 2. The figure of the cost study is 3.6 times as large. It may include several runs. It cannot include the whole later run of 21 days, which alone amounts to 112,896 GPU-hours. Neither source states which runs were included.
+
+> **Calculation.** Two records of the same stage: One run: 224 GPUs × 5 days × 24 h = 26,880 GPU-hours; Cost study: 27,400 + 68,500 = 95,900; 95,900 ÷ 26,880 = 3.6; The later run: 224 GPUs × 21 days × 24 h = 112,896
 
 The table repeats the comparison between a fault in pretraining and one in mid-training, both detected at the end, under different assumptions about the runs. The published figure lies between three and four parallel runs. The last row adds the whole later run, although the figure is too small to contain it.
 
@@ -448,9 +481,11 @@ The table repeats the comparison between a fault in pretraining and one in mid-t
 | The figure of the cost study                          |        95,900 |                       1,217,473 |                          167,186 |   7.3 |
 | One run in the five days and the later run of 21 days |       139,776 |                       1,261,349 |                          211,062 |   6.0 |
 
-The fault in pretraining costs about 6 to 12 times as much in these cases.One row of the table \| All stages except reinforcement learning: 1,121,573 GPU-hours, from mid-training on 71,286 \| With one run: (1,121,573 + 26,880) ÷ (71,286 + 26,880) = 11.7 In a model with more compute for reinforcement learning than for pretraining, as is probable for Beam (§2), the two costs would be much closer.
+The fault in pretraining costs about 6 to 12 times as much in these cases. In a model with more compute for reinforcement learning than for pretraining, as is probable for Beam (§2), the two costs would be much closer.
 
-The uncertainty affects the ratio, which lies between about 6 and 12, but not the conclusion.
+> **Calculation.** One row of the table: All stages except reinforcement learning: 1,121,573 GPU-hours, from mid-training on 71,286; With one run: (1,121,573 + 26,880) ÷ (71,286 + 26,880) = 11.7
+
+**To remember.** The uncertainty affects the ratio, which lies between about 6 and 12, but not the conclusion.
 
 ### How to find faults early
 
@@ -469,11 +504,13 @@ The earlier a fault is detected, the less it costs. No single check detects all 
 
 Tests of the components are not sufficient, because some errors appear only when the components interact. The last step before the start is therefore a short end-to-end run of the complete system: load the data, train, save a checkpoint, restore it, and evaluate.
 
-**During the run.** Large runs are interrupted frequently. The run of Llama 3 405B, on up to 16,000 GPUs [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’], had 466 interruptions in 54 days [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], 47 of them planned [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…]. That is about nine a day.Interruptions of Llama 3 \| 466 ÷ 54 days = 8.6 a day With checkpoints and automatic recovery the loss of time nevertheless remained small: more than 90% of the elapsed time was useful training [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…].
+**During the run.** Large runs are interrupted frequently. The run of Llama 3 405B, on up to 16,000 GPUs [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’], had 466 interruptions in 54 days [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], 47 of them planned [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…]. That is about nine a day. With checkpoints and automatic recovery the loss of time nevertheless remained small: more than 90% of the elapsed time was useful training [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…].
+
+> **Calculation.** Interruptions of Llama 3: 466 ÷ 54 days = 8.6 a day
 
 A return to a checkpoint is effective only if the cause is removed. In the training of DeepSeek-V4 the loss increased suddenly several times. Returning to a checkpoint restored the run temporarily, but did not prevent the recurrence of these spikes [DeepSeek-AI et al. 2026a, Section 4.2 Pre-Training Setups, ‘4.2.3 Mitigating Training Instability’]. The effective measures were to change how tokens are assigned to the experts of the model, which appeared to amplify extreme values, and to limit these values directly [DeepSeek-AI et al. 2026a, Section 4.2 Pre-Training Setups, ‘4.2.3 Mitigating Training Instability’]. Some checkpoints should also be retained for longer than a restart requires, because a silent fault may be detected only days after it began.
 
-Before the run, test the components and the complete system. During it, evaluate regularly, and retain clean checkpoints.
+**To remember.** Before the run, test the components and the complete system. During it, evaluate regularly, and retain clean checkpoints.
 
 #### When a check is worth its cost (research level)
 
@@ -485,7 +522,9 @@ $$
 p\,d\,(R_{\text{end}} - R_{\text{now}}) \;>\; c + (1-p)\,f A .
 $$
 
-Take a check after one eleventh of the pretraining of Olmo 3 Think 32B. The difference between the two amounts of repeated work is about 1,122,000 GPU-hours. Assume $c$ = 2,000 GPU-hours, $d$ = 0.5, $f$ = 0.05, and $A$ = 10,000 GPU-hours. The check then pays if the probability of a fault is above 0.45%, or one run in about 220.When the example check pays \| Saved work: 1,217,473 − 95,481 = 1,121,992 GPU-hours \| Without false alarms: 2,000 ÷ (0.5 × 1,121,992) = 0.36% \| With false alarms: (2,000 + 0.05 × 10,000) ÷ (0.5 × 1,121,992 + 0.05 × 10,000) = 0.45% \| 1 ÷ 0.45% = one run in about 220 Under these assumptions even a check that misses half of the faults can justify its cost.
+Take a check after one eleventh of the pretraining of Olmo 3 Think 32B. The difference between the two amounts of repeated work is about 1,122,000 GPU-hours. Assume $c$ = 2,000 GPU-hours, $d$ = 0.5, $f$ = 0.05, and $A$ = 10,000 GPU-hours. The check then pays if the probability of a fault is above 0.45%, or one run in about 220. Under these assumptions even a check that misses half of the faults can justify its cost.
+
+> **Calculation.** When the example check pays: Saved work: 1,217,473 − 95,481 = 1,121,992 GPU-hours; Without false alarms: 2,000 ÷ (0.5 × 1,121,992) = 0.36%; With false alarms: (2,000 + 0.05 × 10,000) ÷ (0.5 × 1,121,992 + 0.05 × 10,000) = 0.45%; 1 ÷ 0.45% = one run in about 220
 
 **Repeated checks.** Suppose that checks are made after every $\tau$ GPU-hours of a run of $H$ GPU-hours, and that each detects every fault that began since the last one. A fault then costs $\tau$ wherever in the interval it began, because the last state known to be clean is the one of the previous check. Let faults be rare, with an average number $\lambda$ per GPU-hour. Checks and repeated work together cost about
 
@@ -499,11 +538,13 @@ $$
 \tau^\star = \sqrt{\frac{c}{\lambda}} .
 $$
 
-At this distance the two terms are equal. With one fault expected in the whole run, $\lambda = 1/H$, and with $c$ = 2,000 the pretraining of Olmo 3 would be checked about 23 times.Distance between checks in the example \| √(2,000 × 1,050,287) = 45,832 GPU-hours \| 45,832 ÷ 1,050,287 = 4.4% of the run, or about 23 checks \| Checks and repeated work together: 2 × 45,832 = 91,664 GPU-hours, or 9% The rule has the same form as the one for the distance between checkpoints in Lecture 5.2 §2. The difference is that a failure that stops the job is detected immediately and loses half an interval on average, whereas a silent fault loses a whole one.
+At this distance the two terms are equal. With one fault expected in the whole run, $\lambda = 1/H$, and with $c$ = 2,000 the pretraining of Olmo 3 would be checked about 23 times. The rule has the same form as the one for the distance between checkpoints in Lecture 5.2 §2. The difference is that a failure that stops the job is detected immediately and loses half an interval on average, whereas a silent fault loses a whole one.
+
+> **Calculation.** Distance between checks in the example: √(2,000 × 1,050,287) = 45,832 GPU-hours; 45,832 ÷ 1,050,287 = 4.4% of the run, or about 23 checks; Checks and repeated work together: 2 × 45,832 = 91,664 GPU-hours, or 9%
 
 The main limitation is that we found no published values for the probabilities. The rules nevertheless allow comparisons. The first shows that a check can pay even if faults are improbable, when $R_{\text{end}}$ is large, and that false alarms can matter as much as the cost of the check. The second shows that checks should be more frequent when they are inexpensive or faults are common.
 
-A check pays if its own cost and that of its false alarms are lower than the repeated work it is expected to save.
+**To remember.** A check pays if its own cost and that of its false alarms are lower than the repeated work it is expected to save.
 
 ### Deciding whether to continue
 
@@ -522,7 +563,7 @@ Each project has to choose its own thresholds, but they have to be fixed before 
 
 A written condition also makes a change of criterion visible. In a public planning issue of Marin, an open project that trains language models, small models were to forecast the score of a large one. They did not do so reliably [\[evals\] Fit hero ladder hinted scores and decide go/no-go fo, Comment (davidlundgren, 2026-12-03)]. The next stage proceeded nevertheless. The stated reason was that they do forecast how a change in the training recipe changes the score [\[evals\] Fit hero ladder hinted scores and decide go/no-go fo, Comment (davidlundgren, 2026-12-12)]. This may be a valid reason, but it differs from the criterion specified in advance, and the public record makes the change visible. Lecture 3.0 §3 treats such forecasts.
 
-Specify the condition for the next expensive step in writing before the result is known.
+**To remember.** Specify the condition for the next expensive step in writing before the result is known.
 
 ## 5. After the release
 
@@ -534,7 +575,9 @@ The release is often regarded as the goal of the project, but for the model it i
 
 The use of a trained model is not free, because each token of each answer requires compute. The final training is a one-time cost, whereas the cost of serving accumulates with every day of use.
 
-DeepSeek has published numbers that allow a comparison. For 24 hours in February 2025 the company reported the number of nodes that served its models V3 and R1 to all users. R1 is a reasoning model that DeepSeek built on the base model of V3 [DeepSeek-AI 2025 (DeepSeek-R1), Section 1 Introduction]. The average was 226.75 nodes with 8 H800 GPUs each [DeepSeek 2025, inference system overview, ¶15]. That is about 43,500 GPU-hours in a day. The final training of DeepSeek-V3 required 2.788M GPU-hours [DeepSeek-AI et al. 2024b, Section 1 Introduction] on the same type of GPU. At the load of that day, serving equals the final training after about 64 days, and after a year it would have consumed more than five times as much.Training and serving of DeepSeek \| 226.75 nodes × 8 GPUs × 24 h = 43,536 GPU-hours a day \| 2,788,000 ÷ 43,536 = 64 days \| One year: 365 × 43,536 = 15.9M GPU-hours, or 5.7 times the final training Figure 4 shows the two lines.
+DeepSeek has published numbers that allow a comparison. For 24 hours in February 2025 the company reported the number of nodes that served its models V3 and R1 to all users. R1 is a reasoning model that DeepSeek built on the base model of V3 [DeepSeek-AI 2025 (DeepSeek-R1), Section 1 Introduction]. The average was 226.75 nodes with 8 H800 GPUs each [DeepSeek 2025, inference system overview, ¶15]. That is about 43,500 GPU-hours in a day. The final training of DeepSeek-V3 required 2.788M GPU-hours [DeepSeek-AI et al. 2024b, Section 1 Introduction] on the same type of GPU. At the load of that day, serving equals the final training after about 64 days, and after a year it would have consumed more than five times as much. Figure 4 shows the two lines.
+
+> **Calculation.** Training and serving of DeepSeek: 226.75 nodes × 8 GPUs × 24 h = 43,536 GPU-hours a day; 2,788,000 ÷ 43,536 = 64 days; One year: 365 × 43,536 = 15.9M GPU-hours, or 5.7 times the final training
 
 **Figure 4.** The final training is a one-time cost, but the compute for serving accumulates with every day of use. At the load that DeepSeek measured on one day in February 2025, serving equals the final training of DeepSeek-V3 after about 64 days. *Try:* halve the load, then triple it, and observe how far the intersection moves. *Simplified:* the load covers two models, V3 and R1, and is assumed to stay the same every day. The horizontal line contains only the final training of V3.
 
@@ -544,19 +587,21 @@ It does not follow that companies spend most of their compute on serving, becaus
 
 The comparison has a practical implication for engineers. The size and the architecture of a model are chosen in the first stage, but they largely determine the cost of every later answer. An architecture that costs more to train can therefore be the less expensive one over the whole lifecycle. Lecture 3.0 §4 includes serving in the choice of size, and Lecture 7.1 §2 derives the cost of a served token.
 
-The final training is a one-time cost, whereas serving costs accumulate for as long as the model is used.
+**To remember.** The final training is a one-time cost, whereas serving costs accumulate for as long as the model is used.
 
 The calculation, and a second case
 
 This box states the assumptions behind the 64 days, and gives a second case that is measured in energy instead of GPU-hours.
 
-**Assumptions.** The calculation divides the hours of the final training by the hours of serving per day, and assumes that every day has the measured load. With half the load the two are equal after 128 days, and with twice the load after 32.Other loads \| Half the load: 2,788,000 ÷ 21,768 = 128 days \| Twice the load: 2,788,000 ÷ 87,072 = 32 days Two further factors are excluded. The additional training of R1 and the experiments before the final runs would delay the point of equality. Other companies also serve the published weights, on hardware that is not counted.
+**Assumptions.** The calculation divides the hours of the final training by the hours of serving per day, and assumes that every day has the measured load. With half the load the two are equal after 128 days, and with twice the load after 32. Two further factors are excluded. The additional training of R1 and the experiments before the final runs would delay the point of equality. Other companies also serve the published weights, on hardware that is not counted.
+
+> **Calculation.** Other loads: Half the load: 2,788,000 ÷ 21,768 = 128 days; Twice the load: 2,788,000 ÷ 87,072 = 32 days
 
 **Energy at OpenAI.** OpenAI has estimated, from a sample, the energy consumption of a request, by which it means one question of a user with all the computation that its answer needs. For ChatGPT and Codex in July 2026 the median was 0.33 watt-hours, and the mean 2.9, because long tasks require much more [Inference Water and Energy Use, Section 4 Results]. This is the energy of inference, the computation of the answers. For the energy of training, the company divided that of one pretraining run by all requests that the model had processed up to 7 October 2026. The result was 2.43 watt-hours for each request [Inference Water and Energy Use, Section 4.2 Pretraining], and it had fallen by 34% from month to month since the release [Inference Water and Energy Use, Section 4.2 Pretraining].
 
 This is the same effect expressed per request: the longer a model is used, the smaller is the share of its pretraining in each answer. The authors advise against adding the two numbers [Inference Water and Energy Use, Section 4.2 Pretraining], because the model is still in use and the share of its pretraining continues to decrease.
 
-The result is valid for one service and one day, and varies with the load.
+**To remember.** The result is valid for one service and one day, and varies with the load.
 
 ### Maintenance of a model in service
 
@@ -578,7 +623,7 @@ The difficulty is to improve one capability without causing a regression in anot
 
 **Published weights.** These measures assume that the developer of the model also serves it. If the weights have been published, other providers serve copies of the model as well. The developer can offer them a new version, but cannot modify or withdraw the copies.
 
-Monitor quality, change one component at a time, and keep the previous version available for a rollback.
+**To remember.** Monitor quality, change one component at a time, and keep the previous version available for a rollback.
 
 ### Finding the cause of degraded answers
 
@@ -596,7 +641,7 @@ A fault in pretraining can also degrade answers, as in SmolLM3 (§4), but then t
 
 Several causes can be present simultaneously, as in both cases from Anthropic, and each then explains only a part of the reports. Lecture 9.5 (§2 and §5) analyses these two cases in detail, and Lecture 7.6 §7 treats faults in serving.
 
-The same symptom can originate in training, post-training, serving, or the product. Compare with a reference version, and consult the record of changes.
+**To remember.** The same symptom can originate in training, post-training, serving, or the product. Compare with a reference version, and consult the record of changes.
 
 ### Retirement and replacement
 
@@ -604,11 +649,13 @@ Each model in service requires hardware, evaluations, and staff with knowledge o
 
 For users this is a change imposed by the provider. Their applications may depend on specific behaviour of the old model, and even a more capable model can behave differently. Providers therefore announce a retirement in advance. The announcement is called deprecation. The model generally remains available after it, but only until the stated date. Four large providers commit to a minimum notice of between 45 days and 6 months for generally available models, depending on the provider and the model. The box below lists the conditions. Lecture 9.4 §6 treats them further.
 
-The providers state few reasons for retirements. OpenAI writes that it retires older models as it launches safer and more capable ones [OpenAI, model deprecations (page), Overview], and Amazon that this mostly happens when newer versions become available [Amazon, Bedrock model lifecycle (page), Active]. Anthropic gives a more detailed explanation. It names capacity for new models [Anthropic, model deprecations (page), Deprecation downsides and mitigations], because the cost of keeping models in service grows roughly in line with their number [Anthropic, commitments on deprecation, ¶5]. It also names disadvantages, for example that researchers lose access to models that they study [Anthropic, model deprecations (page), Deprecation downsides and mitigations] (Anthropic, commitments on deprecation). Many model names contain a date. In Anthropic’s table, seven retired models left service about 12 to 25 months after the date in their names.From the date in the name to retirement \| Shortest: Claude Sonnet 3.7 and Claude Opus 4.1, 365 days each, or 12 months \| Longest: Claude Haiku 3, 7 March 2024 to 20 April 2026, 25 months That date need not be the day of release, and we found no broader study.
+The providers state few reasons for retirements. OpenAI writes that it retires older models as it launches safer and more capable ones [OpenAI, model deprecations (page), Overview], and Amazon that this mostly happens when newer versions become available [Amazon, Bedrock model lifecycle (page), Active]. Anthropic gives a more detailed explanation. It names capacity for new models [Anthropic, model deprecations (page), Deprecation downsides and mitigations], because the cost of keeping models in service grows roughly in line with their number [Anthropic, commitments on deprecation, ¶5]. It also names disadvantages, for example that researchers lose access to models that they study [Anthropic, model deprecations (page), Deprecation downsides and mitigations] (Anthropic, commitments on deprecation). Many model names contain a date. In Anthropic’s table, seven retired models left service about 12 to 25 months after the date in their names. That date need not be the day of release, and we found no broader study.
+
+> **Calculation.** From the date in the name to retirement: Shortest: Claude Sonnet 3.7 and Claude Opus 4.1, 365 days each, or 12 months; Longest: Claude Haiku 3, 7 March 2024 to 20 April 2026, 25 months
 
 A retirement can be planned like a release. Select a replacement and evaluate it on the actual tasks of the users. Announce the date and the replacement together, and allow users time for evaluations of their own. Decide also what is preserved, because a deleted model can be neither studied nor restored. Anthropic has committed to keep the weights of all publicly released models for at least as long as the company exists [Anthropic, commitments on deprecation, ¶6].
 
-Retirement requires notice, an evaluated replacement, and a decision on what is preserved.
+**To remember.** Retirement requires notice, an evaluated replacement, and a decision on what is preserved.
 
 Notice periods of four providers
 
@@ -623,7 +670,7 @@ The table gives the shortest regular notice for generally available models, as r
 
 The sources are the providers’ own pages, which can change (Amazon, Bedrock model lifecycle (page)) (Anthropic, model deprecations (page)) (Microsoft, Foundry model lifecycle (page)) (OpenAI, model deprecations (page)). Amazon’s page applies to models launched there on or after 7 September 2026 [Amazon, Bedrock model lifecycle (page), Model lifecycle]. Amazon closes a model to newcomers as soon as the notice begins, and customers who do not use it for 15 days can lose access [Amazon, Bedrock model lifecycle (page), Legacy and end-of-life (EOL) models]. A shorter notice is possible in exceptional cases: OpenAI reserves it for concerns of safety or compliance [OpenAI, model deprecations (page), Model deprecation notice periods], and Microsoft for problems of compliance or security [Microsoft, Foundry model lifecycle (page), Security-driven retirements]. Rule and practice can also differ. OpenAI’s own list gives its general model GPT-4o three months, from 14 October 2026 to 14 January 2027 [OpenAI, model deprecations (page), Upcoming deprecations], and does not say which rule applies. Amazon and OpenAI mention that access can be extended in some cases, by dedicated capacity at OpenAI [OpenAI, model deprecations (page), Model deprecation notice periods] and by a private arrangement at Amazon [Amazon, Bedrock model lifecycle (page), Legacy and end-of-life (EOL) models].
 
-Examine the conditions of a notice period, because rule and practice can differ.
+**To remember.** Examine the conditions of a notice period, because rule and practice can differ.
 
 ### What the next model learns
 
@@ -635,7 +682,7 @@ The pipeline does not end with the retirement of one model, since some of the fe
 
 A fault can also be converted into training data, but then the evaluation requires care. If the same kind of case is used for both, a high score may show only that the model has learnt these cases. OpenAI describes such a problem with an evaluation constructed from errors in real conversations. For the model GPT-6.2 Astra, a training intervention aimed at similar errors improved mainly the score on this evaluation [GPT-6.3 Astra System Card, Section 4.1.1.2 Held-Out Status of Alignment Benchmarks]. When the intervention was removed for the next version, the score regressed [GPT-6.3 Astra System Card, Section 4.1.1.2 Held-Out Status of Alignment Benchmarks]. OpenAI interprets this as some overfitting [GPT-6.3 Astra System Card, Section 4.1.1.2 Held-Out Status of Alignment Benchmarks], although the two sets had been constructed separately. Some evaluations should therefore differ in kind from all training data, and not only be separate from them.
 
-Faults observed in use provide evaluations and data for the next model. Some evaluations must differ in kind from the training data.
+**To remember.** Faults observed in use provide evaluations and data for the next model. Some evaluations must differ in kind from the training data.
 
 ## 6. Summary
 
@@ -702,7 +749,7 @@ Most numbers in this lecture come from the companies and institutes that built t
 
 The general descriptions of stages, checks, and steps without a coloured underline are common engineering knowledge or our own summary. They are not taken from one of the reports.
 
-Most figures are reported by the developers themselves, and few sources cover the entire lifecycle of a model.
+**To remember.** Most figures are reported by the developers themselves, and few sources cover the entire lifecycle of a model.
 
 Table of evidence
 

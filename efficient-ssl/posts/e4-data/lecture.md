@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/efficient-ssl/posts/e4-data/ · Version 0.24 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Abbas et al. 2023, Section 4.2 Extreme semantic redundancy at web-scale], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture asks how a pretraining run can do with fewer images, and when the choice of the images is worth its cost. Choose a depth at the top of the page: Intuition (a short summary of each section, without equations), Mechanism (the default, with worked numbers for one group and its photographs), or Research (adds the derivation of a selection score, a theory of easy and hard examples, and the limits of random skipping with a weight). Closed boxes hold further examples and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture is the fifth of the series. It uses the units of cost and the kinds of pretraining from Lecture 1, and recalls them where they are needed.*
+Text in square brackets, such as [Abbas et al. 2023, Section 4.2 Extreme semantic redundancy at web-scale], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture asks how a pretraining run can do with fewer images, and when the choice of the images is worth its cost. The lecture is the fifth of the series. It uses the units of cost and the kinds of pretraining from Lecture 1, and recalls them where they are needed.*
 
 ## Introduction
 
@@ -21,9 +22,7 @@ An open DINOv3 model with the same network, a ViT-B/16, exists. This lecture ass
 
 **Outline.** §1 sets up the accounting that all later sections use. §2 removes near-copies once, before the training. §3 asks which mixture of images a collection should have. §4 chooses images anew at each step with the help of a second network, and §5 skips images at random and gives the others more weight. §6 turns to images that replace photographs: distilled sets, drawings from formulas, and pictures from a generator.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Compare every method that selects images with two alternatives that need no method: the same number of images chosen at random, and a shorter run on all images.
+**To remember.** Compare every method that selects images with two alternatives that need no method: the same number of images chosen at random, and a shorter run on all images.
 
 ## 1. The price of a selection
 
@@ -47,15 +46,29 @@ The first term is the ordinary run, and the bracket is the run with selection. M
 
 To judge the similarity of images, a pretrained network has to turn each of them into an embedding, a list of numbers that is similar for images with similar content. This needs one forward pass for each image, and nothing is trained.
 
-**The group’s selection before the training.** One epoch of MAE on 10 million images takes 1.46 GPU-hours. One epoch of MAE for the group \| Work for one image: 57.4 GFLOP (see Lecture 1 §3) \| 10 million images: 5.74 × 10¹⁷ FLOP \| One GPU-hour: 35% of 312 TFLOP/s × 3,600 s = 3.93 × 10¹⁷ FLOP \| 5.74 ÷ 3.93 = 1.46 GPU-hours, and 300 epochs take 438 An embedding of all images with a pretrained ViT-B/16 takes 0.9 GPU-hours, or about 0.6 epochs. Embedding of 10 million images \| One forward pass of ViT-B/16 with all 196 patches and the class token: 34.9 GFLOP \| 10 million images: 3.49 × 10¹⁷ ÷ 3.93 × 10¹⁷ = 0.89 GPU-hours \| 0.89 ÷ 1.46 = 0.6 epochs It costs less than an MAE epoch because it has no backward pass and no decoder, although it sees all tokens. Grouping the embeddings and comparing them adds about 2.5 GPU-hours, if we scale the hours that one study reports for 440 million images. Grouping and comparing, scaled from 440 million images \| 110.3 GPU-hours × 10 ÷ 440 = 2.5 GPU-hours \| Assumes that the time grows in proportion to the number of images
+**The group’s selection before the training.** One epoch of MAE on 10 million images takes 1.46 GPU-hours. An embedding of all images with a pretrained ViT-B/16 takes 0.9 GPU-hours, or about 0.6 epochs. It costs less than an MAE epoch because it has no backward pass and no decoder, although it sees all tokens. Grouping the embeddings and comparing them adds about 2.5 GPU-hours, if we scale the hours that one study reports for 440 million images.
 
-Together this is about 3.4 GPU-hours. If half of the images can go and the number of epochs stays at 300, the run falls from 438 to 219 GPU-hours, and about 216 are saved. Work saved with half of the images \| 300 epochs on 5 million images: 438 ÷ 2 = 219 GPU-hours \| Preparation: 0.9 + 2.5 = 3.4 GPU-hours \| 438 − 219 − 3.4 = 216 GPU-hours That half can go is an assumption. §2 shows how the group would measure the share. The 216 GPU-hours depend on it, but the decision hardly does: the preparation is already paid if 0.8% of the images leave. Smallest share that pays for the preparation \| 3.4 ÷ 438 = 0.8% All hours assume the used share of the peak of 35% (see Lecture 1 §4), and that images are loaded as fast as the GPU processes them.
+> **Calculation.** One epoch of MAE for the group: Work for one image: 57.4 GFLOP (see Lecture 1 §3); 10 million images: 5.74 × 10¹⁷ FLOP; One GPU-hour: 35% of 312 TFLOP/s × 3,600 s = 3.93 × 10¹⁷ FLOP; 5.74 ÷ 3.93 = 1.46 GPU-hours, and 300 epochs take 438
 
-The reason for this small threshold is the repetition. Each image that is left out saves 300 training passes, while the preparation costs about 2.3 passes for each image of the collection, whether it leaves or stays. The threshold rises for a run with few epochs. With a single epoch over a very large collection, the group’s preparation would cost more than twice the training itself. Preparation compared with a single epoch \| 3.4 ÷ 1.46 = 2.3
+> **Calculation.** Embedding of 10 million images: One forward pass of ViT-B/16 with all 196 patches and the class token: 34.9 GFLOP; 10 million images: 3.49 × 10¹⁷ ÷ 3.93 × 10¹⁷ = 0.89 GPU-hours; 0.89 ÷ 1.46 = 0.6 epochs
+
+> **Calculation.** Grouping and comparing, scaled from 440 million images: 110.3 GPU-hours × 10 ÷ 440 = 2.5 GPU-hours; Assumes that the time grows in proportion to the number of images
+
+Together this is about 3.4 GPU-hours. If half of the images can go and the number of epochs stays at 300, the run falls from 438 to 219 GPU-hours, and about 216 are saved. That half can go is an assumption. §2 shows how the group would measure the share. The 216 GPU-hours depend on it, but the decision hardly does: the preparation is already paid if 0.8% of the images leave. All hours assume the used share of the peak of 35% (see Lecture 1 §4), and that images are loaded as fast as the GPU processes them.
+
+> **Calculation.** Work saved with half of the images: 300 epochs on 5 million images: 438 ÷ 2 = 219 GPU-hours; Preparation: 0.9 + 2.5 = 3.4 GPU-hours; 438 − 219 − 3.4 = 216 GPU-hours
+
+> **Calculation.** Smallest share that pays for the preparation: 3.4 ÷ 438 = 0.8%
+
+The reason for this small threshold is the repetition. Each image that is left out saves 300 training passes, while the preparation costs about 2.3 passes for each image of the collection, whether it leaves or stays. The threshold rises for a run with few epochs. With a single epoch over a very large collection, the group’s preparation would cost more than twice the training itself.
+
+> **Calculation.** Preparation compared with a single epoch: 3.4 ÷ 1.46 = 2.3
 
 ### A choice at every step
 
-If the judgement changes with the state of the network, it has to be repeated. A training pass costs about three forward passes, one forward and a backward pass that is about twice as expensive (see Lecture 1 §3). The study in §4 counts in the same way [Evans et al. 2024, A.4 FLOP calculations for JEST / Flexi-JEST]. Suppose that five candidates are judged for each image that is trained on. The five forward passes and the training pass share one forward pass, because the chosen image has already been computed. The step then costs (3 + 5 − 1) ÷ 3 = 2.33 ordinary steps. A step with five candidates for each trained image \| In forward passes of the network: 3 for training, 5 for judging, 1 shared \| (3 + 5 − 1) ÷ 3 = 2.33 \| 10 times fewer steps: 10 ÷ 2.33 = 4.3 times less work Ten times fewer steps are therefore 4.3 times less work and not ten.
+If the judgement changes with the state of the network, it has to be repeated. A training pass costs about three forward passes, one forward and a backward pass that is about twice as expensive (see Lecture 1 §3). The study in §4 counts in the same way [Evans et al. 2024, A.4 FLOP calculations for JEST / Flexi-JEST]. Suppose that five candidates are judged for each image that is trained on. The five forward passes and the training pass share one forward pass, because the chosen image has already been computed. The step then costs (3 + 5 − 1) ÷ 3 = 2.33 ordinary steps. Ten times fewer steps are therefore 4.3 times less work and not ten.
+
+> **Calculation.** A step with five candidates for each trained image: In forward passes of the network: 3 for training, 5 for judging, 1 shared; (3 + 5 − 1) ÷ 3 = 2.33; 10 times fewer steps: 10 ÷ 2.33 = 4.3 times less work
 
 | When images are judged                             | Example                            | Cost of a step, $\alpha$ | Paid once, $C_0$                                               | Saves work if                                                                           |
 |:---------------------------------------------------|:-----------------------------------|------------------------:|:-----------------------------------------------------------------|:----------------------------------------------------------------------------------------|
@@ -69,7 +82,7 @@ The table shows only the work. It does not say which row gives the better encode
 
 The accounting has an uncomfortable consequence. If half of the images are left out and the epochs stay the same, half of the work is saved, whichever half it is. A random half would save the same and need no embedding. A run over all images with half of the epochs would save the same as well. The work saved is thus no evidence for a method. The evidence is the accuracy at equal work, compared with these two alternatives. Of the studies in this lecture several report the first comparison, and we found none that reports the second for the removal of near-copies.
 
-A selection made once before a long run, with embeddings from a public network, is almost free, so do not ask first what it costs. Ask how much better the result is than with a random choice of the same size. For a selection at every step, multiply the number of steps by the cost of a step before you believe a speedup.
+**To remember.** A selection made once before a long run, with embeddings from a public network, is almost free, so do not ask first what it costs. Ask how much better the result is than with a random choice of the same size. For a selection at every step, multiply the number of steps by the cost of a step before you believe a speedup.
 
 ## 2. Near-copies
 
@@ -86,9 +99,13 @@ The method of this study is known as SemDeDup. It has four steps, which follow o
 3.  **Compare.** Within each group, the similarity of all pairs is computed. It is the cosine similarity, which is 1 for embeddings that point in the same direction. A pair counts as near-copies if the similarity exceeds a chosen threshold [Abbas et al. 2023, Section 3 SemDeDup, ‘Defining and identifying semantic duplicates’]. The study itself states the threshold as a distance, 1 minus the similarity [Abbas et al. 2023, Section 4 SemDeDup on LAION], so that a larger value removes more images.
 4.  **Keep one.** Of each set of near-copies one image stays. Which one matters little: keeping a random member or the most unusual one gave the same accuracy [Abbas et al. 2023, Table 3].
 
-The second step makes the third affordable for very large collections. Among 440 million images there are 1.9 × 10¹⁷ comparisons if each image is compared with each. With 50,000 groups of equal size, only the comparisons within the groups remain, 3.9 × 10¹². Number of comparisons \| All pairs: (4.4 × 10⁸)² = 1.9 × 10¹⁷ \| 50,000 equal groups of 8,800 images: 1.94 × 10¹⁷ ÷ 50,000 = 3.9 × 10¹² The number falls by the number of groups. The study counted 4.6 × 10¹² [Abbas et al. 2023, Section 3 SemDeDup, ‘Clustering to reduce computation’], because real groups are unequal and large groups cost more than proportionally. The price of the shortcut is that near-copies in different groups are missed. By an estimate of the authors on part of the data, the method still found about nine of ten [Abbas et al. 2023, Table A1].
+The second step makes the third affordable for very large collections. Among 440 million images there are 1.9 × 10¹⁷ comparisons if each image is compared with each. With 50,000 groups of equal size, only the comparisons within the groups remain, 3.9 × 10¹². The number falls by the number of groups. The study counted 4.6 × 10¹² [Abbas et al. 2023, Section 3 SemDeDup, ‘Clustering to reduce computation’], because real groups are unequal and large groups cost more than proportionally. The price of the shortcut is that near-copies in different groups are missed. By an estimate of the authors on part of the data, the method still found about nine of ten [Abbas et al. 2023, Table A1].
 
-For the 10 million photographs of the group, the shortcut is not even needed. All pairs would take about 0.4 GPU-hours, less than the 2.5 that §1 takes over from the study. All pairs for the group \| 10 million images, each with each: 10¹⁴ comparisons \| 768 numbers in each embedding, two operations for each: 1.54 × 10¹⁷ FLOP \| 1.54 ÷ 3.93 = 0.39 GPU-hours, if the GPU reaches the same share of its peak
+> **Calculation.** Number of comparisons: All pairs: (4.4 × 10⁸)² = 1.9 × 10¹⁷; 50,000 equal groups of 8,800 images: 1.94 × 10¹⁷ ÷ 50,000 = 3.9 × 10¹²
+
+For the 10 million photographs of the group, the shortcut is not even needed. All pairs would take about 0.4 GPU-hours, less than the 2.5 that §1 takes over from the study.
+
+> **Calculation.** All pairs for the group: 10 million images, each with each: 10¹⁴ comparisons; 768 numbers in each embedding, two operations for each: 1.54 × 10¹⁷ FLOP; 1.54 ÷ 3.93 = 0.39 GPU-hours, if the GPU reaches the same share of its peak
 
 The four steps on 2,000 made-up points
 
@@ -96,7 +113,7 @@ Figure 1 carries out the four steps on a pool that we constructed: 2,000 points 
 
 **Figure 1.** Near-copies are found inside the groups with few comparisons. Teal points stay, grey rings are removed, and crosses mark the centres of the 20 groups. The threshold is a distance, as in the study. At the value shown at first, 614 points leave: 600 are copies, and 14 are different points that happen to lie very close. The two bars compare the number of pairs, 4,000,000 for all pairs and 239,696 within the groups. *Try:* raise the threshold to 3 × 10⁻⁴ and see hundreds of different points leave together with the copies. *Simplified:* two dimensions instead of several hundred, and a share of copies that we set ourselves.
 
-The threshold decides what counts as the same. Look at pairs just below and just above it before you remove anything, because a slightly larger distance removes different images as well.
+**To remember.** The threshold decides what counts as the same. Look at pairs just below and just above it before you remove anything, because a slightly larger distance removes different images as well.
 
 Unequal groups, settings, and what the study measured beside ImageNet
 
@@ -106,7 +123,7 @@ The settings mattered little in these tests. With 70,000, 50,000, or 10,000 grou
 
 On six test sets that differ from the training data, the average rose slightly when 37% of the images were removed and was equal when half were removed [Abbas et al. 2023, Section 4.4 Training on semantically deduplicated data improves efficiency].
 
-In this study the number of groups and the choice of the public network changed the result by about half a point or less. Spend the effort on the threshold and on the question of how much to remove.
+**To remember.** In this study the number of groups and the choice of the public network changed the result by about half a point or less. Spend the effort on the threshold and on the question of how much to remove.
 
 ### Similarity against chance
 
@@ -116,7 +133,9 @@ Now the comparison that §1 asks for. The appendix of the study reports the same
 
 **Figure 2.** Choosing by similarity loses less accuracy than chance. On ImageNet the distance is widest at about half of the images and small at 80%. Zero-shot accuracy on ImageNet of CLIP networks with a ViT-B/16, trained for 32 epochs on part of LAION-440M. Teal: near-copies removed. Grey: images left out at random. The dashed line marks the training on all images. Values from Table A4 of Abbas et al. 2023. *Try:* move the marker to 60%, where only the random choice was trained, and compare it with the cleaned half at 50%. *Simplified:* the paper reports no spread between runs.
 
-At 40% of the images kept, the accuracy is 66.9% after the removal of near-copies and 64.8% with random choice [Abbas et al. 2023, Table A4]. The advantage is 2.1 points. At 80% it is 0.5 points, and at 20% it is 1.4. Advantage over random choice, in percentage points \| 20% kept: 60.24 − 58.86 = 1.4 \| 40% kept: 66.90 − 64.82 = 2.1 \| 80% kept: 68.80 − 68.29 = 0.5 These are the only three shares at which both were trained. Near 60% the distance is wider still: a random 60% gave 66.1% [Abbas et al. 2023, Table A4], less than the 68.3% of the cleaned half.
+At 40% of the images kept, the accuracy is 66.9% after the removal of near-copies and 64.8% with random choice [Abbas et al. 2023, Table A4]. The advantage is 2.1 points. At 80% it is 0.5 points, and at 20% it is 1.4. These are the only three shares at which both were trained. Near 60% the distance is wider still: a random 60% gave 66.1% [Abbas et al. 2023, Table A4], less than the 68.3% of the cleaned half.
+
+> **Calculation.** Advantage over random choice, in percentage points: 20% kept: 60.24 − 58.86 = 1.4; 40% kept: 66.90 − 64.82 = 2.1; 80% kept: 68.80 − 68.29 = 0.5
 
 Other test sets, and a second collection
 
@@ -124,21 +143,25 @@ The distance to a random choice depends on the test. On the average of 24 test s
 
 On LAION-233M, a collection that had not been filtered before, the distance on ImageNet was similar, 2.3 points: 63.6% against 61.3% at 55% kept, and 64.6% with all images [Abbas et al. 2023, Figure A6].
 
-An advantage that shrinks on one test can stay on the average of many. Compare with a random choice on the test that is closest to your task.
+**To remember.** An advantage that shrinks on one test can stay on the average of many. Compare with a random choice on the test that is closest to your task.
 
 What the study does not show is the second alternative, a shorter run on all images. It does show the opposite case. When the network trained on the cleaned half for as many steps as the ordinary run, it reached 68.9 instead of 68.7% [Abbas et al. 2023, Table A6]. At equal work the cleaned collection was therefore hardly better in this test. With three quarters of the steps the cleaned half reached 69.2% [Abbas et al. 2023, Table 4], more than with all steps. Differences of a few tenths of a point thus have no clear order here, in agreement with the limit of Lecture 1 §2. After the cleaning the run could be shortened, by a quarter without a loss and by half with a small one. Whether it could have been shortened as much without the cleaning was not tested.
 
-The search itself was cheap, as the calculation of §1 leads one to expect. It took 110 GPU-hours against 11,541 for the training [Abbas et al. 2023, Table 5], about 1%. Cost of the search \| 110.3 ÷ 11,541 = 0.96% \| The paper prints 0.0091 for this ratio The hours cover grouping and comparing [Abbas et al. 2023, Table A2]. The computation of the embeddings is not listed.
+The search itself was cheap, as the calculation of §1 leads one to expect. It took 110 GPU-hours against 11,541 for the training [Abbas et al. 2023, Table 5], about 1%. The hours cover grouping and comparing [Abbas et al. 2023, Table A2]. The computation of the embeddings is not listed.
+
+> **Calculation.** Cost of the search: 110.3 ÷ 11,541 = 0.96%; The paper prints 0.0091 for this ratio
 
 All of these results concern training with captions. For training on images alone, DINOv2 removed near-copies as well, but together with other steps of its preparation [Oquab et al. 2023, Figure 3], so that the effect of this step alone is not known (§3).
 
-In the one study that compared, removing near-copies was better than chance by 0.5 to 2.1 points on ImageNet with its main collection, and by 2.3 with a second one. The small end of this range is too small to be certain after single runs. For training on images alone the advantage is unknown, so measure it on your own task.
+**To remember.** In the one study that compared, removing near-copies was better than chance by 0.5 to 2.1 points on ImageNet with its main collection, and by 2.3 with a second one. The small end of this range is too small to be certain after single runs. For training on images alone the advantage is unknown, so measure it on your own task.
 
 ### The share of near-copies in the group’s photographs
 
 The numbers above come from web images and cannot be transferred to a camera in a forest. §1 assumed that half of the 10 million photographs can go. The group can measure this before it decides, but two obvious ways lead to wrong numbers.
 
-**The first wrong way is a small random part of the collection.** If the group takes 1% of the photographs at random and searches for pairs in it, it misses most of them, because each partner of a photograph is in the sample only with a probability of 1%. Pairs and small sets stay invisible, and only sets of hundreds show themselves. Chance to find a partner in a sample of 1% \| Set of 2: 1% \| Set of 200: 1 − 0.99¹⁹⁹ = 86% The remedy is to draw the *questions* at random and to search for the answers in the whole collection. The group draws 1,000 photographs and compares each with all 10 million embeddings, which are 10¹⁰ comparisons and thus few for a GPU. If the cameras store place and time, it is enough to compare each photograph with those of the same camera.
+**The first wrong way is a small random part of the collection.** If the group takes 1% of the photographs at random and searches for pairs in it, it misses most of them, because each partner of a photograph is in the sample only with a probability of 1%. Pairs and small sets stay invisible, and only sets of hundreds show themselves. The remedy is to draw the *questions* at random and to search for the answers in the whole collection. The group draws 1,000 photographs and compares each with all 10 million embeddings, which are 10¹⁰ comparisons and thus few for a GPU. If the cameras store place and time, it is enough to compare each photograph with those of the same camera.
+
+> **Calculation.** Chance to find a partner in a sample of 1%: Set of 2: 1%; Set of 200: 1 − 0.99¹⁹⁹ = 86%
 
 **The second wrong way is to count the photographs that have a near-copy.** A pair consists of two such photographs, but only one of them can go. If a photograph belongs to a set of $g$ near-copies, itself included, then one of $g$ stays. Averaged over the photographs that were drawn, the share that can go is
 
@@ -146,25 +169,33 @@ $$
 \text{share that can go} = 1 - \text{mean of } \tfrac{1}{g}.
 $$
 
-**A small count by hand.** Suppose that five photographs were drawn, with sets of 1, 1, 2, 4, and 10 members. The two single ones stay completely, of the others 1/2, 1/4, and 1/10 stay. The mean is 0.57, so 43% can go, although 60% of the drawn photographs have a near-copy. Share that can go in the small sample \| Mean of 1/g: (1 + 1 + 1/2 + 1/4 + 1/10) ÷ 5 = 0.57 \| 1 − 0.57 = 43% \| With a near-copy: 3 of 5 = 60% With 1,000 instead of five photographs the uncertainty is at most about 3 percentage points. Uncertainty with 1,000 photographs \| The largest standard deviation of a value between 0 and 1 is 0.5 \| 1.96 × 0.5 ÷ √1,000 = 3.1%, for an interval of 95% These set sizes are invented. The group has to find its own.
+**A small count by hand.** Suppose that five photographs were drawn, with sets of 1, 1, 2, 4, and 10 members. The two single ones stay completely, of the others 1/2, 1/4, and 1/10 stay. The mean is 0.57, so 43% can go, although 60% of the drawn photographs have a near-copy. With 1,000 instead of five photographs the uncertainty is at most about 3 percentage points. These set sizes are invented. The group has to find its own.
+
+> **Calculation.** Share that can go in the small sample: Mean of 1/g: (1 + 1 + 1/2 + 1/4 + 1/10) ÷ 5 = 0.57; 1 − 0.57 = 43%; With a near-copy: 3 of 5 = 60%
+
+> **Calculation.** Uncertainty with 1,000 photographs: The largest standard deviation of a value between 0 and 1 is 0.5; 1.96 × 0.5 ÷ √1,000 = 3.1%, for an interval of 95%
 
 The formula assumes closed sets, in which each member resembles each other one. Long series form chains instead: the first photograph resembles the second and the second the third, but the first does not resemble the third. For series, the estimate is therefore only a first look. The group should run the removal itself, which takes a few GPU-hours, and count what remains for each camera.
 
 How much of a chain stays
 
-If each of 100 photographs resembles only its neighbours, the formula lets 34% stay. A program that keeps an image if it resembles none of those already kept lets 50% stay, and one that removes every image with an earlier near-copy lets 1% stay. A chain of 100 similar photographs \| Formula: (98 × 1/3 + 2 × 1/2) ÷ 100 = 34% \| Every second one is kept: 50% \| Only the first is kept: 1% The rule of the program thus matters as much as the threshold.
+If each of 100 photographs resembles only its neighbours, the formula lets 34% stay. A program that keeps an image if it resembles none of those already kept lets 50% stay, and one that removes every image with an earlier near-copy lets 1% stay. The rule of the program thus matters as much as the threshold.
 
-For a series, state the rule by which images are removed. The same threshold can leave half of a chain or a single image.
+> **Calculation.** A chain of 100 similar photographs: Formula: (98 × 1/3 + 2 × 1/2) ÷ 100 = 34%; Every second one is kept: 50%; Only the first is kept: 1%
+
+**To remember.** For a series, state the rule by which images are removed. The same threshold can leave half of a chain or a single image.
 
 Two further points are our own reasoning and not measured results. The first concerns the threshold, which needs as much care as the share. A camera photographs the same background thousands of times, and an animal may fill only a few patches. The embedding of a public network describes mainly what fills the image. Two photographs of the same clearing, one with a small deer at the edge and one without, can therefore lie closer together than two photographs of the same deer. A removal by similarity could then delete the animals and keep the clearing. To check this, the group collects about a hundred pairs with and without an animal from the same camera and looks at which threshold they would be merged.
 
 The second is whether the photographs of a series are superfluous at all. Ten pictures of a deer that turns are ten natural views, with changes of posture and light that views cut from a single picture do not contain. Only a comparison with a random part can tell whether the training profits from them.
 
-**The group’s test.** Suppose that the removal has shown that about half can go. Before the long run the group compares three short ones with equal work, 15 epochs of all images each: all photographs for 15 epochs, a random half for 30 epochs, and the cleaned half for 30 epochs. If another share can go, the random part gets the size of the cleaned one, and the epochs are adjusted. Three runs of each kind, as Lecture 1 §2 advises, show how much chance contributes. The nine runs take about 200 GPU-hours, 15% of the week. Cost of the short test \| One run: 15 × 1.46 = 22 GPU-hours, and 30 epochs of half the images are the same \| Three kinds, three runs each: 9 × 21.9 = 197 GPU-hours \| 197 ÷ 1,344 = 15% The encoders are compared on a small labelled set from cameras that do not occur in the training. Photographs of the same camera on both sides would reward the memory of a place.
+**The group’s test.** Suppose that the removal has shown that about half can go. Before the long run the group compares three short ones with equal work, 15 epochs of all images each: all photographs for 15 epochs, a random half for 30 epochs, and the cleaned half for 30 epochs. If another share can go, the random part gets the size of the cleaned one, and the epochs are adjusted. Three runs of each kind, as Lecture 1 §2 advises, show how much chance contributes. The nine runs take about 200 GPU-hours, 15% of the week. The encoders are compared on a small labelled set from cameras that do not occur in the training. Photographs of the same camera on both sides would reward the memory of a place.
+
+> **Calculation.** Cost of the short test: One run: 15 × 1.46 = 22 GPU-hours, and 30 epochs of half the images are the same; Three kinds, three runs each: 9 × 21.9 = 197 GPU-hours; 197 ÷ 1,344 = 15%
 
 A short test can rank the three differently from a long run. The group should therefore accept the cleaned half only if its advantage is clearly larger than the difference between equal runs, and otherwise prefer the simplest choice.
 
-To estimate how much can go, draw photographs at random, search for the partners of each in the whole collection, and average 1/g. In long series this is only a first look, so count what the removal really leaves. Then test the threshold on pairs that differ only in the detail that matters for your task.
+**To remember.** To estimate how much can go, draw photographs at random, search for the partners of each in the whole collection, and average 1/g. In long series this is only a first look, so count what the removal really leaves. Then test the threshold on pairs that differ only in the detail that matters for your task.
 
 ## 3. The composition of a collection
 
@@ -176,7 +207,9 @@ Near-copies are one kind of repetition. Another remains when they are gone. A we
 
 One study tested the effect directly. It took ImageNet, whose classes have about the same size, and made it uneven in several degrees, so that a few classes held most of the images. A network trained without labels then reached 82.7% with a linear classifier on the even version, and 79.0, 74.2, and 57.0% as the imbalance grew [Vo et al. 2024, Table 2]. Real collections have no classes, so groups of similar embeddings take their place, as in §2. Each group may give at most a fixed number of images, the quota. Groups that are smaller than the quota give all they have. The quota is chosen so that the total comes as close as possible to the wanted size [Vo et al. 2024, Section 3.3 Rebalancing datasets with hierarchical k-means, ‘Sampling from hierarchical k…].
 
-An example: six groups hold 900, 500, 300, 150, 100, and 50 images, and 600 are wanted. With a quota of 112, the first four groups give 112 each and the last two give everything, together 598. A quota for 600 images \| Quota 112: 4 × 112 + 100 + 50 = 598 \| Quota 113: 4 × 113 + 100 + 50 = 602, equally close, and we take the smaller \| Random choice, first and last group: 600 × 900 ÷ 2,000 = 270, 600 × 50 ÷ 2,000 = 15 A random choice of 600 would contain 270 images of the first group and 15 of the last. Figure 3 shows the two results beside the original collection.
+An example: six groups hold 900, 500, 300, 150, 100, and 50 images, and 600 are wanted. With a quota of 112, the first four groups give 112 each and the last two give everything, together 598. A random choice of 600 would contain 270 images of the first group and 15 of the last. Figure 3 shows the two results beside the original collection.
+
+> **Calculation.** A quota for 600 images: Quota 112: 4 × 112 + 100 + 50 = 598; Quota 113: 4 × 113 + 100 + 50 = 602, equally close, and we take the smaller; Random choice, first and last group: 600 × 900 ÷ 2,000 = 270, 600 × 50 ÷ 2,000 = 15
 
 **Figure 3.** A quota makes the common subjects smaller and keeps the rare ones. Left: 2,000 made-up images in six groups, A to F. Middle: 600 images chosen at random keep the proportions. Right: 600 images with a quota for each group. *Try:* lower the wanted size to 300, and the quota falls below the size of group E. *Simplified:* the groups are the true subjects. In a real collection they have to be found by grouping the embeddings, which is never exact.
 
@@ -188,7 +221,7 @@ The remedy is to group the centres again, each level grouping the centres of the
 
 DINOv3 applied this to about 17 billion images from public posts, with five levels between 200 million and 25,000 groups [Siméoni et al. 2025, Section 3.1 Data Preparation, ‘Data Collection and Curation’]. The balanced part kept 1.7 billion [Siméoni et al. 2025, Section 3.1 Data Preparation, ‘Data Collection and Curation’]. Two further parts were added: images that resemble chosen reference collections [Siméoni et al. 2025, Section 3.1 Data Preparation, ‘Data Collection and Curation’], and public collections as they are, so that every tenth batch came from ImageNet-1K alone [Siméoni et al. 2025, Section 3.1 Data Preparation, ‘Data Sampling’].
 
-Before you set a quota for each group, look at how many groups show the same common subject. Several groups for one subject multiply its quota.
+**To remember.** Before you set a quota for each group, look at how many groups show the same common subject. Several groups for one subject multiply its quota.
 
 ### What a chosen collection changed in DINOv2 and DINOv3
 
@@ -211,11 +244,13 @@ Text in images: when the mixture decides what is learned
 
 Web-SSL gives the clearest case in which the mixture changes the ability and not only its level (Fan et al. 2025). From two billion web images, a small language model that also reads images [Fan et al. 2025, Appendix A Implementation Details, ‘Text filtering’] kept only those that contain text, which left half of the images, and a stricter version that asked for charts, tables, or documents left 1.3% [Fan et al. 2025, Section 4 Scaling Analysis and Findings]. A network with two billion parameters was trained on images alone and then connected to a language model. Together they answered questions on text and charts better by 6.4 percentage points with the lighter filter [Fan et al. 2025, Section 4 Scaling Analysis and Findings] and by 13.6 with the stricter one, which lost 2.1 points on general questions [Fan et al. 2025, Table 2]. All runs saw two billion images, the filtered ones several times. The filter saved storage and no training work, and its own pass over all two billion images comes in addition. The training used no text, but the model that chose the images had learned from text.
 
-If a task needs something that is rare in the collection, such as text or small animals, raise its share before you enlarge the network.
+**To remember.** If a task needs something that is rare in the collection, such as text or small animals, raise its share before you enlarge the network.
 
 ### Few images often, or many images once
 
-A group with a fixed budget can show its network a small collection many times or a large one few times. One study compared this at equal numbers of steps (Koppula et al. 2022). A ViT-B/16 was trained with four self-supervised methods for 250,000 steps [Koppula et al. 2022, Table 1] on five collections, which reach from 118,000 images (COCO) to 1.6 billion (ALIGN). The encoder was then fine-tuned to segment scenes. With 4,096 images in each step, as all methods except DINO had, a run processes about a billion images. ImageNet-1K is then seen about 800 times, COCO almost 9,000 times, and ALIGN not even once completely. How often a collection is seen \| 250,000 steps × 4,096 images = 1.02 billion \| ImageNet-1K, 1.28 million: 800 times \| COCO, 118,000: 8,678 times \| ALIGN, 1.6 billion: 0.64 times
+A group with a fixed budget can show its network a small collection many times or a large one few times. One study compared this at equal numbers of steps (Koppula et al. 2022). A ViT-B/16 was trained with four self-supervised methods for 250,000 steps [Koppula et al. 2022, Table 1] on five collections, which reach from 118,000 images (COCO) to 1.6 billion (ALIGN). The encoder was then fine-tuned to segment scenes. With 4,096 images in each step, as all methods except DINO had, a run processes about a billion images. ImageNet-1K is then seen about 800 times, COCO almost 9,000 times, and ALIGN not even once completely.
+
+> **Calculation.** How often a collection is seen: 250,000 steps × 4,096 images = 1.02 billion; ImageNet-1K, 1.28 million: 800 times; COCO, 118,000: 8,678 times; ALIGN, 1.6 billion: 0.64 times
 
 | Method |                COCO, 118,000 images | ImageNet-1K, 1.3 million | ImageNet-21K with ImageNet-1K, 15 million | JFT, 302 million | ALIGN, 1.6 billion |
 |:-------|------------------------------------:|-------------------------:|------------------------------------------:|-----------------:|-------------------:|
@@ -232,11 +267,11 @@ What was not quite equal in this comparison
 
 For MAE the share of hidden tokens was chosen for each collection [Koppula et al. 2022, A.5 Profiling of MAE], and only COCO departed from the usual three quarters, with 65% hidden, so that its run needed somewhat more work. DINO was trained with smaller batches, and its number of steps seems to differ between the collections, so its row is the least certain.
 
-Equal steps are not always equal work. Look for settings that were chosen for each collection.
+**To remember.** Equal steps are not always equal work. Look for settings that were chosen for each collection.
 
 **For the group** this is encouraging. It does not have to collect more photographs to fill its week. 300 epochs on 5 million images are 1.5 billion images processed, somewhat more than in this study. Whether 5 million photographs from a limited number of places offer as much variety as 1.3 million of ImageNet is another matter, and only a test on its own task can tell.
 
-A larger collection is not automatically a better one at a fixed budget. In one study at equal steps, judged by fine-tuning, MAE lost little even with a hundred thousand images. Spend the effort on the variety of the images and on their match with the task before you spend it on their number.
+**To remember.** A larger collection is not automatically a better one at a fixed budget. In one study at equal steps, judged by fine-tuning, MAE lost little even with a hundred thousand images. Spend the effort on the variety of the images and on their match with the task before you spend it on their number.
 
 ## 4. Selection during training
 
@@ -276,15 +311,19 @@ Figure 4 applies the three rules to the made-up collection of §2, in which the 
 
 **Figure 4.** The difference of two losses avoids wrong labels, which a selection by loss prefers. Each point is an image at its loss under the reference (horizontal) and under the learner (vertical). Magenta: the 100 images with wrong labels. Ochre rings: the 200 images that the rule selects. At the start, selection by loss takes all 100 wrong labels, and the difference takes none. *Try:* change the rule and step through the epochs. *Simplified:* the course of the losses is constructed, so the figure shows how the rules act and is no evidence that they work.
 
-Look at what a rule selects before you look at its accuracy. A few dozen selected images show at once whether it collects wrong labels.
+**To remember.** Look at what a rule selects before you look at its accuracy. A few dozen selected images show at once whether it collects wrong labels.
 
 ### Steps saved and work saved
 
 On the clothing photographs, a collection called Clothing-1M, the learner was a ResNet-50 and the reference a smaller ResNet-18, trained on a tenth of the data [Mindermann et al. 2022, Section 4.2 Cheap Irreducible Loss Models & Robustness, ‘Irreducible loss models without…]. This tenth was taken from the images of the learner [Mindermann et al. 2022, Section 4 Experiments, ‘Datasets’]. The learner did not start from nothing, but from weights trained on ImageNet [Mindermann et al. 2022, Section 4 Experiments, ‘Models and hyperparameters’], so the experiment is a fine-tuning and not a pretraining. In each step a tenth of the candidates was used. The learner needed 2 epochs for the best accuracy that a random choice reached within 50, and ended higher, at 72 instead of 70% [Mindermann et al. 2022, Section 4.4 Speedup, ‘Speedup on large web-scraped data’]. In steps this is up to 25 times less. Averaged over five networks, with 40 runs in all by our reading [Mindermann et al. 2022, Section 3 Reducible Holdout Loss Selection, ‘Deriving a tractable selection function’], the reduction was 18 times [Mindermann et al. 2022, Section 4.4 Speedup, ‘Speedup on large web-scraped data’].
 
-Now the work. The authors charge a third of a training step for each candidate that is judged [Mindermann et al. 2022, Section 3 Reducible Holdout Loss Selection, ‘Simple parallelized selection’], counted for each image that is trained on. With ten candidates, a step costs 1 + 10/3 = 4.33 ordinary steps, which leaves at most 5.8 of the 25 times. RHO-LOSS, work for each step \| 1 + 10 ÷ 3 = 4.33 ordinary steps \| At most 50 ÷ 2 = 25 times fewer steps: 25 ÷ 4.33 = 5.8 The authors’ own count, which includes the training of the reference, is 2.7 times less work [Mindermann et al. 2022, Section 4.4 Speedup, ‘Speedup on large web-scraped data’]. They note that their program was built to save time and not work [Mindermann et al. 2022, Section 4.4 Speedup, ‘Speedup on large web-scraped data’]: the judging can run on additional GPUs beside the training. A group whose limit is the number of GPU-hours gains nothing from that.
+Now the work. The authors charge a third of a training step for each candidate that is judged [Mindermann et al. 2022, Section 3 Reducible Holdout Loss Selection, ‘Simple parallelized selection’], counted for each image that is trained on. With ten candidates, a step costs 1 + 10/3 = 4.33 ordinary steps, which leaves at most 5.8 of the 25 times. The authors’ own count, which includes the training of the reference, is 2.7 times less work [Mindermann et al. 2022, Section 4.4 Speedup, ‘Speedup on large web-scraped data’]. They note that their program was built to save time and not work [Mindermann et al. 2022, Section 4.4 Speedup, ‘Speedup on large web-scraped data’]: the judging can run on additional GPUs beside the training. A group whose limit is the number of GPU-hours gains nothing from that.
 
-A second study carried the idea to training with images and captions, where the network learns which caption belongs to which image (Evans et al. 2024). The method is called JEST. Its strongest version, JEST++, trained a ViT-B/16 on 4 billion examples of the web collection WebLI and was compared with a network trained by the usual method on 40 billion. It used a tenth of the examples and 23% of the work [Evans et al. 2024, Table 1] and was equal or better on the four measures. The calculation of §1 explains the difference between the two numbers: 2.33 times the cost for each example, times a tenth. The training of the reference on 5 billion examples [Evans et al. 2024, Table 5] is not in the 23%, and neither are its passes over the candidates. If one of its examples costs as much as an ordinary one of the learner, the saving falls from 4.3 to 1.9 times when both are counted. A reference that serves several runs is trained only once. JEST++ with the training of its second network \| In billions of forward passes: ordinary training 40 × 3 = 120 \| JEST++: 4 × 7 = 28, so 120 ÷ 28 = 4.3 \| Second network: 5 × 3 = 15, so 120 ÷ (28 + 15) = 2.8 \| With its passes over five candidates for each image: 4 × 12 = 48, so 120 ÷ (48 + 15) = 1.9
+> **Calculation.** RHO-LOSS, work for each step: 1 + 10 ÷ 3 = 4.33 ordinary steps; At most 50 ÷ 2 = 25 times fewer steps: 25 ÷ 4.33 = 5.8
+
+A second study carried the idea to training with images and captions, where the network learns which caption belongs to which image (Evans et al. 2024). The method is called JEST. Its strongest version, JEST++, trained a ViT-B/16 on 4 billion examples of the web collection WebLI and was compared with a network trained by the usual method on 40 billion. It used a tenth of the examples and 23% of the work [Evans et al. 2024, Table 1] and was equal or better on the four measures. The calculation of §1 explains the difference between the two numbers: 2.33 times the cost for each example, times a tenth. The training of the reference on 5 billion examples [Evans et al. 2024, Table 5] is not in the 23%, and neither are its passes over the candidates. If one of its examples costs as much as an ordinary one of the learner, the saving falls from 4.3 to 1.9 times when both are counted. A reference that serves several runs is trained only once.
+
+> **Calculation.** JEST++ with the training of its second network: In billions of forward passes: ordinary training 40 × 3 = 120; JEST++: 4 × 7 = 28, so 120 ÷ 28 = 4.3; Second network: 5 × 3 = 15, so 120 ÷ (28 + 15) = 2.8; With its passes over five candidates for each image: 4 × 12 = 48, so 120 ÷ (48 + 15) = 1.9
 
 On LAION-2B, a public collection, and with a ViT-B/32, the study also set JEST++ beside an ordinary training on the same number of examples, 1.3 billion for both. The zero-shot accuracy on ImageNet was 66.8% with the selection and 57.2% without [Evans et al. 2024, Section 4.5 Comparison to prior art]. This corresponds to the first comparison of §1, the same number of examples without a selection. The work was not equal: if a step again costs 2.33 ordinary ones, the selection used more than twice the work, and its reference is not counted. What an ordinary training would reach with that work is not reported. The selection also had an aid that the ordinary training lacked. The reference of JEST++ learned from about 700 million pairs that had been strictly filtered [Evans et al. 2024, Section 3.3 Efficient scoring and multi-resolution training]. The paper describes this reference in general and does not repeat it for LAION.
 
@@ -298,15 +337,19 @@ Judging becomes cheaper at low resolution. Flexi-JEST divides the candidates int
 
 The often quoted result, the same average performance with 9.9 times less work [Evans et al. 2024, Section 4.3 Synergies between multi-resolution training and online batch selection], is an average of losses and gains. The single measures are given for Flexi-JEST++, the cheap version with the reference of JEST++. It needed 11% of the work and was 0.9 points better on average [Evans et al. 2024, Table 1]. On ImageNet it is worse than the network trained on 40 billion examples, in the zero-shot test 75.8 against [Evans et al. 2024, Table 1] 76.7% [Evans et al. 2024, Table 1] and with ten labelled examples for each class 68.2 against 70.3%. In matching images and captions it is better, 51.2 against 47.4% for finding the image to a caption and 68.0 against 65.2% for finding the caption to an image. JEST++ loses nothing on ImageNet with this network, a ViT-B. With the larger ViT-L it falls behind with ten labelled examples, 75.5 against [Evans et al. 2024, Table 1] 77.1% [Evans et al. 2024, Table 1].
 
-“Same average performance” can hide a loss on the task that you need. Read the single measures.
+**To remember.** “Same average performance” can hide a loss on the task that you need. Read the single measures.
 
 Why 25 times fewer epochs became 2.7 times less work
 
-Two parts of the difference are known. Judging ten candidates makes each step 4.33 times as expensive. The training of the reference and one pass of it over all images add about 0.8 epochs of the large network by our estimate. It takes 50 epochs for a full run, 37 times fewer steps for the reference [Mindermann et al. 2022, Section 3 Reducible Holdout Loss Selection, ‘Deriving a tractable selection function’], and 0.45 for the ratio of the costs of the two networks. RHO-LOSS with its second network, in epochs of the large network \| Training of the second network: 50 ÷ 37 × 0.45 = 0.61 \| One pass of it over all images: 0.45 ÷ 3 = 0.15 \| Learner: 2 × 4.33 = 8.67 \| 50 ÷ (8.67 + 0.61 + 0.15) = 5.3 Together they would leave 5.3 times and not 2.7.
+Two parts of the difference are known. Judging ten candidates makes each step 4.33 times as expensive. The training of the reference and one pass of it over all images add about 0.8 epochs of the large network by our estimate. It takes 50 epochs for a full run, 37 times fewer steps for the reference [Mindermann et al. 2022, Section 3 Reducible Holdout Loss Selection, ‘Deriving a tractable selection function’], and 0.45 for the ratio of the costs of the two networks. Together they would leave 5.3 times and not 2.7.
 
-A possible explanation for the rest lies in the 50 epochs. The study compares with the best accuracy *during* 50 epochs, and the random choice may have reached it earlier. If it did so at about epoch 25, the two numbers agree. Epoch at which the numbers agree \| 2.7 × 9.42 = 25 epochs \| Ratio of the steps: 25 ÷ 2 = 13 The study’s text does not say when it was reached, so this remains our inference. It would mean that the steps fell by about 13 times and not by 25. Another way of counting the work, or a rounded number of epochs, could explain the difference as well.
+> **Calculation.** RHO-LOSS with its second network, in epochs of the large network: Training of the second network: 50 ÷ 37 × 0.45 = 0.61; One pass of it over all images: 0.45 ÷ 3 = 0.15; Learner: 2 × 4.33 = 8.67; 50 ÷ (8.67 + 0.61 + 0.15) = 5.3
 
-“In 2 epochs what the other needs 50 for” often compares with a maximum over the whole curve. Ask at which epoch the comparison run reached its best value.
+A possible explanation for the rest lies in the 50 epochs. The study compares with the best accuracy *during* 50 epochs, and the random choice may have reached it earlier. If it did so at about epoch 25, the two numbers agree. The study’s text does not say when it was reached, so this remains our inference. It would mean that the steps fell by about 13 times and not by 25. Another way of counting the work, or a rounded number of epochs, could explain the difference as well.
+
+> **Calculation.** Epoch at which the numbers agree: 2.7 × 9.42 = 25 epochs; Ratio of the steps: 25 ÷ 2 = 13
+
+**To remember.** “In 2 epochs what the other needs 50 for” often compares with a maximum over the whole curve. Ask at which epoch the comparison run reached its best value.
 
 ### The second network as the new difficulty
 
@@ -318,15 +361,17 @@ The reference need not be small. SigLIP 2, a family of encoders for images and c
 
 The paper that proposed this, ACID, argues that such a selection is a form of distillation, the training of a student with the outputs of a teacher (Udandarao et al. 2024). Its argument is exact for one simpler rule, selection by a low loss of the reference together with a softmax loss [Udandarao et al. 2024, Section 3.2 ACID : A ctive C uration as I mplicit D istillation]. For the loss of SigLIP 2, the appendix offers a bound. By our reading its inequality points the other way, because the exponential of a mean is at most the mean of the exponentials. The training then lowers a lower bound of the distillation loss and not an upper one, so that this case is not established. In its experiments the best reference was larger than the student [Udandarao et al. 2024, Section 4.2 ACID is an effective distillation method, ‘4.2.1 Scaling behaviour’], the opposite of the small reference of RHO-LOSS, and the method helped the smallest students most [Udandarao et al. 2024, Section 4.2 ACID is an effective distillation method, ‘4.2.2 ACID outperforms standard di…]. It also did better than the usual forms of distillation [Udandarao et al. 2024, Section 4.2 ACID is an effective distillation method, ‘4.2.2 ACID outperforms standard di…] in these tests, which compare numbers of examples. The authors restrict their results to training with images and captions [Udandarao et al. 2024, K.1 Limitations].
 
-The cost follows from §1. With two candidates for each trained example, a step costs (3 + 2 − 1) ÷ 3 = 1.33 ordinary steps if the results of the teacher are stored. A step in the last stage of SigLIP 2, teacher stored \| (3 + 2 − 1) ÷ 3 = 1.33 \| Four candidates, for the smaller network: (3 + 4 − 1) ÷ 3 = 2 If they are not, two passes of the larger teacher are added, and SigLIP 2 does not say which it was. The teacher, which had already learned from the general data, had also been trained further on 1 billion filtered examples for this purpose [Tschannen et al. 2025, Section 2.5 Distillation via active data curation]. The paper credits this stage with particularly large gains of the small networks [Tschannen et al. 2025, Section 3.1 Zero-shot classification and retrieval] and shows no run without it. Lecture 2 §3 treats the other forms of distillation and asks when a teacher pays.
+The cost follows from §1. With two candidates for each trained example, a step costs (3 + 2 − 1) ÷ 3 = 1.33 ordinary steps if the results of the teacher are stored. If they are not, two passes of the larger teacher are added, and SigLIP 2 does not say which it was. The teacher, which had already learned from the general data, had also been trained further on 1 billion filtered examples for this purpose [Tschannen et al. 2025, Section 2.5 Distillation via active data curation]. The paper credits this stage with particularly large gains of the small networks [Tschannen et al. 2025, Section 3.1 Zero-shot classification and retrieval] and shows no run without it. Lecture 2 §3 treats the other forms of distillation and asks when a teacher pays.
 
-A selection by a strong teacher is a form of distillation and not a cheap filter. Count the teacher, and ask for the same student trained without the selection.
+> **Calculation.** A step in the last stage of SigLIP 2, teacher stored: (3 + 2 − 1) ÷ 3 = 1.33; Four candidates, for the smaller network: (3 + 4 − 1) ÷ 3 = 2
+
+**To remember.** A selection by a strong teacher is a form of distillation and not a cheap filter. Count the teacher, and ask for the same student trained without the selection.
 
 ### Images without labels
 
 For a network that learns from images alone, the loss would be the error of the reconstruction (MAE) or the disagreement with the moving teacher (DINO type). A photograph has no wrong label, but it can be impossible to reconstruct, for example because leaves in the wind have no predictable pattern. A selection by high loss would then collect leaves. The difference to a reference could help in the same way as above. We found no study that tests this. There is also an obstacle: MAE hides other patches in each epoch, and the two losses are comparable only if both networks see the same patches.
 
-Do not select by high loss alone unless you have checked that high loss means “not yet learned” in your data. For training on images alone, selection with a reference is an open experiment. It should not be the first plan of a group with one week.
+**To remember.** Do not select by high loss alone unless you have checked that high loss means “not yet learned” in your data. For training on images alone, selection with a reference is an open experiment. It should not be the first plan of a group with one week.
 
 #### The reducible holdout loss (research level)
 
@@ -343,7 +388,7 @@ The last term is the same for all candidates. The loss on the separate data ther
 
 Three approximations make the score usable. The models are trained with gradient descent instead of exact inference [Mindermann et al. 2022, Section 3 Reducible Holdout Loss Selection, ‘Deriving a tractable selection function’]. The second loss is taken from a model trained on the separate data alone, so that it has to be computed only once, before the training [Mindermann et al. 2022, Section 3 Reducible Holdout Loss Selection, ‘Deriving a tractable selection function’]. And this model is small. In a test on simple images, the order of the candidates under all three approximations still correlated with that of the best affordable calculation, with a rank correlation of 0.51 [Mindermann et al. 2022, Section 4.1 Impact of Approximations]. This is a moderate agreement. The derivation needs a fixed label for each input, which masked reconstruction and a moving teacher do not offer.
 
-The derivation justifies the difference of the losses only for data from the same source as the later use. If the separate data have wrong labels or another mixture, the score optimises for them.
+**To remember.** The derivation justifies the difference of the losses only for data from the same source as the later use. If the separate data have wrong labels or another mixture, the score optimises for them.
 
 #### Easy or hard examples (research level)
 
@@ -353,7 +398,7 @@ Before a network with labels is trained, should one keep the easy or the hard ex
 
 On ImageNet, with labels and scores that need an expensive training of their own, 80% of the images gave about the result of all [Sorscher et al. 2022, Figure 5], for a ResNet-50 and by whether the right class was among the first five answers. A random choice of 80% lost about one point there, 89.9 against 90.8% [Sorscher et al. 2022, Table 1], and the best scores lost 0.2. One widely used score, called EL2N, is the distance between the predicted probabilities and the label, taken a few epochs into the training [Paul et al. 2021, Section 1.1 Contributions]. On two small collections, CIFAR-10 and CIFAR-100, it allowed half and a quarter of the images to be removed without a loss [Paul et al. 2021, Section 1.1 Contributions]. A score without labels, the distance of an embedding to the nearest group centre, kept up with the best of them until 70 to 80% of ImageNet were left [Sorscher et al. 2022, Section 6 Self-supervised data pruning through a prototypicality metric].
 
-“Keep the hard examples” is advice for clean labels and for data that are still plentiful after the removal. With little data the same theory advises the opposite.
+**To remember.** “Keep the hard examples” is advice for clean labels and for data that are still plentiful after the removal. With little data the same theory advises the opposite.
 
 ## 5. Random skipping with a weight
 
@@ -372,9 +417,15 @@ The weight is the central idea. If easy images were simply skipped, the training
 
 ### One epoch by hand
 
-Take ten images with the losses 0.1, 0.2, 0.2, 0.3, 0.4, 0.6, 0.9, 1.5, 2.2, and 3.6. The mean is 1.0. Seven images lie below it. Each is skipped with probability one half, so that 3.5 of the ten training passes are saved on average, or 35%. Passes saved in one epoch \| Mean: 10 ÷ 10 = 1.0 \| 7 images below it × 0.5 = 3.5 \| 3.5 ÷ 10 = 35%
+Take ten images with the losses 0.1, 0.2, 0.2, 0.3, 0.4, 0.6, 0.9, 1.5, 2.2, and 3.6. The mean is 1.0. Seven images lie below it. Each is skipped with probability one half, so that 3.5 of the ten training passes are saved on average, or 35%.
 
-Now the weight. For this calculation, let the loss of an image stand for the size of its contribution to the update. The seven easy images contribute 2.7 of a total of 10, which is 27%. Skipping half of them without a weight reduces their contribution to 1.35 and their share to 15.6%. With the weight 2 it is 2.7 again, and the share is 27%. Share of the easy images \| All images: 2.7 ÷ 10.0 = 27% \| Half skipped, no weight: 1.35 ÷ (1.35 + 7.3) = 15.6% \| Weight 2: 2 × 1.35 = 2.7, so 27% again A whole run saves a little less than one epoch, because nothing is skipped at the end: 35% × 7/8 = 30.6%, if the losses were distributed in this way in every epoch. Passes saved in a run \| 35% × 0.875 = 30.6%
+> **Calculation.** Passes saved in one epoch: Mean: 10 ÷ 10 = 1.0; 7 images below it × 0.5 = 3.5; 3.5 ÷ 10 = 35%
+
+Now the weight. For this calculation, let the loss of an image stand for the size of its contribution to the update. The seven easy images contribute 2.7 of a total of 10, which is 27%. Skipping half of them without a weight reduces their contribution to 1.35 and their share to 15.6%. With the weight 2 it is 2.7 again, and the share is 27%. A whole run saves a little less than one epoch, because nothing is skipped at the end: 35% × 7/8 = 30.6%, if the losses were distributed in this way in every epoch.
+
+> **Calculation.** Share of the easy images: All images: 2.7 ÷ 10.0 = 27%; Half skipped, no weight: 1.35 ÷ (1.35 + 7.3) = 15.6%; Weight 2: 2 × 1.35 = 2.7, so 27% again
+
+> **Calculation.** Passes saved in a run: 35% × 0.875 = 30.6%
 
 **Figure 7.** The weight restores the share of the images that are skipped. Top: the ten losses of the example, with the mean as a dashed line. Teal bars are the images below the mean, and an ochre frame marks the weight. Bottom: the contributions of easy (teal) and other images (grey) to one epoch, on average. Skipping alone reduces the share of the easy images from 27.0 to 15.6%, and the weight brings it back. *Try:* go back through the stages, or raise the probability of skipping to 0.75, which saves 52.5% and needs the weight 4. *Simplified:* the loss stands for the size of the contribution. Real contributions also have a direction.
 
@@ -393,9 +444,13 @@ The study reports the share of skipped passes at nearly equal accuracy, for trai
 
 The first row is the only one for training without labels. It is a training of 300 epochs [Qin et al. 2023, A.4 ViT-Base(MAE) Experiment Detail], and the paper gives neither a spread nor a number of runs. The table does not name the test. The values fit only to fine-tuning, since a linear classifier on the larger ViT-L reached 73.5% [He et al. 2021, Table in Section 4 ImageNet Experiments, ‘Baseline: ViT-Large’] in the study that introduced MAE. The same network saved twice as much with the simple recipe as with the stronger one, so a saving measured in one recipe cannot be carried over to another.
 
-For ResNet-50 the time was measured as well. On eight A100 the training took 10.5 hours with InfoBatch and 17.5 with all images, and the noting and skipping took ten seconds [Qin et al. 2023, Section 3.2 Comparisons with SOTA methods]. This is 1.67 times less time, as much as 40% fewer passes let one expect. Time of ResNet-50 on ImageNet-1K \| 17.5 ÷ 10.5 = 1.67 \| 40% fewer passes: 1 ÷ 0.6 = 1.67 It is the only saving in this lecture that was measured in hours of a whole training, and it belongs to a training with labels. For MAE no hours are given.
+For ResNet-50 the time was measured as well. On eight A100 the training took 10.5 hours with InfoBatch and 17.5 with all images, and the noting and skipping took ten seconds [Qin et al. 2023, Section 3.2 Comparisons with SOTA methods]. This is 1.67 times less time, as much as 40% fewer passes let one expect. It is the only saving in this lecture that was measured in hours of a whole training, and it belongs to a training with labels. For MAE no hours are given.
 
-**The group** would save about 109 of its 438 GPU-hours if the 24.8% held for its photographs. The group with random skipping \| 24.8% × 438 = 109 GPU-hours We know of no test of it. An empty clearing that hardly changes is probably easy to reconstruct and would often be skipped, which saves passes. A small animal in front of the clearing changes the loss of the whole image little, so a photograph with an animal may be skipped as well. The weight limits this damage, since such images are used half of the time and count twice. For the same reason the empty clearings keep their influence on the network, unlike after a removal of near-copies.
+> **Calculation.** Time of ResNet-50 on ImageNet-1K: 17.5 ÷ 10.5 = 1.67; 40% fewer passes: 1 ÷ 0.6 = 1.67
+
+**The group** would save about 109 of its 438 GPU-hours if the 24.8% held for its photographs. We know of no test of it. An empty clearing that hardly changes is probably easy to reconstruct and would often be skipped, which saves passes. A small animal in front of the clearing changes the loss of the whole image little, so a photograph with an animal may be skipped as well. The weight limits this damage, since such images are used half of the time and count twice. For the same reason the empty clearings keep their influence on the network, unlike after a removal of near-copies.
+
+> **Calculation.** The group with random skipping: 24.8% × 438 = 109 GPU-hours
 
 ### Is it the choice or the skipping?
 
@@ -405,21 +460,25 @@ What made a difference was the weight together with the final epochs on all imag
 
 This has a simple interpretation. If a third of all images is skipped at random and the rest counts 1.5 times, the run is a shorter run with a larger step size. The success of the method in this test may therefore show mainly that the original run was longer than necessary, or its step size too small. Before a group installs InfoBatch, it should try a quarter fewer epochs with a somewhat larger step size.
 
-Skipping with a weight costs almost nothing and needs no second network, so it is the easiest selection to try. Compare it with a run that has the same number of fewer passes and an adjusted step size. If both are equal, take the shorter run.
+**To remember.** Skipping with a weight costs almost nothing and needs no second network, so it is the easiest selection to try. Compare it with a run that has the same number of fewer passes and an adjusted step size. If both are equal, take the shorter run.
 
 #### The expected update (research level)
 
 For one image the argument is a single line. An easy image is used with probability $1-r$ and then counts $1/(1-r)$. Its expected contribution is $(1-r)\cdot\frac{1}{1-r}\,\nabla_\theta \mathcal{L}(z,\theta) = \nabla_\theta \mathcal{L}(z,\theta)$, as if it had never been skipped. This holds for a fixed network. During an epoch the network changes with every step, and the statement becomes an approximation.
 
-The study writes the same for each step. Let $\mathcal{P}_e(z)$ be the probability that image $z$ is skipped in epoch $e$, and $c_e$ the average share of images that are used. With the weights, the average loss in a step is the original one times a constant [Qin et al. 2023, Section 2.3 Unbiased Prune and Rescale], $1/c_e$. In the example $c_e = 0.65$, so that each step pushes 1.54 times as strongly, and there are 0.65 times as many steps. Strength of a step in the example \| Share of images used: 1 − 0.35 = 0.65 \| 1 ÷ 0.65 = 1.54 The two factors cancel only if the update is proportional to the gradient, as in plain gradient descent, where the constant acts like a larger step size [Qin et al. 2023, B.4 Rescaling Limit]. MAE is trained with AdamW [He et al. 2021, Table 8], which divides the gradient by its recent size and thereby removes most of a constant factor (our remark). For such an optimiser the argument protects the balance between easy and hard images and not the length of the path. The study found no loss with four optimisers, AdamW among them [Qin et al. 2023, Section 3.5 Generalization Evaluation], on the small labelled images of CIFAR-10.
+The study writes the same for each step. Let $\mathcal{P}_e(z)$ be the probability that image $z$ is skipped in epoch $e$, and $c_e$ the average share of images that are used. With the weights, the average loss in a step is the original one times a constant [Qin et al. 2023, Section 2.3 Unbiased Prune and Rescale], $1/c_e$. In the example $c_e = 0.65$, so that each step pushes 1.54 times as strongly, and there are 0.65 times as many steps. The two factors cancel only if the update is proportional to the gradient, as in plain gradient descent, where the constant acts like a larger step size [Qin et al. 2023, B.4 Rescaling Limit]. MAE is trained with AdamW [He et al. 2021, Table 8], which divides the gradient by its recent size and thereby removes most of a constant factor (our remark). For such an optimiser the argument protects the balance between easy and hard images and not the length of the path. The study found no loss with four optimisers, AdamW among them [Qin et al. 2023, Section 3.5 Generalization Evaluation], on the small labelled images of CIFAR-10.
 
-The authors name further limits. A single epoch can still be biased [Qin et al. 2023, B.2 Further Discussion On Annealing], and the larger effective step is dangerous if the step size is already close to the largest stable one [Qin et al. 2023, B.4 Rescaling Limit]. For ImageNet they also used a sharper setting: the images with the smallest losses, a fifth, were skipped with probability 0.75 [Qin et al. 2023, Section 3.1 Datasets and Implementation Details]. The 24.8% of the MAE run is thus plausible but cannot be derived. It would follow if 47 to 57% of the images lay below the mean, depending on whether the sharper setting was used. Share of images below the mean that would give 24.8% \| Saving in an epoch with skipping: 24.8% ÷ 0.875 = 28.3% \| Only r = 0.5: 28.3% ÷ 0.5 = 57% \| With r = 0.75 for a fifth of all images: (28.3% − 0.25 × 20%) ÷ 0.5 = 47%
+> **Calculation.** Strength of a step in the example: Share of images used: 1 − 0.35 = 0.65; 1 ÷ 0.65 = 1.54
+
+The authors name further limits. A single epoch can still be biased [Qin et al. 2023, B.2 Further Discussion On Annealing], and the larger effective step is dangerous if the step size is already close to the largest stable one [Qin et al. 2023, B.4 Rescaling Limit]. For ImageNet they also used a sharper setting: the images with the smallest losses, a fifth, were skipped with probability 0.75 [Qin et al. 2023, Section 3.1 Datasets and Implementation Details]. The 24.8% of the MAE run is thus plausible but cannot be derived. It would follow if 47 to 57% of the images lay below the mean, depending on whether the sharper setting was used.
+
+> **Calculation.** Share of images below the mean that would give 24.8%: Saving in an epoch with skipping: 24.8% ÷ 0.875 = 28.3%; Only r = 0.5: 28.3% ÷ 0.5 = 57%; With r = 0.75 for a fifth of all images: (28.3% − 0.25 × 20%) ÷ 0.5 = 47%
 
 **Figure 8.** The average contribution is kept, and single epochs vary. Total contribution of the seven easy images of the example in 1,000 simulated epochs, with the weight. The mean is 2.63 and the value with all images 2.70. The standard deviation is 1.20, or 1.23 by the exact formula. *Try:* raise the probability of skipping. The mean stays, and the spread grows. *Simplified:* the losses do not change between epochs, and images are skipped independently.
 
 The variance of the total is $\sum_i \mathcal{H}(z_i)^2\, r/(1-r)$, summed over the easy images with their losses $\mathcal{H}(z_i)$. It grows without limit as $r$ approaches 1. In a collection of a million images the relative spread of a whole epoch is tiny, and what matters is the spread within one batch.
 
-A weight that corrects the average does not correct the spread, and an adaptive optimiser removes a part of the correction. Judge the method by the final accuracy and not by the derivation.
+**To remember.** A weight that corrects the average does not correct the spread, and an adaptive optimiser removes a part of the correction. Judge the method by the final accuracy and not by the derivation.
 
 ## 6. Distilled and artificial images
 
@@ -445,11 +504,15 @@ One study separated the two effects (Dey et al. 2026). It trained the same small
 
 Two rows need a note. The best range of difficulty was searched for, which takes several complete trainings [Dey et al. 2026, Section 5 Proposed Method] that the table does not count. For all photographs, the study prints the same value under every kind of label [Dey et al. 2026, Table 1] and does not say with which labels it was obtained.
 
-With ordinary labels, photographs chosen at random are 2.9 times as accurate as the distilled images. Random photographs and distilled images, ordinary labels \| 28.52 ÷ 9.79 = 2.9 With the teacher’s labels, all sets lie within ten points of the training on all photographs, and the random ones are again ahead of the distilled ones. Only with 10 images for each class were the distilled ones slightly ahead, with 30.9 against 28.8% [Dey et al. 2026, Table 1]. With such labels, the accuracy says more about the teacher than about the images. An earlier study had come to the same conclusion [Qin et al. 2024, Abstract]. Of five methods for large collections, only the stitched real patches were reliably better than chance with ordinary labels [Dey et al. 2026, Abstract]. Figure 9 shows all three numbers of images.
+With ordinary labels, photographs chosen at random are 2.9 times as accurate as the distilled images. With the teacher’s labels, all sets lie within ten points of the training on all photographs, and the random ones are again ahead of the distilled ones. Only with 10 images for each class were the distilled ones slightly ahead, with 30.9 against 28.8% [Dey et al. 2026, Table 1]. With such labels, the accuracy says more about the teacher than about the images. An earlier study had come to the same conclusion [Qin et al. 2024, Abstract]. Of five methods for large collections, only the stitched real patches were reliably better than chance with ordinary labels [Dey et al. 2026, Abstract]. Figure 9 shows all three numbers of images.
+
+> **Calculation.** Random photographs and distilled images, ordinary labels: 28.52 ÷ 9.79 = 2.9
 
 **Figure 9.** With a teacher’s labels for each view, the small sets come closer together, and the choice of the images matters much less. Accuracy of a ResNet-18 on ImageNet-1K after training on 10, 50, or 100 images for each class (IPC), with three kinds of label. The dashed line is the training on all photographs with the same number of passes. At 50 images the four sets lie 28.7 points apart with ordinary labels, 21.1 with one fixed list of probabilities for each image, and 6.6 with a new one for each view. The last panel compares the storage of the images and of the teacher’s labels at 200 images for each class. Values from Dey et al. 2026, Table 1, and Xiao and He 2024. *Simplified:* one network and one collection.
 
-The labels are not small either. For 200 images in each class, the images take 3.0 GB and the stored labels 113 GB [Xiao and He 2024 (LPLD), E.2 Image and Label Storage], 38 times as much. Labels and images \| 113.33 ÷ 2.98 = 38
+The labels are not small either. For 200 images in each class, the images take 3.0 GB and the stored labels 113 GB [Xiao and He 2024 (LPLD), E.2 Image and Label Storage], 38 times as much.
+
+> **Calculation.** Labels and images: 113.33 ÷ 2.98 = 38
 
 For self-supervised pretraining there is no class and no classifier. We found no study that distils a collection for a training without labels. What can be carried over is the test: replace the clever set by random photographs and leave everything else as it is.
 
@@ -463,7 +526,7 @@ Two more recent papers treat the choice of patches in the foreground (Li et al. 
 
 **The use.** One of these papers names the search for network architectures [Xiao and He 2024 (LPLD), Section 2 RelatedWorks] as the actual use of distilled sets, where many small networks are compared with each other.
 
-A result with a teacher’s labels depends on the accuracy of the teacher, which a student on a few images can hardly be expected to exceed. Look for the teacher before you compare the images.
+**To remember.** A result with a teacher’s labels depends on the accuracy of the teacher, which a student on a few images can hardly be expected to exceed. Look for the teacher before you compare the images.
 
 ### Images from formulas
 
@@ -477,13 +540,15 @@ A fractal class is a small set of maps that shrink, turn, and shift the plane. T
 
 **Figure 10.** A formula defines a class. One class consists of three maps of the plane. The three panels are images of this class, each drawn with slightly changed maps and 15,000 points. *Try:* choose another class, and new maps give another shape without anyone writing a label. *Simplified:* our own drawing program in the manner of the published one, with our choice of the changes.
 
-**Higher resolution.** With fine-tuning at 384 × 384 pixels the fractals gave 83.8% [Kataoka et al. 2022, Table in V-D Comparisons of SL, SSL, and FDSL], ImageNet-21K 83.0% [Kataoka et al. 2022, Table in V-D Comparisons of SL, SSL, and FDSL], and JFT-300M, a private collection of 300 million photographs, 84.1% [Kataoka et al. 2022, Table in V-D Comparisons of SL, SSL, and FDSL]. The last value was taken from an older paper and does not belong to the same recipe. The fractals are 14 times fewer images than JFT. Number of images \| 300 million ÷ 21 million = 14
+**Higher resolution.** With fine-tuning at 384 × 384 pixels the fractals gave 83.8% [Kataoka et al. 2022, Table in V-D Comparisons of SL, SSL, and FDSL], ImageNet-21K 83.0% [Kataoka et al. 2022, Table in V-D Comparisons of SL, SSL, and FDSL], and JFT-300M, a private collection of 300 million photographs, 84.1% [Kataoka et al. 2022, Table in V-D Comparisons of SL, SSL, and FDSL]. The last value was taken from an older paper and does not belong to the same recipe. The fractals are 14 times fewer images than JFT.
+
+> **Calculation.** Number of images: 300 million ÷ 21 million = 14
 
 **A larger network did not profit.** A ViT-L reached 80.4% [Kataoka et al. 2022, Table in V-D Comparisons of SL, SSL, and FDSL], less than the ViT-B. The authors suspect settings that were not adapted to its size [Kataoka et al. 2022, V-D Comparisons of SL, SSL, and FDSL].
 
 **Other drawings.** VisualAtom adds waves to ellipses [Takashima et al. 2023, Section 1 Introduction] and reached 83.7% at the higher resolution [Takashima et al. 2023, Abstract]. FSVGP trains on fractal images and matching clouds of points in space. For finding objects on COCO, a ViT-B reached with it an average precision of 47.9 [Yamada et al. 2024, Table 5], against 45.5 without pretraining [Yamada et al. 2024, Table 5] and 50.5 with MAE on ImageNet-1K [Yamada et al. 2024, Table 5]. Its authors conclude from a further test that the network learns something useful, especially in its early layers [Yamada et al. 2024, Appendix C Additional experiments, ‘C.3 Evaluation of the performance of pre-training mod…]. FDSML compares images by the distance of their parameters instead of sorting them into classes. On a small ImageNet with 100 classes this raised a ViT-Tiny from 84.4 to 88.9% [Otake et al. 2026, Section 5.2 Downstream Classification], partly because of improved images.
 
-Good accuracy after fine-tuning shows a good starting point. It does not show that the features are good without further training. If you want to use the features without further training, look for a test with a fixed network.
+**To remember.** Good accuracy after fine-tuning shows a good starting point. It does not show that the features are good without further training. If you want to use the features without further training, look for a test with a fixed network.
 
 ### Images from a generator
 
@@ -497,13 +562,15 @@ StableRep, the parts of SynCLR, and its other tests
 
 StableRep came before SynCLR (Tian et al. 2023b). It used real captions [Tian et al. 2023b, Section 1 Introduction] and ten images for each [Tian et al. 2023b, Section 4.2 Ablation analysis], and likewise treated the images of one caption as belonging together. SynCLR replaced the captions by those of a language model that is given a list of subjects [Tian et al. 2023a, Section 3 Approach]. It also added three parts: a moving teacher and small views (see Lecture 1 §1), and the prediction of hidden tokens (see Lecture 4 §6). In a short run, the three parts raised the linear test from 75.8 to 78.8% [Tian et al. 2023a, Table 4], so that a part of the progress is due to the recipe and not to the images.
 
-The list of subjects was made from the class names of the test collections [Tian et al. 2023a, Section 3.4 Implementation]. The images are therefore matched to the tests, as in the chosen collection of DINOv2 (§3). On collections outside the list, SynCLR was 1.5 points ahead of DINOv2 with a ViT-B [Tian et al. 2023a, Section 4.3 Further analysis]. MAE and iBOT, trained on ImageNet-1K alone, reached 48.1 [Tian et al. 2023a, Table 7] and 50.0 [Tian et al. 2023a, Table 7] in the segmentation of scenes, with about 470 times fewer images than SynCLR. Number of images \| 600 million ÷ 1.28 million = 469
+The list of subjects was made from the class names of the test collections [Tian et al. 2023a, Section 3.4 Implementation]. The images are therefore matched to the tests, as in the chosen collection of DINOv2 (§3). On collections outside the list, SynCLR was 1.5 points ahead of DINOv2 with a ViT-B [Tian et al. 2023a, Section 4.3 Further analysis]. MAE and iBOT, trained on ImageNet-1K alone, reached 48.1 [Tian et al. 2023a, Table 7] and 50.0 [Tian et al. 2023a, Table 7] in the segmentation of scenes, with about 470 times fewer images than SynCLR.
 
-A generator can be told what to draw, which is its real advantage. If the list of subjects is taken from the tests, the result shows the match as well as the images.
+> **Calculation.** Number of images: 600 million ÷ 1.28 million = 469
+
+**To remember.** A generator can be told what to draw, which is its real advantage. If the list of subjects is taken from the tests, the result shows the match as well as the images.
 
 **For the group,** none of the three is a way to save. It has enough photographs to fill its week (§3). Artificial images could fill a gap, for example a species that its cameras have hardly ever seen. By the study above, it should first look for real photographs of that species in public collections.
 
-For each claim about artificial images, ask three questions. Who made the labels? Who paid for the teacher or generator? How good are random or retrieved photographs in the same number and with the same labels?
+**To remember.** For each claim about artificial images, ask three questions. Who made the labels? Who paid for the teacher or generator? How good are random or retrieved photographs in the same number and with the same labels?
 
 ## 7. Summary
 
@@ -530,7 +597,7 @@ For each claim about artificial images, ask three questions. Who made the labels
 
 **The group’s decision.** The group embeds its photographs in the first hour, measures the share of near-copies on 1,000 of them, and looks at pairs around the threshold. It runs the removal and counts what remains for each camera. It then compares the cleaned part with a random part of the same size and with fewer epochs on all photographs, in three runs each, for about 200 GPU-hours. If the cleaned part does not win clearly, the group takes the simplest of the three. Random skipping can come later as one more variable, but not in the same test. Lecture 6 §7 asks whether this test fits into the week, and whether its result, obtained with MAE, also holds for the recipe that is trained in the end.
 
-Begin with the choice that costs nothing, fewer passes over the images that you have. Each further method has to beat it at equal work, on your own task, by clearly more than equal runs differ. Judge this difference from three runs of each, because two equal runs can lie close together by chance.
+**To remember.** Begin with the choice that costs nothing, fewer passes over the images that you have. Each further method has to beat it at equal work, on your own task, by clearly more than equal runs differ. Judge this difference from three runs of each, because two equal runs can lie close together by chance.
 
 ## 8. Open questions
 
@@ -620,7 +687,7 @@ Table of evidence
 | Generated images, 80.7 against 83.9%                                       | Tian et al. 2023                             | images alone, generated            | ViT-B, 600 million images                                            | DINOv2 was distilled from a larger model                                           |
 | Generated against retrieved photographs                                    | Geng et al. 2024                             | adaptation of CLIP                 | ViT-B/16, five tasks                                                 | real photographs from the generator’s data                                         |
 
-For training on images alone, take from this lecture the comparisons to make and not the percentages to expect.
+**To remember.** For training on images alone, take from this lecture the comparisons to make and not the percentages to expect.
 
 ## Further reading
 

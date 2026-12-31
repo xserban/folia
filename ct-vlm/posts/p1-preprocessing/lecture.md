@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/ct-vlm/posts/p1-preprocessing/ · Version 0.28 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Hamamci et al. 2024b, Main], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what a chest CT scan is, and how each step before the encoder decides what a model can still see. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation on nodules of 4 and 6 mm), or Research (opens the folded parts, with a table of published preprocessing and the calculation for an unknown position of the slices). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture opens the series. It assumes experience with deep learning and transformers, and no knowledge of CT.*
+Text in square brackets, such as [Hamamci et al. 2024b, Main], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what a chest CT scan is, and how each step before the encoder decides what a model can still see. The lecture opens the series. It assumes experience with deep learning and transformers, and no knowledge of CT.*
 
 ## Introduction
 
@@ -21,9 +22,7 @@ Real models stand beside the example. CT-CLIP is trained to match chest CT scans
 
 **Outline.** The background section explains how a CT scan is made, what it shows, and why the four findings matter to the patient. §1 to §5 follow the steps in turn: the volume itself, the values, their range, the orientation, and the grid. §6 combines them in the main calculation, which follows nodules of 4 and 6 mm from the slice to the token. §7 turns to the number of tokens and the choice of a grid, and §8 to checks that reveal errors in real data.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Preprocessing sets the upper limit of what a report can contain. Before asking why a model misses a finding, check whether the finding was still present in its input.
+**To remember.** Preprocessing sets the upper limit of what a report can contain. Before asking why a model misses a finding, check whether the finding was still present in its input.
 
 ## Background
 
@@ -35,7 +34,7 @@ In a CT scanner an X-ray source rotates around the patient, and detectors on the
 
 A chest scan consists of a stack of such slices from the lower neck to the upper abdomen. Stacked, they form a volume, and a pixel of a slice becomes a voxel, a small box in the patient with a single value. Unlike a photograph, a CT volume therefore has a scale in two senses. Each voxel has a known size in millimetres, and its value states a physical property of the tissue in it.
 
-Do not treat a CT volume like a photograph. Keep the size of a voxel in millimetres and the scale of its values together with the array, because the array alone states neither.
+**To remember.** Do not treat a CT volume like a photograph. Keep the size of a voxel in millimetres and the scale of its values together with the array, because the array alone states neither.
 
 ### The chest in a scan
 
@@ -43,7 +42,7 @@ Most of a chest slice belongs to four kinds of material. The lungs contain mostl
 
 The two lungs lie to the left and right. Each is divided into *lobes*, and the right lower lobe is the lowest part of the right lung, which lies towards the back. Between the lungs lies the mediastinum with the heart, the large vessels, and the airways. The lungs rest on the diaphragm, with the liver below it on the right and the stomach on the left. The heart lies towards the left [Draelos et al. 2020, A.2.5 Rescaling Pixel Values to Hounsfield Units]. *Left* and *right* always mean the patient’s own sides. An axial slice is shown as if seen from the feet, so the patient’s right side is on the left of the image.
 
-Find the heart before you name a side. On the image, the patient’s right is on the left, and a report always means the patient’s own sides.
+**To remember.** Find the heart before you name a side. On the image, the patient’s right is on the left, and a report always means the patient’s own sides.
 
 ### Four findings, and why they matter
 
@@ -59,7 +58,7 @@ Figure 1 shows one slice of the constructed scan with its four findings. All fou
 
 **A pericardial effusion** is fluid in the sac around the heart [Draelos et al. 2020, Section 2.2 Automated image labeling through analysis of radiology reports]. What matters is how much there is and how fast it grows. A large or rapidly growing effusion can press on the heart, so that it fills less well with each beat, and this can be an emergency. Its presence and its amount therefore belong in a report. In reports it is rarer than the others. A language model that extracted findings from the reports of the 3,039 volumes in the validation set of CT-RATE, a public data set described in §1, marked a pericardial effusion in 214 of them, a pleural effusion in 367, coronary calcification in 620, and a nodule in 1,372 [Wang et al. 2026a, Table 10]. The count is per stored volume. One examination can be stored as several volumes with the same report (§1), so some patients occur more than once.
 
-Ask of each finding what matters beyond its presence: the size of a nodule, the amount and the side of a pleural effusion, the amount and the growth of a pericardial effusion, and the amount of calcium. A report that states only the presence leaves this out.
+**To remember.** Ask of each finding what matters beyond its presence: the size of a nodule, the amount and the side of a pleural effusion, the amount and the growth of a pericardial effusion, and the amount of calcium. A report that states only the presence leaves this out.
 
 ### From the scan to the tokens
 
@@ -71,9 +70,9 @@ AUROC and F1, for the results in Lectures 1.1 and 1.2
 
 The AUROC is the probability that a model gives a randomly chosen scan with a finding a higher score than a randomly chosen scan without it, so 0.5 (or 50) is chance and 1.0 (or 100) is perfect. The F1 score judges yes-or-no answers: it is the harmonic mean of the precision, the share of reported findings that are present, and the recall, the share of present findings that are reported. *Macro* F1 is calculated for each finding separately and then averaged, so that rare findings count as much as common ones, and Lecture 1.3 explains both measures and their weaknesses.
 
-Compare two values only if they come from the same test set and the same labels.
+**To remember.** Compare two values only if they come from the same test set and the same labels.
 
-A chest CT is a measurement with a size in millimetres and a physical scale of values. Think of a patch as a box in the patient, and ask for each finding whether its size, its contrast, or its side is at risk.
+**To remember.** A chest CT is a measurement with a size in millimetres and a physical scale of values. Think of a patch as a box in the patient, and ask for each finding whether its size, its contrast, or its side is at risk.
 
 ## 1. The CT volume
 
@@ -89,7 +88,7 @@ The slice thickness $T$ is something else, namely the depth over which one slice
 
 Thickness has practical consequences. At most 1.5 mm is typically recommended for finding and measuring nodules [Slice-thickness reduction for nodule CAD (PMC11592715), 1. Introduction], but slices of about 5 mm remain in use. The reasons include a lower radiation dose, older scanners, and the smaller number of slices that a radiologist has to read [Slice-thickness reduction for nodule CAD (PMC11592715), 4. Discussion]. Data from ordinary practice therefore contain both.
 
-Look up the spacing between slices and the slice thickness as two separate entries. If the thickness is larger than the spacing, the slices overlap, and the scan contains less detail than its number of slices suggests.
+**To remember.** Look up the spacing between slices and the slice thickness as two separate entries. If the thickness is larger than the spacing, the slices overlap, and the scan contains less detail than its number of slices suggests.
 
 ### The reconstruction kernel
 
@@ -97,19 +96,19 @@ The reconstruction kernel is a filter applied while the slices are calculated. A
 
 The choice changes measurements, although the patient is the same. One study measured the *emphysema index*, the share of the lung whose values lie below a fixed limit, which is used to describe the destruction of lung tissue in emphysema. It was 5.4% with a smooth kernel and 15.3% with a sharp one, on average over the same 30 scans [CT kernel conversion (PMC6342751), Performance in Dataset 2]. The scans had been selected because they showed emphysema [CT kernel conversion (PMC6342751), Datasets]. A likely reason for the difference is the higher noise of the sharp kernel, which pushes more voxels below the limit. A model that learned its features on one kernel can be misled by another in the same way. The kernel cannot be changed afterwards in the usual way, because the raw measurements are usually not kept [CT kernel conversion (PMC6342751), INTRODUCTION].
 
-Before you compare a measurement between two scans, check that both were reconstructed with the same kind of kernel. Otherwise a difference can come from the filter and not from the patient.
+**To remember.** Before you compare a measurement between two scans, check that both were reconstructed with the same kind of kernel. Otherwise a difference can come from the filter and not from the patient.
 
 ### Contrast agent
 
 A contrast agent is a liquid, often with iodine, that is injected or swallowed to make particular structures appear bright [Draelos et al. 2020, A.1.4 Filtering by Protocol]. Without it, blood and the heart muscle look almost the same. The phase, the time between the injection and the scan, decides which vessels and organs are bright. For a suspected clot in the vessels of the lung, for example, the scan is made so that the contrast agent fills these vessels, and a clot stands out as a darker spot in the bright blood [Draelos et al. 2020, A.1.4 Filtering by Protocol]. The header does not always help: the authors of the Merlin data set, which consists of abdominal scans, found that the information on the phase is often missing or inaccurate [Blankemeier et al. 2024, Section 4.1 Datasets: Paired CT Scan, Unstructured Radiology Report, and Structured EHR]. Many questions can be answered without a contrast agent, among them nodules, pleural effusions, and infections [Draelos et al. 2020, A.1.4 Filtering by Protocol]. A large public training set for chest reports is meant to contain only scans without it: CT-RATE excludes volumes with contrast agent [Hamamci et al. 2024b, Creating the CT-RATE dataset]. A model trained on it has not seen bright vessels, and a scan with contrast agent is unfamiliar input even if every step of the preprocessing is correct.
 
-Check whether the training data of a model contain scans with contrast agent. If they do not, do not assume that its results on scans without contrast agent also hold for scans with it.
+**To remember.** Check whether the training data of a model contain scans with contrast agent. If they do not, do not assume that its results on scans without contrast agent also hold for scans with it.
 
 ### One examination, several volumes
 
 CT-RATE shows how these choices look in practice. It comes from one hospital in Istanbul and contains 50,188 volumes from 25,692 examinations of 21,304 patients [Hamamci et al. 2024b, Creating the CT-RATE dataset], because every stored reconstruction was included [Hamamci et al. 2024b, Creating the CT-RATE dataset]. The volumes of one examination can differ in kernel and thickness, but they share one report. Across the data set, pixels are between 0.227 and 1.416 mm wide (mean 0.605 mm), and slices between 0.035 and 6 mm thick (mean 1.231 mm) [Hamamci et al. 2024b, Creating the CT-RATE dataset]. A slice thickness of 0.035 mm is not plausible for a chest scan. The value is reported as it stands, and it may be an error in a header. §8 returns to such cases.
 
-When a paper gives the size of a data set, ask whether it counts volumes, examinations, or patients. Volumes of one examination share a report and are not independent cases.
+**To remember.** When a paper gives the size of a data set, ask whether it counts volumes, examinations, or patients. Volumes of one examination share a report and are not independent cases.
 
 ### The constructed scan in numbers
 
@@ -131,9 +130,11 @@ When a paper gives the size of a data set, ask whether it counts volumes, examin
 | Coronary calcification   | one round deposit of 3 mm in a coronary artery at the front of the heart                                                                                                                                                                                                                               |
 | Pericardial effusion     | small, a rim of fluid around the heart, at most 6 mm wide                                                                                                                                                                                                                                              |
 
-**A second case.** This lecture also considers the same scan with a nodule of 4 mm at the same place, and both cases reconstructed with thicker slices. The other lectures use only the 6 mm nodule and the slices of 1 mm. The table also shows the cost of the common grid in advance. Since the scan is 320 mm long and the cube 384 mm, a sixth of the tokens show only added air Tokens that show only added air \| The scan has 160 of 192 slices, so 32 are added: 32 ÷ 8 = 4 layers of tokens \| 4 × 24 × 24 = 2,304 of 13,824 tokens, or 17%.
+**A second case.** This lecture also considers the same scan with a nodule of 4 mm at the same place, and both cases reconstructed with thicker slices. The other lectures use only the 6 mm nodule and the slices of 1 mm. The table also shows the cost of the common grid in advance. Since the scan is 320 mm long and the cube 384 mm, a sixth of the tokens show only added air .
 
-Ask three questions about every CT volume: how far apart the voxels are, how thick the slices are, and with which kernel they were reconstructed. The shape of the array answers none of them. Of the constructed scan, remember for the later lectures that the nodule lies inside a single token and that the pleural effusion is on the left.
+> **Calculation.** Tokens that show only added air: The scan has 160 of 192 slices, so 32 are added: 32 ÷ 8 = 4 layers of tokens; 4 × 24 × 24 = 2,304 of 13,824 tokens, or 17%
+
+**To remember.** Ask three questions about every CT volume: how far apart the voxels are, how thick the slices are, and with which kernel they were reconstructed. The shape of the array answers none of them. Of the constructed scan, remember for the later lectures that the nodule lies inside a single token and that the pleural effusion is on the left.
 
 ## 2. Hounsfield units
 
@@ -164,7 +165,7 @@ Our value for the lung lies below the published range. It describes a lung that 
 
 The scale is stable but not exact. The tube voltage, the filters, and the reconstruction shift the values somewhat, and contrast agent raises those of blood [Wikipedia, Hounsfield scale, Values for different body tissues and material]. A difference of 30 HU, as between fluid and heart in the example, is therefore meaningful within one scan, but should be compared between scanners with caution.
 
-Use HU to name the kind of material. Read a small difference, such as that between fluid and heart, within one scan, and be cautious between scanners, because their settings shift the values somewhat.
+**To remember.** Use HU to name the kind of material. Read a small difference, such as that between fluid and heart, within one scan, and be cautious between scanners, because their settings shift the values somewhat.
 
 ### Stored values and their conversion
 
@@ -172,19 +173,23 @@ Hospitals store and exchange images in the DICOM format, usually with one file p
 
 For research, the slices are often converted to one NIfTI file per volume. NIfTI has scaling fields of its own, so there are now three possibilities. The file may hold HU, or stored values with the correct scaling fields, or stored values without them. The data alone do not say which. The authors of one reader for CT-RATE warn that it takes the values without applying slope or intercept, so that a file with unscaled values “will be wrong” [LightAlign model card, Limitations]. It relies on a corrected release of the data set.
 
-Before you read a file, find out which of three things it holds: HU, stored values with their scaling fields, or stored values without them. Look at the documentation and at what the reader does, and not only at the numbers.
+**To remember.** Before you read a file, find out which of three things it holds: HU, stored values with their scaling fields, or stored values without them. Look at the documentation and at what the reader does, and not only at the numbers.
 
 ### What a wrong conversion does
 
-Figure 2 shows a histogram of one slice of the constructed scan. With the correct conversion each tissue has its place. If the conversion is skipped, the program treats the stored values as HU, and everything lies 1,024 units too high. If it is applied a second time to values that are HU already, everything lies 1,024 too low Lung and soft tissue after a wrong conversion \| Skipped: lung −850 + 1,024 = 174, soft tissue 40 + 1,024 = 1,064 \| Doubled: lung −850 − 1,024 = −1,874, soft tissue 40 − 1,024 = −984.
+Figure 2 shows a histogram of one slice of the constructed scan. With the correct conversion each tissue has its place. If the conversion is skipped, the program treats the stored values as HU, and everything lies 1,024 units too high. If it is applied a second time to values that are HU already, everything lies 1,024 too low .
+
+> **Calculation.** Lung and soft tissue after a wrong conversion: Skipped: lung −850 + 1,024 = 174, soft tissue 40 + 1,024 = 1,064; Doubled: lung −850 − 1,024 = −1,874, soft tissue 40 − 1,024 = −984
 
 **Figure 2.** Histogram of the values of one slice, with the positions at which the tissues should lie. With a slope of 1, as here, a wrong conversion moves the whole histogram and leaves its shape unchanged. *Try:* choose “skipped” and read the value at which the lung now lies. *Simplified:* the counts are on a logarithmic scale, and each tissue has one value with a little noise.
 
 The error is hard to see because most programs adapt the brightness of the display to the range of the image. A shifted scan then looks almost normal. For a network that clips its input to a fixed range (§3), the effect is large. After a skipped conversion, the lung of the example lies at 174 HU, above soft tissue, and heart, muscle, fluid, and bone lie above 1,000 and are clipped to one value. Only fat, at 924, remains distinct. After a doubled one, the lung and the soft tissue lie at −1,874 and −984, and both are practically air.
 
-**The four findings under a skipped conversion.** The heart (40 HU) becomes 1,064, the fluid around it (10 HU) 1,034, and the calcium (400 HU) 1,424. After clipping at 1,000 the three are identical, so the calcification and the pericardial effusion have vanished. The pleural effusion has the same value as the fluid around the heart. It can still be seen against the lung, but no longer be told from the soft tissue beside it. The nodule remains visible against the lung, but its contrast shrinks from 890 to 826 HU Contrast of the nodule after a skipped conversion \| Correct: 40 − (−850) = 890 HU \| Skipped, clipped at 1,000: 1,000 − 174 = 826 HU. A model could still describe the nodule and would thus not appear broken.
+**The four findings under a skipped conversion.** The heart (40 HU) becomes 1,064, the fluid around it (10 HU) 1,034, and the calcium (400 HU) 1,424. After clipping at 1,000 the three are identical, so the calcification and the pericardial effusion have vanished. The pleural effusion has the same value as the fluid around the heart. It can still be seen against the lung, but no longer be told from the soft tissue beside it. The nodule remains visible against the lung, but its contrast shrinks from 890 to 826 HU . A model could still describe the nodule and would thus not appear broken.
 
-A skipped or doubled conversion raises no error. With a slope of 1 it shifts all values by the intercept. Do not judge the values by eye. Check that air lies near −1,000 HU and that soft tissue lies slightly above 0.
+> **Calculation.** Contrast of the nodule after a skipped conversion: Correct: 40 − (−850) = 890 HU; Skipped, clipped at 1,000: 1,000 − 174 = 826 HU
+
+**To remember.** A skipped or doubled conversion raises no error. With a slope of 1 it shifts all values by the intercept. Do not judge the values by eye. Check that air lies near −1,000 HU and that soft tissue lies slightly above 0.
 
 ## 3. Windows and clipping
 
@@ -200,13 +205,15 @@ The two windows answer different questions. The lung window covers −1,350 to 1
 
 **Figure 3.** The slice of Figure 1 under different windows. The curve shows how HU values become grey levels, and the values outside the window become plain black or white. *Try:* choose the mediastinal window and look at the rim of fluid around the heart, then choose the single wide interval and look for it again. *Simplified:* a screen with 256 grey levels.
 
-Choose the window by the question. If a finding is not visible, look again in the other window before you call it absent.
+**To remember.** Choose the window by the question. If a finding is not visible, look again in the other window before you call it absent.
 
 ### Clipping for a network
 
 A network needs inputs of moderate size, so the values are clipped to an interval and scaled. CT-CLIP and NV-Reason-CT both clip to −1,000 to 1,000 HU and scale to −1 to 1 [Myronenko et al. 2026, Section 3.3 Volumetric preprocessing] (Hamamci et al. 2024b). Very dense bone and metal are lost, which matters little for a chest report. This interval is a window as well, only a wide one.
 
-The input to a network is a floating-point number and not one of 256 grey levels. A difference of 30 HU therefore does not vanish in this interval. It becomes 0.03, while the nodule differs from the lung by 0.89 Differences after division by 1,000 \| Fluid and heart: (40 − 10) ÷ 1,000 = 0.03 \| Nodule and lung: (40 + 850) ÷ 1,000 = 0.89 \| 8 bits: 2,000 HU ÷ 255 steps = 7.8 HU per step. The network can use the small difference, but it has to learn that a small difference matters here, against noise of similar size. If the images are first stored with 8 bits, as ordinary image files are, differences smaller than one step can be lost, which is about 8 HU for the interval of 2,000 HU. The 30 HU between fluid and heart are almost four steps and remain.
+The input to a network is a floating-point number and not one of 256 grey levels. A difference of 30 HU therefore does not vanish in this interval. It becomes 0.03, while the nodule differs from the lung by 0.89 . The network can use the small difference, but it has to learn that a small difference matters here, against noise of similar size. If the images are first stored with 8 bits, as ordinary image files are, differences smaller than one step can be lost, which is about 8 HU for the interval of 2,000 HU. The 30 HU between fluid and heart are almost four steps and remain.
+
+> **Calculation.** Differences after division by 1,000: Fluid and heart: (40 − 10) ÷ 1,000 = 0.03; Nodule and lung: (40 + 850) ÷ 1,000 = 0.89; 8 bits: 2,000 HU ÷ 255 steps = 7.8 HU per step
 
 The alternative is to give the network several windows, each as an input channel, in the same way as a photograph has channels for red, green, and blue. Pillar-0 applies several presets and treats each as a separate channel [Agrawal et al. 2025b, A.0 Pillar-0, ‘Radiology-specific tokenizer’]. MedGemma 1.5, whose encoder expects colour images, uses three windows, among them −135 to 215 HU for soft tissue [Sellergren et al. 2026, Section 2.3 Preprocessing, ‘2.3.1 Preprocessing of Volumetric Images’].
 
@@ -217,11 +224,13 @@ The alternative is to give the network several windows, each as an input channel
 | Mediastinal window, −100 to 220 HU  |                0.44 |                  0.56 |                0.09 |
 | Single interval, −1,000 to 1,000 HU |                0.45 |                  0.18 |               0.015 |
 
-The table gives the differences for the constructed scan, as shares of the output range of each window Differences as shares of the output range \| Both values are first clipped to the window, then their difference is divided by the width \| Lung window: 0.59, 0.07, 0.02 \| Mediastinal window: 0.44, 0.56, 0.09 \| Single interval: 0.45, 0.18, 0.015 \| Order: nodule, calcium, fluid. Times 255 this gives grey levels. The value of the nodule in the mediastinal window is misleading in one respect: the lung is clipped to black, so a fainter nodule, below −100 HU, would not be visible at all.
+The table gives the differences for the constructed scan, as shares of the output range of each window . The value of the nodule in the mediastinal window is misleading in one respect: the lung is clipped to black, so a fainter nodule, below −100 HU, would not be visible at all.
+
+> **Calculation.** Differences as shares of the output range: Both values are first clipped to the window, then their difference is divided by the width; Lung window: 0.59, 0.07, 0.02; Mediastinal window: 0.44, 0.56, 0.09; Single interval: 0.45, 0.18, 0.015; Order: nodule, calcium, fluid. Times 255 this gives grey levels
 
 **The pericardial effusion.** It is the finding most at risk in this step. In the lung window the rim of fluid differs from the heart by 2% of the range, or about 5 of 256 grey levels. In the mediastinal window it is 9%, or about 24 levels. In the lung window the eye hardly sees this finding. A network still receives the difference of 5 levels, because the rounding is small against the noise of a scan, but the difference fills a smaller share of its input than in the mediastinal window.
 
-Find out in which number format a pipeline stores its images. Floating-point numbers keep a small difference inside the interval, whereas 8 bits can remove a difference smaller than one step, about 8 HU for an interval of 2,000 HU.
+**To remember.** Find out in which number format a pipeline stores its images. Floating-point numbers keep a small difference inside the interval, whereas 8 bits can remove a difference smaller than one step, about 8 HU for an interval of 2,000 HU.
 
 ### What the comparisons show
 
@@ -229,7 +238,7 @@ Three studies compare inputs directly. For head scans with bleeding, and for sca
 
 In all three, the version with several windows is the best or among the best, and all three are tests by the authors of their own method. This does not show that several windows are needed. In the first study, a single fixed window already reached 0.967 and 0.944 [Lee et al. 2018, Table 1], nearly as much as two. In the second, the mediastinal window alone reached 88.29% [Wang et al. 2022a, Section 4.2 Experimental Analyse, ‘4.2.1 Effect of CT Image Window Settings’], and the network with both windows also had an additional attention module. The test set had only 70 cases [Wang et al. 2022a, Table 1]. Three of the four settings concern other parts of the body, and the fourth another task than writing reports. The network of the first study also received the full range of values, without the clipping that chest models use. We searched the held papers, which are the publications collected for this series, for a test of windows in a model that writes chest CT reports, with all other conditions equal, and found none. Several windows are thus a reasonable choice for the chest and not a proven one.
 
-Take one well-chosen window as the baseline. Several windows are worth their additional input only if they do better than this baseline on your own task.
+**To remember.** Take one well-chosen window as the baseline. Several windows are worth their additional input only if they do better than this baseline on your own task.
 
 Normalisation without fixed HU limits
 
@@ -237,9 +246,9 @@ Some models scale each volume by its own statistics instead of by fixed limits. 
 
 If the statistics are calculated for each volume, both remove the absolute scale. The value of soft tissue then depends on how much air the scan contains, so the same heart receives another value if the patient is slimmer or the field of view larger. For CT, where the absolute value carries meaning, this gives away information. On the other hand, a shift by 1,024 no longer does any harm, because the statistics move with it. The cost can be avoided by using the statistics of the whole training set, which is equal to a fixed linear scaling.
 
-Statistics per volume protect against a wrong conversion and remove the meaning of the units. For CT, prefer fixed limits and check the conversion separately.
+**To remember.** Statistics per volume protect against a wrong conversion and remove the meaning of the units. For CT, prefer fixed limits and check the conversion separately.
 
-A window spends its grey levels on one interval and removes the rest. Compare the interval with the smallest difference that the report needs. For fluid beside the heart this is about 30 HU, not the 890 HU of a nodule.
+**To remember.** A window spends its grey levels on one interval and removes the rest. Compare the interval with the smallest difference that the report needs. For fluid beside the heart this is about 30 HU, not the 890 HU of a nodule.
 
 ## 4. Orientation
 
@@ -264,7 +273,7 @@ Models differ as well. NV-Reason-CT turns every volume to LPS [Myronenko et al. 
 
 A NIfTI file can hold two such matrices, the *sform* and the *qform*, each with a code that says whether it is defined. Nothing forces them to agree, and each program follows its own rule. The library nibabel uses the sform if its code is not zero, otherwise the qform [nibabel documentation, NIfTI images, Choosing the image affine], and builds a last-resort matrix from the voxel sizes alone [nibabel documentation, NIfTI images, The fall-back header affine] if neither is defined. Before a data set is used, compare the two matrices of each file. If both are defined and differ, find out which one agrees with the anatomy, and which one your program reads.
 
-A position in millimetres has no meaning without its convention. Write down for every step whether it uses LPS or RAS, and check that training and use agree.
+**To remember.** A position in millimetres has no meaning without its convention. Write down for every step whether it uses LPS or RAS, and check that training and use agree.
 
 ### How a scan is mirrored
 
@@ -276,7 +285,7 @@ The anatomy helps because the body is not symmetrical. The heart, the stomach, a
 
 **The pleural effusion.** In a mirrored scan, the fluid lies beside the right lung and the nodule in the left. An encoder that sees the mirrored array finds both without difficulty, and the report states “small right pleural effusion”. Every measure that asks only whether an effusion is present counts this as correct. For the patient it is the most dangerous of the errors in this lecture, since a needle for draining the fluid would be placed on the healthy side if nobody compared the report with the scan.
 
-Look for a single reversed axis, since a slice that is upside down is noticed at once and a mirrored one is easily overlooked. Check three places: the reader of the file, the random flips in training, and every tool that writes headers.
+**To remember.** Look for a single reversed axis, since a slice that is upside down is noticed at once and a mirrored one is easily overlooked. Check three places: the reader of the file, the random flips in training, and every tool that writes headers.
 
 ### The side in public encoders
 
@@ -284,7 +293,7 @@ If the training data contain mirrored scans, or if the images are flipped at ran
 
 This is a preprint in which the authors test their own model, and it does not separate the causes. Orientation errors in the data, random flips, and a training that gives no reward for the side can all contribute. A correct affine is thus necessary but not sufficient. Lectures 1.2 and 2.2 return to the other causes.
 
-The array alone does not say which side is left. The affine states it, and the anatomy has to confirm it. Whenever an array is reversed or turned, change the affine with it, and judge a system by findings with a stated side, not only by whether the finding is present.
+**To remember.** The array alone does not say which side is left. The affine states it, and the anatomy has to confirm it. Whenever an array is reversed or turned, change the affine with it, and judge a system by findings with a stated side, not only by whether the finding is present.
 
 ## 5. Spacing and resampling
 
@@ -296,9 +305,11 @@ If the same nodule covers eight pixels in one scan and four in another, a networ
 
 *Resampling* calculates the values at the points of a new grid from the values of the old one. The published targets differ widely. CT-CLIP uses 0.75 mm within a slice and 1.5 mm between slices [Hamamci et al. 2024b, Creating the CT-RATE dataset], the Merlin model, which was made for the abdomen, 1.5 and 3 mm [Blankemeier et al. 2024, Section 4.2 Vision-Language-EHR Model], and NV-Reason-CT 2 mm in all directions. A few models do not resample at all, and simply resize each image to a fixed number of pixels. A pixel then has another size in every patient, and unless the model is told the spacing, it can at best estimate a size from the anatomy.
 
-**The scan on its new grid.** At 2 mm in all directions, the 320 slices of 512 × 512 pixels become 160 slices of 192 × 192 pixels. A voxel of 0.75 × 0.75 × 1 mm has a volume of 0.56 mm³, and a voxel of 2 mm one of 8 mm³. One new voxel thus takes the place of about 14 old ones Volume of a voxel before and after \| 0.75 × 0.75 × 1 = 0.56 mm³, and 2 × 2 × 2 = 8 mm³ \| 8 ÷ 0.5625 = 14.2 \| 512 × 512 × 320 = 84 million voxels, 192 × 192 × 160 = 5.9 million, and the volume shrinks from 84 to 6 million voxels, before padding.
+**The scan on its new grid.** At 2 mm in all directions, the 320 slices of 512 × 512 pixels become 160 slices of 192 × 192 pixels. A voxel of 0.75 × 0.75 × 1 mm has a volume of 0.56 mm³, and a voxel of 2 mm one of 8 mm³. One new voxel thus takes the place of about 14 old ones , and the volume shrinks from 84 to 6 million voxels, before padding.
 
-Ask whether a model resamples to millimetres or only resizes to a number of pixels. In the second case it can at best estimate a size from the anatomy, unless it is told the spacing.
+> **Calculation.** Volume of a voxel before and after: 0.75 × 0.75 × 1 = 0.56 mm³, and 2 × 2 × 2 = 8 mm³; 8 ÷ 0.5625 = 14.2; 512 × 512 × 320 = 84 million voxels, 192 × 192 × 160 = 5.9 million
+
+**To remember.** Ask whether a model resamples to millimetres or only resizes to a number of pixels. In the second case it can at best estimate a size from the anatomy, unless it is told the spacing.
 
 ### Interpolation and averaging
 
@@ -306,7 +317,7 @@ The usual method is *trilinear interpolation*: each new value is a weighted mean
 
 COLIPRI applies such a filter before it reduces the volume [Wald et al. 2025b, Appendix 0.A Development framework, ‘0.A.2 Image preprocessing’]. NV-Reason-CT reports trilinear interpolation [Myronenko et al. 2026, Section 3.3 Volumetric preprocessing] and does not mention a filter. Most papers do not name the method at all (see the table in §7). Two models “at 2 mm” can therefore receive different images of the same patient.
 
-When you reproduce a grid, reproduce the method as well: the kind of interpolation and whether a filter comes before it. The target spacing alone does not determine the image.
+**To remember.** When you reproduce a grid, reproduce the method as well: the kind of interpolation and whether a filter comes before it. The target spacing alone does not determine the image.
 
 ### Spacing is not resolution
 
@@ -314,7 +325,7 @@ The *resolution* of a scan is the size of the smallest detail that it can show. 
 
 The difference matters in both directions. A model trained on thick slices that were resampled to a fine grid pays for the tokens and does not get the detail. And a data set described only by its target spacing hides how much detail its scans contain. To know that, one needs the original slice thickness.
 
-If a file states thin slices, ask whether they were measured or calculated from thick ones. A filter on the header cannot tell the two apart.
+**To remember.** If a file states thin slices, ask whether they were measured or calculated from thick ones. A filter on the header cannot tell the two apart.
 
 ### What is known about the effect
 
@@ -328,7 +339,7 @@ It would be useful to know how a report generator for chest CT reacts to a finer
 
 None of these studies reports results for lung nodules by their size. An average over all findings can stay the same while the smallest nodules are lost, because small nodules contribute little to it. The next section therefore calculates what can be expected.
 
-Treat the spacing as a property of the file and the resolution as a property of the examination. Record the original slice thickness before you resample, because the new grid no longer shows it. When a paper compares resolutions, list what else changes with them, such as the number of tokens or the compression, because the result belongs to all of them together.
+**To remember.** Treat the spacing as a property of the file and the resolution as a property of the examination. Record the original slice thickness before you resample, because the new grid no longer shows it. When a paper compares resolutions, list what else changes with them, such as the number of tokens or the compression, because the result belongs to all of them together.
 
 ## 6. Small lesions
 
@@ -346,7 +357,11 @@ $$
 c_{\text{best}} = \frac{\min(d, T)}{T}, \qquad c_{\text{worst}} = \frac{\min(d/2,\, T)}{T}.
 $$
 
-With a nodule of 40 HU in a lung of −850 HU the full contrast is 890 HU. For the 4 mm nodule in slices of 5 mm, 80% or 40% of it remain 4 mm nodule in slices of 5 mm \| Best: 4 ÷ 5 = 80%, so −850 + 0.8 × 890 = −138 HU \| Worst: 2 ÷ 5 = 40%, so −850 + 0.4 × 890 = −494 HU. For the 6 mm nodule, it is 100% or 60% 6 mm nodule in slices of 5 mm \| Best: the nodule fills the slice, 100%, so 40 HU \| Worst: 3 ÷ 5 = 60%, so −850 + 0.6 × 890 = −316 HU. The table compares three thicknesses.
+With a nodule of 40 HU in a lung of −850 HU the full contrast is 890 HU. For the 4 mm nodule in slices of 5 mm, 80% or 40% of it remain . For the 6 mm nodule, it is 100% or 60% . The table compares three thicknesses.
+
+> **Calculation.** 4 mm nodule in slices of 5 mm: Best: 4 ÷ 5 = 80%, so −850 + 0.8 × 890 = −138 HU; Worst: 2 ÷ 5 = 40%, so −850 + 0.4 × 890 = −494 HU
+
+> **Calculation.** 6 mm nodule in slices of 5 mm: Best: the nodule fills the slice, 100%, so 40 HU; Worst: 3 ÷ 5 = 60%, so −850 + 0.6 × 890 = −316 HU
 
 | Slice thickness | 4 mm nodule, best and worst | 6 mm nodule, best and worst |
 |----------------:|:----------------------------|:----------------------------|
@@ -360,18 +375,24 @@ Nobody chooses which of the cases occurs. It depends on how the patient lies in 
 
 What does a nodule with 40% of its contrast look like? The 4 mm nodule then has a value of about −494 HU instead of 40. It does not disappear, since it still differs from the lung by several hundred units. But it no longer has the value of soft tissue. It resembles a fainter, ground-glass nodule, or a small vessel that crosses the slice. Its *type* is lost before its presence is, and the type is one of the properties that decide the follow-up.
 
-If a small nodule looks faint, ask for the slice thickness before you call it ground glass. If it looks different in a second scan, ask whether only the position of the slices has changed.
+**To remember.** If a small nodule looks faint, ask for the slice thickness before you call it ground glass. If it looks different in a second scan, ask whether only the position of the slices has changed.
 
 ### On the grid and in the token
 
-The second stage is the grid of 2 mm. A sphere of 6 mm has a volume of 113 mm³, which equals 14 voxels of 8 mm³. A sphere of 4 mm has 34 mm³, or 4 voxels Volume in voxels of 2 mm \| 6 mm: π/6 × 6³ = 113 mm³, divided by 8 = 14.1 voxels \| 4 mm: π/6 × 4³ = 33.5 mm³, divided by 8 = 4.2 voxels. In a thick slice only one direction averages. Here all three do, and the position of the grid matters in each of them. How much contrast is left also depends on how a new voxel receives its value (§5). We first assume that each new voxel is the mean of all the tissue that it covers, as after a filter against aliasing.
+The second stage is the grid of 2 mm. A sphere of 6 mm has a volume of 113 mm³, which equals 14 voxels of 8 mm³. A sphere of 4 mm has 34 mm³, or 4 voxels . In a thick slice only one direction averages. Here all three do, and the position of the grid matters in each of them. How much contrast is left also depends on how a new voxel receives its value (§5). We first assume that each new voxel is the mean of all the tissue that it covers, as after a filter against aliasing.
+
+> **Calculation.** Volume in voxels of 2 mm: 6 mm: π/6 × 6³ = 113 mm³, divided by 8 = 14.1 voxels; 4 mm: π/6 × 4³ = 33.5 mm³, divided by 8 = 4.2 voxels
 
 - **The 6 mm nodule** keeps about 99% of its contrast in the brightest voxel, or more, wherever the grid lies. This step costs it its fine outline, for example a spiky or smooth border, but not its visibility.
-- **The 4 mm nodule** keeps 100% if a voxel is centred on it. If the corner between eight voxels lies at its centre, each of the eight receives an eighth of the nodule, and the brightest keeps only 52% Brightest voxel of 2 mm, average over the whole voxel \| Voxel centred on the nodule: 4 mm 100%, 6 mm 100% \| Corner of eight voxels at its centre: 4 mm 52%, 6 mm 99% \| 4 mm: each of the eight voxels receives an eighth of the sphere, 33.5 ÷ 8 = 4.2 of its 8 mm³.
+- **The 4 mm nodule** keeps 100% if a voxel is centred on it. If the corner between eight voxels lies at its centre, each of the eight receives an eighth of the nodule, and the brightest keeps only 52% [Calculation: Brightest voxel of 2 mm, average over the whole voxel: Voxel centred on the nodule: 4 mm 100%, 6 mm 100%; Corner of eight voxels at its centre: 4 mm 52%, 6 mm 99%; 4 mm: each of the eight voxels receives an eighth of the sphere, 33.5 ÷ 8 = 4.2 of its 8 mm³].
 
-Plain trilinear interpolation without a filter reads only the nearest old voxels, so it averages over a smaller region. In the second position it would leave the 4 mm nodule about 62% of its contrast, and the 6 mm nodule all of it Trilinear interpolation, corner of eight voxels at the centre of the nodule \| Each new value is the weighted mean of the eight nearest old voxels of 0.75 × 0.75 × 1 mm, calculated numerically \| Original grid of the constructed scan: 4 mm 62% to 63%, 6 mm 100% \| Other positions of the original grid: 4 mm 59% to 82%. The price is aliasing. With either method, a grid that suits one of the two sizes is already coarse for the other.
+Plain trilinear interpolation without a filter reads only the nearest old voxels, so it averages over a smaller region. In the second position it would leave the 4 mm nodule about 62% of its contrast, and the 6 mm nodule all of it . The price is aliasing. With either method, a grid that suits one of the two sizes is already coarse for the other.
 
-The third stage is the token. A patch of 16 mm has a volume of 4,096 mm³. The 6 mm nodule fills 2.8% of it and the 4 mm nodule 0.82% Share of a token of 16 mm \| 16³ = 4,096 mm³ \| 6 mm: 113.1 ÷ 4,096 = 2.8% \| 4 mm: 33.5 ÷ 4,096 = 0.82% \| This holds if the nodule lies entirely inside one token.
+> **Calculation.** Trilinear interpolation, corner of eight voxels at the centre of the nodule: Each new value is the weighted mean of the eight nearest old voxels of 0.75 × 0.75 × 1 mm, calculated numerically; Original grid of the constructed scan: 4 mm 62% to 63%, 6 mm 100%; Other positions of the original grid: 4 mm 59% to 82%
+
+The third stage is the token. A patch of 16 mm has a volume of 4,096 mm³. The 6 mm nodule fills 2.8% of it and the 4 mm nodule 0.82% .
+
+> **Calculation.** Share of a token of 16 mm: 16³ = 4,096 mm³; 6 mm: 113.1 ÷ 4,096 = 2.8%; 4 mm: 33.5 ÷ 4,096 = 0.82%; This holds if the nodule lies entirely inside one token
 
 |                                                     | 4 mm nodule | 6 mm nodule |
 |:----------------------------------------------------|------------:|------------:|
@@ -382,11 +403,13 @@ The third stage is the token. A patch of 16 mm has a volume of 4,096 mm³. The 6
 | Share of a token of 16 mm                           |       0.82% |        2.8% |
 | Change of the mean value of that token              |        7 HU |       25 HU |
 
-The share must be read with care. It is not the share of the signal that survives. The token is calculated from all 512 voxel values of the patch by a learned map, and this map can give weight to a few bright voxels. A nodule in 2.8% of the volume can thus be represented perfectly well, if the training gives a reason for it. The share is, however, exactly what remains when values are *averaged*. The last row shows this: the mean of the patch changes by only 25 HU for a nodule that differs from the lung by 890 Change of the mean value of the token \| 6 mm: 2.76% × 890 HU = 25 HU \| 4 mm: 0.82% × 890 HU = 7 HU. Averaging takes place in some encoders and in some of the components that follow (see Lecture 2.1), and there the small share becomes a real loss.
+The share must be read with care. It is not the share of the signal that survives. The token is calculated from all 512 voxel values of the patch by a learned map, and this map can give weight to a few bright voxels. A nodule in 2.8% of the volume can thus be represented perfectly well, if the training gives a reason for it. The share is, however, exactly what remains when values are *averaged*. The last row shows this: the mean of the patch changes by only 25 HU for a nodule that differs from the lung by 890 . Averaging takes place in some encoders and in some of the components that follow (see Lecture 2.1), and there the small share becomes a real loss.
+
+> **Calculation.** Change of the mean value of the token: 6 mm: 2.76% × 890 HU = 25 HU; 4 mm: 0.82% × 890 HU = 7 HU
 
 **What is left of the nodule.** In the constructed scan, with slices of 1 mm, the 6 mm nodule reaches the encoder at full contrast, as about 14 voxels in a single token out of 13,824. If the same patient had been reconstructed with slices of 5 mm, it might arrive with 60% of its contrast, and nothing in the array of 192 × 192 × 192 voxels would show the difference. The preprocessing has not lost the nodule. It has made it so small a part of the input that everything now depends on how the tokens are formed and used.
 
-A small share of a token is not a loss by itself. Ask where the encoder, or a component after it, averages, because after a plain mean only this share of the contrast is left.
+**To remember.** A small share of a token is not a loss by itself. Ask where the encoder, or a component after it, averages, because after a plain mean only this share of the contrast is left.
 
 ### What radiological studies show
 
@@ -396,15 +419,19 @@ The study has clear limits. Both programs, the one that calculates the slices an
 
 Both studies concern programs built only to detect nodules. For models that describe a whole chest CT, we searched the held papers for results by slice thickness and by nodule size. By slice thickness we found none. By nodule size we found one test, in the paper on the report generator MedRegion-CT. The analysis rests on the output of two programs and counts patients with nodules [Kyung et al. 2025b, Table S3]. The table gives no limits for its size classes, so they cannot be matched with the 4 and 6 mm of this section. The detection rate of this model was 13% in the smallest of four classes [Kyung et al. 2025b, Table S3] and 43% in the largest [Kyung et al. 2025b, Table S3]. The authors see the main cause in an earlier step: the segmentation program on which the model relies had missed the nodule in 110 of 160 cases with very small nodules [Kyung et al. 2025b, Section 5 Performance Analysis by Lesion Size]. The paper does not say how these cases relate to the smallest class of the table. Five other models, tested by the same authors, reached 29% to 37% in the smallest class [Kyung et al. 2025b, Table S3] and 32% to 43% in the largest, and one of the five did not improve with size at all. The preprocessing is not varied in this test, so it does not show how much of the loss is due to the grid.
 
-Compare the slice thickness with half the diameter of the smallest lesion that matters. If the slices are thicker, contrast can be lost before any model is chosen, and no finer grid restores it. In published results, look for values by nodule size, since an average over all nodules can hide the small ones.
+**To remember.** Compare the slice thickness with half the diameter of the smallest lesion that matters. If the slices are thicker, contrast can be lost before any model is chosen, and no finer grid restores it. In published results, look for values by nodule size, since an average over all nodules can hide the small ones.
 
 #### The unknown position of the slices (research level)
 
-Between the best and the worst case lies the average over all positions. Suppose that the centre of the nodule falls anywhere in a slice with equal probability. The share in the brighter slice stays at its best value while the nodule lies inside one slice or fills it, and then falls linearly to the worst value. For slices of 5 mm the mean is 64% for the nodule of 4 mm, and 84% for that of 6 mm Mean over all positions, slices of 5 mm \| 4 mm: 80% while the centre is within 0.5 mm of the middle of the slice, then falling evenly to 40% at 2.5 mm \| (0.5 × 80% + 2.0 × 60%) ÷ 2.5 = 64% \| 6 mm: (0.5 × 100% + 2.0 × 80%) ÷ 2.5 = 84%.
+Between the best and the worst case lies the average over all positions. Suppose that the centre of the nodule falls anywhere in a slice with equal probability. The share in the brighter slice stays at its best value while the nodule lies inside one slice or fills it, and then falls linearly to the worst value. For slices of 5 mm the mean is 64% for the nodule of 4 mm, and 84% for that of 6 mm .
 
-Resampling to 2 mm between the thick slices averages once more. With linear interpolation, the brightest voxel of the new grid retains on average 59% for 4 mm and 78% for 6 mm, because the new grid points rarely coincide with the centre of the best slice Mean after linear interpolation to 2 mm \| Calculated numerically over all positions of the nodule and the grid: 59% for 4 mm, 78% for 6 mm \| Column through the centre of the nodule, slices of 5 mm. Averaging within the plane lowers the values only slightly, by about one percentage point at 0.75 mm. Real slices do not average evenly. Their slice profile has soft edges and extends beyond the nominal thickness, so a real nodule loses somewhat more than calculated here in the best case.
+> **Calculation.** Mean over all positions, slices of 5 mm: 4 mm: 80% while the centre is within 0.5 mm of the middle of the slice, then falling evenly to 40% at 2.5 mm; (0.5 × 80% + 2.0 × 60%) ÷ 2.5 = 64%; 6 mm: (0.5 × 100% + 2.0 × 80%) ÷ 2.5 = 84%
 
-For an unknown position of the slices, plan with a value between the best and the worst case. For 5 mm slices and a 4 mm nodule this is about 60% of the contrast.
+Resampling to 2 mm between the thick slices averages once more. With linear interpolation, the brightest voxel of the new grid retains on average 59% for 4 mm and 78% for 6 mm, because the new grid points rarely coincide with the centre of the best slice . Averaging within the plane lowers the values only slightly, by about one percentage point at 0.75 mm. Real slices do not average evenly. Their slice profile has soft edges and extends beyond the nominal thickness, so a real nodule loses somewhat more than calculated here in the best case.
+
+> **Calculation.** Mean after linear interpolation to 2 mm: Calculated numerically over all positions of the nodule and the grid: 59% for 4 mm, 78% for 6 mm; Column through the centre of the nodule, slices of 5 mm
+
+**To remember.** For an unknown position of the slices, plan with a value between the best and the worst case. For 5 mm slices and a 4 mm nodule this is about 60% of the contrast.
 
 ## 7. Field of view and tokens
 
@@ -418,7 +445,7 @@ The input has a fixed number of voxels, so a fixed spacing also fixes the extent
 
 A chest report also mentions the thyroid, the upper abdomen, the ribs, and the soft tissue. If these lie outside the crop, a model can only guess. NV-Reason-CT finds the lungs in each scan and centres the crop on them along the body axis [Myronenko et al. 2026, Section 3.4 Anatomy-aware cropping: chest and abdomen]. Its authors state the limit plainly: what lies outside the crop cannot be recovered by the language model [Myronenko et al. 2026, Section 6 Limitations]. During training this creates a second problem. If the report mentions a finding that was cut off, the model is rewarded for a statement without evidence in its input, and it learns to guess.
 
-List the regions that the reports mention and check which of them the crop contains. A sentence about any other region is a guess, and training on such reports teaches the model to guess.
+**To remember.** List the regions that the reports mention and check which of them the crop contains. A sentence about any other region is a guess, and training on such reports teaches the model to guess.
 
 ### The number of tokens
 
@@ -428,17 +455,25 @@ $$
 N_v = \frac{D}{p} \cdot \frac{H}{p} \cdot \frac{W}{p}.
 $$
 
-For the constructed scan this gives $24 \times 24 \times 24 = 13{,}824$. CT-CLIP arrives at the same number with other patches, of 20 × 20 × 10 voxels [Hamamci et al. 2024b, Developing the CT-CLIP model] on 480 × 480 × 240 voxels [Hamamci et al. 2024b, Creating the CT-RATE dataset], which are 15 mm wide in every direction Tokens and patches of CT-CLIP \| 480 ÷ 20 = 24 and 240 ÷ 10 = 24, so 24 × 24 × 24 = 13,824 \| 20 × 0.75 mm = 15 mm and 10 × 1.5 mm = 15 mm \| 20 × 20 × 10 = 4,000 voxels per token. The two models thus divide the patient almost equally, but CT-CLIP puts 4,000 voxels into each token and NV-Reason-CT 512.
+For the constructed scan this gives $24 \times 24 \times 24 = 13{,}824$. CT-CLIP arrives at the same number with other patches, of 20 × 20 × 10 voxels [Hamamci et al. 2024b, Developing the CT-CLIP model] on 480 × 480 × 240 voxels [Hamamci et al. 2024b, Creating the CT-RATE dataset], which are 15 mm wide in every direction . The two models thus divide the patient almost equally, but CT-CLIP puts 4,000 voxels into each token and NV-Reason-CT 512.
 
-Now halve the spacing to 1 mm and keep $p = 8$. The grid becomes $48 \times 48 \times 48$, with 110,592 tokens Tokens at 1 mm \| 384 ÷ 1 ÷ 8 = 48 patches per side \| 48³ = 110,592, and 110,592 ÷ 13,824 = 8. Full self-attention compares every token with every other, so its number of pairs grows by the square of this factor, 64. For one layer and one head, a stored matrix of these values in 16-bit precision would need 0.38 GB at 13,824 tokens and 24 GB at 110,592 Memory of one stored attention matrix \| 13,824² = 191 million pairs × 2 bytes = 0.38 GB \| 110,592² = 12.2 billion pairs × 2 bytes = 24 GB. Modern implementations do not store this matrix (see Lecture 2.4), but the computation remains.
+> **Calculation.** Tokens and patches of CT-CLIP: 480 ÷ 20 = 24 and 240 ÷ 10 = 24, so 24 × 24 × 24 = 13,824; 20 × 0.75 mm = 15 mm and 10 × 1.5 mm = 15 mm; 20 × 20 × 10 = 4,000 voxels per token
+
+Now halve the spacing to 1 mm and keep $p = 8$. The grid becomes $48 \times 48 \times 48$, with 110,592 tokens . Full self-attention compares every token with every other, so its number of pairs grows by the square of this factor, 64. For one layer and one head, a stored matrix of these values in 16-bit precision would need 0.38 GB at 13,824 tokens and 24 GB at 110,592 . Modern implementations do not store this matrix (see Lecture 2.4), but the computation remains.
+
+> **Calculation.** Tokens at 1 mm: 384 ÷ 1 ÷ 8 = 48 patches per side; 48³ = 110,592, and 110,592 ÷ 13,824 = 8
+
+> **Calculation.** Memory of one stored attention matrix: 13,824² = 191 million pairs × 2 bytes = 0.38 GB; 110,592² = 12.2 billion pairs × 2 bytes = 24 GB
 
 **Figure 6.** The number of tokens for a chosen extent, spacing, and patch size, beside five published settings. *Try:* start with the constructed scan, halve the spacing, and then double the patch size. *Simplified:* cubic patches and the same extent in every direction. The Merlin model has a convolutional encoder, and its bar shows the positions of its last feature map.
 
-Do not compare two encoders by their number of tokens alone. Compare the width of a patch in millimetres and the number of voxels that each token has to describe.
+**To remember.** Do not compare two encoders by their number of tokens alone. Compare the width of a patch in millimetres and the number of voxels that each token has to describe.
 
 ### Four grids for one nodule
 
-There are four basic options, shown here for the constructed scan. The share of the nodule assumes that it lies entirely inside one token The four grids \| 384 ÷ 16 = 24 per side, 384 ÷ 8 = 48, 384 ÷ 16 = 24, 192 ÷ 8 = 24 \| Nodule in a token of 8 mm: 113.1 ÷ 512 = 22% \| A cube of 192 mm has 1/8 of the volume of a cube of 384 mm.
+There are four basic options, shown here for the constructed scan. The share of the nodule assumes that it lies entirely inside one token .
+
+> **Calculation.** The four grids: 384 ÷ 16 = 24 per side, 384 ÷ 8 = 48, 384 ÷ 16 = 24, 192 ÷ 8 = 24; Nodule in a token of 8 mm: 113.1 ÷ 512 = 22%; A cube of 192 mm has 1/8 of the volume of a cube of 384 mm
 
 | Spacing | Extent | Patch            |  Tokens | 6 mm nodule in one token | What is given up                                                              |
 |--------:|-------:|:-----------------|--------:|-------------------------:|:------------------------------------------------------------------------------|
@@ -449,11 +484,15 @@ There are four basic options, shown here for the constructed scan. The share of 
 
 No row is best in general. The third shows that a fine grid is possible without more tokens, if the first layer is able to compress more. The fourth is a sensible choice for a program that examines one suspicious region, and an impossible one for a complete report.
 
-**A grid for four findings.** The pleural effusion is at most 12 mm thick but extends over many centimetres, and any of the four grids shows it, provided that the crop contains it. The rim of 6 mm around the heart is visible at 2 mm. The calcium deposit of 3 mm has about 14 mm³, less than two voxels of 8 mm³ Volume of the calcium deposit \| π/6 × 3³ = 14.1 mm³, divided by 8 = 1.8 voxels. In the constructed scan it lies at the centre of a voxel and keeps nearly all of its contrast. This is a matter of chance. With the corner between eight voxels at its centre it would keep only 22%, which is 80 HU above the heart, and its value of 120 HU would lie below the limit of 130 HU from §2 Calcium at the corner of eight voxels, average over the whole voxel \| 14.1 mm³ ÷ 8 = 1.8 mm³ in each voxel of 8 mm³, or 22% \| 40 + 0.22 × 360 = 120 HU \| Trilinear interpolation gives about the same, 19% to 25%. Centred on a voxel: 99%. The 6 mm nodule passes in every position, and one of 4 mm can lose more than a third of its contrast, or about half after a filter (§6). The grid of 2 mm is therefore defensible for this scan. It would not be for a task that has to find every nodule of 4 mm or every small deposit of calcium.
+**A grid for four findings.** The pleural effusion is at most 12 mm thick but extends over many centimetres, and any of the four grids shows it, provided that the crop contains it. The rim of 6 mm around the heart is visible at 2 mm. The calcium deposit of 3 mm has about 14 mm³, less than two voxels of 8 mm³ . In the constructed scan it lies at the centre of a voxel and keeps nearly all of its contrast. This is a matter of chance. With the corner between eight voxels at its centre it would keep only 22%, which is 80 HU above the heart, and its value of 120 HU would lie below the limit of 130 HU from §2 . The 6 mm nodule passes in every position, and one of 4 mm can lose more than a third of its contrast, or about half after a filter (§6). The grid of 2 mm is therefore defensible for this scan. It would not be for a task that has to find every nodule of 4 mm or every small deposit of calcium.
+
+> **Calculation.** Volume of the calcium deposit: π/6 × 3³ = 14.1 mm³, divided by 8 = 1.8 voxels
+
+> **Calculation.** Calcium at the corner of eight voxels, average over the whole voxel: 14.1 mm³ ÷ 8 = 1.8 mm³ in each voxel of 8 mm³, or 22%; 40 + 0.22 × 360 = 120 HU; Trilinear interpolation gives about the same, 19% to 25%. Centred on a voxel: 99%
 
 A practical order follows. First list the findings that the output has to mention, with their smallest relevant size and their contrast. Then exclude scans whose slices are thicker than half of this size, or mark them. Then choose the spacing at most as large as a third of the size, and the extent so that it contains all regions that the report mentions. The third follows from §6: a nodule of 6 mm keeps about 99% of its contrast on a grid of 2 mm in every position, whereas one of 4 mm, only two voxels wide, does not. The limit for the grid is stricter than the one for the slices, because a voxel averages in three directions. Each limit was calculated alone. With slices of 3 mm and a grid of 2 mm together, a nodule of 6 mm can fall to about 80% of its contrast. Finally choose the patch so that the number of tokens fits the budget.
 
-Judge a grid by the worst position of the lesion, with its centre at the corner between eight voxels. That a finding is well placed in one scan says nothing about the next one.
+**To remember.** Judge a grid by the worst position of the lesion, with its centre at the corner between eight voxels. That a finding is well placed in one scan says nothing about the next one.
 
 ### What is known about the effect
 
@@ -463,7 +502,7 @@ For report generation, the authors of MS-VLM tested on CT-RATE what cutting the 
 
 The study with a fixed number of tokens from §5 also cropped the scans, to the lungs on CT-RATE [Suprijadi et al. 2026, Section 3.1 Datasets] and to the body on the abdominal data set. The macro F1 improved in 19 of 20 combinations of encoder, connecting module, and data set [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion]. The crop spends the same tokens on a smaller region, but it also removes anatomy that the reports describe [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion]. Lecture 2.1 discusses this study.
 
-When a crop raises a score, check whether the score counts findings outside the crop. A model can gain on the counted findings and at the same time write about regions that it does not see.
+**To remember.** When a crop raises a score, check whether the score counts findings outside the crop. A model can gain on the counted findings and at the same time write about regions that it does not see.
 
 The published preprocessing in 27 rows, for looking up
 
@@ -501,9 +540,9 @@ Each row states for one model, or in two rows for a comparison of several, what 
 
 Of the 27 rows, 25 state an input shape, 22 a patch size or number of tokens, and 22 how the values are treated, two of them only by a reference to the pipeline of another model. Only 10 say anything about the direction of the axes, one of them only through the paper of another group, and 5 of the 10 name the frame. Only 8 name the interpolation, one of them only for tests of the finished encoder, and one row names an anti-aliasing filter. The most frequent treatment of the values is a clip at −1,000 to 1,000 HU. Before any pooling or projection, the numbers of tokens for a whole input volume range from 490 positions for the Merlin model to about 262,000 for the abdominal version of Pillar-0.
 
-The items that papers omit most often are orientation and interpolation. Take them from the released code, and test the result on a scan whose sides you know.
+**To remember.** The items that papers omit most often are orientation and interpolation. Take them from the released code, and test the result on a scan whose sides you know.
 
-At the same extent and the same patch size in voxels, half the spacing costs eight times the tokens. Choose the grid from the smallest finding that the report has to contain, and the extent from the anatomy that it describes.
+**To remember.** At the same extent and the same patch size in voxels, half the spacing costs eight times the tokens. Choose the grid from the smallest finding that the report has to contain, and the extent from the anatomy that it describes.
 
 ## 8. Checks on real data
 
@@ -515,15 +554,15 @@ A pipeline needs tests that compare each scan with what is known about human bod
 
 Four papers show the extent of the problem.
 
-- **Spacing.** Of 1,090 sampled volumes of a public data set, one per patient, 141 were rejected, of which 122 had an implausible spacing [Sun et al. 2026, Appendix A Notation, data, and evaluation, ‘Datasets and splits’]. That is 13% Shares of rejected volumes \| 141 ÷ 1,090 = 13% \| 2,733 ÷ 11,995 = 23%.
+- **Spacing.** Of 1,090 sampled volumes of a public data set, one per patient, 141 were rejected, of which 122 had an implausible spacing [Sun et al. 2026, Appendix A Notation, data, and evaluation, ‘Datasets and splits’]. That is 13% [Calculation: Shares of rejected volumes: 141 ÷ 1,090 = 13%; 2,733 ÷ 11,995 = 23%].
 - **Several causes.** The authors of a tumour benchmark removed 2,733 of 11,995 volumes from 17 sources [Chen et al. 2026a, Appendix a Data Sources, ‘Quality control procedures’] because of damaged files, missing header entries, extreme values, or incomplete coverage. That is 23%.
 - **A wrong thickness in the header.** In a public set of chest scans, the headers state a slice thickness of 1.5 mm, which is incorrect [Li et al. 2026b, Appendix A Datasets and Preprocessing, ‘CTRG-Chest’]. The users of the data estimated the spacing from the size of the lungs instead, as 1.03 mm between slices [Li et al. 2026b, Appendix A Datasets and Preprocessing, ‘CTRG-Chest’].
-- **Default values.** Two common libraries, SimpleITK and nibabel, write a spacing of 1 × 1 × 1 mm if the program does not state one [Panaccione et al. 2026, D.1 Pre-Flight Checks]. Two public models that generate artificial CT scans store their results in this way. For one of them, trained at 0.7 mm, the lungs measured 393 mm across [Panaccione et al. 2026, Table A14] instead of 275 True width of the lungs \| 393 mm at a stated spacing of 1 mm means 393 voxels, and 393 × 0.7 mm = 275 mm.
+- **Default values.** Two common libraries, SimpleITK and nibabel, write a spacing of 1 × 1 × 1 mm if the program does not state one [Panaccione et al. 2026, D.1 Pre-Flight Checks]. Two public models that generate artificial CT scans store their results in this way. For one of them, trained at 0.7 mm, the lungs measured 393 mm across [Panaccione et al. 2026, Table A14] instead of 275 [Calculation: True width of the lungs: 393 mm at a stated spacing of 1 mm means 393 voxels, and 393 × 0.7 mm = 275 mm].
 - **Contradiction between header and content.** In the output of another generator, the orientation in the header did not agree with the anatomy, and air, lung, and fat were 70 to 215 HU too high [Panaccione et al. 2026, Table A14].
 
 The last two cases concern artificial scans, but the faults arise when a file is written, and any program that saves a volume can cause them. The first rejection rate comes from a sample of one public data set and the second from a collection of 17 sources, so neither is a rate for hospitals in general. A data set from a single hospital can be cleaner, or can contain one error in every file.
 
-Do not trust a spacing because the file opens. Compare it with the body. Record how many volumes you reject and for which reason, since the rate of another data set need not hold for yours.
+**To remember.** Do not trust a spacing because the file opens. Compare it with the body. Record how many volumes you reject and for which reason, since the rate of another data set need not hold for yours.
 
 ### Five checks
 
@@ -535,17 +574,19 @@ Do not trust a spacing because the file opens. Compare it with the body. Record 
 | 4\. Coverage    | Whether both lungs are complete, and whether they lie inside the final crop                                                                                                | incomplete scans, a crop at the wrong place                               |
 | 5\. Final input | A few volumes, displayed from the array that the encoder receives, beside their reports                                                                                    | errors in the order of the steps, wrong value for padding, outdated files |
 
-Check 3 needs the position of organs, which a segmentation program such as TotalSegmentator provides. The study cited above used the heart for left and right, the spine for front and back, and the lungs above the liver for top and bottom [Panaccione et al. 2026, D.1 Pre-Flight Checks]. For the first check, one benchmark marks volumes with values outside −1,024 to 3,071 HU for inspection [Chen et al. 2026a, Appendix a Data Sources, ‘Data preprocessing pipeline’]. This range alone does not detect a skipped conversion. For the constructed scan, the values would then run from 24 to 2,024, which is inside it Stored values of the constructed scan \| Air: −1,000 + 1,024 = 24 \| Dense bone: 1,000 + 1,024 = 2,024. The lower limit has to be compared with air, not with the format. In the final array, added air or clipping can put the lowest per cent at −1,000 HU even after a wrong conversion. There, only the peaks of the tissues show the error.
+Check 3 needs the position of organs, which a segmentation program such as TotalSegmentator provides. The study cited above used the heart for left and right, the spine for front and back, and the lungs above the liver for top and bottom [Panaccione et al. 2026, D.1 Pre-Flight Checks]. For the first check, one benchmark marks volumes with values outside −1,024 to 3,071 HU for inspection [Chen et al. 2026a, Appendix a Data Sources, ‘Data preprocessing pipeline’]. This range alone does not detect a skipped conversion. For the constructed scan, the values would then run from 24 to 2,024, which is inside it . The lower limit has to be compared with air, not with the format. In the final array, added air or clipping can put the lowest per cent at −1,000 HU even after a wrong conversion. There, only the peaks of the tissues show the error.
+
+> **Calculation.** Stored values of the constructed scan: Air: −1,000 + 1,024 = 24; Dense bone: 1,000 + 1,024 = 2,024
 
 **The checks on the constructed scan.** The lowest per cent of the values lies at −1,000 HU, and soft tissue at 40. The extent is 320 × 384 × 384 mm. The heart lies on the left, and the fluid stated as “left pleural effusion” lies on the same side as the heart apex. Both lungs are complete in the cube, and the 6 mm nodule can be seen in about three neighbouring slices of the final array. With slices of 5 mm all these checks would pass as well. The slice thickness has to be read from the header before resampling, or it is lost.
 
-Set the limits of a check by the body and not by the file format. When all five checks pass, the slices can still be thick, so read their thickness from the header as well.
+**To remember.** Set the limits of a check by the body and not by the file format. When all five checks pass, the slices can still be thick, so read their thickness from the header as well.
 
 ### The order of the steps
 
 Two details of the order cause errors that only the fifth check finds. First, padding has to use the value of air in the units that are valid at this moment. Zero is water in HU, but the middle of the range after scaling to −1 to 1, and something close to air in stored values with an intercept of −1,024. If padding with zeros comes after the conversion, the patient lies in a block of water. Second, preprocessed volumes are usually stored, because the calculation is slow. If a step is changed later, the stored files keep the old state without notice. It helps to save with each file the settings with which it was made, and to calculate it again if they differ.
 
-Test every volume against the human body: air at −1,000 HU, lungs mostly 23 to 32 cm wide, and the heart on the left. Look at a volume that fails before you reject it, because some patients lie outside these limits. The width says nothing about the spacing between slices. After each change in the pipeline, look at some of the arrays that the encoder really receives, and ask whether the padding is still air and whether the stored volumes were calculated again.
+**To remember.** Test every volume against the human body: air at −1,000 HU, lungs mostly 23 to 32 cm wide, and the heart on the left. Look at a volume that fails before you reject it, because some patients lie outside these limits. The width says nothing about the spacing between slices. After each change in the pipeline, look at some of the arrays that the encoder really receives, and ask whether the padding is still air and whether the stored volumes were calculated again.
 
 ## 9. Summary
 
@@ -558,7 +599,7 @@ Test every volume against the human body: air at −1,000 HU, lungs mostly 23 to
 - **Tokens.** The number of tokens is the covered volume divided by the volume of a patch. Half the spacing at the same extent and the same patch size in voxels gives eight times the tokens. What lies outside the crop cannot be reported (§7).
 - **Checks.** Five checks on values, size, orientation, coverage, and final input are aimed at the silent errors. Thick slices escape them, so the original thickness has to be recorded as well (§8).
 
-For each finding that a report should contain, ask four questions: is its contrast inside the interval, is its size above the grid, is its side recorded, and does it lie inside the crop?
+**To remember.** For each finding that a report should contain, ask four questions: is its contrast inside the interval, is its size above the grid, is its side recorded, and does it lie inside the crop?
 
 ## 10. Open questions
 
@@ -568,7 +609,7 @@ For each finding that a report should contain, ask four questions: is its contra
 - **How much of the weakness in left and right comes from the data?** Most public encoders come close to chance on sentences that name a side, and the best reached 65.7% on CT-RATE. Orientation errors, random flips, and the training objective are possible causes, and the study cited in §4 does not separate them.
 - **What should a model say about regions that its crop does not contain?** A report describes the whole examination. Few systems tell the model which part of it is missing.
 
-When you plan an experiment on the grid, decide first which quantity has to stay equal. Half the spacing with twice the patch size in voxels keeps the number of tokens, so that a difference in the result cannot come from their number.
+**To remember.** When you plan an experiment on the grid, decide first which quantity has to stay equal. Half the spacing with twice the patch size in voxels keeps the number of tokens, so that a difference in the result cannot come from their number.
 
 ## 11. Check yourself
 
@@ -651,9 +692,9 @@ The table lists the results on which the lecture relies most, with the number of
 | Crop better in 19 of 20 settings. Higher resolution at a fixed number of tokens worse on average, better with two of five connecting modules, mainly on the abdominal data | (Suprijadi et al. 2026)                                  | comparison by the authors, macro F1                                                                         | CT-RATE and the abdominal Merlin data set, validation sets, findings read from the reports by a classifier, mean of three training runs                                                                                                 |
 | 13% and 23% of volumes rejected                                                                                                                                            | (Sun et al. 2026) (Chen et al. 2026a)                    | report of the data preparation                                                                              | 1,090 volumes sampled from one public data set, and 11,995 volumes from 17 sources                                                                                                                                                      |
 
-Three studies in this table change the input of a model that writes reports on chest scans. The study of the crop changes the resolution together with the crop, and the compression together with the resolution. In the test of more slices, the number of tokens grows with the number of slices. The study of the cut to 240 slices does not say whether the whole scans were resampled. No row isolates a single step for such a model.
+**To remember.** Three studies in this table change the input of a model that writes reports on chest scans. The study of the crop changes the resolution together with the crop, and the compression together with the resolution. In the test of more slices, the number of tokens grows with the number of slices. The study of the cut to 240 slices does not say whether the whole scans were resampled. No row isolates a single step for such a model.
 
-Rely on the arithmetic for the direction of an effect, and on your own test for its size.
+**To remember.** Rely on the arithmetic for the direction of an effect, and on your own test for its size.
 
 ## Further reading
 

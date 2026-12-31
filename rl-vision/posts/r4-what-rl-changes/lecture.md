@@ -3,6 +3,7 @@
 Source: https://xserban.github.io/folia/rl-vision/posts/r4-what-rl-changes/ · Version 0.15 (2026-12-14) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2025b, Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
+
 *This lecture builds on the three earlier lectures of this series (diffusion and flow models as policies; repairs and likelihood-free control; beyond diffusion), and on P4.2 (reinforcement learning for report generation) for reward hacking in text; a background section covers the reinforcement learning it needs.*
 
 ## Introduction

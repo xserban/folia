@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f5-5-training-platform/ · Version 0.11 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Choudhury et al. 2024 (MAST), Section 5.2 Effectiveness of Global ML Scheduling], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a training platform assigns servers to jobs, shares them between teams, stores their data, and tests them before use. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the price of storage, separate networks, and benchmarks). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.2 (the components of a stack), 5.1 (failures), 5.2 (checkpoints), and 5.3 (recovery).*
+Text in square brackets, such as [Choudhury et al. 2024 (MAST), Section 5.2 Effectiveness of Global ML Scheduling], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a training platform assigns servers to jobs, shares them between teams, stores their data, and tests them before use. This lecture builds on 0.2 (the components of a stack), 5.1 (failures), 5.2 (checkpoints), and 5.3 (recovery).*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ Lecture 0.2 introduced two of its parts, the scheduler and the storage system, a
 
 **Outline.** The background separates three meanings of a “used” cluster. §1 follows the small job from its submission to the release of its servers. §2 explains why a large job is hard to place, and §3 how long a platform itself takes to start one. §4 treats the sharing of a cluster between teams, and §5 its storage. §6 describes how a new cluster is tested, and §7 what remains wrong after the tests. §8 compares seven platforms as their operators describe them.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running examples.
-
-A large job needs all its servers at once. Most tasks of a training platform follow from this one requirement.
+**To remember.** A large job needs all its servers at once. Most tasks of a training platform follow from this one requirement.
 
 ## Background: assigned, busy, and useful
 
@@ -37,7 +36,7 @@ Meta’s scheduler MAST, for example, reports an average allocation rate of 98% 
 
 The distinction is more than a matter of words. Two jobs can each hold half of a cluster and wait for the other half (§2). The allocation rate is then 100%, and the useful share is zero.
 
-Ask what a percentage counts. A cluster can be completely assigned and do no useful work.
+**To remember.** Ask what a percentage counts. A cluster can be completely assigned and do no useful work.
 
 ## 1. One job from submission to release
 
@@ -59,13 +58,15 @@ Three smaller jobs were submitted after ours. Without further rules they would w
 | D   |       4 |       10 h | starts, although it runs beyond 13:00. Of the 12 servers that are free or will be freed by then, our job needs only 8, so 4 are left over                            |
 | E   |       2 |        6 h | waits. At 12:00 it could use the servers of C, but it would hold them until 18:00. The 4 servers left over at 13:00 already belong to D, so our job would be delayed |
 
-This rule is called backfill: a job may start before others that wait ahead of it if this does not delay the reserved start. Our job begins at 13:00 in either case. The idle time before its start, however, falls from 24 server-hours to 2.Idle server-hours until 13:00 \| Nobody goes first: 6 servers × 4 h = 24 \| With jobs C and D: 2 servers × 1 h = 2 (12:00 to 13:00)
+This rule is called backfill: a job may start before others that wait ahead of it if this does not delay the reserved start. Our job begins at 13:00 in either case. The idle time before its start, however, falls from 24 server-hours to 2.
+
+> **Calculation.** Idle server-hours until 13:00: Nobody goes first: 6 servers × 4 h = 24; With jobs C and D: 2 servers × 1 h = 2 (12:00 to 13:00)
 
 The rule depends entirely on the time limits. If job C had asked for 24 hours “to be safe”, it could still have started at 9:00, but at the expense of D. Twelve servers will be free at 13:00 only if none of the six that are free now is occupied beyond that time. Our job needs eight of the twelve, so jobs that run beyond 13:00 may hold four servers together. With a limit of 3 hours, C does not count among them, and D can take all four. With a limit of 24 hours, C takes two of the four. Job E can start at once on the other two, whereas D, which needs four, has to wait until 15:00.
 
 Limits that are too long can also delay our job. Suppose that A ends two hours before its limit, at 11:00. Its six servers are then free, but D and C still run, and our job lacks two servers until C ends at 12:00. If nobody had gone first, it would have started at 11:00. Backfill thus keeps the *predicted* start, but it can prevent an earlier one. The documentation of Slurm, a scheduler that many research clusters use, therefore calls reasonably accurate limits important for backfill [Slurm, scheduling guide, Backfill Scheduling].
 
-State a realistic time limit. The scheduler plans with it, and a short job with an accurate limit can start in a gap that others leave.
+**To remember.** State a realistic time limit. The scheduler plans with it, and a short job with an accurate limit can start in a gap that others leave.
 
 ### Placement in racks
 
@@ -77,7 +78,7 @@ Had the scheduler distributed C and D over both racks, the number of free server
 
 **Figure 1.** One day of a cluster with 16 servers. Our job waits until 13:00, runs on two complete racks, and is interrupted once. The small jobs C and D use the free servers before it starts and do not delay it. *Try:* select “nobody goes first” and compare the empty area before 13:00. Then select “small jobs spread over the racks” and count the racks that our job occupies. *Simplified:* all jobs but ours end exactly at their time limits, and the place of a job does not change its speed. All values are invented.
 
-The placement of small jobs determines what is left for a large one. Fill partly used racks first, and keep complete racks free.
+**To remember.** The placement of small jobs determines what is left for a large one. Fill partly used racks first, and keep complete racks free.
 
 ### Start, interruption, and restart
 
@@ -93,17 +94,19 @@ The placement of small jobs determines what is left for a large one. Fill partly
 
 Two circumstances kept this interruption short. A server happened to be free, and a new allocation of all eight servers was not necessary. Without a free server, the seven others would have waited for the end of a job, or the job would have returned to the queue. Large jobs therefore keep spare servers of their own (see Lecture 5.3 §4). The replacement also has a price: our job now occupies three racks and not two.
 
-A platform can replace a failed server quickly only if a tested one is free. Provide it before the failure, and keep the rest of the job in place.
+**To remember.** A platform can replace a failed server quickly only if a tested one is free. Provide it before the failure, and keep the rest of the job in place.
 
 ### Release of the servers
 
 At 24:00 the 10 hours of work are complete, and the servers return to the scheduler. The time limit was 1:00, so one hour was in reserve. With a limit of 10 hours, exactly the work that the job contains, it would have been stopped at 23:00 and not have finished.
 
-What did the job cost? It held eight servers for 11 hours, or 88 server-hours, and 80 of them became lasting work.Eleven hours of eight servers \| Held: 13:00 to 24:00, 11 h × 8 servers = 88 server-hours \| Work: 10 h × 8 servers = 80 server-hours, or 80 ÷ 88 = 91% \| The other hour: 10 minutes first start + 30 repeated work + 10 until the failure is noticed + 10 second start For the researcher, the result took 15 hours: 4 of waiting, 10 of work, and one that was lost to two starts and one failure.
+What did the job cost? It held eight servers for 11 hours, or 88 server-hours, and 80 of them became lasting work. For the researcher, the result took 15 hours: 4 of waiting, 10 of work, and one that was lost to two starts and one failure.
+
+> **Calculation.** Eleven hours of eight servers: Held: 13:00 to 24:00, 11 h × 8 servers = 88 server-hours; Work: 10 h × 8 servers = 80 server-hours, or 80 ÷ 88 = 91%; The other hour: 10 minutes first start + 30 repeated work + 10 until the failure is noticed + 10 second start
 
 The two accounts answer different questions. The operator of the cluster is interested in the 88 server-hours, whereas the researcher is interested in the 15 hours. Here the waiting time was the largest loss for the researcher, and it does not appear in the account of the operator at all.
 
-Measure a job from its submission to its result. The waiting time in the queue can be longer than everything that is lost during the run.
+**To remember.** Measure a job from its submission to its result. The waiting time in the queue can be longer than everything that is lost during the run.
 
 The same steps in Slurm and Kubernetes
 
@@ -119,7 +122,7 @@ Two families of schedulers are common in training, and they divide the steps of 
 | Waiting                    | queue and backfill are included        | the queue is an addition, such as Kueue       |
 | Removal of a faulty server | a state of the server, such as “drain” | a mark on the server, called a taint          |
 
-Slurm schedules jobs, and Kubernetes schedules pods. On Kubernetes, find out which addition treats the job as a whole.
+**To remember.** Slurm schedules jobs, and Kubernetes schedules pods. On Kubernetes, find out which addition treats the job as a whole.
 
 ## 2. Why a large job is hard to place
 
@@ -135,13 +138,15 @@ OpenAI described exactly this case for Kubernetes in 2021: with two experiments 
 
 The remedy is the rule that Lecture 0.2 §2 introduced as gang scheduling. The scheduler searches for places for all members of the job and assigns none of them until there are enough for all. The rule prevents the deadlock, but it does not make servers free.
 
-Assign the servers of a synchronous job as one group. A part of the group is of no use to the job, and it is lost to all others.
+**To remember.** Assign the servers of a synchronous job as one group. A part of the group is of no use to the job, and it is lost to all others.
 
 ### Collecting the servers
 
 How long does a scheduler need to collect the servers of a large job, and how much stands idle in the meantime? The size of the job in relation to the cluster determines both.
 
-**On the small cluster.** All 16 servers are busy, and one becomes free every half hour, so that after 8 hours all of them would be free. A job with 4 servers waits 2 hours. A job with 8 servers waits 4 hours. The first server that is reserved for it stands idle for 3.5 hours, the second for 3, and the last one not at all. This gives 14 idle server-hours for the larger job and 3 for the smaller one.Collecting servers on the small cluster, one every half hour \| 8 servers: wait 8 × 0.5 h = 4 h; idle 3.5 + 3 + 2.5 + 2 + 1.5 + 1 + 0.5 + 0 = 14 server-hours \| 4 servers: wait 4 × 0.5 h = 2 h; idle 1.5 + 1 + 0.5 + 0 = 3 server-hours Twice the size causes twice the wait, and more than four times the idle time. With many servers, the average idle time approaches half of the wait, and the factor approaches four.
+**On the small cluster.** All 16 servers are busy, and one becomes free every half hour, so that after 8 hours all of them would be free. A job with 4 servers waits 2 hours. A job with 8 servers waits 4 hours. The first server that is reserved for it stands idle for 3.5 hours, the second for 3, and the last one not at all. This gives 14 idle server-hours for the larger job and 3 for the smaller one. Twice the size causes twice the wait, and more than four times the idle time. With many servers, the average idle time approaches half of the wait, and the factor approaches four.
+
+> **Calculation.** Collecting servers on the small cluster, one every half hour: 8 servers: wait 8 × 0.5 h = 4 h; idle 3.5 + 3 + 2.5 + 2 + 1.5 + 1 + 0.5 + 0 = 14 server-hours; 4 servers: wait 4 × 0.5 h = 2 h; idle 1.5 + 1 + 0.5 + 0 = 3 server-hours
 
 In general, let the cluster have $M$ servers, the job $n$, and let the running jobs end evenly over the next $L$ hours. Then
 
@@ -149,21 +154,31 @@ $$
 \text{wait} = \frac{n}{M}\,L, \qquad \text{idle server-hours} \approx \frac{n \times \text{wait}}{2} .
 $$
 
-**On the large cluster.** The job needs 2,048 of 2,304 servers. We assume that all are busy and that no running job has more than 8 hours left. The job then waits 7.1 hours, and about 7,300 server-hours pass unused.Collecting 2,048 of 2,304 servers that become free evenly within 8 h \| Wait: 2,048 ÷ 2,304 × 8 h = 7.1 h \| Idle: 2,048 servers × 7.1 h ÷ 2 = about 7,300 server-hours \| For each server of the job: 7.11 h ÷ 2 = 3.6 h For each of its servers this is 3.6 hours. A job with 256 servers on the same cluster waits less than an hour and leaves 0.4 hours for each server unused.The same for 256 servers \| Wait: 256 ÷ 2,304 × 8 h = 0.9 h \| Idle: 256 × 0.89 h ÷ 2 = 114 server-hours, or 0.4 h for each server
+**On the large cluster.** The job needs 2,048 of 2,304 servers. We assume that all are busy and that no running job has more than 8 hours left. The job then waits 7.1 hours, and about 7,300 server-hours pass unused. For each of its servers this is 3.6 hours. A job with 256 servers on the same cluster waits less than an hour and leaves 0.4 hours for each server unused.
 
-How serious this is depends on the length of the job. For a job of one day, an idle time of 3.6 hours corresponds to 15% of its duration. For a pretraining run of 60 days it is 0.2%.Idle time compared with the length of the job \| One day: 3.6 h ÷ 24 h = 15% \| 60 days: 3.6 h ÷ 1,440 h = 0.2% A cluster that alternates large jobs of a day with small ones thus loses much more than one that is occupied by a single run for months.
+> **Calculation.** Collecting 2,048 of 2,304 servers that become free evenly within 8 h: Wait: 2,048 ÷ 2,304 × 8 h = 7.1 h; Idle: 2,048 servers × 7.1 h ÷ 2 = about 7,300 server-hours; For each server of the job: 7.11 h ÷ 2 = 3.6 h
+
+> **Calculation.** The same for 256 servers: Wait: 256 ÷ 2,304 × 8 h = 0.9 h; Idle: 256 × 0.89 h ÷ 2 = 114 server-hours, or 0.4 h for each server
+
+How serious this is depends on the length of the job. For a job of one day, an idle time of 3.6 hours corresponds to 15% of its duration. For a pretraining run of 60 days it is 0.2%. A cluster that alternates large jobs of a day with small ones thus loses much more than one that is occupied by a single run for months.
+
+> **Calculation.** Idle time compared with the length of the job: One day: 3.6 h ÷ 24 h = 15%; 60 days: 3.6 h ÷ 1,440 h = 0.2%
 
 There are three ways to reduce the loss. Short time limits reduce $L$. In Meta’s research clusters, for example, no job may run for more than seven days, and jobs can be stopped after two hours to make room [Kokolis et al. 2024, II-A Scheduler and Storage Infrastructure Overview]. Backfill uses the collected servers for short jobs, as in §1. The third way is to stop running jobs (§4).
 
-The wait grows with the share of the cluster that a job needs, and the idle time with the square of its size. Limit the running time of other jobs if large ones have to start often.
+**To remember.** The wait grows with the share of the cluster that a job needs, and the idle time with the square of its size. Limit the running time of other jobs if large ones have to start often.
 
 ### Racks that must be complete
 
 In some systems the servers of a rack form one unit. A rack of the type GB200 NVL72 contains 18 servers with four GPUs each [NVIDIA 2024, block scheduling in Slurm, NVIDIA GB200 NVL72], and direct links connect all 72 GPUs. A job that relies on these links has to be placed within one such rack [NVIDIA 2024, block scheduling in Slurm, Complexities of Scheduling Systems with multiple networks], or divide its work so that each group of GPUs that communicates much lies in one (see Lecture 4.5 §3).
 
-A rack is complete only if none of its servers is under repair. Assume that each server is available 99% of the time. A rack of 4 is then complete 96% of the time, but a rack of 18 only 83.5%, so one rack in six has a gap.Chance that all servers of a rack are available \| 4 servers: 0.99 multiplied 4 times = 96% \| 18 servers: 0.99 multiplied 18 times = 83.5% A job that insists on complete racks cannot use the others.
+A rack is complete only if none of its servers is under repair. Assume that each server is available 99% of the time. A rack of 4 is then complete 96% of the time, but a rack of 18 only 83.5%, so one rack in six has a gap. A job that insists on complete racks cannot use the others.
 
-The alternative is to plan with 16 of the 18 servers. This gives up a ninth of every rack from the start, but two servers may then be missing. At 99% availability almost every rack qualifies.Usable share at 99% availability \| Complete racks: 83.5% \| At least 16 of 18 available: 99.9% of the racks; 16 ÷ 18 = 88.9% of each; together 88.8%
+> **Calculation.** Chance that all servers of a rack are available: 4 servers: 0.99 multiplied 4 times = 96%; 18 servers: 0.99 multiplied 18 times = 83.5%
+
+The alternative is to plan with 16 of the 18 servers. This gives up a ninth of every rack from the start, but two servers may then be missing. At 99% availability almost every rack qualifies.
+
+> **Calculation.** Usable share at 99% availability: Complete racks: 83.5%; At least 16 of 18 available: 99.9% of the racks; 16 ÷ 18 = 88.9% of each; together 88.8%
 
 | Availability of a server | Usable share with complete racks | Usable share with 16 of 18 |
 |-------------------------:|---------------------------------:|---------------------------:|
@@ -172,13 +187,17 @@ The alternative is to plan with 16 of the 18 servers. This gives up a ninth of e
 |                      98% |                            69.5% |                      88.4% |
 |                      95% |                            39.7% |                      83.7% |
 
-The share with complete racks falls steeply, whereas the other one hardly changes. The two are equal at an availability of about 99.35%. These values rest on two simplifications. First, a server that the large job cannot use is counted as lost, although small jobs can use it. Second, servers are assumed to fail independently of each other. For a rack this is only partly plausible, because its servers share the power supply, the cooling, and the switches of the fast links (see Lecture 5.1 §5). Spare servers in the rack do not help if all of it fails. If half of the downtime had such causes, the two plans would be equal at an availability of about 98.7%.Break-even if half of the downtime affects whole racks \| Outages of single servers: 100% − 99.35% = 0.65% of the time \| As much again from outages of whole racks: 1.3%, or an availability of 98.7% The value is therefore an estimate for the case of independent outages, and not a general threshold.
+The share with complete racks falls steeply, whereas the other one hardly changes. The two are equal at an availability of about 99.35%. These values rest on two simplifications. First, a server that the large job cannot use is counted as lost, although small jobs can use it. Second, servers are assumed to fail independently of each other. For a rack this is only partly plausible, because its servers share the power supply, the cooling, and the switches of the fast links (see Lecture 5.1 §5). Spare servers in the rack do not help if all of it fails. If half of the downtime had such causes, the two plans would be equal at an availability of about 98.7%. The value is therefore an estimate for the case of independent outages, and not a general threshold.
+
+> **Calculation.** Break-even if half of the downtime affects whole racks: Outages of single servers: 100% − 99.35% = 0.65% of the time; As much again from outages of whole racks: 1.3%, or an availability of 98.7%
 
 **In published runs.** If the 16,384 GPUs of our example stood in such racks and not in servers of eight, the job would need 256 racks with 64 GPUs in use in each. Three developers report this arrangement. Meta runs 64 of the 72 GPUs and keeps the other eight as spares [Inside Prometheus: Meta’s Journey to a Gigawatt-Scale Superc, The 72-GPU Failure Domain]. Microsoft used 64 GPUs in each rack to tolerate failures [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.8.4 Co-optimizing Performance with Model Architecture]. Reflection used 16 of 18 servers, and lets the other two run work of lower priority until they are needed [Team et al. 2026c, Section 6.3 Compute Fleet and Workload Placement, ‘6.3.3 Topology-Aware Placement and Spa…].
 
-Availability is not the only reason. Meta names first that training is divided most efficiently into groups whose size is a power of two [Inside Prometheus: Meta’s Journey to a Gigawatt-Scale Superc, The 72-GPU Failure Domain]. Spare GPUs within a rack do not help if the whole rack fails. For this case Meta plans 523 racks for a run on 32,768 GPUs [Inside Prometheus: Meta’s Journey to a Gigawatt-Scale Superc, The 72-GPU Failure Domain], of which 512 are in use and eleven are a reserve.Reserve of Meta’s example \| In use: 32,768 GPUs ÷ 64 = 512 racks \| Whole racks in reserve: 523 − 512 = 11, or 2.1% \| Spare GPUs within the racks: 8 ÷ 72 = 11% of each
+Availability is not the only reason. Meta names first that training is divided most efficiently into groups whose size is a power of two [Inside Prometheus: Meta’s Journey to a Gigawatt-Scale Superc, The 72-GPU Failure Domain]. Spare GPUs within a rack do not help if the whole rack fails. For this case Meta plans 523 racks for a run on 32,768 GPUs [Inside Prometheus: Meta’s Journey to a Gigawatt-Scale Superc, The 72-GPU Failure Domain], of which 512 are in use and eleven are a reserve.
 
-The larger a unit is that has to be complete, the less often it is. Unless almost all servers are always available, plan with a few servers fewer than the rack contains, and use the others for small jobs or as spare servers.
+> **Calculation.** Reserve of Meta’s example: In use: 32,768 GPUs ÷ 64 = 512 racks; Whole racks in reserve: 523 − 512 = 11, or 2.1%; Spare GPUs within the racks: 8 ÷ 72 = 11% of each
+
+**To remember.** The larger a unit is that has to be complete, the less often it is. Unless almost all servers are always available, plan with a few servers fewer than the rack contains, and use the others for small jobs or as spare servers.
 
 The formulas for collecting servers and for racks
 
@@ -190,7 +209,9 @@ $$
 \text{wait} = m \sum_{k=0}^{n-1} \frac{1}{M-k} \approx m \ln\frac{M}{M-n} .
 $$
 
-The idle time is $M$ times the wait minus $n\,m$. With $m = 4$ h, the same mean as before, the running example waits 8.8 hours and leaves about 12,000 server-hours idle.Exponential remaining times with a mean of 4 h \| Wait for 2,048 of 2,304 servers: 8.8 h \| Idle: 2,304 × 8.78 h − 2,048 × 4 h = about 12,000 server-hours, or 5.9 h for each server The result is higher because a few jobs run for a very long time, which a time limit would prevent.
+The idle time is $M$ times the wait minus $n\,m$. With $m = 4$ h, the same mean as before, the running example waits 8.8 hours and leaves about 12,000 server-hours idle. The result is higher because a few jobs run for a very long time, which a time limit would prevent.
+
+> **Calculation.** Exponential remaining times with a mean of 4 h: Wait for 2,048 of 2,304 servers: 8.8 h; Idle: 2,304 × 8.78 h − 2,048 × 4 h = about 12,000 server-hours, or 5.9 h for each server
 
 **Racks.** Let $a$ be the availability of a server. A rack of 18 is complete with the probability $a^{18}$. If a job uses $s$ of the 18 servers, the rack qualifies when at least $s$ are available, and the usable share of all servers is
 
@@ -200,7 +221,7 @@ $$
 
 Two effects are missing. If all servers of a rack fail together, for example with their power supply, both arrangements lose the same rack. And the availability itself is rarely published. For the H100 servers of Delta, a university system of another design, 99.3% [Cui et al. 2025a, 5.4. Impact of GPU Downtime on Jobs] was estimated from GPU errors alone, which is close to the point where the two arrangements are equal.
 
-A long tail of running jobs makes the wait longer than the even assumption suggests. Time limits remove this tail.
+**To remember.** A long tail of running jobs makes the wait longer than the even assumption suggests. Time limits remove this tail.
 
 What schedulers offer for groups and racks
 
@@ -212,7 +233,7 @@ Both rules of this section, all servers or none and complete racks, are availabl
 
 A requirement that helps at the start can prevent the repair later. If a job fills its whole rack, Kueue cannot find a replacement for a failed server within it [Kueue, topology-aware scheduling, Hot swap support, ‘Replace Node on Pod termination’].
 
-Check before the first large job whether both rules are switched on, and whether a failed server can be replaced under them.
+**To remember.** Check before the first large job whether both rules are switched on, and whether a failed server can be replaced under them.
 
 ## 3. The speed of the platform itself
 
@@ -226,7 +247,7 @@ In §1 the job began with its 10 minutes of start-up as soon as enough servers w
 
 For a run of months, a single start of 10 minutes is irrelevant. It is not irrelevant if it is repeated at each of several interruptions a day. Lecture 5.3 §4 therefore describes how a restart avoids most of this work.
 
-Measure the time from the moment when enough servers are free to the first step of training, and measure it at full size. A test with a few servers shows neither a slow store nor a slow start.
+**To remember.** Measure the time from the moment when enough servers are free to the first step of training, and measure it at full size. A test with a few servers shows neither a slow store nor a slow start.
 
 A test with 130,000 servers
 
@@ -234,7 +255,7 @@ The limit of the state store has been moved by replacing it. In 2025 Google test
 
 The state was kept in a store based on the company’s own database Spanner [Google Cloud 2025, 130,000-node cluster, An optimized distributed storage backend]. An empty cluster received 130,000 pods in 3 minutes and 40 seconds [Google Cloud 2025, 130,000-node cluster, Demonstrating GKE’s scalability across dimensions]. The pods stood in for a training job. The test therefore shows that so many programs can be placed, and not how long a real training program of this size would need to start. It was carried out by the vendor on its own product, in an experimental mode.
 
-A record for the number of placed programs is not a record for a training job, whose processes still have to find each other and load their state.
+**To remember.** A record for the number of placed programs is not a record for a training job, whose processes still have to find each other and load their state.
 
 ## 4. Sharing a cluster
 
@@ -248,7 +269,7 @@ A team usually receives a *quota*, a share of the cluster that it may use. If qu
 
 To stop a running job in favour of another is called *preemption*. The stopped job returns to the queue and continues later. On such a platform this is a normal event and not an exception: at Meta, a job was stopped once on average [Choudhury et al. 2024 (MAST), Section 5.1 ML TrainingWorkload Statistics]. The borrowed servers also explain why an allocation rate near 100% is possible. It says that all gaps are filled, and nothing about the value of the work that fills them.
 
-Lend unused servers, and make clear that they can be taken back. A job that runs on borrowed servers has to save checkpoints from its first hour on.
+**To remember.** Lend unused servers, and make clear that they can be taken back. A job that runs on borrowed servers has to save checkpoints from its first hour on.
 
 ### The price of a preemption
 
@@ -266,7 +287,7 @@ Without a warning, a job that saves rarely and is stopped often hardly advances 
 
 Two published platforms give the warning. DeepSeek’s requires every job to accept a signal, save a checkpoint, report this, and continue later [An et al. 2024b, VI-C HAI Platform: a Time-Sharing Scheduling Platform]. MAST also saves a checkpoint before it stops a job [Choudhury et al. 2024 (MAST), Section 2 Background of ML Training at Meta], and the urgent job has to wait until this is finished [Choudhury et al. 2024 (MAST), Section 5.5 Scheduling Latency]. We found no published measurement of the gain.
 
-Warn a job before it is stopped and give it time to save. Without a warning, only frequent checkpoints limit the loss.
+**To remember.** Warn a job before it is stopped and give it time to save. Without a warning, only frequent checkpoints limit the loss.
 
 The formula behind the table
 
@@ -286,13 +307,15 @@ $$
 
 For an interval $\tau$ that is much longer than $T$, the first share approaches zero. The job is then nearly always stopped before it has saved anything.
 
-A job makes no progress if it is usually stopped before its first checkpoint. Compare the two times before you submit it to a queue in which it can be stopped.
+**To remember.** A job makes no progress if it is usually stopped before its first checkpoint. Compare the two times before you submit it to a queue in which it can be stopped.
 
 ### Which job to stop
 
 To free a certain number of servers, a scheduler can stop one large job or several small ones. Intuition suggests sparing the large one. The comparison of the lost work can lead to the opposite result.
 
-For the urgent job at 17:40, two choices are available. The scheduler can stop our job with its 8 servers, which last saved 30 minutes ago. Or it can stop job D with 4 servers and job E with 2, which together with the two free servers are sufficient as well. We assume that D last saved 40 minutes ago, and that E has not saved anything since its start at 15:00. Stopping our job without a warning loses 4 server-hours, and stopping D and E loses 8.Work lost at 17:40, in server-hours \| Our job: 8 servers × 30 minutes = 4 \| Jobs D and E: 4 × 40 minutes + 2 × 160 minutes = 8
+For the urgent job at 17:40, two choices are available. The scheduler can stop our job with its 8 servers, which last saved 30 minutes ago. Or it can stop job D with 4 servers and job E with 2, which together with the two free servers are sufficient as well. We assume that D last saved 40 minutes ago, and that E has not saved anything since its start at 15:00. Stopping our job without a warning loses 4 server-hours, and stopping D and E loses 8.
+
+> **Calculation.** Work lost at 17:40, in server-hours: Our job: 8 servers × 30 minutes = 4; Jobs D and E: 4 × 40 minutes + 2 × 160 minutes = 8
 
 The size of a job alone is thus a poor criterion. Without a warning, the loss is mainly the number of servers multiplied by the time since the last checkpoint.
 
@@ -302,7 +325,7 @@ The rule for the first case is used in practice. Alibaba’s scheduler for borro
 
 A second consideration concerns synchronous jobs. If a job loses a single server, all of it stops. To take one server from each of ten jobs therefore stops all ten.
 
-If jobs cannot be warned, stop those with the smallest product of servers and time since the last checkpoint. If they can, stop as few servers as possible. In both cases, free the servers of whole jobs.
+**To remember.** If jobs cannot be warned, stop those with the smallest product of servers and time since the last checkpoint. If they can, stop as few servers as possible. In both cases, free the servers of whole jobs.
 
 ### Four rules for the same queue
 
@@ -319,7 +342,7 @@ Figure 2 applies four rules to the same invented queue on 48 servers: strict ord
 
 The values are medians. Backfill raises the lasting work and halves the wait of small jobs, but the first large job waits somewhat longer, although the rule promises not to delay it. The promise concerns the *expected* start. In our queues every time limit is too long, by 10 to 70%, so servers become free earlier than expected, and a small job that has just started may hold them. Preemption removes this wait and transfers it to other jobs. The last rule has the highest allocation rate of all and by far the least lasting work.
 
-No rule is best for all jobs. State whose wait a rule shortens, and judge it by lasting work and not by assigned servers.
+**To remember.** No rule is best for all jobs. State whose wait a rule shortens, and judge it by lasting work and not by assigned servers.
 
 How the simulation works
 
@@ -334,7 +357,7 @@ Backfill delays the first large job in 635 of 1,000 queues. With exact time limi
 
 The load matters as much as the rule. If half as many small jobs arrive, the load falls to 87%, and backfill delays the first large job in 332 queues instead of 635.
 
-Most of the delay by backfill in this model is caused by wrong time limits, and it decreases when the cluster is less loaded.
+**To remember.** Most of the delay by backfill in this model is caused by wrong time limits, and it decreases when the cluster is less loaded.
 
 ### When the highest priority costs nothing
 
@@ -344,7 +367,7 @@ Since then a priority only orders the jobs within a team. Between teams, two rul
 
 The allocation rate was 98% before and after [Ai2 2026, GPU scheduling, Results], whereas the median wait on the largest H100 cluster fell from 5 minutes to 24 seconds [Ai2 2026, GPU scheduling, Results]. This is the institute’s own comparison of two periods, so other changes may have contributed. Not all users benefited. Interactive sessions [Ai2 2026, GPU scheduling, Challenges], which could be held for up to a week before, could now be stopped after 8 hours and lost their state. The institute also names a possible disadvantage that it was still examining: protected jobs may leave the free GPUs scattered, so that the largest jobs wait longer [Ai2 2026, GPU scheduling, Challenges].
 
-Charge every protected hour to the share of a team. If the highest priority costs nothing, all jobs may claim it, as at Ai2, and it no longer orders the queue.
+**To remember.** Charge every protected hour to the share of a team. If the highest priority costs nothing, all jobs may claim it, as at Ai2, and it no longer orders the queue.
 
 ## 5. Storage for a whole cluster
 
@@ -356,23 +379,31 @@ The storage system is the second component that all jobs share. Lecture 0.2 §5 
 
 A training job places three loads on the store, and they differ by orders of magnitude.
 
-**Reading the training data.** The running example processes about 2.7 million tokens per second. At 4 bytes for each token, the whole job reads 11 MB per second, which a single disk can deliver.Reading text for the running example \| Tokens: 16.8 million for each step of 6.2 s = 2.7 million a second \| With 4 bytes for each token: 11 MB a second for the whole job Images and video are different. If each GPU consumes 100 MB of stored media per second, which is an assumed high value, the job reads 1.6 TB per second.Reading media at an assumed 100 MB a second for each GPU \| 16,384 × 100 MB = 1.6 TB a second \| Compared with text: 1.6 TB ÷ 11 MB = about 150,000 times
+**Reading the training data.** The running example processes about 2.7 million tokens per second. At 4 bytes for each token, the whole job reads 11 MB per second, which a single disk can deliver. Images and video are different. If each GPU consumes 100 MB of stored media per second, which is an assumed high value, the job reads 1.6 TB per second.
+
+> **Calculation.** Reading text for the running example: Tokens: 16.8 million for each step of 6.2 s = 2.7 million a second; With 4 bytes for each token: 11 MB a second for the whole job
+
+> **Calculation.** Reading media at an assumed 100 MB a second for each GPU: 16,384 × 100 MB = 1.6 TB a second; Compared with text: 1.6 TB ÷ 11 MB = about 150,000 times
 
 **Writing checkpoints.** The training state of a large model has several terabytes, and all servers write their parts at the same moment. Between two checkpoints, the job writes nothing.
 
 **Reading a checkpoint at a restart.** Here all servers read at once and wait for the slowest. If each of them fetches its own copy from the store, the load is many times the size of the checkpoint. If one copy is read and passed on, it is one checkpoint (see Lecture 0.2 §6).
 
-Estimate the three loads separately. For a text model, the checkpoints and the restarts determine the storage system, and not the training data.
+**To remember.** Estimate the three loads separately. For a text model, the checkpoints and the restarts determine the storage system, and not the training data.
 
 ### The peak decides
 
-How different are the average and the peak? Assume that ten jobs share a store that can write 100 GB per second. Each saves a checkpoint of 1 TB every 30 minutes. On average the store receives less than 6 GB per second, and it seems to be almost unused. A single checkpoint takes 10 seconds. If all ten jobs save at the same moment, however, each waits up to 100 seconds.Ten jobs with one store \| Average: 10 × 1 TB in 30 minutes = 5.6 GB a second, 6% of the store \| One checkpoint alone: 1 TB ÷ 100 GB/s = 10 s \| Ten at once: 10 TB ÷ 100 GB/s = 100 s
+How different are the average and the peak? Assume that ten jobs share a store that can write 100 GB per second. Each saves a checkpoint of 1 TB every 30 minutes. On average the store receives less than 6 GB per second, and it seems to be almost unused. A single checkpoint takes 10 seconds. If all ten jobs save at the same moment, however, each waits up to 100 seconds.
 
-A published example has the same shape. DeepSeek showed one day of a store with 240 servers, during post-training and evaluation jobs [deepseek-ai/3FS, 1. Cluster-scale bandwidth]. Checkpoints were written every 20 minutes at about 3 TiB per second for about 6 seconds [deepseek-ai/3FS, 1. Cluster-scale bandwidth] (a TiB is about 1.1 TB). The average of these checkpoint writes alone is 200 times lower than their peak.Checkpoints on DeepSeek’s store \| Each burst: 3 TiB a second × 6 s = 18 TiB \| Average: 18 TiB ÷ 1,200 s = 0.015 TiB a second \| Peak ÷ average: 3 ÷ 0.015 = 200 A store that was chosen by this average would need the full 20 minutes for each checkpoint. Other jobs wrote as well. With them, the store received 0.25 TiB per second on average and 3.23 at the peak [deepseek-ai/3FS, 1. Cluster-scale bandwidth], a factor of about 13.
+> **Calculation.** Ten jobs with one store: Average: 10 × 1 TB in 30 minutes = 5.6 GB a second, 6% of the store; One checkpoint alone: 1 TB ÷ 100 GB/s = 10 s; Ten at once: 10 TB ÷ 100 GB/s = 100 s
+
+A published example has the same shape. DeepSeek showed one day of a store with 240 servers, during post-training and evaluation jobs [deepseek-ai/3FS, 1. Cluster-scale bandwidth]. Checkpoints were written every 20 minutes at about 3 TiB per second for about 6 seconds [deepseek-ai/3FS, 1. Cluster-scale bandwidth] (a TiB is about 1.1 TB). The average of these checkpoint writes alone is 200 times lower than their peak. A store that was chosen by this average would need the full 20 minutes for each checkpoint. Other jobs wrote as well. With them, the store received 0.25 TiB per second on average and 3.23 at the peak [deepseek-ai/3FS, 1. Cluster-scale bandwidth], a factor of about 13.
+
+> **Calculation.** Checkpoints on DeepSeek’s store: Each burst: 3 TiB a second × 6 s = 18 TiB; Average: 18 TiB ÷ 1,200 s = 0.015 TiB a second; Peak ÷ average: 3 ÷ 0.015 = 200
 
 The remedy need not be a faster store. A job that saves in the background can spread its writing over minutes, if a failure in this time does not cost too much (see Lecture 5.2 §3). Jobs can also save at different moments, which the platform can arrange and a single job cannot.
 
-Size a store for the largest burst that must not wait, and not for the average. Before you buy a faster one, spread the bursts of different jobs in time.
+**To remember.** Size a store for the largest burst that must not wait, and not for the average. Before you buy a faster one, spread the bursts of different jobs in time.
 
 When the network cards of the servers are the limit
 
@@ -382,7 +413,7 @@ The slower of the two decides, as the authors of AITurbo, a storage system at Hu
 
 The same limit exists at the entrance of a cluster. Imbue had one shared connection of about 10 Gb per second to the outside [Imbue 2024, ¶103], and built a store inside the cluster that keeps three copies of each file [Imbue 2024, ¶104].
 
-Compare the rate of the store with the number of servers times the rate of their cards. Only the smaller of the two is worth improving.
+**To remember.** Compare the rate of the store with the number of servers times the rate of their cards. Only the smaller of the two is worth improving.
 
 #### Price, separate networks, and benchmarks (research level)
 
@@ -394,7 +425,7 @@ Three further points matter when a store is purchased or compared.
 
 **Benchmarks.** The public benchmark MLPerf Storage includes the writing and reading of checkpoints since 2025. Its result is the time of the slowest process and not an average [MLCommons 2025, MLPerf Storage v2.0, Interpreting the Results]. This suits a synchronous job, which waits for its slowest member.
 
-Compare stores by the time of the slowest process at the planned size, because this is what a training job waits for.
+**To remember.** Compare stores by the time of the slowest process at the planned size, because this is what a training job waits for.
 
 ## 6. Acceptance of a new cluster
 
@@ -410,7 +441,7 @@ The two values cannot confirm each other. The first counts servers that did not 
 
 Improvement takes time. On Delta, a university system, the average time between critical GPU errors in the whole system rose from 0.15 hours before the operation [Cui et al. 2025a, 4.1. Error Statistics and Result Highlights] to 1.4 hours in operation, after tests, replacements, and corrections of the software together.
 
-Plan time for tests and repairs before the first large job. About one faulty server in ten was found in two installations. This is no general rate, but it can serve as a first assumption until your own count is known.
+**To remember.** Plan time for tests and repairs before the first large job. About one faulty server in ten was found in two installations. This is no general rate, but it can serve as a first assumption until your own count is known.
 
 ### From one part to the whole
 
@@ -440,7 +471,7 @@ Figure 3 shows for nine faults which steps can reveal them.
 
 The order of the steps also saves work. A fault is easy to locate as long as few parts are involved. If a large test fails without naming a server, the search has to go back to groups. Imbue describes a method for 48 servers: first six groups of eight are tested, and then eight groups of six that cut across them [Imbue 2024, ¶109]. If exactly one group fails each time, as was often the case, the server that belongs to both is the suspect. Fourteen small tests thus replace a search among 48 servers. A fault that needs more than eight servers to appear is not found in this way.
 
-Test from the smallest part to the whole cluster, and repair the faults of each step before the next one begins. The planned job at full size is a test that no smaller one replaces.
+**To remember.** Test from the smallest part to the whole cluster, and repair the faults of each step before the next one begins. The planned job at full size is a test that no smaller one replaces.
 
 ### From the test to the scheduler
 
@@ -450,7 +481,7 @@ The server that failed at 17:40 in §1 takes the same path. It leaves the set of
 
 Servers also develop faults later. DeepSeek repeats its tests every week [An et al. 2024b, VII-B Validator], and Lecture 5.1 §7 describes the checks between and during jobs.
 
-Close every server by default, and let only a passed test open it. This holds for new servers and for repaired ones.
+**To remember.** Close every server by default, and let only a passed test open it. This holds for new servers and for repaired ones.
 
 The steps as a runbook, with published durations and pass marks
 
@@ -468,7 +499,7 @@ The table adds what sources state about duration and pass marks. Most of the pas
 
 Sources: Kisnah (Kisnah 2026, GPU burn-in guide), Bekman (Bekman, evaluate-cluster), and Imbue (Imbue 2024).
 
-Agree with the supplier on the tests, their duration, and the pass marks by name and number, because the published ones cover only a part of the steps.
+**To remember.** Agree with the supplier on the tests, their duration, and the pass marks by name and number, because the published ones cover only a part of the steps.
 
 ## 7. Faulty servers after the tests
 
@@ -478,37 +509,51 @@ A cluster that has passed all steps of §6 still contains some defective servers
 
 ### How many remain
 
-Take 1,000 new servers. We assume that 10% are defective, that the tests find 90% of these, and that they reject 1% of the sound ones by mistake. We know of no measurement of these three shares. The counts in §6 have the same order of magnitude as the first, but they contain only servers that were found, and a server that does not start cannot pass a test. Of the 100 defective servers, 90 are found and 10 pass. Of the 900 sound ones, 9 are rejected and 891 pass. Among the 901 accepted servers, 10 are therefore defective, or 1.1%.1,000 new servers through a test \| Defective: 10% = 100; found: 90% of them = 90; missed: 10 \| Sound: 900; rejected by mistake: 1% = 9; accepted: 891 \| Accepted in all: 901, of which 10 are defective = 1.1%
+Take 1,000 new servers. We assume that 10% are defective, that the tests find 90% of these, and that they reject 1% of the sound ones by mistake. We know of no measurement of these three shares. The counts in §6 have the same order of magnitude as the first, but they contain only servers that were found, and a server that does not start cannot pass a test. Of the 100 defective servers, 90 are found and 10 pass. Of the 900 sound ones, 9 are rejected and 891 pass. Among the 901 accepted servers, 10 are therefore defective, or 1.1%.
 
-A job on 2,048 servers from this cluster contains about 23 defective ones.The same shares for the running example \| 2,048 servers × 1.11% = 23 With tests that find only half of the defects it would be 109, and with tests that find 99% it would be 2. A job on a single server hardly notices the difference between these tests, whereas the large job depends on it.
+> **Calculation.** 1,000 new servers through a test: Defective: 10% = 100; found: 90% of them = 90; missed: 10; Sound: 900; rejected by mistake: 1% = 9; accepted: 891; Accepted in all: 901, of which 10 are defective = 1.1%
 
-What do the 23 servers cause? Assume that each of them stops the job once, after 100 hours of load on average and with the same chance in every hour, and is then replaced by a sound one. On the first day they cause about 5 additional interruptions beside the usual 8, and in the first week 18 beside the usual 54.Interruptions by the remaining defective servers, 100 h until a defect shows \| First day: 22.7 × (1 − e^(−24 ÷ 100)) = 4.9, beside 7.7 at the usual rate \| First week: 22.7 × (1 − e^(−168 ÷ 100)) = 18.5, beside 54 The usual rate is that of Llama 3 (see Lecture 5.1 §1). Its cluster may have contained defective servers as well. The usual interruptions then already include a part of the additional ones, and the sum counts this part twice. It is therefore an upper estimate. The error is at most 5 of 13 interruptions on the first day, and at most 18 of 73 in the first week. At 12.5 minutes for each interruption, as in Lecture 5.1 §1, the additional ones cost about an hour on the first day.
+A job on 2,048 servers from this cluster contains about 23 defective ones. With tests that find only half of the defects it would be 109, and with tests that find 99% it would be 2. A job on a single server hardly notices the difference between these tests, whereas the large job depends on it.
+
+> **Calculation.** The same shares for the running example: 2,048 servers × 1.11% = 23
+
+What do the 23 servers cause? Assume that each of them stops the job once, after 100 hours of load on average and with the same chance in every hour, and is then replaced by a sound one. On the first day they cause about 5 additional interruptions beside the usual 8, and in the first week 18 beside the usual 54. The usual rate is that of Llama 3 (see Lecture 5.1 §1). Its cluster may have contained defective servers as well. The usual interruptions then already include a part of the additional ones, and the sum counts this part twice. It is therefore an upper estimate. The error is at most 5 of 13 interruptions on the first day, and at most 18 of 73 in the first week. At 12.5 minutes for each interruption, as in Lecture 5.1 §1, the additional ones cost about an hour on the first day.
+
+> **Calculation.** Interruptions by the remaining defective servers, 100 h until a defect shows: First day: 22.7 × (1 − e^(−24 ÷ 100)) = 4.9, beside 7.7 at the usual rate; First week: 22.7 × (1 − e^(−168 ÷ 100)) = 18.5, beside 54
 
 **Figure 4.** Expected interruptions of a job on 2,048 servers in its first two weeks. The upper band is caused by defective servers that passed the tests, and most of it arises in the first week. *Try:* reduce the share of defective servers that the tests find from 90% to 50%. Then change how long a defect takes to show: with 1,000 hours, the same servers disturb the job for weeks. *Simplified:* a defect stops the job once and never slows it, the server is replaced at once by a sound one, and servers fail independently. The lower band is Llama 3’s rate and may already contain some interruptions of the upper one. All shares are assumptions.
 
-Estimate the remaining defective servers as new servers tested × defective share × share that the tests miss, and state which of the shares are assumed. If defects show within days under load, expect more interruptions of a large job in the first week than later.
+**To remember.** Estimate the remaining defective servers as new servers tested × defective share × share that the tests miss, and state which of the shares are assumed. If defects show within days under load, expect more interruptions of a large job in the first week than later.
 
 ### Slow servers
 
 A server that crashes is found soon, because the job stops. A server that is only slow stops nothing, and in a synchronous job all others wait for it at every step. Bekman, an engineer who maintains a public handbook on training, describes a GPU that slowed a training step by 3 to 5% for a part of the time, although it looked normal in a test of its peak speed [Bekman, evaluate-cluster, Find underperforming GPUs]. It also passed NVIDIA’s diagnostic [Bekman, evaluate-cluster, Find underperforming GPUs].
 
-Assume that one such server slows the running example by 4% all the time. In a week this costs 6.7 hours of the whole job, more than the 18 additional interruptions of the same week, which cost 3.9 hours.A slow server and the crashes of a week \| 4% of 168 h = 6.7 h \| 18.5 crashes × 12.5 minutes = 3.9 h If one server in 1,000 is of this kind, a job on 2,048 servers is free of them with a probability of only 13%.Chance that a job contains no slow server, one in 1,000 \| 2,048 servers: 0.999 multiplied 2,048 times = 13% \| 8 servers: 0.999 multiplied 8 times = 99%
+Assume that one such server slows the running example by 4% all the time. In a week this costs 6.7 hours of the whole job, more than the 18 additional interruptions of the same week, which cost 3.9 hours. If one server in 1,000 is of this kind, a job on 2,048 servers is free of them with a probability of only 13%.
+
+> **Calculation.** A slow server and the crashes of a week: 4% of 168 h = 6.7 h; 18.5 crashes × 12.5 minutes = 3.9 h
+
+> **Calculation.** Chance that a job contains no slow server, one in 1,000: 2,048 servers: 0.999 multiplied 2,048 times = 13%; 8 servers: 0.999 multiplied 8 times = 99%
 
 An acceptance should thus measure speed as well as errors, with a load that resembles training. Each server is compared with its neighbours and with the value of the data sheet, because a comparison with neighbours alone would accept 32 GPUs that are all 20% too slow [Bekman, evaluate-cluster, Find underperforming GPUs].
 
-Measure the speed of every server under a load like the training. One slow server can cost a large job more than many interruptions.
+**To remember.** Measure the speed of every server under a load like the training. One slow server can cost a large job more than many interruptions.
 
 ### How long to test
 
-A part of the acceptance is the burn-in: new hardware runs under heavy load for hours or days, so that what fails early fails before a job depends on it. How long is sufficient? If a defect needs 100 hours of load on average to show, again with the same chance in every hour, one day of burn-in finds 21% of such defects, three days 51%, and ten days 91%.Share of the defects that show, if they need 100 h on average \| With the same chance in every hour: 1 − e^(−hours ÷ 100) \| 1 day: 21%; 3 days: 51%; 10 days: 91% For a defect that shows within minutes, an hour is enough. For one that needs months, no burn-in helps.
+A part of the acceptance is the burn-in: new hardware runs under heavy load for hours or days, so that what fails early fails before a job depends on it. How long is sufficient? If a defect needs 100 hours of load on average to show, again with the same chance in every hour, one day of burn-in finds 21% of such defects, three days 51%, and ten days 91%. For a defect that shows within minutes, an hour is enough. For one that needs months, no burn-in helps.
+
+> **Calculation.** Share of the defects that show, if they need 100 h on average: With the same chance in every hour: 1 − e^(−hours ÷ 100); 1 day: 21%; 3 days: 51%; 10 days: 91%
 
 To wait for defects is therefore an expensive method. A test finds more if it provokes the defects, with a higher load or with the pattern that triggers them, or if it measures an early sign, such as a growing number of corrected memory errors.
 
 The 21% do not contradict the 90% that we assumed at the beginning of this section. The 21% are the share that one day of *waiting* finds, whereas the 90% are the share that *all* steps of §6 are assumed to find together. With one day of burn-in, most of the 90% thus have to come from the other tests, such as counting, measuring speed, and comparing with other servers. If defects showed only under load, after 100 hours on average, and in no other way, 90% would need almost ten days.
 
-Kisnah states that there is no magic number of hours [Kisnah 2026, GPU burn-in guide, Golden settings snapshot, AMD], and adds that a repair restarts the clock: a test that fails after 20 hours, has a server replaced, and then runs for two hours is a test of two hours [Kisnah 2026, GPU burn-in guide, Golden settings snapshot, AMD]. This is reasonable for a single server or a small group. It cannot be applied to a whole large cluster. At the usual rate, even a sound cluster of 2,048 servers runs for 24 hours without an interruption with a probability of 0.04%.Chance of 24 hours without an interruption at Llama 3’s rate \| Expected in 24 h: 7.74; chance of none: e^(−7.74) = 0.04% Whoever demands this will almost never accept the cluster. We therefore propose to compare the number of interruptions of the whole cluster with a planned rate. Kisnah’s guide makes no such distinction and requires for its long load test the agreed hours without interruption [Kisnah 2026, GPU burn-in guide, Ship It: Acceptance Criteria, Gates, and the Rack as a Unit].
+Kisnah states that there is no magic number of hours [Kisnah 2026, GPU burn-in guide, Golden settings snapshot, AMD], and adds that a repair restarts the clock: a test that fails after 20 hours, has a server replaced, and then runs for two hours is a test of two hours [Kisnah 2026, GPU burn-in guide, Golden settings snapshot, AMD]. This is reasonable for a single server or a small group. It cannot be applied to a whole large cluster. At the usual rate, even a sound cluster of 2,048 servers runs for 24 hours without an interruption with a probability of 0.04%. Whoever demands this will almost never accept the cluster. We therefore propose to compare the number of interruptions of the whole cluster with a planned rate. Kisnah’s guide makes no such distinction and requires for its long load test the agreed hours without interruption [Kisnah 2026, GPU burn-in guide, Ship It: Acceptance Criteria, Gates, and the Rack as a Unit].
 
-Choose tests that provoke defects, and do not rely on a number of hours alone. Our proposal is to demand a run without interruption from single servers, and a planned rate from the whole cluster. Kisnah’s guide demands uninterrupted hours in general.
+> **Calculation.** Chance of 24 hours without an interruption at Llama 3’s rate: Expected in 24 h: 7.74; chance of none: e^(−7.74) = 0.04%
+
+**To remember.** Choose tests that provoke defects, and do not rely on a number of hours alone. Our proposal is to demand a run without interruption from single servers, and a planned rate from the whole cluster. Kisnah’s guide demands uninterrupted hours in general.
 
 A rule for accepting a whole cluster
 
@@ -517,7 +562,7 @@ A rule for the whole cluster needs a limit for the number of interruptions and a
 The planned job first runs for three days, in which bad servers are exchanged. Then a period of 72 hours is judged. If it fails, a second period follows, and it is the last of this trial. [proposed view of the module's authors] The cluster is accepted if four conditions are met.
 
 1.  At most 23 interruptions are caused by hardware or have no established cause. At Llama 3’s rate, about 20 of them are expected in 72 hours, if software faults are not counted.
-2.  A server that stopped the job twice with the same symptom has left it. The symptom matters, because two interruptions of one server are weak evidence by themselves (see Lecture 5.1 §7). In six days, chance alone produces such a pair in about four of ten trials.Two interruptions of one server by chance \| Six days at the usual rate: 7.7 × 6 = 46 interruptions \| Pairs on one of 2,048 servers: 46 × 46 ÷ 2 ÷ 2,048 = 0.52 \| Chance of at least one: 1 − e^(−0.52) = 40%
+2.  A server that stopped the job twice with the same symptom has left it. The symptom matters, because two interruptions of one server are weak evidence by themselves (see Lecture 5.1 §7). In six days, chance alone produces such a pair in about four of ten trials. [Calculation: Two interruptions of one server by chance: Six days at the usual rate: 7.7 × 6 = 46 interruptions; Pairs on one of 2,048 servers: 46 × 46 ÷ 2 ÷ 2,048 = 0.52; Chance of at least one: 1 − e^(−0.52) = 40%]
 3.  Every restart from a checkpoint succeeded, including one that was made on purpose.
 4.  The time for each step is within the planned limit, because slow servers cause no interruption.
 
@@ -538,7 +583,7 @@ How reliable is the first condition? The table gives the chance of acceptance, i
 
 **Repetition.** The uncertainty is that of a small count (see Lecture 5.1 §2), and only a longer period reduces it. After two failed periods, the next trial should require a named repair, because every further trial is also a further chance.
 
-Agree beforehand on the limit, the period, and the number of trials. A cluster that may be tested as often as desired will pass at some time by chance, and a passed trial limits the rate of interruptions without showing that every server is sound.
+**To remember.** Agree beforehand on the limit, the period, and the number of trials. A cluster that may be tested as often as desired will pass at some time by chance, and a passed trial limits the rate of interruptions without showing that every server is sound.
 
 A sample plan for 2,304 servers
 
@@ -549,13 +594,13 @@ The plan combines this section and §6 for the hypothetical cluster of the runni
 3.  **Single GPUs and servers.** Run the diagnostic of the vendor at its highest level, then a load that computes and communicates at once, for a day. Here a repair restarts the clock. With the shares of this section, about 228 of the 2,304 servers leave for repair in steps 2 to 4 together.
 4.  **Groups, racks, and all links.** Load every port at the same time, count errors before and after, and repair.
 5.  **Storage.** Save a checkpoint of the planned size from all servers at once, and load it in the way that a restart will.
-6.  **Whole job.** Start the planned job on 2,048 of the remaining 2,076 servers, with the other 28 as spare servers, and apply the rule of the box above. It ends after six or nine days. Assume, as in Lecture 5.3 §4, that half of the usual interruptions require another server, and add the remaining defective servers. About 23 servers then leave the job in three days, 41 in six, and 55 in nine. Without any return, the 28 spare servers would last less than four days. They are sufficient only if removed servers are repaired, pass the tests, and return within about two days.How long 28 spare servers last \| Usual interruptions that need another server: 7.7 ÷ 2 = 3.9 a day; remaining defective servers after d days: 22.7 × (1 − e^(−24 × d ÷ 100)) \| 3 days: 11.6 + 11.7 = 23; 6 days: 23.2 + 17.3 = 41; 9 days: 34.8 + 20.1 = 55 \| Return after two days, by the rule of 5.3: 7.7 + 8.7 = 16.4 missing at first; 16.4 + 3 × √16.4 = 29, about the 28
+6.  **Whole job.** Start the planned job on 2,048 of the remaining 2,076 servers, with the other 28 as spare servers, and apply the rule of the box above. It ends after six or nine days. Assume, as in Lecture 5.3 §4, that half of the usual interruptions require another server, and add the remaining defective servers. About 23 servers then leave the job in three days, 41 in six, and 55 in nine. Without any return, the 28 spare servers would last less than four days. They are sufficient only if removed servers are repaired, pass the tests, and return within about two days. [Calculation: How long 28 spare servers last: Usual interruptions that need another server: 7.7 ÷ 2 = 3.9 a day; remaining defective servers after d days: 22.7 × (1 − e^(−24 × d ÷ 100)); 3 days: 11.6 + 11.7 = 23; 6 days: 23.2 + 17.3 = 41; 9 days: 34.8 + 20.1 = 55; Return after two days, by the rule of 5.3: 7.7 + 8.7 = 16.4 missing at first; 16.4 + 3 × √16.4 = 29, about the 28]
 7.  **Entry into service.** The tests open each server, and their results are kept.
 8.  **First weeks.** Record for each server that fails whether a test could have found it. This gives the first estimate of the share that the tests find.
 
 Healthy servers need not wait for the others. Imbue used them while the rest was being repaired [Imbue 2024, ¶25]. It also found 10 to 20% more servers than a run needs [Imbue 2024, ¶111] helpful. For the running example, the calculation in Lecture 5.3 §4 leads to a much smaller reserve: 10 spare servers, or 18 if a group of eight can be removed at once, which is less than 1%. It assumes that the cluster has been accepted and that a removed server is replaced within a day.
 
-Record which test would have found each later failure. Without this record, nobody can say how good the acceptance was.
+**To remember.** Record which test would have found each later failure. Without this record, nobody can say how good the acceptance was.
 
 Finding the part that has to be repaired
 
@@ -563,7 +608,7 @@ How long a server is away depends on whether the first repair replaces the right
 
 Google described in 2026 a system that learns from earlier repairs and from the wiring of the server which part is probably at fault. The company compared it in live operation with its system of fixed rules. On 2,567 repairs of TPU servers and 225 of H100 servers [Google Cloud 2026, HardwareDx, Cutting repair time and speeding up cluster QA], the time that a server in service was away fell by 18.3% for GPUs and 16.1% for TPUs [Google Cloud 2026, HardwareDx, How Google Cloud uses AI to diagnose and repair data center hardware faster, ‘Yuanlin Wen’]. For new servers, the time for the tests and repairs before delivery fell by 28.3% for H100 GPUs and 25.1% for TPUs [Google Cloud 2026, HardwareDx, How Google Cloud uses AI to diagnose and repair data center hardware faster, ‘Yuanlin Wen’]. The post states no durations in hours and no uncertainty. A shorter repair has the same effect as a larger reserve, because fewer servers are missing at the same time (see Lecture 5.3 §4).
 
-Count how often the first repair was the right one. A wrong part costs another repair and another complete test.
+**To remember.** Count how often the first repair was the right one. A wrong part costs another repair and another complete test.
 
 ## 8. Published platforms
 
@@ -591,7 +636,7 @@ The same caution applies to the numbers. We suggest three questions for reading 
 - **What else changed?** Poolside changed the store of the state, the choice of the jobs to stop, and the place of restarted programs together. The effect of each one is unknown.
 - **Under which conditions?** OpenAI could ignore racks in 2021 because its network offered the full bandwidth between all racks [OpenAI, Kubernetes at 7,500 nodes, Our workload] and many jobs took whole servers. With racks of 72 connected GPUs, this simplification is no longer possible.
 
-A report by an operator shows that a solution can work under its conditions. Before you adopt it, compare the size, the network, and the kind of jobs with your own.
+**To remember.** A report by an operator shows that a solution can work under its conditions. Before you adopt it, compare the size, the network, and the kind of jobs with your own.
 
 ## 9. Summary
 
@@ -662,7 +707,7 @@ Five limitations are most relevant to the conclusions.
 
 Statements without a coloured underline are common engineering knowledge or our own summary. This applies in particular to the day of the small cluster in §1 and to the list of steps in §6.
 
-The calculations show how a loss arises under stated assumptions, and not how large it is on a given cluster. Repeat the calculations with your own number of servers, limits, and rejected servers.
+**To remember.** The calculations show how a loss arises under stated assumptions, and not how large it is on a given cluster. Repeat the calculations with your own number of servers, limits, and rejected servers.
 
 Table of evidence
 

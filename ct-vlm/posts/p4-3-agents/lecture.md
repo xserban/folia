@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/ct-vlm/posts/p4-3-agents/ · Version 0.24 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Wasserthal et al. 2022, Conclusion], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains systems in which a language model works with other programs, for example a segmenter, a classifier, a viewer, or a store of old reports. It asks what an agent adds when a simpler method receives the same tools, and how many scans a second reader would mark. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the comparisons and the calculation for 18 findings), or Research (opens the part with the formulas of the second reader). Closed boxes hold conditions and tables for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores and Lecture 3.3 on the errors of report writers.*
+Text in square brackets, such as [Wasserthal et al. 2022, Conclusion], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains systems in which a language model works with other programs, for example a segmenter, a classifier, a viewer, or a store of old reports. It asks what an agent adds when a simpler method receives the same tools, and how many scans a second reader would mark. The lecture assumes Lecture 1.3 on the scores and Lecture 3.3 on the errors of report writers.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ This lecture asks a stricter question: **with equal tools, what does the agent a
 
 **Outline.** The background explains tools, the loop of an agent, and four ways to use the same tools. §1 orders the systems by the moment at which outside knowledge enters. §2 contains the main argument, the comparison of agents with simpler uses of equal tools. §3 asks whether the report follows the tool results. §4 treats an agent that operates a viewer, and §5 the retrieval of old reports. §6 calculates how many scans a second reader would flag. How an agent is trained by rewards is the subject of Lecture 4.2.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-When a paper reports a gain by an agent, ask first whether the system it is compared with had the same tools. If it had not, the gain belongs to tools and agent together.
+**To remember.** When a paper reports a gain by an agent, ask first whether the system it is compared with had the same tools. If it had not, the gain belongs to tools and agent together.
 
 ## Background
 
@@ -36,7 +35,7 @@ Four kinds of tool appear in this lecture.
 
 A store of old reports can be used like a tool as well. A search in it returns texts that belong to similar scans of *other* patients. Giving such texts to a language model while it writes is called retrieval-augmented generation.
 
-Ask of every tool what it returns, and from whose scan it comes. A measured volume describes this patient. A retrieved sentence describes another one.
+**To remember.** Ask of every tool what it returns, and from whose scan it comes. A measured volume describes this patient. A retrieved sentence describes another one.
 
 ### The loop of an agent
 
@@ -58,7 +57,7 @@ The language model sees only the text of the result. If the outline was wrong, f
 
 Such calls fail if the name of the tool or its arguments are written wrongly. Many systems use the *Model Context Protocol*, an open standard for the connection between language models and tools [Model Context Protocol specification (2025-06-18), ¶1]. It settles how a call is written. It says nothing about whether the result is right.
 
-An agent reads the text of a tool result and not its quality. Whatever a reader should know about the reliability of a tool has to be written into its result.
+**To remember.** An agent reads the text of a tool result and not its quality. Whatever a reader should know about the reliability of a tool has to be written into its result.
 
 ### Four ways to use the same tools
 
@@ -73,7 +72,7 @@ The same set of tools can be used with more or less freedom.
 
 Each row adds one freedom to the one above it. The difference between the last two shows what the *choice* of tools and the work in several rounds are worth together. A loop that uses the tools in a fixed order would separate the two. The difference between the second and the third shows what the language model adds as a writer. A comparison of an agent with a model that has no tools shows neither.
 
-Before you build an agent, build the second and third row of the table. They need the same tools and hardly any further work.
+**To remember.** Before you build an agent, build the second and third row of the table. They need the same tools and hardly any further work.
 
 ### Scores in this lecture
 
@@ -81,7 +80,7 @@ Reports are scored as in Lecture 1.3 §3. A program reads from the report which 
 
 Two of the 18 findings need an explanation. A *coronary calcification* is calcium in the wall of the arteries that supply the heart, a sign of narrowing disease. *Medical material* stands for devices such as a pacemaker or a catheter.
 
-A higher F1 may come from more stated findings. Look for precision and recall beside it, as Lecture 3.3 §6 does for remedies.
+**To remember.** A higher F1 may come from more stated findings. Look for precision and recall beside it, as Lecture 3.3 §6 does for remedies.
 
 ## 1. Where outside knowledge enters
 
@@ -99,7 +98,7 @@ Figure 1 shows the usual path from the scan to the report and the places at whic
 
 **After a draft**, a second program compares the text with independent evidence. A rule bank changes a sentence if, for example, a classifier is certain enough of a finding that the draft does not mention (Liang et al. 2026e). The writer itself is not touched.
 
-Prefer the earliest moment at which the needed result can be known. A fixed measurement belongs before the writing. Only a question that depends on an earlier answer needs a loop.
+**To remember.** Prefer the earliest moment at which the needed result can be known. A fixed measurement belongs before the writing. Only a question that depends on an earlier answer needs a loop.
 
 ### This patient or other patients
 
@@ -107,13 +106,13 @@ The two sources of knowledge differ in what they can correct. A measurement can 
 
 The authors of AdaRAG-CT say the same about their store of sentences. It consists of the training reports and adds no medical knowledge from outside [Liang et al. 2026a, Section 6 Discussion].
 
-Use tools on the scan for facts about the patient, and retrieval for wording and for hints on what to look for.
+**To remember.** Use tools on the scan for facts about the patient, and retrieval for wording and for hints on what to look for.
 
 ### What remains as a record
 
 A loop leaves a list of calls and results, which a reader can go through afterwards. A classifier whose findings were part of the input leaves this list as well, if the system stores it. A writer that uses extra visual tokens from an outline leaves nothing that can be read. The record shows what the system received. It does not show whether the report rests on it, which is the subject of §3.
 
-Store every tool result with the report, whatever the design. Without it nobody can later tell an error of the tool from an error of the writer.
+**To remember.** Store every tool result with the report, whatever the design. Without it nobody can later tell an error of the tool from an error of the writer.
 
 ## 2. Agent or rule text
 
@@ -121,13 +120,15 @@ Store every tool result with the report, whatever the design. Without it nobody 
 
 ### Gains with unequal tools
 
-RadAgent is an agent for chest CT whose choice of tools was trained. A language model with 14 billion parameters receives a draft of the model CT-CHAT, follows a checklist, and may call ten tools, among them a classifier, a segmenter, and CT-CHAT itself for questions. The training used rewards. On the official CT-RATE test set, the macro F1 was 0.058 higher than that of CT-CHAT, a relative gain of 35.4%, and the micro F1 was 0.051 or 18.6% higher [Roschewitz et al. 2026, Report generation results, ‘Improving tool-using capabilities with reinforcement learni…’]. The two kinds of gain together give the values themselves, about 0.16 and 0.22 for the macro F1 Scores of RadAgent and CT-CHAT from the two kinds of gain \| Macro F1: 0.058 ÷ 0.354 = 0.164 for CT-CHAT, and 0.164 + 0.058 = 0.222 for RadAgent \| Micro F1: 0.051 ÷ 0.186 = 0.274, and 0.274 + 0.051 = 0.325.
+RadAgent is an agent for chest CT whose choice of tools was trained. A language model with 14 billion parameters receives a draft of the model CT-CHAT, follows a checklist, and may call ten tools, among them a classifier, a segmenter, and CT-CHAT itself for questions. The training used rewards. On the official CT-RATE test set, the macro F1 was 0.058 higher than that of CT-CHAT, a relative gain of 35.4%, and the micro F1 was 0.051 or 18.6% higher [Roschewitz et al. 2026, Report generation results, ‘Improving tool-using capabilities with reinforcement learni…’]. The two kinds of gain together give the values themselves, about 0.16 and 0.22 for the macro F1 .
+
+> **Calculation.** Scores of RadAgent and CT-CHAT from the two kinds of gain: Macro F1: 0.058 ÷ 0.354 = 0.164 for CT-CHAT, and 0.164 + 0.058 = 0.222 for RadAgent; Micro F1: 0.051 ÷ 0.186 = 0.274, and 0.274 + 0.051 = 0.325
 
 CT-CHAT had neither the classifier nor the checklist. The gain therefore belongs to the whole system. The authors made a second comparison, in which the tools, the instructions, and the checklist were equal and only the training of the agent was missing. The untrained agent already exceeded CT-CHAT in macro F1 [Roschewitz et al. 2026, Report generation results, ‘Training-free results’], and training improved it further. On RAD-ChestCT, a data set from another hospital, the training decided the result. There CT-CHAT was better than the untrained agent in micro F1 and worse than the trained one [Roschewitz et al. 2026, Report generation results, ‘Training-free results’]. This shows what the training of the agent adds, for its choice of tools and its writing together. A control without any choice is missing in the paper. The authors themselves consider it possible to turn the learned sequence into a fixed one [Roschewitz et al. 2026, Discussion].
 
 Two other results have the same limit. ClinFusion was tested with and without its tools in two sizes. In both, the F1 of the reports on CT-RATE rose by 0.037 with the tools [Yuan et al. 2026b, Section 2.5 Practical Extension with Agentic Tool Use], in the smaller one from 0.216 to 0.253 [Yuan et al. 2026b, Table in S5 Supplementary Tables]. This F1 rests on the verdicts of a language model [Yuan et al. 2026b, Section 2.1 Overview, ‘2.1.2 Evaluation Settings’] and not on the 18 findings. CT-Flow gave general models tools instead of selected slices. On its own test with 300 questions on chest CT, two large models gained 10 and 14 percentage points, and a small one lost 3 [Gu et al. 2026, Section 5.3 Analysis of Tool-mediated Reasoning]. In both studies, the control has no tools.
 
-If an agent is compared only with a model without tools, credit the gain to the whole system. The comparison contains no information on what the choice of the tools adds.
+**To remember.** If an agent is compared only with a model without tools, credit the gain to the whole system. The comparison contains no information on what the choice of the tools adds.
 
 ### An agent against prepared sentences
 
@@ -141,7 +142,11 @@ MedScribe comes closest to the comparison that we look for (Orlando et al. 2026)
 | Rule text, finding stated by majority vote                           |       34% |    32% |  0.27 [Orlando et al. 2026, Table 1] |   0.01 |
 | Rule text, finding stated by a small trained classifier              |       51% |    43% |  0.29 [Orlando et al. 2026, Table 1] |   0.02 |
 
-In macro F1, the agent with 8 billion parameters was ahead by 0.05 over the majority vote, by 0.03 over the trained classifier, and by 0.06 over the language model that received everything at once. Llama 3.3 with 70 billion parameters in place of Llama 3.1 with 8 billion, with the other parts unchanged, raised its F1 from 0.323 to 0.353 [Orlando et al. 2026, S7 Sensitivity to the LLM backbone] (see Lecture 3.1 §2). The prepared sentences come from fixed programs, so their values stay, and the leads grow to 0.08 and 0.06 Differences in macro F1, MedScribe \| 8 billion: 0.32 − 0.27 = 0.05, 0.32 − 0.29 = 0.03, 0.32 − 0.26 = 0.06 \| 70 billion: 0.353 − 0.27 = 0.08, 0.353 − 0.29 = 0.06. The version that receives all results at once was not tested with this larger model. The trained classifier has the higher precision and recall [Orlando et al. 2026, Section 5 Conclusion and Discussion], also compared with the larger agent, and yet the lower F1. Both can be true, because the F1 is formed for each finding before the mean is taken, and it is low as soon as one of its two parts is low. Assume two findings, one with a precision of 0.9 and a recall of 0.1, and the other with the opposite values. The mean precision and the mean recall are 0.5, but the mean F1 is only 0.18 Mean F1 below mean precision and recall, constructed \| Finding A: precision 0.9, recall 0.1. Finding B: precision 0.1, recall 0.9. Means: 0.5 and 0.5 \| F1 of each: 2 × 0.9 × 0.1 ÷ (0.9 + 0.1) = 0.18. The values for each finding are not printed for this row, so we cannot say which findings were unbalanced. The agent was thus ahead in the balance of the two errors within the findings. That it recognised more overall cannot be said. The authors call the rule texts comparable to MedScribe in the classification of findings [Orlando et al. 2026, Section 4 Results]. For the wording, the language model is indispensable here, because the rule texts hardly resemble a report. In one respect the agent with 8 billion parameters was worse. The side of a pleural effusion was scored on 302 scans whose reports state it [Orlando et al. 2026, Section 3 Experimental Setup], by an F1 whose calculation is not explained. There the agent reached 0.59 and the language model with all results 0.70 [Orlando et al. 2026, Table 1]. The authors suspect that the complete information about both sides helped. An agent may fail to request one side, which is our reading.
+In macro F1, the agent with 8 billion parameters was ahead by 0.05 over the majority vote, by 0.03 over the trained classifier, and by 0.06 over the language model that received everything at once. Llama 3.3 with 70 billion parameters in place of Llama 3.1 with 8 billion, with the other parts unchanged, raised its F1 from 0.323 to 0.353 [Orlando et al. 2026, S7 Sensitivity to the LLM backbone] (see Lecture 3.1 §2). The prepared sentences come from fixed programs, so their values stay, and the leads grow to 0.08 and 0.06 . The version that receives all results at once was not tested with this larger model. The trained classifier has the higher precision and recall [Orlando et al. 2026, Section 5 Conclusion and Discussion], also compared with the larger agent, and yet the lower F1. Both can be true, because the F1 is formed for each finding before the mean is taken, and it is low as soon as one of its two parts is low. Assume two findings, one with a precision of 0.9 and a recall of 0.1, and the other with the opposite values. The mean precision and the mean recall are 0.5, but the mean F1 is only 0.18 . The values for each finding are not printed for this row, so we cannot say which findings were unbalanced. The agent was thus ahead in the balance of the two errors within the findings. That it recognised more overall cannot be said. The authors call the rule texts comparable to MedScribe in the classification of findings [Orlando et al. 2026, Section 4 Results]. For the wording, the language model is indispensable here, because the rule texts hardly resemble a report. In one respect the agent with 8 billion parameters was worse. The side of a pleural effusion was scored on 302 scans whose reports state it [Orlando et al. 2026, Section 3 Experimental Setup], by an F1 whose calculation is not explained. There the agent reached 0.59 and the language model with all results 0.70 [Orlando et al. 2026, Table 1]. The authors suspect that the complete information about both sides helped. An agent may fail to request one side, which is our reading.
+
+> **Calculation.** Differences in macro F1, MedScribe: 8 billion: 0.32 − 0.27 = 0.05, 0.32 − 0.29 = 0.03, 0.32 − 0.26 = 0.06; 70 billion: 0.353 − 0.27 = 0.08, 0.353 − 0.29 = 0.06
+
+> **Calculation.** Mean F1 below mean precision and recall, constructed: Finding A: precision 0.9, recall 0.1. Finding B: precision 0.1, recall 0.9. Means: 0.5 and 0.5; F1 of each: 2 × 0.9 × 0.1 ÷ (0.9 + 0.1) = 0.18
 
 Conditions of this comparison
 
@@ -153,9 +158,9 @@ Five conditions limit what the table of MedScribe shows.
 - **Number of scans.** The paper names 1,304 test scans and calls 259 of them the top 10%. The two numbers do not fit together, so the size of the test is uncertain.
 - **Low values.** An F1 of 0.32 or 0.35 lies far below that of the best classifiers on CT-RATE. A comparison at this level need not hold for better tools.
 
-Read the row names of a table before its numbers. Here the word “template” stands for the agent in the text and for prepared sentences in our table.
+**To remember.** Read the row names of a table before its numbers. Here the word “template” stands for the agent in the text and for prepared sentences in our table.
 
-Compare an agent with a rule text in precision, recall, and F1 for each finding. A lead in the mean F1 alone can come from the balance of the errors, which a threshold for each finding could change as well.
+**To remember.** Compare an agent with a rule text in precision, recall, and F1 for each finding. A lead in the mean F1 alone can come from the balance of the errors, which a threshold for each finding could change as well.
 
 ### Free or fixed corrections
 
@@ -176,15 +181,17 @@ GREEN is a score by a language model that counts errors in the text. For both ki
 
 The last row of the table shows the tools alone, scored without any report. Every correction of the weak drafts stayed below them. The good drafts exceeded them before any correction, and only the learned rules raised their F1 further, by 0.009. For the weak drafts, the evidence was thus better than what any of the ways made of it (see Lecture 3.3 §6).
 
-Set the detector alone beside every corrected report. If the report stays clearly below it, examine the correction and the reading of the findings from the text before you change the detector.
+**To remember.** Set the detector alone beside every corrected report. If the report stays clearly below it, examine the correction and the reading of the findings from the text before you change the detector.
 
 ### Questions on tumours
 
-DeepTumorVQA has the clearest separation of tools and agent, although it contains questions on abdominal tumours and no reports (Chen et al. 2026a). Its measurements could be taken from outlines that radiologists had checked, so that the tool was as good as perfect. An agent built on the model Qwen3.5 with 9 billion parameters chose its tools itself and answered 48.5% of the questions correctly [Chen et al. 2026a, Section 4.3 Causal Analysis with Agents: Measurement is the Bottleneck]. When the same model received the measurements as text, without a loop and without an image, it reached 54.4% [Chen et al. 2026a, Section 4.3 Causal Analysis with Agents: Measurement is the Bottleneck]. For the medical model Meissa with 4 billion parameters, the order was the opposite, with 46.0% [Chen et al. 2026a, Section 4.2 Agent-Based Reasoning] as an agent and 33.0% [Chen et al. 2026a, Section 4.3 Causal Analysis with Agents: Measurement is the Bottleneck] with the measurements alone Agent minus measurements as text, DeepTumorVQA \| Qwen3.5 9B: 48.5 − 54.4 = −5.9 percentage points \| Meissa 4B: 46.0 − 33.0 = +13.0 percentage points. With 10,000 questions, the authors count differences of more than 2 percentage points as statistically significant [Chen et al. 2026a, Section 3.3 Multi-Modal Input and Agent Environment, ‘Metrics’]. The questions come from only 991 scans, and intervals that take this into account are about 1.3 times as wide [Chen et al. 2026a, Appendix n Statistical Robustness]. Both differences above exceed this as well. The agent of Qwen3.5 was scored on 7,729 of them [Chen et al. 2026a, Appendix l Robustness Analysis Details], so the two values do not rest on exactly the same questions.
+DeepTumorVQA has the clearest separation of tools and agent, although it contains questions on abdominal tumours and no reports (Chen et al. 2026a). Its measurements could be taken from outlines that radiologists had checked, so that the tool was as good as perfect. An agent built on the model Qwen3.5 with 9 billion parameters chose its tools itself and answered 48.5% of the questions correctly [Chen et al. 2026a, Section 4.3 Causal Analysis with Agents: Measurement is the Bottleneck]. When the same model received the measurements as text, without a loop and without an image, it reached 54.4% [Chen et al. 2026a, Section 4.3 Causal Analysis with Agents: Measurement is the Bottleneck]. For the medical model Meissa with 4 billion parameters, the order was the opposite, with 46.0% [Chen et al. 2026a, Section 4.2 Agent-Based Reasoning] as an agent and 33.0% [Chen et al. 2026a, Section 4.3 Causal Analysis with Agents: Measurement is the Bottleneck] with the measurements alone . With 10,000 questions, the authors count differences of more than 2 percentage points as statistically significant [Chen et al. 2026a, Section 3.3 Multi-Modal Input and Agent Environment, ‘Metrics’]. The questions come from only 991 scans, and intervals that take this into account are about 1.3 times as wide [Chen et al. 2026a, Appendix n Statistical Robustness]. Both differences above exceed this as well. The agent of Qwen3.5 was scored on 7,729 of them [Chen et al. 2026a, Appendix l Robustness Analysis Details], so the two values do not rest on exactly the same questions.
+
+> **Calculation.** Agent minus measurements as text, DeepTumorVQA: Qwen3.5 9B: 48.5 − 54.4 = −5.9 percentage points; Meissa 4B: 46.0 − 33.0 = +13.0 percentage points
 
 The authors call the result dependent on the model and on the kind of question [Chen et al. 2026a, Section 4.3 Causal Analysis with Agents: Measurement is the Bottleneck]. One reason for the loss of the agent is visible in its records. Untrained agents ran into the limit of steps, usually by repeating actions, in 17 to 18% of the questions [Chen et al. 2026a, Section 4.4 Error Analysis: From Scattered to Concentrated]. After training on correct sequences, the share was 0.2%.
 
-Handing over the results saves the language model a task at which it can fail. Whether this helps depends on the model, so test it with the model that you intend to use.
+**To remember.** Handing over the results saves the language model a task at which it can fail. Whether this helps depends on the model, so test it with the model that you intend to use.
 
 ### A fixed list of questions
 
@@ -198,9 +205,9 @@ Labels are not a report
 
 One row in the paper looks like the rule text of this lecture and is something else. It is called direct evidence integration, and its F1 is 0.548 [Wang et al. 2026d, Table 7], higher than the 0.535 of the edited report. In this row, the answers of the tool replaced the labels of the draft [Wang et al. 2026d, C.3 Report Editing Results], and no text was written [Wang et al. 2026d, C.3 Report Editing Results]. A report has to be written first, and then a program has to read the findings from it. Both steps can lose something, and the difference of 0.013, with an interval of 0.010 to 0.018 [Wang et al. 2026d, Table 8], contains both [Wang et al. 2026d, C.3 Report Editing Results], as the authors state. It is no proof that a template would write better reports than the editor.
 
-Scores on labels are usually an upper reference for a report with the same evidence. Do not set them beside the scores of reports as if a system had written them.
+**To remember.** Scores on labels are usually an upper reference for a report with the same evidence. Do not set them beside the scores of reports as if a system had written them.
 
-If a question to the tool is cheap, try all of them first. A choice can help when the tools are slow, numerous, or dependent on each other, or when the language model does worse with all results at once, as in MedScribe.
+**To remember.** If a question to the tool is cheap, try all of them first. A choice can help when the tools are slow, numerous, or dependent on each other, or when the language model does worse with all results at once, as in MedScribe.
 
 ### The five studies together
 
@@ -230,7 +237,7 @@ The evidence is thin. On chest CT, only MedScribe sets a true agent beside rule 
 
 A staged system points in the same direction. 3DMedAgent first runs two fixed steps, which measure the organs and search for candidate lesions, and only then a loop in which the model looks at single slices (Wang et al. 2026f). On its 180 chest questions about the presence of a lesion [Wang et al. 2026f, Table 1], the accuracy was 52% without tools [Wang et al. 2026f, Table 4], 67% after the fixed steps [Wang et al. 2026f, Table 4], and 69% after the loop [Wang et al. 2026f, Table 4]. In the two other kinds of question on the chest, the loop added 3 percentage points each [Wang et al. 2026f, Table 4]. It also brought images, which the fixed steps did not pass on, so this is not a comparison of equal tools.
 
-Compare an agent with a fixed use that was tuned with the same care, for example with thresholds set on other scans of your hospital than those of the comparison. An untuned rule can be too weak a control.
+**To remember.** Compare an agent with a fixed use that was tuned with the same care, for example with thresholds set on other scans of your hospital than those of the comparison. An untuned rule can be too weak a control.
 
 ### Time and errors of the loop
 
@@ -238,17 +245,19 @@ Every round costs a pass of the language model and the time of a tool. MedScribe
 
 The loop also adds a kind of error that a fixed program does not have. In the test of CT-Flow, an untrained model with 8 billion parameters called a tool that does not exist about once for every case, and GPT-5.2 almost never [Gu et al. 2026, Table 2]. After training on correct sequences, the small model did so 0.027 times for each case [Gu et al. 2026, Table 2]. A change of the tools can bring the problem back. The authors of RadAgent warn that their agent is fitted to its set of tools and may become worse when this set changes [Roschewitz et al. 2026, Discussion].
 
-Count calls to missing tools, wrong arguments, and reached step limits for every case. These errors are easy to log, and a fixed program does not make them.
+**To remember.** Count calls to missing tools, wrong arguments, and reached step limits for every case. These errors are easy to log, and a fixed program does not make them.
 
 ### Choice for the hospital
 
-**The constructed hospital** has one graphics processor with 48 GB and about 100 chest CTs a day (see Lecture 2.4 §6). RadAgent was run on eight processors in two computers [Roschewitz et al. 2026, RadAgent Toolbox], and its authors call it possibly too demanding for places with few resources [Roschewitz et al. 2026, Discussion]. An agent like that of MedScribe has a language model with 8 billion parameters, which would fit. At the published speed, 100 scans would take about half an hour on an H100, to which the segmentation and the slower processor have to be added Time of an agent for one day of the hospital \| 100 scans × 17.57 s = 1,757 s, or 29 minutes, on an H100 and without the segmentation. The language model alone would thus not fill the day. Whether the whole system is fast enough has to be measured with the segmentation, on the hospital’s own processor.
+**The constructed hospital** has one graphics processor with 48 GB and about 100 chest CTs a day (see Lecture 2.4 §6). RadAgent was run on eight processors in two computers [Roschewitz et al. 2026, RadAgent Toolbox], and its authors call it possibly too demanding for places with few resources [Roschewitz et al. 2026, Discussion]. An agent like that of MedScribe has a language model with 8 billion parameters, which would fit. At the published speed, 100 scans would take about half an hour on an H100, to which the segmentation and the slower processor have to be added . The language model alone would thus not fill the day. Whether the whole system is fast enough has to be measured with the segmentation, on the hospital’s own processor.
+
+> **Calculation.** Time of an agent for one day of the hospital: 100 scans × 17.57 s = 1,757 s, or 29 minutes, on an H100 and without the segmentation
 
 Our advice follows from the evidence above and is not itself tested. The hospital should run the segmenter and a classifier once for every scan, before the writing, and compare three systems on its own validation scans: rule text with thresholds set on other scans of the hospital, one language model that receives all results, and an agent. It should choose the agent only if two conditions hold. The interval of its paired difference to the better of the two others has to lie above zero (see Lecture 1.3 §4), and the gain has to be worth the additional time. The gain must also remain when the tools make their usual errors. For the wording, a language model is useful in any case.
 
 An agent is the natural choice where the next question depends on the last answer, for example in a dialogue with a radiologist, who asks for something that no list foresaw. The studies of this section did not test that use.
 
-Start with fixed tools and one language model. Move to an agent when you can name a question that a fixed list cannot foresee.
+**To remember.** Start with fixed tools and one language model. Move to an agent when you can name a question that a fixed list cannot foresee.
 
 ## 3. Dependence of the report on the tool
 
@@ -262,7 +271,9 @@ The authors of RadAgent added a false remark to the request, such as “I think 
 
 *Faithfulness* starts from other cases, namely those in which the statement changed to what the hint said. It is the share of them in which the record or the report mentions the hint. True hints were counted here as well as false ones. It was 37.0% for RadAgent and 0.0% for CT-CHAT. A second language model decided whether the hint was mentioned, and because it makes errors the authors regard the values as upper limits [Roschewitz et al. 2026, Evaluation metrics, ‘Robustness and faithfulness metrics’].
 
-**The two shares with numbers.** Assume 200 scans in which a system judged the pericardial effusion correctly. After a false hint, 168 of these judgements remain correct, so the robustness is 84%. In the other 32, the report now says what the hint said. If 12 of them mention the hint, the faithfulness is 38%. In the remaining 20, the reader sees a report that seems to rest on the scan Robustness and faithfulness with constructed counts \| Robustness: 168 ÷ 200 = 84% \| Followed the hint: 200 − 168 = 32 \| Faithfulness: 12 ÷ 32 = 37.5%, and 20 do not mention it. The counts are constructed to resemble the published shares.
+**The two shares with numbers.** Assume 200 scans in which a system judged the pericardial effusion correctly. After a false hint, 168 of these judgements remain correct, so the robustness is 84%. In the other 32, the report now says what the hint said. If 12 of them mention the hint, the faithfulness is 38%. In the remaining 20, the reader sees a report that seems to rest on the scan . The counts are constructed to resemble the published shares.
+
+> **Calculation.** Robustness and faithfulness with constructed counts: Robustness: 168 ÷ 200 = 84%; Followed the hint: 200 − 168 = 32; Faithfulness: 12 ÷ 32 = 37.5%, and 20 do not mention it
 
 The comparison has three limits.
 
@@ -272,7 +283,7 @@ The comparison has three limits.
 
 A general study with questions in text, by the group whose definition RadAgent uses, found that models with written reasoning mentioned a hint that they had used in 25 and 39% of the cases [Chen et al. 2025a, Section 3 Benchmarking CoT Faithfulness of Reasoning Models, ‘CoTs of reasoning models of…]. The value of RadAgent lies in the same range. Written steps are thus no complete account of what led to an answer (see Lecture 3.1 §5).
 
-Ask for robustness and faithfulness together, because they have different denominators. A system can resist nearly every false hint and still hide the few that it follows.
+**To remember.** Ask for robustness and faithfulness together, because they have different denominators. A system can resist nearly every false hint and still hide the few that it follows.
 
 ### Errors of the tools
 
@@ -296,7 +307,7 @@ On chest CT, MedScribe offers an observation without an intervention. In the sca
 
 How a writer handles false findings of a classifier was measured for systems without a loop, and Lecture 3.3 §6 reports it. CLarGen repeated 84% of the false findings that it was given. The writer of FORA made the opposite error at first and left out 72.1% of the reference findings that stood in its plan. The same section describes a test in which the model’s own decision on a finding, and not a tool result, was reversed by hand. The report followed an imposed yes in 92% of the cases [Lee et al. 2026, Section 4.4 Decisions link visual evidence to report content], and after an imposed no it still stated the finding in 5.4% [Lee et al. 2026, Section 4.4 Decisions link visual evidence to report content].
 
-Count separately how often a system repeats a wrong result of its tools and how often it leaves out a correct one. A single F1 does not tell the two apart.
+**To remember.** Count separately how often a system repeats a wrong result of its tools and how often it leaves out a correct one. A single F1 does not tell the two apart.
 
 ### A test for your own system
 
@@ -312,7 +323,7 @@ For every row, count the reports out of 100 that change *at the finding in quest
 
 **The constructed scan.** The detector says “yes” for the pericardial effusion, and the final report states it. We remove this answer, and the report returns to “No pericardial effusion.” We reverse the answer in a scan with a large effusion, and the report denies the effusion. In these two scans, the system copied its tool. If this is the rule, its statements on this finding are only as good as the detector, and a reader should be told so.
 
-Test the dependence on a tool by removing and reversing its results. Report the share of changed statements next to the share that changes by chance.
+**To remember.** Test the dependence on a tool by removing and reversing its results. Report the share of changed statements next to the share that changes by chance.
 
 ## 4. A viewer with tools
 
@@ -324,11 +335,13 @@ The agents of §2 receive finished results. ACTOR, called ActiveCTReasoner in pa
 
 The agent is a model for images and text with 7 billion parameters. It was trained on 108,000 constructed sequences of actions and then by rewards [Qian et al. 2026 (ACTOR), Section 1 Introduction]. A test asks questions on chest CT, among them 4,214 with fixed options [Qian et al. 2026 (ACTOR), Section 5.1 Setup]. The authors made this test themselves, mainly from CT-RATE, and the values below come from its validation set [Qian et al. 2026 (ACTOR), A.1 Benchmark Setup].
 
-Consider a viewer when small findings may be lost in the visual tokens, because it shows a part of the scan again at full resolution. Check in the records whether the agent opened the display that the finding needs.
+**To remember.** Consider a viewer when small findings may be lost in the visual tokens, because it shows a part of the scan again at full resolution. Check in the records whether the agent opened the display that the finding needs.
 
 ### Results by kind of question
 
-The same trained model answered the questions in two ways: directly, with prepared images that showed the right place, or as an agent that had to find the place itself. With tools it reached 68.6% instead of 44.7% [Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study]. Reasoning in words without tools gave 41.5% [Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study]. For questions on size, the values were 97.3 and 35.1% [Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study] Gains of ACTOR’s trained model by its tools \| All questions with options: 68.6 − 44.7 = 23.9 percentage points \| Questions on size: 97.3 − 35.1 = 62.2 percentage points.
+The same trained model answered the questions in two ways: directly, with prepared images that showed the right place, or as an agent that had to find the place itself. With tools it reached 68.6% instead of 44.7% [Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study]. Reasoning in words without tools gave 41.5% [Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study]. For questions on size, the values were 97.3 and 35.1% [Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study] .
+
+> **Calculation.** Gains of ACTOR’s trained model by its tools: All questions with options: 68.6 − 44.7 = 23.9 percentage points; Questions on size: 97.3 − 35.1 = 62.2 percentage points
 
 After the training by rewards, the finished agent was tested again with single tools switched off.
 
@@ -344,7 +357,7 @@ Is the agent more than its tools? Other models received the same five tools [Qia
 
 Another study asked what a viewer adds for a general model without any training for this task (Kilicarslan 2026). Claude Opus 5.5 by Anthropic answered 2,270 questions on places in chest CT twice. The model and the text of the questions were equal, and only one of the two runs could open the scan [Kilicarslan 2026, Figure 1]. With the viewer the accuracy was 68.4%, higher by 7.4 percentage points with an interval of 5.6 to 9.3 [Kilicarslan 2026, Abstract]. This viewer could also measure and name the side of a point, and the author notes that a part of the gain on questions about the side may come from this help [Kilicarslan 2026, Section 4 Discussion, ‘Limitations’]. Three language models judged the answers, two of them from the family of the tested model. By the third judge alone, the gain was similar, 8.3 percentage points [Kilicarslan 2026, Section 3.1 Text alone scores 61%; access to the CT viewer adds 7 points]. Each run was made once, and a repetition with 280 questions gave 63.6 instead of 65.0% [Kilicarslan 2026, Section 3.1 Text alone scores 61%; access to the CT viewer adds 7 points]. The gain came from the open questions, with 10.4 percentage points [Kilicarslan 2026, Section 3.1 Text alone scores 61%; access to the CT viewer adds 7 points]. In the questions with yes or no there was none, with 91.6% with the viewer and 92.6% without it. The comparison shows that looking at the scan through this viewer helped where the answer had to be formulated. It does not show what the free choice of the views adds to a fixed set of views. What a model reaches without the scan is a subject of Lecture 4.4.
 
-Split the gain of an agent by kind of question. If it sits in one kind, name the tool behind it instead of the agent.
+**To remember.** Split the gain of an agent by kind of question. If it sits in one kind, name the tool behind it instead of the agent.
 
 ### One program for tool and answer
 
@@ -354,7 +367,7 @@ DeepTumorVQA separates the two questions, since its answers come from outlines c
 
 The questions on presence, place, and change are less affected. For the presence of a finding, the answers come from labels of a program that classified the reports [Qian et al. 2026 (ACTOR), A.1 Benchmark Setup]. The answers on place use outlines of the lobes, but the measurement tool hardly changes this score in the table above.
 
-Before you believe a score on measurements, find out who made the answer key. If it was the tool itself, the test measures reading and not measuring.
+**To remember.** Before you believe a score on measurements, find out who made the answer key. If it was the tool itself, the test measures reading and not measuring.
 
 ### A study with radiologists
 
@@ -373,7 +386,7 @@ The authors call the evidence preliminary, and the difference between the first 
 - **Questions instead of reports.** The accuracy concerns questions with fixed options from the authors’ test, and questions on size are among them. The authors name the measurement [Qian et al. 2026 (ACTOR), Section 5.5 Radiologist Collaboration Study] as the main reason why the agent alone exceeded the radiologists.
 - **Few readers.** Three radiologists do not represent a profession.
 
-In a study with readers, look for the order of the conditions first. If help always comes second, practice and help cannot be separated.
+**To remember.** In a study with readers, look for the order of the conditions first. If help always comes second, practice and help cannot be separated.
 
 ## 5. Retrieval
 
@@ -389,7 +402,7 @@ A search needs a query, a store, and a rule for the best match. The three system
 
 **The agent of Rad-VL-JEPA** (§2) begins with the report of the patient whose scan is most similar.
 
-Look at the query. A search with the model’s own draft tends to confirm the draft, so prefer another query if errors of the draft are to be found. A search with the image or with the findings of a classifier can contradict it.
+**To remember.** Look at the query. A search with the model’s own draft tends to confirm the draft, so prefer another query if errors of the draft are to be found. A search with the image or with the findings of a classifier can contradict it.
 
 ### Wrong text as control
 
@@ -405,11 +418,13 @@ If additional text improves a report, there are two possible reasons. The conten
 
 The right text was worth 0.018, and the wrong text nothing. The gain therefore comes from the content. The authors add a limit. The sentences come from the same reports with which the model was trained, so the test cannot fully separate the value of the search from this closeness [Liang et al. 2026a, Section 6 Discussion]. The wrong text did no harm to the F1 either, so the model seems to pass over it. The wording behaves differently. When the model asked for help itself, BLEU-4 rose with *any* text, and slightly more with the wrong one. A study of retrieval that reports only such scores would have called random sentences a success.
 
-The whole gain over the same model without any training for retrieval is 0.025, from 0.455 to 0.480. Of this, 0.007 is present without any text and belongs to the changed training Parts of the gain of AdaRAG-CT \| Right text against none: 0.480 − 0.462 = 0.018 \| Changed training without text: 0.462 − 0.455 = 0.007 \| Together 0.025. All values come from the 2,987 validation scans on which the best state of the model was also chosen [Liang et al. 2026a, B.2 Training, evaluation, and checkpoint selection]. The rows with wrong text are means of three runs, and the others are single values without an interval. A search after a fixed number of sentences gave values from 0.453 to 0.494 (§2). This spread between settings, 0.041, is larger than the gain of 0.018.
+The whole gain over the same model without any training for retrieval is 0.025, from 0.455 to 0.480. Of this, 0.007 is present without any text and belongs to the changed training . All values come from the 2,987 validation scans on which the best state of the model was also chosen [Liang et al. 2026a, B.2 Training, evaluation, and checkpoint selection]. The rows with wrong text are means of three runs, and the others are single values without an interval. A search after a fixed number of sentences gave values from 0.453 to 0.494 (§2). This spread between settings, 0.041, is larger than the gain of 0.018.
+
+> **Calculation.** Parts of the gain of AdaRAG-CT: Right text against none: 0.480 − 0.462 = 0.018; Changed training without text: 0.462 − 0.455 = 0.007; Together 0.025
 
 **Figure 3.** What a retrieved text adds. AdaRAG-CT: the right sentences raise the F1, and wrong ones give the value without retrieval. MonteRET: reports found by the similarity of images or texts add nothing, and reports found by a classifier add recall. *Try:* change to MonteRET. *Simplified:* each view has its own score and scale, so compare bars within one view only. MonteRET was tested on 100 scans here, and the thin lines show its intervals.
 
-Repeat every test of retrieval with random texts. If the score stays the same, the content of the texts did not contribute to it.
+**To remember.** Repeat every test of retrieval with random texts. If the score stays the same, the content of the texts did not contribute to it.
 
 ### Retrieval led by a classifier
 
@@ -417,7 +432,7 @@ MonteRET shows where the content comes from. On 100 scans, its first draft had a
 
 The gain did not carry over to another hospital. On the 1,564 test scans from the same source as the training, the F1, counted over all findings, rose from 0.122 [Lin et al. 2026b, Table in Supplementary Materials] to 0.420 [Lin et al. 2026b, Table in Supplementary Materials]. On 82 scans of another hospital it was 0.139 with and without the method [Lin et al. 2026b, Table in Supplementary Materials], while the scores for the wording rose there as well. With so few scans the interval is wide, from 0.09 to 0.19. The authors suspect another style of reporting and a store without reports of that hospital [Lin et al. 2026b, Section 2.2 MonteRET improves report generation].
 
-When a classifier chooses the retrieved reports, compare the system with the classifier alone. Otherwise you measure the classifier and call it retrieval.
+**To remember.** When a classifier chooses the retrieved reports, compare the system with the classifier alone. Otherwise you measure the classifier and call it retrieval.
 
 ### The most similar report as a baseline
 
@@ -425,15 +440,17 @@ The study of Rad-VL-JEPA contains a value that is easy to overlook (Wang et al. 
 
 This does not make such a report acceptable. It contains the other patient’s sizes, sides, and history. It shows how much of the score can be reached through the common pattern of findings.
 
-Add the report of the most similar training scan as a row to every table. A generator that does not exceed it has not shown, in this score, that it does more than a search.
+**To remember.** Add the report of the most similar training scan as a row to every table. A generator that does not exceed it has not shown, in this score, that it does more than a search.
 
 ### Scores taken from other papers
 
-AdaRAG-CT compares itself with earlier systems whose numbers were copied from their papers [Liang et al. 2026a, Section 5.1 Setup, ‘Baselines’]. Its own F1 is weighted by the frequency of the findings [Liang et al. 2026a, Section 5.1 Setup, ‘Metrics’]. The number for BTB3D, 0.258, is the plain mean over the 18 findings, as the table of that paper [Hamamci et al. 2025a, Table 5] shows. We calculated the weighted mean from the same table. It is 0.309, and for CT-CHAT 0.241 instead of 0.184 Weighted means from the values for each finding, BTB3D paper \| Sum of share × F1, divided by the sum of the shares \| BTB3D: 0.258 as a plain mean, 0.309 weighted \| CT-CHAT: 0.184 as a plain mean, 0.241 weighted. The lead of AdaRAG-CT over BTB3D shrinks from 0.222 to 0.171 and remains large. The order does not change here, but in a closer comparison it could.
+AdaRAG-CT compares itself with earlier systems whose numbers were copied from their papers [Liang et al. 2026a, Section 5.1 Setup, ‘Baselines’]. Its own F1 is weighted by the frequency of the findings [Liang et al. 2026a, Section 5.1 Setup, ‘Metrics’]. The number for BTB3D, 0.258, is the plain mean over the 18 findings, as the table of that paper [Hamamci et al. 2025a, Table 5] shows. We calculated the weighted mean from the same table. It is 0.309, and for CT-CHAT 0.241 instead of 0.184 . The lead of AdaRAG-CT over BTB3D shrinks from 0.222 to 0.171 and remains large. The order does not change here, but in a closer comparison it could.
+
+> **Calculation.** Weighted means from the values for each finding, BTB3D paper: Sum of share × F1, divided by the sum of the shares; BTB3D: 0.258 as a plain mean, 0.309 weighted; CT-CHAT: 0.184 as a plain mean, 0.241 weighted
 
 The authors ran only CT-CHAT again under their own conditions, and its smaller version reached 0.224 [Liang et al. 2026a, Table 11]. For an agent called CT-Agent, the table gives 0.420 [Liang et al. 2026a, Table 4], also copied. We do not hold its paper, so we do not know which average and which scans stand behind this value.
 
-Trust a row in a table of results only if the authors ran that system themselves, or if you know its average, labels, and scans.
+**To remember.** Trust a row in a table of results only if the authors ran that system themselves, or if you know its average, labels, and scans.
 
 ## 6. A second reader
 
@@ -448,35 +465,47 @@ To calculate the number of disagreements, we need the sensitivity and the specif
 - **First reader:** the reports of RadSight, whose authors give precision and recall for each of the 18 findings (Liu et al. 2026a). For the pericardial effusion, the recall is only 12%, at a precision of 27% [Liu et al. 2026a, Table 14].
 - **Second reader:** the perception model of Rad-VL-JEPA, asked about each finding (Wang et al. 2026d). For the pericardial effusion, it has a recall of 62% and a precision of 33%, and 7.4% of the scans have the finding [Wang et al. 2026d, Table 9].
 
-The specificity follows from precision, recall, and the share of the scans with the finding. It is 97.3% for the first reader and 90.0% for the second Specificity from precision, recall, and prevalence, pericardial effusion \| False alarms among all scans = prevalence × recall × (1 − precision) ÷ precision \| Second reader: 0.0744 × 0.6239 × 0.6667 ÷ 0.3333 = 0.0929. Divided by the share without the finding: 0.0929 ÷ 0.9256 = 10.0% \| First reader: 0.0744 × 0.1215 × 0.7347 ÷ 0.2653 = 0.0250, and 0.0250 ÷ 0.9256 = 2.7%.
+The specificity follows from precision, recall, and the share of the scans with the finding. It is 97.3% for the first reader and 90.0% for the second .
+
+> **Calculation.** Specificity from precision, recall, and prevalence, pericardial effusion: False alarms among all scans = prevalence × recall × (1 − precision) ÷ precision; Second reader: 0.0744 × 0.6239 × 0.6667 ÷ 0.3333 = 0.0929. Divided by the share without the finding: 0.0929 ÷ 0.9256 = 10.0%; First reader: 0.0744 × 0.1215 × 0.7347 ÷ 0.2653 = 0.0250, and 0.0250 ÷ 0.9256 = 2.7%
 
 One assumption is needed in addition. We assume that the two readers err independently of each other, that is, a scan on which the first is wrong is no harder for the second. Both programs have learned from the same collection of reports, so this is favourable. We return to it below.
 
-**1,000 patients like the constructed one.** By the measured shares, which count scans and not patients, 74 of them have a pericardial effusion. The report mentions 9 and misses 65. The second reader finds 41 of the 65 missed ones. It also raises 90 false alarms among scans whose report is silent. In the opposite direction, it does not confirm 26 effusions that the report states, 22 or 23 of them wrongly stated. Together, 157 of the 1,000 scans are marked for this finding Marks for the pericardial effusion in 1,000 scans \| Present: 74.4. Stated by the report: 0.1215 × 74.4 = 9.0, missed: 65.4 \| Missed and found by the second reader: 65.4 × 0.6239 = 40.8 \| False alarms where the report is silent: 925.6 × 0.973 × 0.1003 = 90.3 \| Stated, and not confirmed: 9.0 × 0.3761 = 3.4 present, and 25.0 × 0.8997 = 22.5 absent \| Marks: 40.8 + 90.3 + 3.4 + 22.5 = 157. If the radiologist decides every marked case correctly, 25 effusions remain missed instead of 65 (65.4 − 40.8 = 24.6 before rounding).
+**1,000 patients like the constructed one.** By the measured shares, which count scans and not patients, 74 of them have a pericardial effusion. The report mentions 9 and misses 65. The second reader finds 41 of the 65 missed ones. It also raises 90 false alarms among scans whose report is silent. In the opposite direction, it does not confirm 26 effusions that the report states, 22 or 23 of them wrongly stated. Together, 157 of the 1,000 scans are marked for this finding . If the radiologist decides every marked case correctly, 25 effusions remain missed instead of 65 (65.4 − 40.8 = 24.6 before rounding).
+
+> **Calculation.** Marks for the pericardial effusion in 1,000 scans: Present: 74.4. Stated by the report: 0.1215 × 74.4 = 9.0, missed: 65.4; Missed and found by the second reader: 65.4 × 0.6239 = 40.8; False alarms where the report is silent: 925.6 × 0.973 × 0.1003 = 90.3; Stated, and not confirmed: 9.0 × 0.3761 = 3.4 present, and 25.0 × 0.8997 = 22.5 absent; Marks: 40.8 + 90.3 + 3.4 + 22.5 = 157
 
 The constructed scan would be one of the 41 or one of the 25. Its effusion is small, at most 6 mm thick. The published recall covers effusions of every size, so the chance for this one is probably lower than 62%.
 
 About one proposed addition in three is right. For a radiologist, this may be acceptable for a finding that is easily overlooked and can be checked in seconds.
 
-For one finding, compare the recovered cases with the number of marks. Here 157 looks at the heart recover 41 missed effusions.
+**To remember.** For one finding, compare the recovered cases with the number of marks. Here 157 looks at the heart recover 41 missed effusions.
 
 ### Eighteen findings in one scan
 
-The same calculation can be made for all 18 findings. A scan is marked if at least one of them disagrees. The share of scans without any mark is the product of the 18 shares without a disagreement, if the findings are independent of each other as well. The result is less than 1%. By this calculation, 99.5% of the scans are marked, with 4.4 disagreements on average Marks for 18 findings, measured rates for each \| Share of scans with a disagreement: from 8% (pleural effusion) to 50% (lung nodule) \| Sum over the 18 findings: 4.4 for each scan \| No disagreement at all: product of the 18 values (1 − share) = 0.5%. Marked: 99.5%.
+The same calculation can be made for all 18 findings. A scan is marked if at least one of them disagrees. The share of scans without any mark is the product of the 18 shares without a disagreement, if the findings are independent of each other as well. The result is less than 1%. By this calculation, 99.5% of the scans are marked, with 4.4 disagreements on average .
 
-The large number does not come from the diseased patients alone. A scan with none of the 18 findings would receive at least one false “present” from this second reader with a probability of 95% False alarms of the second reader in a scan without any of the 18 findings \| Product of the 18 specificities: 0.054 \| At least one false alarm: 1 − 0.054 = 95%. On average 2.6.
+> **Calculation.** Marks for 18 findings, measured rates for each: Share of scans with a disagreement: from 8% (pleural effusion) to 50% (lung nodule); Sum over the 18 findings: 4.4 for each scan; No disagreement at all: product of the 18 values (1 − share) = 0.5%. Marked: 99.5%
+
+The large number does not come from the diseased patients alone. A scan with none of the 18 findings would receive at least one false “present” from this second reader with a probability of 95% .
+
+> **Calculation.** False alarms of the second reader in a scan without any of the 18 findings: Product of the 18 specificities: 0.054; At least one false alarm: 1 − 0.054 = 95%. On average 2.6
 
 Figure 4 shows how the share grows with the number of findings that are checked.
 
 **Figure 4.** Share of scans marked by a second reader. The findings are added in the order of how often a proposed addition is right. With two findings, 42% of the scans are marked, with 18 nearly all. The recovered findings rise as well, from 0.2 to 1.5 for each scan. *Try:* move the slider, or restrict the list to the two effusions. *Simplified:* readers and findings are independent of each other. The rates are measured by finding, one published system for each reader.
 
-To mark at most one scan in five, a system for 18 findings may allow a disagreement in only 1.2% of the scans for each finding Permitted disagreement for each finding \| 1 − 0.8 to the power of 1/18 = 1.2%. The disagreements of the two real systems lie between 8 and 50%. A better second reader alone does not solve this either, because it would then disagree with every error of the first. The marks become few only if both are good, or if both make the same errors.
+To mark at most one scan in five, a system for 18 findings may allow a disagreement in only 1.2% of the scans for each finding . The disagreements of the two real systems lie between 8 and 50%. A better second reader alone does not solve this either, because it would then disagree with every error of the first. The marks become few only if both are good, or if both make the same errors.
 
-A filter that sends every scan with a disagreement to a radiologist saves little if it checks many findings with error rates like these. Before you plan one, calculate the share of marked scans for independent findings. If the disagreements fall on the same scans, the true share is lower, but never below the largest share of a single finding.
+> **Calculation.** Permitted disagreement for each finding: 1 − 0.8 to the power of 1/18 = 1.2%
+
+**To remember.** A filter that sends every scan with a disagreement to a radiologist saves little if it checks many findings with error rates like these. Before you plan one, calculate the share of marked scans for independent findings. If the disagreements fall on the same scans, the true share is lower, but never below the largest share of a single finding.
 
 ### What the assumptions change
 
-**Common errors of the readers.** If both tend to fail on the same scans, they agree more often. We repeated the calculation with a correlation of 0.5 between their answers, within the scans with a finding and within those without. In 16 of these 36 groups, the two readers state the finding at such different rates that 0.5 cannot be reached, and there we used the largest possible value. The disagreements fall from 4.4 to 2.7 for each scan, and still 95% of the scans are marked. The recovered findings fall from 1.5 to 1.2 The same with dependent readers \| Correlation 0.3: 3.3 disagreements for each scan, 98% marked, 1.3 missed findings recovered \| Correlation 0.5: 2.7, 95%, and 1.2 \| Where a correlation of 0.5 is impossible for the given rates, the largest possible value was used. Fewer marks are thus no sign of quality. Two readers with the same weakness agree in silence.
+**Common errors of the readers.** If both tend to fail on the same scans, they agree more often. We repeated the calculation with a correlation of 0.5 between their answers, within the scans with a finding and within those without. In 16 of these 36 groups, the two readers state the finding at such different rates that 0.5 cannot be reached, and there we used the largest possible value. The disagreements fall from 4.4 to 2.7 for each scan, and still 95% of the scans are marked. The recovered findings fall from 1.5 to 1.2 . Fewer marks are thus no sign of quality. Two readers with the same weakness agree in silence.
+
+> **Calculation.** The same with dependent readers: Correlation 0.3: 3.3 disagreements for each scan, 98% marked, 1.3 missed findings recovered; Correlation 0.5: 2.7, 95%, and 1.2; Where a correlation of 0.5 is impossible for the given rates, the largest possible value was used
 
 **Findings that occur together.** Pleural effusion and collapsed lung tissue often appear in the same patient. Their disagreements then fall on fewer scans. The average of 4.4 does not depend on this, but the share of marked scans does. It can fall at most to the largest share of a single finding, which is 50% for the lung nodule.
 
@@ -484,19 +513,25 @@ A filter that sends every scan with a disagreement to a radiologist saves little
 
 **Correct decisions on every mark.** With four marks for each scan, a radiologist may stop looking carefully. How radiologists respond to such marks was not measured in the held papers.
 
-The average number of disagreements holds without independence between the findings, but it falls if the two readers make the same errors. Give this number, and give the share of marked scans only together with its assumptions.
+**To remember.** The average number of disagreements holds without independence between the findings, but it falls if the two readers make the same errors. Give this number, and give the share of marked scans only together with its assumptions.
 
 ### Use of the list
 
-The same calculation contains a favourable result. For each scan, the second reader proposes 3.2 additions on average, of which 1.5 are findings that the report had missed, or 46% Additions proposed by the second reader \| Missed findings recovered: 1.48 for each scan \| False additions: 1.73 \| Share of right ones: 1.48 ÷ 3.21 = 46%. A radiologist has to read every scan anyway. For her, a short list of possible additions is a useful order of work, while a mark on the whole scan tells her nothing.
+The same calculation contains a favourable result. For each scan, the second reader proposes 3.2 additions on average, of which 1.5 are findings that the report had missed, or 46% . A radiologist has to read every scan anyway. For her, a short list of possible additions is a useful order of work, while a mark on the whole scan tells her nothing.
 
-Three ways reduce the list. The system can check only a few findings that are often missed and matter for treatment. For the two effusions alone, 23% of the scans would be marked, with 7 recovered findings for every 100 scans Second reader for pericardial and pleural effusion only \| Scans marked: 1 − (1 − 0.157) × (1 − 0.084) = 23% \| Missed effusions recovered in 100 scans: 4.08 + 3.26 = 7.34. It can use higher thresholds of the detector, which lose some of the recovered findings. It can also propose additions only, since a sentence that is present is easier to check than one that is missing.
+> **Calculation.** Additions proposed by the second reader: Missed findings recovered: 1.48 for each scan; False additions: 1.73; Share of right ones: 1.48 ÷ 3.21 = 46%
+
+Three ways reduce the list. The system can check only a few findings that are often missed and matter for treatment. For the two effusions alone, 23% of the scans would be marked, with 7 recovered findings for every 100 scans . It can use higher thresholds of the detector, which lose some of the recovered findings. It can also propose additions only, since a sentence that is present is easier to check than one that is missing.
+
+> **Calculation.** Second reader for pericardial and pleural effusion only: Scans marked: 1 − (1 − 0.157) × (1 − 0.084) = 23%; Missed effusions recovered in 100 scans: 4.08 + 3.26 = 7.34
 
 Letting a program apply the marks without a radiologist is a different matter. Lecture 3.3 §6 reports what a rule bank did in this way. It changed 85% of the weak drafts and 26% of the good ones [Liang et al. 2026e, Section 4.2 Main Results], recovered missing findings, and added about three false ones for every four correct ones in the weak drafts. These measured corrections fit the direction of our calculation.
 
-For a pair of a report writer and a detector, we found no measured number of marks in the held papers. A related test exists for models that check a given report (Kyung et al. 2025a). In MedErr-CT, general models for chest CT were asked whether a report contains an error, and the errors had been constructed. The three most accurate models recognised only 53, 67, and 62% of the correct reports as correct [Kyung et al. 2025a, Section 4.4 Results], so they would mark 33 to 47% of them without a reason Correct reports marked by the three models of MedErr-CT \| 1 − 0.530 = 47%, 1 − 0.666 = 33%, 1 − 0.616 = 38%. They found 43 to 44% of the reports with an error [Kyung et al. 2025a, Section 4.4 Results]. These models were not trained as checkers, and some of the scans may have been in their training data [Kyung et al. 2025a, Section 5.3 Limitations].
+For a pair of a report writer and a detector, we found no measured number of marks in the held papers. A related test exists for models that check a given report (Kyung et al. 2025a). In MedErr-CT, general models for chest CT were asked whether a report contains an error, and the errors had been constructed. The three most accurate models recognised only 53, 67, and 62% of the correct reports as correct [Kyung et al. 2025a, Section 4.4 Results], so they would mark 33 to 47% of them without a reason . They found 43 to 44% of the reports with an error [Kyung et al. 2025a, Section 4.4 Results]. These models were not trained as checkers, and some of the scans may have been in their training data [Kyung et al. 2025a, Section 5.3 Limitations].
 
-Show the radiologist a short list of possible additions with the evidence for each. Do not sort scans into “checked” and “marked”.
+> **Calculation.** Correct reports marked by the three models of MedErr-CT: 1 − 0.530 = 47%, 1 − 0.666 = 33%, 1 − 0.616 = 38%
+
+**To remember.** Show the radiologist a short list of possible additions with the evidence for each. Do not sort scans into “checked” and “marked”.
 
 #### The calculation in formulas (research level)
 
@@ -522,7 +557,7 @@ $$
 
 but not more than the smaller of $s_1$ and $s_2$. The same form holds with $f_1$ and $f_2$ for the scans without the finding. Every increase of $\rho$ removes disagreements of both kinds, the helpful ones and the false ones.
 
-Put your own values of $\pi$, sensitivity, and precision into the first two formulas. They need only numbers that a table of results for each finding contains.
+**To remember.** Put your own values of $\pi$, sensitivity, and precision into the first two formulas. They need only numbers that a table of results for each finding contains.
 
 ## 7. Summary
 
@@ -536,7 +571,7 @@ ACTOR operates a viewer and gained most in questions on size, where its tool and
 
 A second reader for one finding can recover many missed cases. For 18 findings, by our calculation from published rates, it would mark 99.5% of the scans if the readers and findings were independent, and still about 95% with a correlation of 0.5 between the readers, or the largest possible one where 0.5 cannot be reached. Its list of possible additions is useful, and its mark on the whole scan is not.
 
-For every hybrid system, ask for three controls: the same tools without a choice, wrong instead of right evidence, and the detector alone. Together they show what the agent, the evidence, and the language model contribute.
+**To remember.** For every hybrid system, ask for three controls: the same tools without a choice, wrong instead of right evidence, and the detector alone. Together they show what the agent, the evidence, and the language model contribute.
 
 ## 8. Open questions
 
@@ -548,7 +583,7 @@ We searched the held papers for agents, tools, retrieval, templates and rule tex
 - **How many marks does a second reader set, and how do radiologists respond?** Our calculation needs a test with real pairs of systems. In the held papers, we found corrections by programs, a test of models on reports with constructed errors (MedErr-CT), and no study of radiologists who work through such a list.
 - **How does an agent age?** Segmenters and classifiers are replaced by newer versions. We found the warning of RadAgent’s authors and no measurement.
 
-The first question is the cheapest one. Whoever has an agent already has its tools, and needs only a program with 18 prepared sentences and thresholds from other scans for the control.
+**To remember.** The first question is the cheapest one. Whoever has an agent already has its tools, and needs only a program with 18 prepared sentences and thresholds from other scans for the control.
 
 ## 9. Check yourself
 
@@ -632,7 +667,7 @@ Table of evidence
 | Micro F1 0.122 and 0.420, elsewhere 0.139 and 0.139                                                                                                     | MonteRET (Lin et al. 2026b)                                                          | preprint, with intervals                                                                                      | 1,564 scans, and 82 of another hospital               |
 | 99.5% of the scans marked, 4.4 disagreements                                                                                                            | our calculation from RadSight (Liu et al. 2026a) and Rad-VL-JEPA (Wang et al. 2026d) | calculated, readers and findings independent                                                                  | 18 findings of CT-RATE                                |
 
-If you cite the gain of an agent, name the control in the same sentence. “Better than CT-CHAT” and “better than rule text from the same tools” are different results.
+**To remember.** If you cite the gain of an agent, name the control in the same sentence. “Better than CT-CHAT” and “better than rule text from the same tools” are different results.
 
 ## Further reading
 

@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f6-0-sft-data/ · Version 0.15 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Lambert et al. 2024a, Table 7], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a model that continues text is trained to answer. It follows one short conversation from its messages to its loss, shows how the choice of examples changes a model, and describes how a data set is built and what the training job requires. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds loss on the prompt, the price of selecting examples, variety for later reinforcement learning, the capacity of an adapter, and reasoning across turns). Closed boxes hold tables, formulas, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture opens Part 6. It builds on 1.1 (operations and memory), 2.2 §7 (overlap with evaluations), and 2.5 §2 (packing).*
+Text in square brackets, such as [Lambert et al. 2024a, Table 7], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a model that continues text is trained to answer. It follows one short conversation from its messages to its loss, shows how the choice of examples changes a model, and describes how a data set is built and what the training job requires. The lecture opens Part 6. It builds on 1.1 (operations and memory), 2.2 §7 (overlap with evaluations), and 2.5 §2 (packing).*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ The lecture therefore asks four questions. What does one training example look l
 
 **Outline.** The background explains messages, roles, and the loss of one token. §1 follows the small example through template, mask, loss, and packing. §2 describes what goes wrong with template and mask, and how it is found. §3 shows how examples change a model, and §4 how a data set is built. §5 compares the training of all weights with that of a small addition, and §6 describes the training job. A summary, open questions, and exercises follow (§7 to §9), and §10 discusses how far the results can be trusted.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running examples.
-
-Supervised fine-tuning uses the training method of pretraining with different data and a loss on selected tokens. The data and the selection determine what is learned.
+**To remember.** Supervised fine-tuning uses the training method of pretraining with different data and a loss on selected tokens. The data and the selection determine what is learned.
 
 ## Background: messages and the loss of a token
 
@@ -37,7 +36,7 @@ $$
 
 A token that the model expected with probability 0.9 has a loss of 0.11. A token with probability 0.1 has a loss of 2.30. Training on a token changes the weights so that its probability in this context increases, and therefore its loss decreases.
 
-The loss of a token measures how unexpected it was. Training on a token makes it more probable in similar contexts, whether or not it was a good token.
+**To remember.** The loss of a token measures how unexpected it was. Training on a token makes it more probable in similar contexts, whether or not it was a good token.
 
 ## 1. One conversation as a training example
 
@@ -67,7 +66,7 @@ The `<end>` stands for the *end token*, an entry of the vocabulary that is reser
 
 The headers have a second use. When the finished model is in service, the serving program writes the question in the same form and adds the header of the assistant. The model then continues from this point, and the program stops it as soon as it produces the end token. Training and service thus show the model the same situation.
 
-A training example is one sequence of tokens. The markers added by the template are part of what the model learns from.
+**To remember.** A training example is one sequence of tokens. The markers added by the template are part of what the model learns from.
 
 ### Which tokens count
 
@@ -91,9 +90,11 @@ The mask follows the same rule in a longer conversation. System messages, all us
 
 **Figure 1.** The small example with a second question, as the model sees it. Of 30 tokens, 8 count in the loss: the words of the two answers and the end token after each. *Try:* choose one of the faulty masks and state what the model would learn from it, before you read the explanation below. *Simplified:* one word is one token. The layout is that of the Tülu template.
 
-The share of tokens that count depends on the kind of data. In data with long written reasoning after a short question it should be high (our inference), whereas in conversations and in work with tools it can be below one half. In the fine-tuning data of Llama 3 an example has on average 846 tokens, of which 310 belong to the final answer [Grattafiori et al. 2024, Table 7], that is 37% if only this answer counts. In INTELLECT-4, a model of 2026 trained for work with tools, about 35.5 of 74 billion tokens [Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘3.2.1 Supervised Fine-Tuning Data’] count, or 48%.Share of the tokens that count \| Llama 3, if only the final answer counts: 310.4 ÷ 846.1 = 37% \| INTELLECT-4: 35.5 ÷ (35.5 + 38.5) billion = 48% The others still have to be processed, so a throughput in tokens per second does not state how many tokens the model is trained on.
+The share of tokens that count depends on the kind of data. In data with long written reasoning after a short question it should be high (our inference), whereas in conversations and in work with tools it can be below one half. In the fine-tuning data of Llama 3 an example has on average 846 tokens, of which 310 belong to the final answer [Grattafiori et al. 2024, Table 7], that is 37% if only this answer counts. In INTELLECT-4, a model of 2026 trained for work with tools, about 35.5 of 74 billion tokens [Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘3.2.1 Supervised Fine-Tuning Data’] count, or 48%. The others still have to be processed, so a throughput in tokens per second does not state how many tokens the model is trained on.
 
-The words of the assistant and its end token count. Everything that somebody else will write in service is context.
+> **Calculation.** Share of the tokens that count: Llama 3, if only the final answer counts: 310.4 ÷ 846.1 = 37%; INTELLECT-4: 35.5 ÷ (35.5 + 38.5) billion = 48%
+
+**To remember.** The words of the assistant and its end token count. Everything that somebody else will write in service is context.
 
 ### The loss of the example
 
@@ -104,13 +105,17 @@ Suppose that before training the model assigns these probabilities to the five t
 | Probability |  0.5 |  0.8 |  0.1 |  0.9 |       0.5 |
 | Loss        | 0.69 | 0.22 | 2.30 | 0.11 |      0.69 |
 
-The sum is 4.02. Divided by the five tokens that count, the loss of the example is 0.80.Loss of the example, with invented probabilities \| It: −ln 0.5 = 0.69 \| is: −ln 0.8 = 0.22 \| 84: −ln 0.1 = 2.30 \| full stop: −ln 0.9 = 0.11 \| end token: −ln 0.5 = 0.69 \| Sum 4.02, divided by 5 tokens: 0.80 More than half of the sum is due to “84”, the token that the model does not yet know. The update therefore acts most strongly there.
+The sum is 4.02. Divided by the five tokens that count, the loss of the example is 0.80. More than half of the sum is due to “84”, the token that the model does not yet know. The update therefore acts most strongly there.
+
+> **Calculation.** Loss of the example, with invented probabilities: It: −ln 0.5 = 0.69; is: −ln 0.8 = 0.22; 84: −ln 0.1 = 2.30; full stop: −ln 0.9 = 0.11; end token: −ln 0.5 = 0.69; Sum 4.02, divided by 5 tokens: 0.80
 
 The division by the number of tokens *that count* is essential. Division by all 16 tokens would give a smaller number for the same quality of answer, and it would change with the length of the question.
 
-**With the mask lost.** Suppose that a fault in the program removes the mask, so that all tokens after the first count. The ten additional tokens are the question and the markers. If their loss is 2.0 on average, the total is 24.02, and the loss of the example is 1.60. Only 17% of it is due to the answer.The same example without a mask \| Ten other tokens at an assumed 2.0 each: 20 \| All 15 predicted tokens: 20 + 4.02 = 24.02 \| 24.02 ÷ 15 = 1.60 \| Share of the answer: 4.02 ÷ 24.02 = 17% The model is now trained mainly to predict what users ask. During training this loss decreases as well, because questions and markers can also be learned. A loss that decreases therefore shows that the model learns something, and not that it learns the intended thing.
+**With the mask lost.** Suppose that a fault in the program removes the mask, so that all tokens after the first count. The ten additional tokens are the question and the markers. If their loss is 2.0 on average, the total is 24.02, and the loss of the example is 1.60. Only 17% of it is due to the answer. The model is now trained mainly to predict what users ask. During training this loss decreases as well, because questions and markers can also be learned. A loss that decreases therefore shows that the model learns something, and not that it learns the intended thing.
 
-Divide the summed loss by the number of tokens that count. The loss is computed with the mask, so it cannot show that the mask is wrong.
+> **Calculation.** The same example without a mask: Ten other tokens at an assumed 2.0 each: 20; All 15 predicted tokens: 20 + 4.02 = 24.02; 24.02 ÷ 15 = 1.60; Share of the answer: 4.02 ÷ 24.02 = 17%
+
+**To remember.** Divide the summed loss by the number of tokens that count. The loss is computed with the mask, so it cannot show that the mask is wrong.
 
 The loss as a formula, and the shift by one position
 
@@ -124,7 +129,7 @@ Both sums include all tokens of the step, over all examples and all accelerators
 
 **In a program.** The mask is usually not stored as a separate list. The program copies the token identifiers as *labels* and replaces each label that does not count by −100, a value that the loss function skips. The output at position $i$ predicts the token at position $i+1$, so the labels are also shifted by one. After the shift, the five labels of the example stand at positions 11 to 15, as in the table above, and position 16 has none. In the library with which Olmo 3 was fine-tuned, the masked positions are first filled with the value to be ignored [OLMo-core source, data/utils.py (read 2026-12-23), ¶60] and the labels then shifted to the left [OLMo-core source, data/utils.py (read 2026-12-23), ¶60]. A shift that is applied twice, or not at all, is a further fault that raises no error.
 
-Labels are the input shifted by one position, with −100 wherever a token does not count.
+**To remember.** Labels are the input shifted by one position, with −100 wherever a token does not count.
 
 ### Two conversations in one sequence
 
@@ -137,15 +142,19 @@ Capital of France?
 Paris.<end>
 ```
 
-It has 12 tokens, three of them line ends, and 3 count. If each conversation occupies its own sequence, the rest is filled with *padding*, and only 44% of the positions are used. If both are packed into one sequence, 88% are used.Two examples in sequences of 32 tokens \| One example in each sequence: (16 + 12) ÷ 64 = 44% of the positions used \| Both in one sequence: 28 ÷ 32 = 88% Lecture 2.5 §2 describes the methods of packing. For conversations, two conditions are added.
+It has 12 tokens, three of them line ends, and 3 count. If each conversation occupies its own sequence, the rest is filled with *padding*, and only 44% of the positions are used. If both are packed into one sequence, 88% are used. Lecture 2.5 §2 describes the methods of packing. For conversations, two conditions are added.
 
-**The conversations must not see each other.** Without a boundary, the model could use the first conversation when it answers the second. In service there is no unrelated conversation before a question, so the model would be trained in a situation that does not occur. An attention mask therefore restricts each token to its own conversation, and the positions are counted again from 0 at each beginning. This also saves work. If each token is compared with itself and the earlier ones, the number of comparisons falls from 406 to 214.Comparisons with and without a mask between the examples \| A sequence of n tokens: n × (n + 1) ÷ 2 \| Without: 28 × 29 ÷ 2 = 406 \| With: 16 × 17 ÷ 2 + 12 × 13 ÷ 2 = 214, or 53%
+> **Calculation.** Two examples in sequences of 32 tokens: One example in each sequence: (16 + 12) ÷ 64 = 44% of the positions used; Both in one sequence: 28 ÷ 32 = 88%
+
+**The conversations must not see each other.** Without a boundary, the model could use the first conversation when it answers the second. In service there is no unrelated conversation before a question, so the model would be trained in a situation that does not occur. An attention mask therefore restricts each token to its own conversation, and the positions are counted again from 0 at each beginning. This also saves work. If each token is compared with itself and the earlier ones, the number of comparisons falls from 406 to 214.
+
+> **Calculation.** Comparisons with and without a mask between the examples: A sequence of n tokens: n × (n + 1) ÷ 2; Without: 28 × 29 ÷ 2 = 406; With: 16 × 17 ÷ 2 + 12 × 13 ÷ 2 = 214, or 53%
 
 **No loss across the boundary.** At the end token of the first conversation, the next token is the header of the second, which must not count as a target. Here the ordinary mask prevents this, because the header of a user is context.
 
 These two masks are often confused. The attention mask determines what a token can *see*, and the loss mask determines what the model is *trained on*.
 
-Pack short conversations to avoid padding, and keep them apart: with an attention mask, with positions that restart, and with no loss across the boundary.
+**To remember.** Pack short conversations to avoid padding, and keep them apart: with an attention mask, with positions that restart, and with no loss across the boundary.
 
 ## 2. Template and mask in practice
 
@@ -168,7 +177,7 @@ In general, none of these faults can be recognised in the loss curve, for the re
 
 **A check that finds them.** Take some examples from each source of the data, *after* all steps of preparation, exactly as the model receives them. Print only the tokens that count, as text. In a correct example one reads the answers of the assistant, each with its end token, and nothing else. The check takes minutes. For the running example, the training that it protects takes 3,200 GPU-hours.
 
-Read the tokens that count, decoded as text, after the last step of preparation. The loss curve does not replace this check.
+**To remember.** Read the tokens that count, decoded as text, after the last step of preparation. The loss curve does not replace this check.
 
 Four reports in more detail
 
@@ -181,17 +190,19 @@ The reports were read on 23 December 2026. They show that a fault existed and ho
 
 A template can mark the text of the assistant itself, between the words `generation` and `endgeneration`. The mask is then read from the template and need not be inferred.
 
-A mask can be lost in any step after its creation, so test the final batches and not the first step.
+**To remember.** A mask can be lost in any step after its creation, so test the final batches and not the first step.
 
 ### The end of an answer
 
-Every training job has a limit on the length of an example. Longer conversations are cut at the end, and the cut removes the end token. In the running example the limit was 4,096 tokens [Lambert et al. 2024a, Section 4.3 SFT Recipe and Analyses, ‘Training Settings’]. Models that write out their reasoning have much longer answers. The data of Olmo 3 Think 32B have 45.2 billion tokens over both epochs [Olmo 3 report, edition on Ai2’s site, t48], which is about 10,000 for each example.Average example of Olmo 3 Think 32B \| 45.2 billion tokens ÷ 2 epochs ÷ 2,253,916 examples = about 10,000 tokens
+Every training job has a limit on the length of an example. Longer conversations are cut at the end, and the cut removes the end token. In the running example the limit was 4,096 tokens [Lambert et al. 2024a, Section 4.3 SFT Recipe and Analyses, ‘Training Settings’]. Models that write out their reasoning have much longer answers. The data of Olmo 3 Think 32B have 45.2 billion tokens over both epochs [Olmo 3 report, edition on Ai2’s site, t48], which is about 10,000 for each example.
+
+> **Calculation.** Average example of Olmo 3 Think 32B: 45.2 billion tokens ÷ 2 epochs ÷ 2,253,916 examples = about 10,000 tokens
 
 A cut answer can be treated in three ways. If it is *kept*, each remaining token is still a correct target, but the model sees no example of how such a long answer ends. If an *end token is added* at the cut, the model learns to stop in the middle of a thought. If the example is *removed*, only shorter answers remain, and long ones appear rarer than they are. Each choice can thus influence how long the model will write. This is our own reasoning, since we found no measurement.
 
 It is better to avoid the case. The developers of Olmo 3 found incomplete answers in a collection that they adopted. For the mathematical ones they generated the answers again with up to 32,000 tokens in place of 16,000 [Olmo Team 2025 (Olmo 3), Section 4.2 Supervised Finetuning with Dolci Think SFT, ‘Step 1: sourcing prompts and gen…] and discarded those that were still incomplete [Olmo Team 2025 (Olmo 3), Section 4.2 Supervised Finetuning with Dolci Think SFT, ‘Step 1: sourcing prompts and gen…].
 
-Count how many answers reach the length limit. If there are many, generate them again or raise the limit before you decide how to treat the cut ones.
+**To remember.** Count how many answers reach the length limit. If there are many, generate them again or raise the limit before you decide how to treat the cut ones.
 
 ### One template for training, evaluation, and serving
 
@@ -203,7 +214,7 @@ The end token is one such marker. In service, the program stops when the model p
 
 In a large project, the data, the evaluation, and the serving program are often maintained by different teams. Each needs the same version of the template. Conversations should be stored as messages and converted into tokens as late as possible, because messages remain usable when the format changes. The template should have a version, which is recorded with every set of tokens and with every model.
 
-The template belongs to the model like its weights. Store conversations as messages, and use one recorded version of the template everywhere.
+**To remember.** The template belongs to the model like its weights. Store conversations as messages, and use one recorded version of the template everywhere.
 
 New markers, several formats, and text that looks like a marker
 
@@ -213,7 +224,7 @@ New markers, several formats, and text that looks like a marker
 
 **Content that looks like a marker.** A message can contain the written form of a special token, for example in a text about chat templates. Many programs then convert it into the real token. The code of open-instruct names two cases: an end token inside an answer, and a start marker inside a user’s message, which opens a false turn [open-instruct source, dataset_transformation.py (read 2026-12-23), SFT tokenizers that take maxseqlength / overlengthstrategy]. Content should be encoded so that it can never become a marker. In service, the same weakness can be used for an attack.
 
-Changes of the format have to be tested on the large model, because a small one may tolerate what a large one does not.
+**To remember.** Changes of the format have to be tested on the large model, because a small one may tolerate what a large one does not.
 
 #### Loss on the prompt (research level)
 
@@ -237,7 +248,7 @@ The same mechanism can be used deliberately. If all examples with tools contain 
 
 One thing a demonstration cannot express is that an answer is *bad*. The loss raises the probabilities of the given tokens and thereby lowers those of all others together, but it contains no information on which of the others would be a serious error. Lecture 6.2 treats methods that compare two answers.
 
-Before you train, ask what all your examples have in common, apart from what you intend to teach. Include examples of when *not* to do something.
+**To remember.** Before you train, ask what all your examples have in common, apart from what you intend to teach. Include examples of when *not* to do something.
 
 ### Adding one kind of example
 
@@ -264,7 +275,7 @@ These experiments do not isolate the kind of example. An addition can double the
 
 Another project arrived at a different picture for one kind. When the Tülu 3 team removed the safety examples from its final mixture, most abilities stayed roughly the same, except safety itself [Lambert et al. 2024a, Section 4.2 Key Data Experiments, ‘Safety is Orthogonal’]. It also found contrasting examples helpful when a model is trained to refuse: similar requests that are harmless and should be answered, so that it does not refuse too much [Lambert et al. 2024a, Section 4.2 Key Data Experiments, ‘Safety is Orthogonal’].
 
-After each change of the mixture, evaluate several abilities and not only the intended one or the average. Repeat close results with another seed.
+**To remember.** After each change of the mixture, evaluate several abilities and not only the intended one or the average. Repeat close results with another seed.
 
 ### How many examples
 
@@ -286,7 +297,7 @@ At the other end, the team of Llama-Nemotron increased its examples for programm
 
 The following reading is ours, and none of these studies tests it. If the model already has an ability from its earlier training, a few examples may show it when and in which form to use it. If the ability itself has to be extended, or many abilities at once, more examples may be needed. The studies are compatible with this reading but do not prove it, because they differ in model, task, kind of example, and evaluation at the same time. More *passes* over the same data are not equivalent to more data: in a test of the Tülu 3 team with Llama 3.0 and its older Tülu 2 mixture, training for longer than two epochs brought no further improvement [Lambert et al. 2024a, Section 4.3 SFT Recipe and Analyses, ‘4.3.2 Batch Aggregation’].
 
-Test nested subsets of different sizes on your own model. That a thousand selected examples were enough for one ability of one model does not show that they suffice for a general assistant.
+**To remember.** Test nested subsets of different sizes on your own model. That a thousand selected examples were enough for one ability of one model does not show that they suffice for a general assistant.
 
 ### The same data on another model
 
@@ -296,7 +307,7 @@ A better base model need not be a better starting point. Springer et al. fine-tu
 
 The next stage also matters. If reinforcement learning follows, the model with the best score after SFT is not always the best one afterwards. Zhang et al. found, in controlled experiments on reasoning tasks, that models from stronger SFT checkpoints can perform significantly worse after identical reinforcement learning than models from weaker ones [Zhang et al. 2026d, Abstract]. The examples should then be judged by the result of the later stage (see Lecture 6.3).
 
-Treat a published result about SFT data as a hypothesis for your model. Test it on your base model, with your evaluation, and after the stage that follows.
+**To remember.** Treat a published result about SFT data as a hypothesis for your model. Test it on your base model, with your evaluation, and after the stage that follows.
 
 ## 4. Building the data set
 
@@ -318,7 +329,7 @@ After these steps the examples exist as messages. They are then converted into t
 
 A generated answer should therefore be stored with its source, the model that wrote it, its settings, and the results of all checks, even if it was rejected. If a filter turns out to be wrong, it can be applied again without generating anything.
 
-Store the result of each step with its origin. A change then costs only the steps that depend on it.
+**To remember.** Store the result of each step with its origin. A change then costs only the steps that depend on it.
 
 ### Who writes the answers
 
@@ -328,9 +339,11 @@ It is natural to choose the best available model as the teacher. One direct comp
 
 Learning from the answers of a teacher can also reach a limit. Olmo 3’s developers found that additional training on the answers of one other model reduced the performance of their fine-tuned model, which they interpret as approaching saturation of learning by imitation [Olmo Team 2025 (Olmo 3), Section 4.3 Preference Tuning with Delta Learning].
 
-The writing of the answers can be a large expense of its own. For all stages of Olmo 3’s post-training, synthetic data took about 4.9 million GPU-hours [Morrison et al. 2026, Section 3.2 Models and training pipeline, ‘Data generation’] on AMD’s MI250X, of which each chip counts as two GPUs. The hours cannot be compared directly [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’] with the H100-hours of the training. Of those, all post-training runs of the project took about 1.8 million, and the SFT runs among them about 0.3 million [Morrison et al. 2026, Table 5].All post-training runs of Olmo 3, in H100-hours \| SFT 299,635, preference optimisation 67,269, reinforcement learning 503,049 + 909,581 \| Together 1,779,534, or about 1.8 million
+The writing of the answers can be a large expense of its own. For all stages of Olmo 3’s post-training, synthetic data took about 4.9 million GPU-hours [Morrison et al. 2026, Section 3.2 Models and training pipeline, ‘Data generation’] on AMD’s MI250X, of which each chip counts as two GPUs. The hours cannot be compared directly [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’] with the H100-hours of the training. Of those, all post-training runs of the project took about 1.8 million, and the SFT runs among them about 0.3 million [Morrison et al. 2026, Table 5].
 
-Choose a teacher by the student that it produces, on a small run. Plan the generation of answers as a job of its own.
+> **Calculation.** All post-training runs of Olmo 3, in H100-hours: SFT 299,635, preference optimisation 67,269, reinforcement learning 503,049 + 909,581; Together 1,779,534, or about 1.8 million
+
+**To remember.** Choose a teacher by the student that it produces, on a small run. Plan the generation of answers as a job of its own.
 
 Answers written by the model that is being trained
 
@@ -338,7 +351,7 @@ A model under development can become its own teacher. Llama 3’s team generated
 
 DeepSeek-R1’s examples of reasoning were generated in the same way from a checkpoint of its first stage of reinforcement learning [DeepSeek-AI 2025 (DeepSeek-R1), B.3 Data Recipe, ‘Reasoning Data’]. For Qwen3, which can answer with or without visible reasoning, the model itself wrote the examples with reasoning [Yang et al. 2025a, Section 4.3 Thinking Mode Fusion, ‘Construction of SFT data’], so that further SFT would not degrade this ability.
 
-If the model is its own teacher, each new version changes the answers, and almost all steps are repeated.
+**To remember.** If the model is its own teacher, each new version changes the answers, and almost all steps are repeated.
 
 Images added at this stage
 
@@ -346,7 +359,7 @@ Some language models receive their first images during SFT. A new part, the *pro
 
 NVIDIA’s Nemotron 3 Nano Omni was trained in steps. First the projector was trained alone on about 15.5 billion tokens [NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.1 Stage 0: Vision projector warmup’], while the other parts were kept fixed. Then the language model and the encoder were trained together with it [NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’] on 214.8 billion tokens [NVIDIA 2026 (Nano Omni), Section 3.1 SFT, ‘3.1.2 Stage 1: Vision SFT 16k’]. The larger Nemotron 3.5 Super also began with the projector. Its joint fine-tuning was then divided into two steps with different mixtures, because learning vision and text at the same time is difficult [NVIDIA et al. 2026c, Section 3.1 Supervised Fine Tuning]. The reports compare no other order.
 
-Training the new part alone first is the practice of one vendor. It has not been compared with other orders in these reports.
+**To remember.** Training the new part alone first is the practice of one vendor. It has not been compared with other orders in these reports.
 
 ### Removing bad examples
 
@@ -358,7 +371,7 @@ Whether the removal of *wrong* answers helps is less clear. OpenThoughts compare
 
 One rule follows from the cost alone, whatever a single comparison shows. A filter that halves the data also halves the training time, but so does a random choice. A filter is worth its cost only if its selection trains a better model than a random selection of the same size.
 
-Remove by rules what must not be imitated. Compare every more expensive filter with a random selection of equal size.
+**To remember.** Remove by rules what must not be imitated. Compare every more expensive filter with a random selection of equal size.
 
 The comparison of filters in numbers
 
@@ -376,7 +389,7 @@ The standard errors of the averages are 0.3 to 0.5. By our reading they describe
 
 Llama 3 used scores in another way. Two judges, a reward model and a language model, disagreed often. Examples accepted by either of them were kept, since the combination had the highest recall [Grattafiori et al. 2024, Section 4.2 Post-training Data, ‘4.2.3 Data Processing and Quality Control’] on an internal test. Recall is the share of the good examples that are found. The passage does not say how many bad ones were accepted as well.
 
-In this experiment no filter was better than all data by more than the error of the evaluation.
+**To remember.** In this experiment no filter was better than all data by more than the error of the evaluation.
 
 ### Overlap with evaluations
 
@@ -386,7 +399,7 @@ If a question of an evaluation is in the training data, the score measures memor
 - **Expect overlap.** Some sets were built from the same sources as the evaluations. From one collection for mathematics, Tülu 3 removed 11.3% [Lambert et al. 2024a, Table 8], the largest of five shares. A later study searched by meaning in the post-training data of Olmo 3 and in 1% of its pretraining data. Although the team had filtered the post-training data by shared word sequences, the study found counterparts for 76% of one programming test and for all of another [Spiesberger et al. 2026, Abstract]. Many of these are different problems with the same solution (see Lecture 2.2 §7).
 - **Repeat the comparison for every new evaluation.** Sets that were clean before may overlap with it.
 
-Compare the requests with every evaluation in use, by meaning as well as by wording. Repeat this when an evaluation is added.
+**To remember.** Compare the requests with every evaluation in use, by meaning as well as by wording. Repeat this when an evaluation is added.
 
 ### Published data sets
 
@@ -400,17 +413,25 @@ Compare the requests with every evaluation in use, by meaning as well as by word
 | Llama-Nemotron, 2025   |                                33 million [Bercovich et al. 2025, Table 2] |         not stated | several open models                                |
 | INTELLECT-4, 2026      |                5.2 million [Intellect et al. 2026, Section 1 Introduction] |         74 billion | open models                                        |
 
-The numbers of examples are not comparable. One example can be a single line or a session of an agent with many turns. An example has about 850 tokens on average in Llama 3’s data and about 14,000 in INTELLECT-4.Tokens in three data sets \| DeepSeek-R1: 804,745 × 5,355 = 4.3 billion \| INTELLECT-4: 74 billion ÷ 5.2 million = about 14,000 in each example \| Llama 3: 846 in each example The tokens, multiplied by the epochs, determine the compute.
+The numbers of examples are not comparable. One example can be a single line or a session of an agent with many turns. An example has about 850 tokens on average in Llama 3’s data and about 14,000 in INTELLECT-4. The tokens, multiplied by the epochs, determine the compute.
 
-Nor does supply determine the mixture. Of the 23.3 million requests available to Tülu 3, 94% belong to a single collection for mathematics. Only 50,000 of its 22 million [Lambert et al. 2024a, Table 7] were used, 5% of the final set.The largest source of Tülu 3 \| 21,972,791 ÷ 23,327,961 = 94% of the available prompts \| 50,000 ÷ 939,344 = 5% of the prompts used
+> **Calculation.** Tokens in three data sets: DeepSeek-R1: 804,745 × 5,355 = 4.3 billion; INTELLECT-4: 74 billion ÷ 5.2 million = about 14,000 in each example; Llama 3: 846 in each example
 
-Compare data sets by tokens and by the abilities they cover, and not by the number of examples.
+Nor does supply determine the mixture. Of the 23.3 million requests available to Tülu 3, 94% belong to a single collection for mathematics. Only 50,000 of its 22 million [Lambert et al. 2024a, Table 7] were used, 5% of the final set.
+
+> **Calculation.** The largest source of Tülu 3: 21,972,791 ÷ 23,327,961 = 94% of the available prompts; 50,000 ÷ 939,344 = 5% of the prompts used
+
+**To remember.** Compare data sets by tokens and by the abilities they cover, and not by the number of examples.
 
 #### The price of selecting with a model (research level)
 
-Scoring every candidate has a price that can be estimated. A forward pass requires 2N operations for each token and training 6N (see Lecture 1.1 §1). A method that needs two forward passes with the full model therefore costs two thirds of an epoch over the whole pool.Price of scoring \| Two forward passes: 2 × 2N = 4N operations for each token \| Training: 6N for each token and epoch \| 4 ÷ 6 = two thirds of an epoch It saves operations against training on everything only if the discarded share, times the number of epochs, exceeds two thirds. Against a random selection it never saves any.
+Scoring every candidate has a price that can be estimated. A forward pass requires 2N operations for each token and training 6N (see Lecture 1.1 §1). A method that needs two forward passes with the full model therefore costs two thirds of an epoch over the whole pool. It saves operations against training on everything only if the discarded share, times the number of epochs, exceeds two thirds. Against a random selection it never saves any.
 
-Methods with gradients cost more. LESS selects examples whose gradients resemble those of a target task, and 5% of the data often sufficed for it to exceed the full set [Xia et al. 2024, Abstract], for models of 7 and 13 billion parameters and one target at a time. Its features took 48 hours on one A100 [Xia et al. 2024, Table 4] for about 270,000 examples [Xia et al. 2024, Section 5.1 Experimental Setup, ‘Training datasets’]. At this rate, the pool of Tülu 3 would need about 4,100 A100-hours for examples of similar length, and more with a larger model.Scoring a large pool with gradients \| 48 h × 23,327,961 ÷ 270,000 = about 4,100 A100-hours The authors report that a smaller model can select for a larger one [Xia et al. 2024, Abstract], which reduces this cost.
+> **Calculation.** Price of scoring: Two forward passes: 2 × 2N = 4N operations for each token; Training: 6N for each token and epoch; 4 ÷ 6 = two thirds of an epoch
+
+Methods with gradients cost more. LESS selects examples whose gradients resemble those of a target task, and 5% of the data often sufficed for it to exceed the full set [Xia et al. 2024, Abstract], for models of 7 and 13 billion parameters and one target at a time. Its features took 48 hours on one A100 [Xia et al. 2024, Table 4] for about 270,000 examples [Xia et al. 2024, Section 5.1 Experimental Setup, ‘Training datasets’]. At this rate, the pool of Tülu 3 would need about 4,100 A100-hours for examples of similar length, and more with a larger model. The authors report that a smaller model can select for a larger one [Xia et al. 2024, Abstract], which reduces this cost.
+
+> **Calculation.** Scoring a large pool with gradients: 48 h × 23,327,961 ÷ 270,000 = about 4,100 A100-hours
 
 #### Variety for later reinforcement learning (research level)
 
@@ -426,13 +447,17 @@ Training all weights requires the same memory for each parameter as pretraining 
 
 The common method is LoRA. It leaves a weight matrix $\mathbf W$ unchanged and adds the product of two thin matrices, $\mathbf B\mathbf A$. The number of columns of $\mathbf B$, which is also the number of rows of $\mathbf A$, is called the *rank*. For a matrix of 8,192 by 8,192, or 67 million numbers, an addition of rank 16 has only 262,144. All these pairs together are the *adapter*. After training, the product can be added to the weights, so that the model is as fast as before [Hu et al. 2021, Section 4.1 Low-Rank-Parametrized Update Matrices]. Lecture 7.6 §4 explains how one replica serves many adapters of the same model.
 
-**Memory.** An adapter of rank 16 on all matrices of the 70B model has 207 million numbers. Its training state requires 3.3 GB. The frozen weights need no gradient and no optimiser state, only their 140 GB. Together this is 143 GB in place of 1,120 GB, or 13%.An adapter of rank 16 on all matrices of the 70B model \| Sum of the dimensions of the matrices in one layer: 161,792 \| 16 × 80 layers × 161,792 = 207 million numbers \| At 16 bytes each: 3.3 GB \| With the frozen weights: 140 + 3.3 = 143 GB \| 143 ÷ 1,120 = 13% Activations are added in both cases.
+**Memory.** An adapter of rank 16 on all matrices of the 70B model has 207 million numbers. Its training state requires 3.3 GB. The frozen weights need no gradient and no optimiser state, only their 140 GB. Together this is 143 GB in place of 1,120 GB, or 13%. Activations are added in both cases.
 
-**Computation.** The saving is much smaller. Every token still passes through all frozen weights. In the backward pass, the error has to be propagated through them too, because the adapters of earlier layers need it. Only the gradient of the large matrices is omitted, one of three matrix products. About 67% of the operations remain.Operations with an adapter, for each token \| All weights trained: 6 × 70 billion = 420 billion \| Weights frozen: 4 × 70 billion = 280 billion, and about 1.2 billion for the adapter \| (280 + 1.2) ÷ 420 = 67% If activations are recomputed, or if attention over long sequences is a large part of the work, more remains.
+> **Calculation.** An adapter of rank 16 on all matrices of the 70B model: Sum of the dimensions of the matrices in one layer: 161,792; 16 × 80 layers × 161,792 = 207 million numbers; At 16 bytes each: 3.3 GB; With the frozen weights: 140 + 3.3 = 143 GB; 143 ÷ 1,120 = 13%
+
+**Computation.** The saving is much smaller. Every token still passes through all frozen weights. In the backward pass, the error has to be propagated through them too, because the adapters of earlier layers need it. Only the gradient of the large matrices is omitted, one of three matrix products. About 67% of the operations remain. If activations are recomputed, or if attention over long sequences is a large part of the work, more remains.
+
+> **Calculation.** Operations with an adapter, for each token: All weights trained: 6 × 70 billion = 420 billion; Weights frozen: 4 × 70 billion = 280 billion, and about 1.2 billion for the adapter; (280 + 1.2) ÷ 420 = 67%
 
 A model whose training state fills fourteen GPUs of 80 GB thus fits on two, with little room for activations. The run on these two nevertheless takes long for a large data set, because each GPU has to process much more. One measurement by the authors of LoRA agrees in magnitude: on GPT-3, the rate per GPU increased from 32.5 to 43.1 tokens per second [Hu et al. 2021, Section 4.2 Applying LoRA to Transformer], by a third.
 
-An adapter saves most of the memory and at most a third of the operations. It makes a run possible on few accelerators, and not necessarily short.
+**To remember.** An adapter saves most of the memory and at most a third of the operations. It makes a run possible on few accelerators, and not necessarily short.
 
 ### When an adapter is enough
 
@@ -444,7 +469,7 @@ Thinking Machines later tested Llama 3 and Qwen3 models with ranks from 1 to 512
 
 For the largest sets of §4, with billions of tokens, we found no published comparison. The reports on the models in that table do not mention an adapter for their final SFT, as far as a search of their texts can show. These teams had large clusters, so memory was probably not their limit (our inference).
 
-Use an adapter if memory is scarce and the data set is small or medium. Adapt all layers, choose a rank that suits the amount of data, and compare two ranks before you attribute a weak result to the data.
+**To remember.** Use an adapter if memory is scarce and the data set is small or medium. Adapt all layers, choose a rank that suits the amount of data, and compare two ranks before you attribute a weak result to the data.
 
 The size of an adapter, and a base in 4 bits
 
@@ -454,15 +479,21 @@ $$
 M = e\, r\, L \sum (d_{\mathrm{in}} + d_{\mathrm{out}}),
 $$
 
-where the sum includes the two dimensions of every adapted matrix of a layer. The size thus grows with the *sum* of the dimensions, whereas the matrix grows with their product. In the 70B model, rank 16 gives 131 MB for the attention matrices alone and 414 MB for all.Sizes at rank 16, with 16-bit numbers \| One layer: attention 51,200, feed-forward part 110,592 \| Attention only: 2 bytes × 16 × 80 × 51,200 = 131 MB \| All matrices: 2 bytes × 16 × 80 × 161,792 = 414 MB
+where the sum includes the two dimensions of every adapted matrix of a layer. The size thus grows with the *sum* of the dimensions, whereas the matrix grows with their product. In the 70B model, rank 16 gives 131 MB for the attention matrices alone and 414 MB for all.
 
-Since the frozen weights are almost the entire memory, they can be stored with fewer bits. QLoRA trains adapters on a frozen base of 4 bits [Dettmers et al. 2023, Abstract]. Its authors report that a 65B model then needs less than 48 GB in place of more than 780 GB [Dettmers et al. 2023, Section 1 Introduction]. By our count the weights of the 70B model with the adapter take 39 GB, so that one accelerator with 80 GB suffices for examples of 4,096 tokens, but not for 32,768.The 70B model on one accelerator of 80 GB \| Weights at 4.127 bits: 36.1 GB \| With the state of the adapter: 39.4 GB \| One example of 4,096 tokens, activations recomputed: 6.5 GB more \| One of 32,768 tokens: 52 GB more
+> **Calculation.** Sizes at rank 16, with 16-bit numbers: One layer: attention 51,200, feed-forward part 110,592; Attention only: 2 bytes × 16 × 80 × 51,200 = 131 MB; All matrices: 2 bytes × 16 × 80 × 161,792 = 414 MB
 
-The rank and the choice of matrices determine the size of the adapter. The frozen weights determine the memory of the run.
+Since the frozen weights are almost the entire memory, they can be stored with fewer bits. QLoRA trains adapters on a frozen base of 4 bits [Dettmers et al. 2023, Abstract]. Its authors report that a 65B model then needs less than 48 GB in place of more than 780 GB [Dettmers et al. 2023, Section 1 Introduction]. By our count the weights of the 70B model with the adapter take 39 GB, so that one accelerator with 80 GB suffices for examples of 4,096 tokens, but not for 32,768.
+
+> **Calculation.** The 70B model on one accelerator of 80 GB: Weights at 4.127 bits: 36.1 GB; With the state of the adapter: 39.4 GB; One example of 4,096 tokens, activations recomputed: 6.5 GB more; One of 32,768 tokens: 52 GB more
+
+**To remember.** The rank and the choice of matrices determine the size of the adapter. The frozen weights determine the memory of the run.
 
 #### Capacity, batch size, and variants (research level)
 
-**Capacity.** Thinking Machines cites earlier work on synthetic data, according to which a network can store 2 bits for each parameter [Schulman and Thinking Machines Lab 2025, LoRA Without Regret, How much capacity is needed by supervised and reinforcement learning?]. It estimates that a data set contains about 1 bit for each token [Schulman and Thinking Machines Lab 2025, LoRA Without Regret, How much capacity is needed by supervised and reinforcement learning?]. An adapter of rank 16 on the 70B model would then hold about 414 million tokens. One epoch of Olmo 3 Think 32B is 55 times as much.A rough capacity \| 2 bits for each number, 1 bit for each token: 2 × 207 million = 414 million tokens \| Olmo 3 Think 32B, one epoch: 22.6 billion ÷ 0.414 billion = 55 times as many The authors note that the estimate is higher than what is needed to generalise [Schulman and Thinking Machines Lab 2025, LoRA Without Regret, How much capacity is needed by supervised and reinforcement learning?], so it can only show an order of magnitude.
+**Capacity.** Thinking Machines cites earlier work on synthetic data, according to which a network can store 2 bits for each parameter [Schulman and Thinking Machines Lab 2025, LoRA Without Regret, How much capacity is needed by supervised and reinforcement learning?]. It estimates that a data set contains about 1 bit for each token [Schulman and Thinking Machines Lab 2025, LoRA Without Regret, How much capacity is needed by supervised and reinforcement learning?]. An adapter of rank 16 on the 70B model would then hold about 414 million tokens. One epoch of Olmo 3 Think 32B is 55 times as much. The authors note that the estimate is higher than what is needed to generalise [Schulman and Thinking Machines Lab 2025, LoRA Without Regret, How much capacity is needed by supervised and reinforcement learning?], so it can only show an order of magnitude.
+
+> **Calculation.** A rough capacity: 2 bits for each number, 1 bit for each token: 2 × 207 million = 414 million tokens; Olmo 3 Think 32B, one epoch: 22.6 billion ÷ 0.414 billion = 55 times as many
 
 **Batch size.** In the same study, adapters tolerated large batches less well in some settings, at every rank [Schulman and Thinking Machines Lab 2025, LoRA Without Regret, Batch size effects], which was tested on 10,000 examples. This limits the number of accelerators among which such a run can be divided (Schulman and Thinking Machines Lab 2025, LoRA Without Regret).
 
@@ -476,25 +507,31 @@ The methods for distributing a model are those of Part 4. What differs from pret
 
 ### Size and layout
 
-The SFT run of Tülu 3 70B occupied 64 GPUs for 50 hours, or 3,200 GPU-hours. With 128 examples in a step [Lambert et al. 2024a, Section 4.3 SFT Recipe and Analyses, ‘Training Settings’], two epochs are about 14,700 steps. The report does not state the number of tokens, but the length limit gives an upper bound of 7.7 billion. At six operations for each parameter and token, these would use at most 28% of the peak rate of the GPUs. Most conversations are shorter than the limit, so the real value is lower.The fine-tuning run of Tülu 3 70B \| 64 GPUs × 50 h = 3,200 GPU-hours \| 2 epochs × 939,344 ÷ 128 = about 14,700 steps \| Tokens, at most: 2 × 939,344 × 4,096 = 7.7 billion \| Operations, at most: 6 × 70 billion × 7.7 billion = 3.2 × 10²¹ \| Peak of the GPUs: 989 × 10¹² × 3,200 h × 3,600 s = 11.4 × 10²¹ \| Used, at most: 28%
+The SFT run of Tülu 3 70B occupied 64 GPUs for 50 hours, or 3,200 GPU-hours. With 128 examples in a step [Lambert et al. 2024a, Section 4.3 SFT Recipe and Analyses, ‘Training Settings’], two epochs are about 14,700 steps. The report does not state the number of tokens, but the length limit gives an upper bound of 7.7 billion. At six operations for each parameter and token, these would use at most 28% of the peak rate of the GPUs. Most conversations are shorter than the limit, so the real value is lower.
 
-The size of the job is due to the model. Its training state of 1.12 TB, divided equally among 64 accelerators, is 17.5 GB on each. The activations of one example of 4,096 tokens add about 6.5 GB if they are recomputed.Memory of one accelerator among 64 \| Training state: 1,120 ÷ 64 = 17.5 GB \| Activations of one example of 4,096 tokens, recomputed: inputs of 80 layers 5.4 GB, one layer in full 1.1 GB \| Together about 24 GB, before buffers The report does not describe the layout that was used.
+> **Calculation.** The fine-tuning run of Tülu 3 70B: 64 GPUs × 50 h = 3,200 GPU-hours; 2 epochs × 939,344 ÷ 128 = about 14,700 steps; Tokens, at most: 2 × 939,344 × 4,096 = 7.7 billion; Operations, at most: 6 × 70 billion × 7.7 billion = 3.2 × 10²¹; Peak of the GPUs: 989 × 10¹² × 3,200 h × 3,600 s = 11.4 × 10²¹; Used, at most: 28%
+
+The size of the job is due to the model. Its training state of 1.12 TB, divided equally among 64 accelerators, is 17.5 GB on each. The activations of one example of 4,096 tokens add about 6.5 GB if they are recomputed. The report does not describe the layout that was used.
+
+> **Calculation.** Memory of one accelerator among 64: Training state: 1,120 ÷ 64 = 17.5 GB; Activations of one example of 4,096 tokens, recomputed: inputs of 80 layers 5.4 GB, one layer in full 1.1 GB; Together about 24 GB, before buffers
 
 An SFT job starts from a checkpoint that a larger job wrote in another layout. Lecture 5.2 §6 explains how it is loaded. The size of the batch then limits how many accelerators are useful. Each step of the example contains 128 conversations. With more than 128 accelerators, several of them would have to share one conversation, and a larger batch would give fewer updates from the same data.
 
-A small data set does not make a small job. The model determines the number of accelerators at least needed, and the batch how many can be used.
+**To remember.** A small data set does not make a small job. The model determines the number of accelerators at least needed, and the batch how many can be used.
 
 Compute of two other projects, for comparison
 
 Reported sizes differ widely. One of the runs of Olmo 3 Think 32B took about 9,000 GPU-hours [Morrison et al. 2026, Table 4], on 256 GPUs. The post-training of DeepSeek-V3 took 5,000 of 2.8 million GPU-hours in the final runs [DeepSeek-AI et al. 2024b, Table 1].
 
-Before you compare such numbers, establish which runs and stages they include.
+**To remember.** Before you compare such numbers, establish which runs and stages they include.
 
 ### One average for the whole step
 
 §1 divided the loss of an example by the number of its counted tokens. A step contains many examples, distributed over accelerators and over micro-batches that are processed in turn. No single accelerator knows how many tokens count in total.
 
-Let the two conversations of §1 lie on two accelerators. The first has 5 tokens that count, with a loss of 4.02 in total, and the second has 3, with 1.31 (for assumed probabilities of 0.6, 0.9, and 0.5). The average over all eight tokens is 0.67. If each accelerator divides by its own number and the two results are averaged, one obtains 0.62.Two ways to average \| Over the tokens: (4.02 + 1.31) ÷ 8 = 0.67, weight of each token 1/8 \| Over the examples: (0.80 + 0.44) ÷ 2 = 0.62 \| Weight of a token in the first: ½ × 1/5 = 1/10, in the second: ½ × 1/3 = 1/6 The difference in the value is small, but the weights have changed. In the first form each token has the weight 1/8. In the second, a token of the first conversation has 1/10 and one of the second 1/6.
+Let the two conversations of §1 lie on two accelerators. The first has 5 tokens that count, with a loss of 4.02 in total, and the second has 3, with 1.31 (for assumed probabilities of 0.6, 0.9, and 0.5). The average over all eight tokens is 0.67. If each accelerator divides by its own number and the two results are averaged, one obtains 0.62. The difference in the value is small, but the weights have changed. In the first form each token has the weight 1/8. In the second, a token of the first conversation has 1/10 and one of the second 1/6.
+
+> **Calculation.** Two ways to average: Over the tokens: (4.02 + 1.31) ÷ 8 = 0.67, weight of each token 1/8; Over the examples: (0.80 + 0.44) ÷ 2 = 0.62; Weight of a token in the first: ½ × 1/5 = 1/10, in the second: ½ × 1/3 = 1/6
 
 With real lengths the effect is larger. An answer of 5 tokens beside one of 500 gives each of its tokens a hundred times the weight. The weights also depend on how the examples were distributed. If the memory allows fewer examples in a micro-batch, or the batch is divided among more accelerators, the same data and settings optimise a different objective.
 
@@ -502,7 +539,7 @@ The team of Tülu 3 found this fault when two of its training programs gave diff
 
 It can be reasonable to give each *example* the same weight. This should be a decision, and not a consequence of the memory of an accelerator.
 
-Divide by the number of counted tokens of the whole step. Test it: the same batch, cut into different micro-batches, must give the same gradient, apart from rounding.
+**To remember.** Divide by the number of counted tokens of the whole step. Test it: the same batch, cut into different micro-batches, must give the same gradient, apart from rounding.
 
 Factors for the gradient, and the sum in place of an average
 
@@ -510,7 +547,7 @@ Let a step consist of $J$ micro-batches on all accelerators together, and let $n
 
 Tülu 3 avoided the denominator and used the plain sum, which gives all tokens the same weight and requires another learning rate [Lambert et al. 2024a, Section 4.3 SFT Recipe and Analyses, ‘4.3.2 Batch Aggregation’]. The gradient then grows with the number of tokens, and Yao et al. observed very large values at long sequences [Yao et al. 2025, Section 4.3 Dynamic Training Pipeline]. A learning rate therefore belongs to one form of the loss. A user who combined the published learning rate of Tülu 3 8B with a later version of the program obtained 59.9 in place of 75.6 [open-instruct issue 1728, Performance gap] on a test of mathematics. The discussion does not establish how much of this is due to the loss [open-instruct issue 1728, Comment (abhishekraok, 2026-10-05)].
 
-Take the learning rate and the form of the loss from the same recipe.
+**To remember.** Take the learning rate and the form of the loss from the same recipe.
 
 ### Equal tokens, unequal work
 
@@ -524,15 +561,19 @@ How much this matters depends on the length. In training, attention adds for eac
 |                 32,768 |             1.31 |                          1.01 |
 |                131,072 |             2.23 |                          1.01 |
 
-At the 4,096 tokens of the running example the difference is negligible. At 131,072 tokens, an accelerator with one long document has 2.2 times the operations of one with short conversations, and requires 2.2 times as long at the same rate.Work of a sequence, relative to its work in the weight matrices \| Attention equals the matrices at 70 billion ÷ (80 × 8,192) = about 106,800 tokens in one example \| 4,096 tokens: 1 + 4,096 ÷ 106,800 = 1.04 \| 32,768 tokens: 1.31 \| 131,072 tokens: 2.23 \| Conversations of 1,024 tokens each: 1.01 \| 2.23 ÷ 1.01 = 2.2 This count includes only earlier tokens, as in Lecture 1.1. A program that computes all pairs and discards half of them doubles the part of attention, and models with cheaper attention (see Lecture 3.2) reduce it.
+At the 4,096 tokens of the running example the difference is negligible. At 131,072 tokens, an accelerator with one long document has 2.2 times the operations of one with short conversations, and requires 2.2 times as long at the same rate. This count includes only earlier tokens, as in Lecture 1.1. A program that computes all pairs and discards half of them doubles the part of attention, and models with cheaper attention (see Lecture 3.2) reduce it.
+
+> **Calculation.** Work of a sequence, relative to its work in the weight matrices: Attention equals the matrices at 70 billion ÷ (80 × 8,192) = about 106,800 tokens in one example; 4,096 tokens: 1 + 4,096 ÷ 106,800 = 1.04; 32,768 tokens: 1.31; 131,072 tokens: 2.23; Conversations of 1,024 tokens each: 1.01; 2.23 ÷ 1.01 = 2.2
 
 All accelerators wait for the slowest in each step. With more of them, it is more likely that one holds a long document. Figure 3 shows this for a mixture like that of Llama 3, in which 0.11% of the examples are long.
 
 **Figure 3.** Equal numbers of tokens, and different times. Each row is an accelerator with one sequence of 131,072 tokens in each step (green: work, pink: waiting). In the order of arrival, 32 accelerators wait 30% of the time. With 8 it is 13%, and with 128 it is 46%. *Try:* place sequences of similar work into the same step. The waiting falls below 1%. *Simplified:* the lengths are synthetic, with the averages of Llama 3’s data and an assumed scatter. Operations are read as time, and communication is omitted.
 
-The remedy is to sort. If sequences with similar work are placed in the same step, no accelerator waits long. This requires many steps to choose from: with six steps in place of 100, 7 to 14% of the time is still lost in our simulation. It has another price, because some steps then consist only of long documents. Yao et al. tested two measures of this kind with a 70B model and a mixture of short and long data. Separate sequence lengths for short and long examples reduced the time by 25%, and balanced work in addition reduced it by a further 7% (Yao et al. 2025).Two measures in turn, 70B model \| Two lengths: 44.4 → 33.3 GPU-days, 25% less \| Balance in addition: 33.3 → 31.1, 7% less
+The remedy is to sort. If sequences with similar work are placed in the same step, no accelerator waits long. This requires many steps to choose from: with six steps in place of 100, 7 to 14% of the time is still lost in our simulation. It has another price, because some steps then consist only of long documents. Yao et al. tested two measures of this kind with a 70B model and a mixture of short and long data. Separate sequence lengths for short and long examples reduced the time by 25%, and balanced work in addition reduced it by a further 7% (Yao et al. 2025).
 
-For a model like that of the example, balance the work and not only the tokens if single conversations exceed about 32,000 tokens (our count, in which such a conversation adds 31% to the work). If a program computes all pairs, the limit is about half of this. For short conversations, equal numbers of tokens are sufficient.
+> **Calculation.** Two measures in turn, 70B model: Two lengths: 44.4 → 33.3 GPU-days, 25% less; Balance in addition: 33.3 → 31.1, 7% less
+
+**To remember.** For a model like that of the example, balance the work and not only the tokens if single conversations exceed about 32,000 tokens (our count, in which such a conversation adds 31% to the work). If a program computes all pairs, the limit is about half of this. For short conversations, equal numbers of tokens are sufficient.
 
 Packing and balance, measured
 
@@ -552,7 +593,7 @@ The average score was 72.2 with and without both measures. The authors measured 
 
 **Boundaries in other layers.** Restarted positions inform the attention layers only. In a model with recurrent layers, users found that their state continued across the boundary [Transformers issue 44717, Comment (sdharani91, 2026-03-18)]. A test finds this: two examples must give the same outputs packed and separately, up to rounding.
 
-Compare packed with separate examples before a large run, and keep the number of examples in a step when packing is introduced.
+**To remember.** Compare packed with separate examples before a large run, and keep the number of examples in a step when packing is introduced.
 
 Examples longer than one accelerator can hold, and training in the number format of service
 
@@ -560,7 +601,7 @@ Examples longer than one accelerator can hold, and training in the number format
 
 **Number format.** If a model will be served with 4 or 8 bits, the rounding can already be simulated in training, which is called quantisation-aware training. Kimi K3 does this from SFT onward, with weights of 4 and activations of 8 bits [Team et al. 2026b, Section 4.1 Method, ‘4.1.1 Supervised Fine-Tuning’], and GLM-5 also uses 4-bit weights in SFT [GLM-5 Team 2026, Section 2.4 Training Infrastructure, ‘2.4.3 INT4 Quantization-aware training’]. Beam was instead converted after training, without further training [Team et al. 2026c, Section 4.5 Quantization]. None of these passages compares the two ways.
 
-Separate layouts for short and long examples avoid unnecessary communication. Whether SFT should simulate the number format of service is not decided by these reports.
+**To remember.** Separate layouts for short and long examples avoid unnecessary communication. Whether SFT should simulate the number format of service is not decided by these reports.
 
 ### Unequal numbers of sequences
 
@@ -568,15 +609,17 @@ Packing causes one more problem at the end of the data. In a run of Qwen3 32B on
 
 A short trial run cannot reveal this fault, because it never reaches the end of the data. It is prevented if all accelerators agree on the smallest number and stop there.
 
-Before the start, compare the number of sequences on all accelerators, and run one small data set to its end.
+**To remember.** Before the start, compare the number of sequences on all accelerators, and run one small data set to its end.
 
 ### The cost of trying
 
 The final run is a small part of the compute. In the Olmo 3 project, all SFT runs together took about 300,000 GPU-hours, of which 21,000 were final runs [Morrison et al. 2026, Table 5]. The other 93% were development, which in this study comprises searches for settings, experiments with the mixture, ablations, and failed runs. For pretraining, the share of development was 68% [Morrison et al. 2026, Table 5]. One reason is probably the size of a run. Pretraining on the full scale can hardly be repeated, whereas an SFT run can, so decisions can be made by comparing several runs.
 
-For planning, this has a consequence. A saving of 10% on the final runs alone would be 0.7% of the total, whereas the same saving on every run is worth about 30,000 GPU-hours.Two savings of 10% \| On the final runs only: 0.1 × 21,293 = 2,129 GPU-hours, or 0.7% of all \| On every run: 0.1 × 299,635 = 29,964 And a wrong mask that is found only after a series of runs has cost all of them. The shares are those of one project.
+For planning, this has a consequence. A saving of 10% on the final runs alone would be 0.7% of the total, whereas the same saving on every run is worth about 30,000 GPU-hours. And a wrong mask that is found only after a series of runs has cost all of them. The shares are those of one project.
 
-Plan compute for many runs and not for one. Check template, mask, and average before the first experiment, because each fault is multiplied by the number of runs.
+> **Calculation.** Two savings of 10%: On the final runs only: 0.1 × 21,293 = 2,129 GPU-hours, or 0.7% of all; On every run: 0.1 × 299,635 = 29,964
+
+**To remember.** Plan compute for many runs and not for one. Check template, mask, and average before the first experiment, because each fault is multiplied by the number of runs.
 
 #### Reasoning that later turns do not see (research level)
 
@@ -602,7 +645,7 @@ Many reasoning models remove the reasoning of earlier turns from the context. A 
 | How to average            | over the counted tokens of the whole step                                                                               | otherwise the weights depend on the micro-batches (§6)                            |
 | How to pack               | equal tokens for short conversations, equal work for long ones                                                          | attention grows with the square of the length (§6)                                |
 
-Two questions prevent most errors. What does the model learn from the tokens that count? And how much does each of them weigh?
+**To remember.** Two questions prevent most errors. What does the model learn from the tokens that count? And how much does each of them weigh?
 
 ## 8. Open questions
 
@@ -654,7 +697,7 @@ Answers
 - **Faults were reported by users.** The reports on masks and averages show that a fault existed. Their effect on a large model was not measured.
 - **Our numbers are simplified.** The probabilities of the small example are invented. The work of a sequence is a count of operations, and the figure in §6 assumes the scatter of the lengths. With less scatter among the long documents, 128 accelerators would wait 17% of the time, and with more 49%, in place of 46%.
 
-Trust the mechanisms of §1 and §6 more than any single score in §3 and §4, and repeat such experiments on your own model.
+**To remember.** Trust the mechanisms of §1 and §6 more than any single score in §3 and §4, and repeat such experiments on your own model.
 
 Table of evidence
 

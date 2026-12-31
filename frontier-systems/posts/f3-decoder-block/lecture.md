@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f3-decoder-block/ · Version 0.20 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains why a layer of a language model has its form, and which part of it keeps a deep model stable during training. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds analyses of the gradient, of several streams, and of early signs). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, which counts the work of a layer. Lecture 3.2 continues with attention, Lecture 3.3 with mixtures of experts, and Lecture 3.6 with optimisers.*
+Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains why a layer of a language model has its form, and which part of it keeps a deep model stable during training. This lecture builds on 1.1, which counts the work of a layer. Lecture 3.2 continues with attention, Lecture 3.3 with mixtures of experts, and Lecture 3.6 with optimisers.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ The same question therefore returns in every section: which quantity can grow wi
 
 **Outline.** The background section describes the parts of a layer. §1 explains the residual stream and the place of the normalisation, §2 the limits inside attention and the feed-forward network, and §3 designs with several residual streams. §4 explains how attention learns the position of a token, and why long texts are difficult. §5 collects the signs of an unstable run, and §6 turns the results into a starting point for a new model. Attention itself is the subject of Lecture 3.2, Lecture 3.3 treats mixtures of experts, and Lecture 3.6 optimisers.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-For each part of a layer, ask which quantity would grow without it. In a deep model, small factors multiply.
+**To remember.** For each part of a layer, ask which quantity would grow without it. In a deep model, small factors multiply.
 
 ## Background: a layer and its operations
 
@@ -39,7 +38,7 @@ The two alternate, so that the information which attention has collected is proc
 
 The result of each part is added to the vector of the token. This vector, which runs from the first layer to the last, is called the residual stream.
 
-Attention transfers information between tokens, and the feed-forward network processes each token alone. Both add their results to the residual stream.
+**To remember.** Attention transfers information between tokens, and the feed-forward network processes each token alone. Both add their results to the residual stream.
 
 ### Normalisation
 
@@ -55,7 +54,7 @@ $$
 
 Here $h$ is the width, $\bm{\gamma}$ the vector of gains, and $\odot$ the multiplication entry by entry. For example, the vector (3, 4) has an RMS of 3.54 and becomes (0.85, 1.13) if the gains are 1. The vector (3,000, 4,000) becomes exactly the same. The older layer normalisation (LN) subtracts the mean of the entries first. The literature still uses its abbreviation LN for both.
 
-Normalisation removes the size of a vector and, apart from the learned gains, retains its direction. The part that follows cannot detect how large the vector was.
+**To remember.** Normalisation removes the size of a vector and, apart from the learned gains, retains its direction. The part that follows cannot detect how large the vector was.
 
 ### From scores to weights
 
@@ -65,7 +64,7 @@ Two properties of the softmax are important in this lecture. First, only the dif
 
 The spread of the weights is measured by their entropy. It is 0 if one entry has all the weight, and largest if all have the same.
 
-Large scores concentrate the softmax on a single entry. In attention the gradient then almost vanishes.
+**To remember.** Large scores concentrate the softmax on a single entry. In attention the gradient then almost vanishes.
 
 ## 1. The residual stream and normalisation
 
@@ -77,7 +76,9 @@ The two parts of a layer have to be combined in some way, and the simplest one, 
 
 In a plain sequence, each part would replace the vector of a token by a new one. The gradient, which travels backwards from the loss to the early layers, would then be multiplied by the effect of every part on its way. Whether anything is left at the first layer depends on the product of all these factors.
 
-**In the running example** there are 160 parts. If each of them reduced the gradient by only 10%, the first layer would receive 0.00000005 of it, and its weights would practically not be trained. If each part increased it by 10%, it would grow by a factor of several million.A factor of 0.9 in each part \| 80 layers × 2 parts = 160 parts \| 0.9 to the power of 160 = 0.00000005
+**In the running example** there are 160 parts. If each of them reduced the gradient by only 10%, the first layer would receive 0.00000005 of it, and its weights would practically not be trained. If each part increased it by 10%, it would grow by a factor of several million.
+
+> **Calculation.** A factor of 0.9 in each part: 80 layers × 2 parts = 160 parts; 0.9 to the power of 160 = 0.00000005
 
 A residual connection avoids this. The part computes a correction $F(\bm{x})$, and the model adds it to its input:
 
@@ -89,7 +90,7 @@ If the input changes by a small amount, the output changes by the same amount pl
 
 The forward direction benefits as well. What an early layer writes remains available to all later ones, so the residual stream can be regarded as a common memory, from which each part reads and into which it writes.
 
-Because each part adds its result, one path through the model has no factors, and the gradient reaches even the first layer. Without it, a factor slightly below 1 in each part would remove the gradient.
+**To remember.** Because each part adds its result, one path through the model has no factors, and the gradient reaches even the first layer. Without it, a factor slightly below 1 in each part would remove the gradient.
 
 ### The place of the normalisation
 
@@ -105,11 +106,13 @@ The first design gives up part of the advantage of the addition. Every normalisa
 
 The price is that the stream has no limit. The normalisation hides its size from each part, but does not reduce it. If a part writes a very large value, this value is maintained through the entire model [Kim et al. 2025a, Section 3.1 Post- & Pre-Normalization in Transformers, ‘Pre-LN’].
 
-A normalisation in the path fixes the size of the stream but weakens the gradient. A normalisation before each part leaves the path free, and the stream may grow.
+**To remember.** A normalisation in the path fixes the size of the stream but weakens the gradient. A normalisation before each part leaves the path free, and the stream may grow.
 
 ### Growth during training
 
-How fast the stream grows depends on what the parts write into it. If the results of the parts are independent of each other, they partly cancel, and their sum grows only with the square root of their number. After 160 parts it is about 13 times as large as a single result, which is harmless.Growth of a sum of independent results \| 160 results of size 1 add up to about √160 = 12.6 \| 640 results: √640 = 25.3, twice as much
+How fast the stream grows depends on what the parts write into it. If the results of the parts are independent of each other, they partly cancel, and their sum grows only with the square root of their number. After 160 parts it is about 13 times as large as a single result, which is harmless.
+
+> **Calculation.** Growth of a sum of independent results: 160 results of size 1 add up to about √160 = 12.6; 640 results: √640 = 25.3, twice as much
 
 This describes the start of training. Kim and co-authors measured what happens later, in models with 400 million to 3.2 billion parameters. At the start, the models with one and with two normalisations showed a similar, roughly linear growth of the variance over the layers, and developed differently once training began [Kim et al. 2025a, Section 3.3 Peri-Normalization in Transformers, ‘Controlling Variance & Preserving Gradie…]. The variance is the square of the typical size, so this agrees with the square root above. During training, the variance in the models that normalise only the input grew exponentially over the layers, to extremely large values [Kim et al. 2025a, Section 5.1 Growth of Hidden State].
 
@@ -117,7 +120,7 @@ The authors attribute this to the output of the parts, which is not normalised, 
 
 **Figure 2.** If only the input of each part is normalised, larger weights lead to a larger stream. If the output is normalised as well, the weights have no influence. With weights four times as large as at the start, the typical entry after 32 layers (solid lines) is 68 in the first case and 6 in the second. *Try:* return the weights to their initial size, and compare the two curves again. Then increase them until the largest entry passes the limit of the format FP16. *Simplified:* one part in each layer, a width of 128, random weights that are not trained. The figure shows the mechanism, and not the exponential growth that was measured in trained models.
 
-The stream looks harmless at the start of training and grows with the weights. Record its size for each layer during the run.
+**To remember.** The stream looks harmless at the start of training and grows with the weights. Record its size for each layer during the run.
 
 ### Large values and the number format
 
@@ -127,11 +130,13 @@ FP16 represents numbers only up to 65,504 [Kim et al. 2025a, Appendix K Addition
 
 BF16 removes the problem of the range, but not that of the digits. It distinguishes only about 2 to 3 decimal digits, so small additions to a large number are rounded away.
 
-**An example.** Near 60,000, neighbouring BF16 numbers are 256 apart, for example 59,904 and 60,160. If an entry of the stream has the value 59,904 and a later layer adds 100, the result is rounded back to 59,904, and the contribution of that layer to this entry is lost.Rounding of a large entry in BF16 \| BF16 stores 8 significant binary digits \| Between 32,768 and 65,536 neighbouring numbers are 32,768 ÷ 128 = 256 apart \| 59,904 = 234 × 256 is such a number, and the next one is 60,160 \| 59,904 + 100 = 60,004 lies closer to 59,904 and is rounded back to it \| An addition smaller than 256 ÷ 2 = 128 can be lost
+**An example.** Near 60,000, neighbouring BF16 numbers are 256 apart, for example 59,904 and 60,160. If an entry of the stream has the value 59,904 and a later layer adds 100, the result is rounded back to 59,904, and the contribution of that layer to this entry is lost.
+
+> **Calculation.** Rounding of a large entry in BF16: BF16 stores 8 significant binary digits; Between 32,768 and 65,536 neighbouring numbers are 32,768 ÷ 128 = 256 apart; 59,904 = 234 × 256 is such a number, and the next one is 60,160; 59,904 + 100 = 60,004 lies closer to 59,904 and is rounded back to it; An addition smaller than 256 ÷ 2 = 128 can be lost
 
 One remedy is to store and add the stream in 32 bits, while the parts compute with fewer. The team of Beam, a model with 501 billion parameters, computed the entire residual stream in FP32 [Team et al. 2026c, Section 2.1 Recipe, ‘Residual Stability’]. The other remedy is to limit the values. This is also useful for formats with 8 bits or fewer, whose range is much smaller (see Lecture 3.4).
 
-Check two things for a large stream: whether its largest entry fits the range of the format, and whether a typical addition is larger than the rounding. BF16 solves only the first.
+**To remember.** Check two things for a large stream: whether its largest entry fits the range of the format, and whether a typical addition is larger than the rounding. BF16 solves only the first.
 
 ### Normalising the output as well
 
@@ -143,17 +148,19 @@ The improvement in quality is less certain than that in stability. In two other 
 
 The cost is small in any case.
 
-**In the running example** a second normalisation adds 1.3 million gains to 70 billion parameters, or 0.002%.Weights added by a second normalisation \| 80 layers × 2 parts × 8,192 learned factors = 1.3 million \| 1.3 million ÷ 70.5 billion = 0.002% It does read and write the vectors once more, which takes some time on the accelerator.
+**In the running example** a second normalisation adds 1.3 million gains to 70 billion parameters, or 0.002%. It does read and write the vectors once more, which takes some time on the accelerator.
+
+> **Calculation.** Weights added by a second normalisation: 80 layers × 2 parts × 8,192 learned factors = 1.3 million; 1.3 million ÷ 70.5 billion = 0.002%
 
 Large models differ in this choice, as the first box below shows.
 
-Normalising the output of each part limits what it can add to the stream. It costs almost nothing, and in a controlled study with models of up to 3.2 billion parameters no run with it diverged.
+**To remember.** Normalising the output of each part limits what it can add to the stream. It costs almost nothing, and in a controlled study with models of up to 3.2 billion parameters no run with it diverged.
 
 Use in large models
 
 Large models use all three possibilities: a normalisation of the input, of the output, or of both. Qwen3 normalises the input [Yang et al. 2025a, Section 2 Architecture]. Beam normalises input and output [Team et al. 2026c, Section 2.1 Recipe, ‘Residual Stability’], and so does Trinity Large [Singh et al. 2026, Section 2.4 Normalization], with 400 billion parameters [Singh et al. 2026, Section 1 Introduction]. OLMo 2 and its successor Olmo 3 [Olmo Team 2025 (Olmo 3), Table 33] normalise the output instead of the input [OLMo et al. 2024, Section 2.1 Model Architecture], which leaves the path equally free. In its development runs, the OLMo 2 team combined this place of the normalisation with the normalisation of queries and keys described in §2. Neither change brought good results in isolation, but together they reduced the growth of the gradient during training and its spikes [OLMo et al. 2024, Section 3.3 Architecture Improvements, ‘3.3.2 Reordered norm and QK-norm’]. The report compares them with the preceding model of the same team and gives no numbers for the single changes. The result shows that two changes can depend on each other, and not that every model requires both.
 
-Two changes can depend on each other, so test the placement of the normalisation together with the normalisation of queries and keys.
+**To remember.** Two changes can depend on each other, so test the placement of the normalisation together with the normalisation of queries and keys.
 
 Newer placements compared
 
@@ -169,7 +176,7 @@ The star denotes the variant whose first layer is normalised before the part. Th
 
 The learning rate explains part of the contradictions. In the study of SiameseNorm, designs that normalise after the sum diverged or had severe spikes at a rate of 0.002, whereas those that normalise before the part converged [Li et al. 2026b, Section 4.2 Main Results]. The study of SpanNorm trained HybridNorm and the design with two normalisations at half the rate of SpanNorm, in the first case because its gradient vanished at higher rates [Wang et al. 2026d, Appendix B Detailed Experimental Setups, ‘Training Hyperparameters’]. A design that is trained at a rate chosen for another one is at a disadvantage. We found none of the three in a report on a very large model.
 
-Compare placements only if the learning rate has been tuned for each of them.
+**To remember.** Compare placements only if the learning rate has been tuned for each of them.
 
 #### The gradient in a single layer (research level)
 
@@ -177,7 +184,7 @@ Kim and co-authors support their measurements with an analysis of the output mat
 
 The analysis has a limited scope. It considers one layer whose output enters the softmax directly, with a simpler activation function than the trained models use [Kim et al. 2025a, Appendix C Proof of Theoretical Insight]. It explains the mechanism and does not prove that a complete model is stable.
 
-Without a normalisation of the output, the gradient grows with the values inside the layer. With it, large values reduce their own influence.
+**To remember.** Without a normalisation of the output, the gradient grows with the values inside the layer. With it, large values reduce their own influence.
 
 ## 2. Inside attention and the feed-forward network
 
@@ -201,7 +208,7 @@ What follows is the behaviour of the softmax described in the background section
 
 **Figure 3.** As the weights grow, attention concentrates on one token, unless queries and keys are normalised. When the weights have doubled, half of the attention falls on a single one of 128 tokens. With normalised queries and keys the share remains at 7%, whatever the weights are. *Try:* increase the weights to four times their size and read off the share of the strongest token. *Simplified:* one query and 128 keys with random entries, 64 for each vector, and learned gains fixed at 1. In a trained model, concentrating on one token can be useful.
 
-Attention scores grow with the square of the weights. When the weights double, the scores become four times as large.
+**To remember.** Attention scores grow with the square of the weights. When the weights double, the scores become four times as large.
 
 ### Normalising queries and keys
 
@@ -213,7 +220,9 @@ $$
 |\text{score}| \le \sqrt{d} .
 $$
 
-**In the running example** each head has 128 entries, so with gains of 1 no score can exceed 11.3. Without normalisation there is no such bound.The largest attention score of the running example \| Entries for each head: 8,192 ÷ 64 = 128 \| Length of a normalised vector: √128 = 11.3 \| Largest product of two such vectors: √128 × √128 = 128 \| Divided by √128: 11.3 The original Llama 3 does not state that it uses this method. The calculation shows what it would achieve in a model of this shape.
+**In the running example** each head has 128 entries, so with gains of 1 no score can exceed 11.3. Without normalisation there is no such bound. The original Llama 3 does not state that it uses this method. The calculation shows what it would achieve in a model of this shape.
+
+> **Calculation.** The largest attention score of the running example: Entries for each head: 8,192 ÷ 64 = 128; Length of a normalised vector: √128 = 11.3; Largest product of two such vectors: √128 × √128 = 128; Divided by √128: 11.3
 
 The learned gains can raise the bound where a head has to select one token sharply. In Beam, fixing the gains bounded the scores strictly but degraded the extrapolation to long contexts [Team et al. 2026c, Section 2.1 Recipe, ‘Attention’], so the team retained them.
 
@@ -221,7 +230,7 @@ The main benefit is a tolerance for higher learning rates. From an experiment wi
 
 **Use in large models.** Qwen3 introduced it to ensure stable training [Yang et al. 2025a, Section 2 Architecture]. Beam [Team et al. 2026c, Section 2.1 Recipe, ‘2.1.1 Model Architecture’], Trinity Large [Singh et al. 2026, Section 2.2 Attention], and MiniMax-M4 [MiniMax et al. 2026, Section 2.3 Muon Optimizer, ‘Update Scaling and Attention Stability’] use it as well.
 
-QK normalisation limits every attention score to the square root of the head dimension, times the learned gains. The benefit reported most clearly is stability at higher learning rates.
+**To remember.** QK normalisation limits every attention score to the square root of the head dimension, times the learned gains. The benefit reported most clearly is stability at higher learning rates.
 
 An experiment with and without QK normalisation
 
@@ -229,7 +238,7 @@ Gelberg and co-authors removed the position encoding (§4) from a trained model 
 
 The normalisation thus avoided a failure at the highest rate. It gave a higher loss at the lowest rate and made little difference at the middle one. The setting is special, because the weights had been trained without it.
 
-Compare a design with and without QK normalisation at several learning rates. At a low rate it can increase the loss.
+**To remember.** Compare a design with and without QK normalisation at several learning rates. At a low rate it can increase the loss.
 
 Models without separate keys for each head
 
@@ -237,7 +246,7 @@ Some models store a compressed vector for each token in place of the keys of all
 
 Two other methods limit the scores in such models. Kimi K2 rescales the weights of a head whenever its largest score exceeds a threshold [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Taming Muon with QK-Clip’]. This method, QK-Clip, belongs to the optimiser and is explained in Lecture 3.6 §6. DeepSeek-V4, whose attention compresses keys and values in another way, normalises each query and the single compressed vector [DeepSeek-AI et al. 2026a, Section 2.3 Hybrid Attention with CSA and HCA, ‘Query and Key-Value Entry Normalization’], and for this reason does not use QK-Clip [DeepSeek-AI et al. 2026a, Section 2.4 Muon Optimizer, ‘Avoiding Exploding Attention Logits’].
 
-If the keys are not computed in full, limit the compressed vector or the weights.
+**To remember.** If the keys are not computed in full, limit the compressed vector or the weights.
 
 ### Gates on the output of attention
 
@@ -249,7 +258,7 @@ A team at Qwen compared more than 30 variants and found a separate gate for each
 
 Gates of this kind are used in Kimi K3 [Team et al. 2026b, Section 2.1 Hybrid Attention, ‘2.1.2 Gated MLA’], and also in Beam and Trinity Large. The comparisons were published by the developers of the method.
 
-A gate allows a head to contribute nothing. In the tests of one team, gates computed separately for each head removed most of the attention to the first token and most of the extreme values.
+**To remember.** A gate allows a head to contribute nothing. In the tests of one team, gates computed separately for each head removed most of the attention to the first token and most of the extreme values.
 
 ### The feed-forward network
 
@@ -265,11 +274,13 @@ SiLU is a smooth function that suppresses negative values and retains positive o
 
 With a third matrix, the network would have half as many weights again. LLaMA therefore reduced the expansion from 4 to two thirds of 4 [Touvron et al. 2023, Section 2.2 Architecture, ‘SwiGLU activation function \[PaLM\]’], which gives 3 × 8/3 = 8 times the square of the width, exactly as many weights as 2 × 4. Llama 3 expands more.
 
-**In the running example** the expansion is 28,672 ÷ 8,192 = 3.5. The three matrices of the feed-forward network have 3 × 8,192 × 28,672 = 705 million weights in each layer. Attention has two matrices of 8,192 × 8,192 weights, for the queries and for the output. The matrices for keys and values are smaller, 8,192 × 1,024, because the 64 heads share 8 key-value heads with 128 entries each (see Lecture 3.2 §1). Together these are 151 million, so 82% of the weights of a layer belong to the feed-forward network.Weights in one layer of the running example \| Queries and output of attention: 2 × 8,192 × 8,192 = 134.2 million \| Keys and values: 2 × 8,192 × (8 heads × 128) = 16.8 million \| Feed-forward network: 3 × 8,192 × 28,672 = 704.6 million \| Share of the feed-forward network: 704.6 million ÷ 855.6 million = 82% \| Model: 80 × 855.6 million + 2 × 128,000 × 8,192 for the tables of the vocabulary = 70.5 billion Because most operations follow the weights, about the same share of the arithmetic belongs to it. Only the comparison of queries with keys and the weighted sum of the values use no weights, and together they add about 4% at 4,096 tokens (see Lecture 1.1 §1). This is why Lecture 3.3 replaces this part, and not attention, by a mixture of experts.
+**In the running example** the expansion is 28,672 ÷ 8,192 = 3.5. The three matrices of the feed-forward network have 3 × 8,192 × 28,672 = 705 million weights in each layer. Attention has two matrices of 8,192 × 8,192 weights, for the queries and for the output. The matrices for keys and values are smaller, 8,192 × 1,024, because the 64 heads share 8 key-value heads with 128 entries each (see Lecture 3.2 §1). Together these are 151 million, so 82% of the weights of a layer belong to the feed-forward network. Because most operations follow the weights, about the same share of the arithmetic belongs to it. Only the comparison of queries with keys and the weighted sum of the values use no weights, and together they add about 4% at 4,096 tokens (see Lecture 1.1 §1). This is why Lecture 3.3 replaces this part, and not attention, by a mixture of experts.
+
+> **Calculation.** Weights in one layer of the running example: Queries and output of attention: 2 × 8,192 × 8,192 = 134.2 million; Keys and values: 2 × 8,192 × (8 heads × 128) = 16.8 million; Feed-forward network: 3 × 8,192 × 28,672 = 704.6 million; Share of the feed-forward network: 704.6 million ÷ 855.6 million = 82%; Model: 80 × 855.6 million + 2 × 128,000 × 8,192 for the tables of the vocabulary = 70.5 billion
 
 The product of two factors can become very large when both are. DeepSeek-V4 therefore limits one factor to values between −10 and 10 and the other to at most 10 [DeepSeek-AI et al. 2026a, Section 4.2 Pre-Training Setups, ‘SwiGLU Clamping’]. Kimi K3 uses a smooth cap [Team et al. 2026b, Section 2.3 Stable LatentMoE, ‘2.3.2 Sigmoid Tanh Unit GLU’], and Beam 2.0, a later model from the developer of Beam, adopted the same kind of cap [Reflection 2026, Beam 2.0 post, Pretraining the Beam 2.0 foundation]. Lecture 3.4 §1 explains why such outliers are a problem for training with few bits.
 
-The feed-forward network contains about four fifths of the weights of a layer. Its gated form multiplies two factors, so several large models limit both.
+**To remember.** The feed-forward network contains about four fifths of the weights of a layer. Its gated form multiplies two factors, so several large models limit both.
 
 ### The scores of the output
 
@@ -283,7 +294,7 @@ $$
 
 PaLM introduced it and found that it increased the stability of training [Chowdhery et al. 2022, Section 5 Training Setup]. In the larger models of Wortsman and co-authors, weight decay had the same effect [Wortsman et al. 2023, Section 3.1 Reproducing two known instabilities at small scale, ‘3.1.2 Output logit diver…].
 
-The loss does not fix the level of the output scores. A small z-loss or weight decay keeps them from drifting.
+**To remember.** The loss does not fix the level of the output scores. A small z-loss or weight decay keeps them from drifting.
 
 #### Other choices with a stability motive (research level)
 
@@ -291,7 +302,7 @@ PaLM removed the constant terms (biases) from its matrices and normalisations an
 
 The gates on the output of attention also made loss spikes rarer [Qiu et al. 2025b, Section 3.2 Main Results, ‘3.2.2 Gated Attention for Dense Models’]. In a later study from the Qwen team, another gate, on the normalised input of a part, lowered their number from 32.0 to 3.2 in 10,000 steps [Qiu et al. 2026c, Section 3.3 Stability Stress Test, ‘Mechanism: The Role of the Gate’]. The model had 28 layers and was trained at three times its best learning rate, so the number describes the tolerance at an extreme setting, and not a normal run.
 
-Tests at an exaggerated learning rate show how much tolerance a design has. They do not predict the number of spikes in a normal run.
+**To remember.** Tests at an exaggerated learning rate show how much tolerance a design has. They do not predict the number of spikes in a normal run.
 
 ## 3. Several residual streams
 
@@ -313,7 +324,7 @@ All these weights are learned, and in most versions they depend on the current t
 
 The additional arithmetic is very small, about 0.15% more operations in the forward pass [Zhu et al. 2024a, Table 8] of a model with 7 billion parameters. The effort lies elsewhere. Four vectors in place of one have to be read from memory and written back at every part, and the memory traffic of the stream grows about in proportion to their number [Xie et al. 2025a, Table 2; Xie et al. 2025a, Section 3.2 System Overhead]. In training they also have to be stored until the backward pass.
 
-Several streams require almost no additional arithmetic, but a multiple of the memory traffic of the stream. A count of operations does not show this cost.
+**To remember.** Several streams require almost no additional arithmetic, but a multiple of the memory traffic of the stream. A count of operations does not show this cost.
 
 ### Products of mixing matrices
 
@@ -321,11 +332,13 @@ The mixing step changes a property on which §1 relied. In the ordinary design, 
 
 DeepSeek measured the consequence in a mixture of experts with 27 billion parameters [Xie et al. 2025a, Table 5] and 30 layers. The *amplification* of the product, that is, the largest factor by which it can enlarge a signal, reached peaks of about 3,000 [Xie et al. 2025a, Section 3.1 Numerical Instability]. The loss rose unexpectedly at about step 12,000, together with an unstable gradient [Xie et al. 2025a, Section 3.1 Numerical Instability; Xie et al. 2025a, Figure 2]. This was a single run. In a dense model with 7 billion parameters, the authors of hyper-connections had observed no spikes at all [Zhu et al. 2024a, Section 4.3 7B Models].
 
-An amplification of 3,000 does not require extreme matrices. If it is shared equally among 60 steps, each step amplifies by a factor of only 1.14.The amplification in a single step \| 30 layers × 2 parts = 60 steps \| 60th root of 3,000 = 1.14 \| With 1.05 in each step: 1.05 to the power of 60 = 19 Figure 4 shows the same effect with random matrices.
+An amplification of 3,000 does not require extreme matrices. If it is shared equally among 60 steps, each step amplifies by a factor of only 1.14. Figure 4 shows the same effect with random matrices.
+
+> **Calculation.** The amplification in a single step: 30 layers × 2 parts = 60 steps; 60th root of 3,000 = 1.14; With 1.05 in each step: 1.05 to the power of 60 = 19
 
 **Figure 4.** The product of free mixing matrices amplifies the signal more and more, whereas the product of matrices with positive entries, whose rows and columns sum to one, has an amplification of 1 at every depth. Each free matrix differs only moderately from one that leaves the streams unchanged, but after 60 steps the amplification is 31. *Try:* set the deviation to 0, where nothing is amplified, and then raise it to 0.30. *Simplified:* four streams and one random matrix for each step. In a real model the matrices are learned and depend on the token. The amplification is the largest sum of absolute values in a row of the product.
 
-An amplification slightly above 1 at each step multiplies over depth. Examine the product over all layers, and not the single matrix.
+**To remember.** An amplification slightly above 1 at each step multiplies over depth. Examine the product over all layers, and not the single matrix.
 
 ### A constraint on the mixing
 
@@ -337,7 +350,7 @@ The matrices are produced by an iteration that divides rows and columns by their
 
 The bound has a price. Repeated averaging makes the streams more and more similar, so what distinguishes them is lost after some layers. The Research part at the end of this section estimates after how many.
 
-If no mixing matrix has negative entries and all rows and columns sum to one, no product of them can amplify a signal. The same averaging lets the streams forget their differences.
+**To remember.** If no mixing matrix has negative entries and all rows and columns sum to one, no product of them can amplify a signal. The same averaging lets the streams forget their differences.
 
 ### Benefits and costs
 
@@ -353,9 +366,11 @@ An independent group, Abreu and co-authors, implemented three designs and compar
 
 All three designs save compute, but their savings shrink when time is counted in place of operations [Abreu et al. 2026, Section 3.3 Discussion of Results, ‘Training and inference overhead’], and the additional memory is considerable for the designs with four streams [Abreu et al. 2026, Section 3.3 Discussion of Results, ‘Training and inference overhead’].
 
-Several conditions limit these numbers. The authors regard them as a reference and not as an exact comparison [Abreu et al. 2026, Section 3.3 Discussion of Results, ‘Training and inference overhead’], because other implementations may be faster. The models were dense, whereas in a mixture of experts the stream is a smaller part of the step, so the overhead is smaller too. The table also combines two sizes. The savings in operations were measured at 6 billion parameters, in short runs with 20 training tokens for each parameter, but their conversion into time uses the overhead measured at 30 billion [Abreu et al. 2026, Section 4.4 Compute efficiency with ESC variants], and that of gated reading is an estimate, because the model did not fit into memory [Abreu et al. 2026, Table 10]. At 6 billion parameters the overhead was larger, 18% for constrained mixing and 7% for attention over earlier layers [Abreu et al. 2026, Table 10]. By our calculation, a model of this size would therefore save only about 4% and 8% of the time.Saving in time with the overhead of a model with 6 billion parameters \| Constrained mixing: 1 − (1 − 0.19) × 1.184 = 4% \| Attention over earlier layers: 1 − (1 − 0.14) × 1.074 = 8%
+Several conditions limit these numbers. The authors regard them as a reference and not as an exact comparison [Abreu et al. 2026, Section 3.3 Discussion of Results, ‘Training and inference overhead’], because other implementations may be faster. The models were dense, whereas in a mixture of experts the stream is a smaller part of the step, so the overhead is smaller too. The table also combines two sizes. The savings in operations were measured at 6 billion parameters, in short runs with 20 training tokens for each parameter, but their conversion into time uses the overhead measured at 30 billion [Abreu et al. 2026, Section 4.4 Compute efficiency with ESC variants], and that of gated reading is an estimate, because the model did not fit into memory [Abreu et al. 2026, Table 10]. At 6 billion parameters the overhead was larger, 18% for constrained mixing and 7% for attention over earlier layers [Abreu et al. 2026, Table 10]. By our calculation, a model of this size would therefore save only about 4% and 8% of the time.
 
-Compare a new residual design at equal time. In the independent test, less than half of the operations saved by constrained mixing remained as saved time.
+> **Calculation.** Saving in time with the overhead of a model with 6 billion parameters: Constrained mixing: 1 − (1 − 0.19) × 1.184 = 4%; Attention over earlier layers: 1 − (1 − 0.14) × 1.074 = 8%
+
+**To remember.** Compare a new residual design at equal time. In the independent test, less than half of the operations saved by constrained mixing remained as saved time.
 
 Three other designs in large models
 
@@ -371,7 +386,7 @@ Other laboratories have chosen designs without a free mixing matrix. The results
 
 A simpler change should be tested first. Abreu and co-authors added the vector of the input token to the stream again before every layer. This alone matched the ordinary design with about 11% fewer operations [Abreu et al. 2026, Abstract].
 
-The designs differ in how they avoid growth: by a constraint, by leaving out the mixing, or by fixing the length.
+**To remember.** The designs differ in how they avoid growth: by a constraint, by leaving out the mixing, or by fixing the length.
 
 Layers that are used twice
 
@@ -379,7 +394,7 @@ A model can also become deeper without additional weights if a group of layers i
 
 Z.ai also states that such models, trained from the start, lag behind ordinary ones at equal compute [GLM-5.4 - Overview, Key Advancements]. It converted a finished model instead: GLM-5.4 applies 28 layers of the GLM-5 base model twice [GLM-5.4 - Overview, Key Advancements]. The limit of this lecture’s main question appeared here as well. When the output of the first pass simply replaced its input, the size of the activations grew from pass to pass [GLM-5.4 - Overview, Key Advancements], and a gate for each token was added.
 
-Using layers repeatedly saves weights and not compute. It is an option when memory is the limit.
+**To remember.** Using layers repeatedly saves weights and not compute. It is an option when memory is the limit.
 
 #### How long the streams remember their differences (research level)
 
@@ -389,7 +404,7 @@ After $k$ steps at most $\sigma_2^k$ of a difference remains if $\sigma_2$ is th
 
 The analysis trained no model [Li et al. 2026c, Section 8 Numerical experiments], and it does not say whether a longer memory would improve a language model [Li et al. 2026c, G.2 Limits]. Its alternative, mixing matrices that preserve all lengths, gives up the positive entries [Li et al. 2026c, Section 7 Isometric mixers], and with them the property that each stream is an average of the others.
 
-Constrained streams distinguish the results of at most about the last 1/(1 − σ₂) steps. Of earlier results only the mean over the streams remains.
+**To remember.** Constrained streams distinguish the results of at most about the last 1/(1 − σ₂) steps. Of earlier results only the mean over the streams remains.
 
 ## 4. Position
 
@@ -405,7 +420,7 @@ The product of two arrows depends on the angle between them. If a query at posit
 
 One speed of rotation would not suffice. After a full turn the arrow returns to its starting angle, so a fast rotation distinguishes neighbouring tokens but repeats itself at larger distances. A slow rotation distinguishes large distances but hardly changes from one token to the next. RoPE therefore uses many speeds at the same time.
 
-A rotation proportional to the position makes the score depend on the distance of two tokens. Fast pairs encode small distances, and slow pairs large ones.
+**To remember.** A rotation proportional to the position makes the score depend on the distance of two tokens. Fast pairs encode small distances, and slow pairs large ones.
 
 ### Fast and slow pairs
 
@@ -423,15 +438,21 @@ $$
 \text{number of pairs} = \tfrac{d}{2} \cdot \frac{\ln(S / 2\pi)}{\ln \Theta} , \quad \text{rounded up.}
 $$
 
-**In the running example** a head has 128 entries, or 64 pairs, and the base is 500,000. The longest texts in the main part of the training had 8,192 tokens [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’]. This length is stated for the largest model of the family. We assume the same for ours, since the report says of Llama 3 in general that its context was extended from 8K to 128K tokens in the final stage of pretraining [Grattafiori et al. 2024, Section 4.3 Capabilities, ‘4.3.4 Long Context’]. The calculation describes the model before this stage and has three steps. The length divided by 2π is 1,304. The logarithm of 1,304 divided by that of 500,000 is 0.547. Multiplied by 64, this gives 35 pairs. The other 29 do not complete a turn at this length, and the slowest covers only 0.3% of one. Pairs that complete a turn in the running example \| 8,192 ÷ 2π = 1,304 \| ln(1,304) ÷ ln(500,000) = 7.17 ÷ 13.12 = 0.547 \| 64 × 0.547 = 34.98, so the pairs 0 to 34 complete a turn \| Slowest pair: 2π × 500,000^(63/64) = 2.56 million tokens, of which 8,192 are 0.3% After the final stage with 128,000 tokens the same formula gives 49 pairs.Pairs that complete a turn after the final stage of the training \| 128,000 tokens, base 500,000: 64 × 0.756 = 48.4, so 49 pairs
+**In the running example** a head has 128 entries, or 64 pairs, and the base is 500,000. The longest texts in the main part of the training had 8,192 tokens [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’]. This length is stated for the largest model of the family. We assume the same for ours, since the report says of Llama 3 in general that its context was extended from 8K to 128K tokens in the final stage of pretraining [Grattafiori et al. 2024, Section 4.3 Capabilities, ‘4.3.4 Long Context’]. The calculation describes the model before this stage and has three steps. The length divided by 2π is 1,304. The logarithm of 1,304 divided by that of 500,000 is 0.547. Multiplied by 64, this gives 35 pairs. The other 29 do not complete a turn at this length, and the slowest covers only 0.3% of one. After the final stage with 128,000 tokens the same formula gives 49 pairs.
+
+> **Calculation.** Pairs that complete a turn in the running example: 8,192 ÷ 2π = 1,304; ln(1,304) ÷ ln(500,000) = 7.17 ÷ 13.12 = 0.547; 64 × 0.547 = 34.98, so the pairs 0 to 34 complete a turn; Slowest pair: 2π × 500,000^(63/64) = 2.56 million tokens, of which 8,192 are 0.3%
+
+> **Calculation.** Pairs that complete a turn after the final stage of the training: 128,000 tokens, base 500,000: 64 × 0.756 = 48.4, so 49 pairs
 
 Figure 5 shows all 64 pairs. If the model had been trained only up to 8,192 tokens, then in a text of 32,768 tokens the 29 slow pairs would reach angles up to four times as large as any they had met.
 
 **Figure 5.** Of the 64 pairs, 35 complete a turn within 8,192 tokens, the length assumed for the main part of the training. In a model trained only up to this length, the other 29 meet new angles as soon as the text is longer. *Try:* change the base to 10,000, where 50 pairs complete a turn. *Simplified:* the figure shows only which angles occur. How well a model uses them depends on its training as well. The final stage of training with 128,000 tokens is not shown.
 
-With a base of 10,000, more pairs complete a turn, namely 50.The same count for other lengths and bases \| 32,768 tokens, base 500,000: 64 × 0.652 = 41.7, so 42 pairs \| 8,192 tokens, base 10,000: 64 × 0.779 = 49.8, so 50 pairs A larger base alone is therefore no remedy, because at the same training length it leaves more pairs incomplete. It becomes useful when the model is also trained on longer texts.
+With a base of 10,000, more pairs complete a turn, namely 50. A larger base alone is therefore no remedy, because at the same training length it leaves more pairs incomplete. It becomes useful when the model is also trained on longer texts.
 
-Count the pairs that complete a turn within the training length: half the head dimension, times ln(length/2π), divided by ln(base). All others meet new angles in a text that is longer than those of the training.
+> **Calculation.** The same count for other lengths and bases: 32,768 tokens, base 500,000: 64 × 0.652 = 41.7, so 42 pairs; 8,192 tokens, base 10,000: 64 × 0.779 = 49.8, so 50 pairs
+
+**To remember.** Count the pairs that complete a turn within the training length: half the head dimension, times ln(length/2π), divided by ln(base). All others meet new angles in a text that is longer than those of the training.
 
 ### Longer contexts
 
@@ -443,7 +464,7 @@ The simplest method, *position interpolation*, divides all angles by the same fa
 
 The rotation is only one part of the problem. A model also has to learn to use distant information, which requires suitable data, and it has to afford the KV cache of a long text. Lecture 6.1 treats the data and the training, and Lecture 3.2 the cost.
 
-To extend the context, slow down the pairs that never completed a turn and leave the fast ones unchanged. Then train on longer texts.
+**To remember.** To extend the context, slow down the pairs that never completed a turn and leave the fast ones unchanged. Then train on longer texts.
 
 ### Layers without rotation
 
@@ -453,7 +474,7 @@ Some large models therefore combine two kinds of layers. In Beam, five of six la
 
 The choice can have effects that appear late. The Qwen team compared both variants in one of its models. During pretraining there was little difference, but after post-training the variant without rotation failed much more often to end its answers [Qiu et al. 2026c, Section 2.1 Attention, ‘GDN Parameterization’]. The team retained the rotation.
 
-Local layers with rotation and global layers without it avoid unknown angles. Test such a change up to the end of post-training, because its faults can appear late.
+**To remember.** Local layers with rotation and global layers without it avoid unknown angles. Test such a change up to the end of post-training, because its faults can appear late.
 
 Methods for longer contexts compared
 
@@ -474,7 +495,7 @@ The base can also be raised during training. This slows all pairs except the fir
 
 An older alternative uses no rotation. *ALiBi* subtracts from each score a penalty proportional to the distance [Press et al. 2021, Abstract]. Models with it handle longer texts than they were trained on without a loss in quality, but they do so mainly because they favour near tokens [Press et al. 2021, Section 3 Attention with Linear Biases (ALiBi)] and do not benefit from the additional context [Press et al. 2021, B.2 Extrapolation reduces the early token curse].
 
-The ranking of these methods depends on the further training. Compare them with the data and length of your own model.
+**To remember.** The ranking of these methods depends on the further training. Compare them with the data and length of your own model.
 
 Positions in pictures and video
 
@@ -482,7 +503,7 @@ A picture has two directions and a video three, so a single position does not de
 
 The division has to take the speeds into account. If the first third of the pairs belongs to the time, this direction receives only fast rotations and another only slow ones. Qwen3-VL therefore distributes all three directions over all speeds [Bai et al. 2025b, Section 2.1 Interleaved MRoPE], because the older order had been found to impair the understanding of long videos [Bai et al. 2025b, Section 2.1 Interleaved MRoPE]. Lecture 3.5 treats models for pictures and video.
 
-Each direction of a picture or video needs both fast and slow pairs.
+**To remember.** Each direction of a picture or video needs both fast and slow pairs.
 
 #### Removing the rotation after training (research level)
 
@@ -492,7 +513,7 @@ The results are strongest for the retrieval of single facts by small models. In 
 
 It depends on the implicit order that comes from attending only to earlier tokens. In a model that attends in both directions, with a form of attention designed to restore the order, accuracy on texts longer than those of training was 0.31 without the rotation and 0.68 with it [Hallee and Gleghorn 2026, Masked language modeling on natural language]. The authors conclude that the method does not reliably transfer to such models [Hallee and Gleghorn 2026, DroPE does not reliably extend context for masked language modeling].
 
-An improvement in retrieving single facts does not show that a model uses a long text better. Test both.
+**To remember.** An improvement in retrieving single facts does not show that a model uses a long text better. Test both.
 
 ## 5. Signs of instability
 
@@ -506,7 +527,7 @@ Two patterns can be distinguished. A loss spike is a sudden rise of the loss wit
 
 They tend to have different causes. A slow divergence points to a quantity that grows steadily, such as the attention scores in §2 or the output scores. A spike can be produced by particular batches in combination with a model that has become sensitive. The OLMo 2 team found many long repeated sequences [OLMo et al. 2024, Section 3.1 Repeated n-Grams] in such batches. When PaLM encountered spikes, the team restarted from a checkpoint about 100 steps earlier and skipped 200 to 500 batches [Chowdhery et al. 2022, Section 5.1 Training Instability]. The authors do not regard the data as faulty, because the same batches did no harm in another state of the model. They conclude that spikes occur only through the combination of specific batches with a particular state of the parameters [Chowdhery et al. 2022, Section 5.1 Training Instability]. Skipping the data removes the occasion, but not the sensitivity. DeepSeek-V4 also reports that going back to a checkpoint does not prevent the spikes from recurring [DeepSeek-AI et al. 2026a, Section 4.2 Pre-Training Setups, ‘4.2.3 Mitigating Training Instability’].
 
-A spike can require both particular batches and a sensitive state of the model. Skipping the batches treats only the first, so look for the quantity that made the model sensitive.
+**To remember.** A spike can require both particular batches and a sensitive state of the model. Skipping the batches treats only the first, so look for the quantity that made the model sensitive.
 
 ### A large run that diverged twice
 
@@ -518,7 +539,7 @@ Of the reports cited here, that of Nemotron 3 Ultra, a mixture of experts, descr
 
 The case shows what recording can and cannot achieve. The values had changed long before the loss did, although the team examined them only after the divergence. They did not show which of the many possible changes would have prevented the failure.
 
-In this run, internal values changed trillions of tokens before the loss did. Such a sign can give time to react, but it does not identify the cause, and a single run does not show how often it is a false alarm.
+**To remember.** In this run, internal values changed trillions of tokens before the loss did. Such a sign can give time to react, but it does not identify the cause, and a single run does not show how often it is a false alarm.
 
 ### Quantities to record
 
@@ -539,7 +560,7 @@ Recording is not free of cost. The size of the stream is easy to obtain. Attenti
 
 A growing gradient has to be interpreted with care. It can announce a divergence, but it can also be a consequence of a falling learning rate, without any divergence, as the folded box below explains.
 
-Record the size of the stream and the largest attention score for each layer from the first step. For these two, a level can be named at which problems have been observed.
+**To remember.** Record the size of the stream and the largest attention score for each layer from the first step. For these two, a level can be named at which problems have been observed.
 
 ### From an observation to a test
 
@@ -557,7 +578,7 @@ The table is our own summary. Two rules make such tests conclusive: change only 
 
 A normalisation is difficult to test from a checkpoint, because the trained weights are adapted to the model without it and first have to adjust. Such a change is better tested in a new and smaller run.
 
-Go back to before the rise, change one thing, and run the unchanged version as well. Only the difference between the two is evidence for a cause.
+**To remember.** Go back to before the rise, change one thing, and run the unchanged version as well. Only the difference between the two is evidence for a cause.
 
 A gradient that grows at the end of training
 
@@ -565,7 +586,7 @@ In many runs the size of the gradient increases slowly while the learning rate f
 
 In the author’s experiment, a weight decay adapted to the learning rate lowered the loss and largely removed the rise [Defazio 2025, Section 6 Experimental Validation]. The theory covers only one component of the behaviour of the gradient [Defazio 2025, Conclusion].
 
-If the gradient rises while the learning rate falls and the loss is normal, consider the schedule before suspecting an instability.
+**To remember.** If the gradient rises while the learning rate falls and the loss is normal, consider the schedule before suspecting an instability.
 
 Updates that become too small
 
@@ -573,7 +594,7 @@ An optimiser such as Adam divides the gradient by its recent size and adds a sma
 
 In a model with 4.8 billion parameters, trained at the very high learning rate of 0.3, reducing the constant to 10⁻¹⁵ improved the loss [Wortsman et al. 2023, Section 3.4 Searching for new instabilities via scaling trends of model characteristics]. DeepSeek-V4 uses 10⁻²⁰ [DeepSeek-AI et al. 2026a, Section 4.2 Pre-Training Setups, ‘DeepSeek-V4-Flash’].
 
-Compare the typical entry of the gradient with the constant of the optimiser. If they are similar, test a smaller constant.
+**To remember.** Compare the typical entry of the gradient with the constant of the optimiser. If they are similar, test a smaller constant.
 
 #### The shape of weights and updates (research level)
 
@@ -587,7 +608,7 @@ The quantities above measure size. Several studies of 2025 and 2026 propose the 
 
 All three rest on small models or on artificial faults, and none reports how often its sign appears in a run that remains healthy. Without this rate of false alarms, a sign cannot be used to stop a run automatically.
 
-The shape of an update can change before the size of the weights does. Until false alarms have been measured, use it to direct attention, and not to stop a run.
+**To remember.** The shape of an update can change before the size of the weights does. Until false alarms have been measured, use it to direct attention, and not to stop a run.
 
 ## 6. Choosing a design
 
@@ -610,7 +631,7 @@ The table lists for each part a choice that is supported by at least one control
 
 This is our recommendation. We found no study that tested exactly this combination, and the reports on large models usually state their design without a comparison.
 
-Begin with limits that cost almost nothing: normalised outputs, queries, and keys. Add more elaborate parts one at a time, and test parts that may depend on each other also in combination, as OLMo 2 did (§1).
+**To remember.** Begin with limits that cost almost nothing: normalised outputs, queries, and keys. Add more elaborate parts one at a time, and test parts that may depend on each other also in combination, as OLMo 2 did (§1).
 
 ### Testing a change
 
@@ -622,7 +643,7 @@ Three faults make a comparison of designs misleading, and all of them occurred i
 
 **A size that is too small.** Hyper-connections were stable in a dense model with 7 billion parameters in one study and unstable in a mixture of experts with 27 billion in another. The two models differ in more than their size, but the smaller one gave no warning. At least two sizes are needed to see whether an effect grows or shrinks. Lecture 3.0 §6 explains why even this is not a proof for the large model.
 
-Tune the learning rate for each design, compare at equal time, and test at two sizes, because an effect can grow or shrink with the size of the model.
+**To remember.** Tune the learning rate for each design, compare at equal time, and test at two sizes, because an effect can grow or shrink with the size of the model.
 
 ## 7. Summary
 
@@ -636,7 +657,7 @@ The position enters through a rotation of queries and keys. The slow pairs do no
 
 For a running model, the size of the stream and the largest attention score should be recorded for each layer from the beginning. In one large run such a quantity had changed long before the loss did. Only a test with a single change shows the cause.
 
-For any new design of a layer, ask three questions: which quantity can grow, what limits it, and does the limit hold for the product over all layers?
+**To remember.** For any new design of a layer, ask three questions: which quantity can grow, what limits it, and does the limit hold for the product over all layers?
 
 ## 8. Open questions
 
@@ -646,7 +667,7 @@ For any new design of a layer, ask three questions: which quantity can grow, wha
 - **The value of several streams in a mixture of experts.** The only independent comparison that we found used dense models. Whether the savings in time grow with the size of the model is not known.
 - **A reliable early sign.** Many quantities changed before a failure, but none of our sources reports how often they also change in healthy runs.
 
-Most open questions concern scale. Results from small models give a direction, and their size cannot be transferred.
+**To remember.** Most open questions concern scale. Results from small models give a direction, and their size cannot be transferred.
 
 ## 9. Check yourself
 
@@ -668,7 +689,7 @@ Answers
 5.  BF16 distinguishes only 2 to 3 decimal digits. If the entries of the stream are large, small additions of later layers are rounded away. Compare the size of the additions with that of the stream. Keep a checkpoint from before the rise, and test from it one change at a time, for example a stream in FP32 or a lower learning rate (§1 and §5).
 6.  How much time and peak memory a step needs, because in the independent test the saving of 19% in operations became 7.5% in time, calculated with the overhead of a model with 30 billion parameters, whose peak memory grew by 38%. Further, whether the learning rate was tuned for both designs, whether the result holds at a second size, and what limits the product of the mixing matrices (§3 and §6).
 
-If you can name for each part of a layer the quantity it limits, you can judge a design that this lecture does not mention.
+**To remember.** If you can name for each part of a layer the quantity it limits, you can judge a design that this lecture does not mention.
 
 ## 10. Limits of the evidence
 
@@ -681,7 +702,7 @@ If you can name for each part of a layer the quantity it limits, you can judge a
 
 Where no source is given, the descriptions of a layer, of number formats, and of the way to test a cause are general knowledge or our own summary. The original papers on residual connections, rotary positions, and SwiGLU were not available to us, so their results are given as later papers report them.
 
-Transfer the mechanisms of this lecture to other models, and measure the sizes of the effects again.
+**To remember.** Transfer the mechanisms of this lecture to other models, and measure the sizes of the effects again.
 
 Table of evidence
 

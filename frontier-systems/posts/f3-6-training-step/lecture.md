@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f3-6-training-step/ · Version 0.5 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Kimi Team 2025 (Kimi K2), Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a batch of tokens becomes a change of the weights, and how the settings of this step are chosen for a large run: the batch size, the learning rate and its schedule, and the optimiser. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the condition behind the square-root rule for the batch size, the length of the run and weight decay, comparisons of optimisers at larger scale, and cheaper matrix updates). Closed boxes hold formulas, tables, and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lectures 1.1 and 3.1, and can be read directly after 3.1.*
+Text in square brackets, such as [Kimi Team 2025 (Kimi K2), Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a batch of tokens becomes a change of the weights, and how the settings of this step are chosen for a large run: the batch size, the learning rate and its schedule, and the optimiser. This lecture builds on Lectures 1.1 and 3.1, and can be read directly after 3.1.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ These settings also determine what a run costs. The compute of a run is the cost
 
 **Outline.** §1 follows one complete update, step by step. §2 asks what a larger batch improves and when it stops paying. §3 explains how a learning rate tuned on a small model is carried over to a large one, and §4 how the rate changes during the run. §5 and §6 treat optimisers that use the structure of a weight matrix, first their principle and then what large runs with Muon required. The lecture builds on Lectures 1.1 and 3.1 and can be read directly after 3.1. Where it mentions experts, it explains them briefly or links to Lecture 3.3.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-An update is a fixed sequence of steps: sum, average, clip, adapt, and move. When two training programs give different results on the same data, compare them after each of these steps.
+**To remember.** An update is a fixed sequence of steps: sum, average, clip, adapt, and move. When two training programs give different results on the same data, compare them after each of these steps.
 
 ## Background: gradients, updates, and hyperparameters
 
@@ -37,7 +36,7 @@ The *batch* is all data of one update. If it does not fit into memory at once, a
 
 The learning rate, its schedule over the run, the weight decay, the batch size, and the scale of the initial weights are *hyperparameters*: they are chosen and not learned. They are usually tuned on a proxy model, a smaller model trained for fewer tokens. Whether its best values also suit the large model is the question of §3.
 
-The gradient gives the direction of a step, the optimiser shapes it, and the learning rate sets its size. All three are fixed before the large run, mostly on small models.
+**To remember.** The gradient gives the direction of a step, the optimiser shapes it, and the learning rate sets its size. All three are fixed before the large run, mostly on small models.
 
 ## 1. One complete update
 
@@ -61,25 +60,33 @@ Not every token of a batch counts in the loss. Padding contains no data, and in 
 
 The loss of the step is the average over all counted tokens, so that each token has the same weight. The correct procedure adds the summed losses, or their gradients, of all parts of the batch, and divides once by the counted tokens of the whole step. Lecture 1.5 §2 derives this for the value of the loss, and Lecture 6.0 §6 shows how the factors are set in a program. Here the question is what a mistake does to the gradient.
 
-**The correct average.** The summed gradient of weight 1 is 9 × 1 from the first micro-batch and 1 × 7 from the second. Divided by 10 tokens, this gives 1.6. The other three follow in the same way: −0.8, 0.8, and 0.4. The loss of the step is 2.4.The gradient of weight 1 and of weight 2 \| Loss: (9 × 2.0 + 1 × 6.0) ÷ 10 = 2.4 \| Weight 1: (9 × 1 + 1 × 7) ÷ 10 = 1.6 \| Weight 2: (9 × (−1.5) + 1 × 5.5) ÷ 10 = −0.8 \| Weight 3: (9 × 0.5 + 1 × 3.5) ÷ 10 = 0.8 \| Gain: (9 × 0.25 + 1 × 1.75) ÷ 10 = 0.4
+**The correct average.** The summed gradient of weight 1 is 9 × 1 from the first micro-batch and 1 × 7 from the second. Divided by 10 tokens, this gives 1.6. The other three follow in the same way: −0.8, 0.8, and 0.4. The loss of the step is 2.4.
 
-**The wrong average.** A program that averages the two averages gives the single token as much weight as the other nine together. The loss is then reported as 4.0, and the gradients are 4, +2, 2, and 1.The average of the two averages \| Loss: (2.0 + 6.0) ÷ 2 = 4.0 \| Weight 1: (1 + 7) ÷ 2 = 4 \| Weight 2: (−1.5 + 5.5) ÷ 2 = +2 \| Weight 3: (0.5 + 3.5) ÷ 2 = 2 \| Gain: (0.25 + 1.75) ÷ 2 = 1 The gradient of weight 2 has changed its sign.
+> **Calculation.** The gradient of weight 1 and of weight 2: Loss: (9 × 2.0 + 1 × 6.0) ÷ 10 = 2.4; Weight 1: (9 × 1 + 1 × 7) ÷ 10 = 1.6; Weight 2: (9 × (−1.5) + 1 × 5.5) ÷ 10 = −0.8; Weight 3: (9 × 0.5 + 1 × 3.5) ÷ 10 = 0.8; Gain: (9 × 0.25 + 1 × 1.75) ÷ 10 = 0.4
+
+**The wrong average.** A program that averages the two averages gives the single token as much weight as the other nine together. The loss is then reported as 4.0, and the gradients are 4, +2, 2, and 1. The gradient of weight 2 has changed its sign.
+
+> **Calculation.** The average of the two averages: Loss: (2.0 + 6.0) ÷ 2 = 4.0; Weight 1: (1 + 7) ÷ 2 = 4; Weight 2: (−1.5 + 5.5) ÷ 2 = +2; Weight 3: (0.5 + 3.5) ÷ 2 = 2; Gain: (0.25 + 1.75) ÷ 2 = 1
 
 The program does not stop, and the wrong loss can still fall during training. The fault often stays hidden in pretraining, where nearly all micro-batches hold equally many counted tokens, and appears when the same program is used for conversations.
 
-Divide the summed gradients by the counted tokens of the whole step, over all micro-batches and accelerators. To test a program, cut one batch into different micro-batches: the gradient must stay the same, apart from rounding.
+**To remember.** Divide the summed gradients by the counted tokens of the whole step, over all micro-batches and accelerators. To test a program, cut one batch into different micro-batches: the gradient must stay the same, apart from rounding.
 
 ### Clipping
 
 Some batches produce a gradient many times larger than usual, which can be a sign of a sensitive model (see Lecture 3.1 §5). Such a gradient would also influence the steps after it. *Gradient clipping* limits it. The program computes the *norm* of the gradient, the square root of the sum of the squares over all parameters of the model. If the norm exceeds a threshold, all gradients are multiplied by the same factor, so that the norm equals the threshold.
 
-In the example the norm is 2, and the threshold is 1. All four gradients are therefore halved, to 0.8, −0.4, 0.4, and 0.2.Norm and clipping \| √(1.6² + 0.8² + 0.8² + 0.4²) = √4 = 2 \| Factor: 1 ÷ 2 = 0.5 \| Clipped: 0.8, −0.4, 0.4, 0.2
+In the example the norm is 2, and the threshold is 1. All four gradients are therefore halved, to 0.8, −0.4, 0.4, and 0.2.
 
-Because the factor is the same for all parameters, the clipped gradient has the direction of the original one. This holds only if the clipping takes place once, after all gradients have been summed. If each micro-batch were clipped separately, the large gradient of the second would be shortened much more than that of the first, and the mixture of the two would change. In the example, weight 1 would receive a smaller gradient than weight 2, and not one twice as large. In the first step Adam would hide this difference, because it uses the sign alone, but the running averages would carry it into the later steps.Clipping each micro-batch before the sum \| Norms: 1.89 for the first micro-batch, 9.72 for the second \| Weight 1: (9 × 1 ÷ 1.89 + 7 ÷ 9.72) ÷ 10 = 0.55 \| Weight 2: (9 × (−1.5) ÷ 1.89 + 5.5 ÷ 9.72) ÷ 10 = −0.66 \| Weight 1 to weight 2: 0.8 to −0.4 when the sum is clipped, 0.55 to −0.66 here
+> **Calculation.** Norm and clipping: √(1.6² + 0.8² + 0.8² + 0.4²) = √4 = 2; Factor: 1 ÷ 2 = 0.5; Clipped: 0.8, −0.4, 0.4, 0.2
+
+Because the factor is the same for all parameters, the clipped gradient has the direction of the original one. This holds only if the clipping takes place once, after all gradients have been summed. If each micro-batch were clipped separately, the large gradient of the second would be shortened much more than that of the first, and the mixture of the two would change. In the example, weight 1 would receive a smaller gradient than weight 2, and not one twice as large. In the first step Adam would hide this difference, because it uses the sign alone, but the running averages would carry it into the later steps.
+
+> **Calculation.** Clipping each micro-batch before the sum: Norms: 1.89 for the first micro-batch, 9.72 for the second; Weight 1: (9 × 1 ÷ 1.89 + 7 ÷ 9.72) ÷ 10 = 0.55; Weight 2: (9 × (−1.5) ÷ 1.89 + 5.5 ÷ 9.72) ÷ 10 = −0.66; Weight 1 to weight 2: 0.8 to −0.4 when the sum is clipped, 0.55 to −0.66 here
 
 Pascanu et al. proposed clipping by the norm for recurrent networks, in which gradients can grow exponentially over many time steps. They suggest choosing the threshold from the average norm over many updates [Pascanu et al. 2012, Section 3.2 Scaling down the gradients]. DeepSeek-V3 states a threshold of 1.0 [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Training Hyper-Parameters’]. A threshold cannot be interpreted without the usual norm of the run: at a usual norm of 0.2, a threshold of 1 acts on rare events only, and at a usual norm of 5 on every step. In the run of Open-1B, a model with an openly recorded training, a threshold of 1.0 acted on only 0.16% of the steps [Donaghy et al. 2026, Section 3.4 Convergence Deep Dive, ‘3.4.2 Gradient behavior, Clipping, and Spike Protocol’] after the beginning.
 
-Clip once, after the gradients of the whole step have been summed and averaged. Record the norm before clipping, because a threshold that acts on almost every step is no longer a safeguard against rare events.
+**To remember.** Clip once, after the gradients of the whole step have been summed and averaged. Record the norm before clipping, because a threshold that acts on almost every step is no longer a safeguard against rare events.
 
 ### The two averages of Adam
 
@@ -89,7 +96,9 @@ The *first average* is that of the gradient. In each step it keeps 90% of its pr
 
 Both averages start at zero, so that in the first steps they are too small. Adam therefore divides each by the share that it has received so far: after one step, the first by 1 − 0.9 = 0.1, and the second by 1 − 0.95 = 0.05. This is the *correction for the start*.
 
-**The first step of weight 1.** The clipped gradient is 0.8. The first average becomes 0.08, and after the correction 0.8. The second becomes 0.032, and after the correction 0.64. The step is 0.8 divided by the root of 0.64, which is exactly 1.The two averages of weight 1 after the first step \| First: 0.9 × 0 + 0.1 × 0.8 = 0.08, corrected 0.08 ÷ (1 − 0.9) = 0.8 \| Second: 0.95 × 0 + 0.05 × 0.8² = 0.032, corrected 0.032 ÷ (1 − 0.95) = 0.64 \| Step: 0.8 ÷ √0.64 = 1 The four parameters give
+**The first step of weight 1.** The clipped gradient is 0.8. The first average becomes 0.08, and after the correction 0.8. The second becomes 0.032, and after the correction 0.64. The step is 0.8 divided by the root of 0.64, which is exactly 1. The four parameters give
+
+> **Calculation.** The two averages of weight 1 after the first step: First: 0.9 × 0 + 0.1 × 0.8 = 0.08, corrected 0.08 ÷ (1 − 0.9) = 0.8; Second: 0.95 × 0 + 0.05 × 0.8² = 0.032, corrected 0.032 ÷ (1 − 0.95) = 0.64; Step: 0.8 ÷ √0.64 = 1
 
 |                               | Weight 1 | Weight 2 | Weight 3 |  Gain |
 |:------------------------------|---------:|---------:|---------:|------:|
@@ -103,17 +112,21 @@ With a learning rate of 0.01, each parameter moves by 0.01 against its gradient.
 
 This is the main property of Adam: the size of the gradient cancels. If all gradients were a thousand times larger, both the average and the root would be a thousand times larger, and the step would be the same. In the authors’ words, the size of a step is approximately bounded by the learning rate [Kingma and Ba 2014, Section 2.1 ADAM'S UPDATE RULE]. Later steps are usually smaller than this bound, because successive gradients disagree, as the folded box below shows. In practice a typical entry is 0.2 to 0.4 of the rate (§6). A weight whose gradients keep their sign moves by nearly the full rate, and one whose gradients change their sign hardly moves.
 
-Two consequences follow for reading a run. First, a constant factor in front of the loss does not change the steps of Adam, apart from its influence on the clipping, whose threshold is fixed. For the same reason clipping does not change the first step of the example. It matters in later steps, where it decides how strongly one unusual gradient counts in the averages. Second, the correction is needed only at the beginning. Without it, the first step of the example would have 0.45 of its size. With 0.999 in place of 0.95, the value that the authors proposed for their tests, it would be about three times too large.The first step without the correction \| With 0.9 and 0.95: 0.1 ÷ √0.05 = 0.45 of the full size \| With 0.9 and 0.999: 0.1 ÷ √0.001 = 3.2 times the full size Kingma and Ba tested the correction on a small autoencoder with a single hidden layer [Kingma and Ba 2014, Section 6.4 EXPERIMENT: BIAS-CORRECTION TERM], where training without it became unstable when the second share was close to 1 [Kingma and Ba 2014, Section 6.4 EXPERIMENT: BIAS-CORRECTION TERM]. Among the texts held for this course, we found no experiment that isolates its effect in a large language model.
+Two consequences follow for reading a run. First, a constant factor in front of the loss does not change the steps of Adam, apart from its influence on the clipping, whose threshold is fixed. For the same reason clipping does not change the first step of the example. It matters in later steps, where it decides how strongly one unusual gradient counts in the averages. Second, the correction is needed only at the beginning. Without it, the first step of the example would have 0.45 of its size. With 0.999 in place of 0.95, the value that the authors proposed for their tests, it would be about three times too large. Kingma and Ba tested the correction on a small autoencoder with a single hidden layer [Kingma and Ba 2014, Section 6.4 EXPERIMENT: BIAS-CORRECTION TERM], where training without it became unstable when the second share was close to 1 [Kingma and Ba 2014, Section 6.4 EXPERIMENT: BIAS-CORRECTION TERM]. Among the texts held for this course, we found no experiment that isolates its effect in a large language model.
+
+> **Calculation.** The first step without the correction: With 0.9 and 0.95: 0.1 ÷ √0.05 = 0.45 of the full size; With 0.9 and 0.999: 0.1 ÷ √0.001 = 3.2 times the full size
 
 One small constant is left out here. Programs add a number such as $10^{-8}$ to the root, so that a weight whose gradient has always been zero does not cause a division by zero.
 
-In Adam the learning rate sets the size of a step, and the gradients set its direction and how much of the rate is used. If all steps are too large, change the learning rate, because Adam cancels a rescaling of the loss.
+**To remember.** In Adam the learning rate sets the size of a step, and the gradients set its direction and how much of the rate is used. If all steps are too large, change the learning rate, because Adam cancels a rescaling of the loss.
 
 ### Weight decay
 
 Weights can grow steadily during a long run, because nothing in the prediction loss limits them. Weight decay pulls each weight towards zero by a small fraction of its value in every step. In AdamW this fraction is the learning rate times a setting that is also called the weight decay. DeepSeek-V3 set it to 0.1.
 
-In the example, the fraction is 0.01 × 0.1 = 0.001. Weight 1 changes by −0.001, weight 2 by +0.002, and weight 3 by −0.0005.The change by weight decay \| Rate × decay = 0.01 × 0.1 = 0.001 \| Weight 1: 0.001 × 1 = 0.001, thus −0.001 \| Weight 2: 0.001 × 2 = 0.002, towards zero, thus +0.002 \| Weight 3: 0.001 × 0.5 = 0.0005, thus −0.0005 The gain has no decay. Together with the step of Adam, the update is complete:
+In the example, the fraction is 0.01 × 0.1 = 0.001. Weight 1 changes by −0.001, weight 2 by +0.002, and weight 3 by −0.0005. The gain has no decay. Together with the step of Adam, the update is complete:
+
+> **Calculation.** The change by weight decay: Rate × decay = 0.01 × 0.1 = 0.001; Weight 1: 0.001 × 1 = 0.001, thus −0.001; Weight 2: 0.001 × 2 = 0.002, towards zero, thus +0.002; Weight 3: 0.001 × 0.5 = 0.0005, thus −0.0005
 
 |                        |  Weight 1 |   Weight 2 |   Weight 3 |     Gain |
 |:-----------------------|----------:|-----------:|-----------:|---------:|
@@ -122,13 +135,15 @@ In the example, the fraction is 0.01 × 0.1 = 0.001. Weight 1 changes by −0.00
 | Change by weight decay |    −0.001 |     +0.002 |    −0.0005 |        0 |
 | **After the update**   | **0.989** | **−1.988** | **0.4895** | **0.99** |
 
-An older form adds the decay to the gradient, before the averages. The two forms are equal for SGD but not for Adam, because the added term is then divided by the root of the second average like the gradient itself. As Loshchilov and Hutter explain, weights with large gradients are then decayed less than others [Loshchilov and Hutter 2017, Section 2 Decoupling the Weight Decay from the Gradient-based Update]. If the second averages stayed at the values of the example, the pull on each unit of weight 3 would be twice that on weight 1.Decay that passes through the second average \| Weight 1, root of the second average 0.8: 0.01 × 0.1 ÷ 0.8 = 0.00125 for each unit of the weight \| Weight 3, root of the second average 0.4: 0.01 × 0.1 ÷ 0.4 = 0.0025, twice as much \| AdamW: 0.01 × 0.1 = 0.001 for both In the very first step, in which the decay also enters the second average, it would even have no effect: the added term does not change any sign, and the first step of Adam depends on the sign alone. AdamW applies the decay outside, so that all weights shrink at the same rate.
+An older form adds the decay to the gradient, before the averages. The two forms are equal for SGD but not for Adam, because the added term is then divided by the root of the second average like the gradient itself. As Loshchilov and Hutter explain, weights with large gradients are then decayed less than others [Loshchilov and Hutter 2017, Section 2 Decoupling the Weight Decay from the Gradient-based Update]. If the second averages stayed at the values of the example, the pull on each unit of weight 3 would be twice that on weight 1. In the very first step, in which the decay also enters the second average, it would even have no effect: the added term does not change any sign, and the first step of Adam depends on the sign alone. AdamW applies the decay outside, so that all weights shrink at the same rate.
+
+> **Calculation.** Decay that passes through the second average: Weight 1, root of the second average 0.8: 0.01 × 0.1 ÷ 0.8 = 0.00125 for each unit of the weight; Weight 3, root of the second average 0.4: 0.01 × 0.1 ÷ 0.4 = 0.0025, twice as much; AdamW: 0.01 × 0.1 = 0.001 for both
 
 The evidence for the separate form comes from images. Its authors reported a 15% lower test error [Loshchilov and Hutter 2017, Section 1 Introduction] than with the older form, on the small images of CIFAR-10 and of a reduced ImageNet. For a language model of 124 million parameters, D’Angelo et al. found the same effect from both forms [D’Angelo et al. 2023, Figure 21 (Appendix 4)]. We found no comparison on a large language model. AdamW is thus the established choice, but its advantage over the older form has not been shown at this scale in the texts held here.
 
 Practice also differs in what is decayed. Many recipes exclude the parameters of normalisation layers, which Bergsma et al. call standard practice [Bergsma et al. 2025, Appendix C Experimental Details]. In the tests of D’Angelo et al., decaying them as well made no difference at a decay of 0.1 and gave a worse result at 0.3 [D’Angelo et al. 2023, Figure 20 (Appendix 4)].
 
-Weight decay acts through the product of learning rate and decay, so that a change of the rate also changes the pull towards zero. State which parameters are decayed when a recipe is compared or copied.
+**To remember.** Weight decay acts through the product of learning rate and decay, so that a change of the rate also changes the pull towards zero. State which parameters are decayed when a recipe is compared or copied.
 
 ### The step as a whole
 
@@ -142,7 +157,7 @@ With the wrong average, weights 1 and 3 and the gain arrive at the same values a
 
 **What it costs.** The update performs a small fixed number of operations for each parameter, whereas the forward and backward passes perform about six for each active weight and each token. With millions of tokens in a batch, its arithmetic is negligible. The norm has a different cost: it requires a sum over all parameters on all accelerators, so that in the usual program none can finish its update before all gradients are known (see Lecture 4.3 §3). For optimisers that treat whole matrices, the arithmetic is no longer negligible (§5, §6).
 
-Store both averages with the weights, and expect the cost of the update to lie in the norm, which needs all gradients at once, and not in the arithmetic of Adam.
+**To remember.** Store both averages with the weights, and expect the cost of the update to lie in the norm, which needs all gradients at once, and not in the arithmetic of Adam.
 
 ### The settings of a real run
 
@@ -158,15 +173,17 @@ The report of DeepSeek-V3 states every value of its update (DeepSeek-AI et al. 2
 | Peak learning rate              | $2.2 \times 10^{-4}$, after a warm-up of 2,000 steps [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Training Hyper-Parameters’]         | size of a step                         |
 | Batch                           | from 3,072 to 15,360 sequences of 4,096 tokens [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Training Hyper-Parameters’] | noise of the gradient, number of steps |
 
-In tokens, the batch grows from 12.6 to 62.9 million.Batch of DeepSeek-V3 in tokens \| 3,072 × 4,096 = 12.6 million at the start \| 15,360 × 4,096 = 62.9 million after 469 billion tokens, 5 times as many §2 asks why it grows, §3 how a rate of this kind is found, and §4 how it falls at the end of the run.
+In tokens, the batch grows from 12.6 to 62.9 million. §2 asks why it grows, §3 how a rate of this kind is found, and §4 how it falls at the end of the run.
 
-When a recipe is copied or compared, ask for the rate and its schedule, the shares of the two averages, the clipping threshold, the decay and what it applies to, and the batch size. A recipe that omits one of them cannot be repeated.
+> **Calculation.** Batch of DeepSeek-V3 in tokens: 3,072 × 4,096 = 12.6 million at the start; 15,360 × 4,096 = 62.9 million after 469 billion tokens, 5 times as many
+
+**To remember.** When a recipe is copied or compared, ask for the rate and its schedule, the shares of the two averages, the clipping threshold, the decay and what it applies to, and the batch size. A recipe that omits one of them cannot be repeated.
 
 Why runs begin with a warm-up
 
 The sources held for this course give observations and no measured single cause. In a study of image classification with SGD, Goyal et al. introduced a gradual warm-up because their rule for large batches failed while the network changed rapidly at the start [Goyal et al. 2017, Section 2.2 Warmup]. For small transformers with AdamW, Wortsman et al. found that a longer warm-up makes the result less sensitive to the learning rate, most clearly for their larger models [Wortsman et al. 2023, Section 3.2 Measuring the effect of other known interventions, ‘3.2.1 Warm-up’]. The need may depend on the optimiser. The team of Marin, a model of 535 billion parameters, writes that a warm-up is not necessary with Muon [Architecture Decisions for Marin 535B-A23B, Linear LR decay], the optimiser of §5, and kept a short one for the stability of its router, the part that assigns tokens to experts.
 
-Begin with a warm-up when the peak rate is high or untested. Its length is a setting of the recipe, and a rate that fails without one may work with one.
+**To remember.** Begin with a warm-up when the peak rate is high or untested. Its length is a setting of the recipe, and a rate that fails without one may work with one.
 
 The update in formulas
 
@@ -184,7 +201,7 @@ $$
 
 The averages start at $m_0 = v_0 = 0$, and $\epsilon$ is the small constant. In the first step, $m_1/(1-\beta_1) = \hat g_1$ and $v_1/(1-\beta_2) = \hat g_1^{\,2}$, so that $u_1$ is the sign of the gradient if $\epsilon$ is neglected. The correction loses its effect as $\beta^{\,t}$ approaches zero. With 0.95 it is 90% complete after about 45 steps, and with 0.999 after about 2,300. The symbols $\beta_1$ and $\beta_2$ are those of Adam’s authors and have nothing to do with the transfer time $\beta$ of Lecture 1.1.
 
-The factor of the clip multiplies all parameters alike, whereas the root of the second average is different for each. The first keeps the direction of the gradient, and the second changes it.
+**To remember.** The factor of the clip multiplies all parameters alike, whereas the root of the second average is different for each. The first keeps the direction of the gradient, and the second changes it.
 
 The second step, with numbers
 
@@ -199,9 +216,11 @@ A second gradient shows what the two averages do when successive steps disagree.
 | Step before the learning rate       |       0.94 |        0.05 |       1.00 |      −0.05 |
 | **After the update**                | **0.9786** | **−1.9865** | **0.4790** | **0.9905** |
 
-Weight 3 again moves by the full rate. The two gradients of weight 2 nearly cancel, and its step is only 5% of the rate.The second step of weight 2 \| First average: 0.9 × (−0.04) + 0.1 × 0.4 = 0.004, corrected 0.004 ÷ (1 − 0.9²) = 0.021 \| Second average: 0.95 × 0.008 + 0.05 × 0.4² = 0.0156, corrected 0.0156 ÷ (1 − 0.95²) = 0.16 \| Step: 0.021 ÷ √0.16 = 0.05 \| New value: −1.988 − 0.01 × 0.05 + 0.001 × 1.988 = −1.9865 Here the clipping of the first step matters. Without it, the first gradient of weight 2 would have been −0.8, twice as large, and would have outweighed the second: its step would be −0.27 in place of +0.05.
+Weight 3 again moves by the full rate. The two gradients of weight 2 nearly cancel, and its step is only 5% of the rate. Here the clipping of the first step matters. Without it, the first gradient of weight 2 would have been −0.8, twice as large, and would have outweighed the second: its step would be −0.27 in place of +0.05.
 
-Weights whose gradients agree move by the full rate, and weights whose gradients alternate hardly move. A single unusual gradient therefore influences the steps after it, which is what clipping limits.
+> **Calculation.** The second step of weight 2: First average: 0.9 × (−0.04) + 0.1 × 0.4 = 0.004, corrected 0.004 ÷ (1 − 0.9²) = 0.021; Second average: 0.95 × 0.008 + 0.05 × 0.4² = 0.0156, corrected 0.0156 ÷ (1 − 0.95²) = 0.16; Step: 0.021 ÷ √0.16 = 0.05; New value: −1.988 − 0.01 × 0.05 + 0.001 × 1.988 = −1.9865
+
+**To remember.** Weights whose gradients agree move by the full rate, and weights whose gradients alternate hardly move. A single unusual gradient therefore influences the steps after it, which is what clipping limits.
 
 What weight decay does when data are read once
 
@@ -211,7 +230,7 @@ Their explanation is the size of a step relative to the weights. Decay keeps the
 
 The case is different when the data are read many times. There a higher decay does limit overfitting, and Lecture 2.3 §2 gives measurements.
 
-Tune weight decay as a setting of the training itself when data are read once, and as a protection against overfitting as well when they are repeated. The first statement rests on a small model.
+**To remember.** Tune weight decay as a setting of the training itself when data are read once, and as a protection against overfitting as well when they are repeated. The first statement rests on a small model.
 
 ## 2. Batch size and gradient noise
 
@@ -225,11 +244,13 @@ The gradient that training would ideally follow is the average over all possible
 
 If the sequences of a batch are drawn independently, the usual rule for averages applies: the typical error of the average falls with the square root of the number of sequences. Doubling the precision therefore requires four times the data.
 
-**An example with invented numbers.** For one weight, let the ideal gradient be 1, and let the gradients of single sequences scatter around it with a standard deviation of 8. A batch of 16 sequences then has a typical error of 2, twice as large as the gradient itself, so that even its sign is often wrong. With 64 sequences the error is 1, with 256 it is 0.5, and with 1,024 it is 0.25.Noise of the average gradient of one weight \| 16 sequences: 8 ÷ √16 = 2 \| 64 sequences: 8 ÷ √64 = 1 \| 256 sequences: 8 ÷ √256 = 0.50 \| 1,024 sequences: 8 ÷ √1,024 = 0.25 \| Equal to the gradient of 1 at (8 ÷ 1)² = 64 sequences
+**An example with invented numbers.** For one weight, let the ideal gradient be 1, and let the gradients of single sequences scatter around it with a standard deviation of 8. A batch of 16 sequences then has a typical error of 2, twice as large as the gradient itself, so that even its sign is often wrong. With 64 sequences the error is 1, with 256 it is 0.5, and with 1,024 it is 0.25.
+
+> **Calculation.** Noise of the average gradient of one weight: 16 sequences: 8 ÷ √16 = 2; 64 sequences: 8 ÷ √64 = 1; 256 sequences: 8 ÷ √256 = 0.50; 1,024 sequences: 8 ÷ √1,024 = 0.25; Equal to the gradient of 1 at (8 ÷ 1)² = 64 sequences
 
 The benefit of a larger batch thus declines. From 16 to 64 sequences, the update changes from mostly noise to a usable estimate. From 256 to 1,024, four times the computation improves a direction that was already known fairly well. The first range ends at the batch at which the error is as large as the gradient, 64 sequences in the example. McCandlish et al. call this quantity, summed over all weights, the *gradient noise scale* (McCandlish et al. 2018). The number of tokens behind a gradient differs between parts of a model: an expert receives only a part of the batch (§3).
 
-Four times the batch halves the noise of the gradient. A larger batch is worth its data only while the noise is large compared with the gradient.
+**To remember.** Four times the batch halves the noise of the gradient. A larger batch is worth its data only while the noise is large compared with the gradient.
 
 ### The critical batch size
 
@@ -243,11 +264,13 @@ The curve has one characteristic point, the critical batch size. There a run nee
 | equal                                |                             2 |                           2 |
 | four times                           |                          1.25 |                           5 |
 
-The first row describes a run that is economical but slow. In the last row, a batch sixteen times larger than in the first makes the run four times shorter and requires four times the data.Steps and data at three batch sizes \| A quarter of the critical size: steps 1 + 1 ÷ 0.25 = 5 times the fewest, data 1 + 0.25 = 1.25 times the least \| The critical size: steps 1 + 1 ÷ 1 = 2 times the fewest, data 1 + 1 = 2 times the least \| Four times: steps 1 + 1 ÷ 4 = 1.25 times the fewest, data 1 + 4 = 5 times the least Which row is best depends on whether time or compute is scarcer.
+The first row describes a run that is economical but slow. In the last row, a batch sixteen times larger than in the first makes the run four times shorter and requires four times the data. Which row is best depends on whether time or compute is scarcer.
+
+> **Calculation.** Steps and data at three batch sizes: A quarter of the critical size: steps 1 + 1 ÷ 0.25 = 5 times the fewest, data 1 + 0.25 = 1.25 times the least; The critical size: steps 1 + 1 ÷ 1 = 2 times the fewest, data 1 + 1 = 2 times the least; Four times: steps 1 + 1 ÷ 4 = 1.25 times the fewest, data 1 + 4 = 5 times the least
 
 The word *critical* is used in a second sense as well. Some studies use it for the largest batch that does not yet worsen the loss at a fixed amount of data. The two definitions describe the same effect but give different numbers, so every published value has to be read with its definition. In the following, the first sense means twice the fewest steps, and the second the largest harmless batch.
 
-Well below the critical batch size, more accelerators shorten a run at little cost in data. Well above it, they mainly consume data. Before two values are compared, establish which of the two definitions each one uses.
+**To remember.** Well below the critical batch size, more accelerators shorten a run at little cost in data. Well above it, they mainly consume data. Before two values are compared, establish which of the two definitions each one uses.
 
 The critical batch size as a formula
 
@@ -265,7 +288,7 @@ $$
 
 The theory behind it treats one step of SGD on a loss that is approximated by a quadratic function. It predicts that the critical batch size is close to the noise scale. In the simplified form that is usually measured, the noise scale is the sum of the variances of all gradient components for a single sequence, divided by the squared norm of the ideal gradient. For the single weight of the example this is $8^2/1^2 = 64$. The simplified form assumes that the loss is equally curved in all directions, which its authors themselves call unrealistic [McCandlish et al. 2018, Section 2.2 Gradients, Batches, and the Gradient Noise Scale, ‘Implications and Simplific…].
 
-The relation between steps and data was observed in many experiments. The prediction of its critical point from the noise requires further assumptions, so that the first can hold where the second fails.
+**To remember.** The relation between steps and data was observed in many experiments. The prediction of its critical point from the noise requires further assumptions, so that the first can hold where the second fails.
 
 ### Measurements on language models
 
@@ -283,9 +306,11 @@ On two points the studies agree. Within the range that each of them tested, the 
 
 Merrill et al. instead measure the size directly, with short runs that start from a checkpoint and differ in their batch (box below).
 
-The batch of Kimi K2, 67 million tokens, is four times the level that Merrill et al. measured, and the final batch of DeepSeek-V3 almost four times.The plateau in tokens, and two large runs \| 4,096 documents × 4,096 tokens = 16.8 million \| Kimi K2: 67 ÷ 16.8 = 4.0 times as many \| DeepSeek-V3: 15,360 ÷ 4,096 sequences of equal length = 3.75 times This is no contradiction. The two runs used more than twenty times the 600 billion tokens that the study planned for a run, their models are far larger and contain experts, and Kimi K2 uses another optimiser. Each of these differences can move the critical size. The comparison shows how far present runs lie outside the range that has been measured.
+The batch of Kimi K2, 67 million tokens, is four times the level that Merrill et al. measured, and the final batch of DeepSeek-V3 almost four times. This is no contradiction. The two runs used more than twenty times the 600 billion tokens that the study planned for a run, their models are far larger and contain experts, and Kimi K2 uses another optimiser. Each of these differences can move the critical size. The comparison shows how far present runs lie outside the range that has been measured.
 
-Measure the useful batch size with short runs from a checkpoint of the planned model, or of a smaller one with the same optimiser. Do not rely on the gradient noise alone: it agreed roughly with the measured size in two studies, and was far too low in a third.
+> **Calculation.** The plateau in tokens, and two large runs: 4,096 documents × 4,096 tokens = 16.8 million; Kimi K2: 67 ÷ 16.8 = 4.0 times as many; DeepSeek-V3: 15,360 ÷ 4,096 sequences of equal length = 3.75 times
+
+**To remember.** Measure the useful batch size with short runs from a checkpoint of the planned model, or of a smaller one with the same optimiser. Do not rely on the gradient noise alone: it agreed roughly with the measured size in two studies, and was far too low in a third.
 
 Measuring the useful batch with short runs
 
@@ -293,7 +318,7 @@ The procedure of Merrill et al. can be repeated for other models. From one check
 
 The authors chose 2 billion tokens for each short run [Merrill et al. 2025, Section 3.1 Method, ‘Implementation Details’] and a tolerance of 0.01 in the loss [Merrill et al. 2025, Section 3.1 Method, ‘Implementation Details’]. They leave open how strongly the result depends on the length of the short runs [Merrill et al. 2025, Section 5 Conclusion]. The learning rate has to be adapted for each batch, which the last part of this section treats.
 
-Repeat the measurement at several points of the run, because the useful size changes, and report the length of the short runs and the tolerance with the result.
+**To remember.** Repeat the measurement at several points of the run, because the useful size changes, and report the length of the short runs and the tolerance with the result.
 
 ### A batch that grows during the run
 
@@ -307,9 +332,15 @@ Whether a growing batch is an advantage depends on what it is compared with. Com
 | Qwen (Qiu et al. 2026c)              | expert model with 10.8 billion parameters, Muon, 4 trillion tokens                                        | not tested with the initial size. A constant batch of half the final size, with a learning rate chosen for it, ended 0.007 higher than the large one [Qiu et al. 2026c, Section 3.2 Hyperparameter Scaling, ‘Batch Size at a Large Token Budget’] | 18.8% more steps [Qiu et al. 2026c, Section 3.2 Hyperparameter Scaling, ‘Batch-Size Warmup Is No Longer Necessary’], final loss about 0.0003 higher, no larger than the difference between repeated runs [Qiu et al. 2026c, Section 3.2 Hyperparameter Scaling, ‘Batch-Size Warmup Is No Longer Necessary’] |
 | Sakip et al. (Sakip et al. 2026)     | 3 to 32 billion parameters, AdamW, at most 0.33 billion tokens, fixed division of the model over the GPUs | a constant batch of 32 sequences learned most from each token [Sakip et al. 2026, 6.2. End-to-End Convergence] at 3 billion parameters                                                                                                            | the faster of two growing runs against the *fastest* constant batch: less time to the last target loss at 3 and 7 billion parameters, slightly more at 13 billion. At 32 billion, no constant batch reached this loss                                                                                       |
 
-The numbers of steps in the first two rows do not contradict each other, since they refer to different baselines.Steps with a growing batch \| A batch of 1,024 documents of 4,096 tokens: 4.19 million tokens \| Fixed: 658 billion ÷ 4.19 million = 157,000 steps \| Growing: 168 billion ÷ 4.19 million + 335 billion ÷ 8.39 million + 155 billion ÷ 16.8 million = 89,000 steps \| Saved: 1 − 89 ÷ 157 = 43%Steps of the growing batch against the constant large one \| Constant large batch: 658 billion ÷ 16.8 million = 39,000 steps \| Growing batch: 89,000 steps, 2.3 times as many The tests differ in what the small beginning did for the model. With Adam, in the test of Merrill et al., it seems to have helped slightly in comparison with the large batch: the final loss was lower, though by less than 0.01, the difference that the authors tolerate when they measure the useful batch, and the result on later tasks was better as well (our reading).Differences after the final decay \| Growing against constant small: 2.5486 − 2.5433 = 0.0053 \| Growing against constant large: 2.5506 − 2.5433 = 0.0073 \| Later tasks: 1.0076 for the growing batch, 0.9999 for the small, and 1.0193 for the large one With Muon, in the test of Qwen, it did not help. The log of nanochat, a small open training program that also uses Muon, by contrast reports small gains [nanochat, experiment log, One more thing (batch size ramp)] from a growing batch, without numbers, and the change was not kept because of the additional code. The optimiser may be the reason why the first two tests differ, because Muon kept its quality at batches at which AdamW became worse, in a study that did not retune all settings of AdamW (§5). The model and the length of the run differ as well, so that the cause is not known.
+The numbers of steps in the first two rows do not contradict each other, since they refer to different baselines. The tests differ in what the small beginning did for the model. With Adam, in the test of Merrill et al., it seems to have helped slightly in comparison with the large batch: the final loss was lower, though by less than 0.01, the difference that the authors tolerate when they measure the useful batch, and the result on later tasks was better as well (our reading). With Muon, in the test of Qwen, it did not help. The log of nanochat, a small open training program that also uses Muon, by contrast reports small gains [nanochat, experiment log, One more thing (batch size ramp)] from a growing batch, without numbers, and the change was not kept because of the additional code. The optimiser may be the reason why the first two tests differ, because Muon kept its quality at batches at which AdamW became worse, in a study that did not retune all settings of AdamW (§5). The model and the length of the run differ as well, so that the cause is not known.
 
-A growing batch saves steps against a constant small batch, and costs steps against a constant large one. Compare it with both, using the planned optimiser, and choose it over the large batch only if the final model is better.
+> **Calculation.** Steps with a growing batch: A batch of 1,024 documents of 4,096 tokens: 4.19 million tokens; Fixed: 658 billion ÷ 4.19 million = 157,000 steps; Growing: 168 billion ÷ 4.19 million + 335 billion ÷ 8.39 million + 155 billion ÷ 16.8 million = 89,000 steps; Saved: 1 − 89 ÷ 157 = 43%
+
+> **Calculation.** Steps of the growing batch against the constant large one: Constant large batch: 658 billion ÷ 16.8 million = 39,000 steps; Growing batch: 89,000 steps, 2.3 times as many
+
+> **Calculation.** Differences after the final decay: Growing against constant small: 2.5486 − 2.5433 = 0.0053; Growing against constant large: 2.5506 − 2.5433 = 0.0073; Later tasks: 1.0076 for the growing batch, 0.9999 for the small, and 1.0193 for the large one
+
+**To remember.** A growing batch saves steps against a constant small batch, and costs steps against a constant large one. Compare it with both, using the planned optimiser, and choose it over the large batch only if the final model is better.
 
 The three tests, and how two teams chose the growth
 
@@ -317,11 +348,13 @@ The three tests, and how two teams chose the growth
 
 *Qwen* enlarged the batch in equal parts from 6.3 to 25.2 million tokens, which it reached after 524 billion tokens [Qiu et al. 2026c, Section 3.2 Hyperparameter Scaling, ‘Batch-Size Warmup Is No Longer Necessary’], once with the unchanged peak rate and once with a lower one.
 
-*Sakip et al.* let the noise of the gradient decide when to enlarge the batch, after multiplying it by a factor of 2 that they chose themselves [Sakip et al. 2026, 6.1. Experimental Setup, ‘GNS estimation’], and which in their own words only partially corrects the gap [Sakip et al. 2026, 6.6. GNS Validation] to the critical size. The noise thus indicated when to enlarge the batch, but not the size itself. With the division of the model over the GPUs held fixed, the better of two growing runs needed 59.0 minutes to the last target loss at 3 billion parameters, against 67.3 for the fastest constant batch [Sakip et al. 2026, Table 1].Time to the last target loss, growing against the fastest constant batch \| 3B: 59.0 ÷ 67.3 minutes = 0.88, or 12% less \| 7B: 71.6 ÷ 77.2 = 0.93, or 7% less \| 13B: 88.9 ÷ 86.7 = 1.03, or 3% more \| 32B: 85.7 minutes, and no constant batch reached this loss At 3 and 7 billion parameters, the slower of the two growing runs needed more time than the fastest constant batch. The method that the authors propose also changes the division over the GPUs when the batch grows. With it, the growing batch was at least about as fast as the best run without it [Sakip et al. 2026, 6.2. End-to-End Convergence] at every target, and the fastest at the last one for all four models. These times therefore also depend on how fast the machine processes each batch, and runs of at most 0.33 billion tokens show only the very beginning of a large run (Sakip et al. 2026).
+*Sakip et al.* let the noise of the gradient decide when to enlarge the batch, after multiplying it by a factor of 2 that they chose themselves [Sakip et al. 2026, 6.1. Experimental Setup, ‘GNS estimation’], and which in their own words only partially corrects the gap [Sakip et al. 2026, 6.6. GNS Validation] to the critical size. The noise thus indicated when to enlarge the batch, but not the size itself. With the division of the model over the GPUs held fixed, the better of two growing runs needed 59.0 minutes to the last target loss at 3 billion parameters, against 67.3 for the fastest constant batch [Sakip et al. 2026, Table 1]. At 3 and 7 billion parameters, the slower of the two growing runs needed more time than the fastest constant batch. The method that the authors propose also changes the division over the GPUs when the batch grows. With it, the growing batch was at least about as fast as the best run without it [Sakip et al. 2026, 6.2. End-to-End Convergence] at every target, and the fastest at the last one for all four models. These times therefore also depend on how fast the machine processes each batch, and runs of at most 0.33 billion tokens show only the very beginning of a large run (Sakip et al. 2026).
+
+> **Calculation.** Time to the last target loss, growing against the fastest constant batch: 3B: 59.0 ÷ 67.3 minutes = 0.88, or 12% less; 7B: 71.6 ÷ 77.2 = 0.93, or 7% less; 13B: 88.9 ÷ 86.7 = 1.03, or 3% more; 32B: 85.7 minutes, and no constant batch reached this loss
 
 Two teams of large runs state how they chose the growth. MiniMax-01, with 456 billion parameters and AdamW, went from 16 to 128 million tokens. Its team fitted the critical batch size as a function of the loss on small models and doubled the batch when the corresponding loss was reached [MiniMax et al. 2025a, Section 4.2 Training Strategy]. The team of Mistral Large 4, a model with one trillion parameters, 52 billion of them active [Mistral Large 4, Abstract], also uses AdamW and predicts the best batch by a law fitted to smaller models. It found a growth from a quarter to twice the predicted batch best for the model [Mistral Large 4, Section 2.3.1 Batch size ramp-up]. It nevertheless chose one to four times the predicted batch, because large batches made better use of its machine [Mistral Large 4, Section 2.3.1 Batch size ramp-up]. The report gives no numbers for this comparison.
 
-A schedule for the batch is a compromise between the tokens and the time that a run needs. When a report gives one, look for the baseline, the measure, and the learning rate at each size.
+**To remember.** A schedule for the batch is a compromise between the tokens and the time that a run needs. When a report gives one, look for the baseline, the measure, and the learning rate at each size.
 
 ### Learning rate and batch size
 
@@ -329,11 +362,13 @@ A larger batch gives a more reliable direction, which permits a larger step. Whe
 
 For SGD, the simplest rule is linear: twice the batch, twice the rate. Goyal et al. introduced it for image classification [Goyal et al. 2017, Section 2.1 Learning Rates for Large Minibatches]. For Adam, Malladi et al. derived a square root instead [Malladi et al. 2022, Abstract]. The reason lies in the second average of §1. When the noise dominates, the root of this average measures mainly the noise, and Adam divides by it. Four times the batch halves the noise, so that Adam already doubles the relative weight of the ideal gradient by itself. Doubling the rate as well keeps the progress for each token the same. They tested the rule on images, a RoBERTa model, and a small GPT (Malladi et al. 2022). In its complete form it also shortens the memory of the two averages [Malladi et al. 2022, Section 5 Square Root Scaling Rule] in proportion to the batch.
 
-**An example.** A recipe has been tuned at a rate of $2 \times 10^{-4}$, and the batch is enlarged fourfold. The square root suggests $4 \times 10^{-4}$, and the linear rule $8 \times 10^{-4}$.Learning rate for four times the batch \| Square root: 2 × 10⁻⁴ × √4 = 4 × 10⁻⁴ \| Linear: 2 × 10⁻⁴ × 4 = 8 × 10⁻⁴ The two differ by a factor of two after a single change of this size.
+**An example.** A recipe has been tuned at a rate of $2 \times 10^{-4}$, and the batch is enlarged fourfold. The square root suggests $4 \times 10^{-4}$, and the linear rule $8 \times 10^{-4}$. The two differ by a factor of two after a single change of this size.
+
+> **Calculation.** Learning rate for four times the batch: Square root: 2 × 10⁻⁴ × √4 = 4 × 10⁻⁴; Linear: 2 × 10⁻⁴ × 4 = 8 × 10⁻⁴
 
 Experiments support neither rule in general. With Adam, the evidence is thin. McCandlish et al. found that with Adam the best rate grows with an exponent between 0.5 and 1.0, depending on the task, and then becomes roughly constant [McCandlish et al. 2018, Section 3.1 Quantities Measured]. Shallue et al. tuned the rate separately for each batch size in 35 combinations of model, data, and training algorithm, all of them SGD with or without momentum and none with Adam. It did not always follow a linear or a square-root rule, and in some cases it even decreased [Shallue et al. 2018, Section 4.7 The Best Learning Rate and Momentum Vary with Batch Size]. Both studies used small networks. In a mixture of experts with 23 billion parameters trained with AdamW, Tao et al. raised the rate with the square root at each increase of the batch, and still saw the course of the loss change at the later increases [Tao et al. 2026, Section 16.3 An Empirical Exponent of 0.53 Smoothed Batch Transitions in Internal Tuning]. An exponent of 0.53 in place of 0.5 [Tao et al. 2026, Section 16.3 An Empirical Exponent of 0.53 Smoothed Batch Transitions in Internal Tuning] removed this more often in their tests. The correction is small, because at a doubled batch it raises the rate by only about 2% more than the square root [Tao et al. 2026, Section 16.3 An Empirical Exponent of 0.53 Smoothed Batch Transitions in Internal Tuning]. In this run the square root was therefore a good approximation (our reading) (Tao et al. 2026). DeepSeek-V3 followed neither rule: it kept its rate constant after the warm-up of 2,000 steps [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Training Hyper-Parameters’], while its batch was still growing.
 
-With Adam, multiply the rate by the square root of the change in batch size to obtain the centre of a search, and then test values below and above it. The batch size and the rate form one setting and should be tuned together.
+**To remember.** With Adam, multiply the rate by the square root of the change in batch size to obtain the centre of a search, and then test values below and above it. The batch size and the rate form one setting and should be tuned together.
 
 #### The condition behind the square-root rule (research level)
 
@@ -351,11 +386,13 @@ Mlodozeniec et al. extend the condition to AdamW. In their rule [Mlodozeniec et 
 
 Consider one weight matrix that maps a vector of width $h$ to an output. Under Adam every entry of the matrix moves by about the learning rate in each step, whatever the size of its gradient (§1). One output is a sum over the $h$ inputs. Because the gradient is built from these same inputs, the changes of the entries point the same way as the inputs, and their effects on the output largely add up instead of cancelling. The change of the output therefore grows about in proportion to $h$.
 
-**An example.** The following calculation gives an upper bound, because it assumes that every entry moves by the full learning rate and that all effects add up. Take inputs and outputs of size about 1 and a learning rate of 0.001. At width 256 one step then changes an output by about 0.26, a quarter of its size, and at width 4,096 by about 4.1, sixteen times as much and several times the output itself. Real steps are smaller, but the ratio between the widths remains about the same. Dividing the learning rate of the wider matrix by 16 restores the change.Upper bound of the change of an output in one step \| Width 256: 256 × 0.001 = 0.26 \| Width 4,096: 4,096 × 0.001 = 4.1, 16 times as much \| Corrected learning rate: 0.001 × 256 ÷ 4,096 = 6.25 × 10⁻⁵, which gives 0.26 again A learning rate tuned on the narrow model is thus far too large for the wide one, and a run that uses it may diverge.
+**An example.** The following calculation gives an upper bound, because it assumes that every entry moves by the full learning rate and that all effects add up. Take inputs and outputs of size about 1 and a learning rate of 0.001. At width 256 one step then changes an output by about 0.26, a quarter of its size, and at width 4,096 by about 4.1, sixteen times as much and several times the output itself. Real steps are smaller, but the ratio between the widths remains about the same. Dividing the learning rate of the wider matrix by 16 restores the change. A learning rate tuned on the narrow model is thus far too large for the wide one, and a run that uses it may diverge.
+
+> **Calculation.** Upper bound of the change of an output in one step: Width 256: 256 × 0.001 = 0.26; Width 4,096: 4,096 × 0.001 = 4.1, 16 times as much; Corrected learning rate: 0.001 × 256 ÷ 4,096 = 6.25 × 10⁻⁵, which gives 0.26 again
 
 Yang et al. observed this in transformers: with the usual initialisation and one learning rate for all weights, the best learning rate changed with the width, whereas it stayed the same under their own rules [Yang et al. 2022, Section 1 Introduction].
 
-The same learning rate moves the outputs of a wider layer more. A value tuned on a narrow model cannot be copied to a wide one without a rule.
+**To remember.** The same learning rate moves the outputs of a wider layer more. A value tuned on a narrow model cannot be copied to a wide one without a rule.
 
 ### Rules that keep it constant
 
@@ -365,27 +402,33 @@ The rules have limits. They do not cover the settings that prevent overfitting, 
 
 Depth needs a rule of its own, because with more layers the sum of their changes to the residual stream grows. One such rule, CompleteP, is described in the box below.
 
-Scale each kind of weight by its own rule for width and depth, tune at a sufficient minimum size, and tune the settings against overfitting, such as weight decay, separately.
+**To remember.** Scale each kind of weight by its own rule for width and depth, tune at a sufficient minimum size, and tune the settings against overfitting, such as weight decay, separately.
 
 ### What experts change
 
 The rules of µP assume layers in which every weight sees every token. Jiang et al. point out that an expert sees only the active share of the tokens of a batch, whereas attention and the router, which assigns tokens to experts, see all of them [Jiang et al. 2026a, Section 3.2 Scaling that preserves sparsity versus topK], so that settings should not be expected to transfer across different shares.
 
-In Kimi K2 a batch holds about 67 million tokens. If the load is even, each of the 384 experts of a layer receives about 1.4 million of them.Tokens for one expert of Kimi K2 in one step \| 67 million × 8 ÷ 384 = 1.4 million \| Against all tokens of the batch: 67 ÷ 1.4 = 48 times fewer An expert’s gradient thus averages over 48 times fewer tokens than that of an attention matrix, and can be expected to be noisier (our reasoning).
+In Kimi K2 a batch holds about 67 million tokens. If the load is even, each of the 384 experts of a layer receives about 1.4 million of them. An expert’s gradient thus averages over 48 times fewer tokens than that of an attention matrix, and can be expected to be noisier (our reasoning).
+
+> **Calculation.** Tokens for one expert of Kimi K2 in one step: 67 million × 8 ÷ 384 = 1.4 million; Against all tokens of the batch: 67 ÷ 1.4 = 48 times fewer
 
 Two studies give the conditions under which the rules still hold. Małasnicki et al. derive a µP for expert layers, in which the experts are scaled like hidden matrices and the router like an output layer [Małaśnicki et al. 2025, Section 3.4 Derivation, ‘3.4.2 Optimizer step’]. The learning rate then transfers across width. A larger number of experts shifted it only slightly [Małaśnicki et al. 2025, Section 4.4 Scaling other MoE dimensions], but a change of granularity, the division of the same feed-forward capacity into more and smaller experts, broke the transfer [Małaśnicki et al. 2025, Section 4.4 Scaling other MoE dimensions]. Jiang et al. keep the share of active experts fixed, add rules for the number and the size of the experts, and report reliable transfer from 51M to 2B total parameters at a fixed token budget [Jiang et al. 2026a, Abstract].
 
-Give the small model the same active share as the large one, and experts of the same size relative to the width. Where this is not possible, use a parameterisation with a rule for them, or tune both as well.
+**To remember.** Give the small model the same active share as the large one, and experts of the same size relative to the width. Where this is not possible, use a parameterisation with a rule for them, or tune both as well.
 
 ### Fitting the best value
 
-The alternative to a rule is to measure how the best value moves. Many small runs find the best learning rate at each size, and a fitted power law extends it to the large model. Tian et al. did this for sparse models with 1,800 runs of up to 6B parameters, and found that the best learning rate and batch size change with the active share, in a way that neither the total nor the active parameters explain alone [Tian et al. 2026, Abstract]. Their law, $\eta^{*}=0.8343\,C^{-0.1385}A^{0.1361}$ [Tian et al. 2026, Table 4], contains the training compute $C$ and the active share $A$. At equal compute, halving the active share lowers the predicted rate by 9%.Half the active share in the fitted law \| At equal compute: 0.5^0.1361 = 0.91, or 9% lower
+The alternative to a rule is to measure how the best value moves. Many small runs find the best learning rate at each size, and a fitted power law extends it to the large model. Tian et al. did this for sparse models with 1,800 runs of up to 6B parameters, and found that the best learning rate and batch size change with the active share, in a way that neither the total nor the active parameters explain alone [Tian et al. 2026, Abstract]. Their law, $\eta^{*}=0.8343\,C^{-0.1385}A^{0.1361}$ [Tian et al. 2026, Table 4], contains the training compute $C$ and the active share $A$. At equal compute, halving the active share lowers the predicted rate by 9%.
 
-Li et al. fitted a law of this kind, the *Step Law*, to more than 3,700 runs, among them dense models of 0.2 to 1.1 billion parameters (Li et al. 2025g). In their law the best learning rate falls with the size of the model and rises with the number of training tokens, whereas the best batch size depends on the tokens alone [Li et al. 2025g, Abstract]. For ten times the data it is about 3.7 times as large.Best batch for ten times the data \| 10^0.571 = 3.7 Here the *best* batch is the one with the lowest loss at a given amount of data, a third quantity beside the two critical sizes of §2. A smaller batch than the best one then gives a higher loss, although by the usual description of §2 it should only cost time. Porian et al. also found a best batch size, below which the result becomes worse [Porian et al. 2024, Section 3.5 Correcting batch size, learning rate and β 2 beta2] for models of 5 to 108 million parameters, and add that the settings of the optimiser may need further tuning [Porian et al. 2024, Section 3.5 Correcting batch size, learning rate and β 2 beta2].
+> **Calculation.** Half the active share in the fitted law: At equal compute: 0.5^0.1361 = 0.91, or 9% lower
+
+Li et al. fitted a law of this kind, the *Step Law*, to more than 3,700 runs, among them dense models of 0.2 to 1.1 billion parameters (Li et al. 2025g). In their law the best learning rate falls with the size of the model and rises with the number of training tokens, whereas the best batch size depends on the tokens alone [Li et al. 2025g, Abstract]. For ten times the data it is about 3.7 times as large. Here the *best* batch is the one with the lowest loss at a given amount of data, a third quantity beside the two critical sizes of §2. A smaller batch than the best one then gives a higher loss, although by the usual description of §2 it should only cost time. Porian et al. also found a best batch size, below which the result becomes worse [Porian et al. 2024, Section 3.5 Correcting batch size, learning rate and β 2 beta2] for models of 5 to 108 million parameters, and add that the settings of the optimiser may need further tuning [Porian et al. 2024, Section 3.5 Correcting batch size, learning rate and β 2 beta2].
+
+> **Calculation.** Best batch for ten times the data: 10^0.571 = 3.7
 
 The two studies disagree on experts. Li et al. report that their law holds for dense and sparse models alike [Li et al. 2025g, Section 1 Introduction], and tested its prediction on an expert model of 6.5B parameters. Tian et al. find that the active share matters. Neither law has been tested near the size of the running examples in these papers, so that a value extrapolated from them to such a model would be a guess.
 
-A fitted law describes the architecture, optimiser, and data on which it was fitted. Do not assume that it still holds when one of them changes.
+**To remember.** A fitted law describes the architecture, optimiser, and data on which it was fitted. Do not assume that it still holds when one of them changes.
 
 The rules in detail
 
@@ -395,13 +438,13 @@ The rules for depth multiply the contribution of each layer to the residual stre
 
 Dey et al. argue against 1/2, because the residual blocks then become linear in the limit of infinitely many layers [Dey et al. 2025, Section 6 Desiderata for Hyperparameter Transfer, ‘Complete Feature Learning’], and extend the rules to the learning rates of biases and normalisation layers, and to AdamW’s weight decay and $\epsilon$ [Dey et al. 2025, Section 1 Introduction]. With $\alpha_L = 1$ the learning rate of the hidden matrices, $\eta_0\,(h_0/h)\,(L/L_0)^{\alpha_L - 1}$, no longer depends on the depth.
 
-µP divides the learning rate of hidden matrices by the growth of the width. CompleteP adds a scale for each layer so that the same rate also suits more layers.
+**To remember.** µP divides the learning rate of hidden matrices by the growth of the width. CompleteP adds a scale for each layer so that the same rate also suits more layers.
 
 Fitted rates tested on large models
 
 Two teams tested a fitted rate on a large model. Qwen fitted a law for a new architecture with Muon and compared it on a model of 156B parameters, of which 7B are active, with its previous recipe, which also used a smaller batch [Qiu et al. 2026c, Section 3.2 Hyperparameter Scaling, ‘Learning Rate at a Larger Model Scale’]. The previous recipe ended $7.8\times 10^{-3}$ above the predicted optimum in loss, and four settings near the prediction ended within $7\times 10^{-4}$ of each other [Qiu et al. 2026c, Section 3.2 Hyperparameter Scaling, ‘Learning Rate at a Larger Model Scale’]. Kim et al. combined both routes for a model of 155B: a µP across width, then a fit across the number of tokens. Their only test at full size is one stable run, because sweeps that would verify the rate are computationally infeasible [Kim et al. 2026g, Section 5 Conclusion]. The reports of DeepSeek-V3 and Kimi K2 do not say how their learning rates were chosen, so neither can be cited as an example of µP or of a fitted law.
 
-A fitted rate has been checked at full size against one earlier recipe, and otherwise only by the stability of a single run.
+**To remember.** A fitted rate has been checked at full size against one earlier recipe, and otherwise only by the stability of a single run.
 
 #### Length of the run and weight decay (research level)
 
@@ -419,7 +462,7 @@ Weight decay has a scale of its own. Bergsma et al. express it as a time scale i
 
 The cosine schedule lowers the rate after the warm-up along half a period of a cosine, from its peak at the start to a minimum at a chosen last step. The last step is fixed when the run starts, and the schedule is best only if the run ends there. Hoffmann et al. found that a schedule longer than the run by more than 25% noticeably degrades the result [Hoffmann et al. 2022, D.1 Approach 1: Fixing model sizes and varying training sequences]. In a sweep on a small model, a schedule that ended before the run was not optimal either [Hu et al. 2024a, Section 4.1 Analysing Cosine LRS].
 
-A cosine schedule has to know the end of the run. In two studies, a run that stopped earlier or went on longer than its schedule lost quality.
+**To remember.** A cosine schedule has to know the end of the run. In two studies, a run that stopped earlier or went on longer than its schedule lost quality.
 
 ### A constant phase with a late decay
 
@@ -427,27 +470,31 @@ The alternative keeps the rate constant after the warm-up and lowers it only in 
 
 The gain is freedom. Any checkpoint of the constant phase can be finished by a decay, and the run can go on from the checkpoint before the decay at the high rate [Hu et al. 2024a, Section 4.3 Experiments], so that one run yields models for several lengths. The checkpoints of the constant phase have to be kept for this.
 
-Both models use a long constant phase and a late decay. Kimi K2 held $2 \times 10^{-4}$ for 10T tokens and then decayed it to a tenth over 5.5T [Kimi Team 2025 (Kimi K2), Section 2.5 Training recipe]. DeepSeek-V3 held $2.2 \times 10^{-4}$ for 10T tokens and decayed it to a tenth over 4.3T [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Training Hyper-Parameters’], followed by two constant steps over the last 500B tokens. The decay takes 35% of the run of Kimi K2 and 29% of that of DeepSeek-V3, more than the 10 to 20% that the small studies found sufficient.Share of the run in which the learning rate falls \| Kimi K2: 5.5 ÷ 15.5 trillion = 35% \| DeepSeek-V3: 4.3 ÷ 14.8 trillion = 29%, or 32% with its last constant steps
+Both models use a long constant phase and a late decay. Kimi K2 held $2 \times 10^{-4}$ for 10T tokens and then decayed it to a tenth over 5.5T [Kimi Team 2025 (Kimi K2), Section 2.5 Training recipe]. DeepSeek-V3 held $2.2 \times 10^{-4}$ for 10T tokens and decayed it to a tenth over 4.3T [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Training Hyper-Parameters’], followed by two constant steps over the last 500B tokens. The decay takes 35% of the run of Kimi K2 and 29% of that of DeepSeek-V3, more than the 10 to 20% that the small studies found sufficient.
 
-A constant rate with a late decay lets any checkpoint of the constant phase become a finished model, so the length of the run can still be changed.
+> **Calculation.** Share of the run in which the learning rate falls: Kimi K2: 5.5 ÷ 15.5 trillion = 35%; DeepSeek-V3: 4.3 ÷ 14.8 trillion = 29%, or 32% with its last constant steps
+
+**To remember.** A constant rate with a late decay lets any checkpoint of the constant phase become a finished model, so the length of the run can still be changed.
 
 ### Why a late decay suffices
 
 A high rate held for most of the run might seem to waste progress that a falling rate would have made. A fitted formula describes why it need not.
 
-Tissue et al. fitted a formula, the *annealing law*, which predicts the loss at each step from two sums. The first, $S_1$, is the area under the curve of the learning rate [Tissue et al. 2024, Section 3.1 Similarity between Learning Rate, Gradient Norm, and Loss, ‘Training Discount…], the sum of all rates so far, and stands for progress. The second, $S_2$, adds up past reductions of the rate with a slowly fading memory, and gives the additional reduction of the loss during the decay [Tissue et al. 2024, Abstract]. A constant rate has the largest $S_1$ and no $S_2$. A cosine schedule earns $S_2$ but loses half of $S_1$, whereas a decay over the last fifth of a run loses only a tenth.Sum of the learning rates, as a share of a constant schedule \| Cosine to zero: 50% \| Constant for 80% of the steps, then linear to zero: 80% + 20% ÷ 2 = 90%
+Tissue et al. fitted a formula, the *annealing law*, which predicts the loss at each step from two sums. The first, $S_1$, is the area under the curve of the learning rate [Tissue et al. 2024, Section 3.1 Similarity between Learning Rate, Gradient Norm, and Loss, ‘Training Discount…], the sum of all rates so far, and stands for progress. The second, $S_2$, adds up past reductions of the rate with a slowly fading memory, and gives the additional reduction of the loss during the decay [Tissue et al. 2024, Abstract]. A constant rate has the largest $S_1$ and no $S_2$. A cosine schedule earns $S_2$ but loses half of $S_1$, whereas a decay over the last fifth of a run loses only a tenth.
+
+> **Calculation.** Sum of the learning rates, as a share of a constant schedule: Cosine to zero: 50%; Constant for 80% of the steps, then linear to zero: 80% + 20% ÷ 2 = 90%
 
 The constants were fitted on runs of 20,000 steps [Scaling Law with Learning Rate Annealing, Section 1 Introduction] of one model of 594M parameters. The authors then tested the law on four other schedules, among them a late decay over 20% of the run, in runs of 60,000 steps [Tissue et al. 2024, Section 3.4 Experiments, ‘Fitting and Prediction Results’]. It was wrong by 0.2% on average at best [Tissue et al. 2024, Section 3.4 Experiments, ‘Fitting and Prediction Results’], and it predicts a decay over about 10% to 20% of the run as the best [Tissue et al. 2024, Section 4.5 Determining Optimal Annealing Ratio of WSD LRS]. Figure 2 applies it to 60,000 steps, where the two schedules differ visibly. The curves are our calculation with the published constants. They show what the law implies for these schedules, and not measured runs.
 
 **Figure 2.** In the annealing law, a late decay (shaded) brings the loss below that of a cosine schedule, although it was higher when the decay began. *Try:* a decay over 2% of the run, which leaves almost no advantage, and one over 60%. *Simplified:* these are predictions, not measured runs. The law was fitted to runs of 20,000 steps of one model at one peak rate, and its authors tested it at 60,000 steps with other schedules. Warm-up and the losses of the first tenth are not drawn.
 
-In the fitted law, progress depends on the sum of the learning rates, and the decay adds a reduction of its own. A late decay keeps most of the sum and still collects most of the gain of the decay.
+**To remember.** In the fitted law, progress depends on the sum of the learning rates, and the decay adds a reduction of its own. A late decay keeps most of the sum and still collects most of the gain of the decay.
 
 ### Choices in large runs
 
 Reports of 2026 choose different schedules. MiniMax-M4 keeps a warmup-stable-decay schedule [MiniMax et al. 2026, Section 4.2 Training Setups, ‘Training Strategy’], whereas two others decay the rate over the whole run. In the scaling study of Kimi K3, a cosine decay consistently ended at a lower loss than warmup-stable-decay when each had its own best settings [Team et al. 2026b, Section 3.2 Scaling Law]. The report gives no numbers for the difference, and warns that a comparison with shared settings favours one of the two. Marin also found that a linear decay over the whole run was better [Architecture Decisions for Marin 535B-A23B, Linear LR decay] in a sweep of small models, and attributes this to its optimiser, which holds the norm of each weight matrix fixed (§6).
 
-Tune each schedule with its own peak rate. Prefer a constant phase when the end of the run may change. When it is fixed, test a decay over the whole run as well: two teams found it better in 2026, whereas earlier small studies found the two equal.
+**To remember.** Tune each schedule with its own peak rate. Prefer a constant phase when the end of the run may change. When it is fixed, test a decay over the whole run as well: two teams found it better in 2026, whereas earlier small studies found the two equal.
 
 Formulas of the two schedules
 
@@ -470,7 +517,7 @@ $$
 
 where $g$ falls from 1 to 0, linearly as $g = 1 - x$, or as $g = 1 - \sqrt{x}$, the form that Hägele et al. prefer. MiniCPM instead uses exponential annealing [Hu et al. 2024a, Section 6.2 Training Stages].
 
-The cosine schedule needs its last step in advance, and warmup-stable-decay only the start of its decay.
+**To remember.** The cosine schedule needs its last step in advance, and warmup-stable-decay only the start of its decay.
 
 The annealing law with numbers
 
@@ -487,7 +534,9 @@ $$
 
 in the authors’ notation $L(s)=L_{0}+A\cdot S_{1}^{-\alpha}-C\cdot S_{2}$ [Tissue et al. 2024, S0.Ex1]. The factor $\lambda_{\mathrm{m}}$ determines how fast the memory of past reductions fades, and lies typically between $0.99$ and $0.999$ [Tissue et al. 2024, Section 1 Introduction], so that a reduction of the rate goes on lowering the predicted loss for some hundreds to a thousand steps. The constants of the main fit, given in a caption, are L(s) = 2.628 + 0.429 · S1^−0.550 − 0.411 · S2 [Scaling Law with Learning Rate Annealing, Section 1 Introduction] for a peak rate of $2 \times 10^{-4}$ (Tissue et al. 2024).
 
-With these constants, $\lambda_{\mathrm{m}} = 0.999$, and the warm-up ignored, a constant schedule, a cosine to zero, and a decay over the last 20% give the following.The annealing law at 20,000 and 60,000 steps \| Constant: S₁ = 4.00, S₂ = 0.000, loss 2.828 at 20,000 steps and 2.737 at 60,000 \| Cosine to zero: S₁ = 2.00, S₂ = 0.198, loss 2.840 at 20,000 steps and 2.706 at 60,000 \| Constant, then a linear decay over the last 20%: S₁ = 3.60, S₂ = 0.151, loss 2.778 at 20,000 steps and 2.669 at 60,000 \| Late decay against constant, S₁: 3.60 ÷ 4.00 = 90% \| Late decay against cosine, S₂: 0.151 ÷ 0.198 = 76%
+With these constants, $\lambda_{\mathrm{m}} = 0.999$, and the warm-up ignored, a constant schedule, a cosine to zero, and a decay over the last 20% give the following.
+
+> **Calculation.** The annealing law at 20,000 and 60,000 steps: Constant: S₁ = 4.00, S₂ = 0.000, loss 2.828 at 20,000 steps and 2.737 at 60,000; Cosine to zero: S₁ = 2.00, S₂ = 0.198, loss 2.840 at 20,000 steps and 2.706 at 60,000; Constant, then a linear decay over the last 20%: S₁ = 3.60, S₂ = 0.151, loss 2.778 at 20,000 steps and 2.669 at 60,000; Late decay against constant, S₁: 3.60 ÷ 4.00 = 90%; Late decay against cosine, S₂: 0.151 ÷ 0.198 = 76%
 
 | Schedule                        | $S_1$, 20,000 steps | $S_2$, 20,000 steps | Loss, 20,000 steps | Loss, 60,000 steps |
 |:--------------------------------|----------------------:|----------------------:|-------------------:|-------------------:|
@@ -497,7 +546,7 @@ With these constants, $\lambda_{\mathrm{m}} = 0.999$, and the warm-up ignored, a
 
 The values at 60,000 steps lie beyond the fitted runs, at the length at which the authors tested the law with other schedules. At 20,000 steps the cosine schedule ends behind even the constant rate, and at 60,000 steps ahead of it, as the paper reports: the cosine schedule is better than a constant rate in longer runs and worse in shorter ones [Tissue et al. 2024, Section 4.3 It verifies and explains the phenomenon, where constant LRS gets a lower loss…].
 
-In the fitted law, a late decay keeps 90% of the progress of a constant rate and collects three quarters of the gain of a cosine decay.
+**To remember.** In the fitted law, a late decay keeps 90% of the progress of a constant rate and collects three quarters of the gain of a cosine decay.
 
 #### Limits of the studies of schedules (research level)
 
@@ -517,11 +566,13 @@ Nemotron 3 Ultra shows what a constant phase is worth in practice. After a diver
 
 Any matrix can be written as a sum of simple parts, each with a direction on the input side, a direction on the output side, and a strength. This is its singular value decomposition, and the strengths are its *singular values*. The gradient of a weight matrix usually has a few large singular values and many small ones. A step along the gradient then changes the weights mostly in the few strong directions and hardly in the others.
 
-**An example.** Take a gradient with two directions, of strength 10 and 0.1. A step along it moves the weights a hundred times further in the first direction than in the second. An *orthogonalised* step keeps both directions but sets both strengths to 1.Two directions of one gradient \| Strengths 10 and 0.1: 10 ÷ 0.1 = 100 \| After orthogonalisation: 1 and 1 Adam, which rescales each number of the matrix by its own history, cannot do this, because the directions are combinations of many numbers.
+**An example.** Take a gradient with two directions, of strength 10 and 0.1. A step along it moves the weights a hundred times further in the first direction than in the second. An *orthogonalised* step keeps both directions but sets both strengths to 1. Adam, which rescales each number of the matrix by its own history, cannot do this, because the directions are combinations of many numbers.
+
+> **Calculation.** Two directions of one gradient: Strengths 10 and 0.1: 10 ÷ 0.1 = 100; After orthogonalisation: 1 and 1
 
 Matrix optimisers multiply the gradient by a further matrix on each side, which weakens the strong directions and strengthens the weak ones. This is called *preconditioning*. Two of them, Shampoo and its successor SOAP, keep large matrices of statistics for this purpose, which cost memory and operations (box below). Muon takes the idea to its limit and replaces the step by the orthogonalised one. According to Liu et al., who enlarged the recipe of Muon for their model Moonlight, this keeps the learning of a matrix from being confined to a few strong directions [Liu et al. 2025d, Section 2.1 Background, ‘The Muon Optimizer’]. Jordan et al., who introduced Muon in a blog post, found such uneven steps when they inspected the updates of transformers [Jordan 2024 (Muon), Why is it good to orthogonalize the update?]. That the weak directions are important for learning is, in their own words, a speculation [Jordan 2024 (Muon), Why is it good to orthogonalize the update?].
 
-A gradient moves a matrix mostly along a few strong directions. A matrix optimiser equalises them, which Adam, working number by number, cannot.
+**To remember.** A gradient moves a matrix mostly along a few strong directions. A matrix optimiser equalises them, which Adam, working number by number, cannot.
 
 ### Muon and its iteration
 
@@ -541,17 +592,21 @@ The precision of the iteration matters as well. Jordan et al., with models of up
 
 In Moonlight, Muon updates only the weight matrices inside the model, while the normalisation layers, the output layer, and the embeddings [Liu et al. 2025d, Section 2.2 Scaling Up Muon, ‘Matching update RMS of AdamW’] are trained with AdamW. This follows Jordan et al., who obtained the best results when the embeddings and the output layer used AdamW, although both are matrices [Jordan 2024 (Muon), Empirical considerations].
 
-Muon orthogonalises its step with a few matrix products. The result is inexact by design. Test the number of rounds and the numerical precision of the iteration, since reports differ on the first, and rounding errors in the second caused loss spikes in one model.
+**To remember.** Muon orthogonalises its step with a few matrix products. The result is inexact by design. Test the number of rounds and the numerical precision of the iteration, since reports differ on the first, and rounding errors in the second caused loss spikes in one model.
 
 ### Gain and cost in operations
 
-The gain was measured on small models. In the first comparison, by the authors of Muon, a model of 1.5B parameters reached the same score on HellaSwag, a benchmark of common sense, in 10 hours on eight H100 GPUs, against 13.3 hours with AdamW [Jordan 2024 (Muon), Results].Time saved at 1.5B parameters \| 1 − 10 ÷ 13.3 = 25% The post does not say how AdamW was tuned for this result. It states that both optimisers were tuned [Jordan 2024 (Muon), Results] for another, shorter comparison at the same size. With the changes described in §6 and the hyperparameters of AdamW, Moonlight’s scaling runs with dense models of up to 1.5B parameters found that Muon needed about 52% of the training operations of AdamW for the same loss [Liu et al. 2025d, Section 3.2 Scaling Law of Muon], if each model is trained on the number of tokens that gives the lowest loss for its operations (the *compute-optimal* setting). Large models are often trained on many more tokens for each parameter, for which this value was not measured (our remark). The savings differ between studies. The authors of NorMuon, a later variant, measured that Muon saved only 10% of the steps at 1.1B parameters and 6% at 5.4B, compared with Adam [Li et al. 2025b, Table 1]. On an expert model with 2.2B active parameters, Moonlight’s Muon scored higher than AdamW on ten of eleven benchmarks, with 37.2 against 29.3 on HumanEval, a set of programming tasks [Liu et al. 2025d, Table 4] after the same number of tokens.
+The gain was measured on small models. In the first comparison, by the authors of Muon, a model of 1.5B parameters reached the same score on HellaSwag, a benchmark of common sense, in 10 hours on eight H100 GPUs, against 13.3 hours with AdamW [Jordan 2024 (Muon), Results]. The post does not say how AdamW was tuned for this result. It states that both optimisers were tuned [Jordan 2024 (Muon), Results] for another, shorter comparison at the same size. With the changes described in §6 and the hyperparameters of AdamW, Moonlight’s scaling runs with dense models of up to 1.5B parameters found that Muon needed about 52% of the training operations of AdamW for the same loss [Liu et al. 2025d, Section 3.2 Scaling Law of Muon], if each model is trained on the number of tokens that gives the lowest loss for its operations (the *compute-optimal* setting). Large models are often trained on many more tokens for each parameter, for which this value was not measured (our remark). The savings differ between studies. The authors of NorMuon, a later variant, measured that Muon saved only 10% of the steps at 1.1B parameters and 6% at 5.4B, compared with Adam [Li et al. 2025b, Table 1]. On an expert model with 2.2B active parameters, Moonlight’s Muon scored higher than AdamW on ten of eleven benchmarks, with 37.2 against 29.3 on HumanEval, a set of programming tasks [Liu et al. 2025d, Table 4] after the same number of tokens.
+
+> **Calculation.** Time saved at 1.5B parameters: 1 − 10 ÷ 13.3 = 25%
 
 The iteration adds operations of its own. Five rounds on an $m \times n$ matrix with $n \le m$ cost about $20mn^{2}+10n^{3}$ [Ahn et al. 2025, Section 3.5 Computational Complexity (Unsharded)] operations, however many tokens the batch has. The forward and backward pass cost six operations for each weight and each token that the matrix receives. The share of the iteration therefore depends on the batch.
 
-With evenly loaded experts, an expert matrix of Kimi K2, of 7,168 × 2,048, receives about 1.4 million tokens in a step (§3). Five rounds would then add about 0.6% to the operations of this matrix.Five steps of the iteration for one expert matrix of Kimi K2 \| Iteration: 20 × 7,168 × 2,048² + 10 × 2,048³ = 6.9 × 10¹¹ operations \| Tokens in this matrix: 67 million × 8 ÷ 384 = 1.4 million \| Forward and backward: 6 × 1.4 million × 7,168 × 2,048 = 1.2 × 10¹⁴ operations \| Share: 0.6% \| In a batch of 1 million tokens: 0.56% × 67 = 37% In a batch of 1 million tokens, 67 times smaller, it would be about 37%.
+With evenly loaded experts, an expert matrix of Kimi K2, of 7,168 × 2,048, receives about 1.4 million tokens in a step (§3). Five rounds would then add about 0.6% to the operations of this matrix. In a batch of 1 million tokens, 67 times smaller, it would be about 37%.
 
-Muon reached the same loss with about half the operations in one study of dense models of up to 1.5B parameters in the compute-optimal setting, and saved about a tenth of the steps or less in another. Its own operations are a small share only if each matrix receives many tokens in a step. Calculate this share for the planned batch and sparsity.
+> **Calculation.** Five steps of the iteration for one expert matrix of Kimi K2: Iteration: 20 × 7,168 × 2,048² + 10 × 2,048³ = 6.9 × 10¹¹ operations; Tokens in this matrix: 67 million × 8 ÷ 384 = 1.4 million; Forward and backward: 6 × 1.4 million × 7,168 × 2,048 = 1.2 × 10¹⁴ operations; Share: 0.6%; In a batch of 1 million tokens: 0.56% × 67 = 37%
+
+**To remember.** Muon reached the same loss with about half the operations in one study of dense models of up to 1.5B parameters in the compute-optimal setting, and saved about a tenth of the steps or less in another. Its own operations are a small share only if each matrix receives many tokens in a step. Calculate this share for the planned batch and sparsity.
 
 Shampoo and SOAP
 
@@ -565,9 +620,11 @@ $$
 \end{gathered}
 $$
 
-SOAP’s authors show that a modified Shampoo, with the power 1/2 in place of 1/4, corresponds exactly to Adafactor in the basis of its preconditioner’s eigenvectors [Vyas et al. 2024, Abstract], and SOAP runs AdamW in that rotated basis, with a single hyperparameter that AdamW does not have, the frequency of the preconditioning [Vyas et al. 2024, Section 1 Introduction]. In the version that Khona et al. describe, running averages replace the sums, with one share for the gradient and one for the two factors. If both shares are zero, $\mathbf L$ and $\mathbf R$ contain the present gradient alone, and Shampoo’s step has the form of Muon’s: it reduces to the orthogonalised gradient [Khona et al. 2026, Section 2 A Primer on Adam, Muon and SOAP], whereas Muon orthogonalises its momentum. The price is memory. For an $m \times n$ matrix SOAP stores $2m^2 + 2n^2 + 3mn$ values [Vyas et al. 2024, Section 7.2 Space usage of SOAP], against $3mn$ for AdamW [Vyas et al. 2024, Section 7.2 Space usage of SOAP], 3.5 times as much for an expert matrix of the running example.Memory of SOAP against AdamW for a matrix of 7,168 × 2,048 \| (2 × 7,168² + 2 × 2,048² + 3 × 7,168 × 2,048) ÷ (3 × 7,168 × 2,048) = 3.5
+SOAP’s authors show that a modified Shampoo, with the power 1/2 in place of 1/4, corresponds exactly to Adafactor in the basis of its preconditioner’s eigenvectors [Vyas et al. 2024, Abstract], and SOAP runs AdamW in that rotated basis, with a single hyperparameter that AdamW does not have, the frequency of the preconditioning [Vyas et al. 2024, Section 1 Introduction]. In the version that Khona et al. describe, running averages replace the sums, with one share for the gradient and one for the two factors. If both shares are zero, $\mathbf L$ and $\mathbf R$ contain the present gradient alone, and Shampoo’s step has the form of Muon’s: it reduces to the orthogonalised gradient [Khona et al. 2026, Section 2 A Primer on Adam, Muon and SOAP], whereas Muon orthogonalises its momentum. The price is memory. For an $m \times n$ matrix SOAP stores $2m^2 + 2n^2 + 3mn$ values [Vyas et al. 2024, Section 7.2 Space usage of SOAP], against $3mn$ for AdamW [Vyas et al. 2024, Section 7.2 Space usage of SOAP], 3.5 times as much for an expert matrix of the running example.
 
-Shampoo and SOAP precondition with full statistics on both sides, at several times the memory of AdamW. Muon is a cheaper method with the same aim.
+> **Calculation.** Memory of SOAP against AdamW for a matrix of 7,168 × 2,048: (2 × 7,168² + 2 × 2,048² + 3 × 7,168 × 2,048) ÷ (3 × 7,168 × 2,048) = 3.5
+
+**To remember.** Shampoo and SOAP precondition with full statistics on both sides, at several times the memory of AdamW. Muon is a cheaper method with the same aim.
 
 Changes to the recipe since 2025
 
@@ -578,7 +635,7 @@ The recipe of Moonlight, five rounds on whole matrices, has been changed in seve
 - *Precision.* Step 3.5 Flash changed the format of the iteration from bfloat16, with 8 significant bits, to float16, with 11.
 - *What stays outside Muon.* Qwen keeps the router on AdamW because Muon amplifies the fluctuations early in training and makes the router unstable [Qiu et al. 2026c, Section 3.1 Optimizer, ‘Which Parameters Use Muon’], and Marin keeps it on plain Adam [Architecture Decisions for Marin 535B-A23B, Notable components]. DeepSeek-V4.1-Flash updates embeddings, output layer, and lookup tables with a rescaled momentum step that did better than Adam in experiments, although it stores nothing but the momentum [DeepSeek-AI et al. 2026b, Section 2.5 Optimization].
 
-The recipe is still changing. When a report says that it uses Muon, look for four details: the split by heads, the number of rounds, the precision, and the parameters that stay outside.
+**To remember.** The recipe is still changing. When a report says that it uses Muon, look for four details: the split by heads, the number of rounds, the precision, and the parameters that stay outside.
 
 #### Comparisons at larger scale (research level)
 
@@ -596,19 +653,23 @@ Moonlight reports that Muon’s gains became smaller with a larger model and mor
 
 The second correction concerns shape. After orthogonalisation all strengths of the step are near 1, so the typical size of one entry depends only on the shape of the matrix: for a matrix of shape $m \times n$ it is about $\sqrt{1/\max(m,n)}$ [Liu et al. 2025d, Section 2.2 Scaling Up Muon, ‘Consistent update RMS’]. Large matrices thus receive small steps and small matrices large ones. Since a typical entry of AdamW’s step is about 0.2 to 0.4 [Liu et al. 2025d, Section 2.2 Scaling Up Muon, ‘Matching update RMS of AdamW’], Moonlight rescales every step of Muon to a typical entry of 0.2, both before the multiplication by the learning rate. Muon and AdamW can then share one learning rate and one weight decay, and the values tuned for AdamW carry over.
 
-For an expert matrix of Kimi K2, of 7,168 × 2,048, a typical entry of the orthogonalised step is about 0.012, and the factor that brings it to 0.2 is about 17.Rescaling the update of one expert matrix \| Typical entry after orthogonalisation: √(1 ÷ 7,168) = 0.0118 \| Factor to reach 0.2: 0.2 × √7,168 = 16.9
+For an expert matrix of Kimi K2, of 7,168 × 2,048, a typical entry of the orthogonalised step is about 0.012, and the factor that brings it to 0.2 is about 17.
 
-Rescale Muon’s step to the size of AdamW’s, so that AdamW’s tuned values carry over, and control the norm of the weights by weight decay or by fixing it.
+> **Calculation.** Rescaling the update of one expert matrix: Typical entry after orthogonalisation: √(1 ÷ 7,168) = 0.0118; Factor to reach 0.2: 0.2 × √7,168 = 16.9
+
+**To remember.** Rescale Muon’s step to the size of AdamW’s, so that AdamW’s tuned values carry over, and control the norm of the weights by weight decay or by fixing it.
 
 ### Growing attention scores
 
 Kimi K2 met a further instability when it enlarged the recipe: attention scores that grow very large, more often with Muon than with AdamW [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Training instability when sc…] in the authors’ experiments. An attention score compares a query with a key (see Lecture 3.2), and both are products of the token with a weight matrix of the head. If both matrices grow, the score grows with the product of the two. In an expert model of 53B parameters, 9B of them active [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘MuonClip: The New Optimizer’], trained with Muon without a remedy, the largest scores quickly exceeded 1,000, a level that usually results in instability, including loss spikes and occasional divergence [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘MuonClip: The New Optimizer’]. The usual remedy, normalising queries and keys before the score (see Lecture 3.1), does not suit the latent attention of K2, which stores keys and values in a compressed form (see Lecture 3.2, and the box below). K2’s *clip* instead shrinks the query and key weights after a step to limit the scores [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Taming Muon with QK-Clip’]. After each step, the largest score of each head in the batch is compared with a threshold $\tau_{\mathrm{clip}}$. If it is larger, the query and key weights of that head are shrunk so that the same inputs would give a largest score equal to the threshold.
 
-**An example.** With a threshold of 100, a head whose largest score is 150 is scaled by 100/150, about 0.67. Since a score is the product of a query and a key, each of the two weight matrices is multiplied by the square root, about 0.82.Clip of one head \| Largest score 150: 100 ÷ 150 = 0.67, and √0.67 = 0.82 for queries and keys \| Largest score 1,000: 100 ÷ 1,000 = 0.10, and √0.10 = 0.32 K2 used this threshold, and 12.7% of its heads exceeded it at least once in the first 70,000 steps [Kimi Team 2025 (Kimi K2), Appendix D QK-Clip Does Not Impair Model Quality, ‘Self-deactivation’]. No run at K2’s size without the clip is reported, so the evidence that it was necessary comes from the smaller run.
+**An example.** With a threshold of 100, a head whose largest score is 150 is scaled by 100/150, about 0.67. Since a score is the product of a query and a key, each of the two weight matrices is multiplied by the square root, about 0.82. K2 used this threshold, and 12.7% of its heads exceeded it at least once in the first 70,000 steps [Kimi Team 2025 (Kimi K2), Appendix D QK-Clip Does Not Impair Model Quality, ‘Self-deactivation’]. No run at K2’s size without the clip is reported, so the evidence that it was necessary comes from the smaller run.
+
+> **Calculation.** Clip of one head: Largest score 150: 100 ÷ 150 = 0.67, and √0.67 = 0.82 for queries and keys; Largest score 1,000: 100 ÷ 1,000 = 0.10, and √0.10 = 0.32
 
 Clipping is one of three remedies in large runs with Muon. Where the attention design allows it, the queries and keys are normalised, as in DeepSeek-V4, which therefore uses no clip [DeepSeek-AI et al. 2026a, Section 2.4 Muon Optimizer, ‘Avoiding Exploding Attention Logits’]. Qwen3.8-Flash-Next trained without a clip [Qiu et al. 2026c, Section 1 Introduction, ‘Training Stability’]. Its report attributes this to *gates* through which each layer reads the residual stream, and which lower the largest activations in the whole network [Qiu et al. 2026c, Section 3.3 Stability Stress Test, ‘Verification at the Production Run’], not the attention scores in particular. Kimi K3 keeps the clip [Team et al. 2026b, Section 3.3 Training Recipe].
 
-Record the largest attention score of each head during training, and bound it by normalisation or by a clip after each step. One team avoided the clip with gates on the residual stream.
+**To remember.** Record the largest attention score of each head during training, and bound it by normalisation or by a clip after each step. One team avoided the clip with gates on the residual stream.
 
 ### Whole matrices on many accelerators
 
@@ -616,11 +677,13 @@ AdamW updates each number of a matrix by itself, so each accelerator can hold an
 
 The authors of Dion3 name several conditions that made Muon affordable for Kimi K2. One is that most of its matrices are small, because it is an expert model with a single dense layer [Amsel et al. 2026, Section 2.3 Scalability of Muon, ‘2.3.1 Kimi’s Success’]. Another is that its experts were already spread over the accelerators, which distributes the work of Muon with little communication [Amsel et al. 2026, Section 2.3 Scalability of Muon, ‘2.3.1 Kimi’s Success’]. A few large matrices would have to be divided instead (our reasoning).
 
-Judge an optimiser by the time of a step in the planned layout and not by its operations. Estimates of the share of Muon’s step range from 1% to 17% of the training time.
+**To remember.** Judge an optimiser by the time of a step in the planned layout and not by its operations. Estimates of the share of Muon’s step range from 1% to 17% of the training time.
 
 The clip in latent attention
 
-Normalisation of queries and keys does not apply to multi-head latent attention, because the full keys are not formed during inference [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Training instability when sc…]. The clip acts on each head separately, because only a small number of heads develop very large scores [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Taming Muon with QK-Clip’], and it leaves the forward and backward computation of the current step unchanged [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Taming Muon with QK-Clip’]. A head at 1,000, the level of the run without a remedy, would be scaled by 0.1. For this, the matrices of its content parts, explained below, are multiplied by about 0.32 each. The first 70,000 steps of K2, in which the clip acted, are about 30% of its run at a batch of 67 million tokens.Part of the run in which the clip acted \| Steps: 15.5 trillion ÷ 67 million = 231,000 \| 70,000 ÷ 231,000 = 30% The run ended without a single loss spike [Kimi Team 2025 (Kimi K2), Section 1 Introduction].
+Normalisation of queries and keys does not apply to multi-head latent attention, because the full keys are not formed during inference [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Training instability when sc…]. The clip acts on each head separately, because only a small number of heads develop very large scores [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Taming Muon with QK-Clip’], and it leaves the forward and backward computation of the current step unchanged [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Taming Muon with QK-Clip’]. A head at 1,000, the level of the run without a remedy, would be scaled by 0.1. For this, the matrices of its content parts, explained below, are multiplied by about 0.32 each. The first 70,000 steps of K2, in which the clip acted, are about 30% of its run at a batch of 67 million tokens. The run ended without a single loss spike [Kimi Team 2025 (Kimi K2), Section 1 Introduction].
+
+> **Calculation.** Part of the run in which the clip acted: Steps: 15.5 trillion ÷ 67 million = 231,000; 70,000 ÷ 231,000 = 30%
 
 For each head $j$, let $S^{(j)}_{\max}$ be its largest score in the batch. After the optimiser’s step,
 
@@ -634,19 +697,19 @@ $$
 
 applied to the weights that produce them. In latent attention a query and a key each have a content part ($\mathbf q^C, \mathbf k^C$) and a part that carries the position ($\mathbf q^R, \mathbf k^R$). The content parts of the head are each scaled by the square root, and the query’s position part by the full factor, while the shared rotary key $\mathbf k^R$ is left untouched to avoid effects across heads [Kimi Team 2025 (Kimi K2), Section 2.1 MuonClip: Stable Training with Weight Clipping, ‘Taming Muon with QK-Clip’], since all heads share it.
 
-The clip scales each head’s own weights, and never a part that other heads share.
+**To remember.** The clip scales each head’s own weights, and never a part that other heads share.
 
 Fixed norms instead of weight decay
 
 A later method replaces weight decay. *Hyperball* keeps the Frobenius norm of each weight matrix, and that of its update, at a constant value [Wen et al. 2026b, Abstract], so that the learning rate alone decides how far a matrix turns in each step. On models of up to 1.2B parameters, Muon with Hyperball is 20–30% faster than baselines with weight decay, counted in tokens [Wen et al. 2026b, Abstract] by its authors’ account. Marin used it for a model of 535B parameters, without a run with weight decay at that size to compare (Architecture Decisions for Marin 535B-A23B). Reflection’s Beam 2.0 optimises every weight matrix with two dimensions at a fixed norm, the router included, and trains the embeddings and the output layer with Adam at fixed row norms [Reflection 2026, Beam 2.0 post, Pretraining the Beam 2.0 foundation]. In a comparison at 5.6B parameters, spikes of the loss fell from 63 to 0 and spikes of the gradient norm from 25 to 1 [Reflection 2026, Beam 2.0 post, Pretraining the Beam 2.0 foundation]. The baseline was AdamC, Beam 1.0’s optimiser, so the comparison does not separate Muon’s step from the fixed norms.
 
-Fixing the norms of the weights removes weight decay as a setting, but its gain at large size rests on comparisons by its users.
+**To remember.** Fixing the norms of the weights removes weight decay as a setting, but its gain at large size rests on comparisons by its users.
 
 Muon and the image encoder
 
 MiniMax-M4 uses Muon for the matrices of the language model and AdamW for its image encoder, since changing the encoder to Muon made the final model worse [MiniMax et al. 2026, Section 2.3 Muon Optimizer, ‘Parameter Selection’]. That encoder had been pre-trained with AdamW [MiniMax et al. 2026, Section 2.3 Muon Optimizer, ‘Parameter Selection’]. DeepSeek, which trained its encoder from the start, changed the encoder’s first layer to make it compatible with Muon [DeepSeek-AI et al. 2026b, Section 2.1 Overview, ‘DeepSeek-ViT’]. The two reports do not contradict each other. The difference may lie in the change of optimiser between two stages, and not in the encoder (our reading).
 
-Changing the optimiser between the stages of a model’s training is a risk of its own. Test it, and keep the optimiser of a pretrained part unless a test favours a change.
+**To remember.** Changing the optimiser between the stages of a model’s training is a risk of its own. Test it, and keep the optimiser of a pretrained part unless a test favours a change.
 
 #### Cheaper matrix updates (research level)
 
@@ -754,7 +817,7 @@ Four limits apply to the findings of this lecture.
 - **Authors as judges.** The comparisons of optimisers are mostly by teams that developed or adopted one of them, with baselines tuned to different degrees: Moonlight tuned AdamW by a grid search and reused its settings for Muon, while Khona et al. state that some settings of AdamW were not retuned for large batches.
 - **Reports without controls.** No report compares, at the size of the running examples, the choices that it made. Kimi K2’s evidence for its clip comes from a smaller run.
 
-Most methods of this lecture were tested on small models and adopted on large ones. Before relying on one, test it on a model that shares the property on which it depends.
+**To remember.** Most methods of this lecture were tested on small models and adopted on large ones. Before relying on one, test it on a model that shares the property on which it depends.
 
 Table of evidence
 

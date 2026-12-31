@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f5-3-detection-recovery/ · Version 0.21 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows one failure of a large training job from its occurrence to the first new step of training. It gives a time for each stage, shows which techniques shorten it, and compares their benefit with their cost. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (nothing is added in this lecture). Closed boxes hold details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 1.4 §3 (effective training time), 1.5 §6 (hangs), and 5.1 (failures at large scale).*
+Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture follows one failure of a large training job from its occurrence to the first new step of training. It gives a time for each stage, shows which techniques shorten it, and compares their benefit with their cost. The lecture builds on 1.4 §3 (effective training time), 1.5 §6 (hangs), and 5.1 (failures at large scale).*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ Three things are assumed to be known. Lecture 1.4 (§3) introduced the effective
 
 **Outline.** The background names the stages. §1 follows one failure through them, first in a small invented job and then in the running example, and compares published restarts. §2 to §4 treat the stages in their order: detection, localisation, and the replacement of a server with the start-up of the job. §5 describes methods that keep a part of the job running. §6 combines the results into a decision about which stage to improve first.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-The cost of a failure is the sum of several stages. Know the duration of each one before you decide which to shorten.
+**To remember.** The cost of a failure is the sum of several stages. Know the duration of each one before you decide which to shorten.
 
 ## Background: the stages of a recovery
 
@@ -42,7 +41,7 @@ With the first step the restart is over, but not the loss. The job resumes from 
 
 **An example of the terms.** The network card of a server fails at 12:00. After ten minutes a timeout ends the job, which completes the detection. A test shows which server cannot be reached, and this is the localisation. A spare server takes its place, which is the replacement. During the start-up, all programs load the checkpoint of 11:45, and the first step of training follows. The job then repeats the work of 15 minutes before it makes any progress.
 
-A published recovery time can end with the first step, with the repeated work, or with the return to full speed. Check which one is meant before you compare.
+**To remember.** A published recovery time can end with the first step, with the repeated work, or with the return to full speed. Check which one is meant before you compare.
 
 ## 1. The timeline of one failure
 
@@ -62,21 +61,29 @@ A team trains a model on ten servers with eight GPUs each. The job writes a chec
 | Start-up      | The programs start, connect, and load the checkpoint of 9:52      |    4 min | 10:27 |
 | Repeated work | The steps from 9:52 to 10:00 are computed again                   |    8 min | 10:35 |
 
-The restart takes 27 minutes, and at 10:35 the job is where it was at 10:00.The ten servers before the improvements \| Restart: 10 + 5 + 8 + 4 = 27 minutes \| With 8 minutes of repeated work: 27 + 8 = 35 minutes \| 80 GPUs × 35 ÷ 60 = 47 GPU-hours The first 23 minutes pass before the programs are started again. The longest stage is the detection, in which the job only waits for an alarm. The repair of the defective server does not appear in the table, because the job does not have to wait for it.
+The restart takes 27 minutes, and at 10:35 the job is where it was at 10:00. The first 23 minutes pass before the programs are started again. The longest stage is the detection, in which the job only waits for an alarm. The repair of the defective server does not appear in the table, because the job does not have to wait for it.
 
-Each stage can be shortened by a different measure. A monitor that observes the progress of the steps raises the alarm after 1 minute. Records of all servers that are compared automatically show the suspect after 1 more. A spare server that has already been tested joins after 1 minute, while the other nine remain in the job. If the start-up avoids unnecessary waiting, it takes 2. The restart now takes 5 minutes, and with the repeated work the failure costs 13 minutes in place of 35.The ten servers after the improvements \| Restart: 1 + 1 + 1 + 2 = 5 minutes \| With the repeated work: 5 + 8 = 13 minutes
+> **Calculation.** The ten servers before the improvements: Restart: 10 + 5 + 8 + 4 = 27 minutes; With 8 minutes of repeated work: 27 + 8 = 35 minutes; 80 GPUs × 35 ÷ 60 = 47 GPU-hours
+
+Each stage can be shortened by a different measure. A monitor that observes the progress of the steps raises the alarm after 1 minute. Records of all servers that are compared automatically show the suspect after 1 more. A spare server that has already been tested joins after 1 minute, while the other nine remain in the job. If the start-up avoids unnecessary waiting, it takes 2. The restart now takes 5 minutes, and with the repeated work the failure costs 13 minutes in place of 35.
+
+> **Calculation.** The ten servers after the improvements: Restart: 1 + 1 + 1 + 2 = 5 minutes; With the repeated work: 5 + 8 = 13 minutes
 
 No single measure would have been sufficient. Even an immediate detection would still leave 17 minutes of restart. After the improvements the repeated work is the largest part, so the next measure would be to save the state more often, which is the subject of Lecture 5.2.
 
-Write down a time for each stage of several real restarts, because one failure need not be typical. After each improvement measure again, since another stage is then the longest.
+**To remember.** Write down a time for each stage of several real restarts, because one failure need not be typical. After each improvement measure again, since another stage is then the longest.
 
 ### The same failure in a job on 16,384 GPUs
 
 In a small job such a failure is rare. In a large one the same sequence occurs several times a day, and its cost becomes a noticeable share of the total time.
 
-**What one minute costs.** In the running example, 186 minutes pass on average between two interruptions. Every additional minute of the restart therefore costs 1 of 186 minutes, or about 0.54% of the time, on all GPUs. This corresponds to 273 GPU-hours for each interruption, and to seven hours of the whole job in 54 days.One minute of the large job \| 54 days × 1,440 minutes ÷ 419 = 186 minutes between interruptions \| 1 ÷ 186 = 0.54% \| 16,384 GPUs ÷ 60 = 273 GPU-hours \| 419 interruptions × 1 minute = 7.0 h in 54 days
+**What one minute costs.** In the running example, 186 minutes pass on average between two interruptions. Every additional minute of the restart therefore costs 1 of 186 minutes, or about 0.54% of the time, on all GPUs. This corresponds to 273 GPU-hours for each interruption, and to seven hours of the whole job in 54 days.
 
-**The whole restart.** Assume the same times as for the ten servers, although some stages usually take longer in a larger job. With a checkpoint every 15 minutes, 7.5 minutes of work are repeated on average. One failure then costs 34.5 minutes before the improvements and 12.5 minutes after them. As in Lecture 1.4 (§3), each checkpoint is assumed to stall the job for half a minute. As long as a restart is short compared with the time between interruptions, the shares can be added. With the slow restart, 34.5 of 186 minutes are 19%, and with the checkpoints (3%) about 22% of the time is lost. With the fast one, 12.5 of 186 minutes are 7%, and together 10% is lost. The exact form of Lecture 1.4 gives an effective training time of 80% and 90%.Effective training time with both restarts \| Before: 27 + 7.5 = 34.5 minutes for each interruption; after: 5 + 7.5 = 12.5 minutes \| 16,384 GPUs, exact form of Lecture 1.4: 80% before, 90% after \| 131,072 GPUs, one interruption in 23 minutes: 21% before, 55% after With the times assumed here, the 5 minutes of Lecture 1.4 require an improvement of all four stages.
+> **Calculation.** One minute of the large job: 54 days × 1,440 minutes ÷ 419 = 186 minutes between interruptions; 1 ÷ 186 = 0.54%; 16,384 GPUs ÷ 60 = 273 GPU-hours; 419 interruptions × 1 minute = 7.0 h in 54 days
+
+**The whole restart.** Assume the same times as for the ten servers, although some stages usually take longer in a larger job. With a checkpoint every 15 minutes, 7.5 minutes of work are repeated on average. One failure then costs 34.5 minutes before the improvements and 12.5 minutes after them. As in Lecture 1.4 (§3), each checkpoint is assumed to stall the job for half a minute. As long as a restart is short compared with the time between interruptions, the shares can be added. With the slow restart, 34.5 of 186 minutes are 19%, and with the checkpoints (3%) about 22% of the time is lost. With the fast one, 12.5 of 186 minutes are 7%, and together 10% is lost. The exact form of Lecture 1.4 gives an effective training time of 80% and 90%. With the times assumed here, the 5 minutes of Lecture 1.4 require an improvement of all four stages.
+
+> **Calculation.** Effective training time with both restarts: Before: 27 + 7.5 = 34.5 minutes for each interruption; after: 5 + 7.5 = 12.5 minutes; 16,384 GPUs, exact form of Lecture 1.4: 80% before, 90% after; 131,072 GPUs, one interruption in 23 minutes: 21% before, 55% after
 
 **Comparison with the real run.** Meta reports more than 90% [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…] for Llama 3. This value cannot be compared directly with the calculated ones. The report defines it as the time of useful training divided by the elapsed time, and does not say whether checkpoints, repeated work, and the slow steps after a restart are deducted. The standstill of a restart, however, is lost time under any definition. A slow restart would cost 27 of 186 minutes, or 14.5%, which is more than the whole reported loss of less than 10%. If this value covers the same 54 days, it rules out the slow restart. The example thus describes default settings and manual work, and not Meta’s run.
 
@@ -86,7 +93,7 @@ In a small job such a failure is rare. In a large one the same sequence occurs s
 
 Figure 1 shows both cases. The times are assumed, but they are of a realistic size. Ten minutes is the default timeout of PyTorch [Wan et al. 2025, Table 3]. ByteDance reports 2 to 15 minutes for the localisation [Wan et al. 2025, 2.2. Observations on Training Incidents] of failures with a clear message, and about 8 minutes for a new submission on 128 servers [Wan et al. 2025, Table 7]. The last value extends until the job resumes, so it may already contain a part of the start-up, and the assumed 8 minutes are rather too long. For the start-up, two of the jobs in the next subsection needed a little more than 4 minutes.
 
-The cost of one more minute of restart is one minute divided by the time between two interruptions. In a job of 16,384 GPUs at Llama 3’s rate this is half a per cent, and it grows with the number of GPUs. If the restart is no longer short compared with this time, use the exact form of Lecture 1.4.
+**To remember.** The cost of one more minute of restart is one minute divided by the time between two interruptions. In a job of 16,384 GPUs at Llama 3’s rate this is half a per cent, and it grows with the number of GPUs. If the restart is no longer short compared with this time, use the exact form of Lecture 1.4.
 
 ### Published restarts
 
@@ -101,13 +108,19 @@ Few reports divide a restart into its stages, and they do not begin and end thei
 | Beam 2.0, the next model, 2026                                   | not defined                                                                                     | not stated                                                                                                                                                                                          | 6.3 min (median) [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring] |
 | Meta, about 100,000 GPUs, 2026                                   | from the stop of the job to the end of the first step, detection and localisation not mentioned | single tests: connections more than 3 min, new servers up to 5 [Salpekar et al. 2026, Section 3 Challenge: Scaling to 100K GPUs, ‘Finding a replacement GPU (Allocation)’], less with spare servers |                                     up to 10 min [Salpekar et al. 2026, Section 1 Introduction] |
 
-The first two rows describe an ordinary restart, with which the authors compare a system of their own. The value for 8,192 GPUs was given to them by a cloud provider that they do not name. The other rows are the operators’ own values (He et al. 2023) (TrainMover: An Interruption-Resilient Runtime for ML Trainin) (Jiang et al. 2024) (Team et al. 2026c) (Reflection 2026, Beam 2.0 post) (Salpekar et al. 2026).Sum of the stages at Alibaba \| 30 + 9 + 14 = 53 minutes until the first step \| 53 + 15 = 68 minutes with the repeated workStages of the restart on 8,192 GPUs \| Stop and new servers: 0.52 + 1.5 = 2.0 minutes \| Loading 1.56 + connections 1.09 + warm-up 1.80 = 4.45 minutes \| Together 6.47 minutes They cannot be ranked. An average, a median, and an upper value answer different questions, and a time without the detection omits the stage that can be the longest.
+The first two rows describe an ordinary restart, with which the authors compare a system of their own. The value for 8,192 GPUs was given to them by a cloud provider that they do not name. The other rows are the operators’ own values (He et al. 2023) (TrainMover: An Interruption-Resilient Runtime for ML Trainin) (Jiang et al. 2024) (Team et al. 2026c) (Reflection 2026, Beam 2.0 post) (Salpekar et al. 2026). They cannot be ranked. An average, a median, and an upper value answer different questions, and a time without the detection omits the stage that can be the longest.
 
-The table nevertheless shows that the longest stage is not the same everywhere. At Alibaba in 2023 it was the timeout. In the job on 8,192 GPUs it was the start-up, but detection and localisation were not measured there. In a further case it was the localisation. For a job on 2,400 GPUs, Alibaba reported that failures consumed 31% of the time [Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’], and the diagnosis and isolation of the fault alone almost 20% [Dong et al. 2024a, Table in IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’], or nearly two thirds of the loss.Share of the diagnosis in the lost time \| 19.65 ÷ 31.19 = 63% Without tools, the search for the cause could take hours or even days [Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’].
+> **Calculation.** Sum of the stages at Alibaba: 30 + 9 + 14 = 53 minutes until the first step; 53 + 15 = 68 minutes with the repeated work
+
+> **Calculation.** Stages of the restart on 8,192 GPUs: Stop and new servers: 0.52 + 1.5 = 2.0 minutes; Loading 1.56 + connections 1.09 + warm-up 1.80 = 4.45 minutes; Together 6.47 minutes
+
+The table nevertheless shows that the longest stage is not the same everywhere. At Alibaba in 2023 it was the timeout. In the job on 8,192 GPUs it was the start-up, but detection and localisation were not measured there. In a further case it was the localisation. For a job on 2,400 GPUs, Alibaba reported that failures consumed 31% of the time [Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’], and the diagnosis and isolation of the fault alone almost 20% [Dong et al. 2024a, Table in IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’], or nearly two thirds of the loss. Without tools, the search for the cause could take hours or even days [Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’].
+
+> **Calculation.** Share of the diagnosis in the lost time: 19.65 ÷ 31.19 = 63%
 
 Half a year later, after the introduction of an automatic diagnosis, the loss in this job was 1.2%. The new system does not account for all of this improvement, since the rate of errors had fallen to less than a third in the same period [Dong et al. 2024a, IV-B Results, ‘IV-B 1 The Evaluations on C4D’s Effectiveness’], and checkpoints were written more often. The authors evaluated a system of their own.
 
-Published restarts take from about 6 minutes to almost an hour, and the longest stage differs between clusters. Measure your own restart, because the remedy for one cluster can have little effect in another.
+**To remember.** Published restarts take from about 6 minutes to almost an hour, and the longest stage differs between clusters. Measure your own restart, because the remedy for one cluster can have little effect in another.
 
 Stages that grow with the size of the job
 
@@ -119,7 +132,7 @@ ByteDance reports an increase for the submission of a job as a whole. After chan
 
 Meta concludes that, despite much effort, the recovery time can hardly be kept constant when the scale increases [Salpekar et al. 2026, Section 3 Challenge: Scaling to 100K GPUs, ‘Summary and analysis’]. A larger job is thus affected twice: it fails more often, and each failure can take longer.
 
-Measure the restart at full size before the run. A test on a few servers does not show the stages that grow with the number of GPUs.
+**To remember.** Measure the restart at full size before the run. A test on a few servers does not show the stages that grow with the number of GPUs.
 
 ### The return to full speed
 
@@ -127,21 +140,25 @@ In most reports the recovery ends with the first step. In at least one run, howe
 
 The developers of Beam measured the utilisation after each restart. It increased only gradually. The median time until 90% of the usual value was 34 minutes, and until 95% it was 50 minutes [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’]. Together with the start-up, a typical restart cost about an hour [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’], although the median time to the first step was less than ten minutes. In 19 cases the next failure occurred before the usual speed had returned [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’].
 
-The job was not idle during this hour, so the loss is smaller than an hour. The report allows an estimate. The utilisation was 21% in the steady state, and 18% on average over all steps because of the slow phases [Team et al. 2026c, Section 6.5 Performance]. About one seventh of the possible work was thus lost in this way.Speed lost after restarts in Beam \| 1 − 18 ÷ 21 = 14% This loss does not appear in the effective training time, because the team counted it in the utilisation [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’].
+The job was not idle during this hour, so the loss is smaller than an hour. The report allows an estimate. The utilisation was 21% in the steady state, and 18% on average over all steps because of the slow phases [Team et al. 2026c, Section 6.5 Performance]. About one seventh of the possible work was thus lost in this way. This loss does not appear in the effective training time, because the team counted it in the utilisation [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’].
+
+> **Calculation.** Speed lost after restarts in Beam: 1 − 18 ÷ 21 = 14%
 
 Beam is the only run for which we found a measurement of the whole phase, and the passages that we read give no cause. Meta reports for its large tests only the first step, which can take several minutes in place of about 20 seconds [Salpekar et al. 2026, Section 3 Challenge: Scaling to 100K GPUs, ‘“First-step” overhead’]. How common a slow phase of this length is remains open. Whether it exists in a given job is easily determined, because the time of each step is usually recorded.
 
-Measure a restart until the usual step time has returned, and not only until the first step. The slow phase can cost more than the restart itself.
+**To remember.** Measure a restart until the usual step time has returned, and not only until the first step. The slow phase can cost more than the restart itself.
 
 Two estimates of the loss in Beam’s slow phase
 
 The loss in the slow phase can be estimated in two ways from the report, and the results differ.
 
-The first way uses the medians. If the speed increases evenly to 90% in 34 minutes, and then more slowly to 95% and 100%, the lost work corresponds to about 20 minutes at full speed. The second way uses the utilisation. One seventh of the time that Beam spent on steps, including the 12% that were later discarded [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring], divided by its 103 recoveries [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’], is 39 minutes for each.Speed lost after a restart in Beam, two estimates \| From the medians: an even rise to 90% after 34 minutes and 95% after 50, and on to 100%: 34 × 0.55 + 16 × 0.075 + 16 × 0.025 = 20 minutes at full speed \| Time spent on steps: 77% retained + 12% discarded = 89% \| From the utilisation: 21.9 days × 1,440 × 89% × (1 − 18 ÷ 21) ÷ 103 = 39 minutes Since both utilisations are rounded, the second value can lie between 27 and 51 minutes.
+The first way uses the medians. If the speed increases evenly to 90% in 34 minutes, and then more slowly to 95% and 100%, the lost work corresponds to about 20 minutes at full speed. The second way uses the utilisation. One seventh of the time that Beam spent on steps, including the 12% that were later discarded [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring], divided by its 103 recoveries [Team et al. 2026c, Section 6.6 Goodput, ‘Tracking Interruptions and Retained Progress’], is 39 minutes for each. Since both utilisations are rounded, the second value can lie between 27 and 51 minutes.
+
+> **Calculation.** Speed lost after a restart in Beam, two estimates: From the medians: an even rise to 90% after 34 minutes and 95% after 50, and on to 100%: 34 × 0.55 + 16 × 0.075 + 16 × 0.025 = 20 minutes at full speed; Time spent on steps: 77% retained + 12% discarded = 89%; From the utilisation: 21.9 days × 1,440 × 89% × (1 − 18 ÷ 21) ÷ 103 = 39 minutes
 
 The estimates need not agree. A median hides the longest cases, whereas the 18% are an average over all executed steps [Team et al. 2026c, Table 25]. Both estimates exceed the median restart of 9.7 minutes.
 
-In Beam, the slow phase after a restart cost the equivalent of about 20 to 40 minutes at full speed, at least twice as much as the median restart.
+**To remember.** In Beam, the slow phase after a restart cost the equivalent of about 20 to 40 minutes at full speed, at least twice as much as the median restart.
 
 ## 2. Detection
 
@@ -159,7 +176,7 @@ A second timeout has to be distinguished from this one. NCCL also limits the tim
 
 A rule that observes only silence cannot distinguish a long pause from a failure. A faster detection therefore requires a second source of information.
 
-Keep the timeout as the last safeguard, and longer than the longest normal pause of your job. For a fast detection, add a signal that shows more than silence.
+**To remember.** Keep the timeout as the last safeguard, and longer than the longest normal pause of your job. For a fast detection, add a signal that shows more than silence.
 
 ### Faster signals
 
@@ -167,7 +184,9 @@ A training job is unusually regular. Each step does the same work and takes near
 
 Alibaba uses this signal in its system Unicron. In a job on 256 GPUs, normal steps typically exceeded the average by no more than about 10% [He et al. 2023, Section 4.1 Error Detection], and an alarm after three times the average step time [He et al. 2023, Section 4.1 Error Detection] proved a practical compromise between speed and accuracy. Meta chose the same factor for the timeout of the method in §5. With steps of about 20 seconds, it set the limit to 60 seconds [Salpekar et al. 2026, Section 4.1 Overview, ‘Failure detection’].
 
-In the running example, a step takes about 6.2 seconds: it processes 16.8 million tokens, or 1,024 for each GPU, at 165 tokens a second (see Lecture 1.4 §2 for this rate). An alarm after three steps would come after 19 seconds, in place of 10 minutes.An alarm after three steps \| 3 × 6.2 s = 19 s \| A checkpoint that stalls the job for 30 s lasts as long as 5 steps However, if a checkpoint stalls the job for half a minute, this pause lasts as long as five steps and would raise the alarm every 15 minutes. The monitor therefore has to know about planned pauses, such as checkpoints, evaluations, and the first steps after a restart.
+In the running example, a step takes about 6.2 seconds: it processes 16.8 million tokens, or 1,024 for each GPU, at 165 tokens a second (see Lecture 1.4 §2 for this rate). An alarm after three steps would come after 19 seconds, in place of 10 minutes. However, if a checkpoint stalls the job for half a minute, this pause lasts as long as five steps and would raise the alarm every 15 minutes. The monitor therefore has to know about planned pauses, such as checkpoints, evaluations, and the first steps after a restart.
+
+> **Calculation.** An alarm after three steps: 3 × 6.2 s = 19 s; A checkpoint that stalls the job for 30 s lasts as long as 5 steps
 
 The time of the steps shows that something is wrong, but not where. Further signals from the servers are faster in some cases and also indicate a location. The table lists the most common ones, with the times that companies report for their own systems.
 
@@ -181,31 +200,37 @@ The time of the steps shows that something is wrong, but not where. Further sign
 
 A heartbeat proves that a process exists, and not that it advances. ByteDance therefore sends further information with it, such as the amount of traffic in the network. If the traffic ceases entirely, the recovery starts automatically [Jiang et al. 2024, Section 4.2 Data Collection and Analysis]. The signal from inside the communication requires only a few observers. Because all GPUs wait for each other, a stop reaches the whole cluster within a few hundred milliseconds [Deng et al. 2025 (Mycroft), Section 4.1 Opportunities], so that at most 10 GPUs are sampled [Deng et al. 2025 (Mycroft), Section 4.3 Real-time Trigger Mechanism].
 
-Watch the time since the last step, and combine it with signals from the servers. Three times the usual step time is a reasonable first limit, provided that the monitor knows the planned pauses.
+**To remember.** Watch the time since the last step, and combine it with signals from the servers. Three times the usual step time is a reasonable first limit, provided that the monitor knows the planned pauses.
 
 ### The cost of a false alarm
 
 An alarm that ends a healthy job causes the damage that it should prevent. How sensitive a monitor may be follows from a comparison of both costs.
 
-The running example computes at most about 13,900 steps a day. Assume first that all its interruptions are hangs, which would otherwise be noticed only by the timeout of ten minutes. Suppose further that one healthy step in 10,000, an assumed value, is so slow that the alarm sounds. With the fast restart of §1, each false alarm costs at most 12.5 minutes, or 10.5 if no server is replaced and the minute of detection is omitted. About 17 minutes a day are lost at most. The faster detection saves 75 minutes a day, and the alarm is worthwhile. If one step in 1,000 raises it, up to 174 minutes are lost, and the ten-minute timeout would have been better.False alarms against a faster detection \| 86,400 s ÷ 6.2 s = about 13,900 steps a day \| One false alarm in 10,000 steps: 1.4 a day × 12.5 minutes = 17 minutes \| One in 1,000: 14 a day × 12.5 minutes = 174 minutes \| Gain: 7.8 interruptions a day × (10 minutes − 19 s) = 75 minutes \| Only one interruption in ten is a hang: 75 ÷ 10 = 7.5 minutes \| Without detection and replacement: 12.5 − 2 = 10.5 minutes, and 75 ÷ 10.5 = 7 false alarms a day The limit is six or seven false alarms a day, or 75 divided by 12.5 or 10.5 minutes.
+The running example computes at most about 13,900 steps a day. Assume first that all its interruptions are hangs, which would otherwise be noticed only by the timeout of ten minutes. Suppose further that one healthy step in 10,000, an assumed value, is so slow that the alarm sounds. With the fast restart of §1, each false alarm costs at most 12.5 minutes, or 10.5 if no server is replaced and the minute of detection is omitted. About 17 minutes a day are lost at most. The faster detection saves 75 minutes a day, and the alarm is worthwhile. If one step in 1,000 raises it, up to 174 minutes are lost, and the ten-minute timeout would have been better. The limit is six or seven false alarms a day, or 75 divided by 12.5 or 10.5 minutes.
+
+> **Calculation.** False alarms against a faster detection: 86,400 s ÷ 6.2 s = about 13,900 steps a day; One false alarm in 10,000 steps: 1.4 a day × 12.5 minutes = 17 minutes; One in 1,000: 14 a day × 12.5 minutes = 174 minutes; Gain: 7.8 interruptions a day × (10 minutes − 19 s) = 75 minutes; Only one interruption in ten is a hang: 75 ÷ 10 = 7.5 minutes; Without detection and replacement: 12.5 − 2 = 10.5 minutes, and 75 ÷ 10.5 = 7 false alarms a day
 
 The result changes if most failures end with a message, which gives an alarm after about a minute without any monitor. If only one interruption in ten is a hang, the monitor saves about 7.5 minutes a day, and even one false alarm in 10,000 steps costs more than that.
 
 An alarm need not end the job at once. ByteDance distinguishes by the kind of signal. A server whose GPU is lost is removed immediately [Wan et al. 2025, 4.1. Proactive Real-time Checks], because the message is unambiguous. For a fault of the network the system tolerates several alarms, for example two within five minutes, before it removes a server [Wan et al. 2025, 4.1. Proactive Real-time Checks], because many of them pass.
 
-**Slow faults.** A limit of three steps cannot detect a server that makes each step 10% longer, although this costs 2.2 hours a day (see Lecture 5.1 §5 for such faults).A slowdown of 10% for one day \| 24 h × (1 − 1 ÷ 1.1) = 2.2 h For these a second rule with another consequence is suitable. It compares the step time of the last minutes with that of the days before, and a lasting increase starts a search while the job continues to run. Even this rule has a gap. In a job on about 500 GPUs, two servers with defective internal connections slowed every step equally, so the step time was stable, but permanently too long [Zhou et al. 2026a, 9.2. Case 2: Communication Link Degradation]. Only a comparison with the expected speed, or between the servers, shows such a fault.
+**Slow faults.** A limit of three steps cannot detect a server that makes each step 10% longer, although this costs 2.2 hours a day (see Lecture 5.1 §5 for such faults). For these a second rule with another consequence is suitable. It compares the step time of the last minutes with that of the days before, and a lasting increase starts a search while the job continues to run. Even this rule has a gap. In a job on about 500 GPUs, two servers with defective internal connections slowed every step equally, so the step time was stable, but permanently too long [Zhou et al. 2026a, 9.2. Case 2: Communication Link Degradation]. Only a comparison with the expected speed, or between the servers, shows such a fault.
 
-Count false alarms as well as detected failures. Let unambiguous signals end the job at once, let ambiguous ones wait for a confirmation, and let small slowdowns start a search and not a restart.
+> **Calculation.** A slowdown of 10% for one day: 24 h × (1 − 1 ÷ 1.1) = 2.2 h
+
+**To remember.** Count false alarms as well as detected failures. Let unambiguous signals end the job at once, let ambiguous ones wait for a confirmation, and let small slowdowns start a search and not a restart.
 
 A detection service for all jobs of a cluster
 
 The monitors above belong to the software of one team. A cluster with many users needs a service that works without changes to their programs.
 
-NVIDIA published such a service as open source in 2026, under the name NVIDIA Recovery. It evaluates the output of the programs and the signals of the scheduler [NVIDIA 2026, NVIDIA Recovery, The automated recovery loop]. In a cluster with nearly 200 jobs a day, it recorded in three months about 8,550 anomalies, with a mean of 69 seconds until the detection and 94 seconds until the action [NVIDIA 2026, NVIDIA Recovery, Cost of the gap]. That is about 93 anomalies a day.Anomalies a day \| 8,550 ÷ 92 days = 93
+NVIDIA published such a service as open source in 2026, under the name NVIDIA Recovery. It evaluates the output of the programs and the signals of the scheduler [NVIDIA 2026, NVIDIA Recovery, The automated recovery loop]. In a cluster with nearly 200 jobs a day, it recorded in three months about 8,550 anomalies, with a mean of 69 seconds until the detection and 94 seconds until the action [NVIDIA 2026, NVIDIA Recovery, Cost of the gap]. That is about 93 anomalies a day.
+
+> **Calculation.** Anomalies a day: 8,550 ÷ 92 days = 93
 
 These are the vendor’s own values. The second time does not include the allocation of servers and the loading of the checkpoint [NVIDIA 2026, NVIDIA Recovery, Cost of the gap], so it is not the duration of a restart. The post states neither from which moment the 94 seconds are counted, nor how many alarms were false, nor how large the jobs were. New installations first run in a mode in which the service only records what it would have done [NVIDIA 2026, NVIDIA Recovery, Running it: Monitor mode and the audit trail], so that engineers can compare its decisions with their own.
 
-Let an automatic service only observe at first. Its false alarms then become known before they cost anything.
+**To remember.** Let an automatic service only observe at first. Its false alarms then become known before they cost anything.
 
 What the observation itself costs
 
@@ -215,7 +240,7 @@ Detailed recording is expensive. On 8 and 32 GPUs, the profiler of PyTorch made 
 
 Two per cent of the time is as much as 3.7 minutes for each interruption of the running example. §6 uses this comparison for the decision on a mechanism.
 
-Compare the overhead of a monitor with the time that it saves. Reserve detailed recording for a suspected fault.
+**To remember.** Compare the overhead of a monitor with the time that it saves. Reserve detailed recording for a suspected fault.
 
 ## 3. Localisation
 
@@ -235,13 +260,15 @@ A hang leaves no such trace. All processes wait, and the first one to report a t
 
 For the last method there is a measurement. Meta caused about 1,500 failures in jobs of several hundred GPUs, and the tool named the correct server in 97.8% of the cases [Salpekar et al. 2026, Section 2.3 Fast Root Cause Analysis]. In the others it gave a short list that contained the server. The failures were created for the test, so the rate for natural ones may be lower. Without a tool, the search can take much longer. ByteDance describes one hang whose cause required more than 1.5 hours of manual diagnosis [Wan et al. 2025, 2.2. Observations on Training Incidents].
 
-Confirm a clear message with a short test that proceeds from one server to its neighbours. After a hang, compare all processes and suspect the one that differs, and not the one that reports first.
+**To remember.** Confirm a clear message with a short test that proceeds from one server to its neighbours. After a hang, compare all processes and suspect the one that differs, and not the one that reports first.
 
 ### The slow server waits least
 
 A slow server causes no stop, so its search has to succeed while the job is running. The obvious method is to look for the process with the longest communication time. It leads to the wrong servers.
 
-Consider 32 servers that train eight copies of a model. Each copy is divided into four stages, with one server for each stage. In every step a copy computes for 9 seconds. Then all copies combine their gradients in an all-reduce, whose transfer takes 1 second. Now one server becomes 10% slower. The four stages of a copy work at the same time and pass their results on, so the slowest stage sets the pace. The copy therefore needs 9.9 seconds, and the seven others have to wait 0.9 seconds for it. They report 1.9 seconds for the all-reduce, while the slow copy, which arrives last, reports only 1 second.One slow server among 32 \| Slow server: 9 s × 1.1 = 9.9 s of computation \| The other copies wait 9.9 − 9 = 0.9 s, and then transfer for 1 s: 1.9 s in the all-reduce \| The copy with the slow server waits for nobody: 1 s in the all-reduce \| Every step: 9.9 + 1 = 10.9 s, or 9% longer
+Consider 32 servers that train eight copies of a model. Each copy is divided into four stages, with one server for each stage. In every step a copy computes for 9 seconds. Then all copies combine their gradients in an all-reduce, whose transfer takes 1 second. Now one server becomes 10% slower. The four stages of a copy work at the same time and pass their results on, so the slowest stage sets the pace. The copy therefore needs 9.9 seconds, and the seven others have to wait 0.9 seconds for it. They report 1.9 seconds for the all-reduce, while the slow copy, which arrives last, reports only 1 second.
+
+> **Calculation.** One slow server among 32: Slow server: 9 s × 1.1 = 9.9 s of computation; The other copies wait 9.9 − 9 = 0.9 s, and then transfer for 1 s: 1.9 s in the all-reduce; The copy with the slow server waits for nobody: 1 s in the all-reduce; Every step: 9.9 + 1 = 10.9 s, or 9% longer
 
 The seven healthy copies thus show the longest communication time, although the network has no fault. The slow copy is recognisable by the shortest time. This reveals four suspected servers. A second measurement separates them: the time of the computation alone is 9.9 seconds on one server and 9 seconds on the other three. The total step time, in contrast, is 10.9 seconds everywhere and shows only that something is wrong.
 
@@ -249,7 +276,7 @@ The seven healthy copies thus show the longest communication time, although the 
 
 Figure 2 shows the three measurements. Meta uses the first one for its largest jobs: GPUs with a much shorter time in the collectives are usually those that delay the others [Salpekar et al. 2026, Section 2.3 Fast Root Cause Analysis]. The time of the computation has to be measured separately for this, because a clock that includes the communication also measures the waiting. If all servers compute equally fast, the network or the exchange itself is the next candidate (see Lecture 5.1 §5).
 
-A slow server makes the others wait, and itself waits least. Look for the shortest time in the communication, and then for the longest time in the computation.
+**To remember.** A slow server makes the others wait, and itself waits least. Look for the shortest time in the communication, and then for the longest time in the computation.
 
 A wrong suspicion
 
@@ -257,7 +284,7 @@ A message at the right moment is not always the cause. A case from a job with mo
 
 Eight GPUs became slow. Their computation took 170 to 280 milliseconds, in place of 30 to 50 [Zhou et al. 2026a, 9.5. Case 5: Compute Straggler with Misleading Out-of-band Metrics]. At the same time, the monitoring of the network reported that a port of one of the affected servers was down. The operators took this for the cause and planned a repair of the network [Zhou et al. 2026a, 9.5. Case 5: Compute Straggler with Misleading Out-of-band Metrics]. However, the delay occurred only in operations without any communication, which a network fault cannot explain. After the servers had been replaced, the speed returned at once (Zhou et al. 2026a). The case is described by the developers of the tool that found the contradiction.
 
-Before you accept a message as the cause, check whether it can explain the measurement. A network fault does not slow a computation that uses no network.
+**To remember.** Before you accept a message as the cause, check whether it can explain the measurement. A network fault does not slow a computation that uses no network.
 
 ### Removing a group of suspects
 
@@ -265,17 +292,21 @@ Sometimes the comparison leads to a group and not to one server. A further searc
 
 ByteDance therefore removes the whole group. In a job on 9,600 GPUs, eight servers that form a pipeline are taken out together, although usually only one or two are faulty [Wan et al. 2025, 9. Experiences and Limitations]. The job continues with others, and the removed servers are examined afterwards. The healthy ones among them return to service.
 
-The comparison of both costs favours this method clearly. If all 2,048 servers of the running example wait 15 minutes longer for a more exact result, 512 server-hours are lost. If seven healthy servers are tested for a whole day, the loss is 168 server-hours.A longer search or a larger group \| 15 more minutes of search: 2,048 servers × 15 ÷ 60 = 512 server-hours \| Seven healthy servers tested for a day: 7 × 24 = 168 server-hours The calculation assumes that eight spare servers are free. With fewer, the advantage disappears (see §4).
+The comparison of both costs favours this method clearly. If all 2,048 servers of the running example wait 15 minutes longer for a more exact result, 512 server-hours are lost. If seven healthy servers are tested for a whole day, the loss is 168 server-hours. The calculation assumes that eight spare servers are free. With fewer, the advantage disappears (see §4).
 
-Stop the search as soon as there are enough free spare servers for all suspects. Remove them all, let the job continue, and find the faulty one afterwards.
+> **Calculation.** A longer search or a larger group: 15 more minutes of search: 2,048 servers × 15 ÷ 60 = 512 server-hours; Seven healthy servers tested for a day: 7 × 24 = 168 server-hours
+
+**To remember.** Stop the search as soon as there are enough free spare servers for all suspects. Remove them all, let the job continue, and find the faulty one afterwards.
 
 Diagnosis by an agent
 
 A person needs time to read the records of thousands of servers, above all at night. Reflection used an agent based on a language model for this in its run of Beam 2.0.
 
-The agent observed the run continuously. After each stop it compared the messages of the operating system, the power consumption, the state of the connections, and the times of the processes. It diagnosed 160 of the 195 stops [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring], or 82%.Share of stops that the agent diagnosed \| 160 ÷ 195 = 82% Most causes were faults of the hardware. This is the company’s own report. It does not state how many diagnoses were checked by a person, or how many were wrong.
+The agent observed the run continuously. After each stop it compared the messages of the operating system, the power consumption, the state of the connections, and the times of the processes. It diagnosed 160 of the 195 stops [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring], or 82%. Most causes were faults of the hardware. This is the company’s own report. It does not state how many diagnoses were checked by a person, or how many were wrong.
 
-An agent can shorten the reading of the records. Before it may remove servers by itself, the share of its wrong diagnoses has to be known.
+> **Calculation.** Share of stops that the agent diagnosed: 160 ÷ 195 = 82%
+
+**To remember.** An agent can shorten the reading of the records. Before it may remove servers by itself, the share of its wrong diagnoses has to be known.
 
 ## 4. Replacement and start-up
 
@@ -293,7 +324,7 @@ A practical rule is therefore to test first and to try again if the tests find n
 
 An error in the program or in the data returns after every restart, on any server. The sign of this is that the job stops several times without having written a new checkpoint in between. An automatic system should then stop and call a person.
 
-Test the servers briefly, and try once more on the same ones if nothing is found. If the job stops repeatedly without a new checkpoint, the cause is probably not a server, and further restarts are useless.
+**To remember.** Test the servers briefly, and try once more on the same ones if nothing is found. If the job stops repeatedly without a new checkpoint, the cause is probably not a server, and further restarts are useless.
 
 ### Where the new server comes from
 
@@ -305,11 +336,13 @@ If a server has to be replaced, there are three ways, which differ in how much o
 | Replacement on demand | The healthy servers stay, and one new server is prepared                         | about half of the first, according to the ratios below                                                   |
 | Prepared spare server | A tested server with the installed software is already waiting                   | about one minute, estimated from the ratios below                                                        |
 
-In all three ways the programs have to be started again. ByteDance measures the time until the job resumes, and does not state how much of the start-up is included. The third way is called warm standby in many papers. ByteDance reports that it was 10.9 times as fast as a new submission, and 5.4 times as fast as a replacement on demand [Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’]. These are averages over simulated failures and not over failures of a real run. Applied to the 768 seconds of the largest job, which were measured after changes of the program, the first ratio gives about 70 seconds.Time with a prepared spare server, estimated \| 768 s ÷ 10.87 = 71 s The minute assumed in §1 is thus plausible, but not measured.
+In all three ways the programs have to be started again. ByteDance measures the time until the job resumes, and does not state how much of the start-up is included. The third way is called warm standby in many papers. ByteDance reports that it was 10.9 times as fast as a new submission, and 5.4 times as fast as a replacement on demand [Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’]. These are averages over simulated failures and not over failures of a real run. Applied to the 768 seconds of the largest job, which were measured after changes of the program, the first ratio gives about 70 seconds. The minute assumed in §1 is thus plausible, but not measured.
+
+> **Calculation.** Time with a prepared spare server, estimated: 768 s ÷ 10.87 = 71 s
 
 Such a server must be more than free. It has to be tested, since a defective spare server would cause the next failure. It has to contain the software and lie within the same network. Several companies reserve such servers. At Alibaba it was 64 spare GPUs for 1,024 [Dong et al. 2024a, III-A Mitigating Error-induced Downtime].
 
-Prepare everything that does not depend on the failure before it occurs: a tested server, the installed software, and a place in the network.
+**To remember.** Prepare everything that does not depend on the failure before it occurs: a tested server, the installed software, and a place in the network.
 
 ### The number of spare servers
 
@@ -317,17 +350,29 @@ The number of spare servers depends on how many servers are missing at the same 
 
 This number has two factors: how many servers are removed each day, and how long each is away. A removed server is examined, repaired or exchanged, and tested before it returns to the reserve. If two servers a day are removed and each is away for three days, six are missing on average. On some days it is more, because failures occur at random. A simple rule covers these fluctuations: take the average, and add three times its square root.
 
-**The rule in the running example.** Llama 3 had 7.8 interruptions a day. Assume that half of them require another server, and that a removed server is replaced in the reserve after one day. Both values are assumptions, since the report does not contain them. Then 3.9 servers are missing on average, and ten spare servers are sufficient almost always. This is 0.5% of the 2,048 servers.Spare servers for the running example \| 7.8 interruptions a day, of which half need another server: 3.9 a day \| Back after one day: 3.9 servers missing on average \| 3.9 + 3 × √3.9 = 10 spare servers, or 0.5% of 2,048 If the return takes three days, 22 are needed.The same with three days \| 3 × 3.88 = 11.6 servers missing on average \| 11.6 + 3 × √11.6 = 22 spare servers
+**The rule in the running example.** Llama 3 had 7.8 interruptions a day. Assume that half of them require another server, and that a removed server is replaced in the reserve after one day. Both values are assumptions, since the report does not contain them. Then 3.9 servers are missing on average, and ten spare servers are sufficient almost always. This is 0.5% of the 2,048 servers. If the return takes three days, 22 are needed.
 
-**Groups of suspects.** This calculation counts one removed server for each failure. §3 recommended the removal of a whole group if the search takes too long. If a group of eight leaves in addition to the 3.9 servers that are missing anyway, twelve are missing, and ten spare servers are not sufficient. A team that removes groups should therefore add one group to the reserve, which gives 18 servers, or 0.9%. This is sufficient if groups are the exception and are tested quickly. If one removal in ten concerns a group, the chance of a second one during a test of four hours is 6%, but during a test of a whole day 32%.Reserve for groups of eight \| Missing with one group: 3.9 + 8 = 12 \| 10 + 8 = 18 spare servers, or 0.9% of 2,048
+> **Calculation.** Spare servers for the running example: 7.8 interruptions a day, of which half need another server: 3.9 a day; Back after one day: 3.9 servers missing on average; 3.9 + 3 × √3.9 = 10 spare servers, or 0.5% of 2,048
 
-**The benefit.** The spare servers shorten the replacement from 8 minutes to 1, for 3.9 failures a day. This saves 27 minutes, or 1.9% of the day, for 0.5% more servers.Do the spare servers pay? \| Saved: 8 − 1 = 7 minutes × 3.9 a day = 27 minutes, or 1.9% of the day \| Cost: 10 ÷ 2,048 = 0.5% of the servers Here the reserve pays for itself almost four times, and with 18 servers twice. The result does not depend strongly on the assumed half. If a quarter of the interruptions need another server, six spare servers are sufficient, and with three quarters 13 are needed. The gain is at least three times the cost in both cases.Other shares of failures that need a server \| A quarter: 1.9 missing on average, 6 spare servers, or 0.3%; saved 7 × 1.9 = 14 minutes a day, or 0.9% \| Three quarters: 5.8 missing on average, 13 spare servers, or 0.6%; saved 7 × 5.8 = 41 minutes a day, or 2.8%
+> **Calculation.** The same with three days: 3 × 3.88 = 11.6 servers missing on average; 11.6 + 3 × √11.6 = 22 spare servers
+
+**Groups of suspects.** This calculation counts one removed server for each failure. §3 recommended the removal of a whole group if the search takes too long. If a group of eight leaves in addition to the 3.9 servers that are missing anyway, twelve are missing, and ten spare servers are not sufficient. A team that removes groups should therefore add one group to the reserve, which gives 18 servers, or 0.9%. This is sufficient if groups are the exception and are tested quickly. If one removal in ten concerns a group, the chance of a second one during a test of four hours is 6%, but during a test of a whole day 32%.
+
+> **Calculation.** Reserve for groups of eight: Missing with one group: 3.9 + 8 = 12; 10 + 8 = 18 spare servers, or 0.9% of 2,048
+
+**The benefit.** The spare servers shorten the replacement from 8 minutes to 1, for 3.9 failures a day. This saves 27 minutes, or 1.9% of the day, for 0.5% more servers. Here the reserve pays for itself almost four times, and with 18 servers twice. The result does not depend strongly on the assumed half. If a quarter of the interruptions need another server, six spare servers are sufficient, and with three quarters 13 are needed. The gain is at least three times the cost in both cases.
+
+> **Calculation.** Do the spare servers pay?: Saved: 8 − 1 = 7 minutes × 3.9 a day = 27 minutes, or 1.9% of the day; Cost: 10 ÷ 2,048 = 0.5% of the servers
+
+> **Calculation.** Other shares of failures that need a server: A quarter: 1.9 missing on average, 6 spare servers, or 0.3%; saved 7 × 1.9 = 14 minutes a day, or 0.9%; Three quarters: 5.8 missing on average, 13 spare servers, or 0.6%; saved 7 × 5.8 = 41 minutes a day, or 2.8%
 
 **Figure 3.** How many servers are missing at the same time? With 3.9 removed servers a day and a return after one day, mostly two to six are missing, and ten spare servers are exceeded only 0.2% of the time. *Try:* increase the days until the return to three. Then 12 are missing on average, and during 61% of the time more than ten are missing. *Simplified:* failures are independent of each other. A fault of a switch or of the cooling, which removes many servers at once, is not covered by such a reserve.
 
-Figure 3 shows the distribution behind the rule. ByteDance calculates in a similar way, but only with the failures of one day, and it refills the reserve continually [Wan et al. 2025, 6.2. Warm Standby Machines]. Its spare servers suffice on 99% of the days [Wan et al. 2025, 6.2. Warm Standby Machines]. For 1,024 servers the result is four [Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’], or 0.4%, whereas Alibaba’s 64 GPUs are 6% of the servers.Two published reserves \| ByteDance: 4 ÷ 1,024 = 0.4% \| Alibaba: 8 ÷ 128 = 6.25% A part of the difference follows from the size of the pool. Alibaba reserves servers for each group of 128, and a small pool needs a larger share, because random fluctuations are larger in proportion. But ByteDance plans only two servers for 128 [Wan et al. 2025, Table 5], or 1.6%. The rest of the difference is not explained in the sources.
+Figure 3 shows the distribution behind the rule. ByteDance calculates in a similar way, but only with the failures of one day, and it refills the reserve continually [Wan et al. 2025, 6.2. Warm Standby Machines]. Its spare servers suffice on 99% of the days [Wan et al. 2025, 6.2. Warm Standby Machines]. For 1,024 servers the result is four [Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’], or 0.4%, whereas Alibaba’s 64 GPUs are 6% of the servers. A part of the difference follows from the size of the pool. Alibaba reserves servers for each group of 128, and a small pool needs a larger share, because random fluctuations are larger in proportion. But ByteDance plans only two servers for 128 [Wan et al. 2025, Table 5], or 1.6%. The rest of the difference is not explained in the sources.
 
-Multiply the servers removed per day by the days until they are back, and add three times the square root of the result. A faster return saves as many spare servers as a lower failure rate.
+> **Calculation.** Two published reserves: ByteDance: 4 ÷ 1,024 = 0.4%; Alibaba: 8 ÷ 128 = 6.25%
+
+**To remember.** Multiply the servers removed per day by the days until they are back, and add three times the square root of the result. A faster return saves as many spare servers as a lower failure rate.
 
 The formula behind the rule
 
@@ -339,11 +384,13 @@ $$
 P(k) = e^{-m}\,\frac{m^k}{k!}.
 $$
 
-Its standard deviation is $\sqrt{m}$, so the rule adds three standard deviations to the mean. The exact values for 99% are slightly lower, 9 in place of 10 for a mean of 3.9, and 20 in place of 22 for 11.6. For a mean of 1.2, 99% of the cases are covered by four servers.Exact values for the spare servers \| Mean 3.9: 99% of the time at most 9 are missing; 10 are exceeded 0.2% of the time \| Mean 11.6: 99% of the time at most 20 \| Mean 1.2, as fitted to ByteDance’s numbers: 4 This corresponds to ByteDance’s four for 1,024 servers. The company starts from the daily failure rate of the single servers and a binomial distribution, which gives practically the same result for rare failures. Our mean of 1.2 is fitted to its published numbers and was not published itself.
+Its standard deviation is $\sqrt{m}$, so the rule adds three standard deviations to the mean. The exact values for 99% are slightly lower, 9 in place of 10 for a mean of 3.9, and 20 in place of 22 for 11.6. For a mean of 1.2, 99% of the cases are covered by four servers. This corresponds to ByteDance’s four for 1,024 servers. The company starts from the daily failure rate of the single servers and a binomial distribution, which gives practically the same result for rare failures. Our mean of 1.2 is fitted to its published numbers and was not published itself.
+
+> **Calculation.** Exact values for the spare servers: Mean 3.9: 99% of the time at most 9 are missing; 10 are exceeded 0.2% of the time; Mean 11.6: 99% of the time at most 20; Mean 1.2, as fitted to ByteDance’s numbers: 4
 
 Real failures are not entirely independent. ByteDance adds a case in which all servers of a switch fail, with a fixed weight of 1% [Wan et al. 2025, 8.2. Efficiency in Failure Recovery, ‘8.2.1. Swift Job Restart’], to its simulation.
 
-The mean number of missing servers determines the reserve. The formula holds only for independent failures, so a plan for the loss of a whole switch or rack has to be separate.
+**To remember.** The mean number of missing servers determines the reserve. The formula holds only for independent failures, so a plan for the loss of a whole switch or rack has to be separate.
 
 ### Starting the programs and loading the state
 
@@ -353,15 +400,17 @@ In the breakdown for 8,192 GPUs in §1, the first preparation of the GPUs and pr
 
 Reflection reports measures against the second and the third for Beam 2.0. Program files are compiled in advance, and only one process reads the checkpoint from the storage and distributes it [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring]. Together with a faster start of the job and shorter timeouts, they reduced the start-up of the training program by 40% [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring] and the median recovery from 9.5 to 6.3 minutes [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring]. The contribution of each measure is not reported.
 
-Measure the start-up at full size and look for processes that wait for one place or repeat the same work. Such causes can often be removed completely.
+**To remember.** Measure the start-up at full size and look for processes that wait for one place or repeat the same work. Such causes can often be removed completely.
 
 How much of the gain of Beam 2.0 came from shorter restarts
 
 A shorter restart is only one source of a higher effective training time, as the comparison of Beam and Beam 2.0 shows.
 
-The effective training time increased from 76.9% to 92.4%, or by 15.5 percentage points. Of these, 9.7 points came from less repeated work [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring], and only the rest from shorter restarts and other changes. One of these may be a different use of the cluster, since the value for Beam includes 1.7 days in which it served other purposes.Where Beam 2.0 gained \| Effective training time: 92.4 − 76.9 = 15.5 points \| Less repeated work: 12.0 − 2.3 = 9.7 points, or 63% of the gain The previous run had been set back to an older state nine times, and the new one never [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring]. The median restart of Beam is given as 9.5 minutes in this comparison and as 9.7 in its own report, and the difference is not explained.
+The effective training time increased from 76.9% to 92.4%, or by 15.5 percentage points. Of these, 9.7 points came from less repeated work [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring], and only the rest from shorter restarts and other changes. One of these may be a different use of the cluster, since the value for Beam includes 1.7 days in which it served other purposes. The previous run had been set back to an older state nine times, and the new one never [Reflection 2026, Beam 2.0 post, 92.4% goodput with agentic system monitoring]. The median restart of Beam is given as 9.5 minutes in this comparison and as 9.7 in its own report, and the difference is not explained.
 
-Repeated work depends not only on the checkpoint interval, but also on whether a fault in the numbers is noticed before several checkpoints have been written (see Lecture 5.4).
+> **Calculation.** Where Beam 2.0 gained: Effective training time: 92.4 − 76.9 = 15.5 points; Less repeated work: 12.0 − 2.3 = 9.7 points, or 63% of the gain
+
+**To remember.** Repeated work depends not only on the checkpoint interval, but also on whether a fault in the numbers is noticed before several checkpoints have been written (see Lecture 5.4).
 
 A new program version without a complete restart
 
@@ -369,7 +418,7 @@ Many restarts are intended. The team corrects an error or changes a setting, and
 
 In one of its data sets, ByteDance counted manual restarts as 17% of all incidents [Wan et al. 2025, Table 1]. For such cases its system replaces only the program, while the servers and their environment remain, a method called hot update. This took 46 to 65 seconds, compared with 454 to 768 for a new submission [Wan et al. 2025, Table 7]. Changes that are not urgent wait until the next failure [Wan et al. 2025, 6.1. In-Place Hot-Update], so that they cost no restart of their own.
 
-Collect changes that are not urgent, and apply them at the next interruption. It occurs soon enough in a large job.
+**To remember.** Collect changes that are not urgent, and apply them at the next interruption. It occurs soon enough in a large job.
 
 A slow first checkpoint after the restart
 
@@ -377,7 +426,7 @@ A restart can also delay work that lies after it. ByteDance observed this when t
 
 Before a large model can be saved, the processes have to agree which one writes which part. In one system, this and the first writing took about 15 minutes after each restart [Xue et al. 2026 (MegaScale-Omni), Section 7.4 Hyper-Scale Training Experience, ‘Communication and Checkpointing Anomalies’]. Until the first checkpoint is complete, a further failure leads back to the old state. The remedy was to store the plan and to use it again if the division of the model has not changed.
 
-Include the first checkpoint in the measurement of a restart. Until it is complete, the job is not protected against the next failure.
+**To remember.** Include the first checkpoint in the measurement of a restart. Until it is complete, the job is not protected against the next failure.
 
 ## 5. Recovery without a full restart
 
@@ -397,7 +446,7 @@ How much of the job can remain depends on what the failure has destroyed. Three 
 
 Unicron, a system from Alibaba, moves to the next degree if one fails [He et al. 2023, Section 4.2 Error Handling]. The second degree profits from the fact that some faults end only the affected process, while the GPU continues to work [Kim et al. 2026a, 2.1. Hardware-Operable Failures]. The research system Leto keeps the state in the memory of the GPU and starts a new process beside it. In a test by its authors on 64 A100 GPUs, a recovery took 19 seconds, compared with 127 and 88 seconds [Kim et al. 2026a, Table 3] for two methods that load the state from the memory of other servers. Contrary to the restart in this lecture, these times include the repeated work. The test covers only failures after which the GPU remains usable, at a small scale.
 
-Begin with the smallest repetition that can remove the fault, and move to the next one if it fails. Keep the full restart in working order, because the smaller ones do not cover every failure.
+**To remember.** Begin with the smallest repetition that can remove the fault, and move to the next one if it fails. Keep the full restart in working order, because the smaller ones do not cover every failure.
 
 ### A group leaves and returns
 
@@ -416,7 +465,7 @@ Both values are calculated and not measured. Repeated work and checkpoints are n
 The three minutes come from the single full-size test, and the paper describes them in two ways, which lead to different results.
 
 - **They include the return.** The summary of the test counts three minutes for the failure and the return together [Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency]. Then the 80% are complete.
-- **They cover only the failure.** The description of the test gives three minutes for detecting the failure and repeating the step [Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency], and a further standstill of about 100 seconds when the group returned [Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency]. Then the result is 72%.Meta’s calculation for 18 minutes \| Whole job restarts: (18 − 10) ÷ 18 = 44% \| One group leaves: (8 + 7 × 11 ÷ 12) ÷ 18 = 80% \| With 100 s of standstill at its return, within the ten minutes: (8 + 5.33 × 11 ÷ 12) ÷ 18 = 72%
+- **They cover only the failure.** The description of the test gives three minutes for detecting the failure and repeating the step [Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency], and a further standstill of about 100 seconds when the group returned [Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency]. Then the result is 72%. [Calculation: Meta’s calculation for 18 minutes: Whole job restarts: (18 − 10) ÷ 18 = 44%; One group leaves: (8 + 7 × 11 ÷ 12) ÷ 18 = 80%; With 100 s of standstill at its return, within the ten minutes: (8 + 5.33 × 11 ÷ 12) ÷ 18 = 72%]
 
 Under both readings the method is far better than a complete restart. The authors named two causes that lengthened the standstill after the failure, corrected them, and expect about 1.5 minutes [Salpekar et al. 2026, Section 6.1 Stall Time and Training Efficiency] in future, but could not yet repeat the test.
 
@@ -424,7 +473,7 @@ Under both readings the method is far better than a complete restart. The author
 
 Figure 4 shows the calculation. The method has further conditions. Each group must contain a complete state of the model, so smaller groups need more memory in total. Meta uses 10 to 20 groups as a compromise [Salpekar et al. 2026, Section 5 Implementation, ‘Reducing Memory Pressure’]. A model that occupies the whole cluster with one copy cannot use the method at all. Moreover, the number of data per step changes with each failure. Tests with models of three billion active parameters on 256 GPUs [Salpekar et al. 2026, Section 6.2 Model Accuracy] showed no loss of quality, but it is not known whether this holds for the largest models.
 
-If a job trains several copies of the model, a failure needs to stop only one of them. The benefit is large when failures are frequent and the restart is long, and small in a job that rarely fails.
+**To remember.** If a job trains several copies of the model, a failure needs to stop only one of them. The benefit is large when failures are frequent and the restart is long, and small in a job that rarely fails.
 
 Pipelines that form again with fewer servers
 
@@ -432,7 +481,7 @@ A related question arises when no spare server is available. The healthy servers
 
 Oobleck, a research system, prepares several arrangements of the same model for different numbers of servers [Jang et al. 2023, 1. Introduction] before the training begins. After a failure it combines the remaining servers to new pipelines from these arrangements. The state comes from other copies of the model [Jang et al. 2023, Abstract]. If the job trains at least one copy more than the number of simultaneous failures, the state is never lost (Jang et al. 2023). The evaluation used 30 GPUs [Jang et al. 2023, 7.1. Experimental Setup], so nothing is known about large clusters.
 
-Arrangements for fewer servers have to be prepared before the run. During a failure there is no time to calculate and to test them.
+**To remember.** Arrangements for fewer servers have to be prepared before the run. During a failure there is no time to calculate and to test them.
 
 Spare servers that are already connected
 
@@ -442,7 +491,7 @@ TrainMover keeps the connections of the healthy servers and prepares those of th
 
 FlashFix keeps the state of the training on spare servers, with the help of network cards that have their own processors. It needs 0.4 to 14.1 seconds, for less than 4% overhead without a failure [Chaudhry and Bhardwaj 2026, Section 1 Introduction] in the evaluation of its authors. Whether such an overhead is worthwhile depends on the number of failures, as §6 shows.
 
-Such systems shorten the replacement and the start-up almost completely. Detection and localisation then determine the duration of the restart.
+**To remember.** Such systems shorten the replacement and the start-up almost completely. Detection and localisation then determine the duration of the restart.
 
 Jobs of reinforcement learning
 
@@ -450,7 +499,7 @@ In reinforcement learning the job consists of several programs. Some generate an
 
 If the training part fails, a restart of everything also discards the unfinished answers. In Reflection’s report, the first new batch after such a restart could take more than an hour with long tasks [Reflection 2026, RL infrastructure with Ray, Making components independently recoverable]. Moreover, short answers are finished first, so the first batches have a different composition [Reflection 2026, RL infrastructure with Ray, Making components independently recoverable]. The company therefore restarts only the training part, while the other programs remain in place [Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ‘Recover the trainer while retaining the res…]. The generation pauses during the recovery, but the unfinished answers are retained [Reflection 2026, RL infrastructure with Ray, Making components independently recoverable, ‘Recover the trainer while retaining the res…].
 
-In a job of several programs, restart only the one that has failed. Otherwise the refilling of the others can last longer than the restart itself.
+**To remember.** In a job of several programs, restart only the one that has failed. Otherwise the refilling of the others can last longer than the restart itself.
 
 ## 6. Which stage to improve first
 
@@ -478,17 +527,21 @@ The table applies this to the running example, with four assumptions about its f
 | one in ten                 | all                               |   0.9 min |        4 min |   **7 min** |    2 min |
 | one in ten                 | half                              |   0.9 min |    **4 min** |     3.5 min |    2 min |
 
-The monitor falls from the first place to the last, and three of the four improvements come first in some row.Average gain of each improvement \| Detection: 9 minutes × share without a message = 9 or 0.9 \| Replacement: 7 minutes × share that needs another server = 7 or 3.5 \| All failures without a message, half need a server: average restart 23 before and 4.5 minutes after all improvements, 82% and 91% effective training time \| One in ten without a message, half need a server: 14.9 and 4.5 minutes, 86% and 91% All rows use the same times for the stages.
+The monitor falls from the first place to the last, and three of the four improvements come first in some row. All rows use the same times for the stages.
+
+> **Calculation.** Average gain of each improvement: Detection: 9 minutes × share without a message = 9 or 0.9; Replacement: 7 minutes × share that needs another server = 7 or 3.5; All failures without a message, half need a server: average restart 23 before and 4.5 minutes after all improvements, 82% and 91% effective training time; One in ten without a message, half need a server: 14.9 and 4.5 minutes, 86% and 91%
 
 Neither share is known for Llama 3. ByteDance reports for jobs of all sizes that explicit failures are the majority, and that more than 10% [Wan et al. 2025, 2.2. Observations on Training Incidents] are difficult to detect, which is close to the last two rows. In another cluster the shares and the times will be different.
 
-Record for each restart the time of every stage, whether there was a message, and whether a server was replaced. Without these values the best first improvement cannot be determined, not even from a published timeline.
+**To remember.** Record for each restart the time of every stage, whether there was a message, and whether a server was replaced. Without these values the best first improvement cannot be determined, not even from a published timeline.
 
 ### The permanent cost
 
 Some mechanisms have a price that has to be paid in every step: an overhead of the monitor, servers in reserve, or memory for a second state. This price is worthwhile only if it is smaller than the gain.
 
-Suppose that the restart has already been shortened to 5 minutes, and that a further mechanism reduces it to 3. On 16,384 GPUs it saves about 1.1% of the time. If it slows every step by 2%, it costs more than it saves. On 131,072 GPUs the same two minutes are 8.6% of the time between interruptions, and the mechanism is worthwhile.Largest useful permanent cost \| 2 minutes ÷ 186 minutes = 1.1% on 16,384 GPUs \| 2 minutes ÷ 23 minutes = 8.6% on 131,072 GPUs
+Suppose that the restart has already been shortened to 5 minutes, and that a further mechanism reduces it to 3. On 16,384 GPUs it saves about 1.1% of the time. If it slows every step by 2%, it costs more than it saves. On 131,072 GPUs the same two minutes are 8.6% of the time between interruptions, and the mechanism is worthwhile.
+
+> **Calculation.** Largest useful permanent cost: 2 minutes ÷ 186 minutes = 1.1% on 16,384 GPUs; 2 minutes ÷ 23 minutes = 8.6% on 131,072 GPUs
 
 A published recovery time in seconds is therefore not sufficient for the decision, because the overhead in the normal case and the time between failures are missing.
 
@@ -502,7 +555,7 @@ After the records of the restarts, the order of the following measures depends o
 
 If the repeated work has become the largest part, the checkpoint interval is the next subject (see Lecture 5.2 §2).
 
-Divide the average minutes saved by the minutes between two interruptions, and compare the result with the permanent cost. The same mechanism can be worthwhile on 131,072 GPUs and a loss on 16,384.
+**To remember.** Divide the average minutes saved by the minutes between two interruptions, and compare the result with the permanent cost. The same mechanism can be worthwhile on 131,072 GPUs and a loss on 16,384.
 
 ## 7. Summary
 
@@ -519,7 +572,7 @@ After a failure, a synchronous job loses time in four stages until its first new
 
 In the running example, the assumed improvements shorten a restart with all stages from 27 to 5 minutes and raise the effective training time from 80% to 90%. Which improvement contributes most depends on the share of failures without a message and on the share that needs another server (§6).
 
-Measure first: the time of each stage, the share of failures without a message, and the share that needs another server. Then compare the average minutes that an improvement saves with its permanent cost.
+**To remember.** Measure first: the time of each stage, the share of failures without a message, and the share that needs another server. Then compare the average minutes that an improvement saves with its permanent cost.
 
 ## 8. Open questions
 
@@ -555,13 +608,13 @@ Answers
 
 1.  All servers need the result of every other one in each step, so they wait. They also have to wait until the failure is noticed and the server is found, and in a complete restart all programs start again and load the state. The spare server shortens only the replacement (§1).
 2.  A checkpoint probably stalls the job for more than three steps. The monitor has to know this pause, or the limit has to be longer while the state is being saved (§2).
-3.  The restart takes 40 minutes, and 15 minutes of work are repeated on average. Together this is 55 of 744 minutes, or 7.4%. With a localisation of 2 minutes it is 5.0%. The simple division is sufficient, because the loss is small compared with the time between interruptions (§1).Exercise 3 \| 10 + 20 + 6 + 4 = 40 minutes of restart, + 15 minutes of repeated work = 55 minutes \| 55 ÷ 744 = 7.4% \| Localisation in 2 minutes: 37 ÷ 744 = 5.0%
-4.  Four servers are missing on average. Four plus three times its square root is ten. The exact calculation gives nine for 99% of the time (§4).Exercise 4 \| 2 a day × 2 days = 4 servers missing on average \| 4 + 3 × √4 = 10 spare servers \| Exact: 99% of the time at most 9
+3.  The restart takes 40 minutes, and 15 minutes of work are repeated on average. Together this is 55 of 744 minutes, or 7.4%. With a localisation of 2 minutes it is 5.0%. The simple division is sufficient, because the loss is small compared with the time between interruptions (§1). [Calculation: Exercise 3: 10 + 20 + 6 + 4 = 40 minutes of restart, + 15 minutes of repeated work = 55 minutes; 55 ÷ 744 = 7.4%; Localisation in 2 minutes: 37 ÷ 744 = 5.0%]
+4.  Four servers are missing on average. Four plus three times its square root is ten. The exact calculation gives nine for 99% of the time (§4). [Calculation: Exercise 4: 2 a day × 2 days = 4 servers missing on average; 4 + 3 × √4 = 10 spare servers; Exact: 99% of the time at most 9]
 5.  The four with the short time, because the others wait for them. Compare the time of the computation alone on these four servers. If it is equal, examine their connections (§3).
 6.  The time after the first step. The job may have been slow for a long time after each restart, or it may have repeated much work because of old checkpoints. Examine the step times after each restart and the age of the checkpoints (§1).
 7.  Remove all eight, because ten spare servers are available. The search would cost 1,000 servers 20 minutes, or 333 server-hours, whereas seven healthy servers tested for a day cost 168. Only two spare servers remain, so test the eight quickly and return the healthy ones (§3, §4).
-8.  With complete restarts, 48 of 60 minutes remain, or 80%. With the method it is 95% before its overhead and 90% with it. It is worthwhile. If the job failed only every ten hours, the restarts would cost 2%, and the overhead of 5% would be larger than the gain (§5, §6).Exercise 8 \| Whole job: (60 − 12) ÷ 60 = 80% \| Groups: (48 + 10 × 7 ÷ 8) ÷ 60 = 95% \| With steps that take 5% longer: 94.6% ÷ 1.05 = 90%
-9.  The localisation. The monitor saves 9 minutes in 30% of the failures, or 2.7 on average. The spare servers save 7 minutes in 25%, or 1.8. The localisation saves 4 minutes in every failure, and the start-up 2 (§6).Exercise 9 \| Detection: 0.3 × 9 = 2.7 minutes \| Localisation: 4 minutes \| Replacement: 0.25 × 7 = 1.8 minutes \| Start-up: 2 minutes
+8.  With complete restarts, 48 of 60 minutes remain, or 80%. With the method it is 95% before its overhead and 90% with it. It is worthwhile. If the job failed only every ten hours, the restarts would cost 2%, and the overhead of 5% would be larger than the gain (§5, §6). [Calculation: Exercise 8: Whole job: (60 − 12) ÷ 60 = 80%; Groups: (48 + 10 × 7 ÷ 8) ÷ 60 = 95%; With steps that take 5% longer: 94.6% ÷ 1.05 = 90%]
+9.  The localisation. The monitor saves 9 minutes in 30% of the failures, or 2.7 on average. The spare servers save 7 minutes in 25%, or 1.8. The localisation saves 4 minutes in every failure, and the start-up 2 (§6). [Calculation: Exercise 9: Detection: 0.3 × 9 = 2.7 minutes; Localisation: 4 minutes; Replacement: 0.25 × 7 = 1.8 minutes; Start-up: 2 minutes]
 
 ## 10. Limits of the evidence
 
@@ -576,7 +629,7 @@ Four limitations are the most important.
 
 Descriptions without a coloured underline are common engineering knowledge or our own summary.
 
-Use the published times to judge whether a value is plausible. For a decision about your own cluster, measure your own restarts.
+**To remember.** Use the published times to judge whether a value is plausible. For a decision about your own cluster, measure your own restarts.
 
 Table of evidence
 

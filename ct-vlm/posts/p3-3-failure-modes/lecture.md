@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/ct-vlm/posts/p3-3-failure-modes/ · Version 0.29 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Liang et al. 2026d, Section 3.2 The gap along the pipeline], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture asks why a model leaves findings out of a report that can be read from its own internal states, which other errors generated reports contain, and what the tested remedies cost in false findings. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with the calculation for a common and a rare finding, its tests, and the comparison of remedies), or Research (opens the derivation of the threshold). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores. Most results come from studies of the year 2026.*
+Text in square brackets, such as [Liang et al. 2026d, Section 3.2 The gap along the pipeline], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture asks why a model leaves findings out of a report that can be read from its own internal states, which other errors generated reports contain, and what the tested remedies cost in false findings. The lecture assumes Lecture 1.3 on the scores. Most results come from studies of the year 2026.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ This lecture asks why that happens, which other errors generated reports contain
 
 **Outline.** The background describes how a report is written word by word, and how its findings are read and counted. §1 distinguishes five kinds of error and the measures that count them. §2 treats the most conspicuous pattern, one normal report for many patients. §3 contains the main calculation: it predicts from two bell curves and one threshold how often a common and a rare finding are written. §4 explains which measurements can test this prediction and gives their results. §5 turns to denied findings, wrong sides, and false certainty, which the usual scores do not count. §6 compares the remedies and the false findings that come with them.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A fluent report does not show what it leaves out. Judge a model by the findings that its reports miss or invent, and not by their style.
+**To remember.** A fluent report does not show what it leaves out. Judge a model by the findings that its reports miss or invent, and not by their style.
 
 ## Background
 
@@ -29,9 +28,11 @@ A fluent report does not show what it leaves out. Judge a model by the findings 
 
 A language model writes a report as a sequence of tokens. At each step it assigns a probability to every entry of its vocabulary, chooses one, and continues from there. With greedy decoding it always takes the most probable entry. Several systems of this lecture write in this way or nearly so. SelfCue chooses greedily [Liang et al. 2026d, Section 4.1 Self-cued decoding]. A finding therefore appears in the report only if, at some step, the beginning of its sentence is more probable than every other continuation.
 
-The model learns these probabilities by predicting the next word of real reports. Real reports name many organs, most of which are normal. In one collection of reports for CT-RATE, whose sentences were divided into statements by a program, a report contained on average 6.0 positive and 14.8 negative statements [Li et al. 2026b, Table 4], so that 71% were negative Share of negative statements in the reference reports \| 14.8 ÷ (6.0 + 14.8) = 71%. Lecture 4.1 (background) gives a different quantity, the share of the text and not of the statements. One group estimates that about 90% of the tokens in reports describe normal anatomy [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 3 Phase 3: Generative Fine-Tuning’]. Both show how much of the training text says that nothing is wrong. The sentence that denies a pericardial effusion is thus a familiar text, and the sentence that describes one is rare.
+The model learns these probabilities by predicting the next word of real reports. Real reports name many organs, most of which are normal. In one collection of reports for CT-RATE, whose sentences were divided into statements by a program, a report contained on average 6.0 positive and 14.8 negative statements [Li et al. 2026b, Table 4], so that 71% were negative . Lecture 4.1 (background) gives a different quantity, the share of the text and not of the statements. One group estimates that about 90% of the tokens in reports describe normal anatomy [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 3 Phase 3: Generative Fine-Tuning’]. Both show how much of the training text says that nothing is wrong. The sentence that denies a pericardial effusion is thus a familiar text, and the sentence that describes one is rare.
 
-Training rewards the likely next word. No part of this objective states that a missed finding is worse than an unusual sentence.
+> **Calculation.** Share of negative statements in the reference reports: 14.8 ÷ (6.0 + 14.8) = 71%
+
+**To remember.** Training rewards the likely next word. No part of this objective states that a missed finding is worse than an unusual sentence.
 
 ### Findings read from a report
 
@@ -41,7 +42,7 @@ One rule of this program matters for the whole lecture. In the labels from which
 
 GREEN works differently. A language model reads both reports, lists the statements that agree, and counts six kinds of error, among them false findings, missing findings, and wrong places [Ostmeier et al. 2024, Table 5]. The score is the share of the agreeing statements among agreements and serious errors, that is errors that could change a clinical decision [Ostmeier et al. 2024, Section 3.2 GREEN Score]. It covers findings outside the list of 18. Agreement on normal organs counts as well.
 
-The labels of a report record what is stated as present. Silence and denial look alike to them, and so do left and right.
+**To remember.** The labels of a report record what is stated as present. Silence and denial look alike to them, and so do left and right.
 
 ### Knowledge in the internal states
 
@@ -49,7 +50,7 @@ A *probe* is a small network that is trained to read a finding from the internal
 
 Two limits belong to this measurement. The probe was trained on many thousand labelled scans. That it can read a finding does not prove that the language model could have used the information in the same way. And probe and report are both compared with labels that a program read from the radiologist’s report. A finding that the radiologist left out counts as absent in both (see Lecture 1.3 §1).
 
-Compare a probe with the report before you change a model. If the probe fails too, look at the scan, the encoder, and the probe itself, since a probe on the mean of all tokens can miss a small finding. If it succeeds, look at the writing.
+**To remember.** Compare a probe with the report before you change a model. If the probe fails too, look at the scan, the encoder, and the probe itself, since a probe on the mean of all tokens can miss a small finding. If it succeeds, look at the writing.
 
 ## 1. Five kinds of error
 
@@ -71,7 +72,7 @@ A report contains further attributes that can be wrong, such as the size of a no
 
 The table also shows why one score cannot describe a system. A model that writes both sides whenever it finds an effusion loses nothing in F1. A model that denies every finding has the same F1 as one that writes an empty report.
 
-Decide first which error would matter in the intended use, and then choose the measure that counts it. The F1 of the labels counts two of the five kinds correctly.
+**To remember.** Decide first which error would matter in the intended use, and then choose the measure that counts it. The F1 of the labels counts two of the five kinds correctly.
 
 ### Counts for one system
 
@@ -81,7 +82,7 @@ The labels give the same picture. The scans contained on average 3.43 of the 18 
 
 What an error costs a patient depends on the finding and on whether a radiologist corrects the draft. The authors of CLarGen call a report that omits a nodule or invents an effusion potentially harmful [Maye-Lasserre et al. 2026, Section 1 Introduction]. None of the studies used here followed patients, so the harm of an error is not measured in this lecture.
 
-In this system, missing findings were the most frequent error. Before you choose a remedy, count both kinds in your own reports, because most remedies trade one for the other.
+**To remember.** In this system, missing findings were the most frequent error. Before you choose a remedy, count both kinds in your own reports, because most remedies trade one for the other.
 
 ## 2. Template collapse
 
@@ -100,11 +101,13 @@ Radiologists often repeat sentences, since many scans are normal in the same way
 | Hulu-Med                         |  0.7% [Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Templ…] |            99.2% |                                     6% |                         30% |
 | CLarGen, the authors’ own system |  1.8% [Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Templ…] |            69.8% |                                    63% |                         62% |
 
-CT-CHAT wrote one text for 452 of the 1,564 scans Reports of CT-CHAT that were one text \| 452 ÷ 1,564 = 28.9%, and this text describes an entirely normal chest [Maye-Lasserre et al. 2026, A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Template Analy…]. The authors call the pattern template collapse and define it as the tendency to write fluent but repetitive reports that leave out what is specific to the patient [Maye-Lasserre et al. 2026, Section 3 Method].
+CT-CHAT wrote one text for 452 of the 1,564 scans , and this text describes an entirely normal chest [Maye-Lasserre et al. 2026, A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.1 Dominant Template Analy…]. The authors call the pattern template collapse and define it as the tendency to write fluent but repetitive reports that leave out what is specific to the patient [Maye-Lasserre et al. 2026, Section 3 Method].
+
+> **Calculation.** Reports of CT-CHAT that were one text: 452 ÷ 1,564 = 28.9%
 
 Not every repeated report is an error. In CT-RATE itself, 63 of the 1,564 validation scans share their complete report with another one [Yu et al. 2026, C.1 Evaluation Metrics]. A share has to be compared with the share among radiologists on the same scans.
 
-Count identical reports first. It takes one line of code, needs no labels, and reveals the most severe form of the failure.
+**To remember.** Count identical reports first. It takes one line of code, needs no labels, and reveals the most severe form of the failure.
 
 ### Varied wording without the findings
 
@@ -112,7 +115,7 @@ The table contains a second pattern. The reports of Reg2RG and Hulu-Med are almo
 
 The authors compared each generated report with typical normal reports, using the similarity of their embeddings. By this measure the reports of Reg2RG were the closest of all to normal ones, with 0.923, against 0.877 for CT-CHAT and 0.730 for CLarGen [Maye-Lasserre et al. 2026, Table 1]. They also counted how many pairs of adjacent words are effectively in use. The radiologists used 2,402 [Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse] and the four compared systems between 271 and 1,393.
 
-Unique reports do not exclude collapse. Also look at the recall of the most common findings, which was at most 30% in all four compared systems. A low recall of rare findings alone can also follow from the threshold (§3).
+**To remember.** Unique reports do not exclude collapse. Also look at the recall of the most common findings, which was at most 30% in all four compared systems. A low recall of rare findings alone can also follow from the threshold (§3).
 
 ### Encoder and set-up
 
@@ -122,7 +125,7 @@ The same paper shows that this result belongs to its set-up. A second model that
 
 As a cause, the authors suppose the strong imbalance of the classes and weak signals in the volume [Maye-Lasserre et al. 2026, Section 5.1 Systematic Analysis on Template Collapse], under which a training on the next word rewards the usual sentence. They present this as a hypothesis. §3 turns the first half of it into a calculation.
 
-A flat score over several encoders points to the writing, but only for the set-up in which it was measured. Change the set-up as well before you blame the principle.
+**To remember.** A flat score over several encoders points to the writing, but only for the set-up in which it was measured. Change the set-up as well before you blame the principle.
 
 ### Scores that do not show the failure
 
@@ -132,7 +135,7 @@ GREEN reads the content and is not free of the effect. Lee and colleagues kept t
 
 The low F1 might itself be an error of RadBERT. The authors of CLarGen tested this (Maye-Lasserre et al. 2026). Three other language models, from different makers, read the findings from the same reports. The lead of CLarGen over CT-CHAT was 0.287 with RadBERT and between 0.280 and 0.323 with the three others [Maye-Lasserre et al. 2026, Table 3]. On 60 reports of radiologists, RadBERT and each of the three agreed in at least 98.2% of the entries [Maye-Lasserre et al. 2026, Section 5.5 Robustness to Label Extractors]. The difference between the two systems therefore does not depend on the program that reads the reports. The check says nothing about whether the radiologists’ reports are complete.
 
-Never accept a score for word overlap, or GREEN alone, as proof of content. Ask for recall and precision by finding, with the rare ones listed.
+**To remember.** Never accept a score for word overlap, or GREEN alone, as proof of content. Ask for recall and precision by finding, with the rare ones listed.
 
 ## 3. Rare findings and one threshold
 
@@ -142,9 +145,11 @@ Never accept a score for word overlap, or GREEN alone, as proof of content. Ask 
 
 At the place in the report where the pericardium is discussed, the model can continue with the sentence that denies an effusion or with the one that describes it. Greedy decoding takes the more probable one. If the probabilities of the sentences follow the probability of the finding, the model describes an effusion only when it considers one more likely than not. Nothing in the training tells the model to use another limit.
 
-For a common finding this limit is easily reached. For a rare one it is not. Before the model has seen the image, the odds are 1.2 to 1 against a nodule and 13.3 to 1 against a pericardial effusion Evidence needed for a probability of one half \| Nodule: 0.550 ÷ 0.450 = 1.2 \| Pericardial effusion: 0.930 ÷ 0.070 = 13.3, if we take the frequencies of the validation set. The image has to outweigh these odds. The same degree of suspicion in the image can thus suffice for a nodule and be far too weak for an effusion.
+For a common finding this limit is easily reached. For a rare one it is not. Before the model has seen the image, the odds are 1.2 to 1 against a nodule and 13.3 to 1 against a pericardial effusion , if we take the frequencies of the validation set. The image has to outweigh these odds. The same degree of suspicion in the image can thus suffice for a nodule and be far too weak for an effusion.
 
-Ask which limit a model applies before it states a finding. A limit of one half treats a missed finding and a false one as equally bad, and nobody may have chosen it for the use at hand.
+> **Calculation.** Evidence needed for a probability of one half: Nodule: 0.550 ÷ 0.450 = 1.2; Pericardial effusion: 0.930 ÷ 0.070 = 13.3
+
+**To remember.** Ask which limit a model applies before it states a finding. A limit of one half treats a missed finding and a false one as equally bad, and nobody may have chosen it for the use at hand.
 
 ### The calculation
 
@@ -156,7 +161,13 @@ We now calculate how much recall this costs. The assumptions are the following.
 - **One threshold.** The finding is written if this probability exceeds one half, for each finding separately.
 - **Known frequencies.** We use those of the 1,564 validation scans, 45.0% for a nodule [Liang et al. 2026d, Table 9] and 7.0% for a pericardial effusion [Liang et al. 2026d, Table 9], as if they also held in the training.
 
-An AUROC of 0.85 means that the two curves lie 1.47 standard deviations apart Distance between the two curves \| AUROC 0.85: δ = √2 × Φ⁻¹(0.85) = 1.414 × 1.036 = 1.466. The threshold on the score consists of two parts. The first is the middle between the curves, $\delta/2 = 0.73$, and is the same for all findings. The second part grows with the rarity of the finding. For the nodule it is small, and the threshold is 0.87. The curve of the scans with a nodule has its centre at 1.47, well above this value, and 72% of it lies to the right of the threshold Nodule, present in 45.0% of the scans \| Threshold: 1.466 ÷ 2 + ln(0.550 ÷ 0.450) ÷ 1.466 = 0.733 + 0.137 = 0.87 \| Share of the right curve above it: 1 − Φ(0.87 − 1.47) = 72%. For the pericardial effusion the threshold moves to 2.50, far beyond the centre of the curve, and only 15% remain Pericardial effusion, present in 7.0% of the scans \| Threshold: 1.466 ÷ 2 + ln(0.930 ÷ 0.070) ÷ 1.466 = 0.733 + 1.765 = 2.50 \| Share of the right curve above it: 1 − Φ(2.50 − 1.47) = 15%.
+An AUROC of 0.85 means that the two curves lie 1.47 standard deviations apart . The threshold on the score consists of two parts. The first is the middle between the curves, $\delta/2 = 0.73$, and is the same for all findings. The second part grows with the rarity of the finding. For the nodule it is small, and the threshold is 0.87. The curve of the scans with a nodule has its centre at 1.47, well above this value, and 72% of it lies to the right of the threshold . For the pericardial effusion the threshold moves to 2.50, far beyond the centre of the curve, and only 15% remain .
+
+> **Calculation.** Distance between the two curves: AUROC 0.85: δ = √2 × Φ⁻¹(0.85) = 1.414 × 1.036 = 1.466
+
+> **Calculation.** Nodule, present in 45.0% of the scans: Threshold: 1.466 ÷ 2 + ln(0.550 ÷ 0.450) ÷ 1.466 = 0.733 + 0.137 = 0.87; Share of the right curve above it: 1 − Φ(0.87 − 1.47) = 72%
+
+> **Calculation.** Pericardial effusion, present in 7.0% of the scans: Threshold: 1.466 ÷ 2 + ln(0.930 ÷ 0.070) ÷ 1.466 = 0.733 + 1.765 = 2.50; Share of the right curve above it: 1 − Φ(2.50 − 1.47) = 15%
 
 **Figure 1.** The same recognition and two thresholds. Both rows contain the same two curves, for scans without the finding (left) and with it (right). Only the dashed line differs. A finding is written when its score lies to the right of the line. For the nodule this holds for 72% of the scans that have one, and for the pericardial effusion for 15%. *Try:* choose the threshold with the highest F1, or raise the AUROC. *Simplified:* the curves are assumed and not measured. Each has the same area, although far fewer scans have the finding than not.
 
@@ -171,19 +182,25 @@ Figure 1 shows the two cases, and the table lists all four findings of the const
 
 The ranking is the same in every row. The precision falls a little, from 76% to 65%, and the recall falls to about a fifth. A model of this kind makes few false statements about rare findings and says little about them.
 
-**Running example.** If the four findings of the constructed scan were decided independently at these rates, the report would state all four in 1.4% of the cases and none of them in 8.7% The constructed scan, four independent decisions \| All four stated: 0.724 × 0.490 × 0.268 × 0.151 = 1.4% \| None stated: 0.276 × 0.510 × 0.732 × 0.849 = 8.7% \| Mean number stated: 1.6. On average it would contain 1.6 of the four. The pericardial effusion would be missed most often.
+**Running example.** If the four findings of the constructed scan were decided independently at these rates, the report would state all four in 1.4% of the cases and none of them in 8.7% . On average it would contain 1.6 of the four. The pericardial effusion would be missed most often.
 
-At equal ranking, the calculation gives a recall of 72% for a finding in 45% of the scans and of 15% for one in 7%. Read the recall of rare findings on its own, since an average hides this difference.
+> **Calculation.** The constructed scan, four independent decisions: All four stated: 0.724 × 0.490 × 0.268 × 0.151 = 1.4%; None stated: 0.276 × 0.510 × 0.732 × 0.849 = 8.7%; Mean number stated: 1.6
+
+**To remember.** At equal ranking, the calculation gives a recall of 72% for a finding in 45% of the scans and of 15% for one in 7%. Read the recall of rare findings on its own, since an average hides this difference.
 
 ### Other thresholds
 
-The recall of a rare finding can be raised without any better recognition, by a lower threshold. Suppose the pericardial effusion is treated as if it occurred in half of the scans. The threshold then returns to the middle between the curves, and the recall rises from 15% to 77%. The price is high. Of 1,000 scans, 70 have an effusion. The model now finds 54 of them and also reports 216 effusions that do not exist, which gives a precision of 20% Threshold as if both classes were equally frequent, for the pericardial effusion \| Threshold: δ ÷ 2 = 0.73. Recall 77%, false alarms in 23% of the scans without the finding \| Of 1,000 scans, 70 have it: 54 found, 216 false alarms \| Precision 20%.
+The recall of a rare finding can be raised without any better recognition, by a lower threshold. Suppose the pericardial effusion is treated as if it occurred in half of the scans. The threshold then returns to the middle between the curves, and the recall rises from 15% to 77%. The price is high. Of 1,000 scans, 70 have an effusion. The model now finds 54 of them and also reports 216 effusions that do not exist, which gives a precision of 20% .
 
-Between the two lies the threshold with the highest F1. If the probabilities are correct, it lies at half of the highest F1 itself [Lipton et al. 2014, Abstract]. For the pericardial effusion this is a probability of 21%. The recall is then 46% and the precision 37%, and the F1 rises from 0.24 to 0.41 Threshold with the highest F1, for the pericardial effusion \| Threshold 1.57, where the probability of the finding is 21% \| Recall 46%, precision 37%, F1 0.41, against 0.24 at a probability of 50%. For the nodule the change is small, from 0.74 to 0.75. The gain from a better threshold is thus concentrated on the rare findings.
+> **Calculation.** Threshold as if both classes were equally frequent, for the pericardial effusion: Threshold: δ ÷ 2 = 0.73. Recall 77%, false alarms in 23% of the scans without the finding; Of 1,000 scans, 70 have it: 54 found, 216 false alarms; Precision 20%
+
+Between the two lies the threshold with the highest F1. If the probabilities are correct, it lies at half of the highest F1 itself [Lipton et al. 2014, Abstract]. For the pericardial effusion this is a probability of 21%. The recall is then 46% and the precision 37%, and the F1 rises from 0.24 to 0.41 . For the nodule the change is small, from 0.74 to 0.75. The gain from a better threshold is thus concentrated on the rare findings.
+
+> **Calculation.** Threshold with the highest F1, for the pericardial effusion: Threshold 1.57, where the probability of the finding is 21%; Recall 46%, precision 37%, F1 0.41, against 0.24 at a probability of 50%
 
 No threshold makes the model better at recognising the finding. It exchanges missed findings for false ones. In the figure, only the slider for the AUROC improves both. A better ranking helps a rare finding twice. It moves the curves apart, and it reduces the second part of the threshold, because the logarithm of the odds is divided by $\delta$.
 
-The best threshold depends on the cost of a missed and of a false finding. F1 is one possible weighting of the two, and not the one of a hospital.
+**To remember.** The best threshold depends on the cost of a missed and of a false finding. F1 is one possible weighting of the two, and not the one of a hospital.
 
 #### Derivation of the threshold (research level)
 
@@ -203,7 +220,7 @@ where $\Phi$ is the cumulative standard normal distribution. The second term con
 
 A limit other than one half, for example $\tau$, adds $\ln(\tau/(1-\tau))/\delta$ to the threshold. Training can produce the same shift: if a missed finding is given the weight $c$ in the loss, a yes becomes the better answer above the probability $1/(1+c)$ [Lee et al. 2026, Section 2.2 Cost-sensitive supervision at the decision tokens]. A weight of 4 thus stands for a limit of 20%.
 
-Weighting the loss and lowering the threshold are the same operation in this model. If you derive both from the same costs, you apply the shift twice. A threshold that is fitted after the weighted training already takes the weights into account.
+**To remember.** Weighting the loss and lowering the threshold are the same operation in this model. If you derive both from the same costs, you apply the shift twice. A threshold that is fitted after the weighted training already takes the weights into account.
 
 ## 4. Tests of the prediction
 
@@ -218,13 +235,17 @@ Four measurements in the held studies, those collected for this series, bear on 
 - **The AUROC of probe and report** shows how much of the ranking is lost on the way to the text, for each finding.
 - **Questions with yes or no** show whether a published model can answer correctly what it does not write.
 
-The third measurement does not test the threshold. The prediction describes a report that says yes or no, whereas the AUROC of the reports was calculated from graded probabilities that RadBERT assigns to the text. The numbers show that this matters. With a mean recall of 34%, a plain yes or no reaches a mean AUROC of at most 0.67, even without a single false finding, and the SelfCue study measured 0.739 Highest mean AUROC of a report that contains only yes and no \| Mean of recall and specificity, with a mean recall of 0.338 and a specificity of at most 1 \| (0.338 + 1) ÷ 2 = 0.67.
+The third measurement does not test the threshold. The prediction describes a report that says yes or no, whereas the AUROC of the reports was calculated from graded probabilities that RadBERT assigns to the text. The numbers show that this matters. With a mean recall of 34%, a plain yes or no reaches a mean AUROC of at most 0.67, even without a single false finding, and the SelfCue study measured 0.739 .
 
-Before you test a prediction, check that it and the measurement describe the same quantity. A prediction for yes and no needs a test on yes and no.
+> **Calculation.** Highest mean AUROC of a report that contains only yes and no: Mean of recall and specificity, with a mean recall of 0.338 and a specificity of at most 1; (0.338 + 1) ÷ 2 = 0.67
+
+**To remember.** Before you test a prediction, check that it and the measurement describe the same quantity. A prediction for yes and no needs a test on yes and no.
 
 ### Recall of common and rare findings
 
-The model makes a prediction for all 18 findings together. With the frequencies of the validation set and an AUROC of 0.85 for each, the mean recall should be 37%, the mean precision 68%, and each report should state 2.25 of the 18 findings Prediction for all 18 findings, AUROC 0.85 for each \| Mean recall 37%, mean precision 68%, macro F1 0.47 \| Findings stated for each scan, right or wrong: 2.25. For the generator without a remedy, SelfCue reports a recall of 34%, a precision of 51%, and 2.37 stated findings [Liang et al. 2026d, Table 7]. The number of statements and the recall lie close to the prediction. The precision is clearly lower, so the reports contain more false findings than a model that uses its knowledge perfectly would write. One agreement of averages proves little, since many other models of the error could give the same mean.
+The model makes a prediction for all 18 findings together. With the frequencies of the validation set and an AUROC of 0.85 for each, the mean recall should be 37%, the mean precision 68%, and each report should state 2.25 of the 18 findings . For the generator without a remedy, SelfCue reports a recall of 34%, a precision of 51%, and 2.37 stated findings [Liang et al. 2026d, Table 7]. The number of statements and the recall lie close to the prediction. The precision is clearly lower, so the reports contain more false findings than a model that uses its knowledge perfectly would write. One agreement of averages proves little, since many other models of the error could give the same mean.
+
+> **Calculation.** Prediction for all 18 findings, AUROC 0.85 for each: Mean recall 37%, mean precision 68%, macro F1 0.47; Findings stated for each scan, right or wrong: 2.25
 
 Recall by finding is more informative. In the evaluation of CLarGen, 112 scans contained a pericardial effusion [Maye-Lasserre et al. 2026, Table in A.5 Additional Quantitative Analysis on Template Collapse, ‘A.5.2 NLP and clinic…]. The four compared systems mentioned it in 0% to 5% of them (Maye-Lasserre et al. 2026). A second study counted statements by region of the chest for its own system, ConDiff, and three others, on 1,505 of the validation scans of CT-RATE (Li et al. 2026b).
 
@@ -238,7 +259,7 @@ Recall by finding is more informative. In the evaluation of CLarGen, 112 scans c
 
 In every system the pericardial effusion had a much lower recall than the nodule, as the calculation says. (Enlarged lymph nodes between the lungs matter because they can be a sign of infection or cancer.) Frequency does not determine the whole order, however. In all four systems the pleural effusion was found more often than the enlarged lymph nodes, although it is only half as frequent. This is to be expected if the findings differ in how well they can be recognised, and equal recognition was one of our assumptions. The five findings are those with the most denied statements and are no random selection. DiffVP and ConDiff also receive the findings of a classifier (§6), so they are no plain generators.
 
-A low recall for a rare finding fits the threshold. A low recall for a frequent one points to another cause, such as weak recognition or a collapsed writer (§2). Compare a finding with others of the same frequency before you name the cause.
+**To remember.** A low recall for a rare finding fits the threshold. A low recall for a frequent one points to another cause, such as weak recognition or a collapsed writer (§2). Compare a finding with others of the same frequency before you name the cause.
 
 ### Measured test of the threshold
 
@@ -255,7 +276,9 @@ The two variants with answers differ in the weights. The weights moved the recal
 
 The authors also moved the limit without any training. They took the probability of a yes for each answer and replaced the limit of one half by a threshold for each finding, fitted on other patients. The F1 of the answers without weights rose from 0.508 to 0.610, and that of the answers with weights from 0.609 to 0.614 [Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting]. The authors conclude that much of what was missing in the answers without weights remained in their probabilities [Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting]. These values belong to the answers and not to the reports.
 
-The weight acts on the threshold because it changes the probability that the model learns. With the weight of 5.40 for the pericardial effusion, a yes has the lower expected loss as soon as the real probability exceeds [Lee et al. 2026, Section 2.2 Cost-sensitive supervision at the decision tokens] 16% instead of 50% Probability from which a yes has the lower expected loss, pericardial effusion \| 1 ÷ (1 + weight) \| 1 ÷ (1 + 5.40) = 16%. Other authors put weights into the training of a classifier whose findings the writer receives (§6). CLarGen uses the focal loss [Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 1: Latent query transformer for clinical perception’], which gives more weight to rare findings and less to cases that are already classified well [Lin et al. 2017, Abstract]. DCP-PD weights each finding by the ratio of scans without it to scans with it [Wang et al. 2026a, Appendix 0.B Training and Implementation Details, ‘0.B.2 Training and Implementation Deta…]. Neither study prints a comparison without the weights.
+The weight acts on the threshold because it changes the probability that the model learns. With the weight of 5.40 for the pericardial effusion, a yes has the lower expected loss as soon as the real probability exceeds [Lee et al. 2026, Section 2.2 Cost-sensitive supervision at the decision tokens] 16% instead of 50% . Other authors put weights into the training of a classifier whose findings the writer receives (§6). CLarGen uses the focal loss [Maye-Lasserre et al. 2026, Section 3 Method, ‘Stage 1: Latent query transformer for clinical perception’], which gives more weight to rare findings and less to cases that are already classified well [Lin et al. 2017, Abstract]. DCP-PD weights each finding by the ratio of scans without it to scans with it [Wang et al. 2026a, Appendix 0.B Training and Implementation Details, ‘0.B.2 Training and Implementation Deta…]. Neither study prints a comparison without the weights.
+
+> **Calculation.** Probability from which a yes has the lower expected loss, pericardial effusion: 1 ÷ (1 + weight); 1 ÷ (1 + 5.40) = 16%
 
 One finding was an exception. For the hiatal hernia, a part of the stomach that has slipped into the chest and can cause heartburn, the ranking itself improved with the weights [Lee et al. 2026, Section 4.3 Coupling finding decisions with positive-answer weighting]. All these are results of the authors on their own models, with one training each.
 
@@ -267,7 +290,7 @@ The same study placed the reports beside a readout, a classifier on the visual t
 | List of findings first                             | 0.545 [Lee et al. 2026, Table 3] |                                            0.601 |                                0.614 |                0.871 |
 | Weighted answers of yes or no first, then the list | 0.628 [Lee et al. 2026, Table 3] |                                            0.627 |                                0.628 |                0.885 |
 
-Compare variants at equal ranking to see whether a training changed the knowledge or only the answers. When you place a report beside a classifier, state how many positive calls each of them makes, and on which patients the thresholds were chosen.
+**To remember.** Compare variants at equal ranking to see whether a training changed the knowledge or only the answers. When you place a report beside a classifier, state how many positive calls each of them makes, and on which patients the thresholds were chosen.
 
 ### Loss of AUROC by frequency
 
@@ -275,21 +298,29 @@ The SelfCue study gives the difference in AUROC between the probe and the report
 
 **Figure 2.** Measured loss of AUROC between probe and report. Each point is one of 18 findings, placed by its frequency. The lines give the mean of the six rarest, the six middle, and the six most frequent findings. The means lie between 0.09 and 0.14, and single findings lie between 0.04 and 0.20. *Try:* change the generator. *Simplified:* one value for each finding, without its uncertainty. The second generator was tested on 2,987 volumes, and its points stand at the frequencies of the 1,564 scans.
 
-The loss was 0.123 for the pericardial effusion [Liang et al. 2026d, Table 9] and 0.125 for the nodule [Liang et al. 2026d, Table 9]. For the six rarest findings the mean was 0.135, for the six in the middle 0.095, and for the six most frequent 0.098 Difference in AUROC by rarity, first generator \| Six rarest findings: 0.135 \| Six in the middle: 0.095 \| Six most frequent: 0.098 \| All 18: 0.109. The six rarest had the largest mean in the other two generators as well. The authors also note that the gap was widest for the rarest group and that it separates the groups far less than the gain from their remedy does [Liang et al. 2026d, C.3 Clinical efficacy].
+The loss was 0.123 for the pericardial effusion [Liang et al. 2026d, Table 9] and 0.125 for the nodule [Liang et al. 2026d, Table 9]. For the six rarest findings the mean was 0.135, for the six in the middle 0.095, and for the six most frequent 0.098 . The six rarest had the largest mean in the other two generators as well. The authors also note that the gap was widest for the rarest group and that it separates the groups far less than the gain from their remedy does [Liang et al. 2026d, C.3 Clinical efficacy].
 
-A rank correlation summarises the 18 points. It is −1 if the loss always falls with rising frequency, and near 0 if there is no order. We calculated −0.17, −0.25, and −0.30 for the three generators Rank correlation between prevalence and measured difference \| Spearman, over 18 findings \| First generator −0.17, second −0.25, third −0.30 \| Random orders of the 18 values give a correlation at least as far from zero in 49%, 33%, and 23% of the cases. With only 18 findings, random orders give values at least this far from zero in 23% to 49% of the cases. The three results are also not independent, because the findings are the same. The data are thus compatible with no relation and with a weak one. Frequent findings lose ranking on the way to the text as well.
+> **Calculation.** Difference in AUROC by rarity, first generator: Six rarest findings: 0.135; Six in the middle: 0.095; Six most frequent: 0.098; All 18: 0.109
+
+A rank correlation summarises the 18 points. It is −1 if the loss always falls with rising frequency, and near 0 if there is no order. We calculated −0.17, −0.25, and −0.30 for the three generators . With only 18 findings, random orders give values at least this far from zero in 23% to 49% of the cases. The three results are also not independent, because the findings are the same. The data are thus compatible with no relation and with a weak one. Frequent findings lose ranking on the way to the text as well.
+
+> **Calculation.** Rank correlation between prevalence and measured difference: Spearman, over 18 findings; First generator −0.17, second −0.25, third −0.30; Random orders of the 18 values give a correlation at least as far from zero in 49%, 33%, and 23% of the cases
 
 What this says about the cause is open. The graded values of RadBERT may hide a loss that grows with rarity. The authors found that the best limits on these values differ between the findings and mostly lie far below one half [Liang et al. 2026d, B.2 Thresholds and F1 max mathrmF1max]. The probe may also recognise some findings better than others, and the study gives only the differences, not the values themselves.
 
 A second study shows a gap between probe and report in the F1. On the 18 findings and the 3,039 validation volumes of CT-RATE, a probe on the encoder VoxelFM reached 0.581, as quoted in the study of NV-Reason-CT [Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’], and a report generator on the same frozen encoder 0.432 [Moreno-Aguado et al. 2026, Section 2.6 Report Generation]. The two values were not obtained in quite the same way. The probe was trained on the labels themselves and gives its answer directly, whereas a language model had to read the findings from the reports [Moreno-Aguado et al. 2026, Section 4.5 Report Generation]. The authors of VoxelFM tested their own encoder, and an F1 depends on the threshold, so this gap cannot be compared in size with the loss of AUROC above.
 
-A loss of ranking between the states and the text is not limited to rare findings. Examine the common ones as well.
+**To remember.** A loss of ranking between the states and the text is not limited to rare findings. Examine the common ones as well.
 
 ### Questions with yes or no
 
 The authors of DeCAD took five published models and asked for each finding whether it is present, to be answered with yes or no [Wang et al. 2026h, Section 2.1 Evaluation Protocol, ‘Aligned evaluation’]. The same models also wrote reports for the same scans of CT-RATE (Wang et al. 2026h). For all five, the F1 of the answers was higher than that of the reports. For Hulu-Med with 7 billion parameters it was 0.463 against 0.213, and the recall 87% against 15% [Wang et al. 2026h, Section 2.2 The Diagnosis-to-Report Gap in MedVLMs].
 
-The recall of 87% seems to show that the model knows the findings and does not write them. The precision has to be read with it. It was 33% for the answers [Wang et al. 2026h, Table 1] and 53% for the reports [Wang et al. 2026h, Table 1]. Counted over all findings, the model answered yes to about 9 of 18 questions for each scan, while 3.4 findings were present Answers of yes for each scan \| Counted over all findings: recall 88.6%, precision 32.5%, and 3.43 findings present \| 3.43 × 0.886 ÷ 0.325 = 9.4 of 18. A model that ignores the scan and always says yes has a recall of 100% and, averaged over the findings, an F1 of 0.307 A model that always answers yes \| Precision = prevalence, recall = 100%, F1 = 2π ÷ (1 + π) \| Pericardial effusion: 0.140 ÷ 1.070 = 0.131. Nodule: 0.900 ÷ 1.450 = 0.621 \| Mean over the 18 findings: F1 0.307, precision 19%. The authors made the same check on their scans and obtained 0.310 [Wang et al. 2026h, E.3 Additional Analysis of Diagnostic VQA, ‘E.3.2 How the disease-specific yes/no formula…].
+The recall of 87% seems to show that the model knows the findings and does not write them. The precision has to be read with it. It was 33% for the answers [Wang et al. 2026h, Table 1] and 53% for the reports [Wang et al. 2026h, Table 1]. Counted over all findings, the model answered yes to about 9 of 18 questions for each scan, while 3.4 findings were present . A model that ignores the scan and always says yes has a recall of 100% and, averaged over the findings, an F1 of 0.307 . The authors made the same check on their scans and obtained 0.310 [Wang et al. 2026h, E.3 Additional Analysis of Diagnostic VQA, ‘E.3.2 How the disease-specific yes/no formula…].
+
+> **Calculation.** Answers of yes for each scan: Counted over all findings: recall 88.6%, precision 32.5%, and 3.43 findings present; 3.43 × 0.886 ÷ 0.325 = 9.4 of 18
+
+> **Calculation.** A model that always answers yes: Precision = prevalence, recall = 100%, F1 = 2π ÷ (1 + π); Pericardial effusion: 0.140 ÷ 1.070 = 0.131. Nodule: 0.900 ÷ 1.450 = 0.621; Mean over the 18 findings: F1 0.307, precision 19%
 
 They added two measurements that separate habit from knowledge. The AUROC was calculated from the probability of a yes and does not depend on how often the model says yes. It lay between 0.645 for Lingshu [Wang et al. 2026h, Table 12] and 0.823 for RadSight [Wang et al. 2026h, Table 12]. In a control, each scan was replaced by that of another patient, and the AUROC fell to between 0.51 and 0.53. The answers therefore do contain knowledge about the patient. It is the AUROC and the exchanged scan that show this, and not the recall: with the wrong scan, CT-CHAT still had a recall of 80%.
 
@@ -308,9 +339,9 @@ The table lists the reports and answers of the five models beside those of a mod
 
 The F1 of MedGemma and Lingshu lies below that of a constant yes, and that of CT-CHAT hardly above it. The knowledge is clearest for Hulu-Med and RadSight, whose answers lose most with the wrong scan.
 
-Compare the F1 of answers with that of a constant yes before you compare models with each other. Below it, saying yes to every question would have scored higher.
+**To remember.** Compare the F1 of answers with that of a constant yes before you compare models with each other. Below it, saying yes to every question would have scored higher.
 
-High recall in answers does not prove that the model knows the finding. Ask for the AUROC and for the result with exchanged scans, and compare the F1 with that of a constant yes, which is $2\pi/(1+\pi)$ for a finding with frequency $\pi$.
+**To remember.** High recall in answers does not prove that the model knows the finding. Ask for the AUROC and for the result with exchanged scans, and compare the F1 with that of a constant yes, which is $2\pi/(1+\pi)$ for a finding with frequency $\pi$.
 
 ## 5. Negation, side, and certainty
 
@@ -328,7 +359,7 @@ The count has its own limits. What counts as denied depends on the wording. For 
 
 In the held texts, we found no second study on CT that reports how often written reports deny a present finding. Others touch the subject. The metric POLAR counts errors on normal and abnormal statements separately [Buess et al. 2026 (POLAR), Section 1 Introduction] for several kinds of images, CT among them. A denied finding is no category of its own there.
 
-Count stated negatives that contradict the reference, beside the missing findings, since an empty report denies nothing. If your score uses labels only, a model can turn its omissions into denials without any change in the score.
+**To remember.** Count stated negatives that contradict the reference, beside the missing findings, since an empty report denies nothing. If your score uses labels only, a model can turn its omissions into denials without any change in the score.
 
 ### The value of a denial in the scores
 
@@ -338,7 +369,7 @@ The second test used 7,820 reports written by five systems, four of them variant
 
 This matters for training. A model that is rewarded with such a score is not discouraged from denying what it does not see (see Lecture 4.2 §2).
 
-Test a score on edited reports and on generated ones. A judge that passes the first test may still overlook denials in the second.
+**To remember.** Test a score on edited reports and on generated ones. A judge that passes the first test may still overlook denials in the second.
 
 ### Side and place
 
@@ -350,7 +381,7 @@ Two systems of §6 were tested on places as well. In both, a better F1 did not m
 
 **Running example.** A report that states “small pleural effusions on both sides, calcified coronary arteries, no pericardial effusion, nodule in the right lower lobe” receives three correct findings and one miss from the labels. A radiologist would correct two statements: the effusion that does not exist on the right, and the denial.
 
-Ask separately for the correct side, the wrong side, and both sides. A report that names both can seem correct on a question that asks for one.
+**To remember.** Ask separately for the correct side, the wrong side, and both sides. A report that names both can seem correct on a question that asks for one.
 
 ### Degree of certainty
 
@@ -364,11 +395,11 @@ The authors of ConRad asked a language model for chest radiographs to write a co
 
 A classifier gives a probability without writing. FORA recognises about a thousand kinds of finding on CT and other images. Its calibration was tested on data that had been held back, for 900 findings on CT with at least ten positive cases [Er et al. 2026, Section 4.9 Evaluation of finding recognition]. The median error was 0.0003 for each finding [Er et al. 2026, Section 2.2 Recognition performance exceeds existing CT models in every examination type]. This looks perfect and has to be read with the frequencies. The findings occurred in 1.10% of the cases on average, and the mean prediction was 1.09% [Er et al. 2026, Section 2.2 Recognition performance exceeds existing CT models in every examination type]. For a finding that is almost always absent, a constant small probability already has a very small error. The value also describes the classifier. How well the sentences of FORA’s reports are calibrated was not measured.
 
-Read a calibration error beside the frequency of the finding, and check whether it belongs to the classifier or to the written sentence.
+**To remember.** Read a calibration error beside the frequency of the finding, and check whether it belongs to the classifier or to the written sentence.
 
 The box can be summarised in one point: where written confidence was measured, for reports on chest radiographs, it was unreliable before a special training, and small probabilities of rare findings look calibrated almost by themselves.
 
-Do not rely on a confidence that a model writes until it has been compared with the share of correct sentences, and until it is higher for correct sentences than for wrong ones. The same confidence beside every sentence can be calibrated and is of no use. If it passes both tests, use it to decide what to check first, and not what to delete.
+**To remember.** Do not rely on a confidence that a model writes until it has been compared with the share of correct sentences, and until it is higher for correct sentences than for wrong ones. The same confidence beside every sentence can be calibrated and is of no use. If it passes both tests, use it to decide what to check first, and not what to delete.
 
 ## 6. Remedies
 
@@ -376,7 +407,9 @@ Do not rely on a confidence that a model writes until it has been compared with 
 
 ### Overview
 
-The table compares the remedies by what they add. The rows come from different studies with different models, so that the F1 values must be compared within a row only. All results were obtained by the authors of the method, on CT-RATE unless the row names other scans. Where a study does not count false findings, we estimated them from precision and recall, if it gives them. For the study with answers of yes or no, the table shows these two values themselves. A factor of 2 means twice as many false findings as before. These factors are rough, above all for models with a very low recall. In a test on the values of DeCAD, they were between 0.59 and 1.48 times the factors from counted findings False findings after the remedy, as a multiple of those before \| Ratio of the recalls × ratio of (1 − precision) ÷ precision, from averages over the findings, so rough \| Findings named in the prompt: CT-CHAT 4.2, MedGemma 6.4, Lingshu 7.4, Hulu-Med 9.5, RadSight 1.7 \| List before the report, ULTRA: 1.1 \| DCP-PD: 2.0 with the authors’ classifier, 1.5 with the stronger one \| DeCAD, a separate classifier against its own list: 1.9 \| Test of this way with DeCAD, which prints both kinds of average for five models and five kinds of report: over 50 comparisons, the rough factor was 0.59 to 1.48 times the counted one.
+The table compares the remedies by what they add. The rows come from different studies with different models, so that the F1 values must be compared within a row only. All results were obtained by the authors of the method, on CT-RATE unless the row names other scans. Where a study does not count false findings, we estimated them from precision and recall, if it gives them. For the study with answers of yes or no, the table shows these two values themselves. A factor of 2 means twice as many false findings as before. These factors are rough, above all for models with a very low recall. In a test on the values of DeCAD, they were between 0.59 and 1.48 times the factors from counted findings .
+
+> **Calculation.** False findings after the remedy, as a multiple of those before: Ratio of the recalls × ratio of (1 − precision) ÷ precision, from averages over the findings, so rough; Findings named in the prompt: CT-CHAT 4.2, MedGemma 6.4, Lingshu 7.4, Hulu-Med 9.5, RadSight 1.7; List before the report, ULTRA: 1.1; DCP-PD: 2.0 with the authors’ classifier, 1.5 with the stronger one; DeCAD, a separate classifier against its own list: 1.9; Test of this way with DeCAD, which prints both kinds of average for five models and five kinds of report: over 50 comparisons, the rough factor was 0.59 to 1.48 times the counted one
 
 | Remedy                                                                            | F1 before and after                                                                       | False findings before and after                                         | What it needs                                                            |
 |:----------------------------------------------------------------------------------|:------------------------------------------------------------------------------------------|:------------------------------------------------------------------------|:-------------------------------------------------------------------------|
@@ -393,13 +426,13 @@ The table compares the remedies by what they add. The rows come from different s
 
 A classifier without any report is a useful point of comparison. Two studies placed it beside a generator without any of these remedies, for each of the 18 findings. A classifier on the same visual features had the higher F1 for 17 of them, with the last about equal [Wang et al. 2026a, Section 4.2 Main Results], or for all of them [Moreno-Aguado et al. 2026, Section 3.5 Limited Evidence for Report Generation]. The distance is not always large. In the study of ULTRA, the best reports of the authors’ own system reached 0.603 [Yu et al. 2026, Table S17] and a linear classifier on the original encoder 0.623 [Yu et al. 2026, Table S19]. NV-Reason-CT, a system with another encoder that was trained as a whole, reached 0.623 as well on the same scans [Yu et al. 2026, F.3 Abnormality Information in Image Features and Generated Reports, ‘Transfer to Generat…]. A report has to justify itself by what the list of findings does not contain: place, size, degree, and connection with the history of the patient.
 
-Ask every remedy for two numbers, the findings it recovers and the false ones it adds. A gain in F1 alone does not show the second.
+**To remember.** Ask every remedy for two numbers, the findings it recovers and the false ones it adds. A gain in F1 alone does not show the second.
 
 ### Findings named in the prompt
 
 The simplest remedy changes only the request. The authors of DeCAD named the 18 findings in the prompt and left the scans and the weights of the models as they were (Wang et al. 2026h). The F1 rose in all five models, for Hulu-Med from 0.213 to 0.361, while the precision fell from 53% to 31% [Wang et al. 2026h, Table 11]. In three of the five, the prompt had more effect than a further training on reports [Wang et al. 2026h, E.2 Comparison of Diagnostic Guidance Strategies, ‘E.2.2 Disease list prompting guidance’]. The precision fell in all five. A model that is asked for a finding by name mentions it more often, whether it is present or not. The list that DeCAD learns in training reached a higher F1 than the prompt in all five [Wang et al. 2026h, E.2 Comparison of Diagnostic Guidance Strategies, ‘E.2.2 Disease list prompting guidance’].
 
-Test the prompt before you train, since it needs no training. Count the false findings in the same test, because the recall alone will look like a success.
+**To remember.** Test the prompt before you train, since it needs no training. Count the false findings in the same test, because the recall alone will look like a success.
 
 ### Decision first
 
@@ -411,19 +444,23 @@ The report follows the decision. When the authors changed a no to a yes by hand,
 
 Compared with the direct report, the precision hardly changed, from 58% to 57%, while the recall rose from 32% [Lee et al. 2026, Table 3] to 71% [Lee et al. 2026, Table 3]. The overlap of words with the reference fell, with BLEU-4 at 0.279 for the direct reports [Lee et al. 2026, Table 2] and 0.237 for the new ones.
 
-DeCAD follows the same idea with a list of the positive findings (Wang et al. 2026h). For comparison, each of five models was also trained on reports alone. The list raised the F1 in all five, for Hulu-Med from 0.377 [Wang et al. 2026h, Table 1] to 0.450 [Wang et al. 2026h, Table 1]. The precision rose by 1.5 to 4.7 points in four of them. This does not mean fewer false findings, because the reports also stated more. By our estimate the number of false findings fell in none of the five models. It stayed almost equal for MedGemma and Hulu-Med and doubled for CT-CHAT False findings for each report, before and after the list \| 3.43 × recall × (1 − precision) ÷ precision, with values counted over all findings \| CT-CHAT: 0.9 and 1.8 \| MedGemma: 1.0 and 1.0 \| Lingshu: 0.6 and 0.9 \| Hulu-Med: 1.0 and 1.0 \| RadSight: 1.3 and 1.5 \| 3.43 is the mean number of present findings in 1,564 scans of the validation set.
+DeCAD follows the same idea with a list of the positive findings (Wang et al. 2026h). For comparison, each of five models was also trained on reports alone. The list raised the F1 in all five, for Hulu-Med from 0.377 [Wang et al. 2026h, Table 1] to 0.450 [Wang et al. 2026h, Table 1]. The precision rose by 1.5 to 4.7 points in four of them. This does not mean fewer false findings, because the reports also stated more. By our estimate the number of false findings fell in none of the five models. It stayed almost equal for MedGemma and Hulu-Med and doubled for CT-CHAT .
+
+> **Calculation.** False findings for each report, before and after the list: 3.43 × recall × (1 − precision) ÷ precision, with values counted over all findings; CT-CHAT: 0.9 and 1.8; MedGemma: 1.0 and 1.0; Lingshu: 0.6 and 0.9; Hulu-Med: 1.0 and 1.0; RadSight: 1.3 and 1.5; 3.43 is the mean number of present findings in 1,564 scans of the validation set
 
 The authors of ULTRA tested such a list on their own model and changed nothing else (Yu et al. 2026). On 3,039 volumes, the F1 rose from 0.535 [Yu et al. 2026, Table 8] to 0.591, with a recall of 61% instead of 51% and almost the same precision [Yu et al. 2026, Table 8]. In the study of DeCAD, a list that states only whether the scan is normal did not help [Wang et al. 2026h, E.4 Coverage of Diagnostic Supervision, ‘How much diagnostic supervision is needed?’].
 
 ORGANIC-3D shows the largest rise, from a low starting value (Liu et al. 2026b). In the last step of its development, only the reports used for the training changed. They first list the findings that are present [Liu et al. 2026b, Section 3.3 ORGANIC-3D VLM, ‘Training’]. The F1 of the reports rose from 0.198 to 0.568 on CT-RATE and from 0.109 to 0.377 on the abdominal scans of the Merlin data [Liu et al. 2026b, Table 4]. On CT-RATE, the version before this step was no better than plain fine-tuning, which had 0.226 [Liu et al. 2026b, Table 4]. The authors tested their own model and print one value for each version. Without precision and recall, the price in false findings remains unknown.
 
-A decision before the text helps if it is made for each finding and at a threshold that suits rare findings. The report repeats the decision, so test the decision for false findings first.
+**To remember.** A decision before the text helps if it is made for each finding and at a threshold that suits rare findings. The report repeats the decision, so test the decision for false findings first.
 
 ### Output of a classifier
 
 This remedy takes the decision away from the language model. A classifier reads the image and its findings are given to the language model as text.
 
-**CLarGen** trains a classifier with one query for each finding and a loss that favours rare findings. A finished language model, which is not trained further, receives the list of findings and five reports of similar scans, and it receives no image (Maye-Lasserre et al. 2026). The F1 was 0.497 in this evaluation, against 0.240 and 0.316 for two models that read the image, and the rare findings were written as often as the common ones (§2). The price lies in the false findings. The reports stated 5.25 findings, while 3.43 were present [Maye-Lasserre et al. 2026, Table in A.6 Image-Input VLM Ablation: Template Collapse Under Visual Conditioning]. By our calculation, about 3.0 of them were false, against 0.7 and 0.9 for the two other models False findings for each report \| Findings stated − findings present and stated, with 3.43 present \| CLarGen: 5.25 − 0.656 × 3.43 = 3.0 \| Image to Qwen: 1.51 − 0.245 × 3.43 = 0.7. Image to Llama: 1.97 − 0.315 × 3.43 = 0.9. The language model corrected little of its input. It repeated 84% of the false findings of the classifier [Maye-Lasserre et al. 2026, Table in A.6 Image-Input VLM Ablation: Template Collapse Under Visual Conditioning] and lost 12% of the correct ones.
+**CLarGen** trains a classifier with one query for each finding and a loss that favours rare findings. A finished language model, which is not trained further, receives the list of findings and five reports of similar scans, and it receives no image (Maye-Lasserre et al. 2026). The F1 was 0.497 in this evaluation, against 0.240 and 0.316 for two models that read the image, and the rare findings were written as often as the common ones (§2). The price lies in the false findings. The reports stated 5.25 findings, while 3.43 were present [Maye-Lasserre et al. 2026, Table in A.6 Image-Input VLM Ablation: Template Collapse Under Visual Conditioning]. By our calculation, about 3.0 of them were false, against 0.7 and 0.9 for the two other models . The language model corrected little of its input. It repeated 84% of the false findings of the classifier [Maye-Lasserre et al. 2026, Table in A.6 Image-Input VLM Ablation: Template Collapse Under Visual Conditioning] and lost 12% of the correct ones.
+
+> **Calculation.** False findings for each report: Findings stated − findings present and stated, with 3.43 present; CLarGen: 5.25 − 0.656 × 3.43 = 3.0; Image to Qwen: 1.51 − 0.245 × 3.43 = 0.7. Image to Llama: 1.97 − 0.315 × 3.43 = 0.9
 
 **DCP-PD** gives the findings of a classifier to a model that also reads 256 visual tokens (Wang et al. 2026a). The F1 rose from 0.440 to 0.530 with the authors’ own classifier and 0.603 with a stronger one from outside [Wang et al. 2026a, Table 1]. With their own, the precision fell from 52% [Wang et al. 2026a, Table 1] to 47%. On scans of another hospital, the data set RAD-ChestCT, the F1 rose from 0.395 [Wang et al. 2026a, Table 5] to 0.477 [Wang et al. 2026a, Table 5] and 0.503 [Wang et al. 2026a, Table 5]. This is the only remedy of this section that was compared with the same model without it on scans of a hospital that was not in the training.
 
@@ -435,7 +472,9 @@ A high F1 with a classifier does not show that the scan is read. A version witho
 
 One study compared this remedy with a decision of the model’s own. DeCAD with its own list reached an F1 of 0.521, with a precision of 56% and a recall of 54% [Wang et al. 2026h, Table 10]. With the findings of a separate classifier it reached 0.507, with 45% and 68% [Wang et al. 2026h, Table 10]. The two hardly differ in F1. By our estimate, however, the classifier brought about 1.9 times as many false findings.
 
-**SelfCue** uses the internal states of the writer itself. A probe reads the findings from them, and they are placed before the text. The decoding was changed as well, so that the list has more weight. The F1 rose from 0.395 to 0.481 [Liang et al. 2026d, Table 1], and the AUROC of the reports from 0.739 [Liang et al. 2026d, Table 1] to 0.775, which is one third of the way to the probe Share of the difference in AUROC that SelfCue closes \| (0.775 − 0.739) ÷ (0.848 − 0.739) = 0.33. GREEN’s judge counted fewer false findings than in the reports of the starting model, 1.19 [Liang et al. 2026d, Table 8] instead of 1.47. The precision by the labels rose as well, from 51% [Liang et al. 2026d, Table 7] to 58%, with nearly the same number of stated findings [Liang et al. 2026d, Table 7]. This remedy is thus the exception in the table. The false findings fell through the list and not through the changed decoding, since the list alone gave 1.17 [Liang et al. 2026d, Table 8]. The result is also not the same for every writer. With MedGemma, the false findings fell from 1.46 to 0.83, and the missing ones rose from 3.56 [Liang et al. 2026d, Table 8] to 3.90 [Liang et al. 2026d, Table 8].
+**SelfCue** uses the internal states of the writer itself. A probe reads the findings from them, and they are placed before the text. The decoding was changed as well, so that the list has more weight. The F1 rose from 0.395 to 0.481 [Liang et al. 2026d, Table 1], and the AUROC of the reports from 0.739 [Liang et al. 2026d, Table 1] to 0.775, which is one third of the way to the probe . GREEN’s judge counted fewer false findings than in the reports of the starting model, 1.19 [Liang et al. 2026d, Table 8] instead of 1.47. The precision by the labels rose as well, from 51% [Liang et al. 2026d, Table 7] to 58%, with nearly the same number of stated findings [Liang et al. 2026d, Table 7]. This remedy is thus the exception in the table. The false findings fell through the list and not through the changed decoding, since the list alone gave 1.17 [Liang et al. 2026d, Table 8]. The result is also not the same for every writer. With MedGemma, the false findings fell from 1.46 to 0.83, and the missing ones rose from 3.56 [Liang et al. 2026d, Table 8] to 3.90 [Liang et al. 2026d, Table 8].
+
+> **Calculation.** Share of the difference in AUROC that SelfCue closes: (0.775 − 0.739) ÷ (0.848 − 0.739) = 0.33
 
 The size of the gains has to be seen beside the variation of the training. When the authors trained the starting model again on slightly fewer scans, with three random starts, its F1 was 0.424 instead of 0.395 [Liang et al. 2026d, Table 5]. The list alone reached 0.430 [Liang et al. 2026d, Table 5] there, hardly more than the starting model, and SelfCue with the changed decoding 0.489.
 
@@ -453,9 +492,9 @@ The list stood between two other results. With the list alone, the F1 was 0.430 
 
 SelfCue is slow, because it calculates every word twice. The authors therefore let it write reports for the training scans and trained a further model on them, its student. The student reads only the image and reached 0.462 [Liang et al. 2026d, Table 1]. It wrote the reports of 1,564 scans in 71 seconds, whereas SelfCue, one report at a time, needed 6.3 hours [Liang et al. 2026d, Section 5.2 Main results]. A part of this difference comes from the programs used for the calculation and not from the method.
 
-The changed decoding strengthens whatever stands in the list. Improve the list first, because a stronger contrast also writes its errors more often.
+**To remember.** The changed decoding strengthens whatever stands in the list. Improve the list first, because a stronger contrast also writes its errors more often.
 
-A writer repeats the findings that it receives, right or wrong. Judge its list of findings by the classifier. To see whether the writer uses the scan, keep the classifier’s text, remove or exchange the scan, and ask for what the list does not contain, such as the lobe.
+**To remember.** A writer repeats the findings that it receives, right or wrong. Judge its list of findings by the classifier. To see whether the writer uses the scan, keep the classifier’s text, remove or exchange the scan, and ask for what the list does not contain, such as the lobe.
 
 ### Corrections of a finished draft
 
@@ -463,7 +502,9 @@ This remedy leaves the writer as it is. A second program compares the draft with
 
 In one study, a language model proposed rules of the form “if this classifier exceeds this value and the draft does not mention the finding, add this sentence” (Liang et al. 2026e). A program tested the rules on 3,000 scans that were kept for development and retained those that improved the reports. The evidence came from three classifiers and from measurements on organ masks. The first drafts came from SelfCue’s *student*, a faster model that was trained on reports written by SelfCue. Their F1 rose by 0.115, with an interval from 0.105 to 0.126 [Liang et al. 2026e, Section 4.2 Main Results], from 0.462 to 0.577. For drafts of NV-Reason-CT, which were better from the start, it rose by 0.009 [Liang et al. 2026e, Section 4.2 Main Results], from 0.630 to 0.639.
 
-In the 1,330 changed drafts of the first model, GREEN’s judge counted 1.71 false findings for each report instead of 1.22 [Liang et al. 2026e, Table 2] and 3.01 missing ones instead of 3.32 [Liang et al. 2026e, Table 2]. The labels show the same exchange. After the rules, the reports contained 1,148 more correct findings [Liang et al. 2026e, Table 10] and 873 more false ones [Liang et al. 2026e, Table 10], about three false ones for every four correct ones Difference in findings after the rules, 1,330 changed reports \| Right: 3,202 − 2,054 = 1,148. Wrong: 2,199 − 1,326 = 873 \| Wrong for each right one: 0.76. The precision remained nearly the same, because the drafts had contained a similar mixture. GREEN fell slightly over all reports, from 0.505 to 0.498 [Liang et al. 2026e, Table 4].
+In the 1,330 changed drafts of the first model, GREEN’s judge counted 1.71 false findings for each report instead of 1.22 [Liang et al. 2026e, Table 2] and 3.01 missing ones instead of 3.32 [Liang et al. 2026e, Table 2]. The labels show the same exchange. After the rules, the reports contained 1,148 more correct findings [Liang et al. 2026e, Table 10] and 873 more false ones [Liang et al. 2026e, Table 10], about three false ones for every four correct ones . The precision remained nearly the same, because the drafts had contained a similar mixture. GREEN fell slightly over all reports, from 0.505 to 0.498 [Liang et al. 2026e, Table 4].
+
+> **Calculation.** Difference in findings after the rules, 1,330 changed reports: Right: 3,202 − 2,054 = 1,148. Wrong: 2,199 − 1,326 = 873; Wrong for each right one: 0.76
 
 The classifier alone was better than the corrected report of the student. The best of the three had an F1 of 0.612 [Liang et al. 2026e, Table 11], against 0.577. For the 18 findings, the report added nothing to its own evidence. The drafts of NV-Reason-CT, by contrast, were better than this classifier before any correction.
 
@@ -475,17 +516,21 @@ Three further results show where such corrections fail and how they can be tuned
 - **The test was not untouched.** The authors state that they developed measurements and wording with the help of the test scans [Liang et al. 2026e, Section 4.1 Experimental Setup, ‘Development Protocol’].
 - **The balance can be shifted.** When an added sentence had to be correct in at least 70% of the development cases instead of 50%, fewer reports were changed and GREEN no longer fell, while the gain in F1 shrank to 0.060 [Liang et al. 2026e, Table 5].
 
-Check removed sentences separately from added ones. In the good drafts, nearly half of the removals deleted a correct statement.
+**To remember.** Check removed sentences separately from added ones. In the good drafts, nearly half of the removals deleted a correct statement.
 
-Correct a weak draft with independent evidence, and be careful with a good one. A correction can only be as reliable as its evidence, so compare the result with the evidence alone.
+**To remember.** Correct a weak draft with independent evidence, and be careful with a good one. A correction can only be as reliable as its evidence, so compare the result with the evidence alone.
 
 ### Preferences in training
 
 This remedy trains the writer on pairs of reports and teaches it to prefer the more complete one. The writer of FORA receives a plan with findings of a classifier and evidence from the image (Er et al. 2026). After ordinary training it still left out 72.1% of the reference findings that its plan contained [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness]. The findings were in its input as text, so the loss arose in the writing alone. After the training on pairs, in which the worse report lacked a finding, denied one, or named a wrong side, the share was 40.8%.
 
-The study tested this on 500 CT scans of several body regions from one hospital network. The recall rose from 25.5% to 53.1%, and the F1 from 0.385 to 0.592 [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness], both counted over all findings together. The precision is not given. By our calculation from the two values, it fell from about 79% to 67% Precision from recall and F1 \| Precision = F1 × recall ÷ (2 × recall − F1) \| Before: 0.385 × 0.255 ÷ 0.125 = 0.79. After: 0.592 × 0.531 ÷ 0.470 = 0.67. The reports also became longer, with 7.1 findings instead of 2.8 [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness]. By our estimate, about 2.2 of them were false, instead of 0.5 False findings for each report, FORA, calculated in two ways \| Stated findings × (1 − precision): 2.8 × 0.215 = 0.6, and 7.1 × 0.331 = 2.4 \| Stated findings − recall × 9.6 findings in the reference: 0.4, and 2.0 \| Middle of both: about 0.5 and 2.2. The method and its risks belong to Lecture 4.2 §3.
+The study tested this on 500 CT scans of several body regions from one hospital network. The recall rose from 25.5% to 53.1%, and the F1 from 0.385 to 0.592 [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness], both counted over all findings together. The precision is not given. By our calculation from the two values, it fell from about 79% to 67% . The reports also became longer, with 7.1 findings instead of 2.8 [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness]. By our estimate, about 2.2 of them were false, instead of 0.5 . The method and its risks belong to Lecture 4.2 §3.
 
-Even findings that stand in the input as text can be left out. Compare the plan with the report before you search for the loss in the image.
+> **Calculation.** Precision from recall and F1: Precision = F1 × recall ÷ (2 × recall − F1); Before: 0.385 × 0.255 ÷ 0.125 = 0.79. After: 0.592 × 0.531 ÷ 0.470 = 0.67
+
+> **Calculation.** False findings for each report, FORA, calculated in two ways: Stated findings × (1 − precision): 2.8 × 0.215 = 0.6, and 7.1 × 0.331 = 2.4; Stated findings − recall × 9.6 findings in the reference: 0.4, and 2.0; Middle of both: about 0.5 and 2.2
+
+**To remember.** Even findings that stand in the input as text can be left out. Compare the plan with the report before you search for the loss in the image.
 
 ### Fewer denied findings
 
@@ -493,7 +538,7 @@ The remedies above were judged by missing and false findings. One held study on 
 
 The gain has the usual price. Two writers of the second kind without a plan, with different encoders, stated 3.8 and 2.9 positive findings for each report, ConDiff with the same encoders 6.8 and 5.0, and the authors write that the former made fewer false positive statements [Li et al. 2026b, Appendix E Additional Results, ‘AR generators without a plan’]. They do not print the number. The writer also follows its plan more than the visual tokens. In a test on 200 scans, it received the visual tokens of another patient together with the right plan, and 88.3% of the sections did not change [Li et al. 2026b, Appendix E Additional Results, ‘Dependence on the visual prefix’]. All of this was measured by the authors on their own system, with a program that reads the statements.
 
-Silence can be better than a denial. A system that plans its report should be able to leave a finding out when the evidence is weak, and not only to state or deny it.
+**To remember.** Silence can be better than a denial. A system that plans its report should be able to leave a finding out when the evidence is weak, and not only to state or deny it.
 
 ### Choice of a remedy
 
@@ -507,7 +552,7 @@ The studies used different starting models, and only DeCAD compared some of the 
 
 **Running example.** For the constructed scan, a classifier with a lowered threshold for rare findings would probably list the fluid around the heart. It would list the same finding for many patients who do not have it: in the calculation of §3, for four false effusions to each correct one when both classes are weighted equally. In a draft that a radiologist checks, this may be acceptable. For a report that nobody checks, the costs are different, and the threshold would have to be chosen anew. The side of the pleural effusion is not secured by any of these steps, because the list names the finding only.
 
-The right remedy depends on who reads the report next. State this before the threshold is chosen, since it decides how many false findings are acceptable for each one recovered.
+**To remember.** The right remedy depends on who reads the report next. State this before the threshold is chosen, since it decides how many false findings are acceptable for each one recovered.
 
 ## 7. Summary
 
@@ -519,7 +564,7 @@ The right remedy depends on who reads the report next. State this before the thr
 - **Label scores ignore denials and sides.** One study counted between 20 and 64 falsely denied findings per 100 reports, and on generated reports GREEN did not punish a denial more than silence (§5).
 - **Remedies recover findings, and most of them add false ones.** Rules on a draft changed 1.22 false findings for each report to 1.71. A system with a classifier wrote about 3 false findings for each report by our calculation. Higher precision does not exclude this, since the reports also state more. SelfCue is an exception. In two studies, classifiers alone were ahead of generators without a remedy for nearly every finding, and in a third the best reports of the authors’ own system came close to a classifier (§6).
 
-When you are given a new report generator, ask for four things: the share of identical reports, the recall of each finding, the number of false and denied findings, and the F1 of a classifier on the same scans.
+**To remember.** When you are given a new report generator, ask for four things: the share of identical reports, the recall of each finding, the number of false and denied findings, and the F1 of a classifier on the same scans.
 
 ## 8. Open questions
 
@@ -532,7 +577,7 @@ We searched the held papers. Other publications may have answered these question
 - **Do the remedies hold elsewhere?** Of the remedies in §6, one was compared with the same model without it on scans of a hospital that was not in the training. For the others, the evidence for the gain rests on the data on which they were developed, with three exceptions. The methods of DeCAD and ORGANIC-3D were also trained and tested on abdominal scans, ConDiff on a second collection of chest scans, with 362 for the test [Li et al. 2026b, Section 4.1 Experimental Settings, ‘Datasets’], and the training of FORA on chest radiographs [Er et al. 2026, Section 2.4 Concept-guided generation improves CT report completeness].
 - **What do false findings cost the radiologist?** The held studies count them. We found none that measures how much time a radiologist needs to remove a false finding from a draft, or how often it is overlooked.
 
-Two of these questions need no new model. Reports scored as plain yes or no for each finding, beside a probe, would test the explanation by the threshold, and radiologists could count the denied findings in existing reports.
+**To remember.** Two of these questions need no new model. Reports scored as plain yes or no for each finding, beside a probe, would test the explanation by the threshold, and radiologists could count the denied findings in existing reports.
 
 ## 9. Check yourself
 
@@ -592,7 +637,7 @@ One model with four published F1 values
 
 The published values of CT2Rep, an early report generator for chest CT, differ so much that F1 values from two papers must not be compared with each other. Its authors reported an F1 of 0.534 [Hamamci et al. 2024a, Table 1], measured with a labelling program of their own. The authors of CT-AGRG trained the model again and obtained 0.367 [Piazza et al. 2024, Table 1] on CT-RATE. The table of DCP-PD gives 0.160 [Wang et al. 2026a, Table 4], taken from a further paper, and that of ConDiff 0.139 [Li et al. 2026b, Table 1], also taken over from another one. The table of ConDiff also uses another average, weighted by the number of scans with each finding [Li et al. 2026b, Appendix E Additional Results, ‘Results per finding’]. The labelling program, the training, the version of the data, and the average differ. The word “F1” remains the same.
 
-Compare a system only with values that were measured in the same evaluation. A number that a paper took over from another belongs to the protocol of that other paper.
+**To remember.** Compare a system only with values that were measured in the same evaluation. A number that a paper took over from another belongs to the protocol of that other paper.
 
 Table of evidence
 
@@ -619,7 +664,7 @@ Table of evidence
 | F1 0.462 and 0.577, false findings 1.22 and 1.71                                 | rules on drafts (Liang et al. 2026e)                                                | preprint, own method                                             | 1,564 scans of CT-RATE, 1,330 of them changed, scans inspected during the development                                                                                                                         |
 | Findings of the plan left out: 72.1% and 40.8%                                   | FORA (Er et al. 2026)                                                               | preprint, own system                                             | 500 CT scans for validation, several body regions                                                                                                                                                             |
 
-Before you use a number from this lecture, look up whether it was measured on reports, on answers, or on a classifier, and by whom.
+**To remember.** Before you use a number from this lecture, look up whether it was measured on reports, on answers, or on a classifier, and by whom.
 
 ## Further reading
 

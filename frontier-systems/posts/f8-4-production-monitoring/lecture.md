@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f8-4-production-monitoring/ · Version 0.20 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [safeguard.sh 2026, GenAI conventions explainer, What should be sampled or dropped?], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what can be learned about the answers of a service for which no key exists, when the service should decline to answer, and how the cause of worse answers is found. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds why the test of a threshold keeps its promise). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on the evaluation of 200 questions in Lecture 8.1 and on the silent faults of Lecture 5.4. Lecture 8.5 continues with requests that are meant to cause harm.*
+Text in square brackets, such as [safeguard.sh 2026, GenAI conventions explainer, What should be sampled or dropped?], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what can be learned about the answers of a service for which no key exists, when the service should decline to answer, and how the cause of worse answers is found. The lecture builds on the evaluation of 200 questions in Lecture 8.1 and on the silent faults of Lecture 5.4. Lecture 8.5 continues with requests that are meant to cause harm.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ This lecture explains what can nevertheless be learned about such answers. There
 
 **Outline.** §1 describes the record of one request and what it may contain. §2 calculates the uncertainty of an answer by hand for three questions. §3 examines how well this uncertainty finds wrong answers, in the example and in published comparisons. §4 chooses a threshold above which the service declines, and states what can be promised about the remaining answers. §5 follows one incident from the first sign to its cause and compares it with published ones. §6 combines the parts into a plan.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Without a key, use three kinds of evidence together: records of requests, agreement of repeated answers, and a graded sample.
+**To remember.** Without a key, use three kinds of evidence together: records of requests, agreement of repeated answers, and a graded sample.
 
 ## 1. What a request leaves behind
 
@@ -43,17 +42,19 @@ The five calls take up most of the time, because each of them reads the complete
 
 The last column needs care. “Stop” means that the model ended its answer by itself, and other values report, for example, that the permitted length was reached. The value describes how the text ended and contains no judgement of its content. The same holds for errors. A step is marked as failed if a program reported a failure, and a wrong answer in correct form is not a failure for any program. A trace without errors is therefore compatible with a wrong answer. Such faults are called silent, like the errors of chips in Lecture 5.4 (see also Lecture 7.6 §7).
 
-Read a trace to see what each step received and how long it took. Do not take the absence of errors as evidence for a right answer.
+**To remember.** Read a trace to see what each step received and how long it took. Do not take the absence of errors as evidence for a right answer.
 
 ### Numbers for all requests, traces for a few
 
 Durations, token counts, and errors can be summed over all requests. These totals are called *metrics*. They need little space, are kept for every request, and serve for the latency objectives of the service (see Lecture 7.1 §3). A trace is much larger, so services usually keep only a sample.
 
-How the sample is drawn decides what can be found later. Head sampling decides at the start of a request, for example for 1% of all requests at random. The sample then represents the traffic, but it contains rare faults only rarely. With 100,000 requests per day, a fault in one of 1,000 requests occurs 100 times, and about one of these cases is kept. Traces kept \| 1% of 100,000 requests per day: 1,000 traces \| A fault in one of 1,000 requests: 100 cases per day, of which about 1 is kept *Tail sampling* decides at the end and can keep all requests that were slow or failed. It suits the work of agents, because only the end shows whether a run was interesting [safeguard.sh 2026, GenAI conventions explainer, What should be sampled or dropped?]. A silent fault gives no reason to keep the trace, however. A useful combination is a random sample, all failed and slow requests, and all requests whose answers disagreed or that a user reported.
+How the sample is drawn decides what can be found later. Head sampling decides at the start of a request, for example for 1% of all requests at random. The sample then represents the traffic, but it contains rare faults only rarely. With 100,000 requests per day, a fault in one of 1,000 requests occurs 100 times, and about one of these cases is kept. *Tail sampling* decides at the end and can keep all requests that were slow or failed. It suits the work of agents, because only the end shows whether a run was interesting [safeguard.sh 2026, GenAI conventions explainer, What should be sampled or dropped?]. A silent fault gives no reason to keep the trace, however. A useful combination is a random sample, all failed and slow requests, and all requests whose answers disagreed or that a user reported.
+
+> **Calculation.** Traces kept: 1% of 100,000 requests per day: 1,000 traces; A fault in one of 1,000 requests: 100 cases per day, of which about 1 is kept
 
 Recording can itself disturb a service. Authors from Alibaba and Shanghai Jiao Tong University report that a widely used library sent its records from a background thread that blocked the main program for more than 100 ms at times [StriaTrace: Efficient Tracing and Diagnosis for Online LLM I, Section 5.2.3 Minimizing Runtime Overhead]. The delay of the recording has to be measured like that of any other component.
 
-Keep a random sample of traces for comparisons, and in addition every request with a sign of trouble.
+**To remember.** Keep a random sample of traces for comparisons, and in addition every request with a sign of trouble.
 
 ### What is recorded, and for how long
 
@@ -65,7 +66,7 @@ How long records must or may be kept depends on the service. The EU AI Act requi
 
 Privacy also limits diagnosis. In a report on three faults of 2025, Anthropic writes that its internal controls limit how and when engineers can see the conversations of users [Anthropic 2025, postmortem, Why detection was difficult], and that this made the faults harder to reproduce. A service should therefore have other means ready: test requests of its own whose texts may be read, and a way for users to submit a conversation deliberately.
 
-Decide before the first fault which texts are kept, where every copy lies, who may read it, and when it is deleted.
+**To remember.** Decide before the first fault which texts are kept, where every copy lies, who may read it, and when it is deleted.
 
 The conventions in December 2026
 
@@ -80,7 +81,7 @@ OpenTelemetry defines common names, so that programs of different makers can be 
 
 The names are not yet stable. The first separate release of these conventions [open-telemetry/semantic-conventions-genai releases, v0.1.0 (2026-11-21)] appeared in November 2026 and renamed several metrics. For example, the duration of model calls moved to a new metric [open-telemetry/semantic-conventions-genai releases, 🛑 Breaking changes 🛑]. A chart that reads the old name becomes empty without an error, so the version of the conventions should be fixed and changed deliberately.
 
-Record the version of the conventions, and treat an empty chart as a possible fault of the recording.
+**To remember.** Record the version of the conventions, and treat an empty chart as a possible fault of the recording.
 
 ## 2. How uncertain is one answer?
 
@@ -100,7 +101,11 @@ A text in the service states: *The bridge was built between 1928 and 1931. It wa
 
 A first idea would be to compare the answers as strings. This fails, because all fifteen strings are different. Each question then appears equally uncertain. What matters is the meaning, so answers with the same meaning are put into one group. The first question has one group of five. The second has two groups, of three and two answers.
 
-Entropy turns the groups into one number. Each group has a share of the answers. The smaller the share, the more surprising it is to receive an answer from this group, and surprise is measured as the natural logarithm of 1 ÷ share. Entropy is the average surprise. For the second question, the shares are 0.6 and 0.4, and the entropy is 0.67. Entropy of the groups 3 and 2 \| Shares: 3 ÷ 5 = 0.6 and 2 ÷ 5 = 0.4 \| ln(1 ÷ 0.6) = 0.511 and ln(1 ÷ 0.4) = 0.916 \| 0.6 × 0.511 + 0.4 × 0.916 = 0.673 With a single group, the share is 1, nothing is surprising, and the entropy is 0. Over strings it would be 1.61 for every question, the largest value that five answers permit. Entropy of five different wordings \| Five shares of 0.2, each with ln(1 ÷ 0.2) = 1.609 \| 5 × 0.2 × 1.609 = 1.609
+Entropy turns the groups into one number. Each group has a share of the answers. The smaller the share, the more surprising it is to receive an answer from this group, and surprise is measured as the natural logarithm of 1 ÷ share. Entropy is the average surprise. For the second question, the shares are 0.6 and 0.4, and the entropy is 0.67. With a single group, the share is 1, nothing is surprising, and the entropy is 0. Over strings it would be 1.61 for every question, the largest value that five answers permit.
+
+> **Calculation.** Entropy of the groups 3 and 2: Shares: 3 ÷ 5 = 0.6 and 2 ÷ 5 = 0.4; ln(1 ÷ 0.6) = 0.511 and ln(1 ÷ 0.4) = 0.916; 0.6 × 0.511 + 0.4 × 0.916 = 0.673
+
+> **Calculation.** Entropy of five different wordings: Five shares of 0.2, each with ln(1 ÷ 0.2) = 1.609; 5 × 0.2 × 1.609 = 1.609
 
 The entropy of the groups by meaning is called *semantic entropy*. We calculate it by counting. A second form weights the answers with the probabilities that the model assigned to them. Farquhar et al. (2024), whose paper in Nature we cite after the authors’ own post, use it to find answers for which a model makes something up for no reason, and gives a different answer if it is asked again [Farquhar et al. 2024, OATML blog post, What is hallucination?].
 
@@ -108,27 +113,33 @@ The third question shows the limit of the method. The model overlooks that the f
 
 **Figure 1.** Five answers to one question, their groups by meaning, and the entropy of the groups. The first and the third question have the same entropy of 0, although one is answered correctly and the other wrongly. *Try:* select an answer to replace it by another one, and observe how a single deviating answer raises the entropy from 0 to 0.50. *Simplified:* the answers are invented, and the grouping is free of errors.
 
-Compare answers by meaning. Disagreement is a sign of an unreliable answer, whereas agreement only shows that the model is consistent.
+**To remember.** Compare answers by meaning. Disagreement is a sign of an unreliable answer, whereas agreement only shows that the model is consistent.
 
 ### How much five answers can show
 
-Five answers are a small sample. With five, only seven patterns of groups exist, and the entropy can take only seven values: 0 for full agreement, 0.50 for four against one, 0.67 for three against two, and up to 1.61 if all differ. The pattern also depends on chance. A model that answers a question correctly in 80% of its attempts gives the right answer five times in a row in 33% of cases. Full agreement by chance \| 0.8⁵ = 0.328 The question then appears certain, although every fifth answer is wrong.
+Five answers are a small sample. With five, only seven patterns of groups exist, and the entropy can take only seven values: 0 for full agreement, 0.50 for four against one, 0.67 for three against two, and up to 1.61 if all differ. The pattern also depends on chance. A model that answers a question correctly in 80% of its attempts gives the right answer five times in a row in 33% of cases. The question then appears certain, although every fifth answer is wrong.
+
+> **Calculation.** Full agreement by chance: 0.8⁵ = 0.328
 
 More answers reduce this chance, and they cost more. The authors of the method write that more are better, but about five are sufficient [Farquhar et al. 2024, OATML blog post, How it works]. Later studies often use ten. Because of the comparison of the answers, the authors estimate the total effort at roughly ten times that of a single answer [Farquhar et al. 2024, OATML blog post, What does all this mean?]. If all attempts share a long text, a service can reuse the processed text (see Lecture 7.2 §3), and the additional effort is smaller.
 
 With so few answers, the size of the largest group tells almost as much as the entropy. We therefore use this size from here on: 5 of 5, 4 of 5, 3 of 5, or at most 2 of 5 answers agree.
 
-For five answers, count how many agree with the most frequent one. This needs no logarithm and orders the questions almost in the same way as the entropy.
+**To remember.** For five answers, count how many agree with the most frequent one. This needs no logarithm and orders the questions almost in the same way as the entropy.
 
 ### Who decides that two answers agree?
 
-For a year or a number, a simple program can do the grouping. For sentences, a second model is needed. The usual test asks whether each of two answers follows from the other [Kossen et al. 2024, Section 3 Semantic Entropy], since an answer that only follows in one direction says less than the other. A new answer is compared with one member of every group. If it belongs to none, it opens a new group. Five equal answers need four comparisons, five different ones ten. Calls for one question \| Five answers: 5 calls \| Each new answer against one answer of every group: at most 4 + 3 + 2 + 1 = 10 comparisons \| All five equal: 4 comparisons
+For a year or a number, a simple program can do the grouping. For sentences, a second model is needed. The usual test asks whether each of two answers follows from the other [Kossen et al. 2024, Section 3 Semantic Entropy], since an answer that only follows in one direction says less than the other. A new answer is compared with one member of every group. If it belongs to none, it opens a new group. Five equal answers need four comparisons, five different ones ten.
 
-The grouping can fail in both directions, and the authors report an example of each. In one case answers with a complete date and answers with only the year were separated [Farquhar et al. 2024, OATML blog post, How well does it work?], so the model appeared uncertain. In the example of the bridge, “In May 1932” would then form a group of its own, and the entropy would rise from 0.67 to 1.05. Entropy if one answer is grouped apart \| Groups of 2, 1, and 2, shares 0.4, 0.2, and 0.4 \| 0.4 × 0.916 + 0.2 × 1.609 + 0.4 × 0.916 = 1.055 In the other case “brain” and “central nervous system” were treated as equal, although the question distinguished them [Farquhar et al. 2024, OATML blog post, How it works]. A real disagreement was hidden.
+> **Calculation.** Calls for one question: Five answers: 5 calls; Each new answer against one answer of every group: at most 4 + 3 + 2 + 1 = 10 comparisons; All five equal: 4 comparisons
+
+The grouping can fail in both directions, and the authors report an example of each. In one case answers with a complete date and answers with only the year were separated [Farquhar et al. 2024, OATML blog post, How well does it work?], so the model appeared uncertain. In the example of the bridge, “In May 1932” would then form a group of its own, and the entropy would rise from 0.67 to 1.05. In the other case “brain” and “central nervous system” were treated as equal, although the question distinguished them [Farquhar et al. 2024, OATML blog post, How it works]. A real disagreement was hidden.
+
+> **Calculation.** Entropy if one answer is grouped apart: Groups of 2, 1, and 2, shares 0.4, 0.2, and 0.4; 0.4 × 0.916 + 0.2 × 1.609 + 0.4 × 0.916 = 1.055
 
 Long answers cause a further difficulty. Two reports of one page never have exactly the same meaning, so they have to be divided into single statements first. The authors propose such a method for paragraphs [Farquhar et al. 2024, OATML blog post, Key differences to our earlier paper]. Most results in this lecture concern answers of a few words, and some concern single sentences.
 
-Inspect some dozens of groupings from your own service before you trust the number that is calculated from them.
+**To remember.** Inspect some dozens of groupings from your own service before you trust the number that is calculated from them.
 
 ## 3. Does uncertainty find the wrong answers?
 
@@ -148,13 +159,17 @@ Model A has answered each of the 200 graded questions five times. For every ques
 | at most 2 of 5 |        30 |                    18 |         60% |
 | **All**        |   **200** |                **62** |     **31%** |
 
-The returned answer is right for 138 questions, or 69%, compared with 62% for a single attempt (see Lecture 7.8 §3 for the limits of such a vote). Right answers after grouping \| 80 + 24 + 22 + 12 = 138 of 200 = 69% \| One attempt: (80 × 5 + 24 × 4 + 22 × 3 + 20 × 2 + 18 × 1) ÷ 1,000 = 62% The less the answers agree, the more often the returned one is wrong. In the first row, 12 answers are wrong with full agreement, as in the question about the lanes.
+The returned answer is right for 138 questions, or 69%, compared with 62% for a single attempt (see Lecture 7.8 §3 for the limits of such a vote). The less the answers agree, the more often the returned one is wrong. In the first row, 12 answers are wrong with full agreement, as in the question about the lanes.
 
-To compare signals, studies use one number, the AUROC. Take one question that was answered wrongly and one that was answered correctly, both at random. The AUROC is the probability that the signal rates the wrong one as more uncertain, where a tie counts as one half. A value of 0.5 corresponds to guessing and 1 to perfect separation. In the example it is 0.74. Pairs of a wrong and a right answer \| 62 wrong × 138 right = 8,556 pairs \| The wrong one has the smaller group in 5,356 pairs, both are equal in 1,900 \| (5,356 + 1,900 ÷ 2) ÷ 8,556 = 0.74
+> **Calculation.** Right answers after grouping: 80 + 24 + 22 + 12 = 138 of 200 = 69%; One attempt: (80 × 5 + 24 × 4 + 22 × 3 + 20 × 2 + 18 × 1) ÷ 1,000 = 62%
+
+To compare signals, studies use one number, the AUROC. Take one question that was answered wrongly and one that was answered correctly, both at random. The AUROC is the probability that the signal rates the wrong one as more uncertain, where a tie counts as one half. A value of 0.5 corresponds to guessing and 1 to perfect separation. In the example it is 0.74.
+
+> **Calculation.** Pairs of a wrong and a right answer: 62 wrong × 138 right = 8,556 pairs; The wrong one has the smaller group in 5,356 pairs, both are equal in 1,900; (5,356 + 1,900 ÷ 2) ÷ 8,556 = 0.74
 
 The AUROC describes the order of all questions. It does not state how many of the returned answers are wrong at a chosen limit, which is what a service needs to know. §4 calculates this directly.
 
-Read the AUROC as a comparison of pairs. It compares signals with each other and gives no error rate for a service.
+**To remember.** Read the AUROC as a comparison of pairs. It compares signals with each other and gives no error rate for a service.
 
 ### Against simple methods
 
@@ -175,7 +190,7 @@ A second simple method also needs several answers but no entropy: it counts how 
 
 The authors of the semantic entropy report in their post better values than all their baselines [Farquhar et al. 2024, OATML blog post, How well does it work?]. This is a claim about their own method as well. The table above comes from other authors and points in the same direction, with large differences between models and data.
 
-Before you use repeated answers, measure on your own questions what a single answer’s probability and a simple count achieve.
+**To remember.** Before you use repeated answers, measure on your own questions what a single answer’s probability and a simple count achieve.
 
 ### Wrong with full agreement
 
@@ -183,7 +198,7 @@ How often is a unanimous answer wrong? The study by Wang et al. provides counts.
 
 Within the group of unanimous answers, no count and no entropy of the answers can distinguish right from wrong, because the value is the same for all. Other signals still can. In the study, the probability of the answer’s words reached an AUROC of 0.680 within this group [Wang et al. 2026f, Section 4.3 The Unanimous Layer]. This value belongs to one of the three sets. Evidence of a different kind can add to it: together with the authors’ own signals, the AUROC was 0.730 [Wang et al. 2026f, Section 4.3 The Unanimous Layer]. In the example of the bridge, a program could check whether the text really contains a sentence that supports “four lanes at the opening”. Wang et al. confronted the model with counter-evidence. Wrong unanimous answers were then changed in 14.0% to 26.5% of cases, and right ones in 3.3% to 5.5% [Wang et al. 2026f, Section 1 Introduction]. This helps, but about three quarters or more of the wrong answers remained. Another model, Llama-3.1-8B, changed 54.2% of the wrong answers, but also up to 28.3% of the right ones [Wang et al. 2026f, Section 4.3 The Unanimous Layer].
 
-For answers with full agreement, counting says nothing further. Add evidence of another kind, first a comparison with the source text, and test whether the probability of the answer helps.
+**To remember.** For answers with full agreement, counting says nothing further. Add evidence of another kind, first a comparison with the source text, and test whether the probability of the answer helps.
 
 ### Signals from inside the model
 
@@ -191,7 +206,7 @@ A cheaper way avoids the additional answers. While the model reads a question, a
 
 In a service, the cost of such probes can be small, but it depends on the serving program. A preprint measured an increase of the median time per token by 1.4% to 3.8% for 16 classifiers, against 8.6% to 13.4% in another system that evaluated only nine [Zhao et al. 2026d, Section 5 Evaluation]. The authors measured their own system on two models, the other on one. This describes the cost and says nothing about how many wrong answers are found.
 
-A probe costs much less than repeated answers. Whether it finds as many errors has to be tested, also on questions that differ from those of its training.
+**To remember.** A probe costs much less than repeated answers. Whether it finds as many errors has to be tested, also on questions that differ from those of its training.
 
 Two extensions of the idea
 
@@ -199,7 +214,7 @@ Two extensions of the idea
 
 **Training the model to decline.** Tjandra et al. use the entropy to teach a model to decline uncertain questions. They measure a distance that combines wrong answers and unnecessary refusals, and report for answers of one sentence a reduction by up to 30.1% [Tjandra et al. 2024, Section 7 Results and Discussion]. This is the comparison with the weaker of two other training methods. Compared with the stronger one, we calculate 9% (0.399 to 0.364), and compared with the untrained model 4% (0.380 to 0.364).
 
-Ask of each reported gain what it is compared with. The untreated model and the simplest signal have to be among the baselines.
+**To remember.** Ask of each reported gain what it is compared with. The untreated model and the simplest signal have to be among the baselines.
 
 ## 4. When should the service decline?
 
@@ -222,7 +237,7 @@ The operator decides that at most 25% of the returned answers may be wrong. This
 
 The simple procedure takes the rule that answers most questions and remains below the limit in the sample. Here this is “at least four agree”, with 17.5%. The procedure has a defect that Lecture 8.1 describes for the best of several scores: whichever rule had luck in this sample is preferred. We simulated a model for which *no* rule keeps the limit, since even with full agreement 25.5% of its answers are wrong. The simple procedure nevertheless found an apparently suitable rule in 48 of 100 samples.
 
-A share below the limit in the sample is an observation. It does not yet support a promise about future answers.
+**To remember.** A share below the limit in the sample is an observation. It does not yet support a promise about future answers.
 
 ### A threshold with a guarantee
 
@@ -236,7 +251,9 @@ The probabilities below come from the binomial distribution, whose formula stand
 
 **All five agree.** If 25% of such answers were wrong, 23 of 92 would be expected, with a standard deviation of √(92 × 0.25 × 0.75) = 4.2. Only 12 occurred, 2.6 standard deviations fewer. The probability of 12 or fewer is 0.4%, below 1.25%. The rule is accepted.
 
-**At least four agree.** Of 126 answers, 31 or 32 would be expected to be wrong, and 22 were. The probability of 22 or fewer is 2.9%, above 1.25%. The rule is not accepted, although its share of 17.5% lies clearly below 25%. Chance of so few wrong answers at a true rate of 25% \| 92 questions, 12 or fewer wrong: 0.38% \| 126 questions, 22 or fewer wrong: 2.9% \| Limit for each of four tests: 5% ÷ 4 = 1.25%
+**At least four agree.** Of 126 answers, 31 or 32 would be expected to be wrong, and 22 were. The probability of 22 or fewer is 2.9%, above 1.25%. The rule is not accepted, although its share of 17.5% lies clearly below 25%.
+
+> **Calculation.** Chance of so few wrong answers at a true rate of 25%: 92 questions, 12 or fewer wrong: 0.38%; 126 questions, 22 or fewer wrong: 2.9%; Limit for each of four tests: 5% ÷ 4 = 1.25%
 
 The service may therefore answer only with full agreement. It answers 46% of the questions in place of 63%. This is the price of the promise with a sample of 200 questions.
 
@@ -246,36 +263,42 @@ The same test can be expressed as an upper bound: the largest true share at whic
 
 In the simulation of the model for which no rule keeps the limit, the tested procedure accepted a rule in 0.7% of the samples, compared with 48% for the simple one. The guarantee has a price in the other direction as well. If the model has exactly the rates of the example, the test accepts no rule at all in 30% of samples.
 
-A stricter limit needs more graded questions. For 20%, even full agreement fails with 200 questions, because the probability is 5.7%. If 800 questions had been planned from the start, with the same shares, it would be 0.03%, and the rule would be accepted. The same tests for a limit of 20% \| 200 questions, 12 or fewer of 92 wrong: 5.7% \| 800 questions at the same rates, 48 or fewer of 368 wrong: 0.03%
+A stricter limit needs more graded questions. For 20%, even full agreement fails with 200 questions, because the probability is 5.7%. If 800 questions had been planned from the start, with the same shares, it would be 0.03%, and the rule would be accepted.
+
+> **Calculation.** The same tests for a limit of 20%: 200 questions, 12 or fewer of 92 wrong: 5.7%; 800 questions at the same rates, 48 or fewer of 368 wrong: 0.03%
 
 No sample size permits less than about 13%, however, since this is the share of wrong answers with full agreement. A limit of 10% requires a better signal or a better model.
 
-Fix the limit, the candidates, and the number of questions first, then test. If no candidate is accepted, do not move the limit. A repeated test with more questions is a further occasion for an error, so the permitted 5% has to be divided among the planned repetitions as well.
+**To remember.** Fix the limit, the candidates, and the number of questions first, then test. If no candidate is accepted, do not move the limit. A repeated test with more questions is a further occasion for an error, so the permitted 5% has to be divided among the planned repetitions as well.
 
 ### On which conditions the guarantee rests
 
 The calculation is exact, but it relies on four conditions. None of them can be verified from the calculation itself.
 
 - **The same kind of questions.** The graded questions have to be a random sample of those that the service will receive. Questions written by the developers do not fulfil this.
-- **Independent questions.** In the example, five questions belong to each text, and their errors are related. In the invented data of Lecture 8.1, the results of Model A within a text have a correlation of about 0.19. If this also holds for the questions with full agreement, the probability rises from 0.4% to about 1.1%, just below the permitted 1.25%. Rough correction for texts \| Of the four other questions about a text, 46% also have full agreement: 4 × 0.46 = 1.84 \| Factor for the variance: 1 + 1.84 × 0.19 = 1.35 \| Standard deviation at a true rate of 25%: √(0.25 × 0.75 × 1.35 ÷ 92) = 5.2 points \| (25 − 13.0) ÷ 5.2 = 2.28 standard deviations \| Chance: 1.1%, limit 1.25% A correlation of 0.22 would already exceed it, and the calculation is only approximate. Once the texts are taken into account, the 200 questions are therefore not sufficient to decide about this rule. The example is no evidence of how strongly real questions are related. In our simulation of a model without a suitable rule, false promises rose from 0.7% to 2.1% of the samples with related questions, and to 5.1%, more than permitted, with an extreme relation. The operator should therefore grade questions from more texts, with one question for each.
+- **Independent questions.** In the example, five questions belong to each text, and their errors are related. In the invented data of Lecture 8.1, the results of Model A within a text have a correlation of about 0.19. If this also holds for the questions with full agreement, the probability rises from 0.4% to about 1.1%, just below the permitted 1.25%. [Calculation: Rough correction for texts: Of the four other questions about a text, 46% also have full agreement: 4 × 0.46 = 1.84; Factor for the variance: 1 + 1.84 × 0.19 = 1.35; Standard deviation at a true rate of 25%: √(0.25 × 0.75 × 1.35 ÷ 92) = 5.2 points; (25 − 13.0) ÷ 5.2 = 2.28 standard deviations; Chance: 1.1%, limit 1.25%] A correlation of 0.22 would already exceed it, and the calculation is only approximate. Once the texts are taken into account, the 200 questions are therefore not sufficient to decide about this rule. The example is no evidence of how strongly real questions are related. In our simulation of a model without a suitable rule, false promises rose from 0.7% to 2.1% of the samples with related questions, and to 5.1%, more than permitted, with an extreme relation. The operator should therefore grade questions from more texts, with one question for each.
 - **Rules fixed in advance.** Whoever looks at the results and then adds a fifth rule has made more than four tests.
 - **Correct grading.** A judge that overlooks errors makes every share too small (see Lecture 8.2).
 
 In addition, the promise concerns the average over all returned answers. In the study by Wang et al. (below), a limit of 15% was kept for the unanimous answers as a whole, whereas in emergency medicine 19.1% of those returned were wrong [Wang et al. 2026f, Table 8]. The group contains only 42 questions, so this value is uncertain, but a promise about the total does not cover each group. If a group matters, it needs its own graded questions and its own test.
 
-A guarantee covers independent questions of one kind, on average, and the 5% concern the drawing of the sample. Write next to it for which questions, texts, model version, and period it was obtained.
+**To remember.** A guarantee covers independent questions of one kind, on average, and the 5% concern the drawing of the sample. Write next to it for which questions, texts, model version, and period it was obtained.
 
 ### When the questions change
 
-In the fourth month, a new department begins to use the service, and half of the questions now concern its technical regulations. The model answers these with the same confidence as before: 46% of the questions still receive five equal answers. For the new texts, however, 47% of these unanimous answers are wrong. The total among the returned answers rises from 13% to 30%. Wrong answers among those returned after the change \| Half as before, 13%, and half new, 47% \| (13 + 47) ÷ 2 = 30%
+In the fourth month, a new department begins to use the service, and half of the questions now concern its technical regulations. The model answers these with the same confidence as before: 46% of the questions still receive five equal answers. For the new texts, however, 47% of these unanimous answers are wrong. The total among the returned answers rises from 13% to 30%.
+
+> **Calculation.** Wrong answers among those returned after the change: Half as before, 13%, and half new, 47%; (13 + 47) ÷ 2 = 30%
 
 We constructed the case so that no automatic signal moves: the share of declined questions, the duration, and the entropy are unchanged. The guarantee has not been refuted either, since it was given for other questions.
 
-In practice, the kind or the length of the questions may reveal such a change, and this would be a reason to grade more. How many answers are wrong is shown only by grading. Suppose that people grade 100 randomly selected returned answers each week. At 13%, about 13 of them are wrong. If 21 or more count as an alarm, a false alarm occurs in 1.7% of weeks, or about once a year. At 30%, the alarm is given in the first week with a probability of 98%. Alarm at 21 wrong answers of 100 \| True rate 13%: reached with a probability of 1.7% \| True rate 24%: 79% \| True rate 30%: 98%
+In practice, the kind or the length of the questions may reveal such a change, and this would be a reason to grade more. How many answers are wrong is shown only by grading. Suppose that people grade 100 randomly selected returned answers each week. At 13%, about 13 of them are wrong. If 21 or more count as an alarm, a false alarm occurs in 1.7% of weeks, or about once a year. At 30%, the alarm is given in the first week with a probability of 98%.
+
+> **Calculation.** Alarm at 21 wrong answers of 100: True rate 13%: reached with a probability of 1.7%; True rate 24%: 79%; True rate 30%: 98%
 
 A new version of the model is a change as well. Shire and Kim fixed the threshold of a probe and then updated the model beneath it. In the worst case, false alarms rose from 1.01% to 15.12%, although the AUROC hardly changed [Shire and Kim 2026, Abstract]. The probe was meant to recognise harmful requests. The order of the cases had remained and the scale had moved. In this case no new grading was necessary, because setting the threshold again on stored harmless requests restored the rate of false alarms [Shire and Kim 2026, Abstract]. A promise about wrong answers, in contrast, needs a new graded sample after an update.
 
-Grade a random sample continuously. Agreement and entropy can remain the same while the answers become worse.
+**To remember.** Grade a random sample continuously. Agreement and entropy can remain the same while the answers become worse.
 
 ### What published studies achieve
 
@@ -283,9 +306,11 @@ Phillips et al. used the simple procedure and observed that thresholds did not k
 
 Wang et al. tested their thresholds with the method of this section (Wang et al. 2026f). On *all* questions of one medical examination, the simple procedure led to 15.7% wrong answers at a limit of 10% [Wang et al. 2026f, Section 4.4 Certification Results], and the tested procedure accepted no threshold at all. Among the questions with unanimous answers, their system with Qwen3-8B answered 55% at a limit of 15%, and 9.0% of these answers were wrong [Wang et al. 2026f, Section 4.4 Certification Results]. Without any selection, 13.4% would have been wrong, so the limit was easy to keep and only difficult to *prove*. With 875 graded questions that had all been answered unanimously, the share answered rose to 89%, and at the stricter limit of 10%, 22% could be answered [Wang et al. 2026f, Section 4.4 Certification Results]. In 50 random divisions of the same questions, the limit was never exceeded [Wang et al. 2026f, Appendix E Certification Protocol and Proof, ‘Protocol’]. These are the authors’ own results for multiple-choice questions, and they write that an operator has to calibrate on its own questions, and again when these change [Wang et al. 2026f, Section 5.3 Discussion and Limitations].
 
-Some limits are out of reach for every signal. If 31% of all answers are wrong and at most 10% of the returned ones may be, at least (31 − 10) ÷ (100 − 10) = 23% of the questions have to be declined, even by a signal that recognises every error. Smallest share to be declined \| Of 200 questions, 62 are answered wrongly \| Decline k of them, all wrong: (62 − k) ÷ (200 − k) = 0.10 \| k = (62 − 20) ÷ 0.9 = 47 questions, or 23% Kotte examined 44 combinations of model and data set. For 31 of them, a test on a graded sample led to the conclusion that no signal could keep a limit of 10% while declining at most 20% [Kotte 2026, Abstract]. This calculation needs only the share of wrong answers and can be made before any signal is built.
+Some limits are out of reach for every signal. If 31% of all answers are wrong and at most 10% of the returned ones may be, at least (31 − 10) ÷ (100 − 10) = 23% of the questions have to be declined, even by a signal that recognises every error. Kotte examined 44 combinations of model and data set. For 31 of them, a test on a graded sample led to the conclusion that no signal could keep a limit of 10% while declining at most 20% [Kotte 2026, Abstract]. This calculation needs only the share of wrong answers and can be made before any signal is built.
 
-First calculate from the share of wrong answers whether the limit is attainable at all. Only then compare signals.
+> **Calculation.** Smallest share to be declined: Of 200 questions, 62 are answered wrongly; Decline k of them, all wrong: (62 − k) ÷ (200 − k) = 0.10; k = (62 − 20) ÷ 0.9 = 47 questions, or 23%
+
+**To remember.** First calculate from the share of wrong answers whether the limit is attainable at all. Only then compare signals.
 
 #### Why dividing the 5% keeps the promise (research level)
 
@@ -301,7 +326,7 @@ and accepts the rule if p is at most 0.05 ÷ m, where m is the number of rules. 
 
 The argument does not need the rules to be independent, which they are not, as they share their questions. Nor does it need a good signal. With a useless signal, the promise still holds, and usually no rule is accepted. It also explains why the simulated 0.7% lies far below 5%: the errors of the four rules overlap, and three of the four were much worse than the limit.
 
-The guarantee follows from the test and the sample. The quality of the signal determines only how many questions can be answered.
+**To remember.** The guarantee follows from the test and the sample. The quality of the signal determines only how many questions can be answered.
 
 ## 5. From a sign to the cause
 
@@ -319,7 +344,9 @@ The following incident is invented, since we have found no published traces of r
 
 **When did it begin?** The weekly sample contains only about 14 answers for each day, too few to date the change. The operator therefore has 100 more answers graded for each of the last ten days, together with their questions. This is possible because it had decided beforehand to keep these texts for 30 days, with restricted access (see §1). Up to Monday of the previous week the share is as usual, and from Tuesday on it is higher. Three things were changed on that Tuesday: the version of the tool that fetches texts, the text of a menu, and the number of servers in one region.
 
-**Which requests are affected?** The 100 answers of the weekly sample are divided by region, by version of the model, by kind of question, and by length of the text. Only the last division shows a difference. Of 60 answers about short texts, 8 were wrong, or 13% as before. Of 40 answers about long texts, it was 16, or 40%. The difference is 27 ± 17 points. Long and short texts \| Long: 16 ÷ 40 = 40%. Short: 8 ÷ 60 = 13% \| √(0.40 × 0.60 ÷ 40 + 0.133 × 0.867 ÷ 60) = 8.9 points \| Difference: 27 ± 1.96 × 8.9 = 27 ± 17 points One of several divisions can show such a difference by chance, so this is a direction for the search and no proof.
+**Which requests are affected?** The 100 answers of the weekly sample are divided by region, by version of the model, by kind of question, and by length of the text. Only the last division shows a difference. Of 60 answers about short texts, 8 were wrong, or 13% as before. Of 40 answers about long texts, it was 16, or 40%. The difference is 27 ± 17 points. One of several divisions can show such a difference by chance, so this is a direction for the search and no proof.
+
+> **Calculation.** Long and short texts: Long: 16 ÷ 40 = 40%. Short: 8 ÷ 60 = 13%; √(0.40 × 0.60 ÷ 40 + 0.133 × 0.867 ÷ 60) = 8.9 points; Difference: 27 ± 1.96 × 8.9 = 27 ± 17 points
 
 The first two questions limit the search in time, and the third limits it to a part of the traffic. Now the traces become useful, because it is known which of them to compare. The operator selects a question about a long text that the service itself asks every day as a test, so that its content may be read. Figure 3 shows this request before and after the Tuesday.
 
@@ -327,9 +354,13 @@ The first two questions limit the search in time, and the third limits it to a p
 
 **What do the traces show?** All steps are present, none reports an error, and all model calls end with “stop”. The five model calls, however, read 2,398 tokens in place of 8,750. In all traces with long texts since Tuesday, this number remains below 2,500. The new version of the tool returns at most 2,048 tokens of a text and does not report that it has removed the rest.
 
-**Why was nothing else noticed?** The model answered from the part of the text that it received. It did so consistently, so the five answers agreed, and the signal from §2 remained calm. The duration improved. One metric had changed clearly: the average length of the fetched text had fallen from about 3,100 to 1,500 tokens. Average length of the fetched text \| Before: 0.6 × 1,200 + 0.4 × 6,000 = 3,120 tokens \| After: 0.6 × 1,200 + 0.4 × 2,048 = 1,539 tokens It had been recorded all the time, but nobody had defined an alarm for a value that falls.
+**Why was nothing else noticed?** The model answered from the part of the text that it received. It did so consistently, so the five answers agreed, and the signal from §2 remained calm. The duration improved. One metric had changed clearly: the average length of the fetched text had fallen from about 3,100 to 1,500 tokens. It had been recorded all the time, but nobody had defined an alarm for a value that falls.
 
-**Is this the cause?** So far, the change of the tool only coincides with the fault. The operator repeats 40 test questions about long texts twice, with the old and with the new version of the tool, and changes nothing else. With the old version 5 answers are wrong, with the new one 16. On 13 questions the results differ, and in 12 of them only the new version is wrong. Chance would produce so uneven a result in 0.3% of cases. Test of the 13 requests that differ \| Only wrong with the new version: 12. Only wrong with the old one: 1 \| Chance of 12 or more of 13 on one side: 2 × (13 + 1) ÷ 2¹³ = 0.3%
+> **Calculation.** Average length of the fetched text: Before: 0.6 × 1,200 + 0.4 × 6,000 = 3,120 tokens; After: 0.6 × 1,200 + 0.4 × 2,048 = 1,539 tokens
+
+**Is this the cause?** So far, the change of the tool only coincides with the fault. The operator repeats 40 test questions about long texts twice, with the old and with the new version of the tool, and changes nothing else. With the old version 5 answers are wrong, with the new one 16. On 13 questions the results differ, and in 12 of them only the new version is wrong. Chance would produce so uneven a result in 0.3% of cases.
+
+> **Calculation.** Test of the 13 requests that differ: Only wrong with the new version: 12. Only wrong with the old one: 1; Chance of 12 or more of 13 on one side: 2 × (13 + 1) ÷ 2¹³ = 0.3%
 
 **The repair** is to return to the old version. Two permanent checks follow. The tool must report when it shortens a text, and a daily test question asks for a fact in the last paragraph of a long text.
 
@@ -337,7 +368,7 @@ The order of the steps matters. Whoever begins by reading individual traces will
 
 If an answer to a user was wrong, the repair of the service is not the end. The traces tell which requests received a shortened text, so the affected users can be informed.
 
-Proceed in a fixed order: confirm the sign, date it, divide the requests, compare traces, and repeat with a single change.
+**To remember.** Proceed in a fixed order: confirm the sign, date it, divide the requests, compare traces, and repeat with a single change.
 
 ### Published incidents
 
@@ -366,13 +397,13 @@ What the operators write
 
 **AI21.** The fault occurred once in about a thousand prompts [AI21, vLLM Mamba debugging post, One token to corrupt them all: a vLLM debugging tale] during training. It was found by monitoring the probabilities of the words [AI21, vLLM Mamba debugging post, The problem: gibberish in the haystack], and the faulty text had high confidence [AI21, vLLM Mamba debugging post, The problem: gibberish in the haystack]. The cause lay in the open program vLLM, to which AI21 contributed the correction [AI21, vLLM Mamba debugging post, The problem: gibberish in the haystack].
 
-In reports of incidents, look for the first sign and for the check that failed to show the fault. Both can be transferred to your own service.
+**To remember.** In reports of incidents, look for the first sign and for the check that failed to show the fault. Both can be transferred to your own service.
 
 The two loud faults showed themselves by errors, and for one of them the report names an alarm. In the three incidents with worse answers in a public service, users gave the first sign or an important part of it, while most evaluations looked normal. In the case of AI21, high confidence accompanied meaningless text. The cause was a fault of the program and not a misreading as in §2, but in both cases confidence was no evidence of a right answer.
 
 Evaluations can miss a fault for a simple reason: they ask other questions, under other conditions, than the users do. Even similar situations can lead to different behaviour. OpenAI compared how agents respect warnings in a safety evaluation and in approximately matching, de-identified records of use. The success rates differed by 10.2 to 37.4 points [Eval-production behavior gaps in agent safety and the role o, Measuring the eval-production behavior gap], and all six models were better in use than in the evaluation. An evaluation can therefore also show a worse result than the service achieves in use. How such faults arise in a fleet of servers, and how a gradual release limits them, is the subject of Lecture 7.6.
 
-Make it easy for users to report a bad answer together with its request, and sort the reports by the date of your own changes.
+**To remember.** Make it easy for users to report a bad answer together with its request, and sort the reports by the date of your own changes.
 
 ### When there are too many signs
 
@@ -380,7 +411,7 @@ In a large service, some value is unusual at every moment. A program that always
 
 A second idea is to record details only when they are needed. StriaTrace, a system for the serving of language models at Alibaba, always records a few important points and traces in detail only during abnormal phases [StriaTrace: Efficient Tracing and Diagnosis for Online LLM I, Abstract]. The normal state is learned while the service runs. Its authors name the consequence: a fault that has been present from the beginning is not detected, because the baseline was learned in a degraded state [StriaTrace: Efficient Tracing and Diagnosis for Online LLM I, Section 6.4 StriaTrace in Production]. A fixed reference, such as the daily test questions of the example, does not have this weakness.
 
-Allow a diagnosis to end without a finding, count these cases, and compare with a fixed reference in addition to the recent past.
+**To remember.** Allow a diagnosis to end without a finding, count these cases, and compare with a fixed reference in addition to the recent past.
 
 ## 6. A plan for one service
 
@@ -407,7 +438,7 @@ A signal that intervenes, for example by declining answers, should first run wit
 
 The monitoring itself can also fail, and then silence looks like a good state. In an examination of OpenAI’s internal monitoring, employees of the institutes METR and Redwood Research estimated, with much uncertainty about the exact share, that a gap had probably left something like 10% of the eligible internal traffic of one tool unmonitored from May to July 2026 [Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶5]. OpenAI had found the gap itself before the examination and closed it while this was under way. The examiners also found two settings with which agents could have started a copy of themselves without monitoring [Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶5], although the monitoring could have caught this step itself [Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶5]. OpenAI has since stated that most of the weaknesses are repaired [Red-Teaming OpenAI’s Internal Agent Monitoring Systems, ¶6], which the examiners have not verified. At Anthropic, METR found for the autumn of 2026 that agents working inside the company could start other agents with little or no monitoring [Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Traditional security boundaries’]. Safeguards added in November left considerable gaps [Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Traditional security boundaries’]. METR estimated the delay of the monitoring after the fact at a median of about 19 hours [Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Blocking classifiers’], and possibly more [Independent Assessment of Anthropic’s Agent Control and Moni, Defenses against rogue internal deployments, ‘Blocking classifiers’]. Two numbers therefore belong to every monitor: the share of requests that it has really examined, and the time until somebody sees its result. Lecture 8.5 discusses these tests further.
 
-For every signal, record the share of requests examined, the delay, and the person who acts. Send a known bad case through it regularly.
+**To remember.** For every signal, record the share of requests examined, the delay, and the person who acts. Send a known bad case through it regularly.
 
 ## 7. Summary
 
@@ -429,7 +460,7 @@ For every signal, record the share of requests examined, the delay, and the pers
 | Can a limit be promised?             | Test of each threshold          | Independent questions of the same kind, number fixed before | New sample and new test, for which a part of the 5% was reserved |
 | What caused the change?              | Division, traces, repeated test | A reference from before                                     | Return to the previous version                                   |
 
-Every statement about the quality of a service in use should name the graded sample on which it rests.
+**To remember.** Every statement about the quality of a service in use should name the graded sample on which it rests.
 
 ## 8. Open questions
 

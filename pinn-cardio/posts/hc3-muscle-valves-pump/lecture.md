@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/pinn-cardio/posts/hc3-muscle-valves-pump/ · Version 0.13 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Zakeri and Nabeebaccus 2026, Diagnosis], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what images of the moving heart can say about its muscle, its pumping, and its valves, and what learned models add. It follows one made-up patient who is breathless although her heart ejects a normal share of its blood. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with worked numbers), or Research (adds the proof of the main calculation). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture uses the five lines and the kinds of comparison from Lecture 1. Physics-informed networks are explained in pn1, neural operators in pn2, and the laws of heart muscle in cm6. A sentence on each of them is given where it is needed. Nothing in this lecture is medical advice.*
+Text in square brackets, such as [Zakeri and Nabeebaccus 2026, Diagnosis], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what images of the moving heart can say about its muscle, its pumping, and its valves, and what learned models add. It follows one made-up patient who is breathless although her heart ejects a normal share of its blood. The lecture uses the five lines and the kinds of comparison from Lecture 1. Physics-informed networks are explained in pn1, neural operators in pn2, and the laws of heart muscle in cm6. A sentence on each of them is given where it is needed. Nothing in this lecture is medical advice.*
 
 ## Introduction
 
@@ -13,7 +14,9 @@ Doctors measure the pump by the ejection fraction, the share of the filled volum
 
 In practice the raised pressure is mostly inferred from a blood test and an ultrasound scan [Zakeri and Nabeebaccus 2026, Diagnosis]. An image shows neither the stiffness of the muscle nor the filling pressure directly. For the pressure, the first review names the measurement with a catheter [Zakeri and Nabeebaccus 2026, When the diagnosis remains uncertain] as the reference. At rest, 16 mmHg or more [Zakeri and Nabeebaccus 2026, When the diagnosis remains uncertain] in the left ventricle fit the disease. The pressure can be normal at rest and rise only with exercise [Creegan et al. 2026, Invasive Haemodynamics], so that a normal value at rest does not exclude the disease. The examination is invasive, and according to the review it may be useful in selected cases, when the other tests leave the diagnosis open [Zakeri and Nabeebaccus 2026, When the diagnosis remains uncertain]. Several groups therefore try to compute the stiffness of the muscle from images of the moving heart, and some of them use neural networks.
 
-**Running example.** A woman of 71 years becomes breathless when she climbs stairs. Her MRI scan shows a left ventricle that holds 142 mL at the end of filling and 57 mL at the end of the contraction, an ejection fraction of 60% Ejection fraction \| Ejected: 142 − 57 = 85 mL \| Share: 85 ÷ 142 = 0.60. The valves look normal. The decision is whether she should be referred for a catheter measurement of the filling pressure. **The patient is made up.** Her volumes were chosen by us, and nothing in this lecture is advice for the treatment of a real patient.
+**Running example.** A woman of 71 years becomes breathless when she climbs stairs. Her MRI scan shows a left ventricle that holds 142 mL at the end of filling and 57 mL at the end of the contraction, an ejection fraction of 60% . The valves look normal. The decision is whether she should be referred for a catheter measurement of the filling pressure. **The patient is made up.** Her volumes were chosen by us, and nothing in this lecture is advice for the treatment of a real patient.
+
+> **Calculation.** Ejection fraction: Ejected: 142 − 57 = 85 mL; Share: 85 ÷ 142 = 0.60
 
 The five lines of Lecture 1 describe what a computed stiffness would rest on:
 
@@ -29,9 +32,7 @@ The line “assumed” contains the quantity that the decision is about. The mai
 
 **Outline.** §1 asks what an image can say about the stiffness of the muscle, and why a pressure is needed. §2 turns to networks that find the law of the material themselves. §3 deals with the force of the contraction and with scars, where a model can reproduce the movement and still be wrong. §4 describes a small learned model of the whole pumping heart. §5 leaves the muscle for narrowed and leaking valves, and ends with a network that reads ultrasound films without any physics.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Before you accept a stiffness that was computed from an image, ask where the filling pressure and the shape without pressure came from. If they were assumed, the stiffness contains these assumptions.
+**To remember.** Before you accept a stiffness that was computed from an image, ask where the filling pressure and the shape without pressure came from. If they were assumed, the stiffness contains these assumptions.
 
 ## 1. Stiffness and pressure
 
@@ -49,7 +50,9 @@ To compute a stiffness, one assumes a law for the material, which says how much 
 
 Our model ventricle is a thick-walled sphere. Its wall has a volume of 140 mL, and its material has the constants that a study found for one healthy volunteer (below). We chose its volume without pressure, 80 mL, so that at a filling pressure of 8 mmHg it holds 142 mL, as much as the ventricle of the patient.
 
-Now suppose that the pressure in the patient is 16 mmHg. Which muscle would then hold 142 mL? If $a$ and $a_f$ are both doubled, every stress in the wall doubles at the same stretch. The same shape is in balance again, at twice the pressure Stiffness for another filling pressure \| Model ventricle with the volunteer’s constants: 142 mL at 8 mmHg \| All stiffness constants × 2: every stress in the wall × 2, and the same shape is in balance at 2 × 8 = 16 mmHg \| At 12 mmHg: 12 ÷ 8 = 1.5. Nothing in the picture distinguishes the two cases, neither the volume nor the stretch at any point of the wall. A sharper image or a larger number of measured points does not help, because both cases give the same values at all points.
+Now suppose that the pressure in the patient is 16 mmHg. Which muscle would then hold 142 mL? If $a$ and $a_f$ are both doubled, every stress in the wall doubles at the same stretch. The same shape is in balance again, at twice the pressure . Nothing in the picture distinguishes the two cases, neither the volume nor the stretch at any point of the wall. A sharper image or a larger number of measured points does not help, because both cases give the same values at all points.
+
+> **Calculation.** Stiffness for another filling pressure: Model ventricle with the volunteer’s constants: 142 mL at 8 mmHg; All stiffness constants × 2: every stress in the wall × 2, and the same shape is in balance at 2 × 8 = 16 mmHg; At 12 mmHg: 12 ÷ 8 = 1.5
 
 For the made-up patient, the same MRI scan has two explanations: normal muscle filled at 8 mmHg, or muscle twice as stiff filled at 16 mmHg, a value that counts as elevated. The scan was made in order to find out which of the two is true. A program that reports a stiffness has already chosen, by the pressure that was entered.
 
@@ -57,7 +60,7 @@ Figure 2 shows a second ambiguity. If the constant $b_f$ is changed together wit
 
 **Figure 2.** One volume fixes the stiffness only together with a pressure. Both curves pass through the measured volume of 142 mL, one for muscle at 8 mmHg and one for muscle twice as stiff at 16 mmHg. *Try:* move the assumed pressure, and read the factor of the stiffness. Then choose the other comparison, in which the pressure is known and the exponent of the fibres differs. *Simplified:* a sphere instead of a ventricle, all fibres in the plane of the wall, no stress in the wall without pressure, and an unloaded volume of 80 mL that was chosen by us.
 
-If a filling pressure was assumed and you find another value plausible, multiply the reported stiffness by the ratio of the two pressures. This holds for the same shape without pressure and if all other loads change in the same proportion. It applies to the stiffness constants, not to the exponents.
+**To remember.** If a filling pressure was assumed and you find another value plausible, multiply the reported stiffness by the ratio of the two pressures. This holds for the same shape without pressure and if all other loads change in the same proportion. It applies to the stiffness constants, not to the exponents.
 
 ### A measured volunteer
 
@@ -73,7 +76,7 @@ Gao and colleagues (2015) fitted the Holzapfel–Ogden law to MRI scans of healt
 
 The five fits gave five different sets of constants for the same images, and the images cannot say which of them is right. The single constants show no order. From 14 to 16 mmHg, $a_f$ even falls. The reason is that the fit was free to change the exponents as well, and a larger exponent can replace a larger stiffness. The authors also compared how the stress along the fibres grows with the stretch. In these curves, the stiffness along the fibres generally rises with the assumed pressure [Gao et al. 2015, Section 3.2 In vivo estimation]. For one fixed pressure, on the other hand, different starting points of the fit led to different constants with similar curves of stress and strain [Gao et al. 2015, Section 3.2 In vivo estimation]. The curve is thus better determined than its constants, as long as the pressure is given.
 
-Compare two material laws by the curves they give in the range of the measurement, and not constant by constant. Different constants can describe the same muscle, and one equal constant does not make two muscles equal.
+**To remember.** Compare two material laws by the curves they give in the range of the measurement, and not constant by constant. Different constants can describe the same muscle, and one equal constant does not make two muscles equal.
 
 ### What the rule needs, and what breaks it
 
@@ -82,14 +85,16 @@ The doubling is not an approximation for small stretches. It is exact for every 
 A piece of information breaks the ambiguity only if it brings in a force of known size:
 
 - **A pressure measured in this patient.** It fixes the factor $k$ if it belongs to the state of filling that the image shows. A known difference between two pressures does the same for two images.
-- **A second image, without a pressure.** It does not fix the factor. Two images show how the stretch grows between two states, and this narrows down the exponents. With all stiffnesses and both pressures doubled, however, the two images remain the same Two images at two states of filling \| Constants × 1: 120 mL at 4 mmHg and 142 mL at 8 mmHg \| Constants × 2: 120 mL at 8 mmHg and 142 mL at 16 mmHg.
+- **A second image, without a pressure.** It does not fix the factor. Two images show how the stretch grows between two states, and this narrows down the exponents. With all stiffnesses and both pressures doubled, however, the two images remain the same [Calculation: Two images at two states of filling: Constants × 1: 120 mL at 4 mmHg and 142 mL at 8 mmHg; Constants × 2: 120 mL at 8 mmHg and 142 mL at 16 mmHg].
 - **Another known force.** A pressure from outside, a tissue of known stiffness beside the heart, or a fast movement with a known density would also set a scale. In a slowly filling heart these are rarely known better than the pressure itself.
 
 The cuff on the arm does not close this gap. It estimates the highest pressure, against which the muscle contracts, and can set the scale for the force of the contraction. The stiffness of the relaxed muscle and the filling pressure can still be doubled together, if the force of the contraction is free to adjust.
 
-The shape without pressure is a further assumption, since the heart in the body is never free of load. In our model ventricle, an unloaded volume of 70 mL instead of 80 mL halves the computed stiffness at the same 8 mmHg Another volume without pressure \| 80 mL without pressure: 142 mL at 8 mmHg with the volunteer’s constants \| 70 mL without pressure: the same with the constants × 0.52 \| 90 mL: × 1.68. Without this shape, the image leaves open even the ratio of stiffness to pressure. This assumption is thus as important as the pressure. An image taken early in the filling can reduce its uncertainty, because it shows the heart nearly without load.
+The shape without pressure is a further assumption, since the heart in the body is never free of load. In our model ventricle, an unloaded volume of 70 mL instead of 80 mL halves the computed stiffness at the same 8 mmHg . Without this shape, the image leaves open even the ratio of stiffness to pressure. This assumption is thus as important as the pressure. An image taken early in the filling can reduce its uncertainty, because it shows the heart nearly without load.
 
-To obtain a stiffness in kPa, plan for one pressure measured in the same patient during the scan, and state which shape without pressure was assumed. A second image is useful for the form of the law, and only a known force on the relaxed muscle fixes the size of the stiffness.
+> **Calculation.** Another volume without pressure: 80 mL without pressure: 142 mL at 8 mmHg with the volunteer’s constants; 70 mL without pressure: the same with the constants × 0.52; 90 mL: × 1.68
+
+**To remember.** To obtain a stiffness in kPa, plan for one pressure measured in the same patient during the scan, and state which shape without pressure was assumed. A second image is useful for the form of the law, and only a known force on the relaxed muscle fixes the size of the stiffness.
 
 #### Why the scaling is exact (research level)
 
@@ -97,13 +102,15 @@ Let $\mathbf{x}(\mathbf{X})$ be the deformed shape for the energy $W_1$ and the 
 
 The argument uses only that each term is of first order in the stresses, and it places no limit on the deformation. It fails as soon as one term does not carry the factor: an elastic support of fixed stiffness, a stress of the wall that remains without pressure and is given in kPa, an active tension, or the inertia $\rho\,\ddot{\mathbf{x}}$. For a nearly incompressible tissue, the bulk modulus must carry the factor as well. The argument shows that the factor cannot be found. It does not show that everything else can: whether the exponents are determined depends on the range of stretches in the data.
 
-To test whether a data set can fix a stiffness at all, multiply all stiffnesses and all loads of the model by two. If no predicted observation changes, no fitting method can find the factor. If one changes, repeat the test with a part of them, for example only the relaxed stiffness and the filling pressure.
+**To remember.** To test whether a data set can fix a stiffness at all, multiply all stiffnesses and all loads of the model by two. If no predicted observation changes, no fitting method can find the factor. If one changes, repeat the test with a part of them, for example only the relaxed stiffness and the filling pressure.
 
 ### The pressure without a catheter
 
 Ultrasound gives indirect signs of the filling pressure, from the speed of the blood that enters the ventricle and the speed of the wall beside the valve. A doctoral thesis of 2021 on heart models for monitoring under anaesthesia judges that these procedures provide only a semi-quantitative assessment [Le Gall 2021 (thesis), Section 2.1 Diastolic dysfunction assessment]. They help to classify the pressure as elevated or not.
 
-Images may also carry signs of the stiffness itself, because a stiff heart differs in other ways. A study in rats shows how far this goes without any learned model (Hauge-Iversen et al. 2025). In 37 animals the aorta had been narrowed by a band for three months, and nine others served as controls. A catheter then measured the slope of the curve of pressure against filled volume, which is a stiffness of the whole chamber. It was 2.2 times as high in the banded animals, 2.12 against 0.95 mmHg per mL [Hauge-Iversen et al. 2025, Main characteristics] Stiffness in the two groups \| 2.12 ÷ 0.95 = 2.2. The filled volume, the filling pressure, and the ejection fraction did not differ significantly between the groups. This is possible because the slope describes how fast the pressure rises with further filling. Two curves can meet in one point and differ in their slope, like the two exponents in Figure 2. A combination of several measures from images correlated with 0.76 for MRI and 0.77 for ultrasound [Hauge-Iversen et al. 2025, Multivariate analysis] with this slope. Not every sign was useful in the rats. For the ratio of the two speeds named above, the ultrasound images of the rats showed no significant correlation with the slope [Hauge-Iversen et al. 2025, Correlation of echocardiographic imaging biomarkers against EDPVR slope]. For patients, one of the reviews of the introduction states the opposite, that this ratio correlates well with the stiffness of the left ventricle [Creegan et al. 2026, Echocardiography]. The combination was chosen and tested in the same animals, and the authors ask for a check in other groups [Hauge-Iversen et al. 2025, Comparison between CMR and echocardiography].
+Images may also carry signs of the stiffness itself, because a stiff heart differs in other ways. A study in rats shows how far this goes without any learned model (Hauge-Iversen et al. 2025). In 37 animals the aorta had been narrowed by a band for three months, and nine others served as controls. A catheter then measured the slope of the curve of pressure against filled volume, which is a stiffness of the whole chamber. It was 2.2 times as high in the banded animals, 2.12 against 0.95 mmHg per mL [Hauge-Iversen et al. 2025, Main characteristics] . The filled volume, the filling pressure, and the ejection fraction did not differ significantly between the groups. This is possible because the slope describes how fast the pressure rises with further filling. Two curves can meet in one point and differ in their slope, like the two exponents in Figure 2. A combination of several measures from images correlated with 0.76 for MRI and 0.77 for ultrasound [Hauge-Iversen et al. 2025, Multivariate analysis] with this slope. Not every sign was useful in the rats. For the ratio of the two speeds named above, the ultrasound images of the rats showed no significant correlation with the slope [Hauge-Iversen et al. 2025, Correlation of echocardiographic imaging biomarkers against EDPVR slope]. For patients, one of the reviews of the introduction states the opposite, that this ratio correlates well with the stiffness of the left ventricle [Creegan et al. 2026, Echocardiography]. The combination was chosen and tested in the same animals, and the authors ask for a check in other groups [Hauge-Iversen et al. 2025, Comparison between CMR and echocardiography].
+
+> **Calculation.** Stiffness in the two groups: 2.12 ÷ 0.95 = 2.2
 
 Such signs rest on differences between groups, as a statistical estimate does. They can say that a heart resembles the stiff ones. They do not measure the force in this heart, and a disease that changes the signs in another way would mislead them.
 
@@ -113,9 +120,9 @@ A learned copy of the heart model, for the same question
 
 Fitting a heart model requires many simulations. A later study, which builds on the one with the volunteer, therefore trained statistical copies of the model, called Gaussian processes, on 2,000 simulations [Lazarus et al. 2022, Surrogate model training] with different constants and pressures. With such a copy, far more combinations can be tried than with the model itself, and one sees which of them fit the data equally well. This makes the ambiguity visible for a given patient. It does not remove it, because the copy has the same conditions of balance as its original.
 
-Use a fast copy of a heart model to show the whole set of laws that fit an image. A single best fit from the same copy hides how large this set is.
+**To remember.** Use a fast copy of a heart model to show the whole set of laws that fit an image. A single best fit from the same copy hides how large this set is.
 
-A stiffness computed with an assumed filling pressure does not measure this pressure. It only restates how far the wall was stretched. This can at most be a statistical sign, like those from ultrasound, and has to be tested as one against measured pressures. For a decision that depends on the pressure, ask for a measured one, or for the range of results over all plausible pressures.
+**To remember.** A stiffness computed with an assumed filling pressure does not measure this pressure. It only restates how far the wall was stretched. This can at most be a statistical sign, like those from ultrasound, and has to be tested as one against measured pressures. For a decision that depends on the pressure, ask for a measured one, or for the range of results over all plausible pressures.
 
 ## 2. A law found by a network
 
@@ -129,7 +136,9 @@ The networks of this section are constitutive artificial neural networks. Each u
 
 ### Fit and transfer
 
-Martonová and colleagues (preprint, 2026) applied this to the living heart (Martonová et al. 2026 (preprint)). They followed the wall of the left ventricle of one healthy volunteer with MRI during filling, and let the network find the law with which a finite element model of this ventricle reproduces the movement. The pressure was again assumed, as 1 kPa [Martonová et al. 2026 (preprint), Section 2.3 Unsupervised constitutive model discovery through finite element simulation] or 7.5 mmHg. The authors give 0.6 to 1.6 kPa as the range in healthy people. By the rule of §1, the stiffness is therefore uncertain by a factor of up to 2.7 between the ends of this range Range of the assumed pressure \| 1.6 ÷ 0.6 = 2.7. The form of the law could be affected as well, because the penalty that selects the terms acts on the size of their weights (our reasoning, which the preprint did not test).
+Martonová and colleagues (preprint, 2026) applied this to the living heart (Martonová et al. 2026 (preprint)). They followed the wall of the left ventricle of one healthy volunteer with MRI during filling, and let the network find the law with which a finite element model of this ventricle reproduces the movement. The pressure was again assumed, as 1 kPa [Martonová et al. 2026 (preprint), Section 2.3 Unsupervised constitutive model discovery through finite element simulation] or 7.5 mmHg. The authors give 0.6 to 1.6 kPa as the range in healthy people. By the rule of §1, the stiffness is therefore uncertain by a factor of up to 2.7 between the ends of this range . The form of the law could be affected as well, because the penalty that selects the terms acts on the size of their weights (our reasoning, which the preprint did not test).
+
+> **Calculation.** Range of the assumed pressure: 1.6 ÷ 0.6 = 2.7
 
 | Law                                 | Where the law comes from                 | Mean distance from the MRI movement |
 |:------------------------------------|:-----------------------------------------|------------------------------------:|
@@ -138,13 +147,15 @@ Martonová and colleagues (preprint, 2026) applied this to the living heart (Mar
 | Best law of the network, four terms | found in this volunteer                  |                             1.62 mm |
 | Law of excised human tissue         | found in the laboratory, not fitted here |                             2.70 mm |
 
-The best law reduced the distance by 34.1% against the first row [Martonová et al. 2026 (preprint), Section 3 Results]. That row had only one fitted constant [Martonová et al. 2026 (preprint), Section 3 Results]. Against the Holzapfel–Ogden law, which has as many terms as the new one, the gain is 28% Gain over the Holzapfel–Ogden law \| (2.26 − 1.62) ÷ 2.26 = 28%. Both numbers were measured on the movement that had been used for the fit, so a more flexible law has an advantage. The preprint does not report how accurately the MRI method follows a point of the wall, and we therefore cannot say whether 0.6 mm is more than the error of the measurement.
+The best law reduced the distance by 34.1% against the first row [Martonová et al. 2026 (preprint), Section 3 Results]. That row had only one fitted constant [Martonová et al. 2026 (preprint), Section 3 Results]. Against the Holzapfel–Ogden law, which has as many terms as the new one, the gain is 28% . Both numbers were measured on the movement that had been used for the fit, so a more flexible law has an advantage. The preprint does not report how accurately the MRI method follows a point of the wall, and we therefore cannot say whether 0.6 mm is more than the error of the measurement.
+
+> **Calculation.** Gain over the Holzapfel–Ogden law: (2.26 − 1.62) ÷ 2.26 = 28%
 
 The authors then tested the new laws on another kind of data, stretching and shearing tests on excised heart tissue. None of them reproduced the measured curves [Martonová et al. 2026 (preprint), Section 3 Results], and the fit was worse than a constant value would have been [Martonová et al. 2026 (preprint), Section 3 Results]. In the opposite direction, the law from the laboratory gave the largest distance of all laws with a fibre direction [Martonová et al. 2026 (preprint), Section 3 Results] in the living heart. The order of the stiffnesses was right: the new laws still showed the fibres as the stiffest direction [Martonová et al. 2026 (preprint), In vivo and ex vivo discovery yield different constitutive models].
 
 Several explanations are possible, and the study cannot separate them. Cutting the tissue out changes its loads and releases stresses that it carries in the heart [Martonová et al. 2026 (preprint), Abstract]. The laboratory data are averages over several donors, and the difference may partly be one between people [Martonová et al. 2026 (preprint), In vivo and ex vivo discovery yield different constitutive models]. Filling stretches the wall mainly in two directions, so that the images say little about the others. The best law has in fact no resistance at all [Martonová et al. 2026 (preprint), In vivo and ex vivo discovery yield different constitutive models] against a pull across the layers of the muscle. No real tissue behaves in this way. The movement during filling did not show it, and a simulation of another movement with this law could fail. The authors also report a remedy. When they forced the network to keep a term for the tissue as a whole, the missing resistance returned [Martonová et al. 2026 (preprint), The normal direction remains weakly constrained during filling]. The price was small: the distance of this law from the images is 1.71 mm [Martonová et al. 2026 (preprint), Ventricular filling activates distinct constitutive mechanisms] instead of 1.62 mm.
 
-Test a law that was found in one heart on data that were not used to find it, and choose them by the intended use. For predictions in the same heart, this is another state of filling. A failure on excised tissue shows that the law does not describe that tissue, and not that it is useless in the living heart.
+**To remember.** Test a law that was found in one heart on data that were not used to find it, and choose them by the intended use. For predictions in the same heart, this is another state of filling. A failure on excised tissue shows that the law does not describe that tissue, and not that it is useless in the living heart.
 
 Excised tissue: how stable is the form of the law?
 
@@ -152,7 +163,7 @@ Martonová and colleagues had earlier (2025) applied a network of the same kind 
 
 Apart from this one term, the form of the law was thus fairly stable for one set of data, up to a noise of 7%. That does not contradict the result above, in which the kind of data changed.
 
-Repeat the search for a law with added noise and with another strength of the penalty. Terms that come and go should not be interpreted as properties of the tissue.
+**To remember.** Repeat the search for a law with added noise and with another strength of the penalty. Terms that come and go should not be interpreted as properties of the tissue.
 
 Does a law of this kind always give a solution?
 
@@ -162,11 +173,11 @@ It does not extend to all terms. Heart muscle also needs terms for the shear bet
 
 This does not mean that such a law must fail in a computation. It means that the guarantee is missing, and that the solver has to be observed.
 
-For a learned law, check two things: which terms survived, and whether every direction still has some stiffness. The words “polyconvex by construction” cover neither the shear terms nor the missing stiffness.
+**To remember.** For a learned law, check two things: which terms survived, and whether every direction still has some stiffness. The words “polyconvex by construction” cover neither the shear terms nor the missing stiffness.
 
 For the made-up patient, a network of this kind could describe the movement of her wall more closely than a standard law. It would not answer the question of the referral, since the pressure would again be entered by hand, and the law would hold for this one filling of this one heart.
 
-A learned form of the law can improve the description of a movement, and it leaves the question of §1 open. Use it when the form of the law is the subject of the study, and not in place of a missing pressure.
+**To remember.** A learned form of the law can improve the description of a movement, and it leaves the question of §1 open. Use it when the form of the law is the subject of the study, and not in place of a missing pressure.
 
 ## 3. Contraction and scar
 
@@ -188,7 +199,7 @@ The first row shows that a good fit is no proof. The displacement is right to wi
 
 All values are means of five trainings with different starting values. They come from the developers of the method, and simulated data allow the comparison with a true value, which a real heart does not.
 
-Read the error of the movement and the error of the parameter in the same row, for all levels of noise. If one becomes better while the other becomes worse, suspect that errors cancel, and do not take the best value as proof of the method. Compare it with the spread between the trainings first: with the right law, too, the error of the stiffness fell from 3.6% to 0.7% when a little noise was added.
+**To remember.** Read the error of the movement and the error of the parameter in the same row, for all levels of noise. If one becomes better while the other becomes worse, suspect that errors cancel, and do not take the best value as proof of the method. Compare it with the spread between the trainings first: with the right law, too, the error of the stiffness fell from 3.6% to 0.7% when a little noise was added.
 
 ### Scar and weak contraction
 
@@ -202,7 +213,7 @@ Not every training succeeded. With a contraction that is constant in time, all t
 
 The rule of §1 returns here in another form. In a piece of tissue without a load from outside, the contraction works only against the stiffness of the tissue itself. If both are doubled, the movement is the same. The image therefore fixes the force of contraction only relative to the stiffness that was assumed for the relaxed tissue, as long as inertia is negligible (our argument, by the calculation of §1). In a whole heart, the muscle also works against the blood pressure during ejection. If the aortic valve is not narrowed, a cuff on the arm can estimate this pressure, so that the force of contraction is easier to determine than the stiffness of the relaxed muscle. In front of a narrowed valve, the pressure in the ventricle is higher than the cuff shows.
 
-Use such methods first for ratios within one heart, scar against healthy muscle. An absolute stiffness or force needs a known load, and the count of failed trainings belongs beside every mean error.
+**To remember.** Use such methods first for ratios within one heart, scar against healthy muscle. An absolute stiffness or force needs a known load, and the count of failed trainings belongs beside every mean error.
 
 ### Estimates from images of real hearts
 
@@ -212,7 +223,7 @@ The filling pressure came from formulas derived from earlier clinical studies [M
 
 For the made-up patient, such a method would report from her MRI scan a stiffness that belongs to a typical filling pressure. The purpose of the referral is to find out whether her pressure is typical. The reported stiffness does not show this, however small the error in the simulated hearts was.
 
-Check whether a pressure was measured, or computed from the same image by a formula for the average patient. In the second case, the stiffness is wrong by the same factor as the pressure, and nothing in the result shows it.
+**To remember.** Check whether a pressure was measured, or computed from the same image by a formula for the average patient. In the second case, the stiffness is wrong by the same factor as the pressure, and nothing in the result shows it.
 
 ## 4. The pumping heart
 
@@ -228,21 +239,21 @@ In five simulations that were kept for the test, the error was about 2 to 6% [Sa
 
 The predictions of the copy were thus compared only with simulations of the same model. The full model behind it was adjusted to the patient in a few values, so that its loops agree with a measured peak pressure and with the measured duration of the pressure [Salvador et al. 2024 (latent ODE), Discussion]. Her own loops of pressure and volume were not used [Salvador et al. 2024 (latent ODE), Discussion]. The simulations also assume a regular rhythm, although the patient had atrial fibrillation.
 
-A fast copy of a heart model answers questions about the model: which parameter matters, which curves belong together. Before you use it for a patient, ask what the full model was compared with.
+**To remember.** A fast copy of a heart model answers questions about the model: which parameter matters, which curves belong together. Before you use it for a patient, ask what the full model was compared with.
 
 ### What a new patient needs
 
 The shape of the heart is not an input of the copy. It is contained in the 400 simulations from which the copy learned, and the authors state that their work covers a single anatomy [Salvador et al. 2024 (latent ODE), Discussion]. For another patient one needs:
 
 - **A shape** of all four chambers, segmented from a scan.
-- **New simulations.** One of them takes 6 hours and 20 minutes on 512 processor cores [Salvador et al. 2023, Table 4]. For 405 of them, 107 days pass if they run one after another Simulations for one anatomy \| 405 × 6 h 20 min = 2,565 h \| 2,565 ÷ 24 = 107 days on 512 processor cores. The training afterwards takes ten hours. When the preparation pays, and how such times should be compared, is the subject of pn6 §5.
+- **New simulations.** One of them takes 6 hours and 20 minutes on 512 processor cores [Salvador et al. 2023, Table 4]. For 405 of them, 107 days pass if they run one after another [Calculation: Simulations for one anatomy: 405 × 6 h 20 min = 2,565 h; 2,565 ÷ 24 = 107 days on 512 processor cores]. The training afterwards takes ten hours. When the preparation pays, and how such times should be compared, is the subject of pn6 §5.
 - **Measured curves,** to which the parameters are adjusted. The volumes can come from images. A cuff gives the highest pressure in the arteries. The filling pressures of the chambers need a catheter, and without them the stiffness of the relaxed muscle is open, as in §1.
 
 The authors describe a way around the second point, a model that is trained once on many shapes. They have not built it [Salvador et al. 2024 (latent ODE), Discussion] in this work. A simple alternative without a network also exists. A circuit model describes each chamber by a stiffness that changes with time, can be adjusted to a patient in little time, and says nothing about the place of a fault in the wall (see cm2 §4).
 
 For the made-up patient, the copy would be of no use as it stands, because it was trained for the heart of another woman. With new simulations of her own heart, it could show quickly which combinations of stiffness and circulation fit her volumes. By the calculation of §1, combinations with a normal and with an elevated filling pressure would be among them.
 
-Ask of every fast patient model which part of the patient is fixed inside it and which part can be entered. If the shape is fixed inside, every new patient requires the slow simulations once more.
+**To remember.** Ask of every fast patient model which part of the patient is fixed inside it and which part can be entered. If the shape is fixed inside, every new patient requires the slow simulations once more.
 
 ## 5. Narrowed and leaking valves
 
@@ -254,17 +265,23 @@ The valves of the made-up patient look normal. In many other patients, breathles
 
 Narrowing of the aortic valve, aortic stenosis, affects 1 to 2% of people of 65 years and older in developed countries, and about 12% of those over 75 [Desai et al. 2026, 1. Natural History of Aortic Stenosis]. The ventricle must produce a higher pressure to push the blood through the small opening, and the blood leaves it as a fast jet. A clinical review of 2026 describes a severe narrowing with a high pressure difference by three limits [Desai et al. 2026, 1. Natural History of Aortic Stenosis]: an area of the opening of at most 1.0 cm², a mean pressure difference of at least 40 mmHg, and a peak speed of at least 4 m/s (the review prints cm/s here by mistake, and m/s elsewhere). According to the review, both the American guideline of 2020 and the European one of 2025 recommend a new valve for all patients with a severe narrowing and symptoms [Desai et al. 2026, 2. Current Guideline Recommendations]. The three criteria do not always agree. According to a commentary on the European guideline, disagreement between them is common [Zancanaro et al. 2026, Aortic stenosis and discordance].
 
-Here the force can be measured without a catheter. Ultrasound shows the speed $v$ of the jet, and the law of Bernoulli gives the pressure difference that was needed to accelerate the blood, $\Delta p \approx \tfrac{1}{2}\rho v^2$. This formula is in routine use [Nolte and Bertoglio 2022, Bernoulli‐based methods]. For 4 m/s it gives 64 mmHg at the moment of the highest speed Pressure difference that belongs to a jet of 4 m/s \| ½ × 1,060 kg/m³ × (4 m/s)² = 8,480 Pa \| 8,480 ÷ 133.3 = 64 mmHg. The 40 mmHg of the criterion are a mean over the ejection and therefore lower. The valve differs from the muscle of §1 in one respect: the density of the blood is known, and so the movement does fix a force. The formula is a simplification, and behind the narrowing a part of the pressure is regained (see Lecture 5 §2 and cm5 §3).
+Here the force can be measured without a catheter. Ultrasound shows the speed $v$ of the jet, and the law of Bernoulli gives the pressure difference that was needed to accelerate the blood, $\Delta p \approx \tfrac{1}{2}\rho v^2$. This formula is in routine use [Nolte and Bertoglio 2022, Bernoulli‐based methods]. For 4 m/s it gives 64 mmHg at the moment of the highest speed . The 40 mmHg of the criterion are a mean over the ejection and therefore lower. The valve differs from the muscle of §1 in one respect: the density of the blood is known, and so the movement does fix a force. The formula is a simplification, and behind the narrowing a part of the pressure is regained (see Lecture 5 §2 and cm5 §3).
 
-The pressure difference depends on the flow as well as on the opening. Through the same opening of 1.0 cm², half the flow needs only a quarter of the pressure difference One opening at two flows \| 400 mL/s through 1.0 cm²: 400 cm/s = 4 m/s, or 64 mmHg \| 200 mL/s through 1.0 cm²: 200 cm/s = 2 m/s, or 16 mmHg. A ventricle that ejects little blood can therefore hide a severe narrowing. The American guideline, as the review quotes it, has its own groups for a severe narrowing with a low flow and a low pressure difference [Desai et al. 2026, 2. Current Guideline Recommendations]. This is one reason why the criteria can disagree, and why the area of the opening is determined beside the pressure difference.
+> **Calculation.** Pressure difference that belongs to a jet of 4 m/s: ½ × 1,060 kg/m³ × (4 m/s)² = 8,480 Pa; 8,480 ÷ 133.3 = 64 mmHg
 
-What can a network add? Du Toit and Laubscher (2023) trained PINNs that solve the equations of the flow through a two-dimensional valve, without any measured data, and compared them with a finite volume solver (Du Toit and Laubscher 2023). Figure 3 shows the loss of pressure across the valve. At a slow, smooth flow, the network was within 4% of the solver for all three narrowed openings. At 400 mL/s, the peak flow of a healthy man [Du Toit and Laubscher 2023, 5.2. Turbulent Flow], it gave values that were 59%, 126%, and 280% too high Network against solver at the fast flow \| 35°: 2,557 ÷ 1,610 = 1.59, or 59% too high \| 55°: 502 ÷ 132 = 3.80, or 280% too high. The speed of the jet was much closer, within about 10%.
+The pressure difference depends on the flow as well as on the opening. Through the same opening of 1.0 cm², half the flow needs only a quarter of the pressure difference . A ventricle that ejects little blood can therefore hide a severe narrowing. The American guideline, as the review quotes it, has its own groups for a severe narrowing with a low flow and a low pressure difference [Desai et al. 2026, 2. Current Guideline Recommendations]. This is one reason why the criteria can disagree, and why the area of the opening is determined beside the pressure difference.
+
+> **Calculation.** One opening at two flows: 400 mL/s through 1.0 cm²: 400 cm/s = 4 m/s, or 64 mmHg; 200 mL/s through 1.0 cm²: 200 cm/s = 2 m/s, or 16 mmHg
+
+What can a network add? Du Toit and Laubscher (2023) trained PINNs that solve the equations of the flow through a two-dimensional valve, without any measured data, and compared them with a finite volume solver (Du Toit and Laubscher 2023). Figure 3 shows the loss of pressure across the valve. At a slow, smooth flow, the network was within 4% of the solver for all three narrowed openings. At 400 mL/s, the peak flow of a healthy man [Du Toit and Laubscher 2023, 5.2. Turbulent Flow], it gave values that were 59%, 126%, and 280% too high . The speed of the jet was much closer, within about 10%.
+
+> **Calculation.** Network against solver at the fast flow: 35°: 2,557 ÷ 1,610 = 1.59, or 59% too high; 55°: 502 ÷ 132 = 3.80, or 280% too high
 
 **Figure 3.** The network matches the solver in slow flow and overestimates the pressure loss in fast flow. Each pair of bars stands for one opening of the valve, with the share of the free area that remains. *Try:* change to the slow flow, and note the scale of the pressure. *Simplified:* a steady flow in two dimensions through rigid leaflets, and the same simple model of turbulence in both methods. The bars show the pressure that is lost between inlet and outlet, not the pressure difference that ultrasound reports. The fully open valve is left out, because the solver gives almost no loss there, and a negative one in the fast flow.
 
 The smallest deviation, 59%, belongs to the narrowest valve. The authors regard their result for this opening as an outlier [Du Toit and Laubscher 2023, 5.1. Laminar Flow], for the slow and for the fast flow, so that it should not be read as a sign that the network improves with the severity. The values cannot be compared with the clinical limits, since the valve is flat and the flow steady. The training for one case also took longer than the solver, which matters for a method without patient data. The authors expect more of the method where the inflow is unknown and a few speeds have been measured [Du Toit and Laubscher 2023, 6. Conclusions]. They did not test this case. The authors made no comparison with clinical data [Du Toit and Laubscher 2023, 2. Case Study Setup].
 
-Before a learned model is used for the pressure at a valve, compare it with the simple formula from the measured speed. Both must mean the same quantity: the largest pressure difference, or the loss that remains behind the valve. A method that has to compute the speed first starts with less information than an ultrasound examination supplies.
+**To remember.** Before a learned model is used for the pressure at a valve, compare it with the simple formula from the measured speed. Both must mean the same quantity: the largest pressure difference, or the loss that remains behind the valve. A method that has to compute the speed first starts with less information than an ultrasound examination supplies.
 
 ### The leaking valve
 
@@ -274,15 +291,19 @@ A model of the leaflets could answer another question, namely how a valve would 
 
 For the clinical question, one number is missing. The authors report how far the leaflets bulge, how deep they are drawn into the ventricle, and how wide the ring of the valve is. In the three diseased shapes, the mean errors of these measures stayed within 3.5% of the simulation. In the paper we found neither the area over which the leaflets touch nor the area of the opening that remains. The introduction names both as measures of the leak, and the results do not contain them. One of the reported checks shows why this matters. In the shape with a leaflet that bulges backwards, 57% of the predictions outside the training range [Koohy et al. 2026, Geometric and Constitutive Consistency] contained a place where one part of the leaflets passed through another. In the other two diseased shapes this was rare [Koohy et al. 2026, Geometric and Constitutive Consistency]. The overlap was small, 0.22 mm at its deepest [Koohy et al. 2026, Geometric and Constitutive Consistency] on average. It lies, however, where the leaflets meet, and there tenths of a millimetre decide whether a valve is closed (our inference). An error averaged over the whole leaflet does not show this. The cost of this method and its comparison with a strong baseline are treated in pn6 §7.
 
-Ask of a valve model for the error in the quantity that grades the disease, which is the opening that remains and the volume that flows back. A small mean error of the displacement does not include it.
+**To remember.** Ask of a valve model for the error in the quantity that grades the disease, which is the opening that remains and the volume that flows back. A small mean error of the displacement does not include it.
 
 ### Reading an ultrasound film without physics
 
 A learned model does not have to compute any mechanics. Holste and colleagues (2023) trained a network to recognise a severe narrowing of the aortic valve in the ordinary ultrasound films of one standard view, without the measurement of the speed (Holste et al. 2023). It learned from 5,257 examinations of one hospital system, and its reference was the report of the cardiologists [Holste et al. 2023, Study population and data source, ‘Echocardiogram interpretation’], whose examinations included that speed.
 
-The network was then tested in two groups from hospitals that had not contributed to the training: 3,072 examinations from four hospitals of the same health network, and 4,226 from one centre in California. The area under the ROC curve, which is 1 for a perfect order of ill and healthy, was 0.942 in the first group and 0.952 in the second [Holste et al. 2023, Methods and results]. The examinations came from routine care, but the share of severe cases was set by the authors. They removed severe cases until the share was 1.5% [Holste et al. 2023, Study population and data source, ‘New England cohort (Yale-New Haven Health network)’], which they give as the share among people of 55 years and older. At this share, only 0.159 of the alarms were right in the first group [Holste et al. 2023, Performance of a deep learning model for severe AS detection based on PLAX videos], so that 84 of 100 were false Right and false alarms \| Of 100 alarms, 100 × 0.159 = 16 are right \| 100 − 16 = 84 are false. In California the value was 0.155. In the comparison that the authors give, many false alarms concerned valves that were narrowed, but less severely [Holste et al. 2023, Model identification of features of AS severity].
+The network was then tested in two groups from hospitals that had not contributed to the training: 3,072 examinations from four hospitals of the same health network, and 4,226 from one centre in California. The area under the ROC curve, which is 1 for a perfect order of ill and healthy, was 0.942 in the first group and 0.952 in the second [Holste et al. 2023, Methods and results]. The examinations came from routine care, but the share of severe cases was set by the authors. They removed severe cases until the share was 1.5% [Holste et al. 2023, Study population and data source, ‘New England cohort (Yale-New Haven Health network)’], which they give as the share among people of 55 years and older. At this share, only 0.159 of the alarms were right in the first group [Holste et al. 2023, Performance of a deep learning model for severe AS detection based on PLAX videos], so that 84 of 100 were false . In California the value was 0.155. In the comparison that the authors give, many false alarms concerned valves that were narrowed, but less severely [Holste et al. 2023, Model identification of features of AS severity].
 
-Both kinds of error become clearer in numbers of people. Among 10,000 people, 150 are ill at this share. The authors sum up the sensitivity of the network as 85% [Holste et al. 2023, Discussion]. It would then find 128 of the 150 and miss 22, and raise about 670 false alarms Errors among 10,000 people \| Ill: 10,000 × 0.015 = 150 \| Found: 150 × 0.85 = 128, missed: 22 \| Alarms: 128 ÷ 0.159 = about 800, of which about 670 are false. These numbers are uncertain, for a reason given in the box, and the number of missed people could be clearly higher.
+> **Calculation.** Right and false alarms: Of 100 alarms, 100 × 0.159 = 16 are right; 100 − 16 = 84 are false
+
+Both kinds of error become clearer in numbers of people. Among 10,000 people, 150 are ill at this share. The authors sum up the sensitivity of the network as 85% [Holste et al. 2023, Discussion]. It would then find 128 of the 150 and miss 22, and raise about 670 false alarms . These numbers are uncertain, for a reason given in the box, and the number of missed people could be clearly higher.
+
+> **Calculation.** Errors among 10,000 people: Ill: 10,000 × 0.015 = 150; Found: 150 × 0.85 = 128, missed: 22; Alarms: 128 ÷ 0.159 = about 800, of which about 670 are false
 
 Why the published sensitivity and specificity do not fit this group
 
@@ -294,7 +315,7 @@ The authors name the lack of a prospective study [Holste et al. 2023, Discussion
 
 This network and the models of this lecture have opposite strengths. It has been compared with the judgement of doctors in thousands of examinations from other hospitals, which none of the physical models here has. In return, it only answers the question for which it was trained. It gives no pressure and no stiffness, and it cannot say what would happen after a treatment. For a decision that is already made today by reading an image, it is the closer competitor.
 
-For a question that experts answer by looking at an image, compare a physical model with a network that has learned from the experts. A physical model is needed where a treatment or another state has to be predicted, or where no measurements exist from which a network could learn. It then has to be tested against a measurement of the quantity that it computes.
+**To remember.** For a question that experts answer by looking at an image, compare a physical model with a network that has learned from the experts. A physical model is needed where a treatment or another state has to be predicted, or where no measurements exist from which a network could learn. It then has to be tested against a measurement of the quantity that it computes.
 
 ## 6. Summary
 
@@ -366,7 +387,7 @@ Answers
 - **The clinical statements** come mostly from clinical reviews that report the guidelines, in one place from a commentary on a guideline, and in one from a doctoral thesis. The guidelines themselves were not available to us in full.
 - **The comparison in rats** concerns young male animals with a narrowed aorta. Patients with a normal ejection fraction are older and have other diseases at the same time.
 
-Treat the exact doubling in §1 as the most reliable result of this lecture, because it follows from the balance of forces. The percentages of the single studies belong to their own test cases.
+**To remember.** Treat the exact doubling in §1 as the most reliable result of this lecture, because it follows from the balance of forces. The percentages of the single studies belong to their own test cases.
 
 Table of evidence
 
@@ -385,7 +406,7 @@ Table of evidence
 | Severe narrowing on ultrasound films                       | Holste et al. 2023              | retrospective, compared with doctors’ reports                              | 3,072 examinations from other hospitals of the same network and 4,226 from another state, share of severe cases set to 1.5% |
 | Doubling of pressure and stiffness, needs of a new patient | ours                            | calculation                                                                | made-up patient, sphere, published constants and times                                                                      |
 
-Look in the last column for the number of independent hearts, not for the number of simulations. Many simulations of one shape count as one heart when the question is a new patient.
+**To remember.** Look in the last column for the number of independent hearts, not for the number of simulations. Many simulations of one shape count as one heart when the question is a new patient.
 
 ## Further reading
 

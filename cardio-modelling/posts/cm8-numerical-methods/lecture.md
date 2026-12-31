@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm8-numerical-methods/ · Version 0.16 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Niederer et al. 2011, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains why the equations of blood flow and of the electrical wave in the heart are hard for a computer, and what a solution costs. It treats four typical faults of a computed solution: a zigzag in the velocity, a chessboard in the pressure, a front at the wrong speed, and a pulse that loses its height. It then calculates by hand how much work one heartbeat needs, shows when half the spacing costs 16 times and when 32 times as much, and compares this rule with published runs. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. It helps to know the models of Lectures 4 to 6. Readers without a course in numerical analysis should first read the background modules M1 (S2) and M2 (S1 to S3).*
+Text in square brackets, such as [Niederer et al. 2011, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains why the equations of blood flow and of the electrical wave in the heart are hard for a computer, and what a solution costs. It treats four typical faults of a computed solution: a zigzag in the velocity, a chessboard in the pressure, a front at the wrong speed, and a pulse that loses its height. It then calculates by hand how much work one heartbeat needs, shows when half the spacing costs 16 times and when 32 times as much, and compares this rule with published runs. It helps to know the models of Lectures 4 to 6. Readers without a course in numerical analysis should first read the background modules M1 (S2) and M2 (S1 to S3).*
 
 ## Introduction
 
@@ -13,7 +14,7 @@ Four properties of the body cause the difficulty. Blood moves fast compared with
 
 **Running example.** An adult at rest has a heart rate of 72 beats per minute, so one beat lasts 833 ms. The person is made up, and the values come from different groups of people. Two pieces of the body are calculated.
 
-- **Five centimetres of the common carotid artery**, the large artery at the side of the neck, with a diameter of 8 mm. At the peak of the beat, 12.4 mL of blood pass each second, so the velocity averaged over the cross-section is 0.25 m/s. Mean velocity in the carotid artery at the peak of the beat \| Area: π × (0.4 cm)² = 0.503 cm² \| 12.4 cm³/s ÷ 0.503 cm² = 24.7 cm/s, rounded to 0.25 m/s
+- **Five centimetres of the common carotid artery**, the large artery at the side of the neck, with a diameter of 8 mm. At the peak of the beat, 12.4 mL of blood pass each second, so the velocity averaged over the cross-section is 0.25 m/s. [Calculation: Mean velocity in the carotid artery at the peak of the beat: Area: π × (0.4 cm)² = 0.503 cm²; 12.4 cm³/s ÷ 0.503 cm² = 24.7 cm/s, rounded to 0.25 m/s]
 - **A block of heart muscle of 20 × 7 × 3 mm.** It is the test problem [Niederer et al. 2011, Table 3] on which eleven programs for the electrical wave were compared.
 
 The question for both is the same: how fine must the mesh be, how short the time step, and how long does the computer need for one beat?
@@ -28,9 +29,7 @@ The question for both is the same: how fine must the mesh be, how short the time
 
 **Outline.** §§1 to 5 take the difficulties in turn: transport, pressure, the separation of the two, the electrical front, and the pressure wave. Each begins with the sign by which the difficulty is recognised and ends with what its remedy costs. §6 brings the threads together and calculates the cost of one heartbeat by hand. It then compares the calculation with the core-hours of published runs. Lecture 5 explains the equations of the flow, Lecture 6 those of the electrical wave, Lecture 4 those of the pulse in one dimension, and Lecture 12 the procedure by which a program and a mesh are tested.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Before starting a simulation, ask two questions: which feature of the solution is the thinnest, and which is the fastest process that the method has to follow? The first sets the mesh. The second usually sets the time step, unless the method for diffusion is explicit, which means that it uses only values of the step before. The mesh then limits the step. Both together set the cost.
+**To remember.** Before starting a simulation, ask two questions: which feature of the solution is the thinnest, and which is the fastest process that the method has to follow? The first sets the mesh. The second usually sets the time step, unless the method for diffusion is explicit, which means that it uses only values of the step before. The mesh then limits the step. Both together set the cost.
 
 ## Background
 
@@ -52,9 +51,11 @@ Explicit methods have three limits, one for each kind of process. Let $h$ be the
 | Waves with speed $c$ in moving blood      | $h/(c+U)$                       | half the step         |
 | Diffusion with coefficient $D$, on a line | $h^2/2D$                       | a quarter of the step |
 
-In the carotid artery with a mesh of 1 mm, the blood alone allows steps of 4 ms. The pulse wave allows only 0.19 ms, because it is some twenty times faster. Largest explicit steps on a mesh of 1 mm \| Transport: 1 mm ÷ 0.25 m/s = 4 ms \| Pulse wave: 1 mm ÷ (5 + 0.25) m/s = 0.19 ms The viscosity of blood would allow about 150 ms on a line and a third of this, about 50 ms, in three dimensions (ours). It sets no limit on this mesh.
+In the carotid artery with a mesh of 1 mm, the blood alone allows steps of 4 ms. The pulse wave allows only 0.19 ms, because it is some twenty times faster. The viscosity of blood would allow about 150 ms on a line and a third of this, about 50 ms, in three dimensions (ours). It sets no limit on this mesh.
 
-When the spacing is halved, transport and waves ask for half the step, and diffusion asks for a quarter. This difference returns in §6 as the difference between 16 and 32 times the cost.
+> **Calculation.** Largest explicit steps on a mesh of 1 mm: Transport: 1 mm ÷ 0.25 m/s = 4 ms; Pulse wave: 1 mm ÷ (5 + 0.25) m/s = 0.19 ms
+
+**To remember.** When the spacing is halved, transport and waves ask for half the step, and diffusion asks for a quarter. This difference returns in §6 as the difference between 16 and 32 times the cost.
 
 ## 1. Transport and artificial zigzags
 
@@ -72,11 +73,15 @@ $$
 
 Here $\nu$ is the viscosity divided by the density. On a line, the Galerkin method can zigzag as soon as this number exceeds 1. Background module M2 (S1) derives the limit. The number tells whether a zigzag is possible, and not whether it appears. It appears where the solution changes sharply within a cell. A smooth wave with 20 cells to a wavelength, free to leave at the outlet, is calculated by the Galerkin method with an error of at most 2%, even at a cell Péclet number of 38 (ours).
 
-In the carotid artery, a mesh of 1 mm gives a cell Péclet number of 38. Cell Péclet number in the carotid artery \| Kinematic viscosity: 0.0035 Pa·s ÷ 1,060 kg/m³ = 3.30 mm²/s \| 250 mm/s × 1 mm ÷ (2 × 3.30 mm²/s) = 38 To reach 1, the spacing would have to be 0.026 mm. The five centimetres of artery would then need about 136 million points, at each of which four unknowns are calculated in every time step. Mesh with a cell Péclet number of 1 \| Spacing: 2 × 3.30 mm²/s ÷ 250 mm/s = 0.0264 mm \| Volume of 5 cm of artery: 0.503 cm² × 5 cm = 2,513 mm³ \| 2,513 mm³ ÷ (0.0264 mm)³ = 136 million points In the ascending aorta, where the blood is faster, the number is 48 to 108 at 1 mm (ours).
+In the carotid artery, a mesh of 1 mm gives a cell Péclet number of 38. To reach 1, the spacing would have to be 0.026 mm. The five centimetres of artery would then need about 136 million points, at each of which four unknowns are calculated in every time step. In the ascending aorta, where the blood is faster, the number is 48 to 108 at 1 mm (ours).
+
+> **Calculation.** Cell Péclet number in the carotid artery: Kinematic viscosity: 0.0035 Pa·s ÷ 1,060 kg/m³ = 3.30 mm²/s; 250 mm/s × 1 mm ÷ (2 × 3.30 mm²/s) = 38
+
+> **Calculation.** Mesh with a cell Péclet number of 1: Spacing: 2 × 3.30 mm²/s ÷ 250 mm/s = 0.0264 mm; Volume of 5 cm of artery: 0.503 cm² × 5 cm = 2,513 mm³; 2,513 mm³ ÷ (0.0264 mm)³ = 136 million points
 
 A finer mesh is thus no practical answer for the core of a large artery. At the wall it is different. The velocity goes to zero there, and the mesh must be fine near the wall anyway, because the wall shear stress is read from the slope of the velocity.
 
-In a large artery, the cell Péclet number is far above 1 on every mesh that one can afford. Wherever the velocity changes sharply within a cell, the method has to deal with the zigzag, since the mesh cannot.
+**To remember.** In a large artery, the cell Péclet number is far above 1 on every mesh that one can afford. Wherever the velocity changes sharply within a cell, the method has to deal with the zigzag, since the mesh cannot.
 
 ### Three methods on ten elements
 
@@ -98,7 +103,7 @@ All three can be read as the Galerkin method with a different amount of addition
 
 Additional viscosity on a line with linear elements (ours).
 
-A smooth picture proves little. The upwind solution is smooth as well, and its layer is too thick. In this layer, the value changes along the flow. At the wall of an artery, the velocity changes across the flow, and upwinding thickens that layer only where the flow crosses the cells at an angle. The wall shear stress is then too low.
+**To remember.** A smooth picture proves little. The upwind solution is smooth as well, and its layer is too thick. In this layer, the value changes along the flow. At the wall of an artery, the velocity changes across the flow, and upwinding thickens that layer only where the flow crosses the cells at an angle. The wall shear stress is then too low.
 
 ### The remedy used in practice
 
@@ -116,13 +121,15 @@ Programs with finite volumes have the same difficulty [Tezduyar 1992, I. Introdu
 
 The parameter has a strong influence on the accuracy [Tezduyar and Sathe 2002, 1. Introduction], and in three dimensions no formula makes the nodal values exact. A common choice combines three times: that of transport through half a cell, half the time step, and that of diffusion over a cell. The shortest of them counts most.
 
-In the carotid artery with a mesh of 1 mm and a step of 1 ms, the added viscosity along the flow is about 9 times that of blood. With a step ten times shorter it is only 0.9 times. Added viscosity along the flow, spacing 1 mm \| Three times: 1 mm ÷ (2 × 250 mm/s) = 2.0 ms for transport, half the time step, and (1 mm)² ÷ (4 × 3.30 mm²/s) = 76 ms for viscosity \| Combined as 1 ÷ √(1/a² + 1/b² + 1/c²) \| Step of 1 ms: 0.485 ms, and 0.485 ms × (250 mm/s)² ÷ 3.30 mm²/s = 9.2 \| Step of 0.1 ms: 0.050 ms, and the same product gives 0.9 It acts only as far as the computed flow fails to satisfy the equations.
+In the carotid artery with a mesh of 1 mm and a step of 1 ms, the added viscosity along the flow is about 9 times that of blood. With a step ten times shorter it is only 0.9 times. It acts only as far as the computed flow fails to satisfy the equations.
+
+> **Calculation.** Added viscosity along the flow, spacing 1 mm: Three times: 1 mm ÷ (2 × 250 mm/s) = 2.0 ms for transport, half the time step, and (1 mm)² ÷ (4 × 3.30 mm²/s) = 76 ms for viscosity; Combined as 1 ÷ √(1/a² + 1/b² + 1/c²); Step of 1 ms: 0.485 ms, and 0.485 ms × (250 mm/s)² ÷ 3.30 mm²/s = 9.2; Step of 0.1 ms: 0.050 ms, and the same product gives 0.9
 
 A user who refines only the time step expects a better answer. With this choice of the parameter, the protection against the zigzag becomes weaker at the same time, because the time step is part of the parameter. The study then changes two things at once.
 
 Too large a parameter has the opposite fault. A review of these methods warns that one must avoid adding too much numerical diffusion [Tezduyar 1992, VI. Concluding Remarks]. A second family of methods, called variational multiscale, reaches similar terms by modelling the motion that is too small for the mesh. One cardiovascular program offers two methods: SUPG together with an additional term for the pressure (§2), and a variational multiscale method. Its authors say that each of the two stabilises pressure and transport [Africa et al. 2023, Section 2.3 Numerical methods].
 
-Refine the mesh and the time step together, and report the method with its parameter. If only the step is shortened, the artificial viscosity changes as well, and the comparison does not show the error of the step alone.
+**To remember.** Refine the mesh and the time step together, and report the method with its parameter. If only the step is shortened, the artificial viscosity changes as well, and the comparison does not show the error of the step alone.
 
 The formulas for the parameter
 
@@ -142,7 +149,7 @@ $$
 
 For the ascending aorta with 0.32 m/s, 1 mm, and 1 ms it gives 0.48 ms, and the added viscosity is 15 times that of blood. A step ten times shorter lowers it to 1.5 times (ours).
 
-The formula for a line is exact, and that for three dimensions is a reasonable combination of three times. A result that depends strongly on the parameter is not yet resolved by the mesh.
+**To remember.** The formula for a line is exact, and that for three dimensions is a reasonable combination of three times. A result that depends strongly on the parameter is not yet resolved by the mesh.
 
 ## 2. Pressure patterns without a velocity
 
@@ -166,7 +173,7 @@ Figure 2 shows this for slow flow in a square box whose upper side moves, on 12 
 
 **Figure 2.** With the same functions for velocity and pressure, a weak additional term leaves a chessboard, and a strong one flattens the pressure (left). With a finer description of the velocity no additional term is needed (right). *Try:* raise the strength from 0.001 to 0.1 and then to 10, and watch the upper corners. *Simplified:* slow and steady flow in a box with a smooth motion of the upper side. Both sides use the same nodes for the pressure.
 
-A correct velocity does not guarantee a correct pressure. Look once at the raw values of the pressure at the nodes, before any smoothing by the plotting program.
+**To remember.** A correct velocity does not guarantee a correct pressure. Look once at the raw values of the pressure at the nodes, before any smoothing by the plotting program.
 
 ### Two remedies and their price
 
@@ -178,7 +185,7 @@ The price of the second remedy is a parameter that can be wrong in both directio
 
 The same condition returns in heart muscle, which also hardly changes its volume. If the pressure is an unknown of its own there, displacement and pressure must fit together in the same way [Brown et al. 2025, Section 7 Numerical formulations]. Lecture 7 describes the muscle, and the second box below names the usual elements.
 
-Ask of a flow program which functions it uses for velocity and pressure. If they are equal, ask what suppresses the chessboard. It can be an additional term, whose strength belongs in the report, or the separate pressure step of §3, whose effect depends on the time step. A pressure that looks very smooth may have been flattened by too strong a term.
+**To remember.** Ask of a flow program which functions it uses for velocity and pressure. If they are equal, ask what suppresses the chessboard. It can be an additional term, whose strength belongs in the report, or the separate pressure step of §3, whose effect depends on the time step. A pressure that looks very smooth may have been flattened by too strong a term.
 
 The condition as a formula
 
@@ -200,25 +207,25 @@ The number $b$ in the square box, once the silent patterns are set aside (ours).
 
 With equal functions, the seven silent patterns make $b$ zero, and the others are felt ever more weakly on finer meshes. On 40 cells per side the value has fallen to 0.02. With the finer velocity it is still 0.45. The values hold for uniform squares.
 
-Refining the mesh does not repair a poor combination. The weakest pattern is felt less on the finer mesh.
+**To remember.** Refining the mesh does not repair a poor combination. The weakest pattern is felt less on the finer mesh.
 
 Elements for heart muscle
 
 A recent review describes the choices for muscle (Brown et al. 2025). Simple elements that enforce the constant volume by a penalty become too stiff and show faulty pressures [Brown et al. 2025, Section 7 Numerical formulations]. The first effect is called *locking*. If the pressure is an unknown of its own, the Taylor–Hood element is the most common of the pairs that fit together [Brown et al. 2025, Section 7 Numerical formulations]. According to the review, however, elements of higher order of this kind are not robust enough for large deformations [Brown et al. 2025, Section 7 Numerical formulations], so that simple pairs are preferred in practice [Brown et al. 2025, Section 7 Numerical formulations]. One of them, with a constant pressure in each brick-shaped cell, is stable only at the limit and can show false patterns [Brown et al. 2025, Section 7 Numerical formulations]. Linear tetrahedra with additional stabilising terms [Brown et al. 2025, Section 7 Numerical formulations] are the other route.
 
-A muscle that looks too stiff may be a fault of the elements. Repeat the calculation with another type of element before changing the material.
+**To remember.** A muscle that looks too stiff may be a fault of the elements. Repeat the calculation with another type of element before changing the material.
 
 The pressure at very short time steps
 
 Earlier work on the PSPG method reported that a very short time step must lead to an unstable pressure [John and Novo 2015, ANALYSIS OF THE PRESSURE STABILIZED PETROV-GALERKIN METHOD FOR THE EVOLUTIONARY STOKES EQ…]. For the beating flow in arteries this would be awkward. A later analysis of slow flow without transport proved error bounds for steps of any length [John and Novo 2015, ANALYSIS OF THE PRESSURE STABILIZED PETROV-GALERKIN METHOD FOR THE EVOLUTIONARY STOKES EQ…], and showed that the fault does not appear with a suitable velocity at the start [John and Novo 2015, ANALYSIS OF THE PRESSURE STABILIZED PETROV-GALERKIN METHOD FOR THE EVOLUTIONARY STOKES EQ…]. The proof holds for smooth solutions [John and Novo 2015, ANALYSIS OF THE PRESSURE STABILIZED PETROV-GALERKIN METHOD FOR THE EVOLUTIONARY STOKES EQ…] and one simple implicit method [John and Novo 2015, ANALYSIS OF THE PRESSURE STABILIZED PETROV-GALERKIN METHOD FOR THE EVOLUTIONARY STOKES EQ…].
 
-If the pressure swings only in the first steps of a simulation, suspect the state from which it was started.
+**To remember.** If the pressure swings only in the first steps of a simulation, suspect the state from which it was started.
 
 What the example of the box leaves out
 
 Our additional term is $-\beta h^2(\nabla p,\nabla q)/\mu$, where $\beta$ is the strength in the figure. It is only a part of the PSPG method and is not consistent, which is one reason why the pressure becomes flat at large strength. Neither combination in the example keeps the volume of each single cell exactly. At a strength of 0.05 and 0.1, the largest net flow out of a cell is 9 to 15 times larger with equal functions than with the finer velocity (ours).
 
-The example shows the two faults, too weak and too strong. The values 0.05 and 0.1 are not a recommendation for another program.
+**To remember.** The example shows the two faults, too weak and too strong. The values 0.05 and 0.1 are not a recommendation for another program.
 
 ## 3. Velocity and pressure in separate steps
 
@@ -242,7 +249,7 @@ The second line follows from the third if the new velocity is to keep the volume
 
 The weak point is the boundary. The equation for $\phi$ needs a condition at the wall, although the original problem has none for the pressure. The usual choice is that $\phi$ has no slope across the wall. The true pressure may well have one. In addition, the correction pushes the fluid along the wall, where it should stick.
 
-The shortcut makes its error at the boundary. That is where the wall shear stress and the pressure difference of a vessel are read, so a good velocity in the middle does not show that the shortcut was harmless.
+**To remember.** The shortcut makes its error at the boundary. That is where the wall shear stress and the pressure difference of a vessel are read, so a good velocity in the middle does not show that the shortcut was harmless.
 
 ### Between two walls
 
@@ -258,7 +265,7 @@ Largest error during one beat in a channel between two walls, as a share of the 
 
 If the pressure is left out, the shortcut is about three times as harmful as the time step itself. If it is kept, the shortcut hardly matters in this channel. Halving the step halves the first error and quarters the second.
 
-Between walls, keep the old pressure in the first step. This costs nothing, and in our channel at 4 ms it lowered the error of the wall shear stress from 5.4 to 0.2%.
+**To remember.** Between walls, keep the old pressure in the first step. This costs nothing, and in our channel at 4 ms it lowered the error of the wall shear stress from 5.4 to 0.2%.
 
 ### At an opening
 
@@ -274,7 +281,7 @@ What helps? In our example, repeating the two steps once within each time step l
 
 The shortcut remains useful. In a study of 38 aneurysms of brain arteries, whose program kept the old pressure [Evju et al. 2017, Methods], the authors state second-order accuracy in space and time [Evju et al. 2017, Methods]. Backflow at an open end is another difficulty, which Lecture 5 §4 treats.
 
-Read pressures and wall shear stresses at some distance from the open ends. Shortening the time step tests the error inside the vessel. The constant error at the opening itself does not show up in this test.
+**To remember.** Read pressures and wall shear stresses at some distance from the open ends. Shortening the time step tests the error inside the vessel. The constant error at the opening itself does not show up in this test.
 
 Layers at the wall and the open channel in numbers
 
@@ -295,7 +302,7 @@ In both cases the error at the opening itself is 4%. With the constant pressure 
 
 **An exception.** The old pressure is not always the better choice. In the open channel with the swinging pressure, the wall shear stress was wrong by only 0.5% at 4 ms if the pressure was left out. In this special flow the true pressure happens to be zero at the wall. With the constant pressure the same variant was wrong by 72% (ours). Corners, where a wall meets an opening, are not contained in the example.
 
-The errors depend on the flow and on the condition at the opening. For a flow of one’s own, repeating the two steps within one time step is a quick test of the wall shear stress.
+**To remember.** The errors depend on the flow and on the condition at the opening. For a flow of one’s own, repeating the two steps within one time step is a quick test of the wall shear stress.
 
 ## 4. Mesh and time step for the electrical front
 
@@ -315,7 +322,9 @@ A wave travelling at the wrong speed still looks like a wave. The error becomes 
 
 The comparison of eleven programs. The times in the first row follow from the stated errors and a true value of 43 ms (ours).
 
-In most programs, the last corner is thus reached at 120 to 142 ms on the coarse mesh, whereas the true value is about 43 ms. Last activation at a spacing of 0.5 mm \| 180% error: 43 ms × 2.8 = 120 ms \| 230% error: 43 ms × 3.3 = 142 ms
+In most programs, the last corner is thus reached at 120 to 142 ms on the coarse mesh, whereas the true value is about 43 ms.
+
+> **Calculation.** Last activation at a spacing of 0.5 mm: 180% error: 43 ms × 2.8 = 120 ms; 230% error: 43 ms × 3.3 = 142 ms
 
 For most programs, a finer mesh made the wave faster [Niederer et al. 2011, (a). Results]. Two programs were much less sensitive to the mesh, which shows that so large an error is not inevitable [Niederer et al. 2011, (a). Converging simulations].
 
@@ -323,7 +332,7 @@ The time step had much less influence. The authors found no significant effect o
 
 This holds for arrival times in tissue at rest. It need not carry over to a wave that circles: with one of two ionic models, such a wave changed its form and place with the time step (see Lecture 6 §1).
 
-For arrival times, spend the computing time on the mesh first and on the time step second. Ask of every published activation map which spacing it used, since a map with a front that is too slow looks just as convincing.
+**To remember.** For arrival times, spend the computing time on the mesh first and on the time step second. Ask of every published activation map which spacing it used, since a map with a front that is too slow looks just as convincing.
 
 ### Along and across the fibres
 
@@ -353,7 +362,7 @@ A spacing of 0.25 mm is often quoted as sufficient [Niederer et al. 2011, (a). C
 
 It is tempting to raise the conductivity in the program until the speed is right again. This helps in one direction at a time. A correction found along the fibres does not remove the larger error across them, and it hides the fault of the mesh in a property of the tissue.
 
-Judge the mesh by the front across the fibres. Two to three cells on the rise of the voltage gave an error of about 5% in our example. A steeper rise makes the front thinner and requires smaller cells. If the conductivity was adjusted on a coarse mesh, it belongs to this mesh and may not be carried over to another.
+**To remember.** Judge the mesh by the front across the fibres. Two to three cells on the rise of the voltage gave an error of about 5% in our example. A steeper rise makes the front thinner and requires smaller cells. If the conductivity was adjusted on a coarse mesh, it belongs to this mesh and may not be carried over to another.
 
 ### The time step
 
@@ -363,11 +372,15 @@ $$
 \Delta t \ \le\ \frac{h^2}{2\,(D_\text{along} + 2D_\text{across})} .
 $$
 
-For the block of muscle this means 0.042 ms at a spacing of 0.1 mm, and a quarter of it, 0.010 ms, at 0.05 mm. Largest explicit step for the front in three dimensions \| Coefficients: 0.095 + 2 × 0.0126 = 0.120 mm²/ms \| Spacing 0.1 mm: 0.01 mm² ÷ (2 × 0.120 mm²/ms) = 0.042 ms \| Spacing 0.05 mm: a quarter, 0.010 ms One beat at 0.1 mm then has about 20,000 steps.
+For the block of muscle this means 0.042 ms at a spacing of 0.1 mm, and a quarter of it, 0.010 ms, at 0.05 mm. One beat at 0.1 mm then has about 20,000 steps.
+
+> **Calculation.** Largest explicit step for the front in three dimensions: Coefficients: 0.095 + 2 × 0.0126 = 0.120 mm²/ms; Spacing 0.1 mm: 0.01 mm² ÷ (2 × 0.120 mm²/ms) = 0.042 ms; Spacing 0.05 mm: a quarter, 0.010 ms
 
 This agrees with the benchmark, where three programs ran with 0.04 ms and failed with 0.05 ms [Niederer et al. 2011, (b). Failed simulations]. The limit decides whether the program runs. How accurate the result is, is a separate question.
 
-A second limit comes from the cell membrane. Its gates, which open and close the channels for the ions, move very fast. In models of heart cells, the fastest and slowest variables typically differ by a factor of 100 to 1000 [Coudière et al. 2017, Introduction]. Such a system is called stiff. Take a gate that approaches its target 1 with a time constant of 0.02 ms, and a step of 0.05 ms. The explicit step overshoots, and the gate jumps to 2.5 and then to −1.25, although it must lie between 0 and 1. Two explicit steps of a fast gate \| Each step multiplies the distance to the target by 1 − 0.05 ÷ 0.02 = −1.5 \| Start at 0, target 1: the distance 1 becomes −1.5, and the gate jumps to 2.5 \| Second step: the distance becomes +2.25, and the gate falls to −1.25
+A second limit comes from the cell membrane. Its gates, which open and close the channels for the ions, move very fast. In models of heart cells, the fastest and slowest variables typically differ by a factor of 100 to 1000 [Coudière et al. 2017, Introduction]. Such a system is called stiff. Take a gate that approaches its target 1 with a time constant of 0.02 ms, and a step of 0.05 ms. The explicit step overshoots, and the gate jumps to 2.5 and then to −1.25, although it must lie between 0 and 1.
+
+> **Calculation.** Two explicit steps of a fast gate: Each step multiplies the distance to the target by 1 − 0.05 ÷ 0.02 = −1.5; Start at 0, target 1: the distance 1 becomes −1.5, and the gate jumps to 2.5; Second step: the distance becomes +2.25, and the gate falls to −1.25
 
 The remedy uses the exact solution. If the voltage is held fixed during a step, each gate follows an exponential curve, which leads it from 0 to 0.92. This *Rush–Larsen* method keeps every gate between 0 and 1, however long the step [openCARP manual 7.0, Section 3.1.1 Hodgkin-Huxley dynamics].
 
@@ -381,7 +394,7 @@ An implicit step removes the limit for stability, and accuracy remains a separat
 
 If only the arrival times are needed, a simpler model avoids the front altogether. The eikonal model calculates the arrival time directly and works on much coarser meshes [Sali 2016, thesis, Abstract]. The approximation is generally rather good [Sali 2016, thesis, Abstract], but it misses some situations [Sali 2016, thesis, Abstract]. Lecture 6 §4 says when it is enough.
 
-The limit of an explicit method tells whether the program runs, not whether its answer is right. A gate that stays between 0 and 1 is likewise no proof of an accurate rise of the voltage.
+**To remember.** The limit of an explicit method tells whether the program runs, not whether its answer is right. A gate that stays between 0 and 1 is likewise no proof of an accurate rise of the voltage.
 
 Two choices inside the program that change the speed
 
@@ -401,7 +414,7 @@ In the benchmark, the developers of one of the two less sensitive programs gave 
 
 **The current.** The current through the membrane can be calculated at the nodes or inside the elements. If the voltage is interpolated and the current is calculated inside, the front in our example becomes much too fast across the fibres: 128% at 0.2 mm and 232% at 0.5 mm with lumping, and 124 and 215% without it. In one program of the benchmark, two ways of calculating the current changed the results by up to 8% at 0.1 mm [Niederer et al. 2011, 6. Discussion].
 
-A front can be too slow or too fast on the same mesh, depending on the program. The report of a simulation should name both choices.
+**To remember.** A front can be too slow or too fast on the same mesh, depending on the program. The report of a simulation should name both choices.
 
 The time step in one other program
 
@@ -411,7 +424,7 @@ This is one program, tested by its makers. The finding of the benchmark rests on
 
 The exponential formula for the gates is exact only while the voltage stands still. During the rise of the voltage it does not, so the method as a whole is of first order. Formulas of higher order in the same spirit exist (Coudière et al. 2017).
 
-If a program allows a long step because it is implicit, repeat one calculation with a step several times shorter and compare the last activation time.
+**To remember.** If a program allows a long step because it is implicit, repeat one calculation with a step several times shorter and compare the last activation time.
 
 ## 5. Pressure waves in one dimension
 
@@ -429,9 +442,11 @@ $$
 
 For the simple explicit methods of this section it must not exceed 1. This is the CFL condition.
 
-In a network with cells of 1 cm, the pulse of our adult permits steps of 1.9 ms, or about 440 steps for a beat. The limit is set by the smallest cell. A single vessel piece of 1 mm raises the number for the whole network to about 4,400, unless each vessel has its own step. Steps for one beat in a network with cells of 1 cm \| 10 mm ÷ (5 + 0.25) m/s = 1.9 ms \| 833 ms ÷ 1.9 ms = 438, about 440 steps \| With one cell of 1 mm: ten times as many, about 4,400
+In a network with cells of 1 cm, the pulse of our adult permits steps of 1.9 ms, or about 440 steps for a beat. The limit is set by the smallest cell. A single vessel piece of 1 mm raises the number for the whole network to about 4,400, unless each vessel has its own step.
 
-Before calculating a network, look for its shortest cell. It sets the time step for everything else if the pulse is equally fast everywhere, and it may be a tiny side branch that no one needs. If the speeds differ, the smallest ratio of cell length to speed decides.
+> **Calculation.** Steps for one beat in a network with cells of 1 cm: 10 mm ÷ (5 + 0.25) m/s = 1.9 ms; 833 ms ÷ 1.9 ms = 438, about 440 steps; With one cell of 1 mm: ten times as many, about 4,400
+
+**To remember.** Before calculating a network, look for its shortest cell. It sets the time step for everything else if the pulse is equally fast everywhere, and it may be a tiny side branch that no one needs. If the speeds differ, the smallest ratio of cell length to speed decides.
 
 ### A pulse that loses its height
 
@@ -456,11 +471,15 @@ $$
 \text{height} = \left[1 + \frac{h\,(1-\mathrm{Co})\,L}{s^2}\right]^{-1/2} .
 $$
 
-For the implicit method, $1+\mathrm{Co}$ takes the place of $1-\mathrm{Co}$. The formula gives the values of the table. Height of the pulse after 1 m \| Upwind scheme, Courant number 0.5: 1 + 0.01 × (1 − 0.5) × 1 ÷ 0.1² = 1.5, and 1 ÷ √1.5 = 0.82 \| Implicit scheme, Courant number 0.5: 1 + 0.01 × 1.5 × 1 ÷ 0.1² = 2.5, and 1 ÷ √2.5 = 0.63 \| Implicit scheme, Courant number 5: 1 + 0.01 × 6 × 1 ÷ 0.1² = 7, and 1 ÷ √7 = 0.38 It also shows how slowly a finer mesh helps. With cells of half the size, the explicit method keeps 89% instead of 82%. Height with a spacing of 0.5 cm \| 1 + 0.005 × 0.5 × 1 ÷ 0.1² = 1.25, and 1 ÷ √1.25 = 0.89 For a loss of only 1%, the cells would have to be 0.4 mm long (ours).
+For the implicit method, $1+\mathrm{Co}$ takes the place of $1-\mathrm{Co}$. The formula gives the values of the table. It also shows how slowly a finer mesh helps. With cells of half the size, the explicit method keeps 89% instead of 82%. For a loss of only 1%, the cells would have to be 0.4 mm long (ours).
+
+> **Calculation.** Height of the pulse after 1 m: Upwind scheme, Courant number 0.5: 1 + 0.01 × (1 − 0.5) × 1 ÷ 0.1² = 1.5, and 1 ÷ √1.5 = 0.82; Implicit scheme, Courant number 0.5: 1 + 0.01 × 1.5 × 1 ÷ 0.1² = 2.5, and 1 ÷ √2.5 = 0.63; Implicit scheme, Courant number 5: 1 + 0.01 × 6 × 1 ÷ 0.1² = 7, and 1 ÷ √7 = 0.38
+
+> **Calculation.** Height with a spacing of 0.5 cm: 1 + 0.005 × 0.5 × 1 ÷ 0.1² = 1.25, and 1 ÷ √1.25 = 0.89
 
 The remedy is a method of at least second order. A review of the subject presents such an explicit method [Kim and Tithof 2025, Section 5.2 Steps for MUSCL implementation]. A study of a network of 37 vessels chose one of high order because it carries waves without distorting or flattening them much [Alastruey et al. 2011, Numerical solution]. Used well, different methods agree. A comparison of six methods on six test cases, which we know only from its abstract, reports good agreement for the main features of pressure, flow, and area [Boileau et al. 2015 (abstract), ¶4].
 
-Use a method of second order, with a Courant number just below 1 in the smallest cell. An implicit method of first order is comfortable, and its comfort is paid for with the height of the pulse.
+**To remember.** Use a method of second order, with a Courant number just below 1 in the smallest cell. An implicit method of first order is comfortable, and its comfort is paid for with the height of the pulse.
 
 ### False damping and a viscous wall
 
@@ -468,7 +487,7 @@ In a real artery, the pulse is damped too, by friction in the blood and by the v
 
 One laboratory study avoided the question. For its network of silicone tubes it took the wall viscosity from a stretching test of the material [Alastruey et al. 2011, Numerical parameters from in vitro data] and not from the pulses.
 
-Before the damping of a pulse is attributed to the wall, halve the cells and the time step together. The part that changes comes from the method. What remains is not yet the wall, because halving removes only about half of the false widening of a first-order method. In our example with a Courant number of 5, the height rises from 38 to 50%, although nothing at all should be lost.
+**To remember.** Before the damping of a pulse is attributed to the wall, halve the cells and the time step together. The part that changes comes from the method. What remains is not yet the wall, because halving removes only about half of the false widening of a first-order method. In our example with a Courant number of 5, the height rises from 38 to 50%, although nothing at all should be lost.
 
 Methods without the limit, and walls that shorten the step
 
@@ -476,7 +495,7 @@ Methods without the limit, and walls that shorten the step
 
 **A viscous wall.** The viscosity of the wall adds a term of the diffusion type, with a shorter limit. In the network of 37 vessels, the step had to be shortened [Alastruey et al. 2011, Numerical solution] from 100 to 20 µs. The authors still call an explicit method practical [Alastruey et al. 2011, Numerical solution]. If the wall reacts very fast, the step can become too short to be useful [Bertaglia and Pareschi 2023, Section 4 Asymptotic-preserving method]. The authors of that study therefore treat the waves explicitly and the reaction of the wall implicitly (Bertaglia and Pareschi 2023).
 
-A method without a limit for the step still has a limit for accuracy. Compare methods at equal accuracy, not at equal cells.
+**To remember.** A method without a limit for the step still has a limit for accuracy. Compare methods at equal accuracy, not at equal cells.
 
 ## 6. The cost of a heartbeat
 
@@ -494,15 +513,21 @@ $$
 
 This assumption is favourable. It requires a solver that does not become slower on larger meshes.
 
-**The carotid artery, 0.2 mm.** The piece of 5 cm needs about 314,000 points and four unknowns at each. If the step follows the blood, which should cross about one cell per step, one beat has about 1,040 steps. The product is 1.3 billion. Unknowns times steps in the carotid artery \| Points: 2,513 mm³ ÷ (0.2 mm)³ = 314,159 \| Unknowns: 4 × 314,159 = 1.26 million \| Step: 0.2 mm ÷ 0.25 m/s = 0.8 ms, so 833 ms ÷ 0.8 ms = 1,042 steps \| 1.26 million × 1,042 = 1.3 billion
+**The carotid artery, 0.2 mm.** The piece of 5 cm needs about 314,000 points and four unknowns at each. If the step follows the blood, which should cross about one cell per step, one beat has about 1,040 steps. The product is 1.3 billion.
 
-**The block of heart muscle, 0.1 mm.** The block has only a sixth of the volume, but its mesh is twice as fine. It needs 420,000 points with one voltage each. An explicit method takes about 20,000 steps for a beat. The product is 8.4 billion, over six times that of the artery. Unknowns times steps in the block of muscle \| Points: 20 × 7 × 3 mm³ ÷ (0.1 mm)³ = 420,000 \| Step: 0.0415 ms, so 833 ms ÷ 0.0415 ms = 20,075 steps \| 420,000 × 20,075 = 8.4 billion The currents through the cell membrane are not yet counted. In one model of a human heart cell they need 50 exponential functions at each node [Coudière et al. 2017, Introduction] per evaluation, and they are the largest part of the work [Coudière et al. 2017, Introduction].
+> **Calculation.** Unknowns times steps in the carotid artery: Points: 2,513 mm³ ÷ (0.2 mm)³ = 314,159; Unknowns: 4 × 314,159 = 1.26 million; Step: 0.2 mm ÷ 0.25 m/s = 0.8 ms, so 833 ms ÷ 0.8 ms = 1,042 steps; 1.26 million × 1,042 = 1.3 billion
 
-**The whole muscle of the left ventricle.** With 140 mL of muscle, the value of our adult, and the same mesh there are 140 million points, and one beat has 2.8 million million updates. If a core needed one microsecond for each, which is our assumption, this would take about 780 hours of one core. The whole left ventricular muscle \| 140 mL = 140,000 mm³, and ÷ (0.1 mm)³ = 140 million points \| 140 million × 20,075 steps = 2.8 million million updates \| × 1 µs = 2.8 million seconds = 780 hours of one core
+**The block of heart muscle, 0.1 mm.** The block has only a sixth of the volume, but its mesh is twice as fine. It needs 420,000 points with one voltage each. An explicit method takes about 20,000 steps for a beat. The product is 8.4 billion, over six times that of the artery. The currents through the cell membrane are not yet counted. In one model of a human heart cell they need 50 exponential functions at each node [Coudière et al. 2017, Introduction] per evaluation, and they are the largest part of the work [Coudière et al. 2017, Introduction].
+
+> **Calculation.** Unknowns times steps in the block of muscle: Points: 20 × 7 × 3 mm³ ÷ (0.1 mm)³ = 420,000; Step: 0.0415 ms, so 833 ms ÷ 0.0415 ms = 20,075 steps; 420,000 × 20,075 = 8.4 billion
+
+**The whole muscle of the left ventricle.** With 140 mL of muscle, the value of our adult, and the same mesh there are 140 million points, and one beat has 2.8 million million updates. If a core needed one microsecond for each, which is our assumption, this would take about 780 hours of one core.
+
+> **Calculation.** The whole left ventricular muscle: 140 mL = 140,000 mm³, and ÷ (0.1 mm)³ = 140 million points; 140 million × 20,075 steps = 2.8 million million updates; × 1 µs = 2.8 million seconds = 780 hours of one core
 
 What makes the heart muscle expensive is the thin front together with the explicit limit. In the artery, it is the number of points. With an implicit method for the spreading of the voltage, the longest step of the benchmark, 0.05 ms, would be possible. At 0.1 mm this saves little, because the explicit limit is 0.042 ms. The saving grows on finer meshes, where the explicit limit falls quickly.
 
-Calculate unknowns times steps before starting a simulation. This takes a minute, and it shows whether the mesh or the step is the expensive part.
+**To remember.** Calculate unknowns times steps before starting a simulation. This takes a minute, and it shows whether the mesh or the step is the expensive part.
 
 ### Half the spacing: 16 or 32 times the cost
 
@@ -516,13 +541,19 @@ In three dimensions, half the spacing means eight times as many points, two in e
 
 Cost of half the spacing in three dimensions, for constant work per unknown and step.
 
-The carotid artery belongs to the second row, and an explicit calculation of the electrical front to the third, as long as the spreading of the voltage sets the step. On a coarser mesh, the currents through the membrane can set it. If they allow at most 0.05 ms, the longest step of the benchmark, going from 0.2 to 0.1 mm costs only about 10 times as much. Going from 0.1 to 0.05 mm costs 32 times as much. Half the spacing with a step of at most 0.05 ms \| The limit for the spreading equals 0.05 ms at a spacing of √(2 × 0.120 mm²/ms × 0.05 ms) = 0.11 mm \| From 0.2 to 0.1 mm: 8 × 0.05 ÷ 0.0415 = 9.6 \| From 0.1 to 0.05 mm: 8 × 4 = 32 There is another way into the third row. If a program is of second order in space and of first order in time, half the spacing quarters the error of the mesh, and only a quarter of the step quarters the error of the step as well. Accuracy then demands what stability demanded before.
+The carotid artery belongs to the second row, and an explicit calculation of the electrical front to the third, as long as the spreading of the voltage sets the step. On a coarser mesh, the currents through the membrane can set it. If they allow at most 0.05 ms, the longest step of the benchmark, going from 0.2 to 0.1 mm costs only about 10 times as much. Going from 0.1 to 0.05 mm costs 32 times as much. There is another way into the third row. If a program is of second order in space and of first order in time, half the spacing quarters the error of the mesh, and only a quarter of the step quarters the error of the step as well. Accuracy then demands what stability demanded before.
 
-The step can also be dictated by a process that nobody is interested in. If the wall of the carotid artery moves, the pulse wave runs through the model. An explicit method would then need steps 21 times shorter than the blood alone. Steps with and without the pulse wave, spacing 0.2 mm \| Blood alone: 0.8 ms \| Blood and wave, explicit: 0.2 mm ÷ 5.25 m/s = 0.038 ms \| 0.8 ÷ 0.038 = 21 Implicit methods avoid this. In a published model of one healthy abdominal aorta, a moving wall cost slightly more than twice [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta] as much as a rigid one, because the step was made shorter [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta]. In its conclusions the paper says about two to three times [Figueroa et al. 2006, 4. Conclusions and future work]. This holds for the authors’ own method, which does not move the mesh of the blood [Figueroa et al. 2006, 4. Conclusions and future work]. Lecture 5 §5 describes the methods.
+> **Calculation.** Half the spacing with a step of at most 0.05 ms: The limit for the spreading equals 0.05 ms at a spacing of √(2 × 0.120 mm²/ms × 0.05 ms) = 0.11 mm; From 0.2 to 0.1 mm: 8 × 0.05 ÷ 0.0415 = 9.6; From 0.1 to 0.05 mm: 8 × 4 = 32
 
-**Does the rule hold in practice?** One study permits a test. It calculated the flow in the narrowed carotid artery of one patient on two meshes with the same time step. The larger mesh has 3.76 times as many cells, so the rule expects 3.76 times the cost. Reported were 4.60 times [Mancini et al. 2019, Constant Flow Simulations] for a constant flow and 4.18 times [Mancini et al. 2019, Pulsatile Flow Simulations] for a pulsating one. The large mesh thus cost 22 and 11% more than the rule says. Rule and report for a narrowed carotid artery \| Cells: 22.43 ÷ 5.97 = 3.76, with the same time step \| Constant flow: 4.60 ÷ 3.76 = 1.22, so 22% more than the rule \| Pulsating flow: 4.18 ÷ 3.76 = 1.11, so 11% more It also ran on 96 cores [Mancini et al. 2019, Methods] instead of 32, and the source does not separate the two effects.
+The step can also be dictated by a process that nobody is interested in. If the wall of the carotid artery moves, the pulse wave runs through the model. An explicit method would then need steps 21 times shorter than the blood alone. Implicit methods avoid this. In a published model of one healthy abdominal aorta, a moving wall cost slightly more than twice [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta] as much as a rigid one, because the step was made shorter [Figueroa et al. 2006, 3.3. Flow in a subject-specific model of the abdominal aorta]. In its conclusions the paper says about two to three times [Figueroa et al. 2006, 4. Conclusions and future work]. This holds for the authors’ own method, which does not move the mesh of the blood [Figueroa et al. 2006, 4. Conclusions and future work]. Lecture 5 §5 describes the methods.
 
-Expect 16 times the cost for half the spacing in a flow if the step is halved as well, and 32 times for an explicit calculation of the electrical front if the spreading of the voltage sets the step. Both assume that the whole mesh is refined. For an implicit method the cost is higher if the solver becomes slower on the larger mesh. If the step stays the same while the mesh is refined, only a part of the error is tested.
+> **Calculation.** Steps with and without the pulse wave, spacing 0.2 mm: Blood alone: 0.8 ms; Blood and wave, explicit: 0.2 mm ÷ 5.25 m/s = 0.038 ms; 0.8 ÷ 0.038 = 21
+
+**Does the rule hold in practice?** One study permits a test. It calculated the flow in the narrowed carotid artery of one patient on two meshes with the same time step. The larger mesh has 3.76 times as many cells, so the rule expects 3.76 times the cost. Reported were 4.60 times [Mancini et al. 2019, Constant Flow Simulations] for a constant flow and 4.18 times [Mancini et al. 2019, Pulsatile Flow Simulations] for a pulsating one. The large mesh thus cost 22 and 11% more than the rule says. It also ran on 96 cores [Mancini et al. 2019, Methods] instead of 32, and the source does not separate the two effects.
+
+> **Calculation.** Rule and report for a narrowed carotid artery: Cells: 22.43 ÷ 5.97 = 3.76, with the same time step; Constant flow: 4.60 ÷ 3.76 = 1.22, so 22% more than the rule; Pulsating flow: 4.18 ÷ 3.76 = 1.11, so 11% more
+
+**To remember.** Expect 16 times the cost for half the spacing in a flow if the step is halved as well, and 32 times for an explicit calculation of the electrical front if the spreading of the voltage sets the step. Both assume that the whole mesh is refined. For an implicit method the cost is higher if the solver becomes slower on the larger mesh. If the step stays the same while the mesh is refined, only a part of the error is tested.
 
 ### What one step costs
 
@@ -534,11 +565,13 @@ A preconditioner repairs this. It is a rough and cheap solution of the same prob
 
 The electrical wave is easier in this respect. In the simplest tissue model the system is well behaved, and a short step makes it easier still. In the model with separate voltages inside and outside the cells, a second equation contains no time step, and its cost can prevent large or long calculations [Finsberg 2025, Statement of need].
 
-Watch the number of rounds per step when the mesh is refined. If it grows, the solver does not fit the problem, and the estimate of 16 is too low. An explicit method has no such rounds.
+**To remember.** Watch the number of rounds per step when the mesh is refined. If it grows, the solver does not fit the problem, and the estimate of 16 is too low. An explicit method has no such rounds.
 
 ### What published runs report
 
-A core-hour is one processor core used for one hour. The table converts reported runs to one beat. Core-hours for one beat \| Aorta: 92 × 6.3 h ÷ 3 beats = 193 \| Narrowed carotid artery: 3.65 s for a step × 20,000 steps × 96 cores ÷ 3,600 = 1,947 \| Left atrium: 240 × 22 h ÷ 3 = 1,760 \| Whole heart, blood flow: 480 × 56 h = 26,880 \| Whole heart, activation and contraction: 240 × 1.333 h = 320 The runs of the aorta, the atrium, and the whole heart were reported by the developers of the program. For the aorta, the paper gives two durations that do not agree. With four beats in place of three, the value would be 145 (see the notes at the end).
+A core-hour is one processor core used for one hour. The table converts reported runs to one beat. The runs of the aorta, the atrium, and the whole heart were reported by the developers of the program. For the aorta, the paper gives two durations that do not agree. With four beats in place of three, the value would be 145 (see the notes at the end).
+
+> **Calculation.** Core-hours for one beat: Aorta: 92 × 6.3 h ÷ 3 beats = 193; Narrowed carotid artery: 3.65 s for a step × 20,000 steps × 96 cores ÷ 3,600 = 1,947; Left atrium: 240 × 22 h ÷ 3 = 1,760; Whole heart, blood flow: 480 × 56 h = 26,880; Whole heart, activation and contraction: 240 × 1.333 h = 320
 
 | Run                                                                                         | Mesh and step                                                                                                 | Computer, as reported                                                                                                                                  | Core-hours per beat (ours) |
 |:--------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------|:---------------------------|
@@ -556,17 +589,21 @@ Why the runs differ even for each cell and step
 
 This box compares the four runs of the blood for each cell and step, counts the beats that the study of the whole heart needed, and adds two further reports.
 
-If the four runs of the blood are divided by cells and steps, the spread does not disappear. One core needed 0.016 ms for one cell and one step in the narrowed artery, 0.25 ms in the aorta, 1.3 ms in the atrium, and 3.1 ms in the whole heart, a range of about 200. Time of one core for one cell and one step \| Aorta: 193 × 3,600 s ÷ (2.92 million cells × 950 steps) = 0.25 ms \| Narrowed carotid artery: 1,947 × 3,600 s ÷ (22.43 million × 20,000) = 0.016 ms \| Left atrium: 1,760 × 3,600 s ÷ (2.44 million × 2,000) = 1.3 ms \| Whole heart: 26,880 × 3,600 s ÷ (3.89 million × 8,000) = 3.1 ms \| Largest ÷ smallest: 3.1 ÷ 0.016 = about 200 Even the last three, which were calculated with programs of one family [Zingaro et al. 2023b, Section 4.1 Computational setup], differ by a factor of 12. All four used linear functions for velocity and pressure, as the papers say of the narrowed artery [Mancini et al. 2019, Methods] and the whole heart [Zingaro et al. 2023b, Section 3 Numerical methods, ‘Numerical methods for the CFD cardiac model’]. The walls are rigid in the narrowed artery and in the aorta [Africa et al. 2023, Section 4.3 Application to a vascular case (Test III)] alike. Only the narrowed artery was calculated with a method that separates velocity and pressure (§3). In the atrium and in the whole heart, walls and valves move. The atrium [Africa et al. 2023, Section 4.4 Application to a cardiac case (Test IV)] and the whole heart [Zingaro et al. 2023b, Section 4.1 Computational setup] ran on the same supercomputer, so the processor does not explain the difference between them. The number of cores differs as well. With four unknowns at each node, the atrium had only about 6,500 unknowns per core [Africa et al. 2023, Table 2] and the whole heart 5,400 [Zingaro et al. 2023b, Table 1], against 24,000 in the aorta [Africa et al. 2023, Table 2] (ours), and a small share can make a core less efficient (box on more processors). The sources do not show which part of the difference comes from the problem, the method, the program, and the number of cores.
+If the four runs of the blood are divided by cells and steps, the spread does not disappear. One core needed 0.016 ms for one cell and one step in the narrowed artery, 0.25 ms in the aorta, 1.3 ms in the atrium, and 3.1 ms in the whole heart, a range of about 200. Even the last three, which were calculated with programs of one family [Zingaro et al. 2023b, Section 4.1 Computational setup], differ by a factor of 12. All four used linear functions for velocity and pressure, as the papers say of the narrowed artery [Mancini et al. 2019, Methods] and the whole heart [Zingaro et al. 2023b, Section 3 Numerical methods, ‘Numerical methods for the CFD cardiac model’]. The walls are rigid in the narrowed artery and in the aorta [Africa et al. 2023, Section 4.3 Application to a vascular case (Test III)] alike. Only the narrowed artery was calculated with a method that separates velocity and pressure (§3). In the atrium and in the whole heart, walls and valves move. The atrium [Africa et al. 2023, Section 4.4 Application to a cardiac case (Test IV)] and the whole heart [Zingaro et al. 2023b, Section 4.1 Computational setup] ran on the same supercomputer, so the processor does not explain the difference between them. The number of cores differs as well. With four unknowns at each node, the atrium had only about 6,500 unknowns per core [Africa et al. 2023, Table 2] and the whole heart 5,400 [Zingaro et al. 2023b, Table 1], against 24,000 in the aorta [Africa et al. 2023, Table 2] (ours), and a small share can make a core less efficient (box on more processors). The sources do not show which part of the difference comes from the problem, the method, the program, and the number of cores.
 
-In the study of the whole heart, one beat of blood flow cost 84 times as much as one beat of electrical wave and contraction. The study itself calculated two beats of flow [Zingaro et al. 2023b, Section 4.1 Computational setup] and 20 beats of the other part [Zingaro et al. 2023b, Section 4.1 Computational setup], until it repeated itself. In total, the flow cost about 8 times as much. Flow against activation and contraction in the study of the whole heart \| One beat: 26,880 ÷ 320 = 84 \| Study: 2 beats × 26,880 = 53,760, and 20 beats × 320 = 6,400 \| 53,760 ÷ 6,400 = 8.4 A cost per beat is thus only half of the information.
+> **Calculation.** Time of one core for one cell and one step: Aorta: 193 × 3,600 s ÷ (2.92 million cells × 950 steps) = 0.25 ms; Narrowed carotid artery: 1,947 × 3,600 s ÷ (22.43 million × 20,000) = 0.016 ms; Left atrium: 1,760 × 3,600 s ÷ (2.44 million × 2,000) = 1.3 ms; Whole heart: 26,880 × 3,600 s ÷ (3.89 million × 8,000) = 3.1 ms; Largest ÷ smallest: 3.1 ÷ 0.016 = about 200
+
+In the study of the whole heart, one beat of blood flow cost 84 times as much as one beat of electrical wave and contraction. The study itself calculated two beats of flow [Zingaro et al. 2023b, Section 4.1 Computational setup] and 20 beats of the other part [Zingaro et al. 2023b, Section 4.1 Computational setup], until it repeated itself. In total, the flow cost about 8 times as much. A cost per beat is thus only half of the information.
+
+> **Calculation.** Flow against activation and contraction in the study of the whole heart: One beat: 26,880 ÷ 320 = 84; Study: 2 beats × 26,880 = 53,760, and 20 beats × 320 = 6,400; 53,760 ÷ 6,400 = 8.4
 
 Two further reports show the range for heart models that contain the electrical wave. Another whole-heart model needed 6 h 20 min on 512 cores for five beats [Salvador et al. 2023, Table 4], which is 649 core-hours per beat (ours). One paper, citing earlier work, puts a very detailed model at up to 40 × 2,400 CPU hours [Peirlinck et al. 2022, Section 4 Discussion] for one beat, that is 96,000.
 
-A cost per beat says little without the number of beats, and the cost per cell and step differed by a factor of about 200 between these runs.
+**To remember.** A cost per beat says little without the number of beats, and the cost per cell and step differed by a factor of about 200 between these runs.
 
 The last row of the table deserves a look at the mesh. Its cells are 3 mm wide on average. The electrical part uses parabolas inside the cells [Zingaro et al. 2023b, Section 3 Numerical methods, ‘Numerical methods for the EM model’], so its nodes are about 1.5 mm apart (ours). By the standard of §4 this is coarse. Fifteen times finer nodes, about 0.1 mm, would mean several thousand times as many points. A cheap run and a fine mesh are not to be had together.
 
-A number of core-hours is useful only together with the cells, the steps, the beats, and the hardware. With these, one can estimate the next run of the same program on a similar problem. For a different problem the estimate can fail: scaled by cells and steps, the run of the aorta gives about 2,200 core-hours for the flow in the whole heart (ours), and 26,880 follow from the report on the same family of programs.
+**To remember.** A number of core-hours is useful only together with the cells, the steps, the beats, and the hardware. With these, one can estimate the next run of the same program on a similar problem. For a different problem the estimate can fail: scaled by cells and steps, the run of the aorta gives about 2,200 core-hours for the flow in the whole heart (ours), and 26,880 follow from the report on the same family of programs.
 
 ### What a finer mesh buys
 
@@ -576,7 +613,7 @@ In the study of 38 aneurysms, a coarse and a finer mesh gave almost the same vel
 
 In the narrowed carotid artery, the blood leaves the narrow part as an unsteady jet, and its small vortices need a fine mesh. The authors chose 0.19 mm and a step of 0.05 ms as the best compromise [Mancini et al. 2019, Temporal Refinement Study], with the thinnest cells in and behind the narrowing. Their three coarser meshes gave different swings of the velocity [Mancini et al. 2019, Spatial Refinement Study] in the jet than the two finest. This is one vessel with a fluid like water, not a rule for all narrowings.
 
-Judge the mesh by the quantity that will be reported. A mesh that is good enough for the velocity can be too coarse for the wall shear stress. Lecture 12 §4 shows how to test this and how to state the remaining error.
+**To remember.** Judge the mesh by the quantity that will be reported. A mesh that is good enough for the velocity can be too coarse for the wall shear stress. Lecture 12 §4 shows how to test this and how to state the remaining error.
 
 How the pressure block of the solver is chosen
 
@@ -606,7 +643,7 @@ The ratio of inertia to viscosity is $L^2/(\nu\Delta t)$ for a structure of size
 
 One published program uses GMRES with a block preconditioner of the type SIMPLE [Africa et al. 2023, Section 2.4 Linear algebra]. This type replaces $\mathbf A^{-1}$ by the inverse of the diagonal of $\mathbf A$, which suits short steps. Flows with strong transport may suffer from it [Hirschvogel et al. 2024, Section 2.3 Preconditioning and Linear Solution, ‘2.3.1 Schur Complement Preconditioner S…].
 
-If the time step of a program is changed by a factor of ten, the best preconditioner can change as well. A run that suddenly becomes slow may have this simple reason.
+**To remember.** If the time step of a program is changed by a factor of ten, the best preconditioner can change as well. A run that suddenly becomes slow may have this simple reason.
 
 More processors
 
@@ -614,7 +651,7 @@ More cores shorten the waiting time as long as each has enough to do. In a test 
 
 The limit thus depends on the program and the problem. Past this limit, more cores still shorten the wait a little and raise the bill in core-hours.
 
-Measure the time of a few steps with different numbers of cores before a long run. The cheapest run in core-hours is seldom the fastest one.
+**To remember.** Measure the time of a few steps with different numbers of cores before a long run. The cheapest run in core-hours is seldom the fastest one.
 
 Free programs, as of December 2026
 
@@ -635,7 +672,7 @@ Free programs as described in the sources read.
 
 The comparison table of 2023 is part of the paper on lifex-cfd, so it was written by the makers of one of the programs (Africa et al. 2023). The review of 2025 is independent of that paper (Brown et al. 2025). “Free” has several meanings. The code of openCARP is public and free for academic purposes [openCARP website (read 2026-12), ¶1], which does not cover commercial use. The programs change every year, so a publication should name the version.
 
-Choose a program by the difficulty that matters most in your problem, and read its current documentation. Whichever it is, first let it solve a problem with a known answer (see Lecture 12 §3).
+**To remember.** Choose a program by the difficulty that matters most in your problem, and read its current documentation. Whichever it is, first let it solve a problem with a known answer (see Lecture 12 §3).
 
 ## 7. Summary
 
@@ -670,7 +707,7 @@ The methods of this lecture solve four models of the series. The last question o
 | **Which data does it need?**      | shape, inflow, conditions at the open ends                                                                                | lengths, widths, and stiffness of the vessels                                                                                    | fibre directions, conductivities, model of the cell                                                    | fibre directions, speeds                                                             |
 | **When is a simpler one enough?** | if only pressure and flow along the vessel are asked for, and the losses in narrowings are small or known (see Lecture 5) | if only the total pressure and flow are asked for, and the travel time and reflection of the pulse do not matter (see Lecture 3) | if only arrival times in tissue at rest are asked for, away from scars and narrow gaps (see Lecture 6) | if a map measured in the same heart and the same rhythm already answers the question |
 
-Four checks find most of the errors of this lecture: the raw pressure at the nodes, the reported quantity on a second mesh, one calculation with a shorter step, and a problem with a known answer. A second mesh shows whether the result still changes. How much error is left takes a third (see Lecture 12 §4). The constant error at an opening (§3) escapes the first three checks. The fourth finds it only if that problem has an opening.
+**To remember.** Four checks find most of the errors of this lecture: the raw pressure at the nodes, the reported quantity on a second mesh, one calculation with a shorter step, and a problem with a known answer. A second mesh shows whether the result still changes. How much error is left takes a third (see Lecture 12 §4). The constant error at an opening (§3) escapes the first three checks. The fourth finds it only if that problem has an opening.
 
 ## 8. Open questions
 
@@ -680,7 +717,7 @@ Four checks find most of the errors of this lecture: the raw pressure at the nod
 - **How much of a fitted wall viscosity is numerical?** We found no estimate in the studies read here that fit the wall to measured pulses.
 - **Can the parameter of the added viscosity be avoided?** For the best-known methods it depends on the mesh and on the time step. A result that no longer depends on it would show that the mesh is fine enough, and studies seldom report this test. This last point is our impression and not a count.
 
-A fair comparison of two programs needs the same problem, the same accuracy, and the same machine. As long as one of the three is missing, treat a claim of speed as a claim about one program.
+**To remember.** A fair comparison of two programs needs the same problem, the same accuracy, and the same machine. As long as one of the three is missing, treat a claim of speed as a claim about one program.
 
 ## 9. Check yourself
 
@@ -741,7 +778,7 @@ Answers
 - **Interests.** The runs of the aorta, the atrium, and the whole heart, the test with more processors, the method for the moving wall, and the method that follows the waves are reported by their own developers. LS-DYNA is a commercial program, and the report comes from its maker.
 - **Only an abstract.** The comparison of six methods for the pulse in one dimension is known to us only from its abstract.
 
-Take the questions and the ways of testing from this lecture, and measure the numbers again for your own problem.
+**To remember.** Take the questions and the ways of testing from this lecture, and measure the numbers again for your own problem.
 
 Table of evidence
 
@@ -762,7 +799,7 @@ Table of evidence
 | Core-hours, whole heart                                               | Zingaro et al. 2023, Salvador et al. 2023 | reports of the developers                                                                    | 1 set-up each                                    |
 | Core-hours, very detailed model                                       | Peirlinck et al. 2022                     | remark that cites earlier work                                                               | not checked                                      |
 
-None of these rows compares a computed result with a patient. Most compare calculations with each other or with a known answer, and only the networks of silicone tubes were measured. What each kind of comparison can prove is the subject of Lecture 12 (§1).
+**To remember.** None of these rows compares a computed result with a patient. Most compare calculations with each other or with a known answer, and only the networks of silicone tubes were measured. What each kind of comparison can prove is the subject of Lecture 12 (§1).
 
 ## Further reading
 

@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f2-crawl-to-documents/ · Version 0.23 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Penedo et al. 2024, Section 3.2 Text extraction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows web pages and PDFs from the crawl to the documents that a model is trained on, and shows what each step costs on billions of pages. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds newer methods of selecting documents). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.1 and on the count of training operations in 1.1. Lectures 2.2 to 2.5 continue it.*
+Text in square brackets, such as [Penedo et al. 2024, Section 3.2 Text extraction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture follows web pages and PDFs from the crawl to the documents that a model is trained on, and shows what each step costs on billions of pages. This lecture builds on 0.1 and on the count of training operations in 1.1. Lectures 2.2 to 2.5 continue it.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ This lecture covers the steps from the raw crawl to a set of *documents*, each a
 
 **Outline.** The background section defines the terms and explains how a filter is evaluated. §1 describes the pipeline as a whole, with the counts of Olmo 3. §2 treats the sources, §3 the extraction of text from web pages and PDFs, §4 heuristic filters, and §5 quality classifiers. §6 examines how strict a filter may be, and §7 estimates the cost of processing billions of pages and describes how such a job is run.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Every step of the preparation determines which data the model never sees. Evaluate each step by what it removes as well as by what it retains.
+**To remember.** Every step of the preparation determines which data the model never sees. Evaluate each step by what it removes as well as by what it retains.
 
 ## Background: pages, documents, and filters
 
@@ -35,7 +34,7 @@ A web crawler is a program that fetches pages and follows their links. Common Cr
 
 A *document* is the text that a pipeline extracts from one page or one file. Pipelines count their data in documents and in tokens, the units a model reads. The number of tokens in a text depends on the tokeniser, the program that divides text into tokens (see Lecture 2.4 §5), so token counts from two reports are only approximately comparable. The size of a corpus also changes at every step of the pipeline, and a count is therefore meaningful only together with the step after which it was made.
 
-Before comparing two counts of data, establish after which step and with which tokeniser each was made.
+**To remember.** Before comparing two counts of data, establish after which step and with which tokeniser each was made.
 
 ### How a filter is evaluated
 
@@ -43,9 +42,11 @@ A filter cannot be evaluated by reading its output, because only a tiny part of 
 
 DataComp-LM (DCLM), a large controlled study of such choices, supplies many of the comparisons in this lecture. It names its experiments by the size of the model and the length of the run, which is 20 tokens for each parameter, multiplied by a factor called the Chinchilla multiplier [Li et al. 2024a, Competition scales: Supporting participants with different compute constraints]. The model “1B-1x” has about 1.44 billion parameters and reads 28.8 billion tokens, and “7B-2x” has 7 billion parameters and twice the standard number of tokens (Li et al. 2024a). The main metric, *Core*, averages 22 benchmarks on a scale on which random guessing scores 0 and a perfect model 100. *Core_V2*, used by other authors, is another version of this average, so scores on the two scales must not be compared with each other.
 
-Two such models also differ by chance, because the initial weights and the order of the data are random. When Li et al. trained the same 1B-1x models three times, the Core_V2 scores for two methods of extraction were $28.3\pm 0.7$ and $28.6\pm 1.0$ [Li et al. 2026a, Section 3.2 Results], where the second number is the standard deviation over the runs. The difference between two single runs then has a standard deviation of about 1.2 points.Standard deviation of a difference \| Standard deviations of the two extractors over three runs: 0.7 and 1.0 points \| √(0.7² + 1.0²) = 1.2 points A gain of one point in one run each is therefore not sufficient evidence. The DCLM paper gives no variation between runs for Core, for which this lecture assumes a similar one. Lecture 1.4 §7 explains how many repeated runs a comparison requires.
+Two such models also differ by chance, because the initial weights and the order of the data are random. When Li et al. trained the same 1B-1x models three times, the Core_V2 scores for two methods of extraction were $28.3\pm 0.7$ and $28.6\pm 1.0$ [Li et al. 2026a, Section 3.2 Results], where the second number is the standard deviation over the runs. The difference between two single runs then has a standard deviation of about 1.2 points. A gain of one point in one run each is therefore not sufficient evidence. The DCLM paper gives no variation between runs for Core, for which this lecture assumes a similar one. Lecture 1.4 §7 explains how many repeated runs a comparison requires.
 
-Evaluate a filter by a model trained on its output, and compare the gain with the variation between repeated runs.
+> **Calculation.** Standard deviation of a difference: Standard deviations of the two extractors over three runs: 0.7 and 1.0 points; √(0.7² + 1.0²) = 1.2 points
+
+**To remember.** Evaluate a filter by a model trained on its output, and compare the gain with the variation between repeated runs.
 
 ## 1. The pipeline
 
@@ -68,11 +69,13 @@ The order usually follows the cost of a step per document. A survey of such meth
 
 This order is a rule of thumb. Beam, a model of 2026, removes near-duplicates before it applies its heuristic filters, and for MAI-Thinking-1 Microsoft applied a quality model before them: the 70% of the English documents with the lowest scores were discarded before rules modelled on Gopher’s were applied [MAI-Thinking-1: Building a Hill-Climbing Machine, B.1 Web HTML] (§4).
 
-Begin with cheap steps that remove much, so that the expensive steps process only a small part of the crawl.
+**To remember.** Begin with cheap steps that remove much, so that the expensive steps process only a small part of the crawl.
 
 ### Olmo 3 from crawl to documents
 
-The web data of Olmo 3 show how much each step removes. The team extracted the text of 104 snapshots of Common Crawl, up to the end of 2024, which gave 252.6 billion documents to start from [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.1 CommonCrawl’]. Heuristic filters and the choice of English left 38.7 billion. Exact deduplication left 12.7 billion, and the removal of near-duplicates 9.8 billion. The last step, which cut out long passages that occur more than once, left 9.7 billion (Olmo Team 2025 (Olmo 3)). This step removes 14% of text bytes [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’], but few whole documents. About 4% of all pages remained.What is left of Olmo 3’s web pages \| After heuristic filters and language: 38.7 ÷ 252.6 = 15% \| After deduplication: 9.7 ÷ 38.7 = 25% \| Of the whole: 9.7 ÷ 252.6 = 3.8% Figure 1 shows the counts.
+The web data of Olmo 3 show how much each step removes. The team extracted the text of 104 snapshots of Common Crawl, up to the end of 2024, which gave 252.6 billion documents to start from [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.1 CommonCrawl’]. Heuristic filters and the choice of English left 38.7 billion. Exact deduplication left 12.7 billion, and the removal of near-duplicates 9.8 billion. The last step, which cut out long passages that occur more than once, left 9.7 billion (Olmo Team 2025 (Olmo 3)). This step removes 14% of text bytes [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Deduplication’], but few whole documents. About 4% of all pages remained. Figure 1 shows the counts.
+
+> **Calculation.** What is left of Olmo 3’s web pages: After heuristic filters and language: 38.7 ÷ 252.6 = 15%; After deduplication: 9.7 ÷ 38.7 = 25%; Of the whole: 9.7 ÷ 252.6 = 3.8%
 
 The remaining 9.7 billion documents were not filtered further but sorted. A topic classifier assigned each to one of 24 topics, and a quality classifier to one of 20 quality tiers within its topic. The result is a pool of 8 trillion labelled tokens, grouped into *buckets* by topic and quality [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Final web data pool’]. Only in the last step, the mixing, did the team determine how much of each bucket the run would read (§6). The 4% is therefore the share from which the run could choose, and not the share that it read.
 
@@ -80,7 +83,7 @@ The remaining 9.7 billion documents were not filtered further but sorted. A topi
 
 The counts between the steps are more informative than the final share, because they identify the step that caused a loss. In Olmo 3 the filters on the length of a document removed the most, 103.4B documents (40.42% of the pool) [Olmo Team 2025 (Olmo 3), Table 36], whereas the language filter, which ran after most of the others, removed only a further 2.4% [Olmo Team 2025 (Olmo 3), Table 36]. These are shares of documents, and not of text. Since the filters on length remove both very short and very long documents, the loss of text can be determined only if tokens are counted as well.
 
-Record the number of documents and of tokens after each step. The final share alone does not show where data were lost.
+**To remember.** Record the number of documents and of tokens after each step. The final share alone does not show where data were lost.
 
 Four open pipelines compared step by step
 
@@ -112,17 +115,19 @@ Large companies also operate crawlers of their own. For MAI-Thinking-1, Microsof
 
 A crawl is a selection in two respects. It reaches only pages to which links lead, and it fetches only pages whose owners permit it. A site states in a file called robots.txt which crawlers it admits. Longpre et al. examined these files for the sites behind three open corpora and found that in a single year, from 2023 to 2024, some 5% or more of all tokens in C4, and 28% or more of those from its largest, most actively maintained sites, [Longpre et al. 2024a, Abstract] had become fully closed to crawlers that collect training data. Microsoft’s crawler obeys the Robots Exclusion Protocol (robots.txt) [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.4.1 Data Sources, Licensing, and Governance], and for the PDFs of Olmo 3 the team states that it complied with robots.txt [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘3.4.2 Preparing our olmOCR science PDFs Data Pool’]. The reports of Beam and DeepSeek-V4.1-Flash do not mention robots.txt. Lecture 9.7 §2 treats these signals and their legal meaning.
 
-Treat a crawl as a selection. Record which crawler fetched it, when, and under which site policies, because later crawls will lack some sites and contain more generated text.
+**To remember.** Treat a crawl as a selection. Record which crawler fetched it, when, and under which site policies, because later crawls will lack some sites and contain more generated text.
 
 ### Other sources
 
 Some content is not available from web pages in usable form. Mathematical formulas are often lost in extraction, code loses its indentation, and scientific papers are mostly published as PDFs. Teams therefore add separate sources and build separate pipelines for them. The Llama 3 team built such pipelines for code and mathematics, because tokens are distributed very differently in code and mathematics than in ordinary language [Grattafiori et al. 2024, Section 3.1 Pre-Training Data, ‘3.1.1 Web Data Curation’].
 
-Olmo 3 follows the same pattern. Besides web pages, its mixture of 6 trillion tokens contains PDFs, code from GitHub, scientific papers with their LaTeX source, pages on mathematics, and Wikipedia. The PDFs were collected by a separate crawl that yielded 238 million distinct PDFs [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘3.4.2 Preparing our olmOCR science PDFs Data Pool’], and they make up 13.6% of the mixture. Wikipedia and Wikibooks, although edited with care, account for only 0.04%, because they are small.Shares of the pretraining mixture \| PDFs: 805 billion ÷ 5,930 billion tokens = 13.6% \| Wikipedia and Wikibooks: 2.51 billion ÷ 5,930 billion = 0.04%
+Olmo 3 follows the same pattern. Besides web pages, its mixture of 6 trillion tokens contains PDFs, code from GitHub, scientific papers with their LaTeX source, pages on mathematics, and Wikipedia. The PDFs were collected by a separate crawl that yielded 238 million distinct PDFs [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘3.4.2 Preparing our olmOCR science PDFs Data Pool’], and they make up 13.6% of the mixture. Wikipedia and Wikibooks, although edited with care, account for only 0.04%, because they are small.
+
+> **Calculation.** Shares of the pretraining mixture: PDFs: 805 billion ÷ 5,930 billion tokens = 13.6%; Wikipedia and Wikibooks: 2.51 billion ÷ 5,930 billion = 0.04%
 
 A source justifies its own pipeline only if it is large enough to affect the model. The criterion of the Olmo 3 team is whether a source could supply enough tokens to affect a model’s capabilities at the scale of pretraining [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining]. A small source of excellent text is better placed in the later stages of training, which read fewer tokens (see Lecture 2.3 §5).
 
-Add a source for content that the web lacks, and estimate its number of tokens before building its pipeline, since a small source has little effect in pretraining.
+**To remember.** Add a source for content that the web lacks, and estimate its number of tokens before building its pipeline, since a small source has little effect in pretraining.
 
 Documents that retain their images, for multimodal models
 
@@ -142,17 +147,19 @@ The first decision is whether to extract at all, since Common Crawl provides tex
 
 The extractors also differ in throughput. In DCLM’s measurement, resiliparse processed 4.55 MB of WARC files a second on one processor core, and trafilatura 0.56 MB [Li et al. 2024a, Table 16], about eight times less, a difference that determines the cost of extraction for a whole crawl (§7).
 
-Extract the text again from the raw pages, and compare extractors by models trained on their output, because a clean appearance of the text does not show its value for training.
+**To remember.** Extract the text again from the raw pages, and compare extractors by models trained on their output, because a clean appearance of the text does not show its value for training.
 
 ### What an extractor loses
 
 Extractors are traditionally evaluated against pages on which annotators have marked the main text. Such benchmarks rank them, but the ranking does not always show how well a language model learns from their output [Li et al. 2026a, Section 2 Related work, ‘Choosing text extractors for LLM pretraining’]. One reason is that extractors treat some kinds of content worse than others. Li et al. found that jusText usually discards tables completely [Li et al. 2026a, Section 4.2 Qualitative extractor differences], and that it frequently loses code blocks [Li et al. 2026a, Section 5.2 Qualitative extractor differences], probably because code contains few stopwords. When pages with tables made up a fifth of the training data, the score on a benchmark of questions about tables was 11.9 with resiliparse, 3.7 with trafilatura and 1.6 with jusText [Li et al. 2026a, Table 3]. Microsoft’s team reports a similar limitation: equations and code do not always survive trafilatura intact, so the team wrote its own extraction pipeline for scientific and technical documents [MAI-Thinking-1: Building a Hill-Climbing Machine, B.1 Web HTML].
 
-The extractor also influences which pages survive the later filters. These filters evaluate only the extracted text, so a good page whose text was truncated or garbled is removed. Li et al. applied three extractors to the same pages and then passed each result through the filters of DCLM, the last of which is a quality classifier: a small model that assigns each page a score, of which the best 11% are retained (§5). The surviving sets overlapped only in part: 61% of the pages survived with only one of the three extractors [Li et al. 2026a, Figure 1]. The *union* of the three sets, in which each page is retained once, contained up to 1.47 times as many tokens as the largest single set, at a similar score (Figure 2).Union against one extractor \| 283 billion ÷ 193 billion tokens = 1.47
+The extractor also influences which pages survive the later filters. These filters evaluate only the extracted text, so a good page whose text was truncated or garbled is removed. Li et al. applied three extractors to the same pages and then passed each result through the filters of DCLM, the last of which is a quality classifier: a small model that assigns each page a score, of which the best 11% are retained (§5). The surviving sets overlapped only in part: 61% of the pages survived with only one of the three extractors [Li et al. 2026a, Figure 1]. The *union* of the three sets, in which each page is retained once, contained up to 1.47 times as many tokens as the largest single set, at a similar score (Figure 2).
+
+> **Calculation.** Union against one extractor: 283 billion ÷ 193 billion tokens = 1.47
 
 **Figure 2.** Tokens retained and Core_V2 score of the models trained on them, for three extractors and their unions, each followed by the same filters. In the first state (7B-1x, 7 billion parameters and 138 billion training tokens), the larger union retains 283 billion tokens, 1.47 times the 193 billion of resiliparse alone, with a score of 43.1 against 42.6. The other union, which differs only in which copy of a page is retained, scores 41.3, so the scores do not show which dataset is better. *Try:* switch to 7B-2x, where the quality classifier also retained more than the best 11%, and compare resiliparse at a looser threshold. *Simplified:* every point is one training run, and the bars show one standard deviation of repeated runs, about one point, measured with smaller models.
 
-Evaluate an extractor on tables, code, and formulas before using it, and compare the pages that survive the later filters, because another extractor yields a different set of pages.
+**To remember.** Evaluate an extractor on tables, code, and formulas before using it, and compare the pages that survive the later filters, because another extractor yields a different set of pages.
 
 A looser threshold for one extractor against the union of three
 
@@ -164,13 +171,17 @@ The union was most beneficial when a run had to repeat a small pool many times: 
 
 PDFs contain scientific papers, reports, manuals, and books, much of it dense text that web pages rarely offer. Extracting this text is harder than extracting it from HTML. As the authors of olmOCR, the tool used for Olmo 3, explain, a PDF contains no paragraphs, headings, or other units of text, but only individual characters with their positions, spacing, and other data for drawing the page [Poznanski et al. 2025, Section 1 Introduction]. A program that reads the stored characters obtains them in the order in which they are drawn, which need not be the reading order, and obtains nothing from a scanned page. Tables, formulas, and pages with two columns are affected most.
 
-The current solution is to render each page as an image and to transcribe it with a vision-language model, a language model that also accepts images. This is far more accurate on difficult pages, but it requires running a model with billions of parameters on every page. The cost follows from the throughput in pages per second. olmOCR, a model with 7 billion parameters, needed 36 minutes and 47 seconds for 10,000 pages on one H100, with the model quantised to 8 bits (FP8) [The OLMOCR Project: Building Fully Open OCR using VLMs, E Pricing Calculations], about 4.5 pages a second. A billion pages then require about 61,000 GPU-hours, or about \$165,000 at the authors’ rate of \$2.69 an hour.Reading a billion pages \| 36 min 47 s = 2,207 s, and 10,000 pages ÷ 2,207 s = 4.53 pages a second \| 1,000,000,000 ÷ 4.53 = 221 million seconds = 61,306 GPU-hours \| 61,306 × \$2.69 = \$164,912 For a real corpus this is a lower bound, because files that are converted and later discarded, pages that have to be read a second time, and storage are added to it.
+The current solution is to render each page as an image and to transcribe it with a vision-language model, a language model that also accepts images. This is far more accurate on difficult pages, but it requires running a model with billions of parameters on every page. The cost follows from the throughput in pages per second. olmOCR, a model with 7 billion parameters, needed 36 minutes and 47 seconds for 10,000 pages on one H100, with the model quantised to 8 bits (FP8) [The OLMOCR Project: Building Fully Open OCR using VLMs, E Pricing Calculations], about 4.5 pages a second. A billion pages then require about 61,000 GPU-hours, or about \$165,000 at the authors’ rate of \$2.69 an hour. For a real corpus this is a lower bound, because files that are converted and later discarded, pages that have to be read a second time, and storage are added to it.
+
+> **Calculation.** Reading a billion pages: 36 min 47 s = 2,207 s, and 10,000 pages ÷ 2,207 s = 4.53 pages a second; 1,000,000,000 ÷ 4.53 = 221 million seconds = 61,306 GPU-hours; 61,306 × \$2.69 = \$164,912
 
 A billion pages is roughly the size of Olmo 3’s PDF data. The olmOCR team converted more than 100 million PDFs, about 1 trillion tokens in all, [The OLMOCR Project: Building Fully Open OCR using VLMs, Section 5 Deployment at Scale] for Olmo 3, which corresponds to a billion pages if a PDF has ten pages. The number of pages was not published, so the ten pages are our assumption, which the last box of this section examines.
 
-The cost has to be compared with the use of the data. One training pass of a model with 7 billion parameters over these 1 trillion tokens takes about 30,000 H100-hours, if the accelerators reach 40% of their peak throughput (Lecture 1.1 explains the count).One pass of a small model over the PDF tokens \| 6 × 7 billion parameters × 1 trillion tokens = 4.2 × 10²² operations \| At 40% of the 989 TFLOP/s of an H100: 4.2 × 10²² ÷ (0.4 × 989 × 10¹² × 3,600) = 29,500 H100-hours \| Reading at ten pages per PDF against training: 61,306 ÷ 29,500 = 2.1 At ten pages per PDF, reading the PDFs therefore costs about twice as much as training a small model on them once. Relative to the training of a much larger model, the cost is small.
+The cost has to be compared with the use of the data. One training pass of a model with 7 billion parameters over these 1 trillion tokens takes about 30,000 H100-hours, if the accelerators reach 40% of their peak throughput (Lecture 1.1 explains the count). At ten pages per PDF, reading the PDFs therefore costs about twice as much as training a small model on them once. Relative to the training of a much larger model, the cost is small.
 
-Estimate the cost of reading PDFs from the throughput of the model and the number of pages converted, which exceeds the number retained. The cost is small only relative to a large training run.
+> **Calculation.** One pass of a small model over the PDF tokens: 6 × 7 billion parameters × 1 trillion tokens = 4.2 × 10²² operations; At 40% of the 989 TFLOP/s of an H100: 4.2 × 10²² ÷ (0.4 × 989 × 10¹² × 3,600) = 29,500 H100-hours; Reading at ten pages per PDF against training: 61,306 ÷ 29,500 = 2.1
+
+**To remember.** Estimate the cost of reading PDFs from the throughput of the model and the number of pages converted, which exceeds the number retained. The cost is small only relative to a large training run.
 
 How a vision-language model reads a page, and how it is evaluated
 
@@ -180,7 +191,11 @@ How reliable the estimates for PDFs are: the price per page, and the number of p
 
 Two inputs of the estimate are uncertain, the price per page and the number of pages. The price of about \$165 for a million pages is derived from the timing in the appendix of the second olmOCR paper. The same paper labels its table of costs “Cost = estimated USD to process 10,000 pages” [The OLMOCR Project: Building Fully Open OCR using VLMs, Section 4 Results] and prints \$165 there, which disagrees with its own timing by a factor of a hundred. Other rows of the table show that the label is wrong and not the timing. The entry for the Mistral service is \$1,000, and the appendix gives its price as \$1 per 1,000 pages [The OLMOCR Project: Building Fully Open OCR using VLMs, E Pricing Calculations], so \$1,000 pays for a million pages. The first paper, measured on other pages, labels its table per million pages and gives \$176 per million pages on an L40S GPU and \$178 on an H100 [Poznanski et al. 2025, Table 6], which agrees. Olmo 3 was converted with this first version. All these prices count only GPU time at the rates of one cloud provider in 2025, and exclude storage and the work before and after the reading.
 
-The ten pages per PDF agree with the 1,000 tokens per page [Poznanski et al. 2025, Section 4.3 Cost Evaluation] that the team assumes elsewhere. The measured throughput implies fewer tokens per page, and then about 13 pages.Pages in a PDF \| 1 trillion tokens ÷ 100 million PDFs = 10,000 tokens, or ten pages of 1,000 tokens \| Measured: 3,500 tokens a second ÷ 4.53 pages a second = 772 tokens a page, or 13 pages Moreover, more files were converted than were retained. Of the 238 million PDFs of the crawl, documents in other languages and spam were removed before the conversion as far as the file contained its text. The conversion yielded 160 million usable files [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘olmOCR text extraction’], and 101 million entered the pool after the later filters. At ten pages per file, the total work was therefore at least 1.6 times that for the files retained.Files converted and files kept \| 160 million ÷ 101 million = 1.6 times the files \| 1.6 billion pages at \$178 per million and \$2.69 an hour (first version, H100): 1,600 × 178 ÷ 2.69 = about 106,000 GPU-hours
+The ten pages per PDF agree with the 1,000 tokens per page [Poznanski et al. 2025, Section 4.3 Cost Evaluation] that the team assumes elsewhere. The measured throughput implies fewer tokens per page, and then about 13 pages. Moreover, more files were converted than were retained. Of the 238 million PDFs of the crawl, documents in other languages and spam were removed before the conversion as far as the file contained its text. The conversion yielded 160 million usable files [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘olmOCR text extraction’], and 101 million entered the pool after the later filters. At ten pages per file, the total work was therefore at least 1.6 times that for the files retained.
+
+> **Calculation.** Pages in a PDF: 1 trillion tokens ÷ 100 million PDFs = 10,000 tokens, or ten pages of 1,000 tokens; Measured: 3,500 tokens a second ÷ 4.53 pages a second = 772 tokens a page, or 13 pages
+
+> **Calculation.** Files converted and files kept: 160 million ÷ 101 million = 1.6 times the files; 1.6 billion pages at \$178 per million and \$2.69 an hour (first version, H100): 1,600 × 178 ÷ 2.69 = about 106,000 GPU-hours
 
 ## 4. Heuristic filters
 
@@ -198,7 +213,7 @@ A pipeline retains a document if its confidence for an intended language reaches
 
 A high confidence for each document does not guarantee that the collected data are mostly in the right language. For a small language, even a low rate of false positives on the large languages adds many wrong documents, because the large languages are so much more frequent. FineWeb2 reports that the corpus of a small language with a large close relative is often full of false positives from the latter, in some cases over 90% of the data [Penedo et al. 2025, Section 4.4 Filtering recipe, ‘4.4.3 Precision filtering lower-resource languages’], and it filters about a third of its languages further with word lists.
 
-Set the threshold for each language from its own distribution of confidence, and inspect samples of small languages, because rare errors on large languages can dominate their data.
+**To remember.** Set the threshold for each language from its own distribution of confidence, and inspect samples of small languages, because rare errors on large languages can dominate their data.
 
 Why the data of a small language can consist mostly of another language
 
@@ -208,7 +223,9 @@ $$
 \text{precision} = \frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR} + (1 - \pi)\,\mathrm{FPR}} .
 $$
 
-Suppose that a language makes up one page in 100,000, and that the classifier identifies 95% of its pages and misclassifies one in 10,000 of the others. Then only about 9% of the collected data are in the language.Precision of the collected data \| True positives: 0.00001 × 0.95 = 0.0000095 of all pages \| False positives: 0.99999 × 0.0001 = 0.000100 \| Share in the language: 0.0000095 ÷ (0.0000095 + 0.000100) = 9% The formula is given in FineWeb2’s appendix (Penedo et al. 2025). The numbers are ours, chosen to show the effect.
+Suppose that a language makes up one page in 100,000, and that the classifier identifies 95% of its pages and misclassifies one in 10,000 of the others. Then only about 9% of the collected data are in the language. The formula is given in FineWeb2’s appendix (Penedo et al. 2025). The numbers are ours, chosen to show the effect.
+
+> **Calculation.** Precision of the collected data: True positives: 0.00001 × 0.95 = 0.0000095 of all pages; False positives: 0.99999 × 0.0001 = 0.000100; Share in the language: 0.0000095 ÷ (0.0000095 + 0.000100) = 9%
 
 ### Rules on the form of the text
 
@@ -222,7 +239,7 @@ Most rules in use originate from two corpora, Google’s C4 and DeepMind’s Mas
 
 FineWeb omitted the strict rule on punctuation despite its gain, because too much data would have been lost [Penedo et al. 2024, Section 3.5 Adding C4’s filters], and included a milder form among its own three, which removes 10.14% of tokens [Penedo et al. 2024, Section 3.6 Developing additional heuristic filters]. This choice illustrates the trade-off that recurs throughout the lecture: a rule can improve the data per token and still remove too many tokens.
 
-Measure for each rule both its gain in a trained model and the share of tokens it removes, and omit a rule whose gain does not justify the loss of data.
+**To remember.** Measure for each rule both its gain in a trained model and the share of tokens it removes, and omit a rule whose gain does not justify the loss of data.
 
 ### Technical pages
 
@@ -230,7 +247,7 @@ The usual rules were designed for ordinary prose, and they misjudge technical pa
 
 Good pages of other kinds are lost as well. Nemotron-CC found that the usual filtering costs the dataset 18.1% of its high-quality tokens [Su et al. 2024, Section 2.1 HTML-to-text Extractor & Filter, ‘Filtering’], as rated by FineWeb-Edu’s classifier. It therefore applies the heuristic rules and a perplexity filter only to pages that its own classifiers rate low (Su et al. 2024).
 
-Separate technical pages before the general rules, or apply these rules only to pages that a classifier rates low. Otherwise they remove mathematics and code that are difficult to replace.
+**To remember.** Separate technical pages before the general rules, or apply these rules only to pages that a classifier rates low. Otherwise they remove mathematics and code that are difficult to replace.
 
 ### Personal data and unsafe content
 
@@ -240,7 +257,7 @@ For its PDFs the Olmo 3 team took a different approach, because the same persona
 
 Lecture 9.7 §3 explains how such detectors are evaluated and how many errors remain over a trillion tokens.
 
-Assess personal data by the type of document as well as by the data themselves, and estimate the cost of a slower detector from the number of documents it has to process.
+**To remember.** Assess personal data by the type of document as well as by the data themselves, and estimate the cost of a slower detector from the number of documents it has to process.
 
 ## 5. Quality classifiers
 
@@ -254,7 +271,7 @@ A quality classifier is built in four steps. The team first selects a set of *po
 
 The score measures only the resemblance of a document to the positive examples. Whether such documents improve a model has to be measured by training. DCLM compared seven filters on the same pool with 1B-1x models: the fastText classifier reached Core 30.2, the best of the seven filters, against 27.5 for the heuristics alone, 29.0 for perplexity filtering and 28.6 for asking a language model whether each document was useful (AskLLM) [Li et al. 2024a, Table 4]. Perplexity measures how poorly a small language model predicts a text, and filtering by it removes unusual text. The gain of nearly three points over the heuristics alone exceeds the variation between single runs.
 
-A quality classifier identifies documents that resemble its positive examples. Train a model on the selected data to determine whether these documents are useful.
+**To remember.** A quality classifier identifies documents that resemble its positive examples. Train a model on the selected data to determine whether these documents are useful.
 
 ### The choice of examples
 
@@ -271,7 +288,7 @@ The best positive examples are questions with clear answers, a form that a model
 
 It seems natural to select the examples that human readers rate best. DCLM tested this assumption with AskLLM, a filter in close agreement with human ratings. Its selection yielded a Core of only about 28.5, against more than 31 for several fastText classifiers [Li et al. 2024a, Appendix N Human judgment]. The authors conclude that “human intuition may not reliably identify the most useful documents for language model training purposes” [Li et al. 2024a, Appendix N Human judgment].
 
-Select positive examples that match the intended use of the model, and evaluate the choice by training, since agreement with human judgement does not predict the gain.
+**To remember.** Select positive examples that match the intended use of the model, and evaluate the choice by training, since agreement with human judgement does not predict the gain.
 
 ### Side effects
 
@@ -281,17 +298,19 @@ Length and form change as well. The DCLM classifier favours pages with supervise
 
 A more recent side effect concerns text generated by language models. Russell et al. applied a commercial detector to Common Crawl. In the crawl of June 2026, the share labelled as generated was 27.5% of the tokens left after FineWeb’s quality filters [Russell et al. 2026, Section 1 Introduction], and in a sample of 10,000 raw documents, generated texts passed FineWeb’s pipeline 2.3 times as often as human ones (29.3% against 12.8%), and DCLM’s full pipeline 9.8 times as often (14.5% against 1.5%) [Russell et al. 2026, Section 2 Measuring AI-Generated Web Data, ‘AI-generated data is more likely to survive q…]. FineWeb’s pipeline contains no quality classifier. There, generated text passed the language filter and the heuristic filters more often, probably because it is well formed. In DCLM’s pipeline the difference arose at the classifier, which retained 40% of the generated documents that reached it, but 9.5% of the human ones [Russell et al. 2026, A.1 Effects of Quality Filtering, ‘AI text survives both pipelines more often’], probably because generated text often explains or answers questions. The study was funded by the vendor of the detector, whose own measurements supply part of the error rates. The effect of generated text on a model is treated in Lecture 2.3 §4.
 
-After applying a classifier, compare the topics, length, form, and share of generated text of the retained data with those of the input, because a classifier implicitly changes the mixture.
+**To remember.** After applying a classifier, compare the topics, length, form, and share of generated text of the retained data with those of the input, because a classifier implicitly changes the mixture.
 
 ### A large model as teacher
 
 A large language model can judge a page more precisely than a fastText model, but applying it to a whole crawl is too expensive. Ryan et al. estimate that an 8-billion-parameter model applied to all of Common Crawl would cost $1.78\times 10^{26}$ FLOPs [Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)], about 50 times our estimate for the pretraining of Beam. The solution is distillation: the large model labels a sample, and a small model is trained to reproduce its decisions.
 
-In their *generative curation*, the large model receives a written specification of useful training data and decides for ~474 million pages [Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)] whether to retain each page and which text to extract from it. A rule-based program then reproduces the extraction, and a cascade of three small models reproduces the selection. Each model of the cascade processes only the pages that the previous one could not decide. The cascade reaches the same decision as the large model for 94.6% of the pages [Ryan et al. 2026, Abstract] and requires about 34,000 times fewer operations to run.A large model against a cascade \| 1.78 × 10²⁶ ÷ 5.3 × 10²¹ = about 34,000 \| With the cost of building the cascade: 1.78 × 10²⁶ ÷ 5 × 10²² = about 3,600 \| Pretraining of Beam: 6 × 23 billion × 23.8 trillion = 3.3 × 10²⁴ FLOPs \| 8B model: 54 times this. Cascade with its construction: 1.5% Its measured throughput is higher by a smaller factor, 921 [Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)]. After both datasets had been mixed by topic and quality, models of 1 and 2.9 billion parameters, the largest sizes tested, reached a lower loss on its output than on DCLM’s selection when they read many tokens. In short runs DCLM’s selection was better. Without this mixing, DCLM was slightly ahead on average.
+In their *generative curation*, the large model receives a written specification of useful training data and decides for ~474 million pages [Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)] whether to retain each page and which text to extract from it. A rule-based program then reproduces the extraction, and a cascade of three small models reproduces the selection. Each model of the cascade processes only the pages that the previous one could not decide. The cascade reaches the same decision as the large model for 94.6% of the pages [Ryan et al. 2026, Abstract] and requires about 34,000 times fewer operations to run. Its measured throughput is higher by a smaller factor, 921 [Ryan et al. 2026, Section 4 Converting Generative Curation into a Cascade (GC-Cascade)]. After both datasets had been mixed by topic and quality, models of 1 and 2.9 billion parameters, the largest sizes tested, reached a lower loss on its output than on DCLM’s selection when they read many tokens. In short runs DCLM’s selection was better. Without this mixing, DCLM was slightly ahead on average.
+
+> **Calculation.** A large model against a cascade: 1.78 × 10²⁶ ÷ 5.3 × 10²¹ = about 34,000; With the cost of building the cascade: 1.78 × 10²⁶ ÷ 5 × 10²² = about 3,600; Pretraining of Beam: 6 × 23 billion × 23.8 trillion = 3.3 × 10²⁴ FLOPs; 8B model: 54 times this. Cascade with its construction: 1.5%
 
 Other teams apply the same principle. Beam’s developers trained a classifier on labels from a tuned language model. On their own data, averaged over several model sizes, it achieved 1.35 times the compute efficiency of DCLM’s fastText classifier, measured by validation on general web text [Team et al. 2026c, Section 2.2 Data, ‘Quality Classification’], so that models trained on its selection reached the same loss with about a quarter less computation.
 
-Let a large model label a sample according to a written specification, train a small model on the labels, and measure their agreement before applying the small model to the whole crawl.
+**To remember.** Let a large model label a sample according to a written specification, train a small model on the labels, and measure their agreement before applying the small model to the whole crawl.
 
 How the taught cascade compares with DCLM and Nemotron-CC
 
@@ -323,19 +342,21 @@ The strictly filtered datasets of 2024 leave a long run few unique tokens. Nemot
 
 The division has to be made separately for each source. Mathematics or code can be read for many epochs in a run in which web pages are read less than once. Lecture 2.3 §1 gives such figures for two large runs.
 
-Before choosing a threshold, divide the tokens the run will read from the source by the unique tokens the threshold leaves. If the result is much above four, the threshold is probably too strict for that run.
+**To remember.** Before choosing a threshold, divide the tokens the run will read from the source by the unique tokens the threshold leaves. If the result is much above four, the threshold is probably too strict for that run.
 
 ### Quality tiers instead of one threshold
 
 The alternative to a strict threshold is to retain more data and sort them. Nemotron-CC scores every document with three classifiers, divides the scores of each into 20 equal parts, and assigns to the document the best of its three ranks. A document thus needs a high score from only one classifier, which compensates for the small overlap between classifiers described in §5. The 20 parts are then grouped into five tiers, from High to Low, which together hold about 4.4 trillion unique tokens (Su et al. 2024).
 
-Figure 4 shows the effect on a long run. Nemotron-CC’s own run read about 7.2 trillion tokens of web data. If only the 553 billion tokens of the High tier were retained, each would be read 13 times. With the best three tiers, each token is read about twice.Epochs, by the tiers that are retained \| Best tier only: 7,170 ÷ 553 = 13.0 \| Best two: 7,170 ÷ (553 + 504) = 6.8 \| Best three: 7,170 ÷ (553 + 504 + 2,023) = 2.3 \| All five: 7,170 ÷ 4,376 = 1.6
+Figure 4 shows the effect on a long run. Nemotron-CC’s own run read about 7.2 trillion tokens of web data. If only the 553 billion tokens of the High tier were retained, each would be read 13 times. With the best three tiers, each token is read about twice.
+
+> **Calculation.** Epochs, by the tiers that are retained: Best tier only: 7,170 ÷ 553 = 13.0; Best two: 7,170 ÷ (553 + 504) = 6.8; Best three: 7,170 ÷ (553 + 504 + 2,023) = 2.3; All five: 7,170 ÷ 4,376 = 1.6
 
 **Figure 4.** Number of epochs when a run of 7.17 trillion web tokens draws only on the best quality tiers of Nemotron-CC. With the High tier alone each token is read 13 times. With the best three tiers it is read 2.3 times, the first choice below four. *Try:* raise the tokens of the run to 20 trillion, which is 40% of a run of 50 trillion, where even all five tiers require 4.6 epochs. *Simplified:* every retained token is assumed to be read equally often, whereas the real run read the tiers at different rates and added rewritten text.
 
 Olmo 3 varies the rate of reading with quality. It assigns each quality tier a rate that rises from tier to tier: in the example of its report, the lowest 40% of the data are not read at all, whereas the best 5% are read seven times [Olmo Team 2025 (Olmo 3), Figure 10]. This is called *quality-aware upsampling*. In experiments with models of 1 billion parameters it yielded a lower loss than reading only the best 10% for 5.6 epochs, on questions, mathematics, and code, although the report leaves open whether the two datasets had the same mixture of topics.
 
-Sort the data into quality tiers and read the better tiers more often, so that the run obtains both good data and a sufficient amount of them.
+**To remember.** Sort the data into quality tiers and read the better tiers more often, so that the run obtains both good data and a sufficient amount of them.
 
 The alternative to adding data of a lower tier is to read the good data more often. Lecture 2.3 §2 examines under which conditions this is better.
 
@@ -345,7 +366,7 @@ Filters are selected with small models, because an evaluation with a large one i
 
 Beam’s developers measured this directly. They retained the best $N$ of twenty quality tiers and trained models of increasing size and token budget. At the smallest scale the best choice was three tiers, and at the largest scales six [Team et al. 2026c, Section 2.2 Data, ‘Quality-Aware Upsampling’]. Because their final run was longer still, they chose nine tiers, which hold 45% of the web tokens [Team et al. 2026c, Section 2.2 Data, ‘Quality-Aware Upsampling’], an extrapolation that was not tested. Nemotron-CC’s authors argue in the same direction: their whole dataset was no better than DCLM-Baseline for a run of 1 trillion tokens, but they expect an advantage where unique data are scarce, as in a run of 15 trillion tokens [Su et al. 2024, Section 3.2 Main Results, ‘Short Token Horizon (1T)’].
 
-Expect a large run to require a looser threshold than small experiments suggest. Evaluate the strictness at several sizes and budgets, and extrapolate the trend.
+**To remember.** Expect a large run to require a looser threshold than small experiments suggest. Evaluate the strictness at several sizes and budgets, and extrapolate the trend.
 
 ## 7. Processing billions of pages
 
@@ -355,11 +376,19 @@ Cost determines which steps are affordable on hundreds of billions of documents 
 
 ### The cost of each step
 
-The cost of a step is the product of two factors, the cost per document and the number of documents that reach the step. The first factor varies widely: reading a PDF of ten pages with a vision-language model costs about 37,000 times as much as applying heuristic filters and cheap classifiers to a web page.Cost of reading a PDF against filtering a web page \| Filters and cheap classifiers: \$11,300 ÷ 252.6 billion pages = \$45 for a billion pages \| PDFs: \$164,912 for a billion pages, or \$1,649,119 for a billion PDFs of ten pages (our assumption) \| 1,649,119 ÷ 45 = about 37,000 The second decreases with every step, which is why the order of §1 matters.
+The cost of a step is the product of two factors, the cost per document and the number of documents that reach the step. The first factor varies widely: reading a PDF of ten pages with a vision-language model costs about 37,000 times as much as applying heuristic filters and cheap classifiers to a web page. The second decreases with every step, which is why the order of §1 matters.
 
-Olmo 3 reports the cost of its filters. The step that applied the heuristic filters, the language filter, and cheap quality classifiers to 252.6 billion documents took 1,030 machine-hours on i4i.32xlarge instances of Amazon EC2 [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.1 CommonCrawl’], rented machines with 128 virtual cores each, at a cost of about \$11,300. One core thus processed about 530 documents a second, at about 9 cents an hour. About a quarter of the time [Olmo Team 2025 (Olmo 3), Table 36] was spent on the classifiers, so the filters alone cost about \$8,500.Throughput and price of the filters \| 1,030 machine-hours × 128 cores = 131,840 core-hours \| 252.6 billion ÷ (131,840 × 3,600 s) = about 532 documents a second on each core \| \$11,300 ÷ 131,840 = 8.6 cents for a core-hour \| Without the quality classifiers (24.58% of the time): 0.7542 × \$11,300 = about \$8,500
+> **Calculation.** Cost of reading a PDF against filtering a web page: Filters and cheap classifiers: \$11,300 ÷ 252.6 billion pages = \$45 for a billion pages; PDFs: \$164,912 for a billion pages, or \$1,649,119 for a billion PDFs of ten pages (our assumption); 1,649,119 ÷ 45 = about 37,000
 
-The other steps can be estimated in the same way. Extraction is measured in megabytes of raw pages per second (§3). At the processor price of Olmo 3, and if its virtual cores are as fast as the core of that measurement, extracting a petabyte of raw pages costs about \$5,000 with resiliparse and about \$43,000 with trafilatura.Extraction of one petabyte of raw pages \| 1 PB = 1,000,000,000 MB \| At 4.55 MB a second: 1,000,000,000 ÷ 4.55 ÷ 3,600 = 61,050 core-hours, or about \$5,000 \| At 0.56 MB a second: 496,032 core-hours, or about \$43,000 The DCLM paper does not state whether it counted the megabytes of the compressed or of the uncompressed files, and the sources read here do not state how many petabytes a whole crawl contains, so the total cannot be given. A neural classifier runs on GPUs. FineWeb-Edu’s classifier required 6,000 H100 GPU hours [Penedo et al. 2024, Section 4 FineWeb-Edu] for 15 trillion tokens, or 400 for each trillion. For the 8 trillion tokens that remained in Olmo 3 it would require about 3,200 GPU-hours, against about 121,000 if it were applied to all extracted pages.The same classifier at two positions in the pipeline \| 6,000 GPU-hours ÷ 15 trillion tokens = 400 GPU-hours for a trillion tokens \| All pages, at DCLM’s average of 240 trillion tokens on 200 billion pages: 252.6 billion × 1,200 tokens = 303 trillion, or about 121,000 GPU-hours \| After filters and deduplication: 8 trillion, or 3,200 GPU-hours
+Olmo 3 reports the cost of its filters. The step that applied the heuristic filters, the language filter, and cheap quality classifiers to 252.6 billion documents took 1,030 machine-hours on i4i.32xlarge instances of Amazon EC2 [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.1 CommonCrawl’], rented machines with 128 virtual cores each, at a cost of about \$11,300. One core thus processed about 530 documents a second, at about 9 cents an hour. About a quarter of the time [Olmo Team 2025 (Olmo 3), Table 36] was spent on the classifiers, so the filters alone cost about \$8,500.
+
+> **Calculation.** Throughput and price of the filters: 1,030 machine-hours × 128 cores = 131,840 core-hours; 252.6 billion ÷ (131,840 × 3,600 s) = about 532 documents a second on each core; \$11,300 ÷ 131,840 = 8.6 cents for a core-hour; Without the quality classifiers (24.58% of the time): 0.7542 × \$11,300 = about \$8,500
+
+The other steps can be estimated in the same way. Extraction is measured in megabytes of raw pages per second (§3). At the processor price of Olmo 3, and if its virtual cores are as fast as the core of that measurement, extracting a petabyte of raw pages costs about \$5,000 with resiliparse and about \$43,000 with trafilatura. The DCLM paper does not state whether it counted the megabytes of the compressed or of the uncompressed files, and the sources read here do not state how many petabytes a whole crawl contains, so the total cannot be given. A neural classifier runs on GPUs. FineWeb-Edu’s classifier required 6,000 H100 GPU hours [Penedo et al. 2024, Section 4 FineWeb-Edu] for 15 trillion tokens, or 400 for each trillion. For the 8 trillion tokens that remained in Olmo 3 it would require about 3,200 GPU-hours, against about 121,000 if it were applied to all extracted pages.
+
+> **Calculation.** Extraction of one petabyte of raw pages: 1 PB = 1,000,000,000 MB; At 4.55 MB a second: 1,000,000,000 ÷ 4.55 ÷ 3,600 = 61,050 core-hours, or about \$5,000; At 0.56 MB a second: 496,032 core-hours, or about \$43,000
+
+> **Calculation.** The same classifier at two positions in the pipeline: 6,000 GPU-hours ÷ 15 trillion tokens = 400 GPU-hours for a trillion tokens; All pages, at DCLM’s average of 240 trillion tokens on 200 billion pages: 252.6 billion × 1,200 tokens = 303 trillion, or about 121,000 GPU-hours; After filters and deduplication: 8 trillion, or 3,200 GPU-hours
 
 | Step                                               | Measured throughput or cost        | Cost at scale                               |
 |:---------------------------------------------------|:-----------------------------------|:--------------------------------------------|
@@ -370,19 +399,23 @@ The other steps can be estimated in the same way. Extraction is measured in mega
 
 The experiments by which the steps are chosen cost more than most of the steps themselves. FineWeb’s team trained more than 70 small models, which took an estimated 80,000 GPU-hours on H100s [Penedo et al. 2024, Section 3.1 Experimental setup], and DCLM’s runs took an estimated 1.2 million H100-hours [Li et al. 2024a, Appendix R Account of compute costs]. This cost explains why most of the evidence is limited to models of 1 to 8 billion parameters.
 
-Estimate the cost of a step as its cost per document times the number of documents that reach it, and place an expensive step after the steps that remove most documents.
+**To remember.** Estimate the cost of a step as its cost per document times the number of documents that reach it, and place an expensive step after the steps that remove most documents.
 
 ### Running and verifying the job
 
-A job over a whole crawl runs on many machines at once, and some of them fail. The filtering step of Olmo 3 would occupy 100 machines for about ten hours, and reading a billion pages of PDFs would occupy 1,000 GPUs for about two and a half days.Duration of the two jobs \| 1,030 machine-hours ÷ 100 machines = 10.3 hours \| 61,306 GPU-hours ÷ 1,000 GPUs = 61 hours, or 2.6 days The job is therefore divided into many small tasks, each of which reads a fixed set of input files and writes its own output, so that a failed task can be repeated alone. DataTrove, the library behind FineWeb, works in this way: it records completed tasks, and after a restart it executes only the others [huggingface/datatrove, Installation]. Beam’s PDF pipeline applies the same principle to single pages: a page counts as failed after three unsuccessful repeats [Team et al. 2026c, Section 2.2 Data, ‘Failure Handling’], and such failures lead to the loss of a document only if more than two of its pages are affected.
+A job over a whole crawl runs on many machines at once, and some of them fail. The filtering step of Olmo 3 would occupy 100 machines for about ten hours, and reading a billion pages of PDFs would occupy 1,000 GPUs for about two and a half days. The job is therefore divided into many small tasks, each of which reads a fixed set of input files and writes its own output, so that a failed task can be repeated alone. DataTrove, the library behind FineWeb, works in this way: it records completed tasks, and after a restart it executes only the others [huggingface/datatrove, Installation]. Beam’s PDF pipeline applies the same principle to single pages: a page counts as failed after three unsuccessful repeats [Team et al. 2026c, Section 2.2 Data, ‘Failure Handling’], and such failures lead to the loss of a document only if more than two of its pages are affected.
+
+> **Calculation.** Duration of the two jobs: 1,030 machine-hours ÷ 100 machines = 10.3 hours; 61,306 GPU-hours ÷ 1,000 GPUs = 61 hours, or 2.6 days
 
 The output of such a job is verified in three ways. The counts after each step (§1) show whether a step removed far more or far less than expected, for example after a change of version. Samples of the retained and the removed documents show how a step behaves. FineWeb’s team, for example, tested deduplication across all snapshots together. For an old snapshot, the data that this method retained trained a worse model than the data it had removed, once the latter were freed of duplicates within the snapshot (see Lecture 2.2 §6), and samples confirmed the result: adverts, incoherent keyword lists, and badly formatted text were more frequent in the retained data than in the removed data [Penedo et al. 2024, Section 3.4 Deduplication]. The team then deduplicated only within each snapshot (Penedo et al. 2024). Finally, a small model trained on the output shows whether the data as a whole have improved.
 
-Divide the job into tasks that can be repeated alone, record the version of every step and the count after it, and inspect samples of what each step removed.
+**To remember.** Divide the job into tasks that can be repeated alone, record the version of every step and the count after it, and inspect samples of what each step removed.
 
 When the order of the filters can be changed to save time
 
-The order of heuristic filters affects the total time but often not the result. The Olmo 3 team notes that its heuristic filters are *commutative* and the filter for English takes the most time [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.1 CommonCrawl’], and therefore recommends placing it last. Commutative means that the order does not change the result. This holds for filters that only remove documents, but not in general for steps that modify a document, such as the removal of single lines. In the team’s own table, the filters on repetition within a document took more time than the language filter, 31.41 [Olmo Team 2025 (Olmo 3), Table 36]% of the total against 14.3%. Such a share also depends on the number of documents that reach a filter, and the filters on repetition ran earlier, on more documents. For one document they took about 1.3 times as long.Time of two filters for one document \| Documents that reached the filters on repetition: 38.7 + 9.3 + 6.2 + 7.1 + 32.1 = 93.4 billion \| Documents that reached the language filter: 38.7 + 9.3 + 6.2 = 54.2 billion \| Share of the time for a billion documents: 31.41 ÷ 93.4 = 0.336%, and 14.3 ÷ 54.2 = 0.264% \| 0.336 ÷ 0.264 = 1.3 \| Share of the documents removed: 32.1 ÷ 93.4 = 34%, and 6.2 ÷ 54.2 = 11% The slowest filter should therefore be identified by measurement. It need not come last, because the best order also depends on how much each filter removes: the filters on repetition removed about a third of the documents that reached them, the language filter about a ninth.
+The order of heuristic filters affects the total time but often not the result. The Olmo 3 team notes that its heuristic filters are *commutative* and the filter for English takes the most time [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘A.2.1 CommonCrawl’], and therefore recommends placing it last. Commutative means that the order does not change the result. This holds for filters that only remove documents, but not in general for steps that modify a document, such as the removal of single lines. In the team’s own table, the filters on repetition within a document took more time than the language filter, 31.41 [Olmo Team 2025 (Olmo 3), Table 36]% of the total against 14.3%. Such a share also depends on the number of documents that reach a filter, and the filters on repetition ran earlier, on more documents. For one document they took about 1.3 times as long. The slowest filter should therefore be identified by measurement. It need not come last, because the best order also depends on how much each filter removes: the filters on repetition removed about a third of the documents that reached them, the language filter about a ninth.
+
+> **Calculation.** Time of two filters for one document: Documents that reached the filters on repetition: 38.7 + 9.3 + 6.2 + 7.1 + 32.1 = 93.4 billion; Documents that reached the language filter: 38.7 + 9.3 + 6.2 = 54.2 billion; Share of the time for a billion documents: 31.41 ÷ 93.4 = 0.336%, and 14.3 ÷ 54.2 = 0.264%; 0.336 ÷ 0.264 = 1.3; Share of the documents removed: 32.1 ÷ 93.4 = 34%, and 6.2 ÷ 54.2 = 11%
 
 ## 8. Summary
 
@@ -451,7 +484,7 @@ The findings of this lecture rest mainly on data ablations, and three limitation
 
 Where no source is given, the descriptions of the steps, the order of the pipeline, and the advice on running the job are common engineering knowledge or our own summary. The costs of extraction and of the neural classifier are our estimates from measured throughput, and the size of Olmo 3’s PDF data in pages rests on our assumption of ten pages per file.
 
-Treat a gain of one or two points from a single run of a small model as preliminary, and look for an independent replication before relying on it.
+**To remember.** Treat a gain of one or two points from a single run of a small model as preliminary, and look for an independent replication before relying on it.
 
 Table of evidence
 

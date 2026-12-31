@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f4-3-pipeline-schedules/ · Version 0.23 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Grattafiori et al. 2024, Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows the training step of a model whose layers are divided over several servers, and shows how the order of the passes determines waiting time and memory. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds schedules found by search, the effect of unequal pass times, and a pipeline over a slow link). Closed boxes hold tables, further measurements, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lecture 1.1 and on Lectures 4.1 and 4.2.*
+Text in square brackets, such as [Grattafiori et al. 2024, Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture follows the training step of a model whose layers are divided over several servers, and shows how the order of the passes determines waiting time and memory. This lecture builds on Lecture 1.1 and on Lectures 4.1 and 4.2.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ Both costs depend on the order in which each server performs its forward and bac
 
 **Outline.** The background section explains stages and micro-batches and introduces the running example. §1 follows one step of a small pipeline tick by tick, counts the idle time, and derives the formula from the count. §2 to §4 present the three ideas: several thin groups of layers on each server, a backward pass divided into two parts, and a placement that balances the memory. §5 turns to mixtures of experts, in which a second kind of waiting is added. §6 treats stages and micro-batches that take unequal times, a frequent cause of idle time in real runs. §7 arranges the decisions in an order.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A pipeline needs little communication, and pays for this with waiting and with stored activations. The schedule determines how much of each.
+**To remember.** A pipeline needs little communication, and pays for this with waiting and with stored activations. The schedule determines how much of each.
 
 ## Background
 
@@ -33,7 +32,7 @@ If a whole batch passed through the stages at once, only one stage would work at
 
 The gradients of all micro-batches are summed before the weights are updated, as in the accumulation of gradients over several passes (see Lecture 4.1 §2). The result is therefore the same as for the undivided batch, apart from rounding. This requires that the weights do not change while a micro-batch is under way. Otherwise its backward pass would use other weights than its forward pass [Narayanan et al. 2021, 2.2. Pipeline Model Parallelism]. The usual pipelines therefore complete all micro-batches of a step before the update, which is called a flush. The pipeline is empty at the end of every step and has to be filled again at the beginning of the next.
 
-Micro-batches allow the stages to work at the same time. Before each update of the weights, the pipeline has to be emptied.
+**To remember.** Micro-batches allow the stages to work at the same time. Before each update of the weights, the pipeline has to be emptied.
 
 ### The running example
 
@@ -41,7 +40,7 @@ Llama 3 405B has 405 billion parameters in 126 layers of width 16,384 [Grattafio
 
 The report does not state how the sequences were grouped. We assume one sequence in each micro-batch, so a step has 32 micro-batches, and later 16. As in the other lectures of this part, we calculate with 494.5 TFLOP/s for each GPU, half of the peak rate, and with 50 GB/s for each GPU between servers.
 
-The example has 16 stages, one server each, and 32 micro-batches of one sequence with 8,192 tokens.
+**To remember.** The example has 16 stages, one server each, and 32 micro-batches of one sequence with 8,192 tokens.
 
 ## 1. One step of a pipeline
 
@@ -63,9 +62,11 @@ Consider a model with four stages on four accelerators, and a step with eight mi
 
 **Figure 1.** One training step with four stages and eight micro-batches. Each row is a stage, and the numbers are those of the micro-batches. Every stage works for 24 of the 33 ticks and is idle for 9, at different times. The first stage has up to four micro-batches in memory, the last one only one. *Try:* perform all forward passes first. The step takes just as long, but every stage has to store all eight micro-batches. *Simplified:* our simulation, in which all stages are equally fast and messages take no time.
 
-Each stage performs eight forward and eight backward passes, which take 24 ticks. The step takes 33 ticks, so each stage is idle for 9 of them, or 27% of the step.Ticks of one stage \| Work: 8 micro-batches × (1 + 2) ticks = 24 \| Step: 33 ticks \| Idle: 33 − 24 = 9 ticks, or 9 ÷ 33 = 27% Stage 4 waits for 3 ticks at the beginning and 6 at the end. Stage 1 waits in the middle, and for single ticks near the end while it has no forward passes left. The moments differ, but the sum is the same for every stage. This idle time is called the pipeline bubble.
+Each stage performs eight forward and eight backward passes, which take 24 ticks. The step takes 33 ticks, so each stage is idle for 9 of them, or 27% of the step. Stage 4 waits for 3 ticks at the beginning and 6 at the end. Stage 1 waits in the middle, and for single ticks near the end while it has no forward passes left. The moments differ, but the sum is the same for every stage. This idle time is called the pipeline bubble.
 
-At the beginning a stage waits for data from the stages before it, and later for gradients from the stages after it. In the small example this takes 9 of 33 ticks on every stage.
+> **Calculation.** Ticks of one stage: Work: 8 micro-batches × (1 + 2) ticks = 24; Step: 33 ticks; Idle: 33 − 24 = 9 ticks, or 9 ÷ 33 = 27%
+
+**To remember.** At the beginning a stage waits for data from the stages before it, and later for gradients from the stages after it. In the small example this takes 9 of 33 ticks on every stage.
 
 ### The idle share
 
@@ -77,9 +78,11 @@ $$
 \text{idle share} = \frac{p_{\mathrm{pp}}-1}{n_{\mathrm{mb}}+p_{\mathrm{pp}}-1} .
 $$
 
-In the example this is 3 ÷ 11, or 27%, as counted. The formula shows two properties. The duration of the passes has cancelled, so faster accelerators do not reduce the share. The idle time itself does not depend on the number of micro-batches. With 16 of them the stages still wait for 9 ticks, but the step takes 57 ticks, and the share decreases to 16%. With only 4 it increases to 43%.Other numbers of micro-batches \| 4 micro-batches: 9 ÷ (12 + 9) = 43% \| 16 micro-batches: 9 ÷ (48 + 9) = 16%
+In the example this is 3 ÷ 11, or 27%, as counted. The formula shows two properties. The duration of the passes has cancelled, so faster accelerators do not reduce the share. The idle time itself does not depend on the number of micro-batches. With 16 of them the stages still wait for 9 ticks, but the step takes 57 ticks, and the share decreases to 16%. With only 4 it increases to 43%.
 
-In the schedules of this section, and with stages and micro-batches that take equal times, a pipeline waits for the time of (stages − 1) micro-batches in every step. The share of the step is (stages − 1) ÷ (micro-batches + stages − 1).
+> **Calculation.** Other numbers of micro-batches: 4 micro-batches: 9 ÷ (12 + 9) = 43%; 16 micro-batches: 9 ÷ (48 + 9) = 16%
+
+**To remember.** In the schedules of this section, and with stages and micro-batches that take equal times, a pipeline waits for the time of (stages − 1) micro-batches in every step. The share of the step is (stages − 1) ÷ (micro-batches + stages − 1).
 
 Two definitions of the idle share
 
@@ -89,15 +92,19 @@ The formula in the text divides by the duration of the whole step. The authors o
 
 The first is more useful for estimates, since a step with an idle share of 27% delivers 73% of the throughput of a step without idle time. The second can exceed 100%, namely when there are fewer micro-batches than stages − 1.
 
-Before comparing two idle shares, check whether they refer to the whole step or to the working time.
+**To remember.** Before comparing two idle shares, check whether they refer to the whole step or to the working time.
 
 ### The number of micro-batches
 
 According to the formula, enough micro-batches make the idle share as small as desired. In a real run the number is limited, because the batch of a step is determined by the optimisation (see Lecture 3.6 §2) and is shared by all copies of the model.
 
-**The running example.** A forward pass of one sequence on one stage takes 105 ms at the assumed rate, and the forward and backward passes together 314 ms. Each stage works for 32 × 314 ms = 10.1 s. It waits for the time of 15 sequences, which is 4.7 s. The step takes 14.8 s, and every GPU is idle for 32% of it.One step of the running example \| Forward pass of one sequence on one stage: 2 × 405 billion ÷ 16 × 8,192 ÷ (8 × 494.5 TFLOP/s) = 105 ms \| Forward and backward: 3 × 105 ms = 314 ms \| Work of a stage: 32 × 314 ms = 10.1 s \| Idle: 15 × 314 ms = 4.7 s \| Step: 14.8 s, of which idle 32%
+**The running example.** A forward pass of one sequence on one stage takes 105 ms at the assumed rate, and the forward and backward passes together 314 ms. Each stage works for 32 × 314 ms = 10.1 s. It waits for the time of 15 sequences, which is 4.7 s. The step takes 14.8 s, and every GPU is idle for 32% of it.
 
-**The same batch on twice as many GPUs.** With 128 pipelines each one receives 16 sequences. The working time is halved to 5.0 s, but the idle time remains 4.7 s. The step takes 9.75 s, and the GPUs are idle for 48% of it. Twice as many GPUs make training only 1.5 times as fast.The same batch on twice as many GPUs \| Work of a stage: 16 × 314 ms = 5.0 s \| Idle: 15 × 314 ms = 4.7 s \| Step: 9.75 s, of which idle 48% \| 14.78 ÷ 9.75 = 1.5 times as fast
+> **Calculation.** One step of the running example: Forward pass of one sequence on one stage: 2 × 405 billion ÷ 16 × 8,192 ÷ (8 × 494.5 TFLOP/s) = 105 ms; Forward and backward: 3 × 105 ms = 314 ms; Work of a stage: 32 × 314 ms = 10.1 s; Idle: 15 × 314 ms = 4.7 s; Step: 14.8 s, of which idle 32%
+
+**The same batch on twice as many GPUs.** With 128 pipelines each one receives 16 sequences. The working time is halved to 5.0 s, but the idle time remains 4.7 s. The step takes 9.75 s, and the GPUs are idle for 48% of it. Twice as many GPUs make training only 1.5 times as fast.
+
+> **Calculation.** The same batch on twice as many GPUs: Work of a stage: 16 × 314 ms = 5.0 s; Idle: 15 × 314 ms = 4.7 s; Step: 9.75 s, of which idle 48%; 14.78 ÷ 9.75 = 1.5 times as fast
 
 These durations are calculated, not reported. Lectures 4.1 and 4.2 gave 11.6 s for the same step. That value follows from the reported throughput of the run and therefore contains all its losses. The 14.8 s follow from an assumed rate of half the peak while a GPU computes, and from the simplest schedule. The real step was shorter, so the run waited less than this schedule would, or computed faster than we assume.
 
@@ -105,7 +112,7 @@ Smaller micro-batches would increase their number. In the example this is not po
 
 Llama 3 lost much less than this calculation predicts when it was enlarged. Its throughput for each GPU decreased from 430 [Grattafiori et al. 2024, Table 4] to 400 TFLOP/s [Grattafiori et al. 2024, Table 4] when the number of GPUs was doubled, and the authors attribute the decrease to the smaller batch for each pipeline [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. The run therefore used a better schedule, which is the subject of §2.
 
-At a fixed batch, more copies of the model leave fewer micro-batches for each pipeline, and the idle share increases. Calculate it before adding GPUs.
+**To remember.** At a fixed batch, more copies of the model leave fewer micro-batches for each pipeline, and the idle share increases. Calculate it before adding GPUs.
 
 ### The order of the passes and the stored activations
 
@@ -120,13 +127,19 @@ In the schedule of GPipe, an early system, all forward passes are performed firs
 
 The first stage stores the most, because the backward pass reaches it last. This has a consequence that is easily overlooked. With $p_{\mathrm{pp}}$ stages, the first one holds the activations of $p_{\mathrm{pp}}$ micro-batches, but only for its own layers, a fraction $1/p_{\mathrm{pp}}$ of the model. Together these are the activations of all layers for one micro-batch, whatever the number of stages [Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.3 Pipeline Parallelism’]. More stages divide the weights, but they do not reduce the activations on the first stage.
 
-**The running example.** By the estimate of Lecture 1.1 §3, one layer produces 570 MB of activations for one sequence on each of the eight GPUs of a stage, if sequence parallelism divides them completely. A stage has about eight layers. With alternating passes the first stage holds 16 micro-batches, or 73 GB on each GPU. With all forward passes first it would hold 146 GB.Activations of the first stage \| One layer, one sequence, on each GPU: 34 × 8,192 × 16,384 ÷ 8 = 570 MB \| One stage of 8 layers: 8 × 570 MB = 4.6 GB \| First stage, alternating passes: 16 × 4.56 GB = 73 GB \| All forward passes first: 32 × 4.56 GB = 146 GB The activations of the last stage occupy less than 5 GB. Together with the weights and the sum of the gradients, the first stage would need 92 GB on each GPU, more than the 80 GB of an H100. The optimiser state is divided over the 64 pipelines and adds less than 1 GB.Memory of a GPU in the first stage \| Weights: 405 billion ÷ 128 × 2 bytes = 6.3 GB \| Sum of the gradients, 4 bytes: 12.7 GB \| Activations: 73 GB \| Together: 92 GB
+**The running example.** By the estimate of Lecture 1.1 §3, one layer produces 570 MB of activations for one sequence on each of the eight GPUs of a stage, if sequence parallelism divides them completely. A stage has about eight layers. With alternating passes the first stage holds 16 micro-batches, or 73 GB on each GPU. With all forward passes first it would hold 146 GB. The activations of the last stage occupy less than 5 GB. Together with the weights and the sum of the gradients, the first stage would need 92 GB on each GPU, more than the 80 GB of an H100. The optimiser state is divided over the 64 pipelines and adds less than 1 GB.
 
-By this estimate, even alternating passes do not fit. Llama 3 was nevertheless trained without recomputation of activations [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’], so at least one assumption of the estimate does not hold for this run. We cannot determine which one, because the report does not state how much memory the activations occupied. It mentions that tensors were released as early as possible, and the 34 bytes were counted for an older design of the layer. The first server may also have stored fewer micro-batches than the usual schedule. If there were considerably fewer, it would have been idle for longer. Another assumption makes the estimate rather too low: the division by eight presupposes sequence parallelism, which the report does not mention. Without it, the activations would be about three times as large (see Lecture 4.2 §2), and the first stage would need 242 GB.The first stage without sequence parallelism \| Bytes for each token and number of the width: 24 ÷ 8 + 10 = 13, in place of 34 ÷ 8 = 4.25 \| Activations: 13 × 8,192 × 16,384 × 8 layers × 16 micro-batches = 223 GB \| With weights and gradients: 242 GB
+> **Calculation.** Activations of the first stage: One layer, one sequence, on each GPU: 34 × 8,192 × 16,384 ÷ 8 = 570 MB; One stage of 8 layers: 8 × 570 MB = 4.6 GB; First stage, alternating passes: 16 × 4.56 GB = 73 GB; All forward passes first: 32 × 4.56 GB = 146 GB
+
+> **Calculation.** Memory of a GPU in the first stage: Weights: 405 billion ÷ 128 × 2 bytes = 6.3 GB; Sum of the gradients, 4 bytes: 12.7 GB; Activations: 73 GB; Together: 92 GB
+
+By this estimate, even alternating passes do not fit. Llama 3 was nevertheless trained without recomputation of activations [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’], so at least one assumption of the estimate does not hold for this run. We cannot determine which one, because the report does not state how much memory the activations occupied. It mentions that tensors were released as early as possible, and the 34 bytes were counted for an older design of the layer. The first server may also have stored fewer micro-batches than the usual schedule. If there were considerably fewer, it would have been idle for longer. Another assumption makes the estimate rather too low: the division by eight presupposes sequence parallelism, which the report does not mention. Without it, the activations would be about three times as large (see Lecture 4.2 §2), and the first stage would need 242 GB.
+
+> **Calculation.** The first stage without sequence parallelism: Bytes for each token and number of the width: 24 ÷ 8 + 10 = 13, in place of 34 ÷ 8 = 4.25; Activations: 13 × 8,192 × 16,384 × 8 layers × 16 micro-batches = 223 GB; With weights and gradients: 242 GB
 
 Three kinds of numbers should therefore be kept apart in this example. The configuration, the throughput, and the training without recomputation are published. The number of micro-batches and the compute rate are our assumptions, and the durations and idle shares are calculated from them. The number of chunks in §2 is inferred. The memory of 92 GB is doubtful, because it contradicts the published run. It shows only which quantity to examine: on the first stage, activations can need many times the memory of the weights.
 
-Alternate forward and backward passes: the idle time stays the same, and fewer activations are stored. The first stage still needs memory for the activations of the whole model for one micro-batch, however many stages there are.
+**To remember.** Alternate forward and backward passes: the idle time stays the same, and fewer activations are stored. The first stage still needs memory for the activations of the whole model for one micro-batch, however many stages there are.
 
 Pipelines that do not wait for the update
 
@@ -134,7 +147,7 @@ The idle time exists only because the pipeline is emptied before every update of
 
 A preprint of 2026 reports that the consequences depend on the optimiser. With gradients that are late by one step, AdamW degraded severely, whereas Muon tolerated the delay [Zmushko et al. 2026, Abstract] (on Muon, see Lecture 3.6 §5). The comparison used models with 135 and 360 million parameters [Zmushko et al. 2026, Table 1], and larger mixtures of experts with 2 and 10 billion [Zmushko et al. 2026, Section 5 Large Scale Experiments] were trained with Muon only. Whether the result holds for a frontier model is open.
 
-Without a flush there is no idle time at the ends of a step, but the optimisation is no longer the same.
+**To remember.** Without a flush there is no idle time at the ends of a step, but the optimisation is no longer the same.
 
 ## 2. Several chunks on each device
 
@@ -156,9 +169,11 @@ $$
 
 A device thus waits as if there were $v$ times as many micro-batches, although the batch has not changed.
 
-With eight chunks, the idle time of the running example decreases from 4.7 s to 0.6 s, and the step from 14.8 to 10.7 s. The idle share is 5.5%.Eight chunks in the running example \| Idle: 4.72 s ÷ 8 = 0.59 s \| Step: 10.06 + 0.59 = 10.65 s, of which idle 5.5%
+With eight chunks, the idle time of the running example decreases from 4.7 s to 0.6 s, and the step from 14.8 to 10.7 s. The idle share is 5.5%.
 
-With *v* chunks on each device, the idle time is divided by *v*, at the same batch and the same number of devices.
+> **Calculation.** Eight chunks in the running example: Idle: 4.72 s ÷ 8 = 0.59 s; Step: 10.06 + 0.59 = 10.65 s, of which idle 5.5%
+
+**To remember.** With *v* chunks on each device, the idle time is divided by *v*, at the same batch and the same number of devices.
 
 ### The price in messages and memory
 
@@ -166,15 +181,19 @@ With *v* chunks on each device, the idle time is divided by *v*, at the same bat
 
 A message contains one vector for each token, or tokens × width [Narayanan et al. 2021, 3.2. Tensor and Pipeline Model Parallelism] numbers. In a stage of eight GPUs that divide every layer, all eight hold the same vectors at the boundary. If each GPU sent all of them, the same data would cross the network eight times. In Megatron-LM each GPU therefore sends only an eighth [Narayanan et al. 2021, 4.1. Communication Optimizations], and the receiving server reassembles the parts over its fast internal links.
 
-**The running example.** A message for one sequence contains 268 MB, or 34 MB for each GPU, which take 0.67 ms at 50 GB/s. The forward pass of a stage with eight layers takes 105 ms, and the message adds 0.6% to it. The forward pass of a chunk with one layer takes 13 ms, and the message adds 5%. If every GPU sent all the data, it would be 41%.One message between two stages \| 8,192 × 16,384 × 2 bytes = 268 MB \| Divided among 8 GPUs: 33.6 MB, ÷ 50 GB/s = 0.67 ms \| Forward pass of a stage: 105 ms, so 0.6% \| Forward pass of a chunk: 105 ÷ 8 = 13 ms, so 5% \| Without the division: 5.4 ms, or 41% of a chunk
+**The running example.** A message for one sequence contains 268 MB, or 34 MB for each GPU, which take 0.67 ms at 50 GB/s. The forward pass of a stage with eight layers takes 105 ms, and the message adds 0.6% to it. The forward pass of a chunk with one layer takes 13 ms, and the message adds 5%. If every GPU sent all the data, it would be 41%.
+
+> **Calculation.** One message between two stages: 8,192 × 16,384 × 2 bytes = 268 MB; Divided among 8 GPUs: 33.6 MB, ÷ 50 GB/s = 0.67 ms; Forward pass of a stage: 105 ms, so 0.6%; Forward pass of a chunk: 105 ÷ 8 = 13 ms, so 5%; Without the division: 5.4 ms, or 41% of a chunk
 
 If a message is sent while the device computes another micro-batch, it costs no additional time. Llama 3 used such asynchronous messages, which considerably accelerated training [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. A small remainder cannot be hidden: while the pipeline fills and empties, the next device is waiting for exactly this message.
 
-**Memory.** Before the first backward pass arrives, the first device has started forward passes on all its chunks. It therefore stores more than with one chunk, by the factor $1 + (p_{\mathrm{pp}}-1)/(p_{\mathrm{pp}}\,v)$ [Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.3 Pipeline Parallelism’]. In the small example the factor is 1 + 3 ÷ (4 × 2) = 1.375, so the device stores the equivalent of 5.5 micro-batches in place of 4. The factor is largest for two chunks and decreases with every further one, because the additional activations belong to thinner chunks. With 16 stages it is 1.47 for two chunks and 1.12 for eight.Activations with several chunks \| 2 chunks: 1 + 15 ÷ (16 × 2) = 1.47 times \| 8 chunks: 1 + 15 ÷ (16 × 8) = 1.12 times, or 82 GB \| With weights and gradients: 101 GB For the running example this would be 82 GB on each GPU of the first server, and 101 GB with weights and gradients, again more than the GPU has. The idle share of 5.5% presupposes the usual interleaved schedule, and with it these 82 GB. Whether the run had both cannot be determined from the report. With the same placement and an undivided backward pass, an order that stores considerably less would wait longer. The reported throughput, discussed below, is compatible with a small idle share.
+**Memory.** Before the first backward pass arrives, the first device has started forward passes on all its chunks. It therefore stores more than with one chunk, by the factor $1 + (p_{\mathrm{pp}}-1)/(p_{\mathrm{pp}}\,v)$ [Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.3 Pipeline Parallelism’]. In the small example the factor is 1 + 3 ÷ (4 × 2) = 1.375, so the device stores the equivalent of 5.5 micro-batches in place of 4. The factor is largest for two chunks and decreases with every further one, because the additional activations belong to thinner chunks. With 16 stages it is 1.47 for two chunks and 1.12 for eight. For the running example this would be 82 GB on each GPU of the first server, and 101 GB with weights and gradients, again more than the GPU has. The idle share of 5.5% presupposes the usual interleaved schedule, and with it these 82 GB. Whether the run had both cannot be determined from the report. With the same placement and an undivided backward pass, an order that stores considerably less would wait longer. The reported throughput, discussed below, is compatible with a small idle share.
+
+> **Calculation.** Activations with several chunks: 2 chunks: 1 + 15 ÷ (16 × 2) = 1.47 times; 8 chunks: 1 + 15 ÷ (16 × 8) = 1.12 times, or 82 GB; With weights and gradients: 101 GB
 
 Beyond two chunks, each further one reduces the memory. Their number is therefore limited by the number of layers and by the messages. A recent guide to Megatron-Core recommends a value in the middle of the possible range [Yan et al. 2026a, 9.1. A Systematic Optimization Workflow, ‘Guideline 3: Use Pipeline Parallelism (PP) for…].
 
-More chunks multiply the messages. Compare the time of one message with the time of one chunk, and send while other work is computed.
+**To remember.** More chunks multiply the messages. Compare the time of one message with the time of one chunk, and send while other work is computed.
 
 Buffers for received data
 
@@ -182,21 +201,25 @@ A program can also lose memory through the way it receives messages. Each messag
 
 The developers calculated the difference for four devices with four chunks each and 64 micro-batches. The buffers of one device required 28 GiB [Closing the Gaps in PyTorch Pipeline Parallelism: CUDA Graph, 2A. Receive buffers: allocate when needed, not up front] before the change and 1.04 GiB [Closing the Gaps in PyTorch Pipeline Parallelism: CUDA Graph, 2A. Receive buffers: allocate when needed, not up front] after it. These values follow from an analysis of the schedule and were not measured.
 
-Include the receive buffers in the memory estimate, and check when the program allocates them.
+**To remember.** Include the receive buffers in the memory estimate, and check when the program allocates them.
 
 ### The schedule of Llama 3
 
 The report on Llama 3 states that an interleaved schedule with $V$ chunks was used [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’], but not the value of $V$. Two statements in it allow an inference.
 
-**From the layers.** To balance the stages, one layer was removed from the first and one from the last stage, after which the first chunk held only the embedding, and the last one only the output layer and the loss [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. A normal chunk therefore consisted of a single layer. With 126 layers and these two special chunks there are 128 chunks, which is eight for each of the 16 servers.Chunks in the report on Llama 3 \| Layers: 126 \| Chunks without a layer: 1 (embedding) + 1 (output layer) \| (126 + 2) ÷ 16 servers = 8 chunks on each
+**From the layers.** To balance the stages, one layer was removed from the first and one from the last stage, after which the first chunk held only the embedding, and the last one only the output layer and the loss [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. A normal chunk therefore consisted of a single layer. With 126 layers and these two special chunks there are 128 chunks, which is eight for each of the 16 servers.
 
-**From the throughput.** On twice as many GPUs, training became 1.86 times as fast by the reported rates. The formula predicts 1.52 times for one chunk, 1.81 for four, and 1.90 for eight.Reported and calculated speed-up from 8,192 to 16,384 GPUs \| Reported: 2 × 400 ÷ 430 = 1.86 times \| One chunk: (32 + 15) ÷ (16 + 15) = 1.52 times \| Four chunks: (128 + 15) ÷ (64 + 15) = 1.81 times \| Eight chunks: (256 + 15) ÷ (128 + 15) = 1.90 times \| Rate while working, one chunk: 430 ÷ 0.68 = 632 and 400 ÷ 0.52 = 775 TFLOP/s \| Eight chunks: 430 ÷ 0.945 = 455 and 400 ÷ 0.895 = 447 One chunk can be excluded, whereas four and eight are both close to the report. The remaining difference may have other causes, such as the exchange between more pipelines.
+> **Calculation.** Chunks in the report on Llama 3: Layers: 126; Chunks without a layer: 1 (embedding) + 1 (output layer); (126 + 2) ÷ 16 servers = 8 chunks on each
+
+**From the throughput.** On twice as many GPUs, training became 1.86 times as fast by the reported rates. The formula predicts 1.52 times for one chunk, 1.81 for four, and 1.90 for eight. One chunk can be excluded, whereas four and eight are both close to the report. The remaining difference may have other causes, such as the exchange between more pipelines.
+
+> **Calculation.** Reported and calculated speed-up from 8,192 to 16,384 GPUs: Reported: 2 × 400 ÷ 430 = 1.86 times; One chunk: (32 + 15) ÷ (16 + 15) = 1.52 times; Four chunks: (128 + 15) ÷ (64 + 15) = 1.81 times; Eight chunks: (256 + 15) ÷ (128 + 15) = 1.90 times; Rate while working, one chunk: 430 ÷ 0.68 = 632 and 400 ÷ 0.52 = 775 TFLOP/s; Eight chunks: 430 ÷ 0.945 = 455 and 400 ÷ 0.895 = 447
 
 The first argument leads to eight chunks, and the second is compatible with this number. Both remain inferences. The second depends on our assumption of one sequence in each micro-batch, and the schedule of Llama 3 also differs in a detail. The usual interleaved schedule requires that the number of micro-batches is a multiple of the number of stages [Narayanan et al. 2021, 2.2. Pipeline Model Parallelism, ‘2.2.2. Schedule with Interleaved Stages’]. Llama 3 made it adjustable how many micro-batches a server processes in succession on one chunk. A step can then have fewer micro-batches than stages, or a chunk can process more in succession to hide the messages [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’].
 
 The second argument can be applied to other reports. A single measured throughput contains many unknown losses. Two configurations of the same run share most of them, and the ratio shows the loss that changed.
 
-Two configurations of the same run reveal more than one. Their ratio removes the losses that they share.
+**To remember.** Two configurations of the same run reveal more than one. Their ratio removes the losses that they share.
 
 Measured gains of interleaving
 
@@ -206,7 +229,7 @@ The gain depends on the size of the batch and on the way in which messages are s
 
 *TorchTitan, 2024.* On Llama 3.1 405B and 512 GPUs with 16 stages [Liang et al. 2024, Table 4], interleaving increased the throughput by 30%, and the memory for each GPU from 78.0 to 80.3 GiB [Liang et al. 2024, Table 4]. The number of chunks is not stated. Activations were recomputed, so the memory is not comparable with the factor in the text.
 
-Interleaving pays when there are few micro-batches for each stage. With many, the messages can cost more than the waiting.
+**To remember.** Interleaving pays when there are few micro-batches for each stage. With many, the messages can cost more than the waiting.
 
 ## 3. Dividing the backward pass
 
@@ -223,13 +246,15 @@ The backward pass of a layer consists of two computations [Qi et al. 2023, Secti
 
 Programs normally compute both together. In a pipeline the preceding stage then waits for the weight gradients of its successor, although it does not need them [Qi et al. 2023, Section 1 Introduction]. The authors of the Zero Bubble schedules separated the two. The passes of the input gradients still have to follow one another from stage to stage, but the weight gradients can be computed at any later moment on the same stage, and thus fill its idle time [Qi et al. 2023, Section 2 Handcrafted pipeline schedules].
 
-Only the input gradient is urgent. The weight gradient can wait until the end of the step.
+**To remember.** Only the input gradient is urgent. The weight gradient can wait until the end of the step.
 
 ### Filling the gaps
 
 We return to the small example and divide the backward pass of two ticks into one tick for the input gradient and one for the weight gradient. Two schedules use this freedom.
 
-**The same memory: ZB-H1.** Stage 4 computes the input gradient of micro-batch 1 in tick 5, and stage 3 can continue in tick 6, one tick earlier than before. The first gradient reaches stage 1 after tick 7 and not after tick 10, so stage 1 waits for three ticks in place of six. Near the end of the step, the postponed weight gradients occupy the ticks in which the stages would otherwise wait. The step ends after 27 ticks in place of 33. Stage 1 is idle for 3 ticks, a third of the previous idle time [Qi et al. 2023, Section 2.1 Memory efficient schedule], and still stores at most four micro-batches.Idle time with a divided backward pass, in ticks \| First stage, same memory (ZB-H1): 27 − 24 = 3, or 3 ÷ 27 = 11% \| Alternating passes: 33 − 24 = 9 \| 3 ÷ 9 = one third
+**The same memory: ZB-H1.** Stage 4 computes the input gradient of micro-batch 1 in tick 5, and stage 3 can continue in tick 6, one tick earlier than before. The first gradient reaches stage 1 after tick 7 and not after tick 10, so stage 1 waits for three ticks in place of six. Near the end of the step, the postponed weight gradients occupy the ticks in which the stages would otherwise wait. The step ends after 27 ticks in place of 33. Stage 1 is idle for 3 ticks, a third of the previous idle time [Qi et al. 2023, Section 2.1 Memory efficient schedule], and still stores at most four micro-batches.
+
+> **Calculation.** Idle time with a divided backward pass, in ticks: First stage, same memory (ZB-H1): 27 − 24 = 3, or 3 ÷ 27 = 11%; Alternating passes: 33 − 24 = 9; 3 ÷ 9 = one third
 
 **More memory: ZB-H2.** The remaining gap of stage 1 lies between its fourth forward pass and the first gradient. It can be filled with three more forward passes. Stage 1 then works without interruption for 24 ticks, but it stores seven micro-batches in place of four. In general, a schedule without idle time requires more memory than 1F1B and a sufficient number of micro-batches [Qi et al. 2023, Section 2.2 Zero bubble schedule]. The number of stored micro-batches increases from $p_{\mathrm{pp}}$ to $2p_{\mathrm{pp}}-1$ [Qi et al. 2023, Section 2.3 Quantitative analyses].
 
@@ -237,7 +262,7 @@ Figure 2 compares the schedules described so far for the same work.
 
 **Figure 2.** The same work under four schedules: four accelerators, eight micro-batches, and a common time axis in ticks. The first accelerator is occupied for 33 ticks with alternating passes, for 28.5 with two chunks, for 27 with a divided backward pass, and for 24, without any waiting, if it may store seven micro-batches. *Try:* let the first micro-batch take five times as long as the others. All four schedules then wait much longer (§6). *Simplified:* our simulation. Forward pass, input gradient, and weight gradient take one tick each, and messages take no time.
 
-A divided backward pass reduces the idle time to a third at equal memory, and to zero with nearly twice the memory, if all three passes take equally long.
+**To remember.** A divided backward pass reduces the idle time to a third at equal memory, and to zero with nearly twice the memory, if all three passes take equally long.
 
 ### Two conditions
 
@@ -249,7 +274,7 @@ The name Zero Bubble describes the schedule under two assumptions, which a real 
 
 Their solution is to update first and to check afterwards [Qi et al. 2023, Section 4 Bypassing optimizer synchronizations]. Each stage updates its weights with the information that has arrived so far. The complete result follows during the next step, and if it shows that the update was wrong, the update is reversed and repeated. This validation after the update assumes that such corrections are rare [Qi et al. 2023, Section 4 Bypassing optimizer synchronizations]. Without it, the schedule with twice the memory was about 8% slower [Qi et al. 2023, Appendix E Ablation study on optimizer post-validation strategy].
 
-“Zero” idle time requires pass times that fit together and an update without a common wait. Ask for both when a schedule claims it.
+**To remember.** “Zero” idle time requires pass times that fit together and an update without a common wait. Ask for both when a schedule claims it.
 
 Work and memory of the three passes
 
@@ -271,11 +296,13 @@ With $p_{\mathrm{pp}}$ stages, and times $T_F$, $T_B$, and $T_W$ for the forward
 | ZB-H1    | $(p_{\mathrm{pp}}-1)(T_F+T_B-T_W)$                             | $p_{\mathrm{pp}}$              |
 | ZB-H2    | $(p_{\mathrm{pp}}-1)(T_F+T_B-2T_W)$                             | $2p_{\mathrm{pp}}-1$              |
 
-ZB-H2 is free of idle time only if $2T_W \ge T_F+T_B$. With the measured times, eight stages wait for 322, 191, and 126 ms in each step.Gaps with measured pass times, 8 stages \| Alternating passes: 7 × (18.5 + 18.1 + 9.3) = 322 ms \| ZB-H1: 7 × (18.5 + 18.1 − 9.3) = 191 ms \| ZB-H2: 7 × (18.5 + 18.1 − 2 × 9.3) = 126 ms, and not 0
+ZB-H2 is free of idle time only if $2T_W \ge T_F+T_B$. With the measured times, eight stages wait for 322, 191, and 126 ms in each step.
+
+> **Calculation.** Gaps with measured pass times, 8 stages: Alternating passes: 7 × (18.5 + 18.1 + 9.3) = 322 ms; ZB-H1: 7 × (18.5 + 18.1 − 9.3) = 191 ms; ZB-H2: 7 × (18.5 + 18.1 − 2 × 9.3) = 126 ms, and not 0
 
 After the input gradient has been computed, a part of the activations can be released [Qi et al. 2023, Section 2.3 Quantitative analyses]. By the count above it is small, because the weight gradient needs nearly as much as the input gradient, apart from the attention scores.
 
-Measure the three pass times before choosing one of these schedules. Short weight gradients fill only a part of the gaps.
+**To remember.** Measure the three pass times before choosing one of these schedules. Short weight gradients fill only a part of the gaps.
 
 Measured gains of Zero Bubble schedules
 
@@ -285,7 +312,7 @@ The authors tested their schedules on up to 32 A100 GPUs in four servers [Qi et 
 - Compared with an interleaved schedule, the variant with equal memory was about as fast on 8 GPUs and clearly faster over several servers [Qi et al. 2023, Section 5.2 Main results], where the additional messages of interleaving cost more.
 - With no more micro-batches than stages, the gains were 20 to 30% at similar memory [Qi et al. 2023, Section 5.2 Main results].
 
-The gain is largest where micro-batches are few or links slow. It was measured on small clusters by the authors of the method.
+**To remember.** The gain is largest where micro-batches are few or links slow. It was measured on small clusters by the authors of the method.
 
 #### Schedules found by search (research level)
 
@@ -304,7 +331,7 @@ The program follows a simple rule. It inserts a weight gradient whenever a gap i
 
 At equal memory, the search found nothing better than the manual schedule in this case. With twice the memory it was much better than ZB-H2. The authors regard twice the memory of 1F1B as a good limit if the forward pass and the input gradient take about equally long and messages are fast [Qi et al. 2023, Section 5.4 Memory limit], and state that beyond it the cost exceeds the gain [Qi et al. 2023, Section 5.4 Memory limit].
 
-A search helps when the memory allows more micro-batches than 1F1B stores. At equal memory, the simple rule can already be as good.
+**To remember.** A search helps when the memory allows more micro-batches than 1F1B stores. At equal memory, the simple rule can already be as good.
 
 ## 4. Schedules for a memory limit
 
@@ -325,7 +352,7 @@ The memory of a stage can be read from a timeline. Consider micro-batch 5 in the
 
 A study of 2024 states this as a general rule. For schedules that repeat the same pattern for every micro-batch, the time between the forward pass and the end of the backward pass determines the peak memory [Qi et al. 2024, Abstract]: it is at most this time, divided by the interval between two micro-batches and rounded up [Qi et al. 2024, Section 2.2 Calculating the Peak Memory], multiplied by the activations of one micro-batch.
 
-Micro-batches in memory = time for which activations are kept ÷ time between two micro-batches. A stage that waits longer for its gradients stores more.
+**To remember.** Micro-batches in memory = time for which activations are kept ÷ time between two micro-batches. A stage that waits longer for its gradients stores more.
 
 ### Early and late layers on one device
 
@@ -337,7 +364,7 @@ Chunk 1 waits longest for its gradient, and chunk 8 not at all. The pair on the 
 
 Combined with a divided backward pass, this placement needs no idle time at the peak memory of 1F1B, if all passes take equally long [Qi et al. 2023, Section 6 Memory efficient zero bubble schedule], and the memory is the same on all devices [Qi et al. 2023, Section 6 Memory efficient zero bubble schedule]. The price is twice as many messages as in 1F1B, which the authors of the second study consider negligible [Qi et al. 2024, Section 1 Introduction].
 
-Place an early and a late group of layers on the same device. The memory is then balanced, and the freed space can be used to remove idle time.
+**To remember.** Place an early and a late group of layers on the same device. The memory is then balanced, and the freed space can be used to remove idle time.
 
 ### Idle time against memory
 
@@ -347,7 +374,7 @@ The ideas can now be compared. Figure 3 shows six schedules, their idle share, c
 
 For larger models, the authors of Zero Bubble calculated for their V-shaped schedule an idle share that is comparable to that of ZB-H2, with only half the memory [Qi et al. 2023, Section 6.2 Schedule efficiency]. Even so, the schedule that waits least may not fit, so the available memory decides. The authors of the V-shaped schedules demonstrated this with a model of 98.5 billion parameters on 40 GPUs. For each schedule they searched for the best combination of stages, tensor parallelism, and size of the micro-batches. With short sequences, and therefore enough memory, the schedule without idle time was the fastest. With longer sequences a schedule that needs only half the memory was faster, although it has some idle time [Qi et al. 2024, Section 4.4 Combining with Existing Techniques]. The saved memory allowed a better configuration.
 
-Compare schedules at the same memory. If memory is scarce, a schedule with more idle time can be the faster one.
+**To remember.** Compare schedules at the same memory. If memory is scarce, a schedule with more idle time can be the faster one.
 
 Three V-shaped schedules
 
@@ -362,7 +389,7 @@ Within the V shape, the distance between the passes can be chosen, which gives s
 
 For few devices the savings are smaller. With $d$ devices the exact peaks of V-Min and V-Half are $\lceil (d+2)/3 \rceil$ and $\lceil (d+1)/2 \rceil$ micro-batches [Qi et al. 2024, Section 3.2 V-Shape Pipeline Schedules], where 1F1B stores $d$. With 8 devices these are 4 and 5 of 8, and with 16 devices 6 and 9 of 16.
 
-Half the memory of 1F1B costs about half its idle time in this family. The savings are smaller in short pipelines.
+**To remember.** Half the memory of 1F1B costs about half its idle time in this family. The savings are smaller in short pipelines.
 
 Measured gains of V-shaped schedules
 
@@ -376,7 +403,7 @@ The study compared the schedules on up to 40 A100 GPUs. In pure pipelines the ga
 
 The configurations in a row differ in the number of stages and in the tensor parallelism, so the table compares complete configurations and not only schedules.
 
-The gain is largest where 1F1B runs out of memory and has to recompute.
+**To remember.** The gain is largest where 1F1B runs out of memory and has to recompute.
 
 ### Other ways to save activations
 
@@ -388,7 +415,7 @@ If no order of the passes is sufficient, the activations themselves can be reduc
 
 These methods can be combined with every schedule. They cost computation, transfers, or complexity, whereas a different order of the passes costs mainly messages.
 
-First choose an order that balances the memory, then recompute or move only what still does not fit, beginning with the first stages.
+**To remember.** First choose an order that balances the memory, then recompute or move only what still does not fit, beginning with the first stages.
 
 #### Schedules under unequal pass times (research level)
 
@@ -396,7 +423,7 @@ The three V-shaped schedules behave differently when the forward pass, the input
 
 For V-Half the authors give the condition under which no gap repeats: $T_W+2T_B \ge 2T_F$ and $T_W+2T_F \ge 2T_B$ [Qi et al. 2024, E.1 Existence of Repeating Bubbles, ‘For most real cases, V-Half is enough to guarantee t…]. The measured times of §3 satisfy it, since 9.3 + 2 × 18.1 = 45.5 exceeds 37.0, and 9.3 + 2 × 18.5 = 46.3 exceeds 36.2. They consider it satisfied in most real cases. They also show that a schedule whose idle time stays bounded for arbitrary pass times needs at least the peak memory of 1F1B on the first device [Qi et al. 2024, E.1 Existence of Repeating Bubbles, ‘If there are no repeating bubbles in a schedule for…]. A schedule with less memory therefore relies on an assumption about the pass times, although in practice it is usually a safe one.
 
-Below the memory of 1F1B, every schedule depends on the ratio of the pass times. Test the condition with measured values.
+**To remember.** Below the memory of 1F1B, every schedule depends on the ratio of the pass times. Test the condition with measured values.
 
 ## 5. Pipelines for mixtures of experts
 
@@ -410,7 +437,7 @@ The experts of a layer are usually distributed over several accelerators. Each t
 
 In such a case, a schedule without any idle time in the sense of §1 could still leave the accelerators waiting for a large part of each step. How large it is depends on what this ratio contains, which the report does not state. The remedy is the same as in Lecture 1.3 §5: other work is computed during the exchange. A single micro-batch offers little such work, because each layer needs the result of the preceding exchange. A pipeline has more, since several micro-batches are under way at the same time. While the tokens of one micro-batch are exchanged, the device can compute attention or experts for another.
 
-For models with experts, estimate the exchange between experts before the idle time of the pipeline. The schedule has to hide the larger of the two.
+**To remember.** For models with experts, estimate the exchange between experts before the idle time of the pipeline. The schedule has to hide the larger of the two.
 
 ### Two solutions
 
@@ -424,7 +451,7 @@ The many messages of the interleaved schedule are hidden with the idea of §3. T
 
 The two solutions pay with different resources. DualPipe needs memory for weights, and interleaving needs memory for activations and more messages. Megatron-Core contains an interleaved schedule with overlap. Its authors compared it with DualPipeV, a variant of DualPipe that needs no second copy of the weights, and report that the interleaved one is faster with many chunks, and that the difference decreases with many stages and micro-batches [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…]. They do not publish the measured times, and DualPipe itself was not part of the comparison.
 
-Both solutions compute one micro-batch while another one communicates. The choice depends on whether memory for a second copy of the weights is available.
+**To remember.** Both solutions compute one micro-batch while another one communicates. The choice depends on whether memory for a second copy of the weights is available.
 
 The idle time of DualPipe
 
@@ -436,11 +463,13 @@ The report on DeepSeek-V3 also compares the idle time and the memory of three sc
 | Zero Bubble, equal memory | $(p_{\mathrm{pp}}-1)(T_F+T_B-T_W)$   |       1 |              $p_{\mathrm{pp}}$ |
 | DualPipe                  | $(p_{\mathrm{pp}}/2-1)(T_{F\&B}+T_B-2T_W)$   |       2 |              $p_{\mathrm{pp}}+1$ |
 
-With 16 stages, equal pass times of 1, and a pair that takes as long as its parts, the idle times are 45, 15, and 14.Bubbles for 16 stages, with equal pass times of 1 \| Alternating passes: 15 × 3 = 45 \| ZB-H1: 15 × (1 + 1 − 1) = 15 \| DualPipe, if a pair takes 3: (8 − 1) × (3 + 1 − 2) = 14 \| With the pass times of §3, ZB-H1: 15 × (18.5 + 18.1 − 9.3) = 409 ms \| DualPipe, if a pair takes 45.9 ms: 7 × (45.9 + 18.1 − 2 × 9.3) = 317 ms The authors state that DualPipe reduces the idle time significantly compared with both [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’]. By this calculation that is true for 1F1B, but hardly for the simpler Zero Bubble schedule. DualPipe has a clear advantage over the latter if the combined pass is shorter than its two parts, which is the purpose of the overlap, or if the weight gradients are short. With the pass times of §3 it would wait 22% less, even without a shorter combined pass. The report contains no measured comparison.
+With 16 stages, equal pass times of 1, and a pair that takes as long as its parts, the idle times are 45, 15, and 14. The authors state that DualPipe reduces the idle time significantly compared with both [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework, ‘3.2.1 DualPipe and Computation-Communication Overlap’]. By this calculation that is true for 1F1B, but hardly for the simpler Zero Bubble schedule. DualPipe has a clear advantage over the latter if the combined pass is shorter than its two parts, which is the purpose of the overlap, or if the weight gradients are short. With the pass times of §3 it would wait 22% less, even without a shorter combined pass. The report contains no measured comparison.
+
+> **Calculation.** Bubbles for 16 stages, with equal pass times of 1: Alternating passes: 15 × 3 = 45; ZB-H1: 15 × (1 + 1 − 1) = 15; DualPipe, if a pair takes 3: (8 − 1) × (3 + 1 − 2) = 14; With the pass times of §3, ZB-H1: 15 × (18.5 + 18.1 − 9.3) = 409 ms; DualPipe, if a pair takes 45.9 ms: 7 × (45.9 + 18.1 − 2 × 9.3) = 317 ms
 
 **Predecessors and a variant.** The idea of two directions is older. In Chimera the two pipelines fill each other’s idle time [Liu et al. 2023a, 2.2. Synchronous Pipeline Parallelism], also at the price of a second copy of the weights [Liu et al. 2023a, 2.2. Synchronous Pipeline Parallelism]. Hanayo avoids the copy by letting one pipeline change its direction [Liu et al. 2023a, 3.2. Transforming into Wave-like Pipelines]. DualPipe has a variant without the copy as well, DualPipeV, a V-shaped schedule derived from it [DeepSeek-AI 2025, DualPipe repository, DualPipeV]. Its devices hold two different stages, as in §4.
 
-The main purpose of DualPipe is to hide the exchange between experts. Its idle time is similar to that of ZB-H1 if all passes take equally long and the overlap saves nothing, and smaller if the overlap saves time or the weight gradients are short.
+**To remember.** The main purpose of DualPipe is to hide the exchange between experts. Its idle time is similar to that of ZB-H1 if all passes take equally long and the overlap saves nothing, and smaller if the overlap saves time or the weight gradients are short.
 
 The overlap in Megatron-Core
 
@@ -450,7 +479,7 @@ Two further measures are needed. The weight gradients are separated, so that the
 
 Together with faster programs for the exchange, 93% of it was hidden, and its exposed share of the step decreased to less than 5% [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…]. The overlap also has a cost. The programs that send the tokens occupy a part of the compute units, which reduced the efficiency of the matrix products by roughly 20% [Yan et al. 2026a, 4.2. Breaking the Communication Wall, ‘4.2.3. EP Communication Overlapping: Hiding EP Com…] in their benchmark.
 
-Overlap can hide nearly the whole exchange, but it slows the computation beside it. Compare whole steps.
+**To remember.** Overlap can hide nearly the whole exchange, but it slows the computation beside it. Compare whole steps.
 
 ### Published choices
 
@@ -465,7 +494,7 @@ Four groups that trained large mixtures of experts have described their schedule
 
 LongCat-Flash also updates the weights before the final check (§3), and its report states no idle time in theory [Team et al. 2025f, Section 5.3 Distributed Strategy for Large-scale Training]. None of the reports compares its schedule with another one on the same run. The table shows what has been used successfully, and does not show which schedule is the fastest.
 
-When you read about a schedule in a report, look for the resource that was scarce. Your own run may lack a different one.
+**To remember.** When you read about a schedule in a report, look for the resource that was scarce. Your own run may lack a different one.
 
 #### A pipeline over a slow link (research level)
 
@@ -475,7 +504,7 @@ Meta compared two of its own schedules for this case. DoraPP is an interleaved s
 
 The test used a dense model with 17 billion parameters on 64 GPUs and two stages, one on each side of a link whose bandwidth could be reduced. DoraPP was faster while the link was fast [Li et al. 2026j, Section 4.2 Pipeline Schedules]. When the link had less than about an eighth of the full bandwidth, the V-shaped schedule was faster [Li et al. 2026j, Section 4.2 Pipeline Schedules]. The study also compared the pipeline with data parallelism across the slow link. For this dense model and a large batch, data parallelism was faster by 28% on the slowest link [Li et al. 2026j, Section 3.1 Dense Models], because it crosses the link only twice in a step. With small batches the pipeline was faster [Li et al. 2026j, Section 3.1 Dense Models], and in a second model also with many experts [Li et al. 2026j, Section 3.2 MoE Models]. Lecture 4.5 §5 treats this decision.
 
-The faster schedule depends on the link. Count how often each schedule crosses the slowest one.
+**To remember.** The faster schedule depends on the link. Count how often each schedule crosses the slowest one.
 
 ## 6. Uneven stages and micro-batches
 
@@ -489,25 +518,29 @@ If one stage needs more time than the others, every micro-batch is delayed there
 
 The last stage is the usual candidate. After the last layer it multiplies the result by the output layer, which contains one vector for each entry of the vocabulary (see Lecture 2.4 §5), and computes the loss. The first stage has the embedding, but looking up a vector requires hardly any computation. The report on Llama 3 states that the output and the loss made the last stage the bottleneck [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’].
 
-**The running example.** With a vocabulary of 128,000 tokens [Grattafiori et al. 2024, Table 3] and a width of 16,384, the output layer has 2.1 billion weights. A normal layer has 3.2 billion. The matrix product of the output layer thus takes about as long as 0.65 layers. If every server held eight layers, the last one would have the work of 8.65 layers, and the whole pipeline would be about 8% slower. Without one layer it has the work of 7.65, less than the others.Weights of the output layer \| 16,384 × 128,000 = 2.1 billion \| One layer: 405 ÷ 126 = 3.2 billion \| 2.1 ÷ 3.2 = 0.65 layers \| 8 layers and the output layer: 8.65 ÷ 8 = 8% longer \| 7 layers and the output layer: 7.65
+**The running example.** With a vocabulary of 128,000 tokens [Grattafiori et al. 2024, Table 3] and a width of 16,384, the output layer has 2.1 billion weights. A normal layer has 3.2 billion. The matrix product of the output layer thus takes about as long as 0.65 layers. If every server held eight layers, the last one would have the work of 8.65 layers, and the whole pipeline would be about 8% slower. Without one layer it has the work of 7.65, less than the others.
+
+> **Calculation.** Weights of the output layer: 16,384 × 128,000 = 2.1 billion; One layer: 405 ÷ 126 = 3.2 billion; 2.1 ÷ 3.2 = 0.65 layers; 8 layers and the output layer: 8.65 ÷ 8 = 8% longer; 7 layers and the output layer: 7.65
 
 This explains why Llama 3 removed one layer from the last stage (§2). One layer was also removed from the first stage, which needs more memory for the embedding and the stored micro-batches [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. With eight chunks on each server, the 126 layers thus result from 128 places. Teams that design a model and its training together can choose the number of layers so that it suits the pipeline.
 
 In mixtures of experts the layers themselves differ, for example dense layers at the beginning and layers with experts after them. Equal numbers of layers are then a poor division. With overlap even equal work is not sufficient, because a chunk with little communication gains less from it than another. In an experiment with 128 GPUs at Alibaba, stages with equal calculated work had a bottleneck 1.14 times as slow as stages that were divided by the times measured with overlap [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 2.3.2 Variable Overlap Efficiency].
 
-The slowest stage sets the pace. Divide the layers by times measured with all overlap switched on, and count the output layer as part of a layer.
+**To remember.** The slowest stage sets the pace. Divide the layers by times measured with all overlap switched on, and count the output layer as part of a layer.
 
 ### Uneven micro-batches
 
 Micro-batches with the same number of tokens can still differ in their work. When documents are packed into sequences and a mask restricts attention to each document (see Lecture 2.5 §2), the work of attention increases with the square of the document’s length. A micro-batch with one long document can therefore take longer than one with many short documents.
 
-The effect can be seen in the small example with alternating passes. Let the first micro-batch take five times as long as each of the others. The work of a stage increases from 24 to 36 ticks, but the step from 33 to 81. Each stage is idle for 56% of the step. If the same work were divided equally, the step would take only 49.5 ticks.Ticks with one micro-batch five times as long \| Work of a stage: (5 + 7) × 3 = 36 ticks \| Step: 81 ticks \| Idle: 81 − 36 = 45, or 45 ÷ 81 = 56% \| The same work in equal parts: 36 + 3 × 4.5 = 49.5 ticks, of which 27% idle The reason is the dependence between the stages. The slow micro-batch occupies one stage after another, and while it is on one of them, the following stages have nothing to do. Figure 2 shows that the other schedules suffer in the same way.
+The effect can be seen in the small example with alternating passes. Let the first micro-batch take five times as long as each of the others. The work of a stage increases from 24 to 36 ticks, but the step from 33 to 81. Each stage is idle for 56% of the step. If the same work were divided equally, the step would take only 49.5 ticks. The reason is the dependence between the stages. The slow micro-batch occupies one stage after another, and while it is on one of them, the following stages have nothing to do. Figure 2 shows that the other schedules suffer in the same way.
+
+> **Calculation.** Ticks with one micro-batch five times as long: Work of a stage: (5 + 7) × 3 = 36 ticks; Step: 81 ticks; Idle: 81 − 36 = 45, or 45 ÷ 81 = 56%; The same work in equal parts: 36 + 3 × 4.5 = 49.5 ticks, of which 27% idle
 
 A published measurement shows the same effect. In a run with the model Hy4-preview on more than 11,000 GPUs, Tencent traced one step with micro-batches whose durations differed by more than a factor of five [Fan et al. 2026b, 3.2. Inter-MB Imbalance]. The pipeline was idle for 46% of the step [Fan et al. 2026b, 3.2. Inter-MB Imbalance], whereas a balanced schedule would have been idle for about 10% [Fan et al. 2026b, 3.2. Inter-MB Imbalance]. The software had balanced the number of tokens, but not the work of attention [Fan et al. 2026b, 3.2. Inter-MB Imbalance].
 
 The remedy concerns the data and not the schedule. Documents can be distributed so that the work of attention is similar in all micro-batches, or a long document can be divided over more GPUs (see Lecture 4.2 §3). With such a method, the same team reduced the idle share of another run, on 2,048 GPUs, from 36% to 14% [Fan et al. 2026b, 6.3. Production Speedup].
 
-One slow micro-batch delays every stage. Balance micro-batches by their work, including attention, and not by their number of tokens.
+**To remember.** One slow micro-batch delays every stage. Balance micro-batches by their work, including attention, and not by their number of tokens.
 
 ### From a measured step to the cause
 
@@ -523,19 +556,21 @@ A profile of a training step shows how long each stage was idle, but not why. Th
 
 The assignment in the table is our own summary of the mechanisms described in this lecture.
 
-Calculate the idle share first, and compare it with the measured one. A large difference indicates uneven stages or micro-batches, which a different schedule does not remove.
+**To remember.** Calculate the idle share first, and compare it with the measured one. A large difference indicates uneven stages or micro-batches, which a different schedule does not remove.
 
 Idle time in two large runs
 
 Two companies have published how the idle time of large runs was composed. Both describe their own system. Alibaba used interleaved 1F1B. For the run described here, Tencent does not name the schedule.
 
-**Alibaba, Qwen3-Next on 8,192 GPUs.** The authors analysed two runs, and this was the more favourable one. With the improved division of the stages, the pipeline was still idle for 835 ms, or 8.5% of a step [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance]. Of this, 469 ms were due to filling and emptying the pipeline, and 366 ms to stages that remained uneven [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance]. These are 4.8% and 3.7% of the step.Idle time of one run at Alibaba \| 835 ms are 8.5%, so the step takes 0.835 ÷ 0.085 = 9.8 s \| Filling and draining: 469 ms, or 4.8% \| Uneven stages: 366 ms, or 3.7% The part of the exchange between experts that the overlap did not hide took a further 8.3% [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance], and in the less favourable run 38.9% [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance]. In a third run with a trillion parameters, the better division and overlap increased the throughput by about 13% [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance], of which about 9 points were attributed to the balance of the stages [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance].
+**Alibaba, Qwen3-Next on 8,192 GPUs.** The authors analysed two runs, and this was the more favourable one. With the improved division of the stages, the pipeline was still idle for 835 ms, or 8.5% of a step [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance]. Of this, 469 ms were due to filling and emptying the pipeline, and 366 ms to stages that remained uneven [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance]. These are 4.8% and 3.7% of the step. The part of the exchange between experts that the overlap did not hide took a further 8.3% [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance], and in the less favourable run 38.9% [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance]. In a third run with a trillion parameters, the better division and overlap increased the throughput by about 13% [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance], of which about 9 points were attributed to the balance of the stages [Tessera: A Holistic Pipeline Parallelism Framework for Trill, Section 6.2 End-to-End Production Performance].
+
+> **Calculation.** Idle time of one run at Alibaba: 835 ms are 8.5%, so the step takes 0.835 ÷ 0.085 = 9.8 s; Filling and draining: 469 ms, or 4.8%; Uneven stages: 366 ms, or 3.7%
 
 **Tencent, 2,048 GPUs.** The method that balances attention reduced the idle share as described above. Throughput increased 1.25 times on average [Fan et al. 2026b, 6.3. Production Speedup] compared with the scheduler of Megatron-Core.
 
 The two results cannot be added or ranked, because the models, the data, and the clusters differ.
 
-In both cases the gain came mainly from better balance, and neither company reports a change of the schedule.
+**To remember.** In both cases the gain came mainly from better balance, and neither company reports a change of the schedule.
 
 ## 7. Choosing a schedule
 
@@ -559,7 +594,7 @@ The following order begins with the decisions that have the largest effect and n
 
 For mixtures of experts, the exchange between experts comes before step 3. It determines whether a schedule with overlap is required, and this limits the further choice (§5). Lecture 4.5 combines the number of stages with all other decisions.
 
-Begin with the simplest schedule and its calculated idle share. Add a more complicated one only for a limit that you have identified.
+**To remember.** Begin with the simplest schedule and its calculated idle share. Add a more complicated one only for a limit that you have identified.
 
 ## 8. Summary
 
@@ -635,7 +670,7 @@ Answers
 
 General statements without a coloured underline are common knowledge in the field or our own conclusions.
 
-The formula for the idle time holds for even stages and micro-batches. For the gain of a schedule, ask who measured it, on how many GPUs, and at which memory.
+**To remember.** The formula for the idle time holds for even stages and micro-batches. For the gain of a schedule, ask who measured it, on how many GPUs, and at which memory.
 
 ## Further reading
 

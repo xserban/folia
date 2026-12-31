@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f9-4-shipping-a-model/ · Version 0.13 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Team et al. 2026c, Section 7.4 Iris Safety Evaluations, ‘By Harm Category: Refusals or Pivots on Harmful Req…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what separates a good checkpoint from a version on which users rely, and follows one release from the training run to the end of the version before it. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain procedures, further cases, and duties by law, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture continues the example of 9.1 and builds on 7.5 (quantisation), 7.6 (operation of a service), and 1.6 §4 (showing that a change does no harm). Lecture 9.5 treats the response when something fails.*
+Text in square brackets, such as [Team et al. 2026c, Section 7.4 Iris Safety Evaluations, ‘By Harm Category: Refusals or Pivots on Harmful Req…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what separates a good checkpoint from a version on which users rely, and follows one release from the training run to the end of the version before it. The lecture continues the example of 9.1 and builds on 7.5 (quantisation), 7.6 (operation of a service), and 1.6 §4 (showing that a change does no harm). Lecture 9.5 treats the response when something fails.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ This lecture asks what separates a good checkpoint from a version on which users
 
 **Outline.** The background gives five words. §1 decides about run F and packs the release artefact (Figure 1). §2 tests it and makes the decision. §3 reads the documents that developers publish with a release. §4 raises the share of the requests in stages, finds a fault at 5%, and calculates what the stages are worth (Figure 2). §5 compares published launches that were withdrawn, interrupted, or replaced. §6 ends version 1, with a user whose program breaks. §7 separates what is known from what is only practice.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Users rely on behaviour, under a name, for a certain time. A release has to provide all three, and a checkpoint provides none of them.
+**To remember.** Users rely on behaviour, under a name, for a certain time. A release has to provide all three, and a checkpoint provides none of them.
 
 ## Background: from checkpoint to version
 
@@ -43,7 +42,7 @@ The end has two moments as well. With the deprecation a provider announces that 
 
 What is assumed from earlier lectures is short: scores of two models are compared question by question (see Lecture 8.1 §2), quantisation stores weights with fewer bits (see Lecture 7.5 §1), and a content hash is a fingerprint of a file that changes with its contents (see Lecture 9.1 §2).
 
-The checkpoint is what was trained, the artefact is what is tested and served, and the version is what is promised.
+**To remember.** The checkpoint is what was trained, the artefact is what is tested and served, and the version is what is promised.
 
 ## 1. From run F to a release artefact
 
@@ -61,13 +60,17 @@ On day 61 three facts about F are known from the records.
 
 Two of these points could be settled without training. The saved checkpoint can be evaluated again without the 40 questions, and the objection can be examined. But even a good clean score would not change what F has read. A version is meant to stay in service for months, and the team would begin it with an open question that grows more expensive with every user. It decides against F.
 
-What the team needs already exists. The checkpoint of M at step 6,500 was written before file 31 was read. The team continues from there with the repaired file and trains the remaining 3,500 steps, then repeats F on top. This costs 34 and 96 GPU-hours, about 130 together, and is finished on day 62.GPU-hours for a clean candidate \| Rest of M: 3,500 of 10,000 steps × 96 GPU-hours = 34 \| F again: 96, together 130 \| On 8 GPUs one after the other: 129.6 ÷ 8 = 16 hours The repeated F has read neither the questions nor the page. It is the candidate.
+What the team needs already exists. The checkpoint of M at step 6,500 was written before file 31 was read. The team continues from there with the repaired file and trains the remaining 3,500 steps, then repeats F on top. This costs 34 and 96 GPU-hours, about 130 together, and is finished on day 62. The repeated F has read neither the questions nor the page. It is the candidate.
+
+> **Calculation.** GPU-hours for a clean candidate: Rest of M: 3,500 of 10,000 steps × 96 GPU-hours = 34; F again: 96, together 130; On 8 GPUs one after the other: 129.6 ÷ 8 = 16 hours
 
 The order of the questions is worth keeping: first the origin, then the score. A test shows how a model behaves, but it does not show what the model was made from. For this reason the lineage (see Lecture 9.1 §3) belongs to the conditions of a release, before any evaluation. Whether an objection has to be followed in a given case is a question of law (see Lecture 9.7 §2 and §5). Here the team had a cheap way to avoid it.
 
-On the 960 clean questions, the candidate answers 332 correctly and version 1 answers 301. The gain is 3.2 ± 2.5 points, and the interval lies above zero.New candidate against the version in service \| Correct only by the new one: 92, only by the old one: 61, of 960 \| Gain: (92 − 61) ÷ 960 = 3.2 points \| Standard error: √((153 ÷ 960 − 0.032²) ÷ 960) = 1.28 points, interval ± 2.5 The interval covers only the choice of the questions. This is right here, because the decision concerns this one checkpoint, which will be served as it is. The question whether *training with code data* helps in general is another one. It would need several runs, since each random seed gives a different model (see Lecture 3.0 §6). With the gain, the team has a good checkpoint.
+On the 960 clean questions, the candidate answers 332 correctly and version 1 answers 301. The gain is 3.2 ± 2.5 points, and the interval lies above zero. The interval covers only the choice of the questions. This is right here, because the decision concerns this one checkpoint, which will be served as it is. The question whether *training with code data* helps in general is another one. It would need several runs, since each random seed gives a different model (see Lecture 3.0 §6). With the gain, the team has a good checkpoint.
 
-Ask first what a candidate descends from, and only then how well it scores. No test repairs an affected origin.
+> **Calculation.** New candidate against the version in service: Correct only by the new one: 92, only by the old one: 61, of 960; Gain: (92 − 61) ÷ 960 = 3.2 points; Standard error: √((153 ÷ 960 − 0.032²) ÷ 960) = 1.28 points, interval ± 2.5
+
+**To remember.** Ask first what a candidate descends from, and only then how well it scores. No test repairs an affected origin.
 
 ### What is packed
 
@@ -90,7 +93,7 @@ The team stores these parts together and computes one hash over all of them. To 
 
 **Figure 1.** The way of the candidate from day 61 to day 74. The height shows the share of the requests that version 2 answers, drawn by its square root so that 1% stays visible. The first attempt ends at 5%, and the second reaches all requests on day 73. *Try:* switch to the old version and follow it to its end on day 133. *Simplified:* invented example, whole days except on day 68, and one candidate only.
 
-The release artefact is everything that the team fixes and that can change an answer, under one hash. It is tested, released, and taken back as one unit.
+**To remember.** The release artefact is everything that the team fixes and that can change an answer, under one hash. It is tested, released, and taken back as one unit.
 
 ### Why the copy counts as another model
 
@@ -102,7 +105,7 @@ Therefore a result of the checkpoint cannot simply be passed on to the copy. How
 
 Version 1 passed through the same steps. The comparison that counts for users is therefore artefact against artefact, and §2 makes it.
 
-Quantisation can leave the mean unchanged and still change many single answers. The checkpoint’s score is a reference for the copy and not its result.
+**To remember.** Quantisation can leave the mean unchanged and still change many single answers. The checkpoint’s score is a reference for the copy and not its result.
 
 ## 2. Tests of the artefact, and the decision
 
@@ -114,15 +117,19 @@ A test before a release answers a different question from a test during research
 
 “No significant difference” is a poor reason for a release, since a test with ten questions never finds one. The burden of proof has to be reversed: the artefact passes only if the data exclude a loss larger than a margin fixed beforehand. The method is explained in Lecture 1.6 §4 for a change of hardware, and it applies here without a change.
 
-The team accepts a loss of at most 2 points against the 16-bit form. From the conversion of version 1 it knows that about 4 in 100 verdicts change. For this margin about 860 questions are then needed, so the 960 suffice.Questions needed for a margin of 2 points \| 8.56 × 4% changed ÷ (2%)² = 856 questions \| If the copy is in truth as good, the test then passes with 90% probability
+The team accepts a loss of at most 2 points against the 16-bit form. From the conversion of version 1 it knows that about 4 in 100 verdicts change. For this margin about 860 questions are then needed, so the 960 suffice.
 
-The measured loss is 0.6 points. To it the team adds 1.64 standard errors of 0.69 points, which gives the largest loss that the data still allow: 1.8 points. This lies below the margin, and the copy passes.Largest loss of the 8-bit copy that the data allow \| Lost 25, won 19, of 960: loss (25 − 19) ÷ 960 = 0.6 points \| Standard error: √((44 ÷ 960 − 0.0063²) ÷ 960) = 0.69 points \| 0.62 + 1.64 × 0.69 = 1.8 points, below the margin of 2
+> **Calculation.** Questions needed for a margin of 2 points: 8.56 × 4% changed ÷ (2%)² = 856 questions; If the copy is in truth as good, the test then passes with 90% probability
+
+The measured loss is 0.6 points. To it the team adds 1.64 standard errors of 0.69 points, which gives the largest loss that the data still allow: 1.8 points. This lies below the margin, and the copy passes.
+
+> **Calculation.** Largest loss of the 8-bit copy that the data allow: Lost 25, won 19, of 960: loss (25 − 19) ÷ 960 = 0.6 points; Standard error: √((44 ÷ 960 − 0.0063²) ÷ 960) = 0.69 points; 0.62 + 1.64 × 0.69 = 1.8 points, below the margin of 2
 
 If the margin had been one point, the same data would not have sufficed. The copy would not have been shown to be bad. To show that it is good, the team would have needed about 3,400 questions if both forms are in truth equal, and many more if the measured loss of 0.6 points is real.
 
 The margin has to be written down before the result is known. Whoever sees 1.8 points first will find 2 points reasonable, and whoever sees 2.4 will find 2.5.
 
-A release test passes if the largest loss that the data allow lies below a margin fixed beforehand. The width of the margin decides how many questions are needed.
+**To remember.** A release test passes if the largest loss that the data allow lies below a margin fixed beforehand. The width of the margin decides how many questions are needed.
 
 ### What is tested again
 
@@ -145,7 +152,7 @@ Several tests at once raise a further question. The rule of the margin lets a co
 
 Published reports contain such repetitions, although seldom in detail. Reflection tested the quantised forms of its model Beam with its own safety evaluations. The full form refused or redirected 88.90% of the harmful requests, the form with four bits 88.50%, and that with eight bits 89.70% [Team et al. 2026c, Section 7.4 Iris Safety Evaluations, ‘By Harm Category: Refusals or Pivots on Harmful Req…]. One month before the release of Apertus 1.5, 15 organisations evaluated the weights for use, among other things for quantisation and compatibility [Apertus et al. 2026, Section 7.4 Community and External Evaluation]. Other rules are possible. OpenAI’s framework states that models quantised from one below its High threshold will ordinarily not require additional safety measures, unless there is reason to expect a significant increase in capability [OpenAI 2025, Preparedness Framework v2, Section 3.3 Capability threshold determinations]. This concerns severe risks, where the question is whether the copy can do *more*. The team above asks whether it does its work as well.
 
-Repeat every test whose result the conversion, the settings, or the filters can change. A test without a condition written beforehand only produces a number.
+**To remember.** Repeat every test whose result the conversion, the settings, or the filters can change. A test without a condition written beforehand only produces a number.
 
 ### Who decides
 
@@ -162,7 +169,7 @@ The sixth line is easily forgotten and is needed first. The other lines make the
 
 At large developers the decision includes severe harms, for example whether a model could help to build a weapon. Their frameworks define thresholds in words, evaluations that point to them, and a group that advises. A calculation such as the one above is not sufficient there, and the documents say so. OpenAI writes that the determination also reflects a holistic judgement of all the evidence [OpenAI 2025, Preparedness Framework v2, Section 3.3 Capability threshold determinations]. Anthropic calls one of its determinations for Claude Opus 5.6 a judgement call [System Card: Claude Opus 5.6 and Sonnet 5.6, Executive summary]. Google treats a level that it cannot rule out [Gemini 4 Argon Frontier Safety Framework Report, Section 1.1 Overview of FSF Assessment] as if it might have been reached, and takes measures accordingly. The last rule resembles our margin: as long as the data do not exclude the unfavourable case, it is treated as possible. Lecture 8.5 §8 compares the published safeguards of five companies.
 
-A named person who did not train the model decides, in writing, with the open points and the way back. Numbers support this decision and do not replace it.
+**To remember.** A named person who did not train the model decides, in writing, with the open points and the way back. Numbers support this decision and do not replace it.
 
 From an evaluation to a decision: one published procedure
 
@@ -177,7 +184,7 @@ Google DeepMind reports a safety margin for one of its evaluations. In theory a 
 
 Outside groups test some models before a release. For o3 and o4-mini, OpenAI gave them early checkpoints as well as the final candidates [OpenAI o3 and o4-mini System Card, Section 3.9 Third Party Assessments]. The group METR, one of these testers, remarked on GPT-5 that such access comes late for some risks: use inside the company and theft of the weights are possible before an outside tester receives a model [GPT-5 System Card, Section 5.1.3.7 External Evaluations by METR].
 
-The published procedures combine thresholds fixed beforehand with a judgement by named groups. Both are needed, since a threshold in words has to be interpreted.
+**To remember.** The published procedures combine thresholds fixed beforehand with a judgement by named groups. Both are needed, since a threshold in words has to be interpreted.
 
 The safety case: an argument before the activity begins
 
@@ -195,7 +202,7 @@ The structure of a published safety case. The classification follows the documen
 
 The document is marked as approved [OpenAI 2026, IM2 safety case (redacted), Approval]. An outsider can follow the structure of the argument and not its strength, because the thresholds and most results are removed. The practice also costs time: the review of a new case can take weeks [OpenAI 2026, safety cases update, Safety cases as part of everyday research workloads].
 
-A safety case names, for each claim, the evidence and the risk that remains. Its weakest step determines what an approval is worth.
+**To remember.** A safety case names, for each claim, the evidence and the risk that remains. Its weakest step determines what an approval is worth.
 
 ## 3. What developers publish with a release
 
@@ -219,7 +226,7 @@ Four developers, five questions, as their own documents answer them.
 
 The second row deserves the most attention. In §1 the team had one model in two forms. A large developer has many: early checkpoints, one without the training to refuse, one with and one without filters, the final weights, and a stronger relative that is not for sale. There are good reasons to test each. For the question “what could the model do at worst?”, a version without safeguards is the right one. For “what will a user experience?”, only the served version answers. A number in a card is therefore complete only together with its version, and a reader who does not find the version should not assume that it is the final one.
 
-Ask of each number in a card to which version it belongs, and which question that version can answer.
+**To remember.** Ask of each number in a card to which version it belongs, and which question that version can answer.
 
 ### What a card cannot show
 
@@ -229,7 +236,7 @@ The connection between the document and the service is not open to inspection ei
 
 The team of the example can do better at little cost, because it is small. Its *release note* has one page: the name and the hash of the artefact, what changed since version 1 with the measured differences, what became worse, for whom the model is not suited, and until when version 1 remains.
 
-A card is the developer’s account at one date. It does not prove that the served model is the one described. A release note should name what became worse.
+**To remember.** A card is the developer’s account at one date. It does not prove that the served model is the one described. A release note should name what became worse.
 
 A test that guided the training, and a test that did not
 
@@ -237,7 +244,7 @@ OpenAI’s card for GPT-6.3 Astra describes how a test can lose its value (GPT-6
 
 The company concludes that the good score of the earlier version was largely due to overfitting [GPT-6.3 Astra System Card, Section 4.1.1.4.3 AgentReplay]. It also states that the new model is more inclined to act and accepts more risk [GPT-6.3 Astra System Card, Section 4.1.1.4.3 AgentReplay]. For a reader the first test alone suggests a large step backwards, and the second alone a small one forwards. Run M reached the same state by another way, since its data contained the questions themselves. A test that has influenced the training no longer measures what it was made for.
 
-Keep at least one test out of every training decision. Without it, neither a gain nor a loss on the others can be interpreted.
+**To remember.** Keep at least one test out of every training decision. Without it, neither a gain nor a loss on the others can be interpreted.
 
 Documents required by law in the European Union, as of December 2026
 
@@ -247,7 +254,7 @@ Three limits belong to this statement. We read the Act in a consolidated text of
 
 A voluntary code of practice goes further for models with systemic risk. Its signatories write a report for the authority before they place a model on the market [EU AI Act: General-Purpose AI Code of Practice, Safety and Security Chapter, ‘Commitment 7 Safety and Security Model Reports’]. If a deliberate change of the model makes an update of this report necessary, the update has to be complete before the change is made available [EU AI Act: General-Purpose AI Code of Practice, Commitment 7 Safety and Security Model Reports, ‘Measure 7.6 Model Report updates’]. Lecture 8.6 §6 treats the records of a service, and Lecture 9.7 §6 the documentation of data.
 
-Some of what a card contains is a legal duty towards an authority. The public card and the report to the authority are different documents.
+**To remember.** Some of what a card contains is a legal duty towards an authority. The public card and the report to the authority are different documents.
 
 ## 4. A growing share of the requests
 
@@ -272,7 +279,7 @@ The stages of the example, for a check that recognises half of the broken answer
 
 No stage is shorter than a day, although 3,200 requests arrive much sooner at 25%. Requests differ between morning and night and between weekdays and weekends, and a stage of two hours would see only one kind. A service with a thousand times as many requests can find rare faults within minutes, but it cannot shorten the day.
 
-Fix beforehand which fault a stage should find. The number of requests is 1.6 divided by the share of answers that are broken and recognised, and a stage lasts at least a full day.
+**To remember.** Fix beforehand which fault a stage should find. The number of requests is 1.6 divided by the share of answers that are broken and recognised, and a stage lasts at least a full day.
 
 ### A fault at 5%
 
@@ -280,31 +287,45 @@ On day 67, version 2 answers 1% of the requests, 2,000 in one day. The program s
 
 The cause is found the same evening. An answer may have at most 512 tokens. This limit came from the script that evaluated the checkpoint, where all questions are short. Version 1 had a limit of 1,024. One exercise in 2,000 needs more than 512 tokens, and its answer is broken off. In half of these cases the last line contains an intermediate result, which the program takes for the final one.
 
-The first stage had little chance. One recognised broken answer in 4,000 requests means that 2,000 requests stay silent with a probability of 61%. The team would have needed 6,400 requests, or more than three days at 1%, for a probability of 80%.The rare fault in the first stage \| Affected and recognised: 1 in 2,000 × one half = 1 in 4,000 \| 2,000 requests: no alarm with probability (1 − 1/4,000) to the power 2,000 = 61% \| For an alarm with 80%: 1.6 × 4,000 = 6,400 requests, 3.2 days at 1% At 5%, the same number arrives in 15 hours, and a silent day would have been a surprise, with a probability of 8%.The rare fault in the second stage \| 5% of 200,000 = 10,000 requests a day \| No alarm in a day: (1 − 1/4,000) to the power 10,000 = 8% \| For an alarm with 80%: 6,400 requests = 15 hours
+The first stage had little chance. One recognised broken answer in 4,000 requests means that 2,000 requests stay silent with a probability of 61%. The team would have needed 6,400 requests, or more than three days at 1%, for a probability of 80%. At 5%, the same number arrives in 15 hours, and a silent day would have been a surprise, with a probability of 8%.
+
+> **Calculation.** The rare fault in the first stage: Affected and recognised: 1 in 2,000 × one half = 1 in 4,000; 2,000 requests: no alarm with probability (1 − 1/4,000) to the power 2,000 = 61%; For an alarm with 80%: 1.6 × 4,000 = 6,400 requests, 3.2 days at 1%
+
+> **Calculation.** The rare fault in the second stage: 5% of 200,000 = 10,000 requests a day; No alarm in a day: (1 − 1/4,000) to the power 10,000 = 8%; For an alarm with 80%: 6,400 requests = 15 hours
 
 The tests of §2 did not find the fault for another reason. All of their 1,000 exercises were short enough. More of the same questions would not have helped. A silent stage and a passed test say the same thing: no fault was seen *of the kind that this check recognises, in the requests that it saw*.
 
 The cause is typical in one respect. It lay neither in the weights nor in the code but in a setting that differed from the one in service before. OpenAI reports a related difficulty from its attempts to predict the behaviour of a new model by answering recorded conversations again. The authors suspect that their largest errors came from a procedure for drawing the answers that differed from the one in production, which has since been changed [Williams et al. 2026, Section 3.3 Realistic tool simulation is possible even in agentic coding settings].
 
-A silent stage excludes only frequent faults of a recognisable kind. Compare the settings of the evaluation, of the old version, and of the new one line by line, since tests that share a wrong assumption cannot reveal it.
+**To remember.** A silent stage excludes only frequent faults of a recognisable kind. Compare the settings of the evaluation, of the old version, and of the new one line by line, since tests that share a wrong assumption cannot reveal it.
 
 ### What the small share saved
 
-About three answers were broken in this attempt. With a full release from the beginning, there would have been 100 a day.Broken answers of the first attempt \| First stage: 2,000 ÷ 2,000 = 1 \| Second stage: 417 requests an hour × 10.5 hours = 4,375, ÷ 2,000 = 2.2 \| Together about 3. A full release: 200,000 ÷ 2,000 = 100 a day This comparison is the usual argument for a gradual release, but it hides something.
+About three answers were broken in this attempt. With a full release from the beginning, there would have been 100 a day. This comparison is the usual argument for a gradual release, but it hides something.
 
-Under a full release the program would also have reported the fault sooner. How many answers are broken until its first report? Tossing a coin until the first head shows it. On average this takes two tosses, because each toss succeeds with a probability of one half, and it does not matter whether one tosses once a second or once a day. Here every broken answer is a toss, and the program recognises it with a probability of one half. On average, the first report therefore comes with the second broken answer, at every share. Only the time differs: two days at 1%, ten hours at 5%, and half an hour at 100%.Broken answers until the first report, at any share \| Recognised with probability p = one half: on average 1 ÷ p = 2 broken answers \| One in 2,000 is broken: 2 × 2,000 = 4,000 requests \| At 1%: 2 days, at 5%: 10 hours, at 100%: 29 minutes \| With 80% probability instead of the average: 6,400 requests, of which 6,400 ÷ 2,000 = 3.2 are broken
+> **Calculation.** Broken answers of the first attempt: First stage: 2,000 ÷ 2,000 = 1; Second stage: 417 requests an hour × 10.5 hours = 4,375, ÷ 2,000 = 2.2; Together about 3. A full release: 200,000 ÷ 2,000 = 100 a day
 
-The argument has two conditions. Each answer has to be checked as soon as it is given. If somebody reads the reports only once a day, a full release breaks 100 answers before anyone looks, and a share of 5% about five.The same check, read once a day \| At 5%: 5 broken answers a day, and a day brings a report with 92%: 5 ÷ 0.92 = 5.4 on average \| At 100%: 100 a day, and a report is certain: 100 And the fault and the check have to be the same at every share. A fault that appears only under full load is not found by a small share at all.
+Under a full release the program would also have reported the fault sooner. How many answers are broken until its first report? Tossing a coin until the first head shows it. On average this takes two tosses, because each toss succeeds with a probability of one half, and it does not matter whether one tosses once a second or once a day. Here every broken answer is a toss, and the program recognises it with a probability of one half. On average, the first report therefore comes with the second broken answer, at every share. Only the time differs: two days at 1%, ten hours at 5%, and half an hour at 100%.
 
-The difference arises after the report. In the example 5.5 hours passed between the first report and the way back, because a person had to read, compare, and decide. In this time 5% of the requests produce one more broken answer, and all requests would have produced 23.Broken answers during a response of 5.5 hours \| At 5%: 417 × 5.5 ÷ 2,000 = 1.1 \| At 100%: 8,333 × 5.5 ÷ 2,000 = 23 The share thus buys time to think. With an automatic way back within a minute, the small share would save little for this fault.
+> **Calculation.** Broken answers until the first report, at any share: Recognised with probability p = one half: on average 1 ÷ p = 2 broken answers; One in 2,000 is broken: 2 × 2,000 = 4,000 requests; At 1%: 2 days, at 5%: 10 hours, at 100%: 29 minutes; With 80% probability instead of the average: 6,400 requests, of which 6,400 ÷ 2,000 = 3.2 are broken
+
+The argument has two conditions. Each answer has to be checked as soon as it is given. If somebody reads the reports only once a day, a full release breaks 100 answers before anyone looks, and a share of 5% about five. And the fault and the check have to be the same at every share. A fault that appears only under full load is not found by a small share at all.
+
+> **Calculation.** The same check, read once a day: At 5%: 5 broken answers a day, and a day brings a report with 92%: 5 ÷ 0.92 = 5.4 on average; At 100%: 100 a day, and a report is certain: 100
+
+The difference arises after the report. In the example 5.5 hours passed between the first report and the way back, because a person had to read, compare, and decide. In this time 5% of the requests produce one more broken answer, and all requests would have produced 23. The share thus buys time to think. With an automatic way back within a minute, the small share would save little for this fault.
+
+> **Calculation.** Broken answers during a response of 5.5 hours: At 5%: 417 × 5.5 ÷ 2,000 = 1.1; At 100%: 8,333 × 5.5 ÷ 2,000 = 23
 
 **Figure 2.** Broken answers at four shares of the requests, on average, for the fault of the example. In the state shown, two answers are broken before the first report at every share, and the part during the response grows with the share. The average time until the report is written below each bar. *Try:* shorten the response to a minute, and then let the reports be read only once a day: the first part is no longer equal. The last choice is a fault that no program recognises. *Simplified:* constant traffic, and the same fault at every share. The complaints are assumed to come after three days at every share, and the small stages to last that long.
 
 The second gain concerns faults that no program recognises. Only complaints reveal them, and people need days to notice, to write, and to be heard. In three days a full release produces 300 broken answers, and a share of 5% produces 15.
 
-This gain exists only if the stage lasts longer than the complaints need. The stages of the table last one day each. By the third evening they would have produced 1 + 5 + 25 = 31 broken answers, and on the fourth day all requests would go to the faulty version. Somebody among the few people affected also has to write. If only one in 50 does so, 15 broken answers pass without a complaint in about three of four cases.Complaints about a fault that no program recognises \| 5% for three days: 3 × 5 = 15 broken answers \| Stages of one day: 1 + 5 + 25 = 31 in three days, then 100 a day \| One in 50 affected writes: no letter after 15 broken answers with 0.98 to the power 15 = 74% Whoever wants this protection has to hold a small stage until enough people are affected, here 50 or ten days at 5% on average, and then until the complaint arrives. In our view it is nevertheless the strongest reason for small shares, because the faults without a check are the ones that a team has not thought of.
+This gain exists only if the stage lasts longer than the complaints need. The stages of the table last one day each. By the third evening they would have produced 1 + 5 + 25 = 31 broken answers, and on the fourth day all requests would go to the faulty version. Somebody among the few people affected also has to write. If only one in 50 does so, 15 broken answers pass without a complaint in about three of four cases. Whoever wants this protection has to hold a small stage until enough people are affected, here 50 or ten days at 5% on average, and then until the complaint arrives. In our view it is nevertheless the strongest reason for small shares, because the faults without a check are the ones that a team has not thought of.
 
-If the fault is the same at every share and a check reads every answer at once, the average number of broken answers before the first report does not depend on the share. The share limits what happens while people respond and, if the stage lasts long enough, while nobody knows.
+> **Calculation.** Complaints about a fault that no program recognises: 5% for three days: 3 × 5 = 15 broken answers; Stages of one day: 1 + 5 + 25 = 31 in three days, then 100 a day; One in 50 affected writes: no letter after 15 broken answers with 0.98 to the power 15 = 74%
+
+**To remember.** If the fault is the same at every share and a check reads every answer at once, the average number of broken answers before the first report does not depend on the share. The share limits what happens while people respond and, if the stage lasts long enough, while nobody knows.
 
 ### The way back
 
@@ -316,7 +337,7 @@ The return on day 68 took ten minutes, because it had been prepared. Version 1 s
 
 A large service can need much longer. When OpenAI withdrew an update of GPT-4o in April 2025, the complete return took about 24 hours, in order to keep the service stable [OpenAI 2025, on sycophancy (second article), What we did to address the issue]. Whoever plans a stage should know this duration, since it is part of the response in Figure 2. What an organisation does beyond the return, from the declaration to the report, is the subject of Lecture 9.5 §4.
 
-A way back consists of a running old version, compatible data, and a person who may decide. Test it before the release and measure how long it takes.
+**To remember.** A way back consists of a running old version, compatible data, and a person who may decide. Test it before the release and measure how long it takes.
 
 ### The second attempt and the first day
 
@@ -326,15 +347,17 @@ On day 73, version 2 answers all requests. The program reports four answers amon
 
 An alarm is a reason to look, and the decision depends on the frequency, on the harm, and on what version 1 did in the same cases.
 
-A corrected artefact is a new artefact. It repeats the tests and begins at the first stage.
+**To remember.** A corrected artefact is a new artefact. It repeats the tests and begins at the first stage.
 
 ### What the stages cannot decide
 
-The stages would not have shown whether version 2 answers mathematics slightly worse. To exclude a loss of one point from graded real answers, about 39,000 graded answers of each version are needed if both answer equally often, because they answer different students, and the scatter of the questions enters twice. At 5%, version 1 answers 19 times as many requests, so its scatter hardly counts, and 20,400 graded answers of version 2 suffice. If a tenth of all answers is graded, this still takes 20 days. When both versions answer the same questions, about 13,700 questions are enough.Excluding a loss of one point with real requests \| Scatter of one graded answer: 0.346 × 0.654 = 0.226, twice for two groups of equal size \| 8.56 × 0.452 ÷ (1%)² = 39,000 answers of each version \| At 5%, version 1 has 19 times as many: 8.56 × 0.226 × (1 + 1/19) ÷ (1%)² = 20,400 answers of version 2 \| With a tenth graded, 1,000 a day: 20 days \| The same questions to both, 16% of the verdicts differ (153 of 960 in §1): 8.56 × 0.16 ÷ (1%)² = 13,700 questions A loss of quality is therefore sought before the release, with paired questions, and broken answers during it.
+The stages would not have shown whether version 2 answers mathematics slightly worse. To exclude a loss of one point from graded real answers, about 39,000 graded answers of each version are needed if both answer equally often, because they answer different students, and the scatter of the questions enters twice. At 5%, version 1 answers 19 times as many requests, so its scatter hardly counts, and 20,400 graded answers of version 2 suffice. If a tenth of all answers is graded, this still takes 20 days. When both versions answer the same questions, about 13,700 questions are enough. A loss of quality is therefore sought before the release, with paired questions, and broken answers during it.
+
+> **Calculation.** Excluding a loss of one point with real requests: Scatter of one graded answer: 0.346 × 0.654 = 0.226, twice for two groups of equal size; 8.56 × 0.452 ÷ (1%)² = 39,000 answers of each version; At 5%, version 1 has 19 times as many: 8.56 × 0.226 × (1 + 1/19) ÷ (1%)² = 20,400 answers of version 2; With a tenth graded, 1,000 a day: 20 days; The same questions to both, 16% of the verdicts differ (153 of 960 in §1): 8.56 × 0.16 ÷ (1%)² = 13,700 questions
 
 A comparison of two versions on real users who are divided at random is called an A/B test. It shows what users prefer, and this need not be what is good for them. The update of April 2025 had passed such a test (§5).
 
-Look for a small loss of quality before the release, with the same questions for both versions, and for broken answers during it.
+**To remember.** Look for a small loss of quality before the release, with the same questions for both versions, and for broken answers during it.
 
 Other kinds of first stages
 
@@ -343,7 +366,7 @@ Other kinds of first stages
 - *Own staff first.* This finds faults that a careful person notices. The team’s own requests differ from those of users.
 - *Published stages.* We found no developer of a large model that states the shares and lengths of its stages. Anthropic writes that it deploys to small groups first [Anthropic 2025, postmortem, Why detection was difficult], and OpenAI that it runs an A/B test on a small part of its users [OpenAI 2025, on sycophancy (second article), How we currently review models before deployment].
 
-Each kind of first stage answers another question. A copy of the traffic protects users best, and only real answers show how users react.
+**To remember.** Each kind of first stage answers another question. A copy of the traffic protects users best, and only real answers show how users react.
 
 ## 5. Launches that were withdrawn, interrupted, or replaced
 
@@ -369,13 +392,13 @@ In April 2025, OpenAI’s evaluations generally looked good, and the users in th
 
 In April 2026, Anthropic released a new passage in the instructions of its programming tool after several weeks of internal testing without a loss in the evaluations that were run [Anthropic 2026, postmortem of April, A system prompt change to reduce verbosity]. One evaluation of a broader set later showed a loss of 3% [Anthropic 2026, postmortem of April, A system prompt change to reduce verbosity]. The weights had not changed. For users the artefact had, and the company announced a broad set of evaluations for every change of these instructions [Anthropic 2026, postmortem of April, Going forward].
 
-Good results on the available tests preceded both withdrawals. Record what the tests do not measure, and treat a change of instructions as a new artefact.
+**To remember.** Good results on the available tests preceded both withdrawals. Record what the tests do not measure, and treat a change of instructions as a new artefact.
 
 ### Releases that did not take place
 
 A decision against a release, or for a delay, is rarely visible. In the texts that we hold, three are documented, because the companies announced them. In 2026 Anthropic did not make its model Claude Mythos Preview generally available, because of a large increase in capabilities [System Card: Claude Mythos Preview, Abstract], and gave it to a small number of partners for defence against attacks [System Card: Claude Mythos Preview, Section 1.2.1 Overview]. OpenAI stated that it had delayed parts of the development and release of its model Astra [Path to Astra: critical capabilities and frontier safeguards, Path to Astra: critical capabilities and frontier safeguards] in order to strengthen and test safeguards. Anthropic delayed the release of Opus 5.6 [System Card: Claude Opus 5.6 and Sonnet 5.6, Executive summary] until its safeguards for biology met a stricter requirement. How often a candidate is stopped for ordinary reasons, such as a lost comparison, is not published by any developer that we read.
 
-Published accounts show the launches that failed visibly. Candidates that were stopped in time mostly remain invisible, so the accounts cannot tell how well the gates work.
+**To remember.** Published accounts show the launches that failed visibly. Candidates that were stopped in time mostly remain invisible, so the accounts cannot tell how well the gates work.
 
 ## 6. The end of an old version
 
@@ -389,7 +412,9 @@ A learning site sends 4,000 exercises a day. Its program reads the last line of 
 
 For a person both lines say the same. The program of the site expects a number, finds another character, and marks the student’s exercise as unreadable. The check of the team is satisfied, since there is a final result.
 
-The site had written “latest” as the name of the model, the moving name. If every answer of version 2 has this form, about 130 could not be read during the first attempt, and about 40 cannot be read on day 70, about 200 on day 71, and all of them on day 73.The learning site on the moving name \| 4,000 requests a day, at 1%: 40 unread answers, at 5%: 200, at 100%: all 4,000 \| First attempt: 40 + 200 × 10.5 ÷ 24 = 128 The site notices it first, and the team hears of it by telephone.
+The site had written “latest” as the name of the model, the moving name. If every answer of version 2 has this form, about 130 could not be read during the first attempt, and about 40 cannot be read on day 70, about 200 on day 71, and all of them on day 73. The site notices it first, and the team hears of it by telephone.
+
+> **Calculation.** The learning site on the moving name: 4,000 requests a day, at 1%: 40 unread answers, at 5%: 200, at 100%: all 4,000; First attempt: 40 + 200 × 10.5 ÷ 24 = 128
 
 Nobody has violated a rule that was written down. The site relied on a habit of version 1, and the team did not know that the habit mattered. Since version 1 is still running, the site replaces “latest” by the fixed name of version 1, and its program works again. It then has time to change its program, and the team adds the sentence “final results may stand in code marks” to the release note.
 
@@ -397,13 +422,15 @@ The same change was measured in a public service. Chen and colleagues sent 50 ea
 
 Two protections exist on the user’s side. If a program needs a fixed form, the engine can enforce it for each request (see Lecture 7.1 §7). And a set of the user’s own requests, with the condition that each answer has to satisfy, shows before the change what breaks. Chishti and colleagues propose such contracts and gates for users of hosted models, since providers rarely publish which behaviour has remained compatible [Chishti et al. 2026, 2. Literature Review]. Their own trial, with few prompts, illustrates the proposal and does not test it.
 
-Users come to rely on habits that nobody promised. State the form of an answer that is promised, and let programs request it explicitly.
+**To remember.** Users come to rely on habits that nobody promised. State the form of an answer that is promised, and let programs request it explicitly.
 
 ### Fixed names, moving names, and notice
 
 A provider can offer both kinds of names, and each moves a burden. With a moving name the user always has the newest version and accepts each change without a test. With a fixed name the user decides when to change, but the provider has to keep the old version, and one day it ends.
 
-On day 73 the team announces that version 1 will end on day 133, after 60 days. With little traffic left, version 1 still needs two GPUs, one to answer and one in reserve. Over 60 days this is 2,880 GPU-hours, as much as 30 training runs.Keeping the old version for the notice of 60 days \| 2 GPUs × 24 hours × 60 days = 2,880 GPU-hours \| ÷ 96 GPU-hours = 30 training runs \| The third GPU of the first week is not counted Notice has a price, and a team with ten old versions would use a third of its cluster for them.
+On day 73 the team announces that version 1 will end on day 133, after 60 days. With little traffic left, version 1 still needs two GPUs, one to answer and one in reserve. Over 60 days this is 2,880 GPU-hours, as much as 30 training runs. Notice has a price, and a team with ten old versions would use a third of its cluster for them.
+
+> **Calculation.** Keeping the old version for the notice of 60 days: 2 GPUs × 24 hours × 60 days = 2,880 GPU-hours; ÷ 96 GPU-hours = 30 training runs; The third GPU of the first week is not counted
 
 On day 126 the records show that two accounts still send 300 requests a day to version 1. The team writes to both. One had forgotten a program that nobody maintains. The other needs three more days for its change. On day 133 version 1 is switched off, and its weights, its artefact, and its tests are kept.
 
@@ -421,7 +448,7 @@ What becomes of a request after the end of a model, as read on 23 December 2026 
 
 For generally available models, the regular periods of four of these providers lie between 45 days and 6 months, with exceptions for safety or for legal reasons. The page of Google promises advance notice without a length. Preview versions can end after about two weeks. In June 2026 the suspension of Fable 5 (§5) took effect at once. In our view, a user who depends on one model of one provider therefore needs a second one that has been tested, however long the promised period is.
 
-A moving name accepts changes without a test, and a fixed name postpones them until a date. In our view, a request to an ended version should fail with a clear message, unless the user has agreed to a successor.
+**To remember.** A moving name accepts changes without a test, and a fixed name postpones them until a date. In our view, a request to an ended version should fail with a clear message, unless the user has agreed to a successor.
 
 ### What remains of an old version
 
@@ -429,7 +456,7 @@ The compute of a service is freed on the last day, but the knowledge should stay
 
 The reasons that three providers give for withdrawals, and what one of them states about keeping old weights, are told in Lecture 0.1 §5. If weights have been published, the question changes. Their copies stay with everyone who has downloaded them, and no notice ends them. A release of weights has no way back, so all that §4 distributes over stages has to be done before it.
 
-Switching a version off ends its costs. Keep its artefact and its tests, because later questions and later comparisons need them.
+**To remember.** Switching a version off ends its costs. Keep its artefact and its tests, because later questions and later comparisons need them.
 
 ## 7. What is known, and what is only practice
 
@@ -445,7 +472,7 @@ A lecture on procedures easily gives the impression that they are proven. Three 
 
 This uncertainty does not make the practices equal. Some are cheap, such as a hash over the artefact, a margin written down beforehand, and a tested way back. Others are expensive, such as outside tests of severe risks. For the cheap ones a plausible reason is enough, in our view. The expensive ones deserve the evidence that is missing.
 
-The arithmetic is certain only under its assumptions, the mechanisms rest on single cases, and the benefit of the whole procedure has not been measured.
+**To remember.** The arithmetic is certain only under its assumptions, the mechanisms rest on single cases, and the benefit of the whole procedure has not been measured.
 
 ## 8. Summary
 
@@ -471,7 +498,7 @@ The following list is our own proposal for a small team, and each line answers a
 | the first stage | How long does the way back take, and who may start it?                  | a measured trial        |
 | the last stage  | Who still uses the old version, and until when?                         | accounts, date          |
 
-Know the origin, test what will be served, decide in writing, let the share grow, and keep the way back open.
+**To remember.** Know the origin, test what will be served, decide in writing, let the share grow, and keep the way back open.
 
 ## 9. Open questions
 
@@ -530,7 +557,7 @@ Table of evidence
 | A changed form can break programs (§6)                                                         | a measurement on 50 easy tasks        | two versions of one model, 2023                                                                     |
 | Procedures of release prevent harm (§7)                                                        | plausibility and use                  | not measured                                                                                        |
 
-The example shows how a release can work. How often published procedures prevent a bad release is not known.
+**To remember.** The example shows how a release can work. How often published procedures prevent a bad release is not known.
 
 ## Further reading
 

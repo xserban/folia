@@ -2,12 +2,17 @@
 
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm12-growth-remodelling/ · Version 0.16 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Grossman et al. 1975 (abstract), ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture is about the slow change of the walls of heart and vessels under a changed load. It explains how a model gets from a single heartbeat to months, how thick a wall becomes if it keeps its stress, how new material differs from renewed material, and why a widening can stop or run on. It then turns to aneurysms and asks which of these models has been tested, and on what. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. Lecture 7 §4 for the stress in the wall of a ventricle and Lecture 8 §4 for the repeated heartbeat are enough to follow this lecture. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Grossman et al. 1975 (abstract), ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture is about the slow change of the walls of heart and vessels under a changed load. It explains how a model gets from a single heartbeat to months, how thick a wall becomes if it keeps its stress, how new material differs from renewed material, and why a widening can stop or run on. It then turns to aneurysms and asks which of these models has been tested, and on what. Lecture 7 §4 for the stress in the wall of a ventricle and Lecture 8 §4 for the repeated heartbeat are enough to follow this lecture. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
-In six people whose left ventricle had long worked against too high a pressure, the wall was 1.5 cm thick, compared with 0.8 cm [Grossman et al. 1975 (abstract), ¶4] in six people without heart disease. The pressure at the peak of the beat was almost twice as high, and so was the thickness.Two ratios from the measurements \| Peak pressure: 220 ÷ 117 = 1.88 \| Thickness: 1.5 ÷ 0.8 = 1.88 The stress in the wall was normal [Grossman et al. 1975 (abstract), ¶4]. It looks as if the muscle had built just enough wall to feel the same load as before. With six people in each group, however, a stress that was higher by a fifth could have been missed.Difference that six people in each group can miss \| Peak stress 161 ± 24 and 151 ± 14, if ± is the standard deviation, which the summary does not say \| √(24² ÷ 6 + 14² ÷ 6) = 11.3, and 2.23 × 11.3 = 25 \| Upper end of the 95% interval: (10 + 25) ÷ 151 = 23%, and more if ± is the standard error
+In six people whose left ventricle had long worked against too high a pressure, the wall was 1.5 cm thick, compared with 0.8 cm [Grossman et al. 1975 (abstract), ¶4] in six people without heart disease. The pressure at the peak of the beat was almost twice as high, and so was the thickness. The stress in the wall was normal [Grossman et al. 1975 (abstract), ¶4]. It looks as if the muscle had built just enough wall to feel the same load as before. With six people in each group, however, a stress that was higher by a fifth could have been missed.
+
+> **Calculation.** Two ratios from the measurements: Peak pressure: 220 ÷ 117 = 1.88; Thickness: 1.5 ÷ 0.8 = 1.88
+
+> **Calculation.** Difference that six people in each group can miss: Peak stress 161 ± 24 and 151 ± 14, if ± is the standard deviation, which the summary does not say; √(24² ÷ 6 + 14² ÷ 6) = 11.3, and 2.23 × 11.3 = 25; Upper end of the 95% interval: (10 + 25) ÷ 151 = 23%, and more if ± is the standard error
 
 No model of the earlier lectures can do this. In them the wall has the thickness that the image showed, on the first day and after a year. A model that is to say how a heart looks after months of high pressure needs rules for the way in which living tissue adds, removes, and replaces material. This lecture explains these rules and asks how well they have been tested.
 
@@ -15,9 +20,7 @@ No model of the earlier lectures can do this. In them the wall has the thickness
 
 **Outline.** The background names the parts of a wall and the time in which they are replaced. §1 separates the beat from the slow change. §2 calculates how thick a wall becomes if it keeps its stress, and compares the result with hearts of animals and people. §3 distinguishes new mass from renewed material. §4 shows why the change can run on without an end. §5 turns to arteries and to aneurysms, and §6 collects what has been tested.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A model of growth starts from an assumption about what the cells try to keep constant. The result deserves no more trust than this assumption.
+**To remember.** A model of growth starts from an assumption about what the cells try to keep constant. The result deserves no more trust than this assumption.
 
 ## Background
 
@@ -42,13 +45,15 @@ The muscle cells need a second look. The cells stay, but the proteins inside the
 
 **Two shapes.** A heart that grows can thicken its wall while the chamber keeps its size. This is called *concentric*. It can also become wider, which is called *eccentric*. The papers do not agree on the second word. For some the relative thickness of the wall stays the same [Gebauer et al. 2022, Section 1.1 Phenotypes of cardiac G&R in heart failure], and for others the wall becomes thinner [Lee et al. 2016, 2. Myocardial Growth and Remodeling]. This lecture therefore says whether a wall is thicker or thinner and whether a chamber is wider or narrower.
 
-Before you accept a time in the result of a growth model, ask which part of the wall is renewed, and in which species its half-life was measured.
+**To remember.** Before you accept a time in the result of a growth model, ask which part of the wall is renewed, and in which species its half-life was measured.
 
 ## 1. Two clocks
 
 **In short.** A heart beats about 100,000 times a day, and its wall changes over weeks. Growth models therefore calculate one typical beat, take one number or a few for the load from it, and advance the wall by days. Which numbers these should be is not known.
 
-At 72 beats per minute the heart of our adult beats 104,000 times a day.Beats in a day \| 72 per minute × 60 × 24 = 103,680 A simulation in three dimensions that calculated every beat of several months would never finish. It is also unnecessary, because the wall hardly changes from one beat to the next. Elastic deformation takes seconds or less, and growth takes days to months [Cyron and Humphrey 2017, Section 3 Mathematical modeling].
+At 72 beats per minute the heart of our adult beats 104,000 times a day. A simulation in three dimensions that calculated every beat of several months would never finish. It is also unnecessary, because the wall hardly changes from one beat to the next. Elastic deformation takes seconds or less, and growth takes days to months [Cyron and Humphrey 2017, Section 3 Mathematical modeling].
+
+> **Calculation.** Beats in a day: 72 per minute × 60 × 24 = 103,680
 
 The two are therefore calculated in turn:
 
@@ -71,9 +76,9 @@ For arteries the evidence is broad but indirect. The tension carried by one elas
 
 In a dish, a gel of collagen with living cells returns towards its old tension after a disturbance. A model with two time constants described this recovery with an error of 1% [Cyron et al. 2016, 3.1. Active stress recovery by remodeling in tissue equivalents]. The two constants and the share of each had been fitted to the same curve, and the tissue had no time to grow. The experiment supports the idea of a preferred tension and says nothing on the thickness of a wall.
 
-A preferred state is well supported for arteries as a tendency. Which quantity is preferred remains open.
+**To remember.** A preferred state is well supported for arteries as a tendency. Which quantity is preferred remains open.
 
-A growth model sees the heartbeat through one chosen number, or through a few. Two beats that share this number are the same for it. Ask which number it is, and whether the load is allowed to change while the wall grows.
+**To remember.** A growth model sees the heartbeat through one chosen number, or through a few. Two beats that share this number are the same for it. Ask which number it is, and whether the load is allowed to change while the wall grows.
 
 ## 2. A wall under more pressure
 
@@ -85,15 +90,23 @@ $$
 \sigma = \frac{p\,r}{2h} ,
 $$
 
-with the pressure $p$, the radius $r$, and the thickness $h$ of the wall. If $p$ rises from 120 to 140 mmHg and $r$ stays, $h$ has to rise by the same factor to keep $\sigma$. The wall becomes 17% thicker.Thickness that keeps the stress \| 140 ÷ 120 = 1.167 \| The radius stays, so the thickness has to rise by the same factor, by 17%
+with the pressure $p$, the radius $r$, and the thickness $h$ of the wall. If $p$ rises from 120 to 140 mmHg and $r$ stays, $h$ has to rise by the same factor to keep $\sigma$. The wall becomes 17% thicker.
+
+> **Calculation.** Thickness that keeps the stress: 140 ÷ 120 = 1.167; The radius stays, so the thickness has to rise by the same factor, by 17%
 
 ### What the calculation hides
 
-**A wall of the heart is not thin.** In our adult the emptied ventricle has a radius of 25 mm and a wall of almost 12 mm. The stress then differs through the wall, and one has to say which stress is meant. The inner radius stays, so the new muscle lies on the outside. If the average over the wall is kept, the wall needs 14% more thickness. If every layer is to keep the same tension, as in Lecture 7 §4, it needs 21%.Thickness that the thick wall needs \| Emptied: inner radius 24.8 mm, outer radius 36.5 mm \| Average stress: p × rᵢ² ÷ (rₒ² − rᵢ²), so (rₒ ÷ rᵢ)² − 1 rises from 1.166 to 1.360, and the wall from 11.7 to 13.3 mm (+14%) \| Same tension in every layer: ln(rₒ ÷ rᵢ) rises from 0.386 to 0.451, and the wall from 11.7 to 14.1 mm (+21%) The same sentence, “the wall keeps its stress”, thus gives three answers between 14 and 21%.
+**A wall of the heart is not thin.** In our adult the emptied ventricle has a radius of 25 mm and a wall of almost 12 mm. The stress then differs through the wall, and one has to say which stress is meant. The inner radius stays, so the new muscle lies on the outside. If the average over the wall is kept, the wall needs 14% more thickness. If every layer is to keep the same tension, as in Lecture 7 §4, it needs 21%. The same sentence, “the wall keeps its stress”, thus gives three answers between 14 and 21%.
 
-**The radius was held fixed by us.** This is the more important point. A constant radius is no result of the calculation, but an assumption put into it. If the chamber also becomes 10% wider, the thin wall needs 28% more thickness instead of 17%.The same with a wider chamber \| Stress goes with pressure × radius ÷ thickness \| 1.167 × 1.10 = 1.283 A calculation with a fixed radius can never show a heart that widens, and this widening is what one would like to foresee.
+> **Calculation.** Thickness that the thick wall needs: Emptied: inner radius 24.8 mm, outer radius 36.5 mm; Average stress: p × rᵢ² ÷ (rₒ² − rᵢ²), so (rₒ ÷ rᵢ)² − 1 rises from 1.166 to 1.360, and the wall from 11.7 to 13.3 mm (+14%); Same tension in every layer: ln(rₒ ÷ rᵢ) rises from 0.386 to 0.451, and the wall from 11.7 to 14.1 mm (+21%)
 
-**Running example.** With the average stress kept and the chamber unchanged, the ventricle of our adult grows from 140 to 168 mL of muscle.Muscle of the grown ventricle \| Inner radius 24.8 mm, outer radius 24.8 + 13.3 = 38.1 mm \| Volume between the two spheres: 168 mL, 20% more than 140 mL The emptied chamber still holds 64 mL. The model does not say how long this takes, nor whether the heart fills and pumps as before.
+**The radius was held fixed by us.** This is the more important point. A constant radius is no result of the calculation, but an assumption put into it. If the chamber also becomes 10% wider, the thin wall needs 28% more thickness instead of 17%. A calculation with a fixed radius can never show a heart that widens, and this widening is what one would like to foresee.
+
+> **Calculation.** The same with a wider chamber: Stress goes with pressure × radius ÷ thickness; 1.167 × 1.10 = 1.283
+
+**Running example.** With the average stress kept and the chamber unchanged, the ventricle of our adult grows from 140 to 168 mL of muscle. The emptied chamber still holds 64 mL. The model does not say how long this takes, nor whether the heart fills and pumps as before.
+
+> **Calculation.** Muscle of the grown ventricle: Inner radius 24.8 mm, outer radius 24.8 + 13.3 = 38.1 mm; Volume between the two spheres: 168 mL, 20% more than 140 mL
 
 ### The rule and the measurements
 
@@ -123,7 +136,7 @@ What the table leaves open
 
 **The people.** The pressures are the same as in the introduction, and it is the only study of people that the review names for this table. The review gives 9 and 17 mm for their walls and the summary of the original 8 and 15 mm, a difference that we cannot explain. The stress calculated from their own measurements was normal, and our estimate from the thickness is 0.87. This is no evidence against the rule, because our estimate assumes that the chambers of both groups had the same radius.
 
-More pressure goes with a thicker wall in all these groups. That the stress returns exactly to its old value is a useful first guess. In the six patients the stress was near normal. For the other groups we know only the thickness, and this does not confirm the rule.
+**To remember.** More pressure goes with a thicker wall in all these groups. That the stress returns exactly to its old value is a useful first guess. In the six patients the stress was near normal. For the other groups we know only the thickness, and this does not confirm the rule.
 
 ## 3. Growth and renewal
 
@@ -163,13 +176,15 @@ $$
 
 The first equation is growth. The *gain* $k_\sigma$ says how strongly the cells answer to excess stress. The second is renewal with the mean life $T$. New fibres always enter with the preferred stretch, so the excess stretch of the whole decays with $1/T$. The number $\beta$ translates excess stress into excess stretch: a stretch of 1% raises the stress by $\beta$ per cent. The second equation holds for small deviations, and our calculations use the full relation between stress and stretch.
 
-The fibres follow a published law for collagen, with an exponent of 11.2 [Gebauer et al. 2024, Section 5.3 Computational costs] and a preferred stretch of 1.062 [Gebauer et al. 2024, Section 5.3 Computational costs]. This gives $\beta = 26$.Stiffness of the fibres relative to their stress \| Stress ∝ x² (x² − 1) e^(11.2 (x² − 1)²) with the stretch x \| At x = 1.062 a further stretch of 1% raises it by 26.1%, for small steps
+The fibres follow a published law for collagen, with an exponent of 11.2 [Gebauer et al. 2024, Section 5.3 Computational costs] and a preferred stretch of 1.062 [Gebauer et al. 2024, Section 5.3 Computational costs]. This gives $\beta = 26$.
+
+> **Calculation.** Stiffness of the fibres relative to their stress: Stress ∝ x² (x² − 1) e^(11.2 (x² − 1)²) with the stretch x; At x = 1.062 a further stretch of 1% raises it by 26.1%, for small steps
 
 **Growth alone.** Without renewal $\lambda_r$ stays 1. The higher pressure first stretches the sphere by 0.7%, and the stress of the fibres rises by 19%. Mass is added until the stress is normal. The radius then returns to its old value, and the wall is 16.7% thicker. This is the calculation of §2, but now the constant radius is a result.
 
-A constant radius can be assumed, as in §2, or it can follow from a model without renewal. In both cases ask what would hold the radius if the tissue were renewed.
+**To remember.** A constant radius can be assumed, as in §2, or it can follow from a model without renewal. In both cases ask what would hold the radius if the tissue were renewed.
 
-New mass beside the old brings the old radius back. Renewal lets a wall stay wide as long as the load lasts. A model without renewal shows a wider chamber only if its rule prescribes growth in this direction.
+**To remember.** New mass beside the old brings the old radius back. Renewal lets a wall stay wide as long as the load lasts. A model without renewal shows a wider chamber only if its rule prescribes growth in this direction.
 
 ## 4. When the growth does not end
 
@@ -179,7 +194,9 @@ New mass beside the old brings the old radius back. Renewal lets a wall stay wid
 
 Suppose that the pressure in our thin sphere has risen, and that its fibres now carry 10% more stress than they prefer. What happens in one mean life of the fibres? We use a published law for collagen fibres (see the last box of §3). In it, 1% more stretch means 26% more stress.
 
-The *gain* says how much mass the wall adds during one mean life, relative to the excess stress. With a gain of 0.2, an excess of 10% lets the mass grow by 2%. This lowers the stress by 2%. In the same time renewal turns the present stretch into the new normal length. An excess stress of 10% corresponds to an excess stretch of 10 ÷ 26 = 0.38%, and the radius grows by this amount. A wider sphere loads its wall more for two reasons. The radius in the formula of §2 is larger, and the same mass is spread over a larger surface, so that the wall becomes thinner. Together the stress rises with the third power of the radius, here by 1.15%.One mean life of the fibres \| Growth at a gain of 0.2: 0.2 × 10% = 2.0% more mass, so the stress falls by 2.0% \| Renewal: 10% ÷ 26.1 = 0.38% more radius, so the stress rises by 3 × 0.38% = 1.15% \| At a gain of 0.1: 1.0% down and 1.15% up
+The *gain* says how much mass the wall adds during one mean life, relative to the excess stress. With a gain of 0.2, an excess of 10% lets the mass grow by 2%. This lowers the stress by 2%. In the same time renewal turns the present stretch into the new normal length. An excess stress of 10% corresponds to an excess stretch of 10 ÷ 26 = 0.38%, and the radius grows by this amount. A wider sphere loads its wall more for two reasons. The radius in the formula of §2 is larger, and the same mass is spread over a larger surface, so that the wall becomes thinner. Together the stress rises with the third power of the radius, here by 1.15%.
+
+> **Calculation.** One mean life of the fibres: Growth at a gain of 0.2: 0.2 × 10% = 2.0% more mass, so the stress falls by 2.0%; Renewal: 10% ÷ 26.1 = 0.38% more radius, so the stress rises by 3 × 0.38% = 1.15%; At a gain of 0.1: 1.0% down and 1.15% up
 
 |                                       |                            Gain 0.2 |                          Gain 0.1 |
 |:--------------------------------------|------------------------------------:|----------------------------------:|
@@ -196,15 +213,21 @@ $$
 \text{gain} > \frac{n}{\beta} .
 $$
 
-Here $\beta = 26$ is the stiffness of the fibres relative to their stress, and $n$ says how the load depends on the radius. It is 3 for a sphere and 2 for a long tube. The limit is 0.115 for the sphere and 0.077 for the tube.Limits of the gain \| Sphere: 3 ÷ 26.1 = 0.115 \| Long tube: 2 ÷ 26.1 = 0.077 The gain is low if the cells answer weakly each day, or if the renewal is fast. A weak answer, a fast renewal, and soft fibres therefore favour a widening without end. A review of such models names the same three [Cyron and Humphrey 2017, Section 4.2 Mechanobiological stability].
+Here $\beta = 26$ is the stiffness of the fibres relative to their stress, and $n$ says how the load depends on the radius. It is 3 for a sphere and 2 for a long tube. The limit is 0.115 for the sphere and 0.077 for the tube. The gain is low if the cells answer weakly each day, or if the renewal is fast. A weak answer, a fast renewal, and soft fibres therefore favour a widening without end. A review of such models names the same three [Cyron and Humphrey 2017, Section 4.2 Mechanobiological stability].
+
+> **Calculation.** Limits of the gain: Sphere: 3 ÷ 26.1 = 0.115; Long tube: 2 ÷ 26.1 = 0.077
 
 **Figure 1.** **The gain decides whether the wall stops growing, and renewal decides whether the radius returns.** Left: radius, thickness, and fibre stress of a thin sphere after the pressure has risen from 120 to 140 mmHg, over 100 mean lives of the fibres. Right: the final radius for each gain, with the range without an end shaded. *Try:* lower the gain from 0.2 to 0.12. The radius now ends 73% larger instead of 6%, and only after a very long time. At 0.1 there is no end. Then switch the renewal off, and the old radius returns at any gain. Finally choose the tube, whose limit lies lower. *Simplified:* one kind of fibre, a thin wall, a constant pressure, and a law for collagen from models of vessels. The gain of 0.2 is our choice.
 
 With a gain of 0.2, the sphere ends 6% wider and 24% thicker. The wall thus becomes thicker than the 17% of §2, because it also has to carry the wider chamber. Close to the limit the end state is far away from the start. A growth that ends is therefore not the same as a healthy adaptation.
 
-The model gives no reliable time, because the time depends on two assumptions. The first is the mean life. With a gain of 0.2, a small excess stress falls to 37% in about 10 mean lives. For a mean life of 15 days, as in published models of vessels, this means five months. For collagen of the healthy heart the reported rates of renewal differ widely: about 0.6% per day, and up to 1 to 6% [Niestrawska et al. 2020, Collagen]. With 6% the process takes about half a year, and with 0.6% almost five years.Time until the excess stress has fallen to 37% \| 10.4 mean lives at a gain of 0.2 \| Mean life of 15 days: 10.4 × 15 = 156 days \| 0.6% per day: 1 ÷ 0.006 = 167 days, and 10.4 × 167 = 1,740 days = 4.8 years
+The model gives no reliable time, because the time depends on two assumptions. The first is the mean life. With a gain of 0.2, a small excess stress falls to 37% in about 10 mean lives. For a mean life of 15 days, as in published models of vessels, this means five months. For collagen of the healthy heart the reported rates of renewal differ widely: about 0.6% per day, and up to 1 to 6% [Niestrawska et al. 2020, Collagen]. With 6% the process takes about half a year, and with 0.6% almost five years.
 
-The second assumption is that the gain per mean life stays at 0.2. If instead the cells answer each day as strongly as with a mean life of 15 days, the gain at 0.6% per day is 2.2, and the process takes 70 days in place of almost five years.Time if the daily answer stays the same \| Gain: 0.2 × 167 ÷ 15 = 2.2 \| (1 − 0.115) ÷ (2.2 − 0.115) = 0.42 mean lives \| 0.42 × 167 = 70 days
+> **Calculation.** Time until the excess stress has fallen to 37%: 10.4 mean lives at a gain of 0.2; Mean life of 15 days: 10.4 × 15 = 156 days; 0.6% per day: 1 ÷ 0.006 = 167 days, and 10.4 × 167 = 1,740 days = 4.8 years
+
+The second assumption is that the gain per mean life stays at 0.2. If instead the cells answer each day as strongly as with a mean life of 15 days, the gain at 0.6% per day is 2.2, and the process takes 70 days in place of almost five years.
+
+> **Calculation.** Time if the daily answer stays the same: Gain: 0.2 × 167 ÷ 15 = 2.2; (1 − 0.115) ÷ (2.2 − 0.115) = 0.42 mean lives; 0.42 × 167 = 70 days
 
 ### Comparison with a model in three dimensions
 
@@ -221,7 +244,9 @@ Does the growth come to an end? The study compared with our small model.
 
 Two of the four cases disagree. The two that agree are no support for our limit, because “no end” written in every row would agree as often. In our sphere the limit does not depend on the pressure at all, and in the study it does. One reason is known from the study itself. The heart there is held by springs that stand for the tissue around it. Stiffer springs take over more of the load [Gebauer et al. 2022, Section 3.2 Mechanobiological stability] and enlarge the range with an end [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]. Our sphere has no surroundings, and no elastin either, which is not renewed and holds on to the old shape. How much each of these contributes we have not separated. More support can explain the first two rows only. In the last row the study is the less stable one, and for this we have no explanation.
 
-**The shape differs too.** Our sphere becomes thicker whenever its growth ends, because its single kind of fibre can regain its stress in no other way. In the study, at 140 mmHg, the wall at the end was thinner by 12% [Gebauer et al. 2022, Section 3.2 Mechanobiological stability] and the chamber wider by 20% [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]. In a thin wall this means that the average stress is 1.6 times as high as before.Average stress in the wall of the study \| Pressure × diameter ÷ thickness: 1.167 × 1.20 ÷ 0.88 = 1.59, by the formula for a thin wall The muscle fibres have nevertheless returned to their preferred stress. The rest must be carried by collagen, elastin, and the springs. The study thus shows that “the stress returns to normal” can mean a thinner wall, once there is more than one part to carry the load.
+**The shape differs too.** Our sphere becomes thicker whenever its growth ends, because its single kind of fibre can regain its stress in no other way. In the study, at 140 mmHg, the wall at the end was thinner by 12% [Gebauer et al. 2022, Section 3.2 Mechanobiological stability] and the chamber wider by 20% [Gebauer et al. 2022, Section 3.2 Mechanobiological stability]. In a thin wall this means that the average stress is 1.6 times as high as before. The muscle fibres have nevertheless returned to their preferred stress. The rest must be carried by collagen, elastin, and the springs. The study thus shows that “the stress returns to normal” can mean a thinner wall, once there is more than one part to carry the load.
+
+> **Calculation.** Average stress in the wall of the study: Pressure × diameter ÷ thickness: 1.167 × 1.20 ÷ 0.88 = 1.59, by the formula for a thin wall
 
 Why the limit is n/β
 
@@ -249,7 +274,7 @@ $$
 
 This holds for small changes. At 0.13 it gives +48%, and the full equations give +31%.
 
-The end state depends on the way there. Many combinations of radius and thickness give the preferred stress, and the ratio of the two rates selects one of them.
+**To remember.** The end state depends on the way there. Many combinations of radius and thickness give the preferred stress, and the ratio of the two rates selects one of them.
 
 Taking the pressure away again
 
@@ -259,9 +284,9 @@ After growth without an end the result depended on the time. When the pressure o
 
 In people, the return can be compared with the values that a review quotes for patients whose narrowed aortic valve was replaced. The wall measured 1.27 cm before [Niestrawska et al. 2020, Funding, ‘Statement of Significance’] the operation, 1.05 cm after about two years [Niestrawska et al. 2020, Funding, ‘Statement of Significance’], and 0.96 cm after almost seven [Niestrawska et al. 2020, Funding, ‘Statement of Significance’], compared with 0.78 cm [Niestrawska et al. 2020, Funding, ‘Statement of Significance’] in people without the disease. The table does not give the number of patients. The pressure in the ventricle had fallen from 202 to 138 mmHg at the second measurement and was 135 mmHg at the last one, compared with 118 mmHg in the people without the disease. This is still 17 and 14% more, about as much as in our running example. The wall became thinner over years. By the rule for a thin wall in §2 it would not return to 0.78 cm at this pressure, but to about 0.78 × 135 ÷ 118 = 0.89 cm (our calculation). Whether it had come to its end at the last measurement cannot be said.
 
-Do not expect a wall to return at the speed at which the pressure falls. How far and how fast it returns was measured in patients, and our small model was not made to predict it.
+**To remember.** Do not expect a wall to return at the speed at which the pressure falls. How far and how fast it returns was measured in patients, and our small model was not made to predict it.
 
-Whether growth ends depends on a race between new mass and renewal. A small model shows the race. The limit for a real heart depends on everything that shares the load, and nobody has measured it in the papers that we hold.
+**To remember.** Whether growth ends depends on a race between new mass and renewal. A small model shows the race. The limit for a real heart depends on everything that shares the load, and nobody has measured it in the papers that we hold.
 
 ## 5. Arteries and aneurysms
 
@@ -271,7 +296,7 @@ Whether growth ends depends on a race between new mass and renewal. A small mode
 
 A long tube obeys the same rules as the sphere, with one addition. The cells on its inner surface feel the friction of the blood, the wall shear stress of Lecture 2. Two simple rules follow if both stresses are to stay as they were (Humphrey 2021):
 
-- **More flow makes the artery wider.** The friction depends on the flow divided by the third power of the radius. For twice the flow the radius has to grow by 26%.Radius that keeps the friction \| Friction ∝ flow ÷ radius³ \| Twice the flow: 2^(1/3) = 1.26
+- **More flow makes the artery wider.** The friction depends on the flow divided by the third power of the radius. For twice the flow the radius has to grow by 26%. [Calculation: Radius that keeps the friction: Friction ∝ flow ÷ radius³; Twice the flow: 2^(1/3) = 1.26]
 - **More pressure makes the wall thicker,** in proportion to pressure times radius, as in §2.
 
 The aorta indeed thickens under a lasting high pressure [Cyron and Humphrey 2017, Section 2.1 Tensional homeostasis]. The review does not name the species. The adaptation of an adult artery cannot be perfect [Humphrey 2021, 4.1. Adaptations – Axial Extension, Flow, Pressure], because its elastin is not replaced.
@@ -280,7 +305,9 @@ The aorta indeed thickens under a lasting high pressure [Cyron and Humphrey 2017
 
 An aneurysm is a local widening of an artery. Common to those of the aorta and the brain are the loss of elastic fibres, the loss of muscle cells or of their pull, and a rebuilding of the collagen [Humphrey 2021, 4.2. Aneurysms – Intracranial and Aortic]. The causes and the mechanics differ [Humphrey 2021, 4.2. Aneurysms – Intracranial and Aortic] from place to place. A model starts from one of the three changes, and often it removes elastin in one place.
 
-The small model of §4 shows how this can be enough if the gain is low. Suppose that elastin carries a third of the load in a tube, and that it is lost. The collagen now has to carry one and a half times as much as before, as if the pressure had risen from 120 to 180 mmHg.Load on the rest of the wall \| Elastin carried 1/3, the other fibres 2/3 \| 1 ÷ (2/3) = 1.5, and 180 ÷ 120 = 1.5 The pressure itself has not changed at all. The figure of §4 shows what follows. Choose the tube and 180 mmHg. With a gain of 0.2 the tube ends 11% wider. With 0.1 it ends 50% wider, and with 0.07 the widening has no end. The third is our assumption, and the numbers belong to our small model. In it the whole tube loses its elastin, whereas in an aneurysm the wall beside it helps to hold.
+The small model of §4 shows how this can be enough if the gain is low. Suppose that elastin carries a third of the load in a tube, and that it is lost. The collagen now has to carry one and a half times as much as before, as if the pressure had risen from 120 to 180 mmHg. The pressure itself has not changed at all. The figure of §4 shows what follows. Choose the tube and 180 mmHg. With a gain of 0.2 the tube ends 11% wider. With 0.1 it ends 50% wider, and with 0.07 the widening has no end. The third is our assumption, and the numbers belong to our small model. In it the whole tube loses its elastin, whereas in an aneurysm the wall beside it helps to hold.
+
+> **Calculation.** Load on the rest of the wall: Elastin carried 1/3, the other fibres 2/3; 1 ÷ (2/3) = 1.5, and 180 ÷ 120 = 1.5
 
 Published simulations show a similar pattern, although not all equally clearly:
 
@@ -291,11 +318,13 @@ Published simulations show a similar pattern, although not all equally clearly:
 
 Two reviews therefore suggest that an aneurysm that keeps widening is growth without an end in the sense of §4 [Humphrey 2021, 5.4. Mechanobiological Stability]. In favour of this idea they name that renewal is faster in aneurysms [Cyron and Humphrey 2017, Section 4.2 Mechanobiological stability] and that people with stiffer arteries, such as those with diabetes, have a lower risk of rupture [Cyron and Humphrey 2017, Section 4.2 Mechanobiological stability]. Both reviews share an author who also developed the idea. It fits the observations, and it remains a hypothesis, because the same observations can have other causes. A faster renewal, for example, could also be a consequence of the widening.
 
-What a faster renewal does can be estimated. By the review quoted in the background, the half-life of arterial collagen can fall from about 65 to 17 days in high blood pressure. If the cells answer each day as strongly as before, the gain per mean life falls to about a quarter, for example from 0.2 to 0.05.Gain at a faster renewal \| The gain is the daily response times the mean life, and the mean life goes with the half-life \| 17 ÷ 65 = 0.26 \| 0.26 × 0.2 = 0.05, below the limit of 0.077 for the tube In our tube this turns an end into no end. In a living artery the daily response may change as well, and the outcome is open.
+What a faster renewal does can be estimated. By the review quoted in the background, the half-life of arterial collagen can fall from about 65 to 17 days in high blood pressure. If the cells answer each day as strongly as before, the gain per mean life falls to about a quarter, for example from 0.2 to 0.05. In our tube this turns an end into no end. In a living artery the daily response may change as well, and the outcome is open.
+
+> **Calculation.** Gain at a faster renewal: The gain is the daily response times the mean life, and the mean life goes with the half-life; 17 ÷ 65 = 0.26; 0.26 × 0.2 = 0.05, below the limit of 0.077 for the tube
 
 The size at which doctors act, and what networks have learned from simulated aneurysms, are subjects of lecture hc5 (§§3 and 4) of the series on physics-informed learning. The models of this section give no advice about a patient.
 
-The loss of a part that cannot be replaced acts like a higher load on everything else. Whether the widening stops depends in our small model on how quickly collagen is produced, how fast it is renewed, and how stiff it is. The published models do not agree on how much the production counts.
+**To remember.** The loss of a part that cannot be replaced acts like a higher load on everything else. Whether the widening stops depends in our small model on how quickly collagen is produced, how fast it is renewed, and how stiff it is. The published models do not agree on how much the production counts.
 
 ## 6. What was tested
 
@@ -354,7 +383,7 @@ Lecture 8 §5 described a patient with a new valve between the right ventricle a
 
 A preprint of 2026, of which we know only the summary, combines growth models with learning. The authors simulated 200 aneurysms of the abdominal aorta, enlarged this set by interpolation [Jahani et al. 2026 (abstract), ¶4], and used it together with images over time from 25 patients [Jahani et al. 2026 (abstract), ¶4] to train and check four learned models. The best one reached an R² of 0.92 for the largest diameter [Jahani et al. 2026 (abstract), ¶4]. The summary does not say how many patients were kept apart for the check. It also gives no comparison with the guess that an aneurysm keeps its last rate of growth. What was checked is the learned model. Whether the growth model behind it describes the patients is a different question.
 
-Fitting one course, copying a direction, and agreeing with another model are no predictions. A test needs measurements that were not used for the model, and a simple guess for comparison. A forecast about patients has to be fixed before anybody looks at the later measurement in the same patients.
+**To remember.** Fitting one course, copying a direction, and agreeing with another model are no predictions. A test needs measurements that were not used for the model, and a simple guess for comparison. A forecast about patients has to be fixed before anybody looks at the later measurement in the same patients.
 
 ## 7. Summary
 
@@ -455,9 +484,9 @@ This table lists the main published results on which the lecture rests, with the
 | Right ventricle smaller after 15 months                                                                          | the study of a patient with a new valve                | measured, no growth calculated                                                     | 1 patient                                                                   |
 | Numbers without a source in the text or in this table                                                            | ours                                                   | calculations with a sphere and a tube, and with the values of the published tables | made-up adult, and the groups of the tables                                 |
 
-Only the rows with “measured” or with an experiment say something about living tissue. The others say what follows from assumptions.
+**To remember.** Only the rows with “measured” or with an experiment say something about living tissue. The others say what follows from assumptions.
 
-Use growth models today to ask what would follow if a certain rule were true. A forecast for one person needs evidence that we did not find.
+**To remember.** Use growth models today to ask what would follow if a certain rule were true. A forecast for one person needs evidence that we did not find.
 
 ## Further reading
 

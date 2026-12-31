@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm5-flow-and-fsi/ · Version 0.17 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Ramazanli et al. 2025, 3. Modeling Boundary Conditions in Fluid Domain], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture describes models that calculate the flow of blood at every point of an artery, with a rigid or a moving wall. It explains what has to be given at the ends of such a model, what the usual numbers for the friction on the wall contain, how much pressure is lost behind a narrowing, why blood that comes back through an outlet can make a calculation fail, and why blood is so heavy for a thin wall. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. Lecture 1 gives the ladder of models and the made-up adult, and Lecture 3 §5 the outlets. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Ramazanli et al. 2025, 3. Modeling Boundary Conditions in Fluid Domain], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture describes models that calculate the flow of blood at every point of an artery, with a rigid or a moving wall. It explains what has to be given at the ends of such a model, what the usual numbers for the friction on the wall contain, how much pressure is lost behind a narrowing, why blood that comes back through an outlet can make a calculation fail, and why blood is so heavy for a thin wall. Lecture 1 gives the ladder of models and the made-up adult, and Lecture 3 §5 the outlets. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ The equations of the flow are the same in every artery. What differs from vessel
 
 **Outline.** §1 lists what has to be given where the model ends, and shows one tube with three different ends. §2 explains how the friction on the wall over a heartbeat is condensed into three numbers, and what these cannot tell. §3 calculates by hand how much pressure is lost for good behind a narrowing. §4 treats blood that comes back through an open end. §5 lets the wall move and explains why the blood is so heavy for it. §6 asks when a rigid wall is enough.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A simulation in three dimensions calculates the flow that belongs to its assumptions. Before looking at the coloured picture, ask for the shape, the inflow, the outlets, and the wall, and which of them were measured in this person.
+**To remember.** A simulation in three dimensions calculates the flow that belongs to its assumptions. Before looking at the coloured picture, ask for the shape, the inflow, the outlets, and the wall, and which of them were measured in this person.
 
 ## Background
 
@@ -31,7 +30,7 @@ Four ideas are used in what follows. The equations of the flow stand in the back
 
 **Errors that grow.** A program divides the space into many small cells, the *mesh*, and advances the flow in small steps of time. A finer mesh has more and smaller cells. Any small error is handed on to the next step. If each step multiplies it by a factor larger than one, it grows without limit and the calculation fails. This is called *unstable* (M2). A failure of this kind is a property of the method of calculation and not of the blood.
 
-Pressure keeps the vessel open and drives the flow, and wall shear stress is a far smaller force along its surface. A model can get one of them right and the other wrong.
+**To remember.** Pressure keeps the vessel open and drives the flow, and wall shear stress is a far smaller force along its surface. A model can get one of them right and the other wrong.
 
 ## 1. What has to be given at the ends
 
@@ -77,11 +76,13 @@ The authors call the pulse with the resistance unrealistically high [Figueroa et
 
 ### How an error reaches the wall
 
-In a long tube with steady flow, the wall shear stress is $\tau = 8\mu U/D$, with the mean speed $U$ and the diameter $D$. At a given volume flow $Q$ it is proportional to $Q/D^3$. This gives two rules of thumb. An inflow that is 20% too high makes the wall shear stress 20% too high. A diameter that is 5% too small makes it 17% too high.A width that is 5% too small \| At the same flow, wall shear stress grows with 1 ÷ width³ \| (1 ÷ 0.95)³ = 1.17, or 17% too high In our carotid artery 5% are 0.4 mm. In a branching vessel the numbers differ from place to place. The direction remains for the average over the wall, but not at every place: where the stream turns back or meets the wall again, more flow can shift the pattern and lower the friction.
+In a long tube with steady flow, the wall shear stress is $\tau = 8\mu U/D$, with the mean speed $U$ and the diameter $D$. At a given volume flow $Q$ it is proportional to $Q/D^3$. This gives two rules of thumb. An inflow that is 20% too high makes the wall shear stress 20% too high. A diameter that is 5% too small makes it 17% too high. In our carotid artery 5% are 0.4 mm. In a branching vessel the numbers differ from place to place. The direction remains for the average over the wall, but not at every place: where the stream turns back or meets the wall again, more flow can shift the pattern and lower the friction.
+
+> **Calculation.** A width that is 5% too small: At the same flow, wall shear stress grows with 1 ÷ width³; (1 ÷ 0.95)³ = 1.17, or 17% too high
 
 A flow borrowed from other people is therefore a source of error in its own right. When 26 groups received the same images of five aneurysms and chose everything else themselves, the middle half of their results for the wall shear stress, averaged over the aneurysm, reached from 2.24 to 6.31 Pa [Valen-Sendstad et al. 2018, Wall Shear Stress Variability]. The table of the study counts 27 sets of results. Two groups had sent two sets each, and the sets of three groups were incomplete. As a share of the value in the artery in front of it, the results lay closer together, with a middle half from 0.41 to 0.58 [Valen-Sendstad et al. 2018, Wall Shear Stress Variability]. The series on physics-informed models tells this test in detail (hc6 §2).
 
-For every simulated artery, ask which flow entered, what stood at each outlet, and how exactly the width is known. In the tube above, a pure resistance gave about three times, and a constant pressure about half, the pulse pressure of an outlet that also stores blood.
+**To remember.** For every simulated artery, ask which flow entered, what stood at each outlet, and how exactly the width is known. In the tube above, a pure resistance gave about three times, and a constant pressure about half, the pulse pressure of an outlet that also stores blood.
 
 ## 2. Wall shear stress over a heartbeat
 
@@ -123,9 +124,13 @@ A and B cannot be told apart, although the strength in B rises to twice the valu
 
 ### The carotid artery
 
-In our healthy carotid artery the steady part is 0.42 Pa, with constant viscosity. Thinning blood would give more (see Lecture 1 §3). Let the flow swing around its mean of 6 mL/s by another 6 mL/s in one sine wave, which comes close to its invented peak of 12.4. The speed of the swinging part rises more steeply at the wall than a parabola. In this artery it therefore counts 1.80 times as much at the wall as a steady flow of the same size (see Lecture 2 §3). In addition, the blood near the wall has little momentum and turns back early (see Lecture 2 §2). The friction then swings by 0.75 Pa around 0.42 Pa. It runs backwards during 31% of the beat, although the total flow never turns back. TAWSS is 0.55 Pa, OSI 0.12, and RRT 2.4 per Pa.Wall shear stress in the carotid artery over one beat \| Steady part: 8 × 0.0035 × 0.119 ÷ 0.008 = 0.42 Pa \| Swing at the wall: 1.80 × 0.42 = 0.75 Pa \| Average strength, calculated over the sine wave: 0.55 Pa \| OSI: ½ × (1 − 0.42 ÷ 0.55) = 0.12 \| RRT: 1 ÷ 0.42 = 2.4 per Pa
+In our healthy carotid artery the steady part is 0.42 Pa, with constant viscosity. Thinning blood would give more (see Lecture 1 §3). Let the flow swing around its mean of 6 mL/s by another 6 mL/s in one sine wave, which comes close to its invented peak of 12.4. The speed of the swinging part rises more steeply at the wall than a parabola. In this artery it therefore counts 1.80 times as much at the wall as a steady flow of the same size (see Lecture 2 §3). In addition, the blood near the wall has little momentum and turns back early (see Lecture 2 §2). The friction then swings by 0.75 Pa around 0.42 Pa. It runs backwards during 31% of the beat, although the total flow never turns back. TAWSS is 0.55 Pa, OSI 0.12, and RRT 2.4 per Pa.
 
-For one sine wave the friction at the wall turns back as soon as the swing exceeds 0.56 times the mean flow.Swing of the flow at which the blood at the wall turns back \| The swinging part counts 1.80 times at the wall \| 1 ÷ 1.80 = 0.56 of the mean flow This limit belongs to the width, the heart rate, and the shape of the beat. A beat with a steep rise and a long constant part can have the same peak and no reversal. So a reversal in a straight artery need not be a sign of disease, and an OSI above zero needs no branch.
+> **Calculation.** Wall shear stress in the carotid artery over one beat: Steady part: 8 × 0.0035 × 0.119 ÷ 0.008 = 0.42 Pa; Swing at the wall: 1.80 × 0.42 = 0.75 Pa; Average strength, calculated over the sine wave: 0.55 Pa; OSI: ½ × (1 − 0.42 ÷ 0.55) = 0.12; RRT: 1 ÷ 0.42 = 2.4 per Pa
+
+For one sine wave the friction at the wall turns back as soon as the swing exceeds 0.56 times the mean flow. This limit belongs to the width, the heart rate, and the shape of the beat. A beat with a steep rise and a long constant part can have the same peak and no reversal. So a reversal in a straight artery need not be a sign of disease, and an OSI above zero needs no branch.
+
+> **Calculation.** Swing of the flow at which the blood at the wall turns back: The swinging part counts 1.80 times at the wall; 1 ÷ 1.80 = 0.56 of the mean flow
 
 ### What the numbers are used for
 
@@ -133,7 +138,7 @@ Low friction with a changing direction is thought to influence atherosclerosis [
 
 The numbers also need a finer mesh than the velocity. In 38 aneurysms the velocity, taken over the whole vessel, changed by less than 1.2% [Evju et al. 2017, Results] between a coarse and a fine mesh. In five of them the two finest meshes still differed by up to 5% in the average strength and up to 12% in the OSI [Evju et al. 2017, Results]. Lecture 10 §6 explains what a finer mesh costs and what it cannot repair.
 
-Read TAWSS and OSI at the same place together and treat RRT there as a repetition. If the direction and the timing of the friction matter, ask for the whole curve over the beat.
+**To remember.** Read TAWSS and OSI at the same place together and treat RRT there as a repetition. If the direction and the timing of the friction matter, ask for the whole curve over the beat.
 
 ## 3. Flow through a narrowing
 
@@ -143,14 +148,18 @@ The degree of a narrowing, or stenosis, needs a word before any number. Half the
 
 ### Fall, return, and lasting loss
 
-At one place our carotid artery is narrowed from 8 to 4 mm. We calculate for a speed of 0.30 m/s in front of it. In the narrow place it is four times higher, 1.2 m/s. **This is a moment near the peak of the beat and not the average.** It belongs to a flow of 15 mL/s, 2.5 times the average of our adult.The flow that belongs to 0.30 m/s \| Cross-section: π × (0.8 cm)² ÷ 4 = 0.50 cm² \| 30 cm/s × 0.50 cm² = 15 mL/s Our invented beat reaches only 12.4 mL/s, or 0.25 m/s. In 17 young volunteers the highest speed in the cross-section, which is larger than the mean over the cross-section used here, reached 108 cm/s at the peak of the beat [Holdsworth et al. 1999 (abstract), ¶4], 2.8 times its own average over the beat.
+At one place our carotid artery is narrowed from 8 to 4 mm. We calculate for a speed of 0.30 m/s in front of it. In the narrow place it is four times higher, 1.2 m/s. **This is a moment near the peak of the beat and not the average.** It belongs to a flow of 15 mL/s, 2.5 times the average of our adult. Our invented beat reaches only 12.4 mL/s, or 0.25 m/s. In 17 young volunteers the highest speed in the cross-section, which is larger than the mean over the cross-section used here, reached 108 cm/s at the peak of the beat [Holdsworth et al. 1999 (abstract), ¶4], 2.8 times its own average over the beat.
 
-- **Down to the narrowest place** the pressure falls by 5.4 mmHg.Fall down to the narrowest place \| ½ × 1060 × (1.2² − 0.3²) = 716 Pa \| 716 ÷ 133.3 = 5.4 mmHg This is the price for the higher speed.
-- **Behind it** 2.1 mmHg return while the stream slows down.Pressure that returns \| 1060 × 0.3 × (1.2 − 0.3) = 286 Pa \| 286 ÷ 133.3 = 2.1 mmHg
-- **Lost for good** are 3.2 mmHg.Lasting loss \| ½ × 1060 × (1.2 − 0.3)² = 429 Pa \| 429 ÷ 133.3 = 3.2 mmHg \| Check: 715.5 − 286.2 = 429.3 Pa (The three numbers are rounded.)
-- **The rule of ultrasound** gives 5.8 mmHg.The rule of ultrasound \| 4 × 1.2² = 5.8 mmHg It uses only the highest speed $V$ and calculates $4V^2$.
+> **Calculation.** The flow that belongs to 0.30 m/s: Cross-section: π × (0.8 cm)² ÷ 4 = 0.50 cm²; 30 cm/s × 0.50 cm² = 15 mL/s
 
-All these numbers grow with the square of the flow. At the average flow of 6 mL/s the lasting loss is only 0.5 mmHg.The same narrowing at the mean flow \| 6 mL/s: 0.12 m/s before the narrowing, 0.48 m/s in it \| ½ × 1060 × (0.48 − 0.12)² = 68 Pa = 0.5 mmHg, with unrounded speeds The average loss over a beat is larger than the loss at the average flow, because of the square: 1.5 times as large if the flow swings by 6 mL/s around its mean in one sine wave. All these numbers also grow quickly with the narrowing. At 2 mm in place of 4, the same average flow would lose about 13 mmHg, the value that Lecture 1 §5 uses.
+- **Down to the narrowest place** the pressure falls by 5.4 mmHg. [Calculation: Fall down to the narrowest place: ½ × 1060 × (1.2² − 0.3²) = 716 Pa; 716 ÷ 133.3 = 5.4 mmHg] This is the price for the higher speed.
+- **Behind it** 2.1 mmHg return while the stream slows down. [Calculation: Pressure that returns: 1060 × 0.3 × (1.2 − 0.3) = 286 Pa; 286 ÷ 133.3 = 2.1 mmHg]
+- **Lost for good** are 3.2 mmHg. [Calculation: Lasting loss: ½ × 1060 × (1.2 − 0.3)² = 429 Pa; 429 ÷ 133.3 = 3.2 mmHg; Check: 715.5 − 286.2 = 429.3 Pa] (The three numbers are rounded.)
+- **The rule of ultrasound** gives 5.8 mmHg. [Calculation: The rule of ultrasound: 4 × 1.2² = 5.8 mmHg] It uses only the highest speed $V$ and calculates $4V^2$.
+
+All these numbers grow with the square of the flow. At the average flow of 6 mL/s the lasting loss is only 0.5 mmHg. The average loss over a beat is larger than the loss at the average flow, because of the square: 1.5 times as large if the flow swings by 6 mL/s around its mean in one sine wave. All these numbers also grow quickly with the narrowing. At 2 mm in place of 4, the same average flow would lose about 13 mmHg, the value that Lecture 1 §5 uses.
+
+> **Calculation.** The same narrowing at the mean flow: 6 mL/s: 0.12 m/s before the narrowing, 0.48 m/s in it; ½ × 1060 × (0.48 − 0.12)² = 68 Pa = 0.5 mmHg, with unrounded speeds
 
 ### Where the lost pressure goes
 
@@ -188,7 +197,9 @@ $$
 \frac{p_2 - p_t}{p - p_t} = \frac{2U}{U_t + U} = \frac{2m}{1 + m}, \qquad m = \frac{A_t}{A} = \frac{U}{U_t}.
 $$
 
-Speed and density cancel. With a quarter of the area left, 40% return.Share that returns \| 2 × 0.25 ÷ (1 + 0.25) = 0.40
+Speed and density cancel. With a quarter of the area left, 40% return.
+
+> **Calculation.** Share that returns: 2 × 0.25 ÷ (1 + 0.25) = 0.40
 
 | Diameter lost | Area left | Share of the fall that returns |
 |:--------------|:----------|:-------------------------------|
@@ -207,7 +218,7 @@ The rule of ultrasound measures something else. Half the density of blood, expre
 
 The 40% are often quoted as a property of a 50% narrowing. They hold only under the conditions of the derivation:
 
-- **The jet is as wide as the opening.** A stream that enters a sharp edge goes on contracting behind it. If the jet has only 80% of the area of our throat, its speed is 1.5 m/s, the loss rises from 3.2 to 5.7 mmHg, and 33% return in place of 40%.A jet that is narrower than the opening \| Jet with 80% of the area of the opening: 1.2 ÷ 0.8 = 1.5 m/s \| Lasting loss: ½ × 1060 × (1.5 − 0.3)² = 763 Pa = 5.7 mmHg \| Fall to the narrowest place of the jet: ½ × 1060 × (1.5² − 0.3²) = 1,145 Pa = 8.6 mmHg \| Returned: 1 − 5.7 ÷ 8.6 = 33%
+- **The jet is as wide as the opening.** A stream that enters a sharp edge goes on contracting behind it. If the jet has only 80% of the area of our throat, its speed is 1.5 m/s, the loss rises from 3.2 to 5.7 mmHg, and 33% return in place of 40%. [Calculation: A jet that is narrower than the opening: Jet with 80% of the area of the opening: 1.2 ÷ 0.8 = 1.5 m/s; Lasting loss: ½ × 1060 × (1.5 − 0.3)² = 763 Pa = 5.7 mmHg; Fall to the narrowest place of the jet: ½ × 1060 × (1.5² − 0.3²) = 1,145 Pa = 8.6 mmHg; Returned: 1 − 5.7 ÷ 8.6 = 33%]
 - **The widening is sudden.** Behind a long, gentle widening the stream stays attached to the wall, and more returns. Behind a crooked one less may return.
 - **The pressure is read far enough behind.** The return needs a distance of several diameters. A reading inside this distance gives a larger loss.
 - **The profiles are flat, and friction is small.** Friction in a long narrow piece adds a loss that never returns. By the formula for a long tube, each centimetre of our throat costs 0.6 mmHg at 15 mL/s and 0.25 mmHg at the average flow, where the lasting loss is only 0.5 mmHg. In a mild or long narrowing, or at low flow, friction can therefore be the larger part.
@@ -227,7 +238,9 @@ Figueroa et al. simulated a narrowing with the same share of the area, 75% lost 
 
 Pressure differences in a tube narrowed from 6 to 3 mm. The simulated wall can move.
 
-The simulation confirms the pattern.Formulas for the tube of the simulation \| Peak flow 13.6 mL/s, read from a plot: 0.48 m/s in 6 mm, 1.92 m/s in 3 mm \| To the narrowest place: ½ × 1060 × (1.92² − 0.48²) = 1,839 Pa = 13.8 mmHg \| Lasting loss: ½ × 1060 × (1.92 − 0.48)² = 1,104 Pa = 8.3 mmHg, both with unrounded speeds \| Simulation over formula: 30 ÷ 13.8 = 2.2, 15.72 ÷ 8.3 = 1.9, 13.20 ÷ 8.3 = 1.6 The fall to the throat is about twice what remains lost, and the loss read 1.5 cm behind the throat is larger than the one at the end of the tube, because the pressure is still returning. But all three values are 1.6 to 2.2 times as large as the formula says, about twice. The conditions of the list above can explain a factor of this size. A jet of 80% alone would raise the lasting loss 1.8 times. But a narrower jet cannot be the whole explanation, because it lowers the share that returns, to 33%, and friction lowers it as well. In the simulation about half of the fall returns. A widening that is less sudden would raise the share. Several conditions may act together, and we cannot tell how much each contributes.
+The simulation confirms the pattern. The fall to the throat is about twice what remains lost, and the loss read 1.5 cm behind the throat is larger than the one at the end of the tube, because the pressure is still returning. But all three values are 1.6 to 2.2 times as large as the formula says, about twice. The conditions of the list above can explain a factor of this size. A jet of 80% alone would raise the lasting loss 1.8 times. But a narrower jet cannot be the whole explanation, because it lowers the share that returns, to 33%, and friction lowers it as well. In the simulation about half of the fall returns. A widening that is less sudden would raise the share. Several conditions may act together, and we cannot tell how much each contributes.
+
+> **Calculation.** Formulas for the tube of the simulation: Peak flow 13.6 mL/s, read from a plot: 0.48 m/s in 6 mm, 1.92 m/s in 3 mm; To the narrowest place: ½ × 1060 × (1.92² − 0.48²) = 1,839 Pa = 13.8 mmHg; Lasting loss: ½ × 1060 × (1.92 − 0.48)² = 1,104 Pa = 8.3 mmHg, both with unrounded speeds; Simulation over formula: 30 ÷ 13.8 = 2.2, 15.72 ÷ 8.3 = 1.9, 13.20 ÷ 8.3 = 1.6
 
 A second comparison points the same way. Mirramezani and Shadden (2020) report from an earlier study of their own that, in realistic narrowings of coronary arteries, the loss at the sudden widening had to be multiplied by 1.52 [Mirramezani and Shadden 2020, 2.3. Expansions] to agree with simulations in three dimensions. Their model counts friction separately, so the factor concerns the widening alone. A factor that was fitted to one group of vessels need not hold for another.
 
@@ -235,7 +248,7 @@ A second comparison points the same way. Mirramezani and Shadden (2020) report f
 
 Behind a severe narrowing the jet can break up into irregular eddies. Mancini et al. (2019) simulated the carotid arteries of a man of 75 years whose inner carotid had lost 76% of its diameter [Mancini et al. 2019, Methods], measured against the healthy artery beyond the narrowing. In a run with a constant flow, chosen as the worst case [Mancini et al. 2019, Methods], the flow was already unsteady in front of the narrowing [Mancini et al. 2019, General Flow Features], because of the branch and the bend there, and it became smooth again further downstream [Mancini et al. 2019, General Flow Features]. Two further choices limit this result. The liquid had the viscosity of water, so its Reynolds number was 3.3 times that of blood [Mancini et al. 2019, Discussion], and the authors expect weaker eddies in the living artery. The wall was rigid, and a soft one might damp a part of them [Mancini et al. 2019, Discussion]. The place and the onset of such eddies in a patient remain uncertain.
 
-Ask of every pressure difference whether it is the fall to the narrowest place or the lasting loss, and at which flow. The 40% for half the diameter belong to idealised conditions. The formulas give the pattern, and simulations have found losses 1.5 to 2 times as large.
+**To remember.** Ask of every pressure difference whether it is the fall to the narrowest place or the lasting loss, and at which flow. The 40% for half the diameter belong to idealised conditions. The formulas give the pattern, and simulations have found losses 1.5 to 2 times as large.
 
 ## 4. Backflow at an open end
 
@@ -279,9 +292,9 @@ Two meanings of the number β
 
 This box helps to compare the values of β in papers and programs. The number means different things, depending on what stands in front of it. In this lecture the added traction is $\beta\rho u^2$. Dong (2015) lists papers with a factor of one half [Dong 2015, Section 1 Introduction] and others without it [Dong 2015, Section 1 Introduction], which are $\beta = \tfrac12$ and $\beta = 1$ here. The program lifex-cfd puts $\rho/2$ in front of its β [Africa et al. 2023, Section 2.2 Boundary conditions, ‘2.2.3 Neumann boundary conditions’], so that its value of 1 is our one half.
 
-A value of β without its formula cannot be judged. Look at the factor in front.
+**To remember.** A value of β without its formula cannot be judged. Look at the factor in front.
 
-If a simulation breaks down while flow is slowing, look at the outlets before refining the mesh. Report whether a correction was used, and leave out the results close to the cut.
+**To remember.** If a simulation breaks down while flow is slowing, look at the outlets before refining the mesh. Report whether a correction was used, and leave out the results close to the cut.
 
 ## 5. The moving wall and its coupling to the blood
 
@@ -316,9 +329,15 @@ If the wall moves little, one can leave the mesh in place. The method of Figuero
 
 ### How heavy the blood is for the wall
 
-Take the elastic tube of Figueroa et al.: 126 mm long, with a radius of 3 mm and a wall of 0.3 mm. For each area of the wall, the tube holds 5.3 times as much blood as wall.Mass of the blood and mass of the wall \| Per area of the wall: 1060 × 0.003 ÷ 2 = 1.59 kg/m² of blood \| 1000 × 0.0003 = 0.30 kg/m² of wall \| 1.59 ÷ 0.30 = 5.3 Now let the wall bulge outwards in the shape of half a sine wave along the tube, while the pressure is held at both ends. The bulge has to be filled, and the blood can only come from the ends. It must stream along a tube that is long and narrow. At its fastest place it moves 27 times as fast as the wall moves outwards.Speed along the tube against speed of the wall \| Half a sine wave along the tube: 2 × length ÷ (π × radius) \| 2 × 126 ÷ (π × 3) = 26.7
+Take the elastic tube of Figueroa et al.: 126 mm long, with a radius of 3 mm and a wall of 0.3 mm. For each area of the wall, the tube holds 5.3 times as much blood as wall. Now let the wall bulge outwards in the shape of half a sine wave along the tube, while the pressure is held at both ends. The bulge has to be filled, and the blood can only come from the ends. It must stream along a tube that is long and narrow. At its fastest place it moves 27 times as fast as the wall moves outwards.
 
-The energy of motion grows with the square of the speed. Blood that streams 27 times as fast as the wall takes up 27² times the energy that it would need if it only moved along with the wall. All of it has to be supplied through the wall. The wall therefore feels blood of 5.3 × 27², or about 3,800 times its own mass.Added mass over mass of the wall \| 5.3 × 26.7² = 3,789, or about 3,800
+> **Calculation.** Mass of the blood and mass of the wall: Per area of the wall: 1060 × 0.003 ÷ 2 = 1.59 kg/m² of blood; 1000 × 0.0003 = 0.30 kg/m² of wall; 1.59 ÷ 0.30 = 5.3
+
+> **Calculation.** Speed along the tube against speed of the wall: Half a sine wave along the tube: 2 × length ÷ (π × radius); 2 × 126 ÷ (π × 3) = 26.7
+
+The energy of motion grows with the square of the speed. Blood that streams 27 times as fast as the wall takes up 27² times the energy that it would need if it only moved along with the wall. All of it has to be supplied through the wall. The wall therefore feels blood of 5.3 × 27², or about 3,800 times its own mass.
+
+> **Calculation.** Added mass over mass of the wall: 5.3 × 26.7² = 3,789, or about 3,800
 
 This apparent mass is called added mass. For the movement of the example, its ratio to the mass of the wall is
 
@@ -348,7 +367,9 @@ The sentence “a smaller time step does not help” thus belongs to the first t
 
 ### What works
 
-**Repeat and damp.** Within one time step the exchange is repeated until both sides agree, and only a share of each correction is applied. For the movement above and very small steps, this share must stay below 0.0005, while a step of 1 ms would allow 0.03 with the rule in time of the box on stability.Largest share of a correction \| 2 ÷ (1 + 3,800) = 0.0005 Shorter movements in the same tube would allow much more, but one share does not suit all of them [Yao 2026, tutorial report, Section 7.10 Worked partitioned time step: added mass and relaxation]. A fixed share is therefore slow, and practical programs adapt it from one repetition to the next.
+**Repeat and damp.** Within one time step the exchange is repeated until both sides agree, and only a share of each correction is applied. For the movement above and very small steps, this share must stay below 0.0005, while a step of 1 ms would allow 0.03 with the rule in time of the box on stability. Shorter movements in the same tube would allow much more, but one share does not suit all of them [Yao 2026, tutorial report, Section 7.10 Worked partitioned time step: added mass and relaxation]. A fixed share is therefore slow, and practical programs adapt it from one repetition to the next.
+
+> **Calculation.** Largest share of a correction: 2 ÷ (1 + 3,800) = 0.0005
 
 **Solve both together.** A monolithic method has no delay. The blood is as heavy as before [Yao 2026, tutorial report, Section 7.7 Partitioned and monolithic coupling], and the common system of equations is harder to solve.
 
@@ -375,7 +396,7 @@ $$
 
 If the pressure is held at both ends, the longest movement is half a wave, and $\kappa = \pi/L$. This gives the formula of the text. If the inflow is given at one end, a quarter of a wave fits into the tube, $\kappa = \pi/(2L)$, and the added mass is four times as large. The published simulation had this second kind of entrance. The exact factor for a round tube differs from the formula by less than 1.5% for the two tubes named in this section, and by more for shorter ones. The derivation is ours. It leaves out bending of the wall and tension along it, which matter for short movements.
 
-The added mass follows from the volume that has to move. Longer and narrower tubes make the blood heavier for the wall.
+**To remember.** The added mass follows from the volume that has to move. Longer and narrower tubes make the blood heavier for the wall.
 
 Three conditions for stability in formulas
 
@@ -396,7 +417,7 @@ Two further ways of coupling. The 16 ms are 64% of the time that the pulse needs
 
 A numerical example with $r = 2$ stands in the tutorial by Yao. Without damping the repeated values run 0, 3, −3, 9, −15 and move away from the right value of 1. With $\omega_r = 1/4$ the fourth repetition is at 0.996 (Yao 2026, tutorial report). The tutorial adds that its limit is no general criterion for all methods [Yao 2026, tutorial report, Section 7.10 Worked partitioned time step: added mass and relaxation]. The same is true of ours.
 
-A statement on stability belongs to one scheme. Before applying it, check when the force and when the elastic answer are taken.
+**To remember.** A statement on stability belongs to one scheme. Before applying it, check when the force and when the elastic answer are taken.
 
 Native heart valves
 
@@ -412,9 +433,9 @@ Descriptions of a valve in a flow, from simple to detailed. One source is a revi
 
 Kaiser et al. (2020) built a model of the native aortic valve with the second method. It closes tightly and opens freely over several beats [Kaiser et al. 2020, Abstract]. This shows that the method works. It does not show that the valve of a certain patient would move in this way. What a narrowed or leaking valve means for the patient is a subject of the series on physics-informed models (hc3 §5).
 
-A resisting surface is enough for the jet behind a valve. For the load on the leaflets, their movement and contact have to be calculated.
+**To remember.** A resisting surface is enough for the jet behind a valve. For the load on the leaflets, their movement and contact have to be calculated.
 
-When a simulation with a moving wall fails, ask first how often blood and wall exchange their values in a time step, and only then about the size of the step.
+**To remember.** When a simulation with a moving wall fails, ask first how often blood and wall exchange their values in a time step, and only then about the size of the step.
 
 ## 6. Rigid or moving wall
 
@@ -431,7 +452,9 @@ Two comparisons with everything else equal stand in the paper by Figueroa et al.
 
 Rigid and moving wall in two simulated vessels.
 
-With the rigid wall the pulse is 28% higher in the first vessel and 81% higher in the second.Rigid against moving wall \| 25.56 ÷ 19.96 = 1.28, or 28% higher \| 86.91 ÷ 47.98 = 1.81, or 81% higher The reason is storage. A moving wall takes up blood during the ejection and gives it to the outlets afterwards [Figueroa et al. 2006, 3.1.1. Deformable model versus rigid model]. The second value is an upper case. Resistances store nothing, so the wall was the only store. With about 10%, the movement of this wall also reaches the limit from which the authors expect other results than from a moving mesh (§5). In the first vessel, the impedance at the outlet stores as well. This also shows a way out: with a rigid wall, the missing store can be added to the outlet as a compliance (see Lecture 3 §2). The pulse pressure is then better, but the wave is still missing.
+With the rigid wall the pulse is 28% higher in the first vessel and 81% higher in the second. The reason is storage. A moving wall takes up blood during the ejection and gives it to the outlets afterwards [Figueroa et al. 2006, 3.1.1. Deformable model versus rigid model]. The second value is an upper case. Resistances store nothing, so the wall was the only store. With about 10%, the movement of this wall also reaches the limit from which the authors expect other results than from a moving mesh (§5). In the first vessel, the impedance at the outlet stores as well. This also shows a way out: with a rigid wall, the missing store can be added to the outlet as a compliance (see Lecture 3 §2). The pulse pressure is then better, but the wave is still missing.
+
+> **Calculation.** Rigid against moving wall: 25.56 ÷ 19.96 = 1.28, or 28% higher; 86.91 ÷ 47.98 = 1.81, or 81% higher
 
 In a rigid vessel, inflow and outflow are the same at every moment [Figueroa et al. 2006, 3.1.1. Deformable model versus rigid model]. The moving tube delayed the flow by 0.024 s [Figueroa et al. 2006, 3.1.1. Deformable model versus rigid model] over its 12.6 cm. For a wave alone, one dimension is enough (see Lecture 4).
 
@@ -443,7 +466,9 @@ Here the reports are hard to compare, because they do not speak of the same quan
 - **Up to 50% too high with a rigid wall.** This stands in a review on aneurysms of the abdominal aorta, with a reference and without the conditions [Ramazanli et al. 2025, 2.4. Coupling of Solid and Fluid Domains: Fluid–Structure Interaction (FSI)].
 - **61% too high with a rigid wall.** This is the largest value at the peak of the beat, in laboratory models of healthy carotid arteries, as a survey reports it [Williamson et al. 2024, Background]. The survey speaks of a *relative* wall shear stress and does not say what it is related to. The calculation below assumes that the two models are compared directly.
 
-We hold neither of the studies behind the last two values. Can the widening of the artery explain them? At the same flow, a wider vessel has less friction. To lower the wall shear stress by the factor 1.61, the soft model must have widened by 17 to 27% (our calculation).Width needed to explain 61% \| If the stress falls with the width³: 1.61^(1/3) = 1.17 \| If it falls with the width²: √1.61 = 1.27 The elastic tube above stretched by 5%, which explains 10 to 16%. Something else must have contributed, for example another flow in the two models, or a single spot at the branch where a small shift of the stream matters much. The 61% are thus one laboratory result, and no factor with which rigid models could be corrected.
+We hold neither of the studies behind the last two values. Can the widening of the artery explain them? At the same flow, a wider vessel has less friction. To lower the wall shear stress by the factor 1.61, the soft model must have widened by 17 to 27% (our calculation). The elastic tube above stretched by 5%, which explains 10 to 16%. Something else must have contributed, for example another flow in the two models, or a single spot at the branch where a small shift of the stream matters much. The 61% are thus one laboratory result, and no factor with which rigid models could be corrected.
+
+> **Calculation.** Width needed to explain 61%: If the stress falls with the width³: 1.61^(1/3) = 1.17; If it falls with the width²: √1.61 = 1.27
 
 The two reviews disagree about the direction of the friction. The first says that rigid models give too high an OSI [Ramazanli et al. 2025, 6. Recent Findings]. The second says that they show too little backward flow [Williamson et al. 2024, Compliant Phantoms In-Vitro], which suggests the opposite. The first also reports that rigid models show too little of the eddies [Ramazanli et al. 2025, 2.4. Coupling of Solid and Fluid Domains: Fluid–Structure Interaction (FSI)]. The question is open.
 
@@ -476,7 +501,7 @@ A piece of 5 cm of our carotid artery is about 1% of the length of the pulse wav
 
 Which wall for which question, our summary.
 
-Let the wall move if the question is about the pulse, about the flow or the friction at a certain moment behind a piece that stores much, or if the vessel widens much, and only if stiffness, support, and the load at the start can be given. Otherwise take a rigid wall, state its width and the pressure that belongs to it, and leave the pulse pressure out of the results.
+**To remember.** Let the wall move if the question is about the pulse, about the flow or the friction at a certain moment behind a piece that stores much, or if the vessel widens much, and only if stiffness, support, and the load at the start can be given. Otherwise take a rigid wall, state its width and the pressure that belongs to it, and leave the pulse pressure out of the results.
 
 ## 7. Summary
 
@@ -579,9 +604,9 @@ This table lists the published results on which the lecture rests, with the kind
 | Failure of loosely coupled methods                         | Causin et al. 2005, quoted by Yao 2026                  | mathematical analysis                            | simplified model                                           |
 | 40%, 3.2 mmHg, 3,800, the four movements, the limits in §5 | ours                                                    | calculations                                     | made-up values                                             |
 
-Look for a row in which a calculated wall shear stress meets a directly measured one in the same person. There is none.
+**To remember.** Look for a row in which a calculated wall shear stress meets a directly measured one in the same person. There is none.
 
-Agreement between two simulations shows that they solve the same problem alike. Whether it is the problem of the patient has to be shown by a measurement in the patient.
+**To remember.** Agreement between two simulations shows that they solve the same problem alike. Whether it is the problem of the patient has to be shown by a measurement in the patient.
 
 ## Further reading
 

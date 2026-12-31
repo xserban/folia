@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm4-idealised-flow/ · Version 0.16 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Blood flow lecture notes, Warsaw 2005, 2.1.1. Fully Developed Flow], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture treats a flow of blood that can be calculated exactly, steady and pulsating flow in a long, straight, rigid tube. It calculates the friction on the wall of a made-up carotid artery, first by hand and then for a whole beat, and shows why the pulsation raises this friction in one problem and lowers it in another. It then asks when an artery resembles the tube, and what a program has proved that reproduces the solution. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. Read Lecture 1 first, above all §2 on Reynolds and Womersley numbers. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Blood flow lecture notes, Warsaw 2005, 2.1.1. Fully Developed Flow], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture treats a flow of blood that can be calculated exactly, steady and pulsating flow in a long, straight, rigid tube. It calculates the friction on the wall of a made-up carotid artery, first by hand and then for a whole beat, and shows why the pulsation raises this friction in one problem and lowers it in another. It then asks when an artery resembles the tube, and what a program has proved that reproduces the solution. Read Lecture 1 first, above all §2 on Reynolds and Womersley numbers. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -26,9 +27,7 @@ For comparison, the aorta of the same person is 32 mm wide and has a Womersley n
 
 **Outline.** §1 calculates the friction of a steady flow by hand. §2 lets the flow pulsate and explains why the blood near the wall turns back first. §3 contains the main result: the friction rises or falls with the pulsation, depending on what is held fixed. §4 calculates how long an artery would have to be, and what a bend does. §5 collects the uses of the solution and what a passed test leaves open.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Many models contain the straight tube without saying so. Look for it in three places: in the law of friction, in the velocity at the entrance, and in the flow that was calculated from a single measured speed.
+**To remember.** Many models contain the straight tube without saying so. Look for it in three places: in the law of friction, in the velocity at the entrance, and in the flow that was calculated from a single measured speed.
 
 ## Background
 
@@ -40,7 +39,7 @@ Three ideas return in every section. Reynolds number, Womersley number, and the 
 
 **Given and calculated.** A tube has one pressure gradient and one flow, and each determines the other. In a problem one of them is given and the other is calculated. This choice looks like a formality. §3 shows that it reverses an answer.
 
-Before reading a result on friction, find the sentence that says what was given: the flow, or the pressure gradient. If there is no such sentence, the result cannot be compared with another one.
+**To remember.** Before reading a result on friction, find the sentence that says what was given: the flow, or the pressure gradient. If there is no such sentence, the result cannot be compared with another one.
 
 ## 1. Steady flow
 
@@ -66,7 +65,11 @@ $$
 
 with the mean speed $U$, which is the flow divided by the cross-section, and the width $D = 2R$. The first formula gives the resistance of a tube of length $L$: the fall in pressure per flow is $8\mu L/(\pi R^4)$.
 
-**By hand.** The mean flow of our carotid artery is 6 mL/s, or 6 cm³/s. The cross-section is 0.503 cm², so the blood moves at 11.9 cm/s on average. The shear rate at the wall is $8U/D = 119$ per second. Multiplied by the viscosity, this gives a wall shear stress of 0.42 Pa.Mean wall shear stress in the carotid artery \| Cross-section: π × (0.8 cm)² ÷ 4 = 0.503 cm² \| Mean speed: 6 cm³/s ÷ 0.503 cm² = 11.9 cm/s = 0.119 m/s \| Shear rate at the wall: 8 × 0.119 m/s ÷ 0.008 m = 119 per second \| Wall shear stress: 0.0035 Pa·s × 119 per second = 0.42 Pa The force balance then gives the pressure that friction uses up over 10 cm, 0.16 mmHg.Fall in pressure over 10 cm \| Force balance: 4 × 0.42 Pa ÷ 0.008 m = 209 Pa per metre, with unrounded values \| Over 0.10 m: 21 Pa = 0.16 mmHg This is very little against an arterial pressure of about 100 mmHg.
+**By hand.** The mean flow of our carotid artery is 6 mL/s, or 6 cm³/s. The cross-section is 0.503 cm², so the blood moves at 11.9 cm/s on average. The shear rate at the wall is $8U/D = 119$ per second. Multiplied by the viscosity, this gives a wall shear stress of 0.42 Pa. The force balance then gives the pressure that friction uses up over 10 cm, 0.16 mmHg. This is very little against an arterial pressure of about 100 mmHg.
+
+> **Calculation.** Mean wall shear stress in the carotid artery: Cross-section: π × (0.8 cm)² ÷ 4 = 0.503 cm²; Mean speed: 6 cm³/s ÷ 0.503 cm² = 11.9 cm/s = 0.119 m/s; Shear rate at the wall: 8 × 0.119 m/s ÷ 0.008 m = 119 per second; Wall shear stress: 0.0035 Pa·s × 119 per second = 0.42 Pa
+
+> **Calculation.** Fall in pressure over 10 cm: Force balance: 4 × 0.42 Pa ÷ 0.008 m = 209 Pa per metre, with unrounded values; Over 0.10 m: 21 Pa = 0.16 mmHg
 
 ### Half the width
 
@@ -93,7 +96,7 @@ $$
 
 because the speed is zero at the wall. Adding up the speed over all rings of area $2\pi r\,dr$ gives the flow, $\pi\Gamma R^4/(8\mu)$. Divided by the cross-section this is $\Gamma R^2/(8\mu)$, half the speed on the axis. For thinning blood only the first step changes: the shear stress still grows evenly, but the shear rate does not, and the profile becomes blunter.
 
-Repeat the first line for any law of the viscosity. If the pressure gradient is given, the shear stress in a developed flow is known before the profile is. If the flow is given, the gradient has to be found first, and this needs the profile.
+**To remember.** Repeat the first line for any law of the viscosity. If the pressure gradient is given, the shear stress in a developed flow is known before the profile is. If the flow is given, the gradient has to be found first, and this needs the profile.
 
 The flat channel, a common stand-in for the tube
 
@@ -109,9 +112,9 @@ Some test problems, also those for learned models, are two-dimensional: blood fl
 
 The channel has wall on two sides and the tube all around. The friction of the channel is therefore 25% lower to begin with, and a narrowing changes it less.
 
-Do not transfer a value of the wall shear stress from a flat picture to an artery. In steady flow at the same width and mean speed it is 25% too low, and at half the width, with the flow given, more than 60%. At the same speed on the axis the two agree, so the comparison depends on what is held fixed.
+**To remember.** Do not transfer a value of the wall shear stress from a flat picture to an artery. In steady flow at the same width and mean speed it is 25% too low, and at half the width, with the flow given, more than 60%. At the same speed on the axis the two agree, so the comparison depends on what is held fixed.
 
-For a developed flow with constant viscosity, estimate the mean wall shear stress from flow and width before you start a simulation: $8\mu U/D$. If the simulated mean of a nearly straight vessel is far from it, look for a reason, beginning with the width.
+**To remember.** For a developed flow with constant viscosity, estimate the mean wall shear stress from flow and width before you start a simulation: $8\mu U/D$. If the simulated mean of a nearly straight vessel is far from it, look for a reason, beginning with the width.
 
 ## 2. Pulsating flow
 
@@ -126,7 +129,11 @@ Three effects share the work in a swinging flow: the pressure gradient pushes, f
 - **Narrow tube, Wo well below 1.** Friction reaches the axis at once. The flow is a parabola at every moment and rises and falls together with the pressure gradient.
 - **Wide tube, Wo far above 1.** Most of the blood feels no friction. It behaves like a body that is pushed back and forth: its speed keeps growing as long as the push lasts, and is highest at the moment when the push ends. The flow lags behind the pressure gradient by a quarter of a swing [Blood flow lecture notes, Warsaw 2005, 2.1.1. Fully Developed Flow].
 
-In our carotid artery, with a Womersley number of 6, the flow comes 173 ms after the pressure gradient. This is close to a quarter of the beat, 208 ms.Delays in the carotid artery, one swing per beat \| One beat: 60 s ÷ 72 = 833 ms, which is a full turn of 360 degrees \| Wall shear stress: 41.2 degrees behind the pressure gradient, 41.2 ÷ 360 × 833 = 95 ms \| Flow: 74.9 degrees behind it, 74.9 ÷ 360 × 833 = 173 ms \| The two angles come from the exact solution Changing the speed of the blood takes 2.5 times as much force as friction does.Speeding up against friction in the carotid artery \| Compared with the friction of a parabola: Womersley number squared ÷ 8 \| 6.04² ÷ 8 = 4.6 \| The friction is 1.80 times that of the parabola (§3): 4.6 ÷ 1.80 = 2.5 In the aorta the delay is almost exactly a quarter of the beat, and the factor is 12.
+In our carotid artery, with a Womersley number of 6, the flow comes 173 ms after the pressure gradient. This is close to a quarter of the beat, 208 ms. Changing the speed of the blood takes 2.5 times as much force as friction does. In the aorta the delay is almost exactly a quarter of the beat, and the factor is 12.
+
+> **Calculation.** Delays in the carotid artery, one swing per beat: One beat: 60 s ÷ 72 = 833 ms, which is a full turn of 360 degrees; Wall shear stress: 41.2 degrees behind the pressure gradient, 41.2 ÷ 360 × 833 = 95 ms; Flow: 74.9 degrees behind it, 74.9 ÷ 360 × 833 = 173 ms; The two angles come from the exact solution
+
+> **Calculation.** Speeding up against friction in the carotid artery: Compared with the friction of a parabola: Womersley number squared ÷ 8; 6.04² ÷ 8 = 4.6; The friction is 1.80 times that of the parabola (§3): 4.6 ÷ 1.80 = 2.5
 
 ### Which blood turns first
 
@@ -162,9 +169,9 @@ Here $\mathrm{Re}\{\,\}$ means the real part and not the Reynolds number, and $i
 
 We calculated the solution twice, with the formula and by solving the balance on a fine grid without Bessel functions. The factors of §3 agree to within 0.01%.
 
-Check an implementation of this formula at its two ends, in size as well as in shape: for small Wo a parabola with the flow of §1, and for large Wo a plug a quarter of a swing late. An error in the power of $i$ shows there. The diameter in place of the radius shows only in the size. For small Wo it gives a perfect parabola with four times the flow.
+**To remember.** Check an implementation of this formula at its two ends, in size as well as in shape: for small Wo a parabola with the flow of §1, and for large Wo a plug a quarter of a swing late. An error in the power of $i$ shows there. The diameter in place of the radius shows only in the size. For small Wo it gives a perfect parabola with four times the flow.
 
-In the pulsating flow of a large artery, compare moments as well as sizes. Friction at the wall, flow, and pressure gradient reach their peaks at different times, so a snapshot at peak flow shows neither the largest friction nor the largest pressure gradient.
+**To remember.** In the pulsating flow of a large artery, compare moments as well as sizes. Friction at the wall, flow, and pressure gradient reach their peaks at different times, so a snapshot at peak flow shows neither the largest friction nor the largest pressure gradient.
 
 ## 3. Wall shear stress in a pulsating flow
 
@@ -188,7 +195,9 @@ For an artery the second question is usually the useful one. The flow can be mea
 
 The factor 1.80 comes from the exact solution, but its size can be found with one division. If the speed rises from zero to its mean value $U$ within the reach of friction $\delta$, the shear rate is $U/\delta$.
 
-Let the flow of our carotid artery swing by 6 mL/s to either side. The mean speed then swings by 0.119 m/s. Over 0.66 mm this gives a shear rate of 180 per second and a wall shear stress of 0.63 Pa.Estimate from the reach of friction \| Swing of the mean speed: 0.119 m/s, for 6 mL/s \| ÷ 0.00066 m = 180 per second \| × 0.0035 Pa·s = 0.63 Pa The parabola gives 0.42 Pa and the exact solution 0.75 Pa. The estimate is 16% too low, the parabola 44%.
+Let the flow of our carotid artery swing by 6 mL/s to either side. The mean speed then swings by 0.119 m/s. Over 0.66 mm this gives a shear rate of 180 per second and a wall shear stress of 0.63 Pa. The parabola gives 0.42 Pa and the exact solution 0.75 Pa. The estimate is 16% too low, the parabola 44%.
+
+> **Calculation.** Estimate from the reach of friction: Swing of the mean speed: 0.119 m/s, for 6 mL/s; ÷ 0.00066 m = 180 per second; × 0.0035 Pa·s = 0.63 Pa
 
 The estimate improves with the Womersley number. It is within 10% of the exact value from about 10 upwards, and the parabola up to about 2.9 (our calculation). The carotid artery lies between the two ranges and needs the exact factor. Both limits hold for one swing per beat. A whole beat also contains faster harmonics, so the parabola fails earlier for its peak.
 
@@ -196,7 +205,9 @@ The estimate improves with the Womersley number. It is within 10% of the exact v
 
 Now the steady part is added. The mean flow causes the friction of §1, and each harmonic causes its own, with its own factor and its own lead over the flow. The values are summed at each moment.
 
-**One sine wave.** Let the flow swing around its mean of 6 mL/s by another 6 mL/s. The steady part gives 0.42 Pa and the swinging part 0.75 Pa. The largest wall shear stress is 1.17 Pa. The parabola gives 0.84 Pa at the peak flow of 12 mL/s.Largest wall shear stress for one sine wave \| Steady part: 0.42 Pa \| Swinging part: 1.80 × 0.42 = 0.75 Pa, with unrounded values \| Largest value: 0.42 + 0.75 = 1.17 Pa, smallest: 0.42 − 0.75 = −0.33 Pa \| Parabola at the peak flow of 12 mL/s: 2 × 0.42 = 0.84 Pa At its lowest the wall shear stress is negative: the blood at the wall runs backwards, although the flow through the cross-section never turns. Lecture 5 §2 continues with this beat.
+**One sine wave.** Let the flow swing around its mean of 6 mL/s by another 6 mL/s. The steady part gives 0.42 Pa and the swinging part 0.75 Pa. The largest wall shear stress is 1.17 Pa. The parabola gives 0.84 Pa at the peak flow of 12 mL/s. At its lowest the wall shear stress is negative: the blood at the wall runs backwards, although the flow through the cross-section never turns. Lecture 5 §2 continues with this beat.
+
+> **Calculation.** Largest wall shear stress for one sine wave: Steady part: 0.42 Pa; Swinging part: 1.80 × 0.42 = 0.75 Pa, with unrounded values; Largest value: 0.42 + 0.75 = 1.17 Pa, smallest: 0.42 − 0.75 = −0.33 Pa; Parabola at the peak flow of 12 mL/s: 2 × 0.42 = 0.84 Pa
 
 **A beat with a steep rise.** Figure 3 shows the invented beat of our adult, made of five sine waves. The flow reaches its peak of 12.4 mL/s after 160 ms. The largest wall shear stress, 1.60 Pa, comes 42 ms earlier, while the flow is still rising. The parabola gives at most 0.86 Pa. During 13% of the beat the blood at the wall runs backwards.
 
@@ -229,13 +240,15 @@ Three published means for this artery stand in one volume of lecture notes (Bloo
 | 0.83 ± 0.15 Pa [Blood flow lecture notes, Warsaw 2005, 4. Discussion] | measured shear rate of other authors, with 4 mPa·s, number of people not stated there     |
 | 0.65 Pa [Blood flow lecture notes, Warsaw 2005, 3. Results]           | model of the large arteries, 6.5 mL/s                                                     |
 
-The authors of the model explain its distance from the measured 0.83 Pa by the different widths of the arteries [Blood flow lecture notes, Warsaw 2005, 4. Discussion]. The third power of §1 shows how much this can be. At the same 6 mL/s an artery of 6.9 mm, the mean of an ultrasound study quoted in Lecture 1, has 0.65 Pa, and one of 6.3 mm has 0.86 Pa.Mean wall shear stress for other widths at 6 mL/s \| It falls with the third power of the width, computed with unrounded values \| 6.9 mm: 0.42 × (8 ÷ 6.9)³ = 0.65 Pa \| 6.3 mm: 0.42 × (8 ÷ 6.3)³ = 0.86 Pa \| 5.0 mm: 0.42 × (8 ÷ 5.0)³ = 1.71 Pa Magnetic resonance imaging of 28 mostly older people even gave 5.0 mm [Manbachi et al. 2011, 3.1. Shape Characterization], which would mean 1.71 Pa at our flow. Ultrasound studies of people of similar age found 6.1 to 6.5 mm [Manbachi et al. 2011, 4.2. Relationship to previous work]. The authors explain a part of the difference by the place of the measurement and the larger share of women, and consider their mean 7 to 14% too small [Manbachi et al. 2011, 4.2. Relationship to previous work] for the rest. Our 8 mm is a wide artery by all of these measurements. The low mean of our example is a consequence of this choice.
+The authors of the model explain its distance from the measured 0.83 Pa by the different widths of the arteries [Blood flow lecture notes, Warsaw 2005, 4. Discussion]. The third power of §1 shows how much this can be. At the same 6 mL/s an artery of 6.9 mm, the mean of an ultrasound study quoted in Lecture 1, has 0.65 Pa, and one of 6.3 mm has 0.86 Pa. Magnetic resonance imaging of 28 mostly older people even gave 5.0 mm [Manbachi et al. 2011, 3.1. Shape Characterization], which would mean 1.71 Pa at our flow. Ultrasound studies of people of similar age found 6.1 to 6.5 mm [Manbachi et al. 2011, 4.2. Relationship to previous work]. The authors explain a part of the difference by the place of the measurement and the larger share of women, and consider their mean 7 to 14% too small [Manbachi et al. 2011, 4.2. Relationship to previous work] for the rest. Our 8 mm is a wide artery by all of these measurements. The low mean of our example is a consequence of this choice.
+
+> **Calculation.** Mean wall shear stress for other widths at 6 mL/s: It falls with the third power of the width, computed with unrounded values; 6.9 mm: 0.42 × (8 ÷ 6.9)³ = 0.65 Pa; 6.3 mm: 0.42 × (8 ÷ 6.3)³ = 0.86 Pa; 5.0 mm: 0.42 × (8 ÷ 5.0)³ = 1.71 Pa
 
 The width can thus explain a large part of the spread between 0.42 and 1.3 Pa, but perhaps not all of it. At 6 mL/s, 1.3 Pa would need a width of 5.5 mm (our calculation), less than the means from ultrasound. How much it explains here is open, because flow and width are not given for all three values, and the viscosity differs as well: the two lower published values were calculated with 4 mPa·s. The authors tested their explanation and call the agreement good, within 20% [Blood flow lecture notes, Warsaw 2005, 4. Discussion]. With the widths of the other study, their model gave 1.04 Pa [Blood flow lecture notes, Warsaw 2005, 4. Discussion], now more than the measured 0.83. The measured value is 20% below this result, and the result is 26% above the measured value.
 
-Never compare two values of the wall shear stress without the width and the flow behind them. At the same flow, a difference of 8% in the width already changes the value by about a quarter.
+**To remember.** Never compare two values of the wall shear stress without the width and the flow behind them. At the same flow, a difference of 8% in the width already changes the value by about a quarter.
 
-Ask of every statement on pulsation and wall shear stress: at a given flow or at a given pressure gradient, the swinging part or the whole flow, the peak or the mean? For a peak at a given flow, use the exact factor and the exact lead for each harmonic. The formula $8\mu U/D$ gives the mean under the four conditions of this section, and too low a peak in a large artery.
+**To remember.** Ask of every statement on pulsation and wall shear stress: at a given flow or at a given pressure gradient, the swinging part or the whole flow, the peak or the mean? For a peak at a given flow, use the exact factor and the exact lead for each harmonic. The formula $8\mu U/D$ gives the mean under the four conditions of this section, and too low a peak in a large artery.
 
 ## 4. Entrance and bends
 
@@ -251,7 +264,11 @@ $$
 L_e \approx 0.056\ \mathrm{Re}\; D .
 $$
 
-With the mean Reynolds number of 289, the entrance length in our carotid artery is 16 widths, or 13 cm.Entrance length of the steady flow in the carotid artery \| Mean Reynolds number: 0.119 m/s × 0.008 m ÷ (3.3 × 10⁻⁶ m²/s) = 289, with unrounded values \| 0.056 × 289 = 16.2 diameters \| 16.2 × 8 mm = 130 mm = 13 cm In the aorta it would be 1.8 m, far more than the aorta is long.Entrance length in the aorta \| Mean Reynolds number for 84 mL/s: 1,012 \| 0.056 × 1,012 = 57 diameters \| 57 × 32 mm = 1.8 m
+With the mean Reynolds number of 289, the entrance length in our carotid artery is 16 widths, or 13 cm. In the aorta it would be 1.8 m, far more than the aorta is long.
+
+> **Calculation.** Entrance length of the steady flow in the carotid artery: Mean Reynolds number: 0.119 m/s × 0.008 m ÷ (3.3 × 10⁻⁶ m²/s) = 289, with unrounded values; 0.056 × 289 = 16.2 diameters; 16.2 × 8 mm = 130 mm = 13 cm
+
+> **Calculation.** Entrance length in the aorta: Mean Reynolds number for 84 mL/s: 1,012; 0.056 × 1,012 = 57 diameters; 57 × 32 mm = 1.8 m
 
 The width cancels if the flow is given: the length is 22 mm for every mL/s, in a wide tube as in a narrow one. The carotid arteries measured in one study were all shorter than 13 cm, the longest 12 cm [Manbachi et al. 2011, References]. In 28 people the left one measured 10 cm on average and the right one 8 cm [Manbachi et al. 2011, 3.1. Shape Characterization]. Even a straight carotid artery of these lengths would not carry a finished parabola.
 
@@ -273,9 +290,13 @@ In a bend the blood is pushed outwards by its own momentum, the fast blood in th
 
 How strong the effect is can be judged by the *Dean number*, the Reynolds number times the square root of the vessel radius divided by the radius of the bend. Definitions vary, so a value is useful only together with its formula.
 
-The part of the carotid artery in the neck is only slightly bent. A typical radius of the bend is 60 times the radius of the vessel [Manbachi et al. 2011, 3.2. CFD Models]. In the chest it is 15 times [Manbachi et al. 2011, 3.2. CFD Models], a much stronger bend. For our adult this gives a Dean number of 37 at the mean flow and 77 at the peak.Dean number of the carotid artery \| Radius of the vessel ÷ radius of the bend: 1/60, square root 0.129 \| Mean flow: 289 × 0.129 = 37 \| Peak flow: 598 × 0.129 = 77
+The part of the carotid artery in the neck is only slightly bent. A typical radius of the bend is 60 times the radius of the vessel [Manbachi et al. 2011, 3.2. CFD Models]. In the chest it is 15 times [Manbachi et al. 2011, 3.2. CFD Models], a much stronger bend. For our adult this gives a Dean number of 37 at the mean flow and 77 at the peak.
 
-A Dean number of 65 [Manbachi et al. 2011, 4.1. Summary and implications of findings] was enough to distort the profile clearly in simulations of a typical carotid artery, by the group that measured the lengths. The simulation started with the exact pulsating profile and used rigid walls. Near the outlet the wall shear stress, averaged over the beat, lay between 0.75 and 2.25 times [Manbachi et al. 2011, 4.1. Summary and implications of findings] the value at the inlet, depending on the side of the artery. At the mean flow our artery has little more than half of this Dean number, so its spread may differ. If the same spread held, the 0.42 Pa would become 0.3 to 0.9 Pa.The same spread in our artery \| 0.75 × 0.42 = 0.3 Pa and 2.25 × 0.42 = 0.9 Pa The authors conclude, in the words of an earlier study, that developed flow in this artery is “the exception rather than the rule” [Manbachi et al. 2011, 4.1. Summary and implications of findings]. They did not compare their result with measured velocities.
+> **Calculation.** Dean number of the carotid artery: Radius of the vessel ÷ radius of the bend: 1/60, square root 0.129; Mean flow: 289 × 0.129 = 37; Peak flow: 598 × 0.129 = 77
+
+A Dean number of 65 [Manbachi et al. 2011, 4.1. Summary and implications of findings] was enough to distort the profile clearly in simulations of a typical carotid artery, by the group that measured the lengths. The simulation started with the exact pulsating profile and used rigid walls. Near the outlet the wall shear stress, averaged over the beat, lay between 0.75 and 2.25 times [Manbachi et al. 2011, 4.1. Summary and implications of findings] the value at the inlet, depending on the side of the artery. At the mean flow our artery has little more than half of this Dean number, so its spread may differ. If the same spread held, the 0.42 Pa would become 0.3 to 0.9 Pa. The authors conclude, in the words of an earlier study, that developed flow in this artery is “the exception rather than the rule” [Manbachi et al. 2011, 4.1. Summary and implications of findings]. They did not compare their result with measured velocities.
+
+> **Calculation.** The same spread in our artery: 0.75 × 0.42 = 0.3 Pa and 2.25 × 0.42 = 0.9 Pa
 
 ### What is measured
 
@@ -294,15 +315,17 @@ This box explains where the 0.056 comes from. We solved the equations of steady 
 | Wall shear stress within 10%   | 0.019 Re $D$ |
 | Wall shear stress within 5%    | 0.028 Re $D$ |
 
-**The swinging part.** In the entrance the profile changes along the way, so the equations contain products of speeds, and the sum of §2 is not exact there. We therefore calculated the mean flow together with a small swing of 1 mL/s. An estimate by hand gives only the order of magnitude: friction needs about $1/\omega$, or 0.13 s, to reach over the length $\delta$, and in this time the blood travels 2 to 3 cm.Way of the blood while friction reaches δ \| Time: 1 ÷ 7.54 per second = 0.13 s \| At the mean speed: 12 cm/s × 0.13 s = 1.6 cm \| At the peak speed: 25 cm/s × 0.13 s = 3.3 cm
+**The swinging part.** In the entrance the profile changes along the way, so the equations contain products of speeds, and the sum of §2 is not exact there. We therefore calculated the mean flow together with a small swing of 1 mL/s. An estimate by hand gives only the order of magnitude: friction needs about $1/\omega$, or 0.13 s, to reach over the length $\delta$, and in this time the blood travels 2 to 3 cm.
+
+> **Calculation.** Way of the blood while friction reaches δ: Time: 1 ÷ 7.54 per second = 0.13 s; At the mean speed: 12 cm/s × 0.13 s = 1.6 cm; At the peak speed: 25 cm/s × 0.13 s = 3.3 cm
 
 **The criterion.** A constant without its criterion is of little use. A flat profile at the entrance is also an assumption. The blood enters the left carotid artery from the arch of the aorta, and its profile there is probably already skewed.
 
 The lecture notes used above calculate an entrance length of about 40 radii for the carotid artery, at a Reynolds number of 300 [Blood flow lecture notes, Warsaw 2005, 2.1.1. Fully Developed Flow]. This is 20 widths, against 17 with our constant, and leads to the same conclusion.
 
-When you quote an entrance length, name the quantity and the tolerance.
+**To remember.** When you quote an entrance length, name the quantity and the tolerance.
 
-Before you assume developed flow, make two checks. Compare the length of the straight piece with $0.056\ \mathrm{Re}\,D$, or with a third of it if only the mean wall shear stress counts. Then look for bends, also just upstream. In a bend the value at one place on the wall is not that of the tube, and even the average around the circumference can lie well above it (example in §5).
+**To remember.** Before you assume developed flow, make two checks. Compare the length of the straight piece with $0.056\ \mathrm{Re}\,D$, or with a third of it if only the mean wall shear stress counts. Then look for bends, also just upstream. In a bend the value at one place on the wall is not that of the tube, and even the average around the circumference can lie well above it (example in §5).
 
 ## 5. What the straight tube is good for
 
@@ -349,9 +372,9 @@ Samuelsson et al. calculated the steady flow in this shape in three dimensions, 
 
 A slice cannot show the leaning jet. A finer mesh, that is, more and smaller cells in the calculation, does not help, because it refines the symmetric answer. The result is for a steady inflow and one idealised shape. The leaning jet itself begins to swing from a Reynolds number of 417 [Samuelsson et al. 2015, IV. CONCLUSION]. The study says nothing on the jet in a particular patient.
 
-Symmetry of the model is an assumption about the flow. Test it with a slightly disturbed shape in three dimensions.
+**To remember.** Symmetry of the model is an assumption about the flow. Test it with a slightly disturbed shape in three dimensions.
 
-Write behind every test which terms of the equations were at work in it. For blood flow in a narrowing or a bend, add at least one test in which the profile changes along the way. Report “passed in a straight tube” as what it is, a necessary first step.
+**To remember.** Write behind every test which terms of the equations were at work in it. For blood flow in a narrowing or a bend, add at least one test in which the profile changes along the way. Report “passed in a straight tube” as what it is, a necessary first step.
 
 ## 6. Summary
 
@@ -417,7 +440,7 @@ Answers
 5.  Too low in a large artery, as the swinging part causes more friction than the parabola. The shape of the flow over the beat is missing. With it, each harmonic gets its own factor and its own lead. Width, viscosity, and a check for entrance and bends are needed as well (§3).
 6.  The part that carries momentum, or a term that contains the change of the width. In a straight tube both are exactly zero, whatever factor stands in front of them. That a finer mesh does not help excludes a coarse mesh. It does not exclude other causes that a finer mesh cannot remove: a model that forces symmetry, the conditions at the ends, or a reference that was measured and not calculated from the same equations (§5).
 7.  The extension brings the flat profile closer to that of a long straight tube. For the mean flow it does not reach it: our aorta would need 57 widths, and after 10 the axis has only 1.6 times the mean speed in place of 2 (our calculation). Even a longer extension would not remove the influence of the choice, since the choice is then “long straight tube”. The aorta begins at the heart valve and is bent. Ask for a comparison of two plausible profiles, best with a measured one, and for the change in the quantity of interest (§4).
-8.  In a parabola the mean speed is half the axis speed, 19.4 cm/s. The cross-section is then 0.31 cm² and the width 6.3 mm.Width that belongs to the measured speed and the calculated flow \| Average speed on the axis 38.8 cm/s, in a parabola twice the mean speed: 19.4 cm/s \| 6.0 cm³/s ÷ 19.4 cm/s = 0.31 cm² \| Width of a circle with this area: 6.3 mm The mean profile over the beat is a parabola in the exact solution too, so the step is allowed there. In real arteries the mean profile can be blunter. This would not change the width, because the 6.0 mL/s were themselves calculated with the exact solution (§5). The true flow would then be larger than 6.0 mL/s. An artery of 8 mm with 6 mL/s has slower blood than these volunteers. Our adult combines a flow and a width from different groups (§§3 and 5).
+8.  In a parabola the mean speed is half the axis speed, 19.4 cm/s. The cross-section is then 0.31 cm² and the width 6.3 mm. [Calculation: Width that belongs to the measured speed and the calculated flow: Average speed on the axis 38.8 cm/s, in a parabola twice the mean speed: 19.4 cm/s; 6.0 cm³/s ÷ 19.4 cm/s = 0.31 cm²; Width of a circle with this area: 6.3 mm] The mean profile over the beat is a parabola in the exact solution too, so the step is allowed there. In real arteries the mean profile can be blunter. This would not change the width, because the 6.0 mL/s were themselves calculated with the exact solution (§5). The true flow would then be larger than 6.0 mL/s. An artery of 8 mm with 6 mL/s has slower blood than these volunteers. Our adult combines a flow and a width from different groups (§§3 and 5).
 9.  In a bend the secondary flow carries momentum across the section, and this term contains products of speeds. The product of two harmonics creates new ones, so the sum of two solutions is no longer a solution [Blood flow lecture notes, Warsaw 2005, 2.2.1. Steady flow in a curved tube]. A factor from a table for the straight tube has no exact meaning there, and even the mean over the beat depends on the pulsation (§§2 and 4).
 
 ## 9. Limits of the evidence
@@ -450,9 +473,9 @@ This table lists the published results on which the lecture rests, with the kind
 | Inlet of at least 3 widths, or of 10                                 | Ramazanli et al. 2025            | review that quotes one study                          | not stated there                      |
 | 1.80 and 6.3 times, 1.60 Pa, 13 cm                                   | ours                             | exact solution, and a calculation for the entrance    | made-up adult                         |
 
-Count the rows in which a calculated wall shear stress was compared with one measured in the same artery. There is none, and this is the reason why the assumptions deserve so much attention. The model behind the 0.65 Pa was compared only with values from other people.
+**To remember.** Count the rows in which a calculated wall shear stress was compared with one measured in the same artery. There is none, and this is the reason why the assumptions deserve so much attention. The model behind the 0.65 Pa was compared only with values from other people.
 
-Use the numbers of this lecture for the size of an effect and for its direction. For a value in a person, measure the width and the flow over the beat, and use the real shape of the vessel.
+**To remember.** Use the numbers of this lecture for the size of an effect and for its direction. For a value in a person, measure the width and the flow over the beat, and use the real shape of the vessel.
 
 ## Further reading
 

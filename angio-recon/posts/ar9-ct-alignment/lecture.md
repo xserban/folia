@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/angio-recon/posts/ar9-ct-alignment/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Qi et al. 2025, I Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a CT scan that already shows the shape of the coronary arteries is brought into agreement with an X-ray image, which part of the position one image determines, and what has been shown for the beating heart. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the formula that turns six numbers into a valid pose, and the distance between two poses). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture builds on Lectures 1 and 2.*
+Text in square brackets, such as [Qi et al. 2025, I Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a CT scan that already shows the shape of the coronary arteries is brought into agreement with an X-ray image, which part of the position one image determines, and what has been shown for the beating heart. This lecture builds on Lectures 1 and 2.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ The task looks easier than a reconstruction, since a position in space needs onl
 
 **Outline.** The background explains the CT scan of the coronary arteries and the idea of an alignment. §1 describes the simulated X-ray image with which an assumed position is tested, and §2 the six numbers that are adjusted. §3 contains the main calculation, the effect of a shift along the beam compared with a shift across it. §4 shows why the same alignments can count as successes or as failures. §5 treats the search for a starting position. §6 turns to the beating heart and reports what has been shown for coronary arteries. §7 combines the results into a decision between one and two views.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-An alignment supplies a position and takes the shape as given. Before you use its result, ask two questions: how well is the depth known, and has the shape changed since the scan?
+**To remember.** An alignment supplies a position and takes the shape as given. Before you use its result, ask two questions: how well is the depth known, and has the shape changed since the scan?
 
 ## Background: CT scans of the heart and alignment
 
@@ -31,11 +30,13 @@ The two images of this lecture are taken with different machines on different da
 
 A CT scanner measures X-ray images from many directions around the body and computes a volume from them. For CT angiography, contrast agent is injected into a vein, so that the blood in the arteries appears bright. The result is a grid of small boxes, the voxels, in which the arteries can be marked and followed. In one of the studies of §6, the voxels were 0.305 to 0.39 mm wide, and the slices 0.5 to 0.75 mm thick [Park et al. 2022, 3.1. Dataset].
 
-At this resolution, the narrowing of 1.2 mm is between three and four voxels wide.The narrowing in the CT volume \| 1.2 mm ÷ 0.39 mm = 3.1 voxels, and 1.2 mm ÷ 0.305 mm = 3.9 voxels Its diameter is therefore uncertain in the CT volume as well. This lecture takes the shape from CT as given and asks only for its position.
+At this resolution, the narrowing of 1.2 mm is between three and four voxels wide. Its diameter is therefore uncertain in the CT volume as well. This lecture takes the shape from CT as given and asks only for its position.
+
+> **Calculation.** The narrowing in the CT volume: 1.2 mm ÷ 0.39 mm = 3.1 voxels, and 1.2 mm ÷ 0.305 mm = 3.9 voxels
 
 The CT volume and the angiogram complement each other. The volume contains the depth and shows vessels that are not visible in the X-ray image, for example behind a complete occlusion [Park et al. 2022, 4. Discussion]. The angiogram shows the present state, with a finer pixel and many images per second. The volume shows the heart at a fixed phase. In the same study this was the end of diastole or the end of systole [Park et al. 2022, 3.1. Dataset], the moments before and after the contraction. The other study names a delay of two to three days between the scan and the treatment [Qi et al. 2025, V DISCUSSIONS AND CONCLUSIONS].
 
-Look up at which phase of the heartbeat the CT volume was taken, and how long before the angiogram. Both determine how much the shape can differ.
+**To remember.** Look up at which phase of the heartbeat the CT volume was taken, and how long before the angiogram. Both determine how much the shape can differ.
 
 ### Rigid and deformable alignment
 
@@ -43,7 +44,7 @@ An alignment is an optimisation with three parts. The *unknowns* describe how th
 
 The unknowns decide the kind of alignment. If the volume may only be shifted and turned, the alignment is *rigid*, and the unknowns are the six numbers of §2. Rotation and position together are called the *pose*. It does not matter whether the pose describes the patient or the C-arm, since only their relative position affects the image. If the shape may change too, the alignment is *deformable*, or non-rigid, and it can have thousands of unknowns. The step from one to the other is large. The information in the X-ray image stays the same, so a deformable alignment needs a preference that selects among the many shapes that fit (see Lecture 2 §7).
 
-Read first whether an alignment is rigid or deformable. In a rigid alignment, every change of the shape appears as an error that no position can remove. In a deformable one, part of the answer comes from a preference.
+**To remember.** Read first whether an alignment is rigid or deformable. In a rigid alignment, every change of the shape appears as an error that no position can remove. In a deformable one, part of the answer comes from a preference.
 
 ## 1. Simulated X-ray images
 
@@ -59,7 +60,7 @@ This simple simulation omits part of the physics. It uses one energy of the radi
 
 The simulation can also be written so that it returns derivatives. DiffDRR does this with automatic differentiation, the method by which neural networks are trained. The program then reports for each pixel how it would change if the position changed slightly, and optimisation by gradients becomes possible [Gopalakrishnan and Golland 2022, Section 4 Discussion]. DiffPose, xvr, and PolyPose, which appear in later sections, share its first author and optimise the position in this way.
 
-A simulated image has to be right only in what the comparison uses. If it lacks scatter, choose a similarity that ignores a smooth change of brightness.
+**To remember.** A simulated image has to be right only in what the comparison uses. If it lacks scatter, choose a similarity that ignores a smooth change of brightness.
 
 ### Bones and vessels
 
@@ -67,13 +68,13 @@ A CT volume of the chest contains the spine, the ribs, and the heart. An alignme
 
 Coronary methods therefore use the arteries themselves. The arteries are first marked in the CT volume and in the X-ray image, the latter usually by a trained network. What is then compared is reduced to the centreline, the curve through the middle of the vessel. The two coronary studies of §6 both work in this way: they project the centrelines from CT into the image and minimise the distance to the centrelines found there [Park et al. 2022, 2.2. Multimodality Rigid Registration] or match points along both [Qi et al. 2025, III-C Particle Swarm Optimization for 3D-2D Vascular Matching]. The price is a new source of error. A branch that the network misses, or a crossing of two vessels that it takes for a branching, leads the alignment towards a wrong position.
 
-Ask which structure guided an alignment. A result on bones holds for the parts of the body that are fixed to these bones, and the coronary arteries are not among them.
+**To remember.** Ask which structure guided an alignment. A result on bones holds for the parts of the body that are fixed to these bones, and the coronary arteries are not among them.
 
 ### Similarity of two images
 
 If whole images are compared, brightness and contrast differ between simulation and measurement even at the right position. A common choice is therefore the normalised cross-correlation (NCC). From each image the mean is subtracted, the rest is divided by its standard deviation, and the two results are multiplied pixel by pixel and averaged. The value is 1 if the images agree up to brightness and contrast, and near 0 if they have nothing in common. In this lecture we use 1 − NCC, the *disagreement*, which is 0 at the right position.
 
-A similarity rates two images and not a position. Whether it reveals a wrong position depends on how much this error changes the image, which §3 calculates.
+**To remember.** A similarity rates two images and not a position. Whether it reveals a wrong position depends on how much this error changes the image, which §3 calculates.
 
 ## 2. Position and rotation
 
@@ -87,27 +88,33 @@ A rigid movement maps a point $\mathbf X$ of the CT volume to $R\mathbf X + \mat
 
 In some formats, the header of the X-ray image contains the two angles of the C-arm and the distance from the source to the patient, which are three of the six numbers [Gopalakrishnan et al. 2025b, Appendix M.8 Parsing partial pose parameters in DICOM headers]. It does not say where the patient lies (see Lecture 1 §3).
 
-Suppose that the heart of the patient lies 30 mm beside the centre of rotation, and that the header is taken at its word. The simulated artery then appears 140 pixels away from the measured one.A header without the position of the patient \| Assumed: the heart lies 30 mm beside the isocentre \| In the image: 30 mm × 1.294 = 39 mm, or 38.8 ÷ 0.278 = 140 pixels The header is a useful starting value for the angles and not for the position.
+Suppose that the heart of the patient lies 30 mm beside the centre of rotation, and that the header is taken at its word. The simulated artery then appears 140 pixels away from the measured one. The header is a useful starting value for the angles and not for the position.
 
-Before starting an alignment, separate what the header states from what it leaves out. The angles are usually good starting values, whereas the position of the patient has to be found from the image.
+> **Calculation.** A header without the position of the patient: Assumed: the heart lies 30 mm beside the isocentre; In the image: 30 mm × 1.294 = 39 mm, or 38.8 ÷ 0.278 = 140 pixels
+
+**To remember.** Before starting an alignment, separate what the header states from what it leaves out. The angles are usually good starting values, whereas the position of the patient has to be found from the image.
 
 ### Steps that stay rotations
 
 A shift can be corrected by adding a small vector. For a rotation, this fails, since the nine entries of a rotation matrix are not free. The columns must keep the length 1 and stand at right angles to each other. If a small correction is added to the entries, the result is no longer a rotation, and it stretches the volume.
 
-Take a turn by 10 degrees. The simplest correction adds to each point the small displacement that the turn would cause at first order. Points perpendicular to the axis are then moved outwards by 1.5%, and after ten such steps the volume is 16% too large in these directions.A step that is not a rotation \| 10 degrees = 0.1745 radians \| Length after one step: √(1 + 0.1745²) = 1.0151, or 1.5% too long \| After ten steps: 1.0151 to the power of 10 = 1.16 An artery that runs along the axis and is 3.0 mm wide would become 3.5 mm wide, although the program was only asked to turn it.
+Take a turn by 10 degrees. The simplest correction adds to each point the small displacement that the turn would cause at first order. Points perpendicular to the axis are then moved outwards by 1.5%, and after ten such steps the volume is 16% too large in these directions. An artery that runs along the axis and is 3.0 mm wide would become 3.5 mm wide, although the program was only asked to turn it.
+
+> **Calculation.** A step that is not a rotation: 10 degrees = 0.1745 radians; Length after one step: √(1 + 0.1745²) = 1.0151, or 1.5% too long; After ten steps: 1.0151 to the power of 10 = 1.16
 
 A common solution has two parts. The optimiser works on a *small turn*, given by three free numbers: a vector whose direction is the axis and whose length is the angle. This vector is then converted into a proper rotation matrix by a fixed formula, the exponential map, and combined with the present rotation. Any three numbers lead to a valid rotation, so no step can deform the volume. The same can be done with all six numbers at once: turn and shift are then converted together, by the formula of the Research part.
 
 The small turn is not the only choice that keeps the rotation valid. Three ordinary angles do so as well, and in a test they did better. DiffPose compared seven forms from identical starting positions, on X-ray images of the pelvis of six cadavers. All six numbers converted at once were successful in 87% of the images [Gopalakrishnan et al. 2023, Table 3]. A small turn with a separate shift had the lowest rate of the seven, 75% [Gopalakrishnan et al. 2023, Table 3], and three ordinary angles with a separate shift reached 83% [Gopalakrishnan et al. 2023, Table 3]. The test therefore gives no support to the small turn alone. It speaks for converting turn and shift together, which the authors name as a possible reason [Gopalakrishnan et al. 2023, Appendix A Lie Theory of SE(3)] themselves. They tested their own choice on one collection, and §4 explains what they counted as a success.
 
-Let the optimiser change numbers that always lead to a valid rotation, and never the entries of the rotation matrix. If a volume changes its size during a rigid alignment, look for this mistake first.
+**To remember.** Let the optimiser change numbers that always lead to a valid rotation, and never the entries of the rotation matrix. If a volume changes its size during a rigid alignment, look for this mistake first.
 
 ### Effect of one degree
 
-A rotation is given in degrees and an error of the position in millimetres. The two can be compared only at a stated distance from the axis. A point 40 mm away from the axis moves by 0.70 mm for each degree.One degree at the vessel \| 1 degree = π ÷ 180 = 0.0175 radians \| 40 mm × 0.0175 = 0.70 mm For a coronary tree, whose branches reach several centimetres from its centre, an error of one or two degrees thus counts as much as an error of about 1 mm in the position.
+A rotation is given in degrees and an error of the position in millimetres. The two can be compared only at a stated distance from the axis. A point 40 mm away from the axis moves by 0.70 mm for each degree. For a coronary tree, whose branches reach several centimetres from its centre, an error of one or two degrees thus counts as much as an error of about 1 mm in the position.
 
-Convert an error in degrees with the distance of the farthest branch: 1 degree corresponds to 0.7 mm at 40 mm.
+> **Calculation.** One degree at the vessel: 1 degree = π ÷ 180 = 0.0175 radians; 40 mm × 0.0175 = 0.70 mm
+
+**To remember.** Convert an error in degrees with the distance of the farthest branch: 1 degree corresponds to 0.7 mm at 40 mm.
 
 #### The exponential map and the distance between two poses (research level)
 
@@ -125,11 +132,15 @@ $$
 \mathbf t=\int_0^1 R(\tau)\,\mathbf u\,d\tau = \left(I + \frac{1-\cos\theta}{\theta^2}\,W + \frac{\theta-\sin\theta}{\theta^3}\,W^2\right)\mathbf u .
 $$
 
-The shift is therefore not $\mathbf u$ itself. For a turn of 15 degrees about the third axis and $\mathbf u=(10,-5,8)$ mm, it is (10.54, −3.64, 8) mm.A rotation of 15 degrees with a shift \| 15 degrees = 0.2618 radians, sin = 0.2588, cos = 0.9659 \| First component: (10 × 0.2588 + 5 × (1 − 0.9659)) ÷ 0.2618 = 10.54 \| Second component: (10 × (1 − 0.9659) − 5 × 0.2588) ÷ 0.2618 = −3.64 \| Third component, along the axis: 8
+The shift is therefore not $\mathbf u$ itself. For a turn of 15 degrees about the third axis and $\mathbf u=(10,-5,8)$ mm, it is (10.54, −3.64, 8) mm.
 
-**One number for the distance between two poses.** To train a network, the error of a pose has to be a single number. DiffPose multiplies the angle between the two rotations by half the distance from the source to the detector [Gopalakrishnan et al. 2023, Section 4.2 Registration Losses] and combines this length with the distance of the shifts. In our geometry, one degree then counts as 8.64 mm. This is twelve times the movement of a point 40 mm from the axis.Arc length of one degree \| 990 ÷ 2 = 495 mm, and 495 × 0.017453 = 8.64 mm \| At 40 mm: 40 × 0.017453 = 0.70 mm, and 8.64 ÷ 0.70 = 12 The factor is a convention that sets the weight of the rotation in the training, and it is not the displacement of any vessel.
+> **Calculation.** A rotation of 15 degrees with a shift: 15 degrees = 0.2618 radians, sin = 0.2588, cos = 0.9659; First component: (10 × 0.2588 + 5 × (1 − 0.9659)) ÷ 0.2618 = 10.54; Second component: (10 × (1 − 0.9659) − 5 × 0.2588) ÷ 0.2618 = −3.64; Third component, along the axis: 8
 
-When a paper reports one distance for rotation and position together, look up the radius with which it converts the angle. A result of 5 mm in this measure can stand for half a degree.
+**One number for the distance between two poses.** To train a network, the error of a pose has to be a single number. DiffPose multiplies the angle between the two rotations by half the distance from the source to the detector [Gopalakrishnan et al. 2023, Section 4.2 Registration Losses] and combines this length with the distance of the shifts. In our geometry, one degree then counts as 8.64 mm. This is twelve times the movement of a point 40 mm from the axis. The factor is a convention that sets the weight of the rotation in the training, and it is not the displacement of any vessel.
+
+> **Calculation.** Arc length of one degree: 990 ÷ 2 = 495 mm, and 495 × 0.017453 = 8.64 mm; At 40 mm: 40 × 0.017453 = 0.70 mm, and 8.64 ÷ 0.70 = 12
+
+**To remember.** When a paper reports one distance for rotation and position together, look up the radius with which it converts the angle. A result of 5 mm in this measure can stand for half a degree.
 
 ## 3. Depth from one view
 
@@ -149,28 +160,36 @@ $$
 f\rho\left(\frac{1}{745}-\frac{1}{765}\right).
 $$
 
-This is proportional to $\rho$. A point on the central ray does not move at all. A point 40 mm beside it moves by 1.4 mm on the detector, or 5.0 pixels.The two shifts in the image \| Across the beam, 2 mm: 2 × 990 ÷ 765 = 2.59 mm on the detector, or 2.59 ÷ 0.278 = 9.3 pixels \| Along the beam, 20 mm towards the source, for a point 40 mm beside the central ray: 990 × 40 ÷ 745 = 53.15 mm \| Before the shift: 990 × 40 ÷ 765 = 51.76 mm \| Difference: 53.15 − 51.76 = 1.39 mm, or 5.0 pixels \| At the central ray: 990 × 0 ÷ 745 = 0
+This is proportional to $\rho$. A point on the central ray does not move at all. A point 40 mm beside it moves by 1.4 mm on the detector, or 5.0 pixels.
+
+> **Calculation.** The two shifts in the image: Across the beam, 2 mm: 2 × 990 ÷ 765 = 2.59 mm on the detector, or 2.59 ÷ 0.278 = 9.3 pixels; Along the beam, 20 mm towards the source, for a point 40 mm beside the central ray: 990 × 40 ÷ 745 = 53.15 mm; Before the shift: 990 × 40 ÷ 765 = 51.76 mm; Difference: 53.15 − 51.76 = 1.39 mm, or 5.0 pixels; At the central ray: 990 × 0 ÷ 745 = 0
 
 | Distance from the central ray                               | 0 mm | 10 mm | 20 mm | 40 mm | 75 mm |
 |:------------------------------------------------------------|-----:|------:|------:|------:|------:|
 | Movement in the image after 2 mm across the beam, in pixels |  9.3 |   9.3 |   9.3 |   9.3 |   9.3 |
 | Movement in the image after 20 mm along the beam, in pixels |    0 |   1.2 |   2.5 |   5.0 |   9.4 |
 
-Within about 75 mm of the central ray, the 20 mm along the beam thus move the image less than the 2 mm across it.Distance at which both shifts move the image equally \| A shift of 20 mm towards the source acts like a sideways shift of ρ × 20 ÷ 745 = 0.0268 × ρ at the vessel \| This equals 2 mm for ρ = 2 × 745 ÷ 20 = 74.5 mm \| For a shift away from the source: 2 × 785 ÷ 20 = 78.5 mm Beyond this distance the order is reversed. A coronary tree that is centred in the image lies within the limit. One that lies near the edge of a large image need not.
+Within about 75 mm of the central ray, the 20 mm along the beam thus move the image less than the 2 mm across it. Beyond this distance the order is reversed. A coronary tree that is centred in the image lies within the limit. One that lies near the edge of a large image need not.
 
-The narrowing lies at the isocentre, on the central ray. After 2 mm across the beam its image has moved by 9.3 pixels, more than its own width of 5.6 pixels, and the error is obvious. After 20 mm along the beam its image is in the same place, and it is 2.7% wider, which is 0.15 pixels.Width of the narrowing after 20 mm along the beam \| 990 ÷ 745 = 1.329 instead of 1.294, or 2.7% more \| 1.2 mm × 2.7% = 0.03 mm at the vessel, or 0.15 pixels The narrowing alone does not show that the artery is 2 cm too close to the source. Only the distant branches of the tree reveal it.
+> **Calculation.** Distance at which both shifts move the image equally: A shift of 20 mm towards the source acts like a sideways shift of ρ × 20 ÷ 745 = 0.0268 × ρ at the vessel; This equals 2 mm for ρ = 2 × 745 ÷ 20 = 74.5 mm; For a shift away from the source: 2 × 785 ÷ 20 = 78.5 mm
 
-To estimate how a depth error shows in the image, divide it by the distance from the source and multiply by the distance of the point from the central ray: 20 ÷ 745 × 40 mm is about 1 mm. Points near the centre of the image contain no information about the depth.
+The narrowing lies at the isocentre, on the central ray. After 2 mm across the beam its image has moved by 9.3 pixels, more than its own width of 5.6 pixels, and the error is obvious. After 20 mm along the beam its image is in the same place, and it is 2.7% wider, which is 0.15 pixels. The narrowing alone does not show that the artery is 2 cm too close to the source. Only the distant branches of the tree reveal it.
+
+> **Calculation.** Width of the narrowing after 20 mm along the beam: 990 ÷ 745 = 1.329 instead of 1.294, or 2.7% more; 1.2 mm × 2.7% = 0.03 mm at the vessel, or 0.15 pixels
+
+**To remember.** To estimate how a depth error shows in the image, divide it by the distance from the source and multiply by the distance of the point from the central ray: 20 ÷ 745 × 40 mm is about 1 mm. Points near the centre of the image contain no information about the depth.
 
 ### The same shifts in a comparison of images
 
 The optimiser does not see single points. It sees the disagreement between two images. Figure 1 shows it for the invented tree of Lecture 3, a main vessel with the narrowing and three branches. The narrowing is placed at the isocentre, and the tree lies parallel to the detector. The tree is shifted, and its simulated image is compared with the image at the true position.
 
-After 2 mm across the beam, at right angles to the main vessel, the disagreement 1 − NCC is 0.71. After 20 mm along the beam it is 0.017, about 40 times smaller. If the 2 mm point along the main vessel, much of the vessel still covers itself, and the disagreement is 0.09, which is about five times the value for the depth.Disagreement after the two shifts \| 2 mm across the beam, at right angles to the main vessel: 0.71, and 0.712 ÷ 0.0174 = 41 \| 2 mm along the main vessel: 0.09, and 0.091 ÷ 0.0174 = 5 \| 20 mm along the beam: 0.017 These values depend on the blur of the image and on the shape of the tree. With half and with twice the blur, the larger of the two ratios was 27 and 60, and the smaller one 4 and 6. The order did not change.
+After 2 mm across the beam, at right angles to the main vessel, the disagreement 1 − NCC is 0.71. After 20 mm along the beam it is 0.017, about 40 times smaller. If the 2 mm point along the main vessel, much of the vessel still covers itself, and the disagreement is 0.09, which is about five times the value for the depth. These values depend on the blur of the image and on the shape of the tree. With half and with twice the blur, the larger of the two ratios was 27 and 60, and the smaller one 4 and 6. The order did not change.
+
+> **Calculation.** Disagreement after the two shifts: 2 mm across the beam, at right angles to the main vessel: 0.71, and 0.712 ÷ 0.0174 = 41; 2 mm along the main vessel: 0.09, and 0.091 ÷ 0.0174 = 5; 20 mm along the beam: 0.017
 
 **Figure 1.** A shift across the beam changes the image at once, and a shift along the beam hardly changes it. The first panel shows the image at the true position (grey) and after the shift (colour). The second shows the disagreement of the two images for every shift. The curve for the depth stays close to zero. *Try:* choose the shift along the beam and move it to 20 mm. Then choose the strongly blurred images for §5. *Simplified:* an invented tree in a plane parallel to the detector, soft edges, no bones, and no noise. The shift across the beam is at right angles to the main vessel.
 
-A small remaining disagreement shows that the position across the beam is right. It says little about the depth, for which the curve is nearly flat.
+**To remember.** A small remaining disagreement shows that the position across the beam is right. It says little about the depth, for which the curve is nearly flat.
 
 ### Size of the depth error
 
@@ -180,7 +199,9 @@ $$
 e_{\text{depth}} \approx e\,\frac{D}{\rho} .
 $$
 
-Let the branches of the tree reach 40 mm from the central ray, and let their distances from the centre be wrong by one pixel, all in the same sense, so that the tree looks slightly too large. One pixel is 0.215 mm at the vessel. The depth is then wrong by 4.1 mm, 19 times as much. If the visible branches reach only 20 mm, it is wrong by 8.2 mm.Depth error from an image error \| An error of one pixel is 0.215 mm at the isocentre \| Points 40 mm beside the central ray: 0.215 × 765 ÷ 40 = 4.1 mm \| Points 20 mm beside it: 0.215 × 765 ÷ 20 = 8.2 mm
+Let the branches of the tree reach 40 mm from the central ray, and let their distances from the centre be wrong by one pixel, all in the same sense, so that the tree looks slightly too large. One pixel is 0.215 mm at the vessel. The depth is then wrong by 4.1 mm, 19 times as much. If the visible branches reach only 20 mm, it is wrong by 8.2 mm.
+
+> **Calculation.** Depth error from an image error: An error of one pixel is 0.215 mm at the isocentre; Points 40 mm beside the central ray: 0.215 × 765 ÷ 40 = 4.1 mm; Points 20 mm beside it: 0.215 × 765 ÷ 20 = 8.2 mm
 
 The assumption is important. If the errors of many points are independent of each other, they partly cancel, and the depth is known better than this. If they have a common cause, they do not cancel. A CT volume that shows the heart in another phase, a wrong pixel size, or a wrong distance in the header all make the tree look too large or too small, and all are explained by a wrong depth.
 
@@ -188,15 +209,17 @@ The effect is known from other parts of the body. A review of methods for 2D/3D 
 
 The preprint explains the difficulty in the same way as this section. It gives the reason for the large first error, the image hardly changes with the distance [Gopalakrishnan et al. 2025b, Appendix M.6 Pose refinement]. It also reports that the similarity decides how well the depth is found. With a form of the NCC, the depth may remain wrong by a few millimetres [Gopalakrishnan et al. 2025b, Appendix M.6 Pose refinement, ‘Image similarity metric’]. A comparison of the edges has a much sharper optimum for the depth [Gopalakrishnan et al. 2025b, Appendix M.6 Pose refinement, ‘Image similarity metric’], but it is less robust to a poor start [Gopalakrishnan et al. 2025b, Appendix M.6 Pose refinement, ‘Image similarity metric’], so the authors optimise the average of both. Our curves in Figure 1 use the plain NCC, and another similarity can give a steeper curve for the depth.
 
-Expect the depth from one view to be 10 to 40 times less exact than the position across the beam, depending on how far the visible structure reaches from the central ray. Ask in particular for errors that all points share, because averaging does not remove them.
+**To remember.** Expect the depth from one view to be 10 to 40 times less exact than the position across the beam, depending on how far the visible structure reaches from the central ray. Ask in particular for errors that all points share, because averaging does not remove them.
 
 ### A second view
 
 What is along the beam in one view is partly across it in another. Lecture 2 §2 derives the depth error of two views from the angle between them.
 
-A shift of 20 mm along the beam of view 1 appears in view 2, 62 degrees away, as a shift of 17.7 mm across the beam. The image of the narrowing moves by 82 pixels, whereas in view 1 it did not move at all.The same shift in the second view \| 20 mm × sin 62° = 17.7 mm across the beam of view 2 \| 17.7 mm × 1.294 ÷ 0.278 = 82 pixels
+A shift of 20 mm along the beam of view 1 appears in view 2, 62 degrees away, as a shift of 17.7 mm across the beam. The image of the narrowing moves by 82 pixels, whereas in view 1 it did not move at all.
 
-Test an alignment in a view that was not used for it. An error of the depth that is hidden in the first view becomes visible there.
+> **Calculation.** The same shift in the second view: 20 mm × sin 62° = 17.7 mm across the beam of view 2; 17.7 mm × 1.294 ÷ 0.278 = 82 pixels
+
+**To remember.** Test an alignment in a view that was not used for it. An error of the depth that is hidden in the first view becomes visible there.
 
 ## 4. Three definitions of the error
 
@@ -214,20 +237,20 @@ The distance can be taken at different places. The authors of xvr define three m
 - **Reprojection error (mRPE).** The projected points are placed in space, on the plane of the detector that belongs to each pose, and the distance is measured between them there [Gopalakrishnan et al. 2025b, Appendix M.2 Pose estimation error metrics, ‘Preliminaries’].
 - **Error in space (mTRE).** The distance is measured between the landmarks themselves, without a projection [Gopalakrishnan et al. 2025b, Appendix M.2 Pose estimation error metrics, ‘Preliminaries’].
 
-Look for the place at which a distance was measured, in the image or in space, before you read its value. The name of the measure does not settle it.
+**To remember.** Look for the place at which a distance was measured, in the image or in space, before you read its value. The name of the measure does not settle it.
 
 ### One wrong position, two errors
 
 Take four landmarks at the depth of the narrowing, 40 mm above, below, to the left, and to the right of the central ray. Let 1 mm be the limit for a success.
 
 - **5 mm along the beam.** In space, every landmark is wrong by 5 mm, a failure. On the detector, the landmarks are displaced by 0.34 mm, a success.
-- **0.9 mm across the beam.** In space, the error is 0.9 mm, a success. On the detector it is magnified to 1.16 mm, a failure.Two wrong positions, measured in two ways \| Four landmarks at the depth of the isocentre, 40 mm beside the central ray \| 5 mm along the beam, in space: 5 mm. On the detector: 990 × 40 × (1 ÷ 760 − 1 ÷ 765) = 0.34 mm \| 0.9 mm across the beam, in space: 0.9 mm. On the detector: 0.9 × 1.294 = 1.16 mm
+- **0.9 mm across the beam.** In space, the error is 0.9 mm, a success. On the detector it is magnified to 1.16 mm, a failure. [Calculation: Two wrong positions, measured in two ways: Four landmarks at the depth of the isocentre, 40 mm beside the central ray; 5 mm along the beam, in space: 5 mm. On the detector: 990 × 40 × (1 ÷ 760 − 1 ÷ 765) = 0.34 mm; 0.9 mm across the beam, in space: 0.9 mm. On the detector: 0.9 × 1.294 = 1.16 mm]
 
 Neither definition is thus stricter in every case. The first example is, however, the more common one, since an alignment with one view corrects errors across the beam much better than errors along it. Errors that remain are mostly errors of the depth, and these are the ones that the image hides. Figure 2 shows both errors for a wrong position of constant size in all directions.
 
 **Figure 2.** The same error of 5 mm in space looks large or small in the image, depending on its direction. The first panel shows the vessel point enlarged, with its true and its assumed position. The second compares the error in space with the error on the detector for every direction. *Try:* turn the error from along the beam to across it, and find the direction from which it exceeds the limit of 1 mm in the image. *Simplified:* only a shift and no rotation, averaged over four landmarks 40 mm from the central ray.
 
-A small error in the image and a large error in space can belong to the same alignment. For guidance in depth, only the error in space counts.
+**To remember.** A small error in the image and a large error in space can belong to the same alignment. For guidance in depth, only the error in space counts.
 
 ### The same alignments under three definitions
 
@@ -246,7 +269,7 @@ One pair of numbers in the table is impossible. If the median error in space wer
 
 The definition may also explain an apparent contradiction between two papers. DiffPose reports 87% successes on the cadavers [Gopalakrishnan et al. 2023, Section 5.3 Results], and xvr reports 41%. Both use the name mTRE. DiffPose, however, defines it as the distance between the projections of the landmarks [Gopalakrishnan et al. 2023, Section 4.4 Landmark-Based Evaluation]. The two values therefore do not show which method is better. How the 87% were computed is itself not certain, because the printed formula of DiffPose is not that of a projection (see the box).
 
-Never compare two success rates before you have compared the definition of the error, the limit, and the images. A change of the definition alone can halve a success rate.
+**To remember.** Never compare two success rates before you have compared the definition of the error, the limit, and the images. A change of the definition alone can halve a success rate.
 
 Doubts about the printed definitions
 
@@ -258,7 +281,7 @@ The formula for the error in DiffPose multiplies the difference of the two poses
 
 The impossible median of 0.9 mm has a counterpart. In the same table of xvr, a fourth measure, which combines rotation and shift, has a median of 1.1 mm [Gopalakrishnan et al. 2025b, Table S1], but 53% of the alignments below 1 mm [Gopalakrishnan et al. 2025b, Table S1]. This is impossible too, since a median above the limit means that fewer than half lie below it. For the images of the pelvis, the medians of the two measures were probably exchanged in print. Both contradictions would then disappear, and the median for this method would agree with the other places in the paper. This is our reading, and the authors do not say it.
 
-A definition in words, a formula, and a table can disagree within one paper. For a comparison of your own, compute all measures from the estimated poses with one program.
+**To remember.** A definition in words, a formula, and a table can disagree within one paper. For a comparison of your own, compute all measures from the estimated poses with one program.
 
 ## 5. Finding the start
 
@@ -274,7 +297,7 @@ The range can be widened. If both images are blurred strongly, thin vessels beco
 
 How large the range is depends on the object. In a simulated test with a CT volume of the chest, DiffDRR started from 1,000 random poses, up to 60 mm and 120 degrees away, and 745 runs reached the target [Gopalakrishnan and Golland 2022, Section 3.2 DRR-based Gradient Descent for Slice-to-Volume Registration, ‘Differentiable…]. The target was itself a simulated image, so the two could agree perfectly. A run counted as successful if the two images agreed almost completely [Gopalakrishnan and Golland 2022, Section 3.2 DRR-based Gradient Descent for Slice-to-Volume Registration, ‘Differentiable…], and the error of the position was not the criterion. A coronary tree consists of thin lines on an empty background, and its range without blur is smaller, as the figure shows.
 
-For every method of alignment, ask from where it was started in the test. A high accuracy from starts near the truth says nothing about the clinical case, in which the position is unknown.
+**To remember.** For every method of alignment, ask from where it was started in the test. A high accuracy from starts near the truth says nothing about the clinical case, in which the position is unknown.
 
 ### A network for the start
 
@@ -284,7 +307,7 @@ The estimate of the network is rough, and the optimiser does the exact work. On 
 
 The method also has limits. On X-ray images of the thigh bone near the knee, from five cadavers, the median error after the optimiser was 8.0 mm, and none was below 1 mm [Gopalakrishnan et al. 2025b, Table S1].
 
-Separate two questions when you read such a method: how often does the start lie within the capture range, and how exact is the optimiser from there? The first decides the number of failures, and the second the error of the successes.
+**To remember.** Separate two questions when you read such a method: how often does the start lie within the capture range, and how exact is the optimiser from there? The first decides the number of failures, and the second the error of the successes.
 
 ### A test on patients with images of the brain
 
@@ -294,7 +317,7 @@ Clinicians marked corresponding points in both images, and the reference pose wa
 
 Three conditions belong to the 1.2 mm. The authors tested their own method. A quarter of the images had errors above 1.9 mm. And the reference pose was itself derived from marked points in a single view, so that its depth is uncertain too, by the argument of §3. The authors add that the number of patients in their whole study is relatively small and that their claims should be read with caution [Gopalakrishnan et al. 2025b, Section 7 Discussion, ‘Limitations and future work’].
 
-Take from this test that a good start decides between success and failure. Do not transfer the 1.2 mm to coronary arteries. The skull is rigid and clearly visible without contrast agent, and the heart is neither.
+**To remember.** Take from this test that a good start decides between success and failure. Do not transfer the 1.2 mm to coronary arteries. The skull is rigid and clearly visible without contrast agent, and the heart is neither.
 
 ## 6. Coronary arteries
 
@@ -310,11 +333,13 @@ During a heartbeat, a point on the left anterior descending artery moves by abou
 - **A common change of size** is absorbed too, but by the wrong number. The chambers of the heart are fullest at the end of diastole, so the coronary tree is expected to be larger then than at the end of systole. We have no measured value for this difference. An X-ray image of a slightly larger heart looks like an image of the same heart closer to the source.
 - **A change of the shape**, in which the branches move against each other, cannot be absorbed by any pose. It remains as a visible distance between the projected and the measured vessels.
 
-If the coronary tree in the angiogram is larger by 1% than in the CT volume, the rigid alignment explains this by a depth that is wrong by 7.6 mm. For 3%, it is 22 mm.Size and depth \| A tree that is larger by 1% looks like the same tree at 765 ÷ 1.01 = 757.4 mm from the source \| Difference: 765 − 757.4 = 7.6 mm \| For 3%: 765 − 765 ÷ 1.03 = 22 mm The percentages are assumptions for the calculation and not measured values. The image agrees very well in both cases, which is why the error is dangerous.
+If the coronary tree in the angiogram is larger by 1% than in the CT volume, the rigid alignment explains this by a depth that is wrong by 7.6 mm. For 3%, it is 22 mm. The percentages are assumptions for the calculation and not measured values. The image agrees very well in both cases, which is why the error is dangerous.
+
+> **Calculation.** Size and depth: A tree that is larger by 1% looks like the same tree at 765 ÷ 1.01 = 757.4 mm from the source; Difference: 765 − 757.4 = 7.6 mm; For 3%: 765 − 765 ÷ 1.03 = 22 mm
 
 Scan and angiogram should therefore show the same phase of the heartbeat. Lecture 2 §3 explains why matching phases still leave the breath and small differences between two beats.
 
-Before a rigid alignment of the heart, choose an X-ray image of the phase at which the CT volume was taken. Otherwise a change of size is reported as a depth.
+**To remember.** Before a rigid alignment of the heart, choose an X-ray image of the phase at which the CT volume was taken. Otherwise a change of size is reported as a depth.
 
 ### Deformation from one view
 
@@ -324,7 +349,7 @@ The preferences used for arteries are mechanical. Park et al. (2022) keep the di
 
 In other parts of the body, the bones supply the restriction. PolyPose (2025) composes the deformation from the rigid movements of single bones, lets the tissue between them follow, and works with as few as two X-ray images [Gopalakrishnan et al. 2025a, Abstract]. It was tested on data from orthopaedic surgery and radiotherapy [Gopalakrishnan et al. 2025a, Abstract], and its authors state that it may fail where there are too few rigid bodies [Gopalakrishnan et al. 2025a, Section 5 Discussion]. A beating heart contains none. The paper contains no test on blood vessels. The deformable results for vessels that we found come from the two coronary studies named above.
 
-Read a deformable alignment from one view as two results. The part across the beam was measured, and the part along the beam was chosen by the preference.
+**To remember.** Read a deformable alignment from one view as two results. The part across the beam was measured, and the part along the beam was chosen by the preference.
 
 ### A study with an error in space
 
@@ -337,11 +362,13 @@ The study contains two tests. In the first, the images were **simulated**. Arter
 | Left coronary artery                                    | 0.14 mm [Park et al. 2022, 3.2. Simulation Data] | 0.64 mm [Park et al. 2022, 3.2. Simulation Data] |
 | Right coronary artery                                   | 0.09 mm [Park et al. 2022, 3.2. Simulation Data] | 0.86 mm [Park et al. 2022, 3.2. Simulation Data] |
 
-The error in space is five times as large for the left artery and ten times for the right.Error in space and in the image \| Left artery: 0.6439 ÷ 0.1374 = 4.7 \| Right artery: 0.8615 ÷ 0.0892 = 9.7 In these data, the right artery has the smaller error in the image and the larger one in space, so the image does not give the order of the errors in space. The paper states no spread for these means and does not explain the difference. Our calculation offers a reason, since an error along the beam is nearly invisible in one view. The absolute values are probably favourable, because the weights of the method were chosen on the simulated data [Park et al. 2022, 3.2. Simulation Data], partly by the error in space.
+The error in space is five times as large for the left artery and ten times for the right. In these data, the right artery has the smaller error in the image and the larger one in space, so the image does not give the order of the errors in space. The paper states no spread for these means and does not explain the difference. Our calculation offers a reason, since an error along the beam is nearly invisible in one view. The absolute values are probably favourable, because the weights of the method were chosen on the simulated data [Park et al. 2022, 3.2. Simulation Data], partly by the error in space.
+
+> **Calculation.** Error in space and in the image: Left artery: 0.6439 ÷ 0.1374 = 4.7; Right artery: 0.8615 ÷ 0.0892 = 9.7
 
 In the second test, the images came from **patients**. The network had been trained on 344 image series, and 50 further series served as the test [Park et al. 2022, 3.1. Dataset]. One image of each was compared with vessels drawn by experts. The mean distance was 0.87 mm for the whole tree, 1.06 mm for points marked by experts, and 1.57 mm for branching points [Park et al. 2022, 5. Conclusions]. All three were measured in the image, because the true position in space is not known for a patient. The authors point out why the first number is not sufficient: a mean over the whole tree can be small even if the wrong vessels were matched [Park et al. 2022, 3.3.2. Nonrigid Registration].
 
-Compare the two halves of this study before you quote it. The error in space is known only for simulated images, and for patients only the error in the image. If the ratio of the simulation also holds for patients, their error in space is several times larger than 0.87 mm.
+**To remember.** Compare the two halves of this study before you quote it. The error in space is known only for simulated images, and for patients only the error in the image. If the ratio of the simulation also holds for patients, their error in space is several times larger than 0.87 mm.
 
 ### Two further studies
 
@@ -362,7 +389,7 @@ Several conditions make the 2.67 mm hard to read. Where the angiogram showed a n
 
 The deformable methods have the smaller errors, which fits the expectation. A deformable step moves the vessels until this distance in the image is small, so a small value is partly the result of the fit and says little about the depth. The table is no comparison of methods. Patients, measures, and references differ. All three groups tested their own method.
 
-When you compare coronary alignments, first sort them by the place of measurement and by the reference. The two studies read in full give no error in space for patients. An earlier comparison with biplane images is mentioned in §7.
+**To remember.** When you compare coronary alignments, first sort them by the place of measurement and by the reference. The two studies read in full give no error in space for patients. An earlier comparison with biplane images is mentioned in §7.
 
 Details that remain unclear in the coronary studies
 
@@ -379,7 +406,7 @@ This box lists what a reader of the two full papers will miss or find contradict
 - **Qi et al., measure.** For each point of the CT vessels, the distance is taken in the direction that makes it smallest [Qi et al. 2025, III-D Evaluation Metrics]. An error along the vessel is therefore partly hidden.
 - **Qi et al., comparison.** The paper states that its method was better than others, four by the abstract and nine by the text. The text that we read lists the settings of the nine but not their errors.
 
-Before you quote a mean error, find the number of patients behind it and check that the text, the tables, and the abstract agree on it.
+**To remember.** Before you quote a mean error, find the number of patients behind it and check that the text, the tables, and the abstract agree on it.
 
 ## 7. One or two views
 
@@ -398,25 +425,31 @@ Four uses of an alignment place different demands on the depth.
 | Draw the arteries into another view after the C-arm was turned      | large: a part of the error lies across the new beam                 | two   |
 | Position in space, for a reconstruction or for an instrument        | large: the whole error counts                                       | two   |
 
-The CT volume was aligned with view 1, and the depth is wrong by 10 mm. In view 1, the drawn narrowing lies on the real one. The C-arm is then turned to view 2. The drawn narrowing now lies 8.8 mm beside the real one, seven times its width.A depth error of 10 mm in another view \| 10 mm × sin 62° = 8.8 mm, and 8.8 ÷ 1.2 = 7.4 times the width of the narrowing An alignment that was correct for its purpose has become misleading for another.
+The CT volume was aligned with view 1, and the depth is wrong by 10 mm. In view 1, the drawn narrowing lies on the real one. The C-arm is then turned to view 2. The drawn narrowing now lies 8.8 mm beside the real one, seven times its width. An alignment that was correct for its purpose has become misleading for another.
 
-Decide by the use of the result. If anyone will read a depth from the alignment, or turn the C-arm and keep the drawing, one view is not sufficient.
+> **Calculation.** A depth error of 10 mm in another view: 10 mm × sin 62° = 8.8 mm, and 8.8 ÷ 1.2 = 7.4 times the width of the narrowing
+
+**To remember.** Decide by the use of the result. If anyone will read a depth from the alignment, or turn the C-arm and keep the drawing, one view is not sufficient.
 
 ### Gain from a second view
 
-With the numbers of the example, the gain appears large. An error of one pixel in the image causes a depth error of 4.1 mm with one view, if the tree reaches 40 mm from the central ray. With two views 62 degrees apart it causes 0.24 mm, 17 times less.One view and two views \| Two views 62 degrees apart: 0.215 ÷ sin 62° = 0.24 mm \| One view, points 40 mm beside the central ray: 4.1 mm, or 4.1 ÷ 0.24 = 17 times as much The angle matters as in every triangulation (see Lecture 2 §2).
+With the numbers of the example, the gain appears large. An error of one pixel in the image causes a depth error of 4.1 mm with one view, if the tree reaches 40 mm from the central ray. With two views 62 degrees apart it causes 0.24 mm, 17 times less. The angle matters as in every triangulation (see Lecture 2 §2).
+
+> **Calculation.** One view and two views: Two views 62 degrees apart: 0.215 ÷ sin 62° = 0.24 mm; One view, points 40 mm beside the central ray: 4.1 mm, or 4.1 ÷ 0.24 = 17 times as much
 
 The calculation assumes that both views show the same heart in the same place. On a machine with one arm, the views are taken one after the other, and the heart moves with the breath in between. For the point on the artery used here, the largest movement within one breath is 5.6 mm on average (see Lecture 1 §7). How much this harms the depth depends on the direction (see Lecture 2 §3 for the movement itself). In the example, three directions give very different results.
 
 - **Towards the feet,** the main direction of breathing. The depth changes by only 1.2 mm. The larger part, 5.2 mm, moves the artery out of the plane that contains both sources and the vessel, and appears as a disagreement of 24 pixels between the two images.
 - **To the left or right.** The depth changes by 5.2 mm, and the disagreement is only 9 pixels.
-- **At right angles to the second ray, in the plane of the sources,** the worst case. The depth changes by 6.3 mm, and no image shows it.A movement of 5.6 mm between the two views \| The depth from two rays changes by the part of the movement that lies in the plane of the rays at right angles to the second ray, divided by sin 62° \| Views LAO 30 and RAO 30/CRA 20, as in the example \| Towards the feet: 5.6 × 0.182 ÷ 0.883 = 1.2 mm of depth, and 5.6 × 0.922 = 5.2 mm out of the plane, or 5.16 × 1.294 ÷ 0.278 = 24 pixels \| To the left or right: 5.6 × 0.816 ÷ 0.883 = 5.2 mm of depth, and 5.6 × 0.336 = 1.88 mm out of the plane, or 9 pixels \| Worst case: 5.6 × 1 ÷ 0.883 = 6.3 mm
+- **At right angles to the second ray, in the plane of the sources,** the worst case. The depth changes by 6.3 mm, and no image shows it. [Calculation: A movement of 5.6 mm between the two views: The depth from two rays changes by the part of the movement that lies in the plane of the rays at right angles to the second ray, divided by sin 62°; Views LAO 30 and RAO 30/CRA 20, as in the example; Towards the feet: 5.6 × 0.182 ÷ 0.883 = 1.2 mm of depth, and 5.6 × 0.922 = 5.2 mm out of the plane, or 5.16 × 1.294 ÷ 0.278 = 24 pixels; To the left or right: 5.6 × 0.816 ÷ 0.883 = 5.2 mm of depth, and 5.6 × 0.336 = 1.88 mm out of the plane, or 9 pixels; Worst case: 5.6 × 1 ÷ 0.883 = 6.3 mm]
 
-In seven patients who breathed freely, the movement of this point between breathing out and breathing in was 4.7 ± 1.8 mm towards the feet, 0.1 ± 3.5 mm to the side, and 0.7 ± 1.9 mm to the front or back, where the second number is the spread between patients [Shechter et al. 2006, B. Respiratory Displacement, ‘TABLE II’]. The mean movement thus costs about 1 mm of depth, and the differences between patients add a spread of about 3.5 mm, if the three directions are independent. Most of this spread comes from the movement to the side.Depth error from a typical breath \| Mean movement towards the feet: 4.7 mm × 0.206 = 1.0 mm \| Mean movement to the front or back: 0.7 mm × 0.621 = 0.4 mm, added or subtracted, so 0.5 to 1.4 mm in all \| Spread to the side: 3.5 mm × 0.925 = 3.2 mm \| Spread to the front or back: 1.9 mm × 0.621 = 1.2 mm \| Spread towards the feet: 1.8 mm × 0.206 = 0.4 mm \| Together, if all three are independent: √(3.24² + 1.18² + 0.37²) = 3.5 mm A second view at the opposite end of the breath is therefore typically much worse than the 0.24 mm of the ideal case, but it does not lose its whole value. Its error is of the same size as the 4.1 mm of the single view, which was itself a favourable value. A difference in size of 1% already adds 7.6 mm to the depth from one view (§6), whereas the depth from two views does not rely on the size.
+In seven patients who breathed freely, the movement of this point between breathing out and breathing in was 4.7 ± 1.8 mm towards the feet, 0.1 ± 3.5 mm to the side, and 0.7 ± 1.9 mm to the front or back, where the second number is the spread between patients [Shechter et al. 2006, B. Respiratory Displacement, ‘TABLE II’]. The mean movement thus costs about 1 mm of depth, and the differences between patients add a spread of about 3.5 mm, if the three directions are independent. Most of this spread comes from the movement to the side. A second view at the opposite end of the breath is therefore typically much worse than the 0.24 mm of the ideal case, but it does not lose its whole value. Its error is of the same size as the 4.1 mm of the single view, which was itself a favourable value. A difference in size of 1% already adds 7.6 mm to the depth from one view (§6), whereas the depth from two views does not rely on the size.
+
+> **Calculation.** Depth error from a typical breath: Mean movement towards the feet: 4.7 mm × 0.206 = 1.0 mm; Mean movement to the front or back: 0.7 mm × 0.621 = 0.4 mm, added or subtracted, so 0.5 to 1.4 mm in all; Spread to the side: 3.5 mm × 0.925 = 3.2 mm; Spread to the front or back: 1.9 mm × 0.621 = 1.2 mm; Spread towards the feet: 1.8 mm × 0.206 = 0.4 mm; Together, if all three are independent: √(3.24² + 1.18² + 0.37²) = 3.5 mm
 
 An alignment can also make use of what is visible. If it allows a movement between the views only from head to feet, the disagreement of the two images determines this movement. The depth is then known again only if the heart moved in no other direction. The part to the side stays as an error, and it is usually the larger one for the depth. If each view is allowed any position of its own, each view again determines only its own shifts across the beam, and the gain is lost. A biplane machine avoids the question, because it records both views at once.
 
-Add the second view if a position in space is needed, and take it at the same phase of the heartbeat and in the same breath-hold. Without the same breath, expect errors of up to several millimetres, because the images show only a small part of a movement to the side. Correcting the visible disagreement between the views does not remove this error.
+**To remember.** Add the second view if a position in space is needed, and take it at the same phase of the heartbeat and in the same breath-hold. Without the same breath, expect errors of up to several millimetres, because the images show only a small part of a movement to the side. Correcting the visible disagreement between the views does not remove this error.
 
 ### What was tested
 
@@ -424,7 +457,7 @@ The calculation gives a clear preference, but the evidence for coronary arteries
 
 For the example, this leads to the following decision. To show the position of the narrowing in view 1, an alignment with view 1 is sufficient. Its error should be stated as an error in this image, about 1 to 3 mm by the studies of §6. To place the narrowing in space, view 2 is added, taken at the same phase and in the same breath-hold. The result is checked on branching points that were not used. If this check fails, the position in space should not be reported.
 
-Separate what follows from geometry and what was tested. That a second view improves the depth is a calculation. How large the gain is for a beating heart has still to be measured.
+**To remember.** Separate what follows from geometry and what was tested. That a second view improves the depth is a calculation. How large the gain is for a beating heart has still to be measured.
 
 ## 8. Summary
 
@@ -506,7 +539,7 @@ The calculations on depth, size, and rotation follow from the geometry and hold 
 
 The comparison of images in Figure 1 is a small simulation. Descriptions without a numbered note are common knowledge of the field or our own summary.
 
-Trust the geometry of the depth error, use the studies on bones to understand the measures, and treat the accuracy for coronary arteries in space as not established by the studies read here.
+**To remember.** Trust the geometry of the depth error, use the studies on bones to understand the measures, and treat the accuracy for coronary arteries in space as not established by the studies read here.
 
 Table of evidence
 

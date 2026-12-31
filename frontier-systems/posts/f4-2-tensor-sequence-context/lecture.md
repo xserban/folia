@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f4-2-tensor-sequence-context/ · Version 0.20 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how several accelerators share the work of one layer and of one long sequence, and what they have to exchange. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds measured results of context parallelism, and details on latent attention and recurrent layers). Closed boxes hold derivations and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lectures 1.1, 1.2, and 4.1.*
+Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how several accelerators share the work of one layer and of one long sequence, and what they have to exchange. This lecture builds on Lectures 1.1, 1.2, and 4.1.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ Lecture 1.1 introduced tensor parallelism with an estimate. This lecture follows
 
 **Outline.** The background section recalls three properties of attention and defines the running example. §1 divides the matrices of a layer, and calculates the cost of the exchange. §2 adds sequence parallelism, which reduces the memory for activations. §3 divides long sequences over several servers. §4 describes a second way to do this, by attention heads, and §5 considers two newer kinds of attention, which exchange other data. §6 brings the decisions into an order.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A layer can be divided by its weights, its tokens, or its attention heads. Each division determines which numbers have to be exchanged afterwards.
+**To remember.** A layer can be divided by its weights, its tokens, or its attention heads. Each division determines which numbers have to be exchanged afterwards.
 
 ## Background: attention and the running example
 
@@ -33,7 +32,7 @@ In attention, each token compares its *query* with the *keys* of other tokens. T
 - **Keys and values can be small.** In grouped-query attention, several query heads share one head of keys and values. Llama 3 405B has 128 query heads and 8 key-value heads, so the keys of a token are a sixteenth as large as its queries.
 - **A token reads only earlier tokens and itself.** This rule is called the causal mask. The first token of a sequence reads one token, and the last one reads all, so about half of all possible comparisons are required.
 
-Heads can be computed separately. A token needs the keys and values of all earlier tokens, but not their queries.
+**To remember.** Heads can be computed separately. A token needs the keys and values of all earlier tokens, but not their queries.
 
 ### The running example
 
@@ -41,7 +40,7 @@ We continue with the run that Lecture 4.1 §3 introduced. Llama 3 405B has 126 l
 
 The rates are those of Lecture 4.1. For expected times we calculate with half the peak rate of an H100, 494.5 TFLOP/s. This is an assumption. Between servers, each GPU has 50 GB/s. Inside a server, the links are rated at 450 GB/s. An all-reduce measured on such a server reached close to 370 GB/s, but only with very large buffers [How to Scale Your Model, Ch. 12, ¶85], and around 150 GB/s with a buffer of 58 MB [How to Scale Your Model, Ch. 12, ¶86]. The buffers of this lecture have 134 or 268 MB. We found no measurement for this size, so we state the times for both rates.
 
-The example has 126 layers of width 16,384 and 8,192 tokens in a sequence. Eight GPUs share a layer, at 494.5 TFLOP/s each and 150 to 370 GB/s inside the server.
+**To remember.** The example has 126 layers of width 16,384 and 8,192 tokens in a sequence. Eight GPUs share a layer, at 494.5 TFLOP/s each and 150 to 370 GB/s inside the server.
 
 Symbols, and names with two meanings
 
@@ -60,7 +59,7 @@ The open text explains each quantity in words. The few formulas use the symbols 
 
 Two names are used differently in the literature. “Sequence parallelism” in this lecture has the meaning of Megatron-LM, a program library by NVIDIA for training large models (§2). In papers on DeepSpeed-Ulysses, USP, and LoongTrain, it denotes any division of the sequence, which is called context parallelism here and in the reports on Llama 3 and Megatron-Core. “Rank” is the name that programs use for a member of a group.
 
-Check whether “sequence parallelism” in a paper includes attention. If it does, it means context parallelism.
+**To remember.** Check whether “sequence parallelism” in a paper includes attention. If it does, it means context parallelism.
 
 ## 1. Dividing the matrices of a layer
 
@@ -106,11 +105,15 @@ $$
 \begin{pmatrix} 10 & 7 \\ 2 & 11 \end{pmatrix}.
 $$
 
-Neither GPU has a single correct result before the addition.Token 1, with the matrices divided over two GPUs \| Intermediate results: 1 × (1, 0, 2, −1) + 2 × (1, 2, −1, 1) = (3, 4, 0, 1), all kept because none is negative \| GPU 1: 3 × (1, 2) + 4 × (1, 0) = (7, 6) \| GPU 2: 0 × (0, 1) + 1 × (3, 1) = (3, 1) \| Sum: (7, 6) + (3, 1) = (10, 7) In the terms of Lecture 1.5 §2, the values are *partial*. An all-reduce adds them up and gives the total to both GPUs, which requires an exchange of all four numbers (Figure 1).
+Neither GPU has a single correct result before the addition. In the terms of Lecture 1.5 §2, the values are *partial*. An all-reduce adds them up and gives the total to both GPUs, which requires an exchange of all four numbers (Figure 1).
+
+> **Calculation.** Token 1, with the matrices divided over two GPUs: Intermediate results: 1 × (1, 0, 2, −1) + 2 × (1, 2, −1, 1) = (3, 4, 0, 1), all kept because none is negative; GPU 1: 3 × (1, 2) + 4 × (1, 0) = (7, 6); GPU 2: 0 × (0, 1) + 1 × (3, 1) = (3, 1); Sum: (7, 6) + (3, 1) = (10, 7)
 
 **Figure 1.** A product of two matrices on two GPUs. The colour shows which GPU holds a number. The first matrix is divided by its results and the second by its inputs, so a single sum at the end completes the calculation. *Try:* divide the first matrix by its inputs. Each GPU then holds partial values before the activation function, and a second sum is required there. If it is omitted, three of the eight intermediate results are wrong, among them the first of token 2, which is 3 in place of 2. *Simplified:* two tokens and two GPUs. In the running example, the tokens have 16,384 numbers and eight GPUs share the matrices.
 
-**Why not divide the first matrix by its inputs as well?** GPU 1 would then multiply only the first number of each token, and GPU 2 only the second. For token 2, GPU 1 obtains (3, 0, 6, −3) and GPU 2 obtains (−1, −2, 1, −1). These are partial values, and the activation function cannot be applied to them, because it is not linear: replacing negative numbers by zero before the addition gives (3, 0, 7, 0), whereas the correct result is (2, 0, 7, 0).Token 2, with the first matrix divided by its inputs \| GPU 1: 3 × (1, 0, 2, −1) = (3, 0, 6, −3), after the activation function (3, 0, 6, 0) \| GPU 2: −1 × (1, 2, −1, 1) = (−1, −2, 1, −1), after the activation function (0, 0, 1, 0) \| Added too late: (3, 0, 7, 0). Correct: (3 − 1, 0 − 2, 6 + 1, −3 − 1) = (2, −2, 7, −4), after the activation function (2, 0, 7, 0) A sum would be needed before the activation function [Shoeybi et al. 2019, Section 3 Model Parallel Transformers], in addition to the one at the end. This is the reason why the authors of Megatron-LM divided the first matrix by its results and the second by its inputs. The pair requires only one all-reduce in the forward pass [Shoeybi et al. 2019, Section 3 Model Parallel Transformers].
+**Why not divide the first matrix by its inputs as well?** GPU 1 would then multiply only the first number of each token, and GPU 2 only the second. For token 2, GPU 1 obtains (3, 0, 6, −3) and GPU 2 obtains (−1, −2, 1, −1). These are partial values, and the activation function cannot be applied to them, because it is not linear: replacing negative numbers by zero before the addition gives (3, 0, 7, 0), whereas the correct result is (2, 0, 7, 0). A sum would be needed before the activation function [Shoeybi et al. 2019, Section 3 Model Parallel Transformers], in addition to the one at the end. This is the reason why the authors of Megatron-LM divided the first matrix by its results and the second by its inputs. The pair requires only one all-reduce in the forward pass [Shoeybi et al. 2019, Section 3 Model Parallel Transformers].
+
+> **Calculation.** Token 2, with the first matrix divided by its inputs: GPU 1: 3 × (1, 0, 2, −1) = (3, 0, 6, −3), after the activation function (3, 0, 6, 0); GPU 2: −1 × (1, 2, −1, 1) = (−1, −2, 1, −1), after the activation function (0, 0, 1, 0); Added too late: (3, 0, 7, 0). Correct: (3 − 1, 0 − 2, 6 + 1, −3 − 1) = (2, −2, 7, −4), after the activation function (2, 0, 7, 0)
 
 The same rule applies to every matrix product, however large.
 
@@ -119,7 +122,7 @@ The same rule applies to every matrix product, however large.
 | by its results (columns), called column-parallel | the complete input          | complete values for some of the results | none until an operation needs all results | a sum over the group, for the gradient of the input |
 | by its inputs (rows), called row-parallel        | only its shard of the input | partial sums for all results            | a sum over the group                      | none                                                |
 
-Divide the first of two matrices by its results and the second by its inputs. No exchange is needed between them, and one sum at the end completes both.
+**To remember.** Divide the first of two matrices by its results and the second by its inputs. No exchange is needed between them, and one sum at the end completes both.
 
 ### The backward pass
 
@@ -127,7 +130,7 @@ In the backward pass, each accelerator requires the gradient of the loss with re
 
 The roles of the two matrices are thus exchanged. The second one, whose results had to be added up in the forward pass, needs no exchange in the backward pass. The first one, which needed none before, now requires a sum. Each pair of matrices causes one sum in each direction. The gradients of the divided weights need no exchange within the group, because each GPU computes them for exactly the weights that it holds.
 
-A matrix that needs no sum in the forward pass needs one in the backward pass, and the reverse.
+**To remember.** A matrix that needs no sum in the forward pass needs one in the backward pass, and the reverse.
 
 The gradient of the small example
 
@@ -137,7 +140,7 @@ This result is $3 \times 1 + 4 \times 1 + 0 \times 0 + 1 \times 3 = 10$. Its gra
 
 The next step multiplies by $A$. GPU 1 uses its two columns and obtains 1 × (1, 1) + 1 × (0, 2) = (1, 3). GPU 2 obtains 0 × (2, −1) + 3 × (−1, 1) = (−3, 3). The sum is (−2, 6). It can be tested directly: if the second input rises from 2 to 2.001, the result rises from 10 to 10.006.
 
-Each GPU obtains only the part of the gradient that passes through its own results.
+**To remember.** Each GPU obtains only the part of the gradient that passes through its own results.
 
 ### Attention divided by heads
 
@@ -149,13 +152,15 @@ The division by heads limits the size of the group. Each member needs a whole nu
 
 In Llama 3 405B with eight members, each GPU has 16 of the 128 query heads and exactly one of the 8 key-value heads. With 16 members, two GPUs would have to hold copies of the same key-value head.
 
-Attention is divided between its heads. With more members than key-value heads, keys and values have to be copied.
+**To remember.** Attention is divided between its heads. With more members than key-value heads, keys and values have to be copied.
 
 ### The cost in a large layer
 
 Two quantities determine whether the division is worthwhile: the time of the matrix products on one member, and the time of the sums.
 
-**Computation.** One layer of Llama 3 405B has 3.19 billion parameters.Parameters of one layer \| Queries and output of attention: 2 × 16,384 × 16,384 = 0.54 billion \| Keys and values: 2 × 16,384 × 8 × 128 = 0.03 billion \| Feed-forward network, three matrices: 3 × 16,384 × 53,248 = 2.62 billion \| Sum: 3.19 billion, and 126 layers have 402 billion (Its feed-forward network has two first matrices side by side, whose results are multiplied number by number. Both are divided by their results.) A forward pass requires two operations for each parameter and token (see Lecture 1.1 §1). Divided over eight GPUs, a sequence of 8,192 tokens takes
+**Computation.** One layer of Llama 3 405B has 3.19 billion parameters. (Its feed-forward network has two first matrices side by side, whose results are multiplied number by number. Both are divided by their results.) A forward pass requires two operations for each parameter and token (see Lecture 1.1 §1). Divided over eight GPUs, a sequence of 8,192 tokens takes
+
+> **Calculation.** Parameters of one layer: Queries and output of attention: 2 × 16,384 × 16,384 = 0.54 billion; Keys and values: 2 × 16,384 × 8 × 128 = 0.03 billion; Feed-forward network, three matrices: 3 × 16,384 × 53,248 = 2.62 billion; Sum: 3.19 billion, and 126 layers have 402 billion
 
 $$
 \frac{2 \times 3.19\cdot10^{9} \times 8{,}192}{8 \times 494.5\cdot10^{12}/\text{s}} = 13.2\ \text{ms}.
@@ -169,7 +174,9 @@ $$
 8{,}192 \times 16{,}384 \times 2\ \text{bytes} = 268\ \text{MB}.
 $$
 
-In a ring of eight, a GPU sends 1.75 times the buffer (see Lecture 1.1 §4), or 470 MB. The two sums of the forward pass amount to 940 MB. At 370 GB/s they take 2.5 ms, and at 150 GB/s 6.3 ms.One layer and one sequence, forward \| Computation: 2 × 3.19 billion × 8,192 ÷ 8 ÷ 494.5 TFLOP/s = 13.2 ms \| Buffer of one sum: 8,192 × 16,384 × 2 bytes = 268 MB \| Sent by each GPU: 1.75 × 268 MB = 470 MB for a sum, 940 MB for two \| At 370 GB/s: 2.5 ms, and at 150 GB/s: 6.3 ms
+In a ring of eight, a GPU sends 1.75 times the buffer (see Lecture 1.1 §4), or 470 MB. The two sums of the forward pass amount to 940 MB. At 370 GB/s they take 2.5 ms, and at 150 GB/s 6.3 ms.
+
+> **Calculation.** One layer and one sequence, forward: Computation: 2 × 3.19 billion × 8,192 ÷ 8 ÷ 494.5 TFLOP/s = 13.2 ms; Buffer of one sum: 8,192 × 16,384 × 2 bytes = 268 MB; Sent by each GPU: 1.75 × 268 MB = 470 MB for a sum, 940 MB for two; At 370 GB/s: 2.5 ms, and at 150 GB/s: 6.3 ms
 
 The time depends strongly on the links, as the table shows.
 
@@ -182,13 +189,15 @@ The time depends strongly on the links, as the table shows.
 
 The ratio in the last column has two properties that help to estimate other cases. First, it does not depend on the number of tokens, because twice as many tokens double both the computation and the exchange. Second, it falls with the width of the model. The parameters of a layer increase with the square of the width, and the buffer only in proportion to it. For the model of Lecture 1.1, with half the width, the ratio is almost twice as high.
 
-**The whole step.** With 16 stages for 126 layers, a GPU holds a part of at most eight layers. For 32 sequences, it takes part in 4 × 8 × 32 = 1,024 sums, which take 1.3 to 3.2 s. The step as a whole takes about 11.6 s at the reported compute rate.The exchange inside the layers in one step \| 4 sums × 8 layers × 32 sequences = 1,024 \| 1,024 × 0.470 GB = 481 GB for each GPU \| ÷ 370 GB/s = 1.3 s, ÷ 150 GB/s = 3.2 s \| Computation at half the peak rate: 3 × 13.2 ms × 256 = 10.1 s, and at the peak rate 5.1 s \| Whole step: 6 × 405 billion × 16.8 million tokens ÷ (8,192 × 430 TFLOP/s) = 11.6 s These values do not fit together with the reported step. At half the peak rate, the matrix products alone take 10.1 s, and with 3.2 s of sums the total would be 13.3 s. Even 1.3 s of sums would leave almost no time for the exchange between the groups and the idle time of the pipeline.
+**The whole step.** With 16 stages for 126 layers, a GPU holds a part of at most eight layers. For 32 sequences, it takes part in 4 × 8 × 32 = 1,024 sums, which take 1.3 to 3.2 s. The step as a whole takes about 11.6 s at the reported compute rate. These values do not fit together with the reported step. At half the peak rate, the matrix products alone take 10.1 s, and with 3.2 s of sums the total would be 13.3 s. Even 1.3 s of sums would leave almost no time for the exchange between the groups and the idle time of the pipeline.
+
+> **Calculation.** The exchange inside the layers in one step: 4 sums × 8 layers × 32 sequences = 1,024; 1,024 × 0.470 GB = 481 GB for each GPU; ÷ 370 GB/s = 1.3 s, ÷ 150 GB/s = 3.2 s; Computation at half the peak rate: 3 × 13.2 ms × 256 = 10.1 s, and at the peak rate 5.1 s; Whole step: 6 × 405 billion × 16.8 million tokens ÷ (8,192 × 430 TFLOP/s) = 11.6 s
 
 **The assumption that is probably wrong.** We consider the compute rate the most likely fault, because even with the fast links the estimate leaves too little time. The matrix products probably ran faster than at half the peak rate. If the sums took 3.2 s, the products would need at least 60% of it. At 60% of the peak rate, the shares in the table would be a fifth higher, 23% at 370 GB/s and 57% at 150 GB/s. This is our inference, since the report does not give the parts of the step.
 
 The next product has to wait for every sum, unless a program divides the products into smaller pieces and overlaps both (see Lecture 1.3 §5).
 
-Compare the time of two sums with the time of the matrix products. The number of tokens cancels, whereas a wider layer, a smaller group, and faster links reduce the ratio.
+**To remember.** Compare the time of two sums with the time of the matrix products. The number of tokens cancels, whereas a wider layer, a smaller group, and faster links reduce the ratio.
 
 The ratio as a formula
 
@@ -208,7 +217,7 @@ The number of tokens $s$ cancels. The ratio increases with the size of the group
 
 For both passes together, the computation is three times as long as the forward pass, whereas the sums only double. The ratio is therefore two thirds of the one in the table: 13% at 370 GB/s and 32% at 150 GB/s. The count of four sums agrees with the literature [Narayanan et al. 2021, 3.2. Tensor and Pipeline Model Parallelism]. Latency and waiting are not included.
 
-A faster chip requires faster links, or tensor parallelism takes a larger share of the step.
+**To remember.** A faster chip requires faster links, or tensor parallelism takes a larger share of the step.
 
 ### The size of the group
 
@@ -220,7 +229,7 @@ If 16 GPUs in two servers divide the matrices of our layer, the exchange inside 
 
 A smaller group can also be the better choice. With every further member, the computation of each one shrinks, but the buffer of a sum does not. The members also have to wait for each other at every sum. In a study of fine-tuning on servers with eight GPUs, an accelerator could spend nearly 40% of its time in these exchanges waiting for the slowest one [Devraj et al. 2026, 1. Introduction]. More bandwidth does not reduce this time. Models with experts often use tensor parallelism only for some matrices or not at all, as the next box shows.
 
-Keep a tensor-parallel group within the fast domain, since a second server adds an exchange over the network and shortens the layer only a little. For narrow layers and for models with experts, choose a smaller group or none.
+**To remember.** Keep a tensor-parallel group within the fast domain, since a second server adds an exchange over the network and shortens the layer only a little. For narrow layers and for models with experts, choose a smaller group or none.
 
 Tensor parallelism in five models with experts
 
@@ -234,7 +243,7 @@ The reports on five recent models show that there is no uniform choice.
 - **MAI-Base-1** by Microsoft is described in two ways. One passage states a tensor-parallel group of size one [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.8.1 SystemOverview], and another states that tensor parallelism was used for embedding, loss, and attention, but not for the experts [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.8.1 SystemOverview].
 - **Nemotron 3.5 Super** by NVIDIA combined, for sequences of 1 million tokens, 16 context-parallel, 8 tensor-parallel, and 64 expert-parallel members [NVIDIA et al. 2026c, Section 2.4 Long Context].
 
-In models with experts, tensor parallelism is optional. The developers weigh it against the exchange between experts, which needs the same links.
+**To remember.** In models with experts, tensor parallelism is optional. The developers weigh it against the exchange between experts, which needs the same links.
 
 Dividing the vocabulary
 
@@ -244,7 +253,7 @@ Collecting all scores on every member would be expensive, because there is one n
 
 This step is a frequent source of faults. Lecture 1.5 §2 shows two of them, in which a shard was used as if it were the whole vocabulary.
 
-Keep the scores of the vocabulary divided, and exchange only the few numbers for each token that the loss requires.
+**To remember.** Keep the scores of the vocabulary divided, and exchange only the few numbers for each token that the loss requires.
 
 ## 2. Sequence parallelism
 
@@ -258,7 +267,7 @@ In the small example of §1, both GPUs needed the complete tokens $X$, and both 
 
 They require much memory, however. By the count in Lecture 1.1 §3, a layer stores about 34 bytes for each number of the width and each token. Of these, 24 belong to the inner parts of the blocks, which are divided, and 10 belong to the undivided rest [Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.2 Sequence Parallelism’]. With eight members, 24 ÷ 8 = 3 bytes remain of the first part, and 10 of the second. More than three quarters of the memory is then occupied by copies that all members hold equally.
 
-Tensor parallelism divides the weights well and the activations badly, because the inputs of the first matrices and of the normalisation remain whole on every member.
+**To remember.** Tensor parallelism divides the weights well and the activations badly, because the inputs of the first matrices and of the normalisation remain whole on every member.
 
 ### A range of tokens for each member
 
@@ -272,7 +281,7 @@ The sum and the division by tokens are combined into one operation [Korthikanti 
 
 The few weights of the normalisation are copied and not divided. Each member now applies its copy only to its own tokens, so the gradient of the copy is partial and has to be added up over the group. Without this sum the copies drift apart, and no error is reported.
 
-Between the two trips of a sum, each member needs only its own tokens. Divide the operations there, and store only one shard of the activations.
+**To remember.** Between the two trips of a sum, each member needs only its own tokens. Divide the operations there, and store only one shard of the activations.
 
 ### The backward pass and two further gathers
 
@@ -285,21 +294,25 @@ The backward pass passes through each block from its end to its beginning, and i
 
 Exchanges 1 to 4 are together as large as the two sums of tensor parallelism, one in each direction. A fifth one is added. The first matrix of each block needs its complete input a second time, in the backward pass, to compute the gradient of its weights. If every member kept this input after the forward pass, the memory would not fall. Each one therefore stores only its shard, and the input is gathered once more in the backward pass [Korthikanti et al. 2022, Section 4.2 Model Parallelism, ‘4.2.2 Sequence Parallelism’].
 
-A layer has two blocks, so there are ten exchanges in place of eight, or a quarter more bytes over the whole step.Trips of the ring for one layer, forward and backward \| Four sums × 2 trips = 8 \| Two further gathers: 8 + 2 = 10, and 10 ÷ 8 = 1.25 \| In a whole step: 1.25 × 1.3 s = 1.6 s, 1.25 × 3.2 s = 4.0 s
+A layer has two blocks, so there are ten exchanges in place of eight, or a quarter more bytes over the whole step.
+
+> **Calculation.** Trips of the ring for one layer, forward and backward: Four sums × 2 trips = 8; Two further gathers: 8 + 2 = 10, and 10 ÷ 8 = 1.25; In a whole step: 1.25 × 1.3 s = 1.6 s, 1.25 × 3.2 s = 4.0 s
 
 In the running example, the exchange inside the layers grows from 1.3 to 1.6 s in a step at 370 GB/s, and from 3.2 to 4.0 s at 150 GB/s, if nothing hides the further gathers. The upper value is subject to the same reservation as in §1. Lecture 4.5 adds this to the other parts of the step.
 
-Sequence parallelism sends the same bytes in the forward pass and a quarter more over the whole step.
+**To remember.** Sequence parallelism sends the same bytes in the forward pass and a quarter more over the whole step.
 
 ### Memory in the running example
 
-For one sequence of 8,192 tokens, a layer of Llama 3 405B stores 1.74 GB of activations on each of eight GPUs if only the matrices are divided. Of this, 1.34 GB are undivided. With sequence parallelism, 0.57 GB remain (Figure 2). For the eight layers that a GPU holds, the difference is 14.0 against 4.6 GB.Activations of one layer and one sequence, on each of eight GPUs \| 8,192 tokens × 16,384 = 134 million numbers \| Matrices divided: (10 + 24 ÷ 8) × 134 million = 1.74 GB, of which 10 × 134 million = 1.34 GB are undivided \| Everything divided: 34 ÷ 8 × 134 million = 0.57 GB \| Eight layers: 14.0 and 4.6 GB A pipeline keeps the activations of several sequences at the same time (see Lecture 4.3), so the difference multiplies.
+For one sequence of 8,192 tokens, a layer of Llama 3 405B stores 1.74 GB of activations on each of eight GPUs if only the matrices are divided. Of this, 1.34 GB are undivided. With sequence parallelism, 0.57 GB remain (Figure 2). For the eight layers that a GPU holds, the difference is 14.0 against 4.6 GB. A pipeline keeps the activations of several sequences at the same time (see Lecture 4.3), so the difference multiplies.
+
+> **Calculation.** Activations of one layer and one sequence, on each of eight GPUs: 8,192 tokens × 16,384 = 134 million numbers; Matrices divided: (10 + 24 ÷ 8) × 134 million = 1.74 GB, of which 10 × 134 million = 1.34 GB are undivided; Everything divided: 34 ÷ 8 × 134 million = 0.57 GB; Eight layers: 14.0 and 4.6 GB
 
 **Figure 2.** Activations of one layer and one sequence on each GPU, for groups of different sizes. If only the matrices are divided, the undivided part remains the same for every group, and it accounts for 1.34 of 1.74 GB with eight members. *Try:* add sequence parallelism. All activations are then divided, and 0.57 GB remain. *Simplified:* our calculation with the 34 bytes of Lecture 1.1, which were counted for an older design of the layer with dropout. The attention scores are not stored.
 
 The saved memory can be used for more tokens in a pass, or to avoid a part of the recomputation (see Lecture 4.1 §6). The two methods are therefore often combined. The report on Llama 3 cites the paper on sequence parallelism, but does not state whether the run used it.
 
-With tensor parallelism, use sequence parallelism as well. It divides the activations by the full size of the group.
+**To remember.** With tensor parallelism, use sequence parallelism as well. It divides the activations by the full size of the group.
 
 The undivided 10 of 34 bytes
 
@@ -315,7 +328,7 @@ The 34 bytes for each number of the width and each token come from a count of al
 
 The sums are 11 bytes for attention [Korthikanti et al. 2022, Section 4.1 Activations Memory Per Transformer Layer], 19 for the feed-forward network [Korthikanti et al. 2022, Section 4.1 Activations Memory Per Transformer Layer], and 4 for the normalisations [Korthikanti et al. 2022, Section 4.1 Activations Memory Per Transformer Layer]. The totals of 10 undivided and 24 divided bytes are those of the paper, and the assignment of the single tensors is our reading. The attention scores are left out, because current programs do not store them. Llama 3 has no dropout and a different feed-forward network, so the results are estimates.
 
-For another design of the layer, repeat the count. The inputs of the first matrices are always among the undivided tensors, and those of the second matrices among the divided ones.
+**To remember.** For another design of the layer, repeat the count. The inputs of the first matrices are always among the undivided tensors, and those of the second matrices among the divided ones.
 
 The measured effect
 
@@ -327,7 +340,7 @@ The authors themselves state that sequence parallelism does not introduce any co
 
 The effect on memory was larger. Sequence parallelism, and a selective recomputation that repeats only the attention scores, each reduced the activations by nearly half, and both together to under 20% [Korthikanti et al. 2022, Section 6.1 Memory Usage]. Models from 22 billion to a trillion parameters then reached 29.0 to 32.1% more throughput than with a recomputation of all activations and without sequence parallelism [Korthikanti et al. 2022, Section 6.3 End-to-End Iteration Time]. This baseline is a slow one. Compared with a single layer that recomputes nothing, both methods together took 4% more time [Korthikanti et al. 2022, Section 6.2 Execution Time per Layer].
 
-The main gain of sequence parallelism is memory. It becomes time if the memory saves recomputation.
+**To remember.** The main gain of sequence parallelism is memory. It becomes time if the memory saves recomputation.
 
 ## 3. Context parallelism
 
@@ -339,7 +352,9 @@ The methods of §1 and §2 stay within a server. A sequence of 100,000 or more t
 
 Models are trained on long sequences in a late phase of pretraining, so that they can use long documents (see Lecture 6.1). The amount of data in a step usually remains the same, but it consists of fewer and longer sequences.
 
-In its last phase, Llama 3 405B was trained with sequences of 131,072 tokens, 16 times as many as before. Even with sequence parallelism, one such sequence requires 9.1 GB of activations for each layer on each of eight GPUs, or 73 GB for eight layers.One sequence of 131,072 tokens \| Activations: 16 × 0.57 GB = 9.1 GB for each layer, and 73 GB for eight layers \| Sequences in a step: 16.8 million ÷ 131,072 = 128 An H100 has 80 GB, which must also hold the weights. Recomputation (see Lecture 4.1 §6) would reduce the memory, but it requires a further forward pass, and a single server would still have to process 16 times as many tokens.
+In its last phase, Llama 3 405B was trained with sequences of 131,072 tokens, 16 times as many as before. Even with sequence parallelism, one such sequence requires 9.1 GB of activations for each layer on each of eight GPUs, or 73 GB for eight layers. An H100 has 80 GB, which must also hold the weights. Recomputation (see Lecture 4.1 §6) would reduce the memory, but it requires a further forward pass, and a single server would still have to process 16 times as many tokens.
+
+> **Calculation.** One sequence of 131,072 tokens: Activations: 16 × 0.57 GB = 9.1 GB for each layer, and 73 GB for eight layers; Sequences in a step: 16.8 million ÷ 131,072 = 128
 
 The other ways of dividing help little here. Tensor parallelism has reached the size of the server, a longer pipeline does not divide the activations of a single layer, and data parallelism can distribute only whole sequences. In addition, a step of the running example now contains only 128 sequences. If 128 groups processed different data, each would receive a single one, too few to keep a pipeline busy (see Lecture 4.3).
 
@@ -347,17 +362,19 @@ Context parallelism divides the tokens of one sequence among several groups. In 
 
 The matrix products and the normalisation need no exchange between the members, because they treat each token separately. The weights are not divided. Every member holds the same ones, and their gradients are added up once in each step, as in data parallelism.
 
-Context parallelism divides the activations and the computation of a long sequence, but not the weights. Only attention requires an exchange.
+**To remember.** Context parallelism divides the activations and the computation of a long sequence, but not the weights. Only attention requires an exchange.
 
 ### Attention over shards
 
 In attention, a token computes a weighted average over the values of all earlier tokens. If these are distributed over several accelerators, the average has to be computed from pieces. The rule is the same as for any average (see Lecture 1.5 §2): add up the weighted values and the weights separately, and divide last.
 
-**A small example.** A token reads four values, 4, 0, 6, and 2, with the unnormalised weights 1, 3, 1, and 1. The first two are in one piece, and the last two in another. The first piece contributes 1 × 4 + 3 × 0 = 4 with a total weight of 4. The second contributes 1 × 6 + 1 × 2 = 8 with a total weight of 2. The result is (4 + 8) ÷ (4 + 2) = 2. The average of the two separate averages, 1 and 4, would be 2.5 and wrong.One average from two pieces \| First piece: 1 × 4 + 3 × 0 = 4, weights 1 + 3 = 4, average 1 \| Second piece: 1 × 6 + 1 × 2 = 8, weights 1 + 1 = 2, average 4 \| Correct: (4 + 8) ÷ (4 + 2) = 2 \| Average of the averages: (1 + 4) ÷ 2 = 2.5
+**A small example.** A token reads four values, 4, 0, 6, and 2, with the unnormalised weights 1, 3, 1, and 1. The first two are in one piece, and the last two in another. The first piece contributes 1 × 4 + 3 × 0 = 4 with a total weight of 4. The second contributes 1 × 6 + 1 × 2 = 8 with a total weight of 2. The result is (4 + 8) ÷ (4 + 2) = 2. The average of the two separate averages, 1 and 4, would be 2.5 and wrong.
+
+> **Calculation.** One average from two pieces: First piece: 1 × 4 + 3 × 0 = 4, weights 1 + 3 = 4, average 1; Second piece: 1 × 6 + 1 × 2 = 8, weights 1 + 1 = 2, average 4; Correct: (4 + 8) ÷ (4 + 2) = 2; Average of the averages: (1 + 4) ÷ 2 = 2.5
 
 A program therefore needs only two running totals for each query, and it can process the pieces one after another in any order. It also keeps the largest score so far and rescales the totals when a larger one arrives, so that the exponentials stay within the range of the number format (see Lecture 3.4 §4). This is called an online softmax. FlashAttention uses it on a single accelerator, so that the matrix of all scores never has to be stored (Dao et al. 2022).
 
-Attention can be computed piece by piece. A member does not have to hold all keys and values at once.
+**To remember.** Attention can be computed piece by piece. A member does not have to hold all keys and values at once.
 
 ### Gather or ring
 
@@ -369,7 +386,7 @@ Each member keeps the queries of its own tokens. The keys and values of the othe
 
 In both cases, a member receives the keys and values of all others once, so the number of bytes is the same. In the backward pass, the gradients of the keys and values travel back to the members that computed them, and are added up there. The authors of Llama 3 gave two reasons for the gather: masks are easier to support, and the exchange is short because the keys and values are small [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. The developers of Megatron-Core, NVIDIA’s current training library, describe the ring as the more common form in practice [Yan et al. 2026a, 6.3. Context Parallelism vs. Tensor Parallelism]. We found no comparison of the two in one large run.
 
-A gather is simple but exposed. A ring can hide the same bytes, if every step contains enough computation.
+**To remember.** A gather is simple but exposed. A ring can hide the same bytes, if every step contains enough computation.
 
 ### The cost for 131,072 tokens
 
@@ -379,19 +396,25 @@ $$
 \tfrac{15}{16} \times 131{,}072 \times 512\ \text{bytes} = 62.9\ \text{MB},
 $$
 
-which takes 1.26 ms at 50 GB/s.Gathering keys and values for one layer \| One token on one GPU: 2 × 1 head × 128 numbers × 2 bytes = 512 bytes \| 15/16 × 131,072 tokens × 512 bytes = 62.9 MB \| ÷ 50 GB/s = 1.26 ms
+which takes 1.26 ms at 50 GB/s.
 
-**Computation.** The matrix products take 13.2 ms, as before, because each GPU still accounts for 8,192 tokens. Attention can no longer be neglected. Each query now reads up to 131,072 keys, on average half of them, and this takes 8.9 ms. The gather adds 1.26 ms to 22.1 ms, or 6%.Computation in one layer, forward \| Matrix products, 8,192 tokens: 13.2 ms, as in §1 \| Attention: 4 × 131,072 × 8,192 × 128 × 16 heads ÷ 2 = 4.4 trillion operations, ÷ 494.5 TFLOP/s = 8.9 ms \| Sum: 22.1 ms, and 1.26 ÷ 22.1 = 6% \| With 16 key-value heads on each GPU: 16 × 1.26 = 20 ms, or 91%
+> **Calculation.** Gathering keys and values for one layer: One token on one GPU: 2 × 1 head × 128 numbers × 2 bytes = 512 bytes; 15/16 × 131,072 tokens × 512 bytes = 62.9 MB; ÷ 50 GB/s = 1.26 ms
+
+**Computation.** The matrix products take 13.2 ms, as before, because each GPU still accounts for 8,192 tokens. Attention can no longer be neglected. Each query now reads up to 131,072 keys, on average half of them, and this takes 8.9 ms. The gather adds 1.26 ms to 22.1 ms, or 6%.
+
+> **Calculation.** Computation in one layer, forward: Matrix products, 8,192 tokens: 13.2 ms, as in §1; Attention: 4 × 131,072 × 8,192 × 128 × 16 heads ÷ 2 = 4.4 trillion operations, ÷ 494.5 TFLOP/s = 8.9 ms; Sum: 22.1 ms, and 1.26 ÷ 22.1 = 6%; With 16 key-value heads on each GPU: 16 × 1.26 = 20 ms, or 91%
 
 The authors explain the low cost partly with the lengths, because attention grows with the square of the sequence and the exchange only in proportion to it [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. In our calculation, the small keys and values are equally important. If every query head had its own key-value head, the same gather would transfer 16 times as much and take 20 ms, about as long as the entire computation of the layer.
 
-Between servers, context parallelism is affordable if keys and values are small. Calculate the bytes from the number of key-value heads.
+**To remember.** Between servers, context parallelism is affordable if keys and values are small. Calculate the bytes from the number of key-value heads.
 
 ### Tokens that hide a transfer
 
 A ring is useful only if each step contains enough computation to hide its transfer.
 
-In the layout of Llama 3, one step of a ring would transfer 4.2 MB in 0.08 ms. The computation of the step takes 0.56 ms, more than six times as long.One step of a ring in the layout of Llama 3 \| Transfer: 8,192 tokens × 512 bytes = 4.2 MB, ÷ 50 GB/s = 0.084 ms \| Computation: 4 × 8,192 × 8,192 × 128 × 16 heads ÷ 2 ÷ 494.5 TFLOP/s = 0.56 ms The transfer would be hidden.
+In the layout of Llama 3, one step of a ring would transfer 4.2 MB in 0.08 ms. The computation of the step takes 0.56 ms, more than six times as long. The transfer would be hidden.
+
+> **Calculation.** One step of a ring in the layout of Llama 3: Transfer: 8,192 tokens × 512 bytes = 4.2 MB, ÷ 50 GB/s = 0.084 ms; Computation: 4 × 8,192 × 8,192 × 128 × 16 heads ÷ 2 ÷ 494.5 TFLOP/s = 0.56 ms
 
 With twice as many members, each has half as many queries and meets half as many keys in a step. The computation of a step falls to a quarter, but the transfer only to a half. With every doubling the margin shrinks by a factor of two, until the transfer takes longer than the computation (Figure 3). The authors of LoongTrain, a system for context parallelism, observed this when they scaled a ring [Gu et al. 2024a, 3.2. Inefficient Performance of Ring-Attention].
 
@@ -403,13 +426,15 @@ $$
 
 where *bytes* are those of one number, here 2, and *rate* is the compute rate.
 
-For Llama 3 between servers, this gives 1/16 × 2 × 494.5 TFLOP/s ÷ 50 GB/s, or about 1,200 tokens. With one key-value head for each query head, it would be about 19,800.Tokens at which the transfer takes as long as the computation \| 8 of 128 heads: 1/16 × 2 bytes × 494.5 TFLOP/s ÷ 50 GB/s = 1,236 \| One key-value head for each query head: 16 × 1,236 = 19,780 \| Inside a server, at 450 GB/s: 137 and 2,198 \| Members for 131,072 tokens: 131,072 ÷ 1,236 = 106, and 131,072 ÷ 19,780 = 6.6 The 8,192 tokens of the layout are sufficient in the first case and too few in the second.
+For Llama 3 between servers, this gives 1/16 × 2 × 494.5 TFLOP/s ÷ 50 GB/s, or about 1,200 tokens. With one key-value head for each query head, it would be about 19,800. The 8,192 tokens of the layout are sufficient in the first case and too few in the second.
+
+> **Calculation.** Tokens at which the transfer takes as long as the computation: 8 of 128 heads: 1/16 × 2 bytes × 494.5 TFLOP/s ÷ 50 GB/s = 1,236; One key-value head for each query head: 16 × 1,236 = 19,780; Inside a server, at 450 GB/s: 137 and 2,198; Members for 131,072 tokens: 131,072 ÷ 1,236 = 106, and 131,072 ÷ 19,780 = 6.6
 
 **Figure 3.** Computation and transfer in one step of a ring, for a sequence of 131,072 tokens and the shape of Llama 3 405B. The transfer remains hidden for up to about 106 members. *Try:* give each query head its own key-value head, and the limit falls below 7 members. *Simplified:* our calculation with 494.5 TFLOP/s and 50 GB/s, without latency. The work is distributed evenly over the members.
 
 The rule is optimistic for two reasons. It omits the latency of each transfer, which matters for small pieces. It also assumes the same compute rate for small pieces as for large ones. A layout should therefore stay well above the limit, as Llama 3 would with 8,192 tokens. If the exchanged keys and values are large, the limit is much higher.
 
-A ring needs a minimum number of tokens on each member. The limit rises with the compute rate and with the share of key-value heads, and falls with the bandwidth.
+**To remember.** A ring needs a minimum number of tokens on each member. The limit rises with the compute rate and with the share of key-value heads, and falls with the bandwidth.
 
 The limit in practice
 
@@ -417,7 +442,7 @@ Two reports describe how real layouts relate to the limit. The developers of Meg
 
 With other kinds of attention, the margin can disappear. In production at Tencent, with a kind of attention whose exchanged keys and values are large, the transfers of a ring took longer than the computation of attention and could not be hidden [Fan et al. 2026b, 3.5. CP Scaling Dilemma].
 
-Check whether a recommended number of tokens refers to one member of the ring or to one GPU.
+**To remember.** Check whether a recommended number of tokens refers to one member of the ring or to one GPU.
 
 Derivation of the limit
 
@@ -441,11 +466,13 @@ $$
 
 The size of the tensor-parallel group cancels, as long as every GPU has at least one key-value head. At the peak rate of 989 TFLOP/s, the limit doubles to about 2,500 tokens. The backward pass does not change the conclusion. Keys and values travel again, together with their gradients [Gu et al. 2024a, 4.1. 2D-Attention Overview], which is about twice the transfer, and the computation is about 2.5 times that of the forward pass, since the backward pass of FlashAttention-3 has 5 matrix products and the forward pass 2 [Shah et al. 2024, Section 4.1 Benchmarking Attention, ‘Benchmark settings’].
 
-Tokens for each member count, and not the number of GPUs or the length of the sequence.
+**To remember.** Tokens for each member count, and not the number of GPUs or the length of the sequence.
 
 ### Balance under the causal mask
 
-If the sequence is cut into consecutive pieces, the members have the same number of tokens but not the same amount of work. The first member’s tokens read only each other. The last member’s tokens read the whole sequence. With four members, the work of the last is nearly 7 times that of the first [Fang and Zhao 2024, Section 3 Unified Ulysses-Ring Sequence Parallelism], because it covers three whole blocks of comparisons and half of its own, against half a block.Attention work of the first and the last of four members, in blocks \| First: half a block \| Last: 3 + 0.5 = 3.5 blocks, and 3.5 ÷ 0.5 = 7 \| Last of 16: 15.5 blocks, average 8, and 15.5 ÷ 8 = 1.9 All others wait for it. With 16 members, attention takes almost twice as long as with an even distribution.
+If the sequence is cut into consecutive pieces, the members have the same number of tokens but not the same amount of work. The first member’s tokens read only each other. The last member’s tokens read the whole sequence. With four members, the work of the last is nearly 7 times that of the first [Fang and Zhao 2024, Section 3 Unified Ulysses-Ring Sequence Parallelism], because it covers three whole blocks of comparisons and half of its own, against half a block. All others wait for it. With 16 members, attention takes almost twice as long as with an even distribution.
+
+> **Calculation.** Attention work of the first and the last of four members, in blocks: First: half a block; Last: 3 + 0.5 = 3.5 blocks, and 3.5 ÷ 0.5 = 7; Last of 16: 15.5 blocks, average 8, and 15.5 ÷ 8 = 1.9
 
 As a remedy, the sequence is cut into twice as many pieces as there are members, and each member receives one from the front and the corresponding one from the back. Llama 3 distributed its sequences in this way [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. With four members, the first one holds pieces 1 and 8, the second 2 and 7, and so on. A piece with little work is always paired with one with much work, and all members have the same total (Figure 4).
 
@@ -453,7 +480,7 @@ As a remedy, the sequence is cut into twice as many pieces as there are members,
 
 The position of each token has to move with it, because the position encoding must be reordered in the same way [Fang and Zhao 2024, Section 3 Unified Ulysses-Ring Sequence Parallelism]. Documents of very different lengths cause a second imbalance, which a box below describes.
 
-Equal numbers of tokens do not mean equal work. Under a causal mask, give each member one piece from the front and one from the back.
+**To remember.** Equal numbers of tokens do not mean equal work. Under a causal mask, give each member one piece from the front and one from the back.
 
 Documents of different lengths
 
@@ -461,11 +488,13 @@ Long documents are rare. In data that Tencent used for its measurements, more th
 
 A plausible rule gives every member the same number of tokens. It leads to a new imbalance, because the work of attention grows with the square of the length.
 
-**An example.** Two GPUs each process 8,192 tokens. The tokens of the first are one short document. Those of the second are a shard of a document with 262,144 tokens, which is divided evenly over 32 members. The second GPU has 32 times as much attention work, because its queries read a sequence that is 32 times as long.Attention work of a GPU with 8,192 tokens \| One document of 8,192 tokens: 8,192² ÷ 2 comparisons = 34 million \| A shard of a document of 262,144 tokens, balanced: 262,144² ÷ 2 ÷ 32 members = 1,074 million \| 1,074 ÷ 34 = 32
+**An example.** Two GPUs each process 8,192 tokens. The tokens of the first are one short document. Those of the second are a shard of a document with 262,144 tokens, which is divided evenly over 32 members. The second GPU has 32 times as much attention work, because its queries read a sequence that is 32 times as long.
+
+> **Calculation.** Attention work of a GPU with 8,192 tokens: One document of 8,192 tokens: 8,192² ÷ 2 comparisons = 34 million; A shard of a document of 262,144 tokens, balanced: 262,144² ÷ 2 ÷ 32 members = 1,074 million; 1,074 ÷ 34 = 32
 
 Tencent’s scheduler HyDra therefore chooses the number of members by the attention work, and not by memory [Fan et al. 2026b, 5.1. Load-Driven DCP Scheduling], so that long documents receive more members than their memory requires. On 2,048 GPUs in production, it increased the throughput by a factor of 1.10 to 1.43 compared with the scheduler of Megatron-Core [Fan et al. 2026b, 6.3. Production Speedup]. The authors measured their own system. Such a schedule is worthwhile only if the lengths differ greatly.
 
-Count tokens for the memory and comparisons for the time. For documents of very different lengths, both have to be balanced.
+**To remember.** Count tokens for the memory and comparisons for the time. For documents of very different lengths, both have to be balanced.
 
 Sequences with many pictures
 
@@ -473,7 +502,7 @@ A sequence that contains pictures can cause an imbalance even before attention b
 
 If each member prepared the pictures in its own range of tokens, one could have dozens and the next none. DeepSeek-V4.1-Flash therefore distributes the pictures of a sequence over the members by their load, and loads each picture exactly once [DeepSeek-AI et al. 2026b, Section 3.1 Training Infrastructure, ‘Long-Sequence Multimodal Training Optimization’]. The report gives as a reason that one very long sequence full of pictures can otherwise exhaust the input, the processors, and the memory of a host [DeepSeek-AI et al. 2026b, Section 3.1 Training Infrastructure, ‘Long-Sequence Multimodal Training Optimization’]. It does not state the gain.
 
-Balance the preparation of the data separately from the computation of attention.
+**To remember.** Balance the preparation of the data separately from the computation of attention.
 
 #### Measured scaling of a ring (research level)
 
@@ -483,7 +512,7 @@ This agrees with the rule. A member had 2,048 tokens. If the GPUs were A100s at 
 
 With longer pieces the ring improved. The utilisation of the GPUs, counted for the causal half of the comparisons, was 19.6% at 128K tokens and 40.6% at 1M tokens [Gu et al. 2024a, 6.3. Analysis of LoongTrain Performance] for the model with fewer key-value heads.
 
-Below the limit, further GPUs do not accelerate a ring. Longer pieces do.
+**To remember.** Below the limit, further GPUs do not accelerate a ring. Longer pieces do.
 
 ## 4. Context parallelism by heads
 
@@ -507,7 +536,7 @@ It has three advantages. Each member computes ordinary attention with a complete
 
 The disadvantage is that the exchange cannot overlap with attention. Attention starts only when all pieces have arrived. In a benchmark on H100 servers, the exchange was entirely exposed [Bu et al. 2025, Section 3.3 Context parallel attention performance]. Queries and outputs are also exchanged, and they do not become smaller if several query heads share their keys and values. The exchange is therefore best placed on fast links.
 
-Head parallelism gives each member whole sequences for some of the heads. The computation is even and simple, but the exchange is exposed.
+**To remember.** Head parallelism gives each member whole sequences for some of the heads. The computation is even and simple, but the exchange is exposed.
 
 ### Limits and combination
 
@@ -517,19 +546,23 @@ In Llama 3 405B, tensor parallelism with eight members already uses all 8 key-va
 
 Where heads are available, the two forms of context parallelism complement each other. Head parallelism requires fast links and few members. A ring tolerates slow links, but requires many tokens on each member. The authors of USP therefore propose to exchange by heads over the fast links and to pass a ring over the slower ones [Fang and Zhao 2024, Section 3 Unified Ulysses-Ring Sequence Parallelism].
 
-**An example.** A sequence of 131,072 tokens is divided over 128 GPUs in 16 servers. In a single ring, each GPU would have 1,024 tokens, fewer than the 1,200 that §3 calculated for the heads of Llama 3. If the eight GPUs of a server divide the heads, the ring has only 16 members with 8,192 tokens each, and its transfers are hidden.Tokens for each member of the ring \| Ring of 128: 131,072 ÷ 128 = 1,024 \| Ring of 16: 131,072 ÷ 16 = 8,192 This assumes that the matrices are not divided in addition, so that the 8 key-value heads are available.
+**An example.** A sequence of 131,072 tokens is divided over 128 GPUs in 16 servers. In a single ring, each GPU would have 1,024 tokens, fewer than the 1,200 that §3 calculated for the heads of Llama 3. If the eight GPUs of a server divide the heads, the ring has only 16 members with 8,192 tokens each, and its transfers are hidden. This assumes that the matrices are not divided in addition, so that the 8 key-value heads are available.
 
-Divide by heads on the fast links and by tokens in a ring on the slow ones. Count the key-value heads first, because tensor parallelism uses them as well.
+> **Calculation.** Tokens for each member of the ring: Ring of 128: 131,072 ÷ 128 = 1,024; Ring of 16: 131,072 ÷ 16 = 8,192
+
+**To remember.** Divide by heads on the fast links and by tokens in a ring on the slow ones. Count the key-value heads first, because tensor parallelism uses them as well.
 
 Bytes of the two methods compared
 
 The bytes of both methods can be counted for the shape of Llama 3 405B, with a sequence of 131,072 tokens over eight GPUs that do not divide the matrices.
 
-By heads, each GPU sends 7/8 of its queries, keys, values, and outputs, or 998 MB for a layer in the forward pass. In a ring, it sends 470 MB, because only keys and values travel, and they are small.Bytes sent by each of eight GPUs for one layer, 131,072 tokens \| By heads: 7/8 × 16,384 tokens × (2 × 128 + 2 × 8) heads × 128 × 2 bytes = 998 MB \| In a ring: 7 × 16,384 tokens × 2 × 8 heads × 128 × 2 bytes = 470 MB With 370 GB/s, the exchange by heads takes 2.7 ms, against more than 300 ms of computation, so it is acceptable inside a server although it is exposed.
+By heads, each GPU sends 7/8 of its queries, keys, values, and outputs, or 998 MB for a layer in the forward pass. In a ring, it sends 470 MB, because only keys and values travel, and they are small. With 370 GB/s, the exchange by heads takes 2.7 ms, against more than 300 ms of computation, so it is acceptable inside a server although it is exposed.
+
+> **Calculation.** Bytes sent by each of eight GPUs for one layer, 131,072 tokens: By heads: 7/8 × 16,384 tokens × (2 × 128 + 2 × 8) heads × 128 × 2 bytes = 998 MB; In a ring: 7 × 16,384 tokens × 2 × 8 heads × 128 × 2 bytes = 470 MB
 
 With more members the comparison reverses. A ring always transfers nearly all keys and values of the sequence, whereas an exchange by heads sends less for each member. Without copies of keys and values, the group has at most 8 members here, and the ring sends less. A larger group has to copy them. If each member receives only the heads that it needs, the ring still sends less with 16 members, and the exchange by heads with 32. The authors of HyDra give 16 members for a model with 64 query heads and 8 key-value heads, and 2 for latent attention [Fan et al. 2026b, 3.5. CP Scaling Dilemma], counting keys and values in the exchange by heads as if every query head had its own. By our count, the order changes between 8 and 16 members in the first case. Bytes alone do not decide, because the ring can hide its transfers.
 
-The fewer key-value heads a model has, the fewer bytes a ring sends in comparison with an exchange by heads.
+**To remember.** The fewer key-value heads a model has, the fewer bytes a ring sends in comparison with an exchange by heads.
 
 #### Measured results (research level)
 
@@ -539,7 +572,7 @@ The pattern follows from the rule in §3. Division by heads lengthens the pieces
 
 The authors of USP compared both on two servers with eight GPUs each and a model of the shape of Llama 3 8B. The combination was 13 and 12% faster than the ring [Fang and Zhao 2024, Section 5.4 Hybrid SP and TP] with 64K and 80K tokens. A benchmark by a third group rebuilt five such methods in one framework and tested them on 8 to 96 H100s. It also found that, if every query head has its own keys and values, dividing the heads first yields significant benefits [Bu et al. 2025, Section 3.3 Context parallel attention performance].
 
-In these tests, the gain of the combination was large where the pure ring had too few tokens on each member. Estimate this number before choosing the more complicated layout.
+**To remember.** In these tests, the gain of the combination was large where the pure ring had too few tokens on each member. Estimate this number before choosing the more complicated layout.
 
 ## 5. Other kinds of attention
 
@@ -551,9 +584,11 @@ In multi-head latent attention, or MLA, each token is compressed into a short ve
 
 Megatron-Core, for example, does not do this. In training, it computes the keys and values of all heads first and then exchanges them by heads [Ma 2026, Section 1 Introduction], as in §4. A paper of 2026 with the name LAGA proposes the alternative: the members gather the latents, and each computes from them only the keys and values of its own heads (Ma 2026).
 
-How much does this save? A comparison of 32,768 with 576 numbers suggests a factor of 57. The exchange contains more than keys and values, however. With 128 heads, the queries and outputs have 40,960 numbers for each token, as many as the keys and values with the copied small key, which is how Table 1 of the paper counts them. They are exchanged as before, so the total falls at most by a factor of two.Numbers for one token in latent attention with 128 heads \| Queries: 128 × (128 + 64) = 24,576, outputs: 128 × 128 = 16,384, together 40,960 \| Keys with a copy of the small key for each head: 128 × (128 + 64) = 24,576, values: 128 × 128 = 16,384, together 40,960 \| All: 81,920, and without keys and values 40,960, or half
+How much does this save? A comparison of 32,768 with 576 numbers suggests a factor of 57. The exchange contains more than keys and values, however. With 128 heads, the queries and outputs have 40,960 numbers for each token, as many as the keys and values with the copied small key, which is how Table 1 of the paper counts them. They are exchanged as before, so the total falls at most by a factor of two.
 
-A small entry in the cache does not mean a small exchange. Count queries and outputs as well, before expecting a large saving.
+> **Calculation.** Numbers for one token in latent attention with 128 heads: Queries: 128 × (128 + 64) = 24,576, outputs: 128 × 128 = 16,384, together 40,960; Keys with a copy of the small key for each head: 128 × (128 + 64) = 24,576, values: 128 × 128 = 16,384, together 40,960; All: 81,920, and without keys and values 40,960, or half
+
+**To remember.** A small entry in the cache does not mean a small exchange. Count queries and outputs as well, before expecting a large saving.
 
 ### Recurrent layers
 
@@ -561,13 +596,17 @@ A layer with linear attention has no keys to look up. It passes through the sequ
 
 The solution uses the simple form of the update. The state is multiplied by a factor, and something is added. The effect of a whole range of tokens can therefore be summarised by one factor and one sum, whatever the state was before.
 
-**A small example.** Let the state be a single number, which is halved at every token before the value of the token is added. A member has two tokens with the values 4 and 2. Starting from zero, it obtains 4 and then 4 × 0.5 + 2 = 4. Its factor is 0.5 × 0.5 = 0.25. If the preceding members report a state of 8, the correct result is 8 × 0.25 + 4 = 6.A state that is halved at each token \| From zero with the values 4 and 2: 0 × 0.5 + 4 = 4, then 4 × 0.5 + 2 = 4 \| Factor of the shard: 0.5 × 0.5 = 0.25 \| Starting from 8: 8 × 0.25 + 4 = 6 \| Token by token: 8 × 0.5 + 4 = 8, then 8 × 0.5 + 2 = 6
+**A small example.** Let the state be a single number, which is halved at every token before the value of the token is added. A member has two tokens with the values 4 and 2. Starting from zero, it obtains 4 and then 4 × 0.5 + 2 = 4. Its factor is 0.5 × 0.5 = 0.25. If the preceding members report a state of 8, the correct result is 8 × 0.25 + 4 = 6.
 
-In a real layer, factor and sum are matrices. In Kimi K3, each member computes both for its range, and all members gather them in one exchange of fixed size [Team et al. 2026b, Section 5.1 Algorithm-System Co-Design for KDA, ‘5.1.2 KDA Context Parallelism’]. With matrices of 128 × 128 numbers, this is 65.5 KB for each head. The keys and values of a shard of 131,072 tokens, one eighth of a sequence of 1M tokens, would occupy 67 MB for each key-value head, a thousand times as much. For a shard of 8,192 tokens the factor is 64.Summary of a shard and keys and values of a shard \| Two matrices of 128 × 128 numbers × 2 bytes = 65.5 KB for each head \| Keys and values of 131,072 tokens: 2 × 131,072 × 128 × 2 bytes = 67 MB for each key-value head, 1,024 times as much \| Of 8,192 tokens: 4.2 MB, 64 times as much
+> **Calculation.** A state that is halved at each token: From zero with the values 4 and 2: 0 × 0.5 + 4 = 4, then 4 × 0.5 + 2 = 4; Factor of the shard: 0.5 × 0.5 = 0.25; Starting from 8: 8 × 0.25 + 4 = 6; Token by token: 8 × 0.5 + 4 = 8, then 8 × 0.5 + 2 = 6
+
+In a real layer, factor and sum are matrices. In Kimi K3, each member computes both for its range, and all members gather them in one exchange of fixed size [Team et al. 2026b, Section 5.1 Algorithm-System Co-Design for KDA, ‘5.1.2 KDA Context Parallelism’]. With matrices of 128 × 128 numbers, this is 65.5 KB for each head. The keys and values of a shard of 131,072 tokens, one eighth of a sequence of 1M tokens, would occupy 67 MB for each key-value head, a thousand times as much. For a shard of 8,192 tokens the factor is 64.
+
+> **Calculation.** Summary of a shard and keys and values of a shard: Two matrices of 128 × 128 numbers × 2 bytes = 65.5 KB for each head; Keys and values of 131,072 tokens: 2 × 131,072 × 128 × 2 bytes = 67 MB for each key-value head, 1,024 times as much; Of 8,192 tokens: 4.2 MB, 64 times as much
 
 The saving in bytes is paid for with computation, because every member passes through its tokens once for the summary and once for the result. In a measurement on eight GPUs with a sequence of 1M tokens, the summaries took half of the time of this recurrent operation in the forward pass [Lin et al. 2026a, Section 2.2 Boundary-State Preprocessing for GDN Context Parallelism]. Moreover, models with recurrent layers usually contain some layers with ordinary attention (see Lecture 3.2 §6). For these, the methods of §3 and §4 are still required.
 
-Recurrent layers exchange summaries of fixed size. Inside a server, their limit is the additional computation.
+**To remember.** Recurrent layers exchange summaries of fixed size. Inside a server, their limit is the additional computation.
 
 Attention to selected tokens
 
@@ -580,7 +619,7 @@ This determines what has to be exchanged. The best entries within one shard are 
 
 The second method appears to save more, but only if the queries of a member select largely the same entries. A member with thousands of queries, each of which selects a thousand entries, can otherwise require almost all of them. The authors do not state in the parts we read how much the selections overlap.
 
-Few selected tokens for each query do not mean few tokens for each member. The overlap of the selections decides.
+**To remember.** Few selected tokens for each query do not mean few tokens for each member. The overlap of the selections decides.
 
 #### Why the latent form is not used directly in training (research level)
 
@@ -592,7 +631,7 @@ LAGA therefore combines the small exchange of one form with the memory of the ot
 
 Counted for each member, the saving is limited in a further way: in a gather, a latent is delivered to all other members, whereas in an exchange by heads each number is sent only once. With eight members, we calculate a total saving of about 1.8, if every delivery is counted. The factor of 1.98 follows if each latent is counted once and with half the bytes of the other numbers, which agrees with the table in the paper.
 
-The best form for inference is not always the best form for training, because only inference keeps a cache.
+**To remember.** The best form for inference is not always the best form for training, because only inference keeps a cache.
 
 #### The cost of the summaries (research level)
 
@@ -600,7 +639,7 @@ The computation of the summaries can be shortened if a layer forgets quickly. In
 
 The authors of FlashQLA use this, and also reuse the summaries inside each GPU. On a server with eight GPUs, the reuse shortened the time for the summaries from 8.6 to 1.9 ms [Lin et al. 2026a, Section 5 Dual CP], compared with a program that computes them separately for each GPU and inside each GPU. The recurrent operation, without the rest of the layer, became up to 4.8 times as fast in the forward pass [Lin et al. 2026a, Section 7.3 Multi-Card Performance] as in the library that they compared with. The effect on a whole model was tested separately, in inference and without a division of the tokens over GPUs. There the operation became 3.25 times as fast [Lin et al. 2026a, Section 7.2 Single-Card Performance], but the time to the first token fell only by about 5% [Lin et al. 2026a, Section 7.2 Single-Card Performance] in one model with 32,000 tokens. The test on eight GPUs assumed that 75% of the heads forget quickly [Lin et al. 2026a, Section 7.1 Experimental Setup].
 
-A large speedup of one kernel can be a small speedup of the model. Ask for both numbers.
+**To remember.** A large speedup of one kernel can be a small speedup of the model. Ask for both numbers.
 
 ## 6. Choosing a division
 
@@ -608,7 +647,9 @@ A large speedup of one kernel can be a small speedup of the model. Ask for both 
 
 ### Two uses for a second server
 
-Consider one layer of Llama 3 405B and a sequence of 8,192 tokens. Eight GPUs of one server need 13.2 ms for the forward computation, and the layer should become faster with the eight GPUs of a second server. The matrices can be divided over all 16, or each server can process half of the tokens.Two ways to use sixteen GPUs, one layer forward \| Matrices over 16: computation 6.6 ms, two sums inside each server 2.5 to 6.3 ms, as with eight GPUs \| Between the servers, for each GPU: 2 × 268 MB ÷ 8 = 67 MB, ÷ 50 GB/s = 1.3 ms \| Matrices over 8, tokens over 2: two sums of 134 MB inside a server, 1.3 to 3.1 ms \| Gather of keys and values: 4,096 tokens × 512 bytes = 2.1 MB, ÷ 50 GB/s = 0.04 ms
+Consider one layer of Llama 3 405B and a sequence of 8,192 tokens. Eight GPUs of one server need 13.2 ms for the forward computation, and the layer should become faster with the eight GPUs of a second server. The matrices can be divided over all 16, or each server can process half of the tokens.
+
+> **Calculation.** Two ways to use sixteen GPUs, one layer forward: Matrices over 16: computation 6.6 ms, two sums inside each server 2.5 to 6.3 ms, as with eight GPUs; Between the servers, for each GPU: 2 × 268 MB ÷ 8 = 67 MB, ÷ 50 GB/s = 1.3 ms; Matrices over 8, tokens over 2: two sums of 134 MB inside a server, 1.3 to 3.1 ms; Gather of keys and values: 4,096 tokens × 512 bytes = 2.1 MB, ÷ 50 GB/s = 0.04 ms
 
 |                                  | 8 GPUs, matrices | 16 GPUs, matrices | 16 GPUs, matrices over 8, tokens over 2 |
 |:---------------------------------|-----------------:|------------------:|----------------------------------------:|
@@ -624,7 +665,7 @@ The last row shows what the second method does not achieve. The weights are divi
 
 The second server could also process other sequences. Data parallelism has no exchange inside the layers at all. The authors of USP therefore advise preferring it whenever the batch allows it [Fang and Zhao 2024, Section 4 SP in 4D Parallelism, ‘Data Parallelism (DP)’].
 
-Between servers, exchange keys and values and not whole activations. If the batch is large enough, let the servers process different sequences instead.
+**To remember.** Between servers, exchange keys and values and not whole activations. If the batch is large enough, let the servers process different sequences instead.
 
 ### An order for the decisions
 
@@ -637,7 +678,7 @@ The following order is our own. It applies to models whose weights are too large
 5.  **Balance.** Use mirrored pieces. If the documents have very different lengths, compare the attention work of the members, and not only their tokens.
 6.  **Measurement.** Measure with real sequences how long each member computes and how long it waits.
 
-Decide first what stays inside the fast domain, then what crosses the network. Estimate each exchange before measuring it.
+**To remember.** Decide first what stays inside the fast domain, then what crosses the network. Estimate each exchange before measuring it.
 
 ## 7. Summary
 
@@ -665,7 +706,7 @@ The bytes are those that one GPU sends in the forward pass of one layer for one 
 | Ring, one step                 | $2\,\frac{s}{p_{\mathrm{cp}}}\,\frac{n_{kv}}{t}\,d_{\mathrm{head}}\,e$                                         | hidden if $\frac{s}{p_{\mathrm{cp}}} \ge \frac{n_{kv}}{a}\,\frac{e\,P_{\mathrm{eff}}}{B}$            |
 | By heads, with $p$ members | $2\,\frac{p-1}{p}\,\frac{s}{p}\,\frac{a+n_{kv}}{t}\,d_{\mathrm{head}}\,e$                                         | $p \le n_{kv}/t$ without copies       |
 
-Insert the width, the heads, and the tokens of a model to obtain a first estimate for it.
+**To remember.** Insert the width, the heads, and the tokens of a model to obtain a first estimate for it.
 
 ## 8. Open questions
 
@@ -719,7 +760,7 @@ The statements of this lecture differ in their certainty.
 
 Sentences without a coloured underline are common engineering knowledge or our own summary.
 
-Rely on the counts, and use the times to decide what to measure first.
+**To remember.** Rely on the counts, and use the times to decide what to measure first.
 
 Settings of the main measurements
 
@@ -734,7 +775,7 @@ The table lists the measured results of this lecture with the conditions under w
 | At 256K tokens, 88% of the utilisation with short sequences for DeepSeek-V3, and 129% for Qwen3-235B [Yan et al. 2026a, 6.5. Summary]                                   | 256 GPUs, Megatron-Core                            | only the second used context parallelism         |
 | Factors of 1.10 to 1.43 with a balanced number of members [Fan et al. 2026b, 6.3. Production Speedup]                                                                   | 2,048 GPUs in production, 256K tokens              | model not disclosed                              |
 
-A factor without its baseline, its length of sequence, and its network cannot be transferred to another system.
+**To remember.** A factor without its baseline, its length of sequence, and its network cannot be transferred to another system.
 
 ## Further reading
 

@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/angio-recon/posts/ar2-classical-registration/ · Version 0.17 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Akrawi et al. 2025 (VERMONT), 1. Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what two or a few X-ray images determine about the shape of a coronary artery without a trained model, how exact the result is, and what has to be assumed. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the closed form of triangulation, the limits of matched points, and three tests for iterative methods). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture builds on Lecture 1.*
+Text in square brackets, such as [Akrawi et al. 2025 (VERMONT), 1. Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what two or a few X-ray images determine about the shape of a coronary artery without a trained model, how exact the result is, and what has to be assumed. This lecture builds on Lecture 1.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ One operation connects all methods of this lecture, the back projection: a measu
 
 **Outline.** The background recalls the terms. §1 explains where the partner of a point lies in the second image, and §2 how exact the resulting position and diameter are. §3 treats a wrong geometry and the motion of the heart, and §4 the false crossings that arise with several vessels. §5 reports how well measurements from two or more views agree with phantoms and with catheters inside the artery. §6 extends back projection from points to whole images, and §7 explains how a preference selects one of many possible volumes.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Every method in this lecture sends measured values back along their rays. For each one, ask how it combines the rays, and what it assumes where they leave the shape open.
+**To remember.** Every method in this lecture sends measured values back along their rays. For each one, ask how it combines the rays, and what it assumes where they leave the shape open.
 
 ## Background: rays and diameters
 
@@ -31,15 +30,17 @@ Two ideas from Lecture 1 are used throughout: a point in the image fixes a ray, 
 
 A C-arm carries the X-ray source on one side of the patient and the detector on the other, and it rotates about a fixed point, the isocentre. The source is treated as a point. If its position and that of the detector are known, a projection matrix states where every point of the patient appears in the image. The matrix can also be read backwards. A pixel then corresponds to the ray from the source to that pixel, and every point on this ray produces the same pixel.
 
-In the example, an object at the isocentre is imaged with a magnification of 1.29. One detector pixel therefore covers 0.215 mm at the isocentre, and the narrowing is between five and six pixels wide.One pixel at the isocentre \| Magnification: 990 ÷ 765 = 1.294 \| 0.278 mm ÷ 1.294 = 0.215 mm \| The narrowing: 1.2 mm ÷ 0.215 mm = 5.6 pixels
+In the example, an object at the isocentre is imaged with a magnification of 1.29. One detector pixel therefore covers 0.215 mm at the isocentre, and the narrowing is between five and six pixels wide.
 
-An error on the detector has to be divided by the magnification before it is compared with the size of a vessel.
+> **Calculation.** One pixel at the isocentre: Magnification: 990 ÷ 765 = 1.294; 0.278 mm ÷ 1.294 = 0.215 mm; The narrowing: 1.2 mm ÷ 0.215 mm = 5.6 pixels
+
+**To remember.** An error on the detector has to be divided by the magnification before it is compared with the size of a vessel.
 
 ### Centreline, edges, and diameter
 
 Two kinds of information are taken from an image. The centreline is the curve through the middle of the vessel and describes its course. The *edges* are the borders of the contrast-filled lumen, and their distance, divided by the magnification, is its width in this view. Measuring widths in this way is called quantitative coronary angiography (QCA). If the measurement rests on a reconstruction from two or more views, it is called 3D QCA. For a narrowing, two diameters are reported: the narrowest one, and the reference diameter of the normal vessel beside it. In the example they are 1.2 and 3.0 mm, a reduction by 60%.
 
-A centreline and a diameter are measured in different ways. An accurate course of the vessel does not guarantee an accurate width.
+**To remember.** A centreline and a diameter are measured in different ways. An accurate course of the vessel does not guarantee an accurate width.
 
 ## 1. Matching points in two views
 
@@ -53,7 +54,7 @@ The partner of a point on the centreline is therefore found where the epipolar l
 
 The line also provides a test. The distance of a detected point from the epipolar line of its partner is called the *mismatch* in this lecture. It is measured on the detector, and it is zero if the geometry is exact, the vessel has not moved, and both points were detected correctly. A mismatch of many pixels shows that one of these conditions fails, although it does not show which. Because no detection is perfect, some methods accept partners near the line instead of only on it [Çimen et al. 2016, 4.2.2. Back-projection Based Methods] and require that neighbouring points receive neighbouring partners.
 
-Use a few points with a certain partner, such as branching points, to test the geometry before the smooth parts of the vessel are matched with it.
+**To remember.** Use a few points with a certain partner, such as branching points, to test the geometry before the smooth parts of the vessel are matched with it.
 
 ## 2. Triangulation and its error
 
@@ -65,7 +66,7 @@ Once two points are matched, their rays can be intersected. The question is then
 
 Computing a point from its rays in two views is called triangulation. With exact data the two rays meet. With real data they usually pass each other at a small distance, because each detected point is slightly wrong. A simple solution is the *midpoint method*: find the shortest connection between the two rays, and take its middle as the estimate. The length of this connection is called the *gap* here. It carries the same warning as the mismatch of §1, but is measured at the vessel and not on the detector.
 
-Report the gap between the rays together with the position. A position alone does not show how well the two images agreed.
+**To remember.** Report the gap between the rays together with the position. A position alone does not show how well the two images agreed.
 
 ### Depth error from an offset
 
@@ -74,7 +75,9 @@ Let the narrowing lie at the isocentre, and suppose that everything is exact exc
 1.  **From the detector to the vessel.** Divided by the magnification of 1.29, the offset of 1 mm on the detector moves the second ray by 0.77 mm at the isocentre.
 2.  **From the second ray to the crossing.** The estimate stays on the first ray, which is unchanged, and slides along it until it meets the displaced second ray. If the rays enclose the angle $\theta$, it slides by 0.77 mm divided by $\sin\theta$.
 
-At 90 degrees the depth error is therefore 0.77 mm, at 30 degrees 1.55 mm, and at 15 degrees 2.99 mm, almost four times the first value.Depth error of the example \| At the isocentre, 1 mm on the detector corresponds to 1 ÷ 1.294 = 0.773 mm \| 90 degrees: 0.773 ÷ 1 = 0.77 mm \| 62 degrees: 0.773 ÷ sin 62° = 0.773 ÷ 0.883 = 0.88 mm \| 30 degrees: 0.773 ÷ sin 30° = 0.773 ÷ 0.5 = 1.55 mm \| 15 degrees: 0.773 ÷ sin 15° = 0.773 ÷ 0.259 = 2.99 mm, and 2.99 ÷ 0.77 = 3.9 At 30 degrees the error exceeds the width of the narrowing, 1.2 mm. For the two views of the example, 62 degrees apart, it is 0.88 mm.
+At 90 degrees the depth error is therefore 0.77 mm, at 30 degrees 1.55 mm, and at 15 degrees 2.99 mm, almost four times the first value. At 30 degrees the error exceeds the width of the narrowing, 1.2 mm. For the two views of the example, 62 degrees apart, it is 0.88 mm.
+
+> **Calculation.** Depth error of the example: At the isocentre, 1 mm on the detector corresponds to 1 ÷ 1.294 = 0.773 mm; 90 degrees: 0.773 ÷ 1 = 0.77 mm; 62 degrees: 0.773 ÷ sin 62° = 0.773 ÷ 0.883 = 0.88 mm; 30 degrees: 0.773 ÷ sin 30° = 0.773 ÷ 0.5 = 1.55 mm; 15 degrees: 0.773 ÷ sin 15° = 0.773 ÷ 0.259 = 2.99 mm, and 2.99 ÷ 0.77 = 3.9
 
 In general, an offset $\delta$ on the detector causes a depth error of about
 
@@ -91,27 +94,33 @@ where $M$ is the magnification and $\theta$ the angle between the two rays. The 
 
 **Figure 1.** The same offset costs more depth when the angle between the views is small. In the first drawing, the second ray (solid) is displaced from its true course (dashed), and the estimate slides along the first ray, away from the true point. The second drawing shows the depth error for every angle, with the width of the narrowing as a scale. *Try:* move the angle from 30 to 90 degrees. *Simplified:* one point at the isocentre and an offset of 1 mm in the plane of the two sources, where the two rays still meet and the images show no disagreement.
 
-Estimate a depth error in two steps: divide the error on the detector by the magnification, then by the sine of the angle between the views.
+**To remember.** Estimate a depth error in two steps: divide the error on the detector by the magnification, then by the sine of the angle between the views.
 
 ### The angle between the views
 
 By the rule, views at right angles are best, and angles above 90 degrees are as good as the corresponding angles below. The error rises slowly at first. At 60 degrees it is only 15% larger than at 90, but it doubles at 30 degrees and grows quickly below.
 
-The limits used in practice have been set in different ways. A study of 2004 compared 3D models, computed from two or more images of a phantom and of coronary arteries, with a known reference. It regarded an angle of about 35 to 145 degrees as sufficient for the system that it used [Movassaghi et al. 2004 (abstract), A quantitative analysis of 3-D coronary modeling from two or more projection images], with an error of the centreline below 0.8 mm [Movassaghi et al. 2004 (abstract), A quantitative analysis of 3-D coronary modeling from two or more projection images]. Only its abstract was available, which does not state the number of cases. At both ends of this range our rule gives 1.74 times the error at 90 degrees.Error at the limits of the range \| 35 degrees: 1 ÷ sin 35° = 1.74 times the error at 90 degrees \| 145 degrees: sin 145° = sin 35°, so the factor is the same \| 25 degrees: 1 ÷ sin 25° = 2.37 times Two of the studies in §5, one on patients and one on phantoms, accept smaller angles, at least 25 degrees [Tu et al. 2012, Three-dimensional quantitative coronary angiography] or at least 30 degrees [Solanki et al. 2021, Reconstructing 3D coronary anatomy from coronary angiography]. None of these limits marks a sudden change, since the error grows smoothly. The angle is also only one of several criteria for a second view (see Lecture 1). A view at a favourable angle is of little use if another vessel covers the narrowing in it.
+The limits used in practice have been set in different ways. A study of 2004 compared 3D models, computed from two or more images of a phantom and of coronary arteries, with a known reference. It regarded an angle of about 35 to 145 degrees as sufficient for the system that it used [Movassaghi et al. 2004 (abstract), A quantitative analysis of 3-D coronary modeling from two or more projection images], with an error of the centreline below 0.8 mm [Movassaghi et al. 2004 (abstract), A quantitative analysis of 3-D coronary modeling from two or more projection images]. Only its abstract was available, which does not state the number of cases. At both ends of this range our rule gives 1.74 times the error at 90 degrees. Two of the studies in §5, one on patients and one on phantoms, accept smaller angles, at least 25 degrees [Tu et al. 2012, Three-dimensional quantitative coronary angiography] or at least 30 degrees [Solanki et al. 2021, Reconstructing 3D coronary anatomy from coronary angiography]. None of these limits marks a sudden change, since the error grows smoothly. The angle is also only one of several criteria for a second view (see Lecture 1). A view at a favourable angle is of little use if another vessel covers the narrowing in it.
 
-Treat a minimum angle as a compromise of one system and not as a law. Calculate what the angle costs, and compare it with the accuracy that the task requires.
+> **Calculation.** Error at the limits of the range: 35 degrees: 1 ÷ sin 35° = 1.74 times the error at 90 degrees; 145 degrees: sin 145° = sin 35°, so the factor is the same; 25 degrees: 1 ÷ sin 25° = 2.37 times
+
+**To remember.** Treat a minimum angle as a compromise of one system and not as a law. Calculate what the angle costs, and compare it with the accuracy that the task requires.
 
 ### Diameter from two widths
 
 The rule above concerns the position. For the width of the lumen, depth is almost irrelevant.
 
-A depth error of 1.55 mm changes the magnification of the narrowing by 0.2%, and the diameter of 1.2 mm by 0.002 mm. An error of a single pixel in the distance between the two edges changes it by 0.215 mm, or 18%, which is more than the 0.15 mm that matter in the example.Width and depth \| A depth error of 1.55 mm changes the magnification by about 1.55 ÷ 765 = 0.2% \| 1.2 mm × 0.2% = 0.002 mm \| An error of one pixel in the width: 0.215 mm, or 18% of 1.2 mm
+A depth error of 1.55 mm changes the magnification of the narrowing by 0.2%, and the diameter of 1.2 mm by 0.002 mm. An error of a single pixel in the distance between the two edges changes it by 0.215 mm, or 18%, which is more than the 0.15 mm that matter in the example.
+
+> **Calculation.** Width and depth: A depth error of 1.55 mm changes the magnification by about 1.55 ÷ 765 = 0.2%; 1.2 mm × 0.2% = 0.002 mm; An error of one pixel in the width: 0.215 mm, or 18% of 1.2 mm
 
 The angle matters for the diameter in another way. Each view gives one width, and the shape of the cross-section has to be assumed. One method assumes a round lumen with the mean of the two widths as its diameter [Solanki et al. 2021, Reconstructing 3D coronary anatomy from coronary angiography], and another uses ellipses for the lumen [Tu et al. 2012, Three-dimensional quantitative coronary angiography]. Even two views at right angles can show equal widths of an oval lumen (see Lecture 1). With a small angle the risk is greater, because both views look at nearly the same side of the vessel.
 
-Suppose that the lumen is oval, 1.6 by 0.9 mm, which gives the same area as the round narrowing, and that two views 30 degrees apart lie 15 degrees to either side of the direction in which the lumen looks widest. Both then look at its broad side, and both show 1.56 mm. A round lumen of this diameter has 1.7 times the true area.Widths of an oval lumen \| Same area as the round narrowing: 1.6 × 0.9 = 1.44 = 1.2 × 1.2 \| Views at 45 degrees to both axes: √((1.6² + 0.9²) ÷ 2) = 1.30 mm in both \| Area of a circle of that width: (1.30 ÷ 1.2)² = 1.17 times the true area \| Two views 15 degrees to either side of the direction that shows the long axis: √((1.6 × cos 15°)² + (0.9 × sin 15°)²) = 1.56 mm in both, and (1.56 ÷ 1.2)² = 1.70 times the true area The two widths agree perfectly, and the narrowing appears much milder than it is.
+Suppose that the lumen is oval, 1.6 by 0.9 mm, which gives the same area as the round narrowing, and that two views 30 degrees apart lie 15 degrees to either side of the direction in which the lumen looks widest. Both then look at its broad side, and both show 1.56 mm. A round lumen of this diameter has 1.7 times the true area. The two widths agree perfectly, and the narrowing appears much milder than it is.
 
-Judge a diameter by the quality of the edges and by the angle between the views. Two equal widths do not prove a round lumen, least of all if the views are close together.
+> **Calculation.** Widths of an oval lumen: Same area as the round narrowing: 1.6 × 0.9 = 1.44 = 1.2 × 1.2; Views at 45 degrees to both axes: √((1.6² + 0.9²) ÷ 2) = 1.30 mm in both; Area of a circle of that width: (1.30 ÷ 1.2)² = 1.17 times the true area; Two views 15 degrees to either side of the direction that shows the long axis: √((1.6 × cos 15°)² + (0.9 × sin 15°)²) = 1.56 mm in both, and (1.56 ÷ 1.2)² = 1.70 times the true area
+
+**To remember.** Judge a diameter by the quality of the edges and by the angle between the views. Two equal widths do not prove a round lumen, least of all if the views are close together.
 
 #### The closest points of two rays (research level)
 
@@ -123,7 +132,7 @@ $$
 
 Since $b = \cos\theta$, the denominator is $\sin^2\theta$. It approaches zero as the rays become parallel. For an error in the plane of the rays, one factor $\sin\theta$ cancels against the numerator, and the other remains as the $1/\sin\theta$ of the rule.
 
-The formula has no solution for parallel rays. Test the denominator before the division, and reject pairs of views with a very small angle.
+**To remember.** The formula has no solution for parallel rays. Test the denominator before the division, and reject pairs of views with a very small angle.
 
 ## 3. Wrong geometry and motion
 
@@ -137,19 +146,27 @@ Lecture 1 lists what the header of an image does not say: where the patient lies
 
 A part of the problem can be avoided during the acquisition. The protocol of the study with 205 lesions asked for two views at least 30 degrees apart [Akrawi et al. 2025 (VERMONT), Appendix 10] and no movement of the table [Akrawi et al. 2025 (VERMONT), Appendix 10].
 
-When a reconstruction is reported, look for how movements of the table and of the patient between the two views were prevented or corrected.
+**To remember.** When a reconstruction is reported, look for how movements of the table and of the patient between the two views were prevented or corrected.
 
 ### Visible and practically invisible errors
 
 The two sources and the vessel point span the epipolar plane. An error that moves a ray out of this plane separates the two rays, and the images then disagree. An error within the plane moves the crossing, but the rays still cross.
 
-**Two movements of 5 mm.** Suppose that the narrowing moves by 5 mm between the two views. If it moves perpendicular to the plane of the sources, which for a C-arm without tilt is the direction of the rotation axis, its image lies 6.5 mm beside the epipolar line. This is a mismatch of 23 pixels and can hardly be missed. If it moves within the plane, at right angles to the second ray, the images agree. The estimated point is nevertheless wrong by 5.7 mm with the views of the example, and by 10 mm with views only 30 degrees apart.A movement of 5 mm between the views \| Perpendicular to the plane of the sources: the images disagree by 5 mm × 1.294 = 6.5 mm on the detector, or 6.47 ÷ 0.278 = 23 pixels \| The midpoint lies halfway between the two positions, 2.5 mm from each \| In the plane of the sources, at right angles to ray 2, 62 degrees: 5 ÷ sin 62° = 5.7 mm, and the images agree \| 30 degrees: 5 ÷ sin 30° = 10 mm
+**Two movements of 5 mm.** Suppose that the narrowing moves by 5 mm between the two views. If it moves perpendicular to the plane of the sources, which for a C-arm without tilt is the direction of the rotation axis, its image lies 6.5 mm beside the epipolar line. This is a mismatch of 23 pixels and can hardly be missed. If it moves within the plane, at right angles to the second ray, the images agree. The estimated point is nevertheless wrong by 5.7 mm with the views of the example, and by 10 mm with views only 30 degrees apart.
 
-For points outside the plane of the two sources, a sideways error is not perfectly hidden. In the example, an offset of 1 mm on the detector causes a mismatch of 0.039 mm for a point 50 mm above this plane. This is about one seventh of a pixel. Even with views at right angles it is only a quarter of a pixel.How visible a sideways offset is \| Detector 2 shifted by 1 mm, point 50 mm above the plane of the sources \| Mismatch on the detector, computed exactly: 0.039 mm at 62 degrees and 0.065 mm at 90 degrees \| 0.039 ÷ 0.278 = 0.14 pixel, 0.065 ÷ 0.278 = 0.23 pixel Such an error is therefore *practically invisible*: it exists in the numbers, but the uncertainty of the detected points is likely to cover it.
+> **Calculation.** A movement of 5 mm between the views: Perpendicular to the plane of the sources: the images disagree by 5 mm × 1.294 = 6.5 mm on the detector, or 6.47 ÷ 0.278 = 23 pixels; The midpoint lies halfway between the two positions, 2.5 mm from each; In the plane of the sources, at right angles to ray 2, 62 degrees: 5 ÷ sin 62° = 5.7 mm, and the images agree; 30 degrees: 5 ÷ sin 30° = 10 mm
 
-What a hidden error does to the shape depends on whether it is the same for all points. A constant offset shifts the whole vessel in depth and leaves its form nearly unchanged. In the example, a segment of 10 mm perpendicular to the plane is still 10.01 mm long.A segment under a constant offset \| Two points 10 mm apart perpendicular to the plane of the two sources, detector 2 shifted by 1 mm, views 62 degrees apart \| Both estimates move by about 0.88 mm in the same direction \| Their distance becomes 10.01 mm, a change of 0.1% An error that differs from point to point distorts the vessel. If the error of a point changes by one pixel over a distance of 1 mm, the centreline there is tilted by about 14 degrees in depth.A centreline under an error of one pixel \| Depth error of one point: 0.215 ÷ sin 62° = 0.24 mm \| Over a distance of 1 mm this is a slope of 0.24, or arctan 0.24 = 14 degrees Uncertain detection has this effect, and so has a heart that deforms between the views.
+For points outside the plane of the two sources, a sideways error is not perfectly hidden. In the example, an offset of 1 mm on the detector causes a mismatch of 0.039 mm for a point 50 mm above this plane. This is about one seventh of a pixel. Even with views at right angles it is only a quarter of a pixel. Such an error is therefore *practically invisible*: it exists in the numbers, but the uncertainty of the detected points is likely to cover it.
 
-A mismatch that is larger than the uncertainty of the detected points shows that the geometry, the match, or the shape is wrong. The absence of a mismatch does not prove that the reconstruction is right.
+> **Calculation.** How visible a sideways offset is: Detector 2 shifted by 1 mm, point 50 mm above the plane of the sources; Mismatch on the detector, computed exactly: 0.039 mm at 62 degrees and 0.065 mm at 90 degrees; 0.039 ÷ 0.278 = 0.14 pixel, 0.065 ÷ 0.278 = 0.23 pixel
+
+What a hidden error does to the shape depends on whether it is the same for all points. A constant offset shifts the whole vessel in depth and leaves its form nearly unchanged. In the example, a segment of 10 mm perpendicular to the plane is still 10.01 mm long. An error that differs from point to point distorts the vessel. If the error of a point changes by one pixel over a distance of 1 mm, the centreline there is tilted by about 14 degrees in depth. Uncertain detection has this effect, and so has a heart that deforms between the views.
+
+> **Calculation.** A segment under a constant offset: Two points 10 mm apart perpendicular to the plane of the two sources, detector 2 shifted by 1 mm, views 62 degrees apart; Both estimates move by about 0.88 mm in the same direction; Their distance becomes 10.01 mm, a change of 0.1%
+
+> **Calculation.** A centreline under an error of one pixel: Depth error of one point: 0.215 ÷ sin 62° = 0.24 mm; Over a distance of 1 mm this is a slope of 0.24, or arctan 0.24 = 14 degrees
+
+**To remember.** A mismatch that is larger than the uncertainty of the detected points shows that the geometry, the match, or the shape is wrong. The absence of a mismatch does not prove that the reconstruction is right.
 
 ### Correction from matched points
 
@@ -161,7 +178,7 @@ Other methods adjust the geometry and the shape of the vessel together. This use
 
 A correction of this kind can remove only what the points reveal. The practically invisible errors remain, and a good fit to three points is weak evidence, because the adjustment was made for exactly these points.
 
-Test a corrected geometry on matched points that were not used for the correction.
+**To remember.** Test a corrected geometry on matched points that were not used for the correction.
 
 ### Motion of the heart
 
@@ -171,7 +188,7 @@ Two differences remain even if the phases agree exactly. The heart need not have
 
 The correction with matched points can remove the visible part of the shift. It cannot undo a deformation, because it changes the position of a whole view and not the shape of the heart.
 
-Two images from the same phase of the heartbeat can still differ by the breath. Check whether a study controlled both.
+**To remember.** Two images from the same phase of the heartbeat can still differ by the breath. Check whether a study controlled both.
 
 #### What matched points cannot determine (research level)
 
@@ -183,9 +200,11 @@ $$
 
 The equation still holds if $\mathbf t$ is multiplied by any number. The length of $\mathbf t$, and with it the size of the reconstructed vessel, can therefore not be found from matched points. Five unknowns remain, which need at least five pairs.
 
-If the angles are trusted and only a movement of the table is sought, three unknowns are left, the components of a shift. By the same argument, the component along the line between the sources stays undetermined, however many points are matched. Its effect is a change of size. In the example, a shift of 5 mm along this line changes all sizes by 0.6%, and the diameter of 3.0 mm by 0.02 mm. With views 30 degrees apart, the change of size doubles to 1.3%.A shift along the line between the sources \| Distance of the sources at 62 degrees: 2 × 765 × sin 31° = 788 mm \| A shift of 5 mm changes the size by 5 ÷ 788 = 0.6%, and 3.0 mm by 0.02 mm \| At 30 degrees: 2 × 765 × sin 15° = 396 mm, and 5 ÷ 396 = 1.3% The recorded distances, in particular the 765 mm, therefore fix the size.
+If the angles are trusted and only a movement of the table is sought, three unknowns are left, the components of a shift. By the same argument, the component along the line between the sources stays undetermined, however many points are matched. Its effect is a change of size. In the example, a shift of 5 mm along this line changes all sizes by 0.6%, and the diameter of 3.0 mm by 0.02 mm. With views 30 degrees apart, the change of size doubles to 1.3%. The recorded distances, in particular the 765 mm, therefore fix the size.
 
-The size of a vessel reconstructed from matched points rests on a recorded distance or on an object of known size, and not on the match.
+> **Calculation.** A shift along the line between the sources: Distance of the sources at 62 degrees: 2 × 765 × sin 31° = 788 mm; A shift of 5 mm changes the size by 5 ÷ 788 = 0.6%, and 3.0 mm by 0.02 mm; At 30 degrees: 2 × 765 × sin 15° = 396 mm, and 5 ÷ 396 = 1.3%
+
+**To remember.** The size of a vessel reconstructed from matched points rests on a recorded distance or on an object of known size, and not on the match.
 
 ## 4. False crossings
 
@@ -201,9 +220,11 @@ These two places are false crossings, often called ghosts. The gap between the r
 
 **Figure 2.** Two vessels in one epipolar plane give two true and two false crossings. The filled points are the narrowing and a side branch, and the open circles are the false crossings. *Try:* change the angle between the views and follow the two false crossings. *Simplified:* one plane, two points without width, and exact rays. The positions are invented.
 
-The number of false crossings grows quickly. Two vessels give 4 crossings, three give 9, and five give 25, of which only five are real.Crossings on one epipolar line \| Two vessels: 2 × 2 = 4 crossings, 2 of them true \| Three vessels: 3 × 3 = 9 crossings, 3 of them true \| Five vessels: 5 × 5 = 25 crossings, 5 of them true If the vessels are followed over many neighbouring epipolar planes, the false crossings join into false vessels. This is the usual situation in practice. A review of coronary methods notes that an epipolar line rarely gives only one candidate [Çimen et al. 2016, 4.2.2. Back-projection Based Methods].
+The number of false crossings grows quickly. Two vessels give 4 crossings, three give 9, and five give 25, of which only five are real. If the vessels are followed over many neighbouring epipolar planes, the false crossings join into false vessels. This is the usual situation in practice. A review of coronary methods notes that an epipolar line rarely gives only one candidate [Çimen et al. 2016, 4.2.2. Back-projection Based Methods].
 
-A perfect crossing of two rays does not prove that the points belong together. Count the vessels on the epipolar line before trusting a match.
+> **Calculation.** Crossings on one epipolar line: Two vessels: 2 × 2 = 4 crossings, 2 of them true; Three vessels: 3 × 3 = 9 crossings, 3 of them true; Five vessels: 5 × 5 = 25 crossings, 5 of them true
+
+**To remember.** A perfect crossing of two rays does not prove that the points belong together. Count the vessels on the epipolar line before trusting a match.
 
 ### Information that separates true from false
 
@@ -216,7 +237,7 @@ Since the positions in the two images cannot decide, other properties have to be
 
 How much such information helps was measured in a study of cerebral arteries, which hardly move. It reconstructed one synthetic case [Frisken et al. 2025, Synthetic DSA] from two views, and compared the result with the known centrelines by a score between 0 and 1 (clDice, see Lecture 3 §4). The conditions on width, arrival time, and flow velocity raised the score from 0.06 to 0.49 [Frisken et al. 2025, Synthetic DSA, ‘Table 2’], which is higher than the 0.38 reached with 16 views without them [Frisken et al. 2025, Synthetic DSA, ‘Table 1’]. The price was gaps in some vessels [Frisken et al. 2025, Synthetic DSA, ‘Table 1’]. The result is optimistic, since the authors chose the settings by the same score [Frisken et al. 2025, Reconstruction validation, ‘Synthetic DSA’], for all we can see on the same case, and worked with synthetic images, in which the properties of the vessels are known exactly. We found no comparable measurement for coronary arteries in the papers read.
 
-Name the information that excludes false crossings in a method. If none is named, expect false or missing branches where vessels overlap.
+**To remember.** Name the information that excludes false crossings in a method. If none is named, expect false or missing branches where vessels overlap.
 
 ## 5. Three-dimensional measurement in hospitals
 
@@ -236,19 +257,23 @@ The programs differ in detail, but the published protocols follow the same steps
 
 The operator can influence the choice of the views, the frame, the contour, and the marked points. A published accuracy therefore describes a program together with its users.
 
-Ask who chose the frames and corrected the contours, and whether a second person reached the same result.
+**To remember.** Ask who chose the frames and corrected the contours, and whether a second person reached the same result.
 
 ### Results on phantoms
 
 A phantom is an object of known size that is imaged in place of a patient. The reference is then exact, and nothing moves unless the experiment provides for it.
 
-In one study, whose authors tested their own method, narrowings with diameters between 0.74 and 1.77 mm were made by hand in seven aluminium rods, and their diameters were measured with a caliper. The narrowest diameter computed from two views differed from the caliper by 0.05 mm on average [Solanki et al. 2021, Accuracy of the method in reconstructing minimal lumen diameter]. The table had been moved between the views as in a normal examination, but the motion of the heart and of breathing was missing, so the errors may be larger in patients [Solanki et al. 2021, Discussion]. The paper also reports an error of less than 1%. This number refers to the percentage by which the lumen is narrowed. As a share of the diameter itself, the error is about 4%.Two ways to state the same errors \| Mean size of the seven errors: (0.01 + 0.07 + 0.05 + 0.07 + 0.05 + 0.02 + 0.08) ÷ 7 = 0.05 mm \| As a share of each narrowest diameter, on average 4% \| With signs, reconstruction minus caliper: mean +0.01 mm, standard deviation 0.06 mm Every phantom was imaged three times [Solanki et al. 2021, Phantom arterial models], but the paper gives one value for each rod and does not say whether it is a mean. A single reconstruction may therefore spread more than these values suggest.
+In one study, whose authors tested their own method, narrowings with diameters between 0.74 and 1.77 mm were made by hand in seven aluminium rods, and their diameters were measured with a caliper. The narrowest diameter computed from two views differed from the caliper by 0.05 mm on average [Solanki et al. 2021, Accuracy of the method in reconstructing minimal lumen diameter]. The table had been moved between the views as in a normal examination, but the motion of the heart and of breathing was missing, so the errors may be larger in patients [Solanki et al. 2021, Discussion]. The paper also reports an error of less than 1%. This number refers to the percentage by which the lumen is narrowed. As a share of the diameter itself, the error is about 4%. Every phantom was imaged three times [Solanki et al. 2021, Phantom arterial models], but the paper gives one value for each rod and does not say whether it is a mean. A single reconstruction may therefore spread more than these values suggest.
+
+> **Calculation.** Two ways to state the same errors: Mean size of the seven errors: (0.01 + 0.07 + 0.05 + 0.07 + 0.05 + 0.02 + 0.08) ÷ 7 = 0.05 mm; As a share of each narrowest diameter, on average 4%; With signs, reconstruction minus caliper: mean +0.01 mm, standard deviation 0.06 mm
 
 The other study used precisely manufactured phantoms of vessels with a side branch, and views at various angles. For the narrowest diameter it reports 0.013 ± 0.131 mm, as mean difference and standard deviation [Girasis et al. 2013 (abstract), ¶4]. Only its abstract was available, which does not state the number of phantoms.
 
-These two numbers have different roles. The mean difference, also called the *bias*, states by how much the method errs on average. The standard deviation describes the *spread* of the single measurements around this mean. If the differences follow a normal distribution, 95% of them lie within 1.96 standard deviations of the mean, between the limits of agreement (see Lecture 3 §5). In this phantom the limits are −0.24 and +0.27 mm.Limits in the phantom \| 0.013 ± 1.96 × 0.131 = −0.24 to +0.27 mm The bias is practically zero, yet a single measurement can miss the narrowest diameter by more than 0.15 mm.
+These two numbers have different roles. The mean difference, also called the *bias*, states by how much the method errs on average. The standard deviation describes the *spread* of the single measurements around this mean. If the differences follow a normal distribution, 95% of them lie within 1.96 standard deviations of the mean, between the limits of agreement (see Lecture 3 §5). In this phantom the limits are −0.24 and +0.27 mm. The bias is practically zero, yet a single measurement can miss the narrowest diameter by more than 0.15 mm.
 
-For a decision about one lesion, read the spread before the bias. Zero bias does not mean that a single measurement is exact.
+> **Calculation.** Limits in the phantom: 0.013 ± 1.96 × 0.131 = −0.24 to +0.27 mm
+
+**To remember.** For a decision about one lesion, read the spread before the bias. Zero bias does not mean that a single measurement is exact.
 
 ### Results on patients
 
@@ -261,7 +286,11 @@ The largest comparison that we read includes 74 patients from two hospitals [Tu 
 
 The difference of the long diameter is about twice as large. According to the authors, a part of it could come from catheters that lie obliquely in curved vessels, so that a round lumen appears oval [Tu et al. 2012, Discussions]. Another possible part follows from §2, since two views can misjudge an oval lumen.
 
-The bias is only a part of the result. The text and the tables of the paper give no value for the spread at single positions, so we derived it from the published standard deviations and correlations. For the short diameter it is 0.39 mm against ultrasound and 0.31 mm against optical coherence tomography.Spread at single positions, derived from the published values \| Ultrasound: √(0.58² + 0.56² − 2 × 0.761 × 0.58 × 0.56) = 0.39 mm \| Optical coherence tomography: √(0.65² + 0.61² − 2 × 0.880 × 0.65 × 0.61) = 0.31 mm \| Check with the published confidence intervals: 0.41 and 0.30 mm \| 95% limits: −0.16 ± 1.96 × 0.39 = −0.9 to +0.6 mm, and −0.14 ± 1.96 × 0.31 = −0.7 to +0.5 mm At a single position the two methods can thus differ by half a millimetre or more in either direction. Averaging over the positions of one vessel, about 13 in number, reduces the spread but does not remove it. By our calculation from the published confidence intervals, which treats the 40 vessels of each group as independent, the mean differences of single vessels still spread by 0.25 mm against ultrasound and 0.16 mm against optical coherence tomography.Spread of the mean differences of single vessels, from the published confidence intervals \| Assumed: 40 independent vessels in each group, although they came from 37 patients \| Positions per vessel: 519 ÷ 40 = 13 and 541 ÷ 40 = 13.5 \| Ultrasound, interval 0.10 to 0.26 mm for 40 vessels: 0.08 ÷ 2.02 × √40 = 0.25 mm \| Optical coherence tomography, interval 0.09 to 0.19 mm: 0.05 ÷ 2.02 × √40 = 0.16 mm
+The bias is only a part of the result. The text and the tables of the paper give no value for the spread at single positions, so we derived it from the published standard deviations and correlations. For the short diameter it is 0.39 mm against ultrasound and 0.31 mm against optical coherence tomography. At a single position the two methods can thus differ by half a millimetre or more in either direction. Averaging over the positions of one vessel, about 13 in number, reduces the spread but does not remove it. By our calculation from the published confidence intervals, which treats the 40 vessels of each group as independent, the mean differences of single vessels still spread by 0.25 mm against ultrasound and 0.16 mm against optical coherence tomography.
+
+> **Calculation.** Spread at single positions, derived from the published values: Ultrasound: √(0.58² + 0.56² − 2 × 0.761 × 0.58 × 0.56) = 0.39 mm; Optical coherence tomography: √(0.65² + 0.61² − 2 × 0.880 × 0.65 × 0.61) = 0.31 mm; Check with the published confidence intervals: 0.41 and 0.30 mm; 95% limits: −0.16 ± 1.96 × 0.39 = −0.9 to +0.6 mm, and −0.14 ± 1.96 × 0.31 = −0.7 to +0.5 mm
+
+> **Calculation.** Spread of the mean differences of single vessels, from the published confidence intervals: Assumed: 40 independent vessels in each group, although they came from 37 patients; Positions per vessel: 519 ÷ 40 = 13 and 541 ÷ 40 = 13.5; Ultrasound, interval 0.10 to 0.26 mm for 40 vessels: 0.08 ÷ 2.02 × √40 = 0.25 mm; Optical coherence tomography, interval 0.09 to 0.19 mm: 0.05 ÷ 2.02 × √40 = 0.16 mm
 
 The second study shows what the third dimension improves. In 29 patients with 45 segments [Lee et al. 2012, Study population], the images came from a rotating C-arm. More than two images were therefore available, but the paper does not state how many the program used. Segments with unclear branching points, overlap, or severe calcification [Lee et al. 2012, Study population] were excluded, so the results do not cover these difficult cases. The length of a segment differed from ultrasound by 0.29 ± 1.06 mm [Lee et al. 2012, Vessel length measurement] with the 3D measurement, but by −1.78 ± 2.55 mm [Lee et al. 2012, Vessel length measurement] in a single projection, which foreshortens it. The mean difference of the diameter hardly changed, although its spread became smaller: −0.56 ± 0.52 mm in 3D [Lee et al. 2012, Vessel length measurement] against −0.64 ± 0.69 mm in 2D [Lee et al. 2012, Vessel length measurement]. The diameter was measured at the start of the segment and not at a narrowing. This agrees with §2: the third dimension corrects a length, while a diameter depends on the edges. Figure 3 compares the results on phantoms and on patients.
 
@@ -269,17 +298,19 @@ The second study shows what the third dimension improves. In 29 patients with 45
 
 The spread in patients does not belong to angiography alone. It also contains the errors of the catheter image and of matching the positions along the vessel. In the comparison with optical coherence tomography, two further differences are added: the catheter images could come from any phase of the heartbeat [Tu et al. 2012, Discussions], and the drug that widens the artery was not always given before both examinations [Tu et al. 2012, Limitations]. For ultrasound the authors name as a possible cause breathing during the slow movement of the catheter [Tu et al. 2012, Discussions], which could disturb the match of the positions. Neither catheter method is a true reference. The authors note that both measured a larger lumen than microscopy of the tissue in earlier studies [Tu et al. 2012, Discussions].
 
-Expect a larger gain from the third dimension for lengths than for diameters, because foreshortening affects only the length. In the patients studied, single diameters differed from catheter measurements by several tenths of a millimetre.
+**To remember.** Expect a larger gain from the third dimension for lengths than for diameters, because foreshortening affects only the length. In the patients studied, single diameters differed from catheter measurements by several tenths of a millimetre.
 
 ### Consequences for the example
 
-In the example, a narrowest diameter that is 0.15 mm too large moves the calculated FFR across the threshold. Suppose that a program measures 1.2 mm. A known bias could be corrected: with the values above, the diameter seen by a catheter would be about 1.34 to 1.36 mm. The derived spread of 0.3 to 0.4 mm cannot be corrected, and it is two to three times the error that matters.What a correction would do \| Correcting the mean difference changes 1.2 mm to 1.2 + 0.14 = 1.34 mm or 1.2 + 0.16 = 1.36 mm \| The spread of 0.3 to 0.4 mm remains, 2.1 to 2.6 times 0.15 mm
+In the example, a narrowest diameter that is 0.15 mm too large moves the calculated FFR across the threshold. Suppose that a program measures 1.2 mm. A known bias could be corrected: with the values above, the diameter seen by a catheter would be about 1.34 to 1.36 mm. The derived spread of 0.3 to 0.4 mm cannot be corrected, and it is two to three times the error that matters.
+
+> **Calculation.** What a correction would do: Correcting the mean difference changes 1.2 mm to 1.2 + 0.14 = 1.34 mm or 1.2 + 0.16 = 1.36 mm; The spread of 0.3 to 0.4 mm remains, 2.1 to 2.6 times 0.15 mm
 
 Whether these studies describe the narrowing well is uncertain. Most of their positions lie in wider parts of the vessel, and in the larger study the difference of the long diameter was greater in larger vessels [Tu et al. 2012, Results]. A mean difference over all positions may therefore not hold for a narrow lumen. No study in the papers read compares the narrowest diameter of real lesions with a catheter image. Solanki et al. cite a comparison with optical coherence tomography, for vessels with diameters of 0.72 to 1.03 mm and with an average error of 0.29 mm [Solanki et al. 2021, Discussion]. They state neither the number of vessels nor whether these belonged to patients, and we have not read the study itself.
 
 A pair of views can therefore support a diameter only under conditions, and each of them can be checked: a sufficient angle, both edges visible in both views, no overlap at the narrowing, frames of the same phase, a match tested on independent points, and a spread that is small compared with the error the decision tolerates. If the last condition fails, a third view may help. In one of the phantom studies it brought the observers closer together, whereas the spread against the true size did not fall significantly. Otherwise the decision needs another measurement, for example with a pressure wire. How an error of the diameter continues into the FFR is the subject of Lecture 9 §2.
 
-Compare the spread of a method with the error that the decision tolerates. An agreement of the means over many patients does not make a single value reliable.
+**To remember.** Compare the spread of a method with the error that the decision tolerates. An agreement of the means over many patients does not make a single value reliable.
 
 The four studies side by side
 
@@ -297,7 +328,7 @@ In the phantom study of Girasis et al., the variability between observers was 0.
 
 For the long diameter in the study of Tu et al., the mean differences are −0.39 mm (IVUS) and −0.30 mm (OCT).
 
-Compare the object, the comparator, and the place of the measurement before comparing two numbers from different studies.
+**To remember.** Compare the object, the comparator, and the place of the measurement before comparing two numbers from different studies.
 
 ## 6. Back projection and iteration
 
@@ -311,17 +342,21 @@ A pixel of an ideal X-ray image, after the logarithm, holds the sum of the atten
 
 With two views the difficulty of §4 returns. The rays of a vessel in the first view cross those of another vessel in the second, and the voxels at this crossing receive high values from both views. With more views a true vessel stands out more clearly, because all rays agree there. The single rays remain visible around it as *streaks*. A streak is thus the volume counterpart of an unmatched ray, and a false crossing is a place where two streaks meet.
 
-Back projection marks where structures could be. Only agreement between many views shows where they are.
+**To remember.** Back projection marks where structures could be. Only agreement between many views shows where they are.
 
 ### An example with four pixels
 
 A very small image shows what such a method can and cannot find. Let it have two by two pixels. Two of them, on one diagonal, contain contrast agent (value 1), and the other two are empty (value 0). These are two vessels, seen in cross-section. The first view measures the sum of each row and the second the sum of each column, so all four measured sums are 1.
 
-Back projection of the first view spreads each sum evenly over its row, and every pixel receives 0.5. The columns of this result also have the sum 1, exactly as measured. All data are explained, and there is nothing left to correct.Back projection on four pixels \| Rows: each measured sum 1 is spread over 2 pixels, 1 ÷ 2 = 0.5 each \| Columns of this result: 0.5 + 0.5 = 1, as measured, so nothing is corrected The result is a uniform grey, although the true image has two bright and two empty pixels. The opposite image, with the vessels on the other diagonal, fits just as well. This opposite image consists of the two false crossings of §4.
+Back projection of the first view spreads each sum evenly over its row, and every pixel receives 0.5. The columns of this result also have the sum 1, exactly as measured. All data are explained, and there is nothing left to correct. The result is a uniform grey, although the true image has two bright and two empty pixels. The opposite image, with the vessels on the other diagonal, fits just as well. This opposite image consists of the two false crossings of §4.
 
-Now add a third view along the true diagonal. It measures 2 on the diagonal that holds the vessels, and 0 at each of the two other corners. The grey image predicts 1, 0.5, and 0.5. If each difference is spread over the pixels of its ray, the correct image results in one step.The third view \| Diagonal: measured 2, predicted 0.5 + 0.5 = 1, difference 1, spread over 2 pixels: 0.5 + 0.5 = 1 \| Each corner: measured 0, predicted 0.5, difference −0.5: 0.5 − 0.5 = 0 One suitable measurement achieved what no further processing of the first two could.
+> **Calculation.** Back projection on four pixels: Rows: each measured sum 1 is spread over 2 pixels, 1 ÷ 2 = 0.5 each; Columns of this result: 0.5 + 0.5 = 1, as measured, so nothing is corrected
 
-An image can explain all measurements and still be wrong in every pixel. If a further step of a method changes nothing, this shows agreement with the data and not with the truth.
+Now add a third view along the true diagonal. It measures 2 on the diagonal that holds the vessels, and 0 at each of the two other corners. The grey image predicts 1, 0.5, and 0.5. If each difference is spread over the pixels of its ray, the correct image results in one step. One suitable measurement achieved what no further processing of the first two could.
+
+> **Calculation.** The third view: Diagonal: measured 2, predicted 0.5 + 0.5 = 1, difference 1, spread over 2 pixels: 0.5 + 0.5 = 1; Each corner: measured 0, predicted 0.5, difference −0.5: 0.5 − 0.5 = 0
+
+**To remember.** An image can explain all measurements and still be wrong in every pixel. If a further step of a method changes nothing, this shows agreement with the data and not with the truth.
 
 ### Filtered back projection
 
@@ -329,7 +364,7 @@ Simple back projection blurs the image, since each point adds its value along wh
 
 With few views the contributions do not cancel, and strong streaks remain. The formula weights each view as if it stood for all directions around it, which is far from true if these are many. Such methods can make unrealistic assumptions about missing data without stating them [Sidky and Pan 2008, 1. Introduction].
 
-Filtered back projection needs many views from a wide range of directions. With a few views, streaks are to be expected and are not a fault of the program.
+**To remember.** Filtered back projection needs many views from a wide range of directions. With a few views, streaks are to be expected and are not a fault of the program.
 
 ### Correction by iteration
 
@@ -352,7 +387,7 @@ Iteration uses the data better than one filtered back projection, and it does no
 
 For noisy images there is a second limit. Late iterations increasingly fit the noise, so it can be better to stop before the data are explained as closely as possible.
 
-Iteration makes a volume agree with the measured images. What the images do not determine is decided by the first volume and by the moment at which the iteration stops.
+**To remember.** Iteration makes a volume agree with the measured images. What the images do not determine is decided by the first volume and by the moment at which the iteration stops.
 
 Why coronary arteries need more than two views for this approach
 
@@ -360,7 +395,7 @@ Tomographic methods for coronary arteries assume a calibrated system and need mo
 
 One remedy estimates the motion that remains within the chosen part and corrects it during back projection. In six clinical datasets this reduced the artefacts of motion by 13 ± 6% and improved the sharpness of the vessels by 25 ± 12% [Schwemmer et al. 2013 (abstract), Abstract]. Only the abstract was available.
 
-For a rotational run, ask how many images remain after gating, not how many were taken.
+**To remember.** For a rotational run, ask how many images remain after gating, not how many were taken.
 
 ## 7. Preferences
 
@@ -382,7 +417,7 @@ The best-known preference in tomography is total variation (TV). It adds up the 
 
 The preference can also be a reference image of the same patient. One method first reconstructed an average image from all views of a time series, and then allowed each moment only few differences from it. It was tested on the images of one pig in a CT scanner [Chen et al. 2008, Abstract], which is far from two views of a beating coronary artery. Lecture 7 §7 returns to such references.
 
-For every reconstruction method, ask what its data term compares and what its preference favours. Where the data are silent, the preference alone determines the result.
+**To remember.** For every reconstruction method, ask what its data term compares and what its preference favours. Where the data are silent, the preference alone determines the result.
 
 ### An experiment with six discs
 
@@ -397,11 +432,13 @@ The effect of both terms can be tried on a simulated slice. It has 40 by 40 pixe
 |     8 |   10% |                    0.426 |     0.239 |                     0.159 |
 |    20 |   10% |                    0.272 |     0.214 |                     0.129 |
 
-The table and Figure 4 show three effects. Without noise, iteration removes most of the error of filtered back projection, and the preference adds less: with eight views the error falls from 0.039 to 0.029. With noise of 10%, the preference becomes more important, and the error falls from 0.239 to 0.159, by a third.Gain from the preference \| 8 views without noise: 0.039 to 0.029, or 26% less \| 8 views with 10% noise: 0.239 to 0.159, or 33% less The third effect concerns the number of views. With noise, additional views lower the error of the iteration only slowly, from 0.245 with four views to 0.214 with 20. Each row rests on a single random draw of the noise, so small differences between rows mean little.
+The table and Figure 4 show three effects. Without noise, iteration removes most of the error of filtered back projection, and the preference adds less: with eight views the error falls from 0.039 to 0.029. With noise of 10%, the preference becomes more important, and the error falls from 0.239 to 0.159, by a third. The third effect concerns the number of views. With noise, additional views lower the error of the iteration only slowly, from 0.245 with four views to 0.214 with 20. Each row rests on a single random draw of the noise, so small differences between rows mean little.
+
+> **Calculation.** Gain from the preference: 8 views without noise: 0.039 to 0.029, or 26% less; 8 views with 10% noise: 0.239 to 0.159, or 33% less
 
 **Figure 4.** Iteration removes most streaks, and a preference for few edges lowers the remaining error, above all when there is noise. The grey images show the true slice and the three reconstructions, and the coloured ones the size of their errors. *Try:* choose eight views and raise the noise from 0 to 10%. *Simplified:* a slice of 40 by 40 pixels with parallel rays over 180 degrees, with one fixed random draw of the noise. The object consists of uniform discs, which is exactly what this preference favours, so its advantage is probably larger than for real vessels.
 
-A preference helps most when the data are noisy and the object really has the preferred property. Before trusting an improvement, check whether the test object was made of what the method prefers.
+**To remember.** A preference helps most when the data are noisy and the object really has the preferred property. Before trusting an improvement, check whether the test object was made of what the method prefers.
 
 ### What a preference cannot decide
 
@@ -411,7 +448,7 @@ The same holds for the narrowing. If both views show a width of 1.2 mm, a prefer
 
 The trained methods of Lectures 4 and 7 replace the simple rule by a preference taken from examples. A network that has seen many coronary trees knows more about them than the rule of few edges, so it can select better. The logic stays the same: where the images are silent, the result shows what is usual among the examples and not what was measured in this patient. A narrowing is by nature a deviation from the usual.
 
-A preference selects among the volumes that fit the data, and does not measure anything. For each part of a reconstruction, ask whether the images or the preference determined it.
+**To remember.** A preference selects among the volumes that fit the data, and does not measure anything. For each part of a reconstruction, ask whether the images or the preference determined it.
 
 #### Optimality and matched back projection (research level)
 
@@ -429,7 +466,7 @@ is −1. Voxels that a condition such as non-negative values holds at its limit 
 
 **Stopping.** An iteration without a preference should end when the disagreement with the data has fallen to the level that noise and model errors explain, the $\epsilon$ above. Beyond this point it fits errors. If each of $m$ measured sums has independent noise with the standard deviation $\sigma$, the expected level is $\epsilon\approx\sigma\sqrt m$. Errors of the geometry raise this level, and they have to be estimated separately, for example from the mismatch of points that were not used for the correction (§3).
 
-If an iteration does not converge, test whether projection and back projection match before changing the step size. Stop when the disagreement with the data has reached the level of its known errors.
+**To remember.** If an iteration does not converge, test whether projection and back projection match before changing the step size. Stop when the disagreement with the data has reached the level of its known errors.
 
 ## 8. Summary
 
@@ -510,7 +547,7 @@ The rules on matching, depth error, false crossings, and the four pixels follow 
 
 The experiment with the discs is a small simulation. The descriptions of the methods without a numbered note are common knowledge of the field or our own summary.
 
-Trust the geometry of this lecture as a calculation, and treat its accuracies in patients as results of two small studies.
+**To remember.** Trust the geometry of this lecture as a calculation, and treat its accuracies in patients as results of two small studies.
 
 Table of evidence
 

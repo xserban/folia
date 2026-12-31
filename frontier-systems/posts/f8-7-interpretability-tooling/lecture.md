@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f8-7-interpretability-tooling/ · Version 0.13 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Grattafiori et al. 2024, Section 3.2 Model Architecture], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how the internal numbers of a language model are read and changed, what this costs on a large model, and what the results show. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (opens further details). Closed boxes contain formulas and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 3.1 §1 (the residual stream) and 4.2 §1 (matrices divided among accelerators), and it refers to 6.3 §7 (training against a monitor).*
+Text in square brackets, such as [Grattafiori et al. 2024, Section 3.2 Model Architecture], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how the internal numbers of a language model are read and changed, what this costs on a large model, and what the results show. This lecture builds on 3.1 §1 (the residual stream) and 4.2 §1 (matrices divided among accelerators), and it refers to 6.3 §7 (training against a monitor).*
 
 ## Introduction
 
@@ -14,8 +15,6 @@ This lecture explains the tools that read and change activations, from the simpl
 **Running examples.** The method is explained with sixteen short sentences about films and hotels, each with an activation of three numbers, so that every step can be followed by hand. Sentences and numbers are invented, and we chose them so that every test has a clear result. The costs are calculated for Llama 3.1 405B, a model with public weights, 126 layers, and 16,384 numbers for each token in each layer [Grattafiori et al. 2024, Section 3.2 Model Architecture].
 
 **Outline.** §1 reads one activation, tests the reading, and then changes the activation. §2 explains how activations are captured from a model that is divided among many accelerators, and §3 calculates their volume. §4 treats probes in real models, §5 sparse dictionaries, and §6 graphs, steering, and tools that describe an activation in words. §7 compares all of them with simple methods, and §8 lists programs.
-
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running examples.
 
 Lecture 8.5 treats probes as a part of safeguards, with the consequences of rare events, and Lecture 8.4 their use for uncertain answers.
 
@@ -43,7 +42,11 @@ Six sentences with labels are taken from a collection in which films happen to b
 | I loved this film.       | (3, 2, 0)  | I hated this hotel.     | (−3, −1, −2) |
 | The best film this year. | (5, 0, 2)  | A cold and noisy hotel. | (−4, 0, −1)  |
 
-The simplest method takes the mean of each group and subtracts one from the other. The means are (4, 1, 1) and (−4, −1, −1), and their difference has the direction (4, 1, 1).First probe, by the difference of the means \| Mean of the three sentences of praise: (4 + 3 + 5) ÷ 3 = 4, (1 + 2 + 0) ÷ 3 = 1, (1 + 0 + 2) ÷ 3 = 1 \| Mean of the three complaints: (−4, −1, −1) \| Difference: (8, 2, 2), or (4, 1, 1) after division by 2 \| Midpoint between the means: (0, 0, 0), so the threshold is 0 A sentence whose score is above 0 is classified as praise. For the new sentence “This film moved me.”, with the activation (4, 2, 0), the score is 18, which is correct.Score of a sentence with the first probe \| “This film moved me.” has the activation (4, 2, 0) \| 4 × 4 + 1 × 2 + 1 × 0 = 18, above 0: praise
+The simplest method takes the mean of each group and subtracts one from the other. The means are (4, 1, 1) and (−4, −1, −1), and their difference has the direction (4, 1, 1). A sentence whose score is above 0 is classified as praise. For the new sentence “This film moved me.”, with the activation (4, 2, 0), the score is 18, which is correct.
+
+> **Calculation.** First probe, by the difference of the means: Mean of the three sentences of praise: (4 + 3 + 5) ÷ 3 = 4, (1 + 2 + 0) ÷ 3 = 1, (1 + 0 + 2) ÷ 3 = 1; Mean of the three complaints: (−4, −1, −1); Difference: (8, 2, 2), or (4, 1, 1) after division by 2; Midpoint between the means: (0, 0, 0), so the threshold is 0
+
+> **Calculation.** Score of a sentence with the first probe: “This film moved me.” has the activation (4, 2, 0); 4 × 4 + 1 × 2 + 1 × 0 = 18, above 0: praise
 
 In practice the weights are usually fitted by logistic regression, which adjusts them step by step until the labels are predicted well, with a penalty that keeps them small. The result is of the same kind, one weight for each number. For these six sentences it finds almost the same direction.
 
@@ -66,19 +69,27 @@ Four new sentences resemble the training examples: praised films and criticised 
 | We left the film after ten minutes. | (3, −1, −2)  |   **9** |       **4** |      −3 |
 | The film has no plot.               | (4, −2, −1)  |  **13** |       **4** |      −3 |
 
-Scores above 0 mean praise, and wrong ones are bold. On the second kind, probe 1 is wrong in all four cases. We constructed the example to give this complete failure. In real data it can be partial, as §4 shows.The first probe on a sentence of another kind \| “We would return to this hotel.” has the activation (−3, 2, 1) \| 4 × (−3) + 1 × 2 + 1 × 1 = −9, below 0: complaint, which is wrong
+Scores above 0 mean praise, and wrong ones are bold. On the second kind, probe 1 is wrong in all four cases. We constructed the example to give this complete failure. In real data it can be partial, as §4 shows.
+
+> **Calculation.** The first probe on a sentence of another kind: “We would return to this hotel.” has the activation (−3, 2, 1); 4 × (−3) + 1 × 2 + 1 × 1 = −9, below 0: complaint, which is wrong
 
 The reason lies in the training sentences, in which topic and judgement always occurred together. The first of the three numbers separates films from hotels, and it is the largest. The probe has therefore learned mainly the topic. The score on sentences of the same kind, four out of four, could not show this.
 
-A simple baseline would have raised the suspicion. It counts for each word how often it occurred in praise and in complaints, and never sees an activation. In the column “Words alone” it is right and wrong in exactly the same cases as probe 1. Besides *film* (+3) and *hotel* (−3), only *the* and *this* contribute, with +1 each.The words alone \| Each word counts +1 for every training sentence of praise that contains it, and −1 for every complaint. A word that a sentence repeats counts once \| film: +3, hotel: −3, this: +2 − 1 = +1 \| “We would return to this hotel.”: this + hotel = 1 − 3 = −2: complaint, which is wrong A probe that does no better than the words alone has not shown that the activation contains more than these words.
+A simple baseline would have raised the suspicion. It counts for each word how often it occurred in praise and in complaints, and never sees an activation. In the column “Words alone” it is right and wrong in exactly the same cases as probe 1. Besides *film* (+3) and *hotel* (−3), only *the* and *this* contribute, with +1 each. A probe that does no better than the words alone has not shown that the activation contains more than these words.
 
-The remedy is a training set in which both topics occur with both judgements. We take “The film was wonderful.” and “The hotel was dirty.” from above, and add “The hotel was lovely.” with (−4, 1, 2) and “The film was dull.” with (5, −1, −2). The means now differ in the direction (0, 1, 1).Second probe, from four matched sentences \| Praise, (4, 1, 1) and (−4, 1, 2): mean (0, 1, 1.5) \| Complaint, (−5, −2, 0) and (5, −1, −2): mean (0, −1.5, −1) \| Difference: (0, 2.5, 2.5), or (0, 1, 1) after division by 2.5 \| Midpoint: (0, −0.25, 0.25), with the score −0.25 + 0.25 = 0, so the threshold is 0 Probe 2 ignores the topic and is right for all eight new sentences. The words alone, counted in the same four sentences, give 0 for all eight, because *film* and *hotel* now cancel out and no word of judgement occurs again. Here the activation supplies something that a count over these four sentences does not. The comparison favours the activation, however, since a count over thousands of sentences would also learn words such as *kind*.
+> **Calculation.** The words alone: Each word counts +1 for every training sentence of praise that contains it, and −1 for every complaint. A word that a sentence repeats counts once; film: +3, hotel: −3, this: +2 − 1 = +1; “We would return to this hotel.”: this + hotel = 1 − 3 = −2: complaint, which is wrong
+
+The remedy is a training set in which both topics occur with both judgements. We take “The film was wonderful.” and “The hotel was dirty.” from above, and add “The hotel was lovely.” with (−4, 1, 2) and “The film was dull.” with (5, −1, −2). The means now differ in the direction (0, 1, 1). Probe 2 ignores the topic and is right for all eight new sentences. The words alone, counted in the same four sentences, give 0 for all eight, because *film* and *hotel* now cancel out and no word of judgement occurs again. Here the activation supplies something that a count over these four sentences does not. The comparison favours the activation, however, since a count over thousands of sentences would also learn words such as *kind*.
+
+> **Calculation.** Second probe, from four matched sentences: Praise, (4, 1, 1) and (−4, 1, 2): mean (0, 1, 1.5); Complaint, (−5, −2, 0) and (5, −1, −2): mean (0, −1.5, −1); Difference: (0, 2.5, 2.5), or (0, 1, 1) after division by 2.5; Midpoint: (0, −0.25, 0.25), with the score −0.25 + 0.25 = 0, so the threshold is 0
 
 **Figure 1.** The eight new sentences with the boundary of probe 1. It separates films from hotels, so that the four sentences of the other kind lie on the wrong side. *Try:* select probe 2, whose boundary separates praise from complaints. Then move the sentence about the hotel in either direction and compare what the model writes. *Simplified:* the second and third number of the activation are added, so that the three numbers fit on a plane. The two changes concern one sentence and do not reveal the rule of the model.
 
-Figure 1 shows both boundaries. Papers usually summarise such a result by the AUROC, the share of pairs of one positive and one negative example in which the positive one has the higher score. Pure chance gives 0.5. Probe 1 reaches 1 on the first four sentences, 0 on the other four, and 0.75 on all eight together.AUROC of the first probe on all eight test sentences \| Scores of the praise: 18, 15, −9, −14. Scores of the complaints: −18, −15, 9, 13 \| Pairs in which the praise is higher: 4 + 4 + 2 + 2 = 12 of 16 \| 12 ÷ 16 = 0.75 An average over mixed test data can thus conceal that a probe fails completely on one kind.
+Figure 1 shows both boundaries. Papers usually summarise such a result by the AUROC, the share of pairs of one positive and one negative example in which the positive one has the higher score. Pure chance gives 0.5. Probe 1 reaches 1 on the first four sentences, 0 on the other four, and 0.75 on all eight together. An average over mixed test data can thus conceal that a probe fails completely on one kind.
 
-Test a probe on examples in which the obvious companion of the property is reversed, and report what the words alone achieve on the same data.
+> **Calculation.** AUROC of the first probe on all eight test sentences: Scores of the praise: 18, 15, −9, −14. Scores of the complaints: −18, −15, 9, 13; Pairs in which the praise is higher: 4 + 4 + 2 + 2 = 12 of 16; 12 ÷ 16 = 0.75
+
+**To remember.** Test a probe on examples in which the obvious companion of the property is reversed, and report what the words alone achieve on the same data.
 
 ### Changing the activation
 
@@ -92,13 +103,19 @@ For “We would return to this hotel.” the activation is (−3, 2, 1), and the
 | along the judgement, size 4.2 | (−3, −1, −2) | hotel                             | **bad**      |
 | along the topic, size 4.2     | (1.2, 2, 1)  | film                              | good         |
 
-Both changes have the same size.Two changes of the same size \| Along the judgement: 3 subtracted from two numbers, length √(9 + 9) = 4.2 \| Along the topic: 4.2 added to the first number Only the first one changes the output. The topic can be read from the activation without error, but this model does not use it for the word that we observe.
+Both changes have the same size. Only the first one changes the output. The topic can be read from the activation without error, but this model does not use it for the word that we observe.
+
+> **Calculation.** Two changes of the same size: Along the judgement: 3 subtracted from two numbers, length √(9 + 9) = 4.2; Along the topic: 4.2 added to the first number
 
 In our example the rest of the model is simple, and we chose it ourselves: it writes “good” if the sum of the second and third number is above 0, and otherwise “bad”. Nobody knows this rule in a real model. The experiment does not reveal it. It shows, for this sentence, that the output depends on the direction of the judgement and does not react to a change of the topic.
 
-Two variants are common. *Removing* a direction, also called ablation, subtracts from the activation its part along this direction, so that a probe on it reads nothing any more. For our sentence this gives (−3, 0.5, −0.5), for which the sum is 0, exactly at the limit, so that the model writes “bad”.Removing the direction (0, 1, 1) from (−3, 2, 1) \| Part along the direction: (2 + 1) ÷ (1 + 1) = 1.5 \| (−3, 2 − 1.5, 1 − 1.5) = (−3, 0.5, −0.5) \| Sum of the second and third number: 0 *Activation patching* replaces the activation by that of another sentence. In both cases a control is needed: changes of the same size in several random directions. If these alter the output equally often, the effect is due to the size of the disturbance and not to the direction. With only three numbers this control is weak, since a quarter of all random directions of size 4.2 would also change our output.Random changes of size 4.2 on (−3, 2, 1) \| The sum of the second and third number has to fall by 3, so the change needs a part of at least 3 ÷ √2 = 2.1 against the direction (0, 1, 1) \| 2.1 is half of 4.2, so the angle to this opposite direction is at most 60° \| Share of all directions within 60°: (1 − 0.5) ÷ 2 = 25% In a vector of thousands of numbers, a random direction has almost no part along a given one.
+Two variants are common. *Removing* a direction, also called ablation, subtracts from the activation its part along this direction, so that a probe on it reads nothing any more. For our sentence this gives (−3, 0.5, −0.5), for which the sum is 0, exactly at the limit, so that the model writes “bad”. *Activation patching* replaces the activation by that of another sentence. In both cases a control is needed: changes of the same size in several random directions. If these alter the output equally often, the effect is due to the size of the disturbance and not to the direction. With only three numbers this control is weak, since a quarter of all random directions of size 4.2 would also change our output. In a vector of thousands of numbers, a random direction has almost no part along a given one.
 
-A score shows that information is present. Only a change of the activation, compared with other changes of the same size, shows that the model uses it.
+> **Calculation.** Removing the direction (0, 1, 1) from (−3, 2, 1): Part along the direction: (2 + 1) ÷ (1 + 1) = 1.5; (−3, 2 − 1.5, 1 − 1.5) = (−3, 0.5, −0.5); Sum of the second and third number: 0
+
+> **Calculation.** Random changes of size 4.2 on (−3, 2, 1): The sum of the second and third number has to fall by 3, so the change needs a part of at least 3 ÷ √2 = 2.1 against the direction (0, 1, 1); 2.1 is half of 4.2, so the angle to this opposite direction is at most 60°; Share of all directions within 60°: (1 − 0.5) ÷ 2 = 25%
+
+**To remember.** A score shows that information is present. Only a change of the activation, compared with other changes of the same size, shows that the model uses it.
 
 ### Three kinds of claim
 
@@ -112,7 +129,7 @@ The example separates three statements that are often confused. The division is 
 
 The refusal of harmful requests is a published case in which activations were changed. In 13 open chat models with up to 72 billion parameters, Arditi et al. took the difference between the mean activations of harmful and harmless instructions. Without this direction, removed at all layers, the models no longer refused harmful instructions, and with it added they refused harmless ones [Arditi et al. 2024, Abstract]. The result also shows a risk. Whoever can change the activations or weights of a model can remove a safeguard, so access to them requires protection (see Lecture 9.6).
 
-State which of the three claims a result supports. “The model knows” or “the model decides” says more than a probe can show.
+**To remember.** State which of the three claims a result supports. “The model knows” or “the model decides” says more than a probe can show.
 
 ## 2. Capturing activations from a large model
 
@@ -130,7 +147,7 @@ The danger lies in the silence of the fault. A part of a vector is still a vecto
 
 The remedy is the comparison with a reference (see Lecture 1.5 §3). The same text is run on one device and on several, with a small model of the same architecture, and the captured vectors are compared. Small differences remain. The documentation of nnsight states relative differences of about 1 in 1,000 in BF16, which grow with the depth [nnsight documentation, tensor parallelism, What is not supported].
 
-Before trusting a captured vector, compare it with that of an undivided small model, and repeat the comparison after every update of the engine.
+**To remember.** Before trusting a captured vector, compare it with that of an undivided small model, and repeat the comparison after every update of the engine.
 
 Six faults that cause no error message
 
@@ -143,7 +160,7 @@ Six faults that cause no error message
 
 Faults 3 and 4 look the same on any number of accelerators. They are found only by comparing the engine with the training library, and fault 5 only while other requests run at the same time.
 
-A test of a capture program needs several accelerators, several simultaneous requests, and a second program as the reference.
+**To remember.** A test of a capture program needs several accelerators, several simultaneous requests, and a second program as the reference.
 
 ### Capture inside a serving engine
 
@@ -155,7 +172,7 @@ Wang et al., the authors of NNceptor, a system for the second solution, compared
 
 The rows describe different models, engines, and baselines and do not rank the systems. The percentages of the first row are calculated by us from the tokens per second. The rows agree in one respect: in large models a few places prepared in advance cost little, whereas reading everything through a general tool can cost most of the throughput.
 
-Decide before the engine starts which layer is to be read. The arithmetic of a probe is negligible, whereas an interruption of the engine is not.
+**To remember.** Decide before the engine starts which layer is to be read. The arithmetic of a probe is negligible, whereas an interruption of the engine is not.
 
 Activations that a serving system never computes, or computes elsewhere
 
@@ -167,7 +184,7 @@ Three features of serving systems change where activations arise.
 
 Goodfire reports that its engine carries the scores through all three [Training and Deploying Production Cyber Monitors on Kimi K3, Inference optimizations].
 
-A probe with a memory needs its intermediate result wherever the engine reuses, transfers, or rejects tokens.
+**To remember.** A probe with a memory needs its intermediate result wherever the engine reuses, transfers, or rejects tokens.
 
 ## 3. Volume and time
 
@@ -179,27 +196,39 @@ Training a probe or a dictionary requires activations of many texts, often more 
 
 The calculation is short: the width of the model, times the bytes of one number, times the number of layers read.
 
-For Llama 3.1 405B in BF16, one layer yields 33 kB for each token, and all 126 layers yield 4.13 MB.Bytes for each token of Llama 3.1 405B \| One layer: 16,384 numbers × 2 bytes = 32,768 bytes, or 33 kB \| All 126 layers: 126 × 32,768 = 4.13 MB \| Against 4 bytes for the token itself: 8,192 times as much for one layer A probe is to be trained on 100,000 texts of 1,000 tokens each, or 100 million tokens. The volume depends on what is kept:Volume of 100 million tokens in 100,000 texts \| One layer, every token: 100 million × 33 kB = 3.3 TB \| All layers, every token: 126 × 3.28 TB = 413 TB \| One layer, one vector for each text: 100,000 × 33 kB = 3.3 GB \| All layers, one vector for each text: 413 GB
+For Llama 3.1 405B in BF16, one layer yields 33 kB for each token, and all 126 layers yield 4.13 MB. A probe is to be trained on 100,000 texts of 1,000 tokens each, or 100 million tokens. The volume depends on what is kept:
+
+> **Calculation.** Bytes for each token of Llama 3.1 405B: One layer: 16,384 numbers × 2 bytes = 32,768 bytes, or 33 kB; All 126 layers: 126 × 32,768 = 4.13 MB; Against 4 bytes for the token itself: 8,192 times as much for one layer
+
+> **Calculation.** Volume of 100 million tokens in 100,000 texts: One layer, every token: 100 million × 33 kB = 3.3 TB; All layers, every token: 126 × 3.28 TB = 413 TB; One layer, one vector for each text: 100,000 × 33 kB = 3.3 GB; All layers, one vector for each text: 413 GB
 
 | Kept                                                   | One layer | All 126 layers |
 |:-------------------------------------------------------|----------:|---------------:|
 | Every token                                            |    3.3 TB |         413 TB |
 | One vector for each text (the last token, or the mean) |    3.3 GB |         413 GB |
 
-The second row is sufficient for a probe that judges whole texts. A monitor that has to judge while the text is being produced needs the first. Dictionaries (§5) are trained on billions of tokens, and their volumes are correspondingly larger. For Gemma Scope, a set of public dictionaries, Google DeepMind stored 8 billion activations for each place that was read, about 100 TiB for one layer of Gemma 2 9B [Lieberum et al. 2024, Section 3.3 Infrastructure, ‘Disk storage’]. The formula gives the same, with four bytes for each number.Volume of Gemma Scope for one layer of Gemma 2 9B \| 8 billion tokens × 3,584 numbers × 4 bytes = 115 TB, or 104 TiB Goodfire recorded one layer of Kimi K2 Thinking, a model with a trillion parameters, for 3 billion tokens, about 33 TB after compression [Interpretability Infrastructure at Frontier Scale: Harvestin, Why use an inference server?].
+The second row is sufficient for a probe that judges whole texts. A monitor that has to judge while the text is being produced needs the first. Dictionaries (§5) are trained on billions of tokens, and their volumes are correspondingly larger. For Gemma Scope, a set of public dictionaries, Google DeepMind stored 8 billion activations for each place that was read, about 100 TiB for one layer of Gemma 2 9B [Lieberum et al. 2024, Section 3.3 Infrastructure, ‘Disk storage’]. The formula gives the same, with four bytes for each number. Goodfire recorded one layer of Kimi K2 Thinking, a model with a trillion parameters, for 3 billion tokens, about 33 TB after compression [Interpretability Infrastructure at Frontier Scale: Harvestin, Why use an inference server?].
 
-Width × bytes for each number × layers gives the volume of one token. Decide first whether every token is needed.
+> **Calculation.** Volume of Gemma Scope for one layer of Gemma 2 9B: 8 billion tokens × 3,584 numbers × 4 bytes = 115 TB, or 104 TiB
+
+**To remember.** Width × bytes for each number × layers gives the volume of one token. Decide first whether every token is needed.
 
 ### Store or compute again
 
 How long does it take to obtain the activations of the 100 million tokens? We assume 16 H100 GPUs that achieve 40% of their peak, and one disk system that writes and reads 1 GiB a second. Neither rate was measured for this purpose. The 40% are close to the utilisation reported for the training of this model (see Lecture 1.1 §6). For comparison, up to eight H100 GPUs read prompts with this model in FP8 at about 7,000 tokens a second [Wang et al. 2026p, Figure 6] in the measurements for NNceptor, at least about 1.8 times our value for each GPU. The disk rate is a low, round number. We chose it because the limit between storing and computing again then lies at a few layers and can be followed easily. Faster systems follow below.
 
-- **Running the model** takes 3.6 hours, for one layer as for all.Time to run the model over 100 million tokens \| Work for each token: 2 × 405 billion = 810 billion FLOPs \| 16 GPUs at 40% of 989 TFLOP/s: 6.33 PFLOP/s \| 6.33 PFLOP/s ÷ 810 billion = 7,800 tokens per second \| 100 million ÷ 7,800 = about 12,800 seconds, or 3.6 hours
-- **Writing or reading** takes 0.85 hours for one layer and 107 hours, or four and a half days, for all layers.Time to write or read once at 1 GiB/s \| One layer: 3.28 TB ÷ 1.07 GB/s = 3,052 seconds, or 0.85 hours \| All layers: 126 times as long, 107 hours, or 4.5 days
+- **Running the model** takes 3.6 hours, for one layer as for all. [Calculation: Time to run the model over 100 million tokens: Work for each token: 2 × 405 billion = 810 billion FLOPs; 16 GPUs at 40% of 989 TFLOP/s: 6.33 PFLOP/s; 6.33 PFLOP/s ÷ 810 billion = 7,800 tokens per second; 100 million ÷ 7,800 = about 12,800 seconds, or 3.6 hours]
+- **Writing or reading** takes 0.85 hours for one layer and 107 hours, or four and a half days, for all layers. [Calculation: Time to write or read once at 1 GiB/s: One layer: 3.28 TB ÷ 1.07 GB/s = 3,052 seconds, or 0.85 hours; All layers: 126 times as long, 107 hours, or 4.5 days]
 
-For one layer that is used twice, storing takes 6.1 hours in total and running the model twice 7.1. With ten uses it is 13 hours against 36.Storing one layer for several uses, in hours \| Two uses, stored: 3.55 + 0.85 for writing + 2 × 0.85 for reading = 6.1 \| Two uses, computed again: 2 × 3.55 = 7.1 \| Ten uses: 12.9 against 35.5 With a single use, storing never pays, because the model has to run once in any case. For all layers, a single reading takes thirty times as long as a new run, so storing on this disk system does not pay at any number of uses.
+For one layer that is used twice, storing takes 6.1 hours in total and running the model twice 7.1. With ten uses it is 13 hours against 36. With a single use, storing never pays, because the model has to run once in any case. For all layers, a single reading takes thirty times as long as a new run, so storing on this disk system does not pay at any number of uses.
 
-Between the two cases lies a limit. With 1 GiB/s, one reading takes as long as one run at about four layers.Number of layers for which one read is as fast as one run \| Tokens per second from disk, one layer: 1.07 billion ÷ 32,768 = 32,768 \| 32,768 ÷ 7,800 = 4.2 layers Figure 2 shows it. A faster storage system moves the limit upwards, and more GPUs move it downwards. With 20 GB/s for our 16 GPUs, the rate that a job on 4,096 GPUs receives in the example of Lecture 5.2, the limit is 78 layers. From 30 GiB/s on, all 126 layers are read as fast as the model runs, and local disks with 3.6 GB/s for each GPU, the value with which Lecture 7.2 calculates, would exceed this rate.Storage rate at which all layers are read as fast as the model runs \| 7,800 tokens per second × 4.13 MB = 32 GB/s, or 30 GiB/s \| With 20 GB/s: 126 × 20 ÷ 32.3 = 78 layers \| Local disks of 16 GPUs: 16 × 3.6 GB/s = 58 GB/s The time would then speak for storing all layers with many uses, and the space of 413 TB would be the obstacle.
+> **Calculation.** Storing one layer for several uses, in hours: Two uses, stored: 3.55 + 0.85 for writing + 2 × 0.85 for reading = 6.1; Two uses, computed again: 2 × 3.55 = 7.1; Ten uses: 12.9 against 35.5
+
+Between the two cases lies a limit. With 1 GiB/s, one reading takes as long as one run at about four layers. Figure 2 shows it. A faster storage system moves the limit upwards, and more GPUs move it downwards. With 20 GB/s for our 16 GPUs, the rate that a job on 4,096 GPUs receives in the example of Lecture 5.2, the limit is 78 layers. From 30 GiB/s on, all 126 layers are read as fast as the model runs, and local disks with 3.6 GB/s for each GPU, the value with which Lecture 7.2 calculates, would exceed this rate. The time would then speak for storing all layers with many uses, and the space of 413 TB would be the obstacle.
+
+> **Calculation.** Number of layers for which one read is as fast as one run: Tokens per second from disk, one layer: 1.07 billion ÷ 32,768 = 32,768; 32,768 ÷ 7,800 = 4.2 layers
+
+> **Calculation.** Storage rate at which all layers are read as fast as the model runs: 7,800 tokens per second × 4.13 MB = 32 GB/s, or 30 GiB/s; With 20 GB/s: 126 × 20 ÷ 32.3 = 78 layers; Local disks of 16 GPUs: 16 × 3.6 GB/s = 58 GB/s
 
 **Figure 2.** Tokens per second that reach the training of a probe, against the number of layers that are read. Running the model again has the same speed for any number of layers, whereas stored activations become slower with every layer. The crossing depends on the disk: at first it is set to 1 GiB/s, and from about 30 GiB/s on, one reading of all layers is as fast as one run. *Try:* change the number of uses, and then the speed of the disk. *Simplified:* the assumed rates of the text, no compression, no prices, and a full run of the model even if only an early layer is read.
 
@@ -207,7 +236,7 @@ Two laboratories have published opposite advice. The Gemini team at Google DeepM
 
 Time is not the only criterion. The authors of Gemma Scope found that storing for 10 to 100 days is typically at least ten times cheaper than one additional run [Lieberum et al. 2024, Section 3.3 Infrastructure, ‘Disk storage’].
 
-Calculate the limit from the speeds of model and storage. Store well below it if the activations are used several times, and otherwise run the model again. With few uses the limit is lower. Then compare the prices, which can reverse the choice.
+**To remember.** Calculate the limit from the speeds of model and storage. Store well below it if the activations are used several times, and otherwise run the model again. With few uses the limit is lower. Then compare the prices, which can reverse the choice.
 
 The rule as a formula
 
@@ -221,7 +250,7 @@ k \< (d ÷ r) × (u − 1) ÷ (u + 1)
 
 In the example d ÷ r is 4.2. With two uses the limit is a third of it, 1.4 layers, with three uses half of it, 2.1, and with very many uses it approaches 4.2. Several probes that are trained side by side on the same reading count as one use. If storage grows with the number of GPUs, the limit is far higher: with 1 GiB a second for each GPU it is 16 times 4.2, or 67 of the 126 layers. With 30 GiB/s in total, d ÷ r is 126, and the number of uses alone sets the limit.
 
-The limit is the ratio of the two speeds, reduced by the first run and the writing.
+**To remember.** The limit is the ratio of the two speeds, reduced by the first run and the writing.
 
 ## 4. Probes in practice
 
@@ -245,7 +274,7 @@ A removal without effect therefore counts against a direction only at a layer wh
 
 In real models no depth is best for all properties. For GPT-4o, Tillman and Mossing found about 75% of the depth [Tillman and Mossing 2025, Section 4.3 Optimizing the monitoring methods] suitable. For recognising deception in Llama 3.3 70B, Goldowsky-Dill et al. chose layer 22 of 80 [Goldowsky-Dill et al. 2025, Section 3.1 Building Deception Probes]. Two layers further, the probe found almost none of the cases in two of their tests [Goldowsky-Dill et al. 2025, Section 4.1 Probe trained on the Instructed-Pairs dataset, ‘4.1.1 Summary of Performance’] at the chosen threshold, although it still separated deceptive from honest answers reasonably well.
 
-Try all layers on matched data, and test the neighbours of the best one at the threshold that will be used.
+**To remember.** Try all layers on matched data, and test the neighbours of the best one at the threshold that will be used.
 
 ### Many tokens, one score
 
@@ -263,7 +292,7 @@ In a mean over a very long text, a short harmful passage disappears. The highest
 
 Over all data sets of the test, with the weights of the study, the judge had the lowest error, 2.0% [Kramár et al. 2026, Table 3] against 2.4% [Kramár et al. 2026, Table 3] for the probe trained on long texts and 2.6% [Kramár et al. 2026, Table 3] for the selected one. It also missed fewer attacks that extend over several turns, 14% against 29% and 26%. If misses count a fifth as much, the selected probe is ahead, with 0.9% [Kramár et al. 2026, Table 9] against 1.3% [Kramár et al. 2026, Table 9]. The authors call their best probes comparable with the judge, at a fraction of its cost [Kramár et al. 2026, Section 1 Introduction].
 
-The rule for combining tokens is a part of the probe. Test it at the lengths that will occur in service.
+**To remember.** The rule for combining tokens is a part of the probe. Test it at the lengths that will occur in service.
 
 An attention probe that keeps only two numbers
 
@@ -275,7 +304,7 @@ new A = A + (e^s ÷ new Z) × (v − A)
 
 Multiplying the second line by the new Z gives Z × A + e^s × v, which is the sum of all weighted values so far. The result is therefore exact at any length. In practice the logarithm of Z is stored, since e^s can become too large for the number format.
 
-A probe with learned weights can follow a text of any length with a fixed, very small memory.
+**To remember.** A probe with learned weights can follow a text of any length with a fixed, very small memory.
 
 ### What probes have learned by mistake
 
@@ -285,11 +314,13 @@ A second kind of failure arises later. A probe belongs to the weights on which i
 
 Finally, a probe can lose its value if its score becomes a training signal. The model may then learn to keep the behaviour and to hide it from the probe. Lecture 6.3 §7 describes this effect for monitors of the reasoning.
 
-A probe is valid for one version of a model, one kind of text, and one use. Each change requires a new test.
+**To remember.** A probe is valid for one version of a model, one kind of text, and one use. Each change requires a new test.
 
 ### Probes in service and on trial
 
-The arithmetic of a linear probe is negligible, one part in 25 million of the work of the 405B model.Work of a linear probe on one layer \| 2 × 16,384 = 32,768 FLOPs for each token \| 810 billion ÷ 32,768: one part in 25 million of the work of the model Four companies describe probes, not all of them linear. Google DeepMind places a small network [Kramár et al. 2026, Section 3.1 Baseline Probe Architectures, ‘3.1.4 Attention Probes’] before the learned weights, and OpenAI combines the two as well [Training activation classifiers for safety and alignment, Architecture]. OpenAI [Training activation classifiers for safety and alignment, Introduction] states that its probes are in service, and Goodfire that it deployed its own on a production inference stack [Training and Deploying Production Cyber Monitors on Kimi K3, Introduction]. Google DeepMind states that its study informed such a use [Kramár et al. 2026, Section 1 Introduction], and Anthropic reports a trial on real traffic [Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers] without effect on the answers. The probe for deception described above was only studied. Lecture 8.5 treats the probes of these four companies as a stage of a safeguard, with results where the companies state them. Here the training matters:
+The arithmetic of a linear probe is negligible, one part in 25 million of the work of the 405B model. Four companies describe probes, not all of them linear. Google DeepMind places a small network [Kramár et al. 2026, Section 3.1 Baseline Probe Architectures, ‘3.1.4 Attention Probes’] before the learned weights, and OpenAI combines the two as well [Training activation classifiers for safety and alignment, Architecture]. OpenAI [Training activation classifiers for safety and alignment, Introduction] states that its probes are in service, and Goodfire that it deployed its own on a production inference stack [Training and Deploying Production Cyber Monitors on Kimi K3, Introduction]. Google DeepMind states that its study informed such a use [Kramár et al. 2026, Section 1 Introduction], and Anthropic reports a trial on real traffic [Cunningham et al. 2026 (Constitutional Classifiers++), Section 6 Production-Grade Constitutional Classifiers] without effect on the answers. The probe for deception described above was only studied. Lecture 8.5 treats the probes of these four companies as a stage of a safeguard, with results where the companies state them. Here the training matters:
+
+> **Calculation.** Work of a linear probe on one layer: 2 × 16,384 = 32,768 FLOPs for each token; 810 billion ÷ 32,768: one part in 25 million of the work of the model
 
 | Company                                                                      | Read                                                                                                                | Training                                                                                                                                                                                                                                                                         | Stated limit                                                                                                                                                  |
 |:-----------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -300,7 +331,7 @@ The arithmetic of a linear probe is negligible, one part in 25 million of the wo
 
 All four combine the probe with other checks. A low score ends the examination at this stage, and in Google’s study a very high one does too, since only uncertain cases are passed on [Kramár et al. 2026, Section 5.2 Cascading Classifiers]. An adaptive attack, named in the table, is one whose author observes the safeguard and changes the request accordingly (see Lecture 8.5 §6). The probes of OpenAI complement other safeguards and do not replace them [Training activation classifiers for safety and alignment, Training activation classifiers for safety and alignment]. Rare events are one reason, since even a small false-positive rate then produces mostly false alarms.
 
-For a probe in service, ask on which texts it was trained, who gave the labels, and which check follows it.
+**To remember.** For a probe in service, ask on which texts it was trained, who gave the labels, and which check follows it.
 
 ## 5. Sparse dictionaries
 
@@ -312,7 +343,9 @@ A probe answers one question that was fixed in advance. Somebody who does not kn
 
 The single numbers of an activation rarely stand for one property each. In our example, the judgement is distributed over two of them. The assumption behind dictionaries is that a model represents many properties as directions, of which only a few are active at a time.
 
-A dictionary for the invented model could have four entries: film (1, 0, 0), hotel (−1, 0, 0), praise (0, 1, 1), and complaint (0, −1, −1). The activation of “We would return to this hotel.”, (−3, 2, 1), then becomes 3 × hotel + 1.5 × praise. This gives (−3, 1.5, 1.5), which explains 96% of the activation, measured by its squared length.The small dictionary on (−3, 2, 1) \| 3 × hotel + 1.5 × praise = 3 × (−1, 0, 0) + 1.5 × (0, 1, 1) = (−3, 1.5, 1.5) \| Error: (0, 0.5, −0.5), with the squared length 0.5. Squared length of the activation: 14 \| Share explained: 1 − 0.5 ÷ 14 = 96% Two of four entries are used, and a small error remains.
+A dictionary for the invented model could have four entries: film (1, 0, 0), hotel (−1, 0, 0), praise (0, 1, 1), and complaint (0, −1, −1). The activation of “We would return to this hotel.”, (−3, 2, 1), then becomes 3 × hotel + 1.5 × praise. This gives (−3, 1.5, 1.5), which explains 96% of the activation, measured by its squared length. Two of four entries are used, and a small error remains.
+
+> **Calculation.** The small dictionary on (−3, 2, 1): 3 × hotel + 1.5 × praise = 3 × (−1, 0, 0) + 1.5 × (0, 1, 1) = (−3, 1.5, 1.5); Error: (0, 0.5, −0.5), with the squared length 0.5. Squared length of the activation: 14; Share explained: 1 − 0.5 ÷ 14 = 96%
 
 A sparse autoencoder (SAE) learns such entries from examples. One matrix calculates how strongly each entry is active, a rule sets all but a few to zero, and a second matrix, whose columns are the entries, adds them up again. The training minimises the difference between the activation and its reconstruction. No labels are needed. Afterwards, each entry is given a description, today usually by a language model that sees the texts for which the entry is most active.
 
@@ -320,13 +353,17 @@ Two related forms occur in §6 and §7. A transcoder is trained to predict the *
 
 Two examples show what has been found. Templeton et al. at Anthropic trained dictionaries with up to 34 million entries on one layer of Claude 3 Sonnet, and one entry is active for descriptions of the Golden Gate Bridge [Templeton et al. 2024, scaling monosemanticity, ¶37]. The Qwen team selected, by means of 4,000 labelled texts [Deng et al. 2026b, Section 5.1 SAE-Based Toxicity Classifier, ‘5.1.1 Toxic Feature Discovery’] for each language, a few entries that are active mainly for toxic texts. Used as a classifier without further training, they reached at the best layer an F1 score above 0.90 on English texts [Deng et al. 2026b, Figure 8], the harmonic mean of precision and recall, with models of 1.7 and 8 billion parameters.
 
-A dictionary proposes properties. Whether an entry means what its description says, and whether the model uses it, has to be tested as for a probe.
+**To remember.** A dictionary proposes properties. Whether an entry means what its description says, and whether the model uses it, has to be tested as for a probe.
 
 ### Size and cost
 
-The dictionary is much longer than the activation, often 16 or 32 times. With 32 times, one dictionary for the 405B model has about 524,000 entries and 17.2 billion parameters. A set for all 126 layers has 5.3 times as many parameters as the model.Size of one dictionary for the running example \| Entries: 32 × 16,384 = 524,288 \| Two matrices: 2 × 16,384 × 524,288 = 17.2 billion parameters \| 126 layers: 2.16 trillion, or 5.3 times the 405 billion of the model
+The dictionary is much longer than the activation, often 16 or 32 times. With 32 times, one dictionary for the 405B model has about 524,000 entries and 17.2 billion parameters. A set for all 126 layers has 5.3 times as many parameters as the model.
 
-Training on 8 billion tokens, a number in the range of Gemma Scope, requires the following work:Work for 8 billion tokens, in H100 hours at 40% of the peak \| Running the model once: 810 billion × 8 billion = 6.5 × 10²¹ FLOPs, or 4,550 hours \| Training one dictionary: 10 × 16,384 × 524,288 × 8 billion = 6.9 × 10²⁰ FLOPs, or 480 hours \| 126 dictionaries: about 61,000 hours
+> **Calculation.** Size of one dictionary for the running example: Entries: 32 × 16,384 = 524,288; Two matrices: 2 × 16,384 × 524,288 = 17.2 billion parameters; 126 layers: 2.16 trillion, or 5.3 times the 405 billion of the model
+
+Training on 8 billion tokens, a number in the range of Gemma Scope, requires the following work:
+
+> **Calculation.** Work for 8 billion tokens, in H100 hours at 40% of the peak: Running the model once: 810 billion × 8 billion = 6.5 × 10²¹ FLOPs, or 4,550 hours; Training one dictionary: 10 × 16,384 × 524,288 × 8 billion = 6.9 × 10²⁰ FLOPs, or 480 hours; 126 dictionaries: about 61,000 hours
 
 | Work                                            | H100 hours |
 |:------------------------------------------------|-----------:|
@@ -346,7 +383,7 @@ Memory, work, and how the numbers arise
 
 *Relation to the model.* With e the ratio of entries to width, a set for all layers has about e ÷ 6 times the parameters of a dense model whose feed-forward network is four times as wide as the model.
 
-From about six times the width on, a set of dictionaries for all layers is larger than the model that it describes.
+**To remember.** From about six times the width on, a set of dictionaries for all layers is larger than the model that it describes.
 
 ### Four known faults
 
@@ -358,7 +395,7 @@ From about six times the width on, a set of dictionaries for all layers is large
 
 **Different lists.** Paulo and Belrose trained the same dictionary twice, with different random starts. With 131,000 entries on one feed-forward network of Llama 3 8B, only 30% of the entries agreed [Paulo and Belrose 2025, Abstract]. With an older rule for sparsity, the agreement was greater [Paulo and Belrose 2025, Abstract]. They call the result a useful decomposition rather than a complete and universal list [Paulo and Belrose 2025, Abstract].
 
-Ask of every dictionary: how many entries are dead, what is lost when the model runs on the reconstruction, and compared with what.
+**To remember.** Ask of every dictionary: how many entries are dead, what is lost when the model runs on the reconstruction, and compared with what.
 
 ## 6. Graphs, steering, and descriptions in words
 
@@ -380,7 +417,7 @@ The authors describe three limits themselves (Ameisen et al. 2025, circuit traci
 - The effects of a change in the replacement and in the real model are “reasonably similar” one layer later, but the deviations accumulate over the layers [Ameisen et al. 2025, circuit tracing, ¶164]. For the direction of the effects the damage is gradual, for their size it can be “catastrophically detrimental” [Ameisen et al. 2025, circuit tracing, ¶164].
 - The graph does not explain why attention connected two words. In many cases this makes it essentially useless [Ameisen et al. 2025, circuit tracing, ¶171].
 
-A graph supplies hypotheses about one prompt. The evidence is the change in the real model.
+**To remember.** A graph supplies hypotheses about one prompt. The evidence is the change in the real model.
 
 ### Steering
 
@@ -390,7 +427,7 @@ The difficulty lies in the strength. A weak push has no effect, and a strong one
 
 A prompt is the natural competitor, since it also changes the behaviour without training. §7 compares both.
 
-Steering is a good test of a cause. As a control, it has to be compared with a prompt, including what else it changes.
+**To remember.** Steering is a good test of a cause. As a control, it has to be compared with a prompt, including what else it changes.
 
 ### Descriptions in words
 
@@ -403,7 +440,7 @@ The second design requires two full language models in training, and several hun
 
 Descriptions can be fluent and wrong. Those of Anthropic’s tool are typically right about the subject, but can contain details about the text that are demonstrably false [Natural Language Autoencoders Produce Unsupervised Explanati, ¶8], such as the name of a king who was not mentioned. Statements about the text can be checked against the text. A statement about what the model “suspects” cannot be checked directly [Natural Language Autoencoders Produce Unsupervised Explanati, ¶9]. The authors therefore compared how often such statements appeared. They were found in 4% of transcripts from ordinary programming work [Natural Language Autoencoders Produce Unsupervised Explanati, ¶103], two of 50, both about the design of evaluations [Natural Language Autoencoders Produce Unsupervised Explanati, ¶103], and in more than 5% in 10 of 16 evaluations [Natural Language Autoencoders Produce Unsupervised Explanati, ¶103]. In seven of the ten, the model itself had written nothing of the kind [Natural Language Autoencoders Produce Unsupervised Explanati, ¶103]. In one evaluation the tool reported them less often than the model itself wrote them [Natural Language Autoencoders Produce Unsupervised Explanati, ¶104]. The authors attribute this to the fifty tokens that it read of a long answer. They add that even tokens next to the written statement did not reveal it [Natural Language Autoencoders Produce Unsupervised Explanati, ¶104]. They conclude that the measure changes in the expected direction [Natural Language Autoencoders Produce Unsupervised Explanati, ¶109], and not that its value is exact. The layer matters as well. For a model trained to exploit the faults of a grading model, descriptions from just before the middle named it [Natural Language Autoencoders Produce Unsupervised Explanati, ¶116], while those from two thirds of the depth did not [Natural Language Autoencoders Produce Unsupervised Explanati, ¶117] but often named particular biases.
 
-Treat a description in words as a hypothesis that can be false. Check it against the text, and by a change of the activation or the prompt.
+**To remember.** Treat a description in words as a hypothesis that can be false. Check it against the text, and by a change of the activation or the prompt.
 
 ## 7. Comparison with simple methods
 
@@ -419,7 +456,7 @@ The simple methods are those of §1 and §6: a plain probe on the activation, a 
 
 In the second row, a count of words reached 0.91. A test that is so easy without the model separates the better methods only weakly. In the first study, the baseline decided the result. If dictionary entries of all tokens were compared with a plain probe on the last token only, the entries won in about 20% of 60 data sets [Kantamneni et al. 2025, Section 5 Why Didn’t This Work: Illusions of SAE Probes]. When the plain probe was also allowed to use all tokens, 9% [Kantamneni et al. 2025, Section 5 Why Didn’t This Work: Illusions of SAE Probes] remained.
 
-Before accepting an advantage of a complex tool, ask what the best simple method achieved with the same data and the same effort.
+**To remember.** Before accepting an advantage of a complex tool, ask what the best simple method achieved with the same data and the same effort.
 
 ### How the results are interpreted
 
@@ -438,7 +475,7 @@ Before accepting an advantage of a complex tool, ask what the best simple method
 
 Groups with much experience thus draw different conclusions.
 
-We advise beginning with a probe and a prompt if the property is known. Use dictionaries and descriptions to find hypotheses, and test each one by a change.
+**To remember.** We advise beginning with a probe and a prompt if the property is known. Use dictionaries and descriptions to find hypotheses, and test each one by a change.
 
 Transcoders, dictionaries, and plain neurons
 
@@ -448,7 +485,7 @@ Is the effort of a replacement model necessary at all? Three results differ.
 - Ameisen et al. at Anthropic report that transcoders are substantially better than plain neurons, of which the weakly active ones are set to zero [Ameisen et al. 2025, circuit tracing, ¶141], on all their measures.
 - Shabalin and Piotrowski find that transcoders reconstruct better, but that selected neurons yield the more faithful replacement of the model [Shabalin and Piotrowski 2026, Section 1 Introduction].
 
-Whether learned entries are better than the neurons of the model is unsettled, and depends on the measure.
+**To remember.** Whether learned entries are better than the neurons of the model is unsettled, and depends on the measure.
 
 ## 8. Tools
 
@@ -472,7 +509,7 @@ The table lists tools in alphabetical order. Numbered versions and their dates a
 
 **Public dictionaries.** For all layers they exist, among others, for Gemma 2 and Gemma 3, with up to 27 billion parameters [Google DeepMind 2025, Gemma Scope 2 (blog), What’s new in Gemma Scope 2] from Google DeepMind, for Llama 3.1 8B (He et al. 2024), and for seven Qwen models [Deng et al. 2026b, Table 1] with up to 35 billion. Goodfire published single layers of Llama 3.3 70B [Goodfire 2025, SAE for Llama 3.3 70B (model card), Model Information] and of DeepSeek-R1 (Goodfire 2025, SAEs for DeepSeek-R1 (model card)). We found none for Llama 3.1 405B.
 
-Record the versions of tool, engine, and model with every result, and repeat the comparison of §2 after each update.
+**To remember.** Record the versions of tool, engine, and model with every result, and repeat the comparison of §2 after each update.
 
 ## 9. Summary
 

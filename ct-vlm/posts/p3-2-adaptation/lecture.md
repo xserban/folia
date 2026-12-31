@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/ct-vlm/posts/p3-2-adaptation/ · Version 0.30 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Liang et al. 2026c, Table 8], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how much of a language model to train for CT reports: nothing, a small addition, or all of it. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation of the memory for each choice and the comparisons on CT), or Research (opens the parts on the rank of the change and on a small search for the settings). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores and Lecture 2.4 on the memory of a language model in use. Lecture 3.1 treats the choice of the language model.*
+Text in square brackets, such as [Liang et al. 2026c, Table 8], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how much of a language model to train for CT reports: nothing, a small addition, or all of it. The lecture assumes Lecture 1.3 on the scores and Lecture 2.4 on the memory of a language model in use. Lecture 3.1 treats the choice of the language model.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ Three questions have to be kept apart. Does the training fit into the memory? Ar
 
 **Outline.** The background describes what a computer stores during one step of training and how a training can fail. §1 presents the regimes. §2 contains the main calculation, the memory of each regime. §3 asks what a model forgets. §4 collects the studies on CT, which are few, and separates comparisons of regimes from trainings that were scored after each stage. §5 turns to the order of the training and to the learning rate, with a training that failed under settings taken over from another model. §6 brings the results together in a decision for the hospital.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Begin with the memory. It can be calculated before any training, and it may already exclude a regime. The other two questions need experiments.
+**To remember.** Begin with the memory. It can be calculated before any training, and it may already exclude a regime. The other two questions need experiments.
 
 ## Background
 
@@ -29,11 +28,13 @@ Begin with the memory. It can be calculated before any training, and it may alre
 
 In one step, the model reads a scan and a request and predicts the words of the report. It is given the true words up to each position and has to predict the next one. The *loss* is large where it gave the true word a low probability. The backward pass then calculates a *gradient* for each trained weight. This number says in which direction, and how strongly, a change of the weight would lower the loss. An *optimiser* changes the weights a little in this direction. The size of the change is set by the *learning rate*.
 
-A weight that is only used takes 2 bytes in the usual format bfloat16. A weight that is trained takes more. The common optimiser Adam keeps two running averages for each weight [Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters], one of its gradients and one of their squares. The changes in one step are tiny and would often vanish in 16 bits. A precise copy in 32 bits [Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters] is therefore kept as well. Together with the gradient, 16 bytes [Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters] are needed for each trained weight, eight times as many as for a fixed one Memory of one weight \| Fixed: 2 bytes \| Trained: 2 (weight) + 2 (gradient) + 4 (precise copy) + 4 + 4 (two averages) = 16 bytes \| 16 ÷ 2 = 8 times as much.
+A weight that is only used takes 2 bytes in the usual format bfloat16. A weight that is trained takes more. The common optimiser Adam keeps two running averages for each weight [Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters], one of its gradients and one of their squares. The changes in one step are tiny and would often vanish in 16 bits. A precise copy in 32 bits [Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters] is therefore kept as well. Together with the gradient, 16 bytes [Rajbhandari et al. 2019, Section 3.1 Model States: Optimizer States, Gradients and Parameters] are needed for each trained weight, eight times as many as for a fixed one .
+
+> **Calculation.** Memory of one weight: Fixed: 2 bytes; Trained: 2 (weight) + 2 (gradient) + 4 (precise copy) + 4 + 4 (two averages) = 16 bytes; 16 ÷ 2 = 8 times as much
 
 The backward pass also needs the intermediate results of the forward pass, the activations. Their size grows with the length of the input. It is the same whether all weights are trained or every matrix receives a small trained addition, and smaller if matrices stay fixed (§2). In inference most of them are discarded at once. In training they have to be kept, or calculated a second time.
 
-A fixed weight takes 2 bytes and a trained one 16. A long input adds its own memory, even if the language model is frozen.
+**To remember.** A fixed weight takes 2 bytes and a trained one 16. A long input adds its own memory, even if the language model is frozen.
 
 ### Two ways to lose
 
@@ -41,7 +42,7 @@ A model with billions of weights can store its training examples. If it sees the
 
 The second loss concerns the past. The weights already carry what the model learned before: grammar, medical facts, the ability to follow a request. Training on reports changes the same weights, and nothing in the loss asks for the old abilities. If they fade, one speaks of catastrophic forgetting. The score on CT reports cannot show it. It has to be tested with the old tasks (§3).
 
-Overfitting shows on new patients, and forgetting shows on old tasks. A single score on reports reveals at most the first.
+**To remember.** Overfitting shows on new patients, and forgetting shows on old tasks. A single score on reports reveals at most the first.
 
 ### Scores and repetitions
 
@@ -49,7 +50,7 @@ The scores are written from 0 to 1, and some shares of right answers in per cent
 
 Two trainings with the same data and settings do not end with the same score, because the order of the examples and some first values are drawn at random. A seed fixes this draw. In one comparison of five language models for CT reports, with three seeds for each setting, the standard deviation of the macro F1 lay between 0.002 [Suprijadi et al. 2026, Table 6] and 0.041 [Suprijadi et al. 2026, Table 6]. The largest value belongs to abdominal scans. On chest CT the largest was 0.015 [Suprijadi et al. 2026, Table 6]. Most comparisons in this lecture have one training for each regime.
 
-With one training for each regime, a difference of 0.01 cannot be told from chance. Differences of 0.1 are far beyond chance on chest CT. On abdominal scans, with the largest spread, even they can arise by chance.
+**To remember.** With one training for each regime, a difference of 0.01 cannot be told from chance. Differences of 0.1 are far beyond chance on chest CT. On abdominal scans, with the largest spread, even they can arise by chance.
 
 ## 1. The regimes
 
@@ -65,7 +66,7 @@ The language model itself forgets nothing in this regime, because none of its we
 
 At the other end, in *full training*, every weight may change. The change can have any form, including the storage of much new knowledge. In the same way it can overwrite old knowledge. Often the encoder is trained as well. NV-Reason-CT took a published encoder as a starting point and not as a fixed part [Myronenko et al. 2026, Section 2.1 Contrastive and representation-learning methods] and trained encoder, projector, and language model together. For this it used 16 computers with eight large GPUs each [Myronenko et al. 2026, Section 3.9 Training and implementation details] and about 550,000 examples from 70,111 scans [Myronenko et al. 2026, Section 1 Introduction].
 
-“Frozen” and “full” describe one stage of a training. Ask of every paper what was trained in the stages before, and whether the encoder was trained along.
+**To remember.** “Frozen” and “full” describe one stage of a training. Ask of every paper what was trained in the stages before, and whether the encoder was trained along.
 
 ### Low rank
 
@@ -77,7 +78,11 @@ $$
 
 If $W_0$ has 4,096 rows and 4,096 columns, then $B$ has 4,096 rows and only $r_{\text{LoRA}}$ columns, and $A$ has $r_{\text{LoRA}}$ rows and 4,096 columns. The number $r_{\text{LoRA}}$ is the rank of the addition, often 16. The fixed number $\alpha$ scales its strength. Only $A$ and $B$ are trained. At the start $B$ is zero [Hu et al. 2021, Section 4.1 Low-Rank-Parametrized Update Matrices], so that the training begins with the published model.
 
-For this matrix, rank 16 means 131,072 trained numbers beside 16.8 million fixed ones Numbers in one matrix and in its addition \| Matrix: 4,096 × 4,096 = 16.8 million \| Addition at rank 16: 4,096 × 16 + 16 × 4,096 = 131,072 \| 131,072 ÷ 16.8 million = 0.8%. If all seven matrices in each layer of Llama 3.1 8B receive such an addition, 41.9 million numbers are trained, or 0.5% of the model Trained numbers of LoRA at rank 16 \| Heights and widths of the seven matrices of a layer: 81,920 together \| 81,920 × 16 × 32 layers = 41.9 million \| 41.9 million ÷ 8.03 billion = 0.5%.
+For this matrix, rank 16 means 131,072 trained numbers beside 16.8 million fixed ones . If all seven matrices in each layer of Llama 3.1 8B receive such an addition, 41.9 million numbers are trained, or 0.5% of the model .
+
+> **Calculation.** Numbers in one matrix and in its addition: Matrix: 4,096 × 4,096 = 16.8 million; Addition at rank 16: 4,096 × 16 + 16 × 4,096 = 131,072; 131,072 ÷ 16.8 million = 0.8%
+
+> **Calculation.** Trained numbers of LoRA at rank 16: Heights and widths of the seven matrices of a layer: 81,920 together; 81,920 × 16 × 32 layers = 41.9 million; 41.9 million ÷ 8.03 billion = 0.5%
 
 **Figure 1.** Two thin matrices are trained in place of a large one. The matrix for the queries in one layer of Llama 3.1 8B, drawn in true proportion with its addition. *Try:* change the rank, or change to full training. *Simplified:* one of 224 matrices is shown, and very thin strips are drawn at least two pixels wide.
 
@@ -91,13 +96,15 @@ DoRA, a variant
 
 DoRA splits each weight matrix into a size and a direction [Liu et al. 2024b, Section 4.1 Weight- D ecomposed L o w- R ank A daptation]. The size, one number for each column, is trained directly, and the direction receives an addition as in LoRA (Liu et al. 2024b). The number of trained values is hardly larger. The training needs more memory for intermediate results [Liu et al. 2024b, Section 4.3 Reduction of Training Overhead], which the authors reduce by a simplification. In their own tests on text and on images, DoRA was better than LoRA throughout [Liu et al. 2024b, Section 1 Introduction]. In the one comparison on CT that we know, it was not (§4).
 
-Leave DoRA out of a first comparison. Its advantage was measured by its authors on text and photographs, and every further variant needs a search of its own for the learning rate.
+**To remember.** Leave DoRA out of a first comparison. Its advantage was measured by its authors on text and photographs, and every further variant needs a search of its own for the learning rate.
 
-When you search the settings of LoRA, hold $\alpha$ fixed and vary the learning rate. Both act in almost the same way, so a search over both would try the same change twice.
+**To remember.** When you search the settings of LoRA, hold $\alpha$ fixed and vary the learning rate. Both act in almost the same way, so a search over both would try the same change twice.
 
 ### The choice in published systems
 
-The box lists the regimes of 21 systems among the held papers, which are the publications collected for this series. Thirteen of them use LoRA alone Regimes of the 21 systems in the table \| LoRA alone: 13. Full alone: 4. Frozen: 2. Both LoRA and full: 2 \| 13 ÷ 21 = 62%, with ranks from 8 to 128. This is a count over our own table and not over the field. It shows a habit. Three of the 21 compared LoRA with full training (§4), and one tested several ranks (§5).
+The box lists the regimes of 21 systems among the held papers, which are the publications collected for this series. Thirteen of them use LoRA alone , with ranks from 8 to 128. This is a count over our own table and not over the field. It shows a habit. Three of the 21 compared LoRA with full training (§4), and one tested several ranks (§5).
+
+> **Calculation.** Regimes of the 21 systems in the table: LoRA alone: 13. Full alone: 4. Frozen: 2. Both LoRA and full: 2; 13 ÷ 21 = 62%
 
 The regimes of 21 systems
 
@@ -125,11 +132,13 @@ The regimes of 21 systems
 | Study on AMOS-MM (Baharoon et al. 2025)                     | Phi-3 mini, 4                          | frozen, after a comparison [Baharoon et al. 2025, ¶36]                                                                         |
 | CLarGen (Maye-Lasserre et al. 2026)                         | MedGemma, 27                           | frozen, reads text only [Maye-Lasserre et al. 2026, Section 4 Experiments, ‘Models and Hyperparameters’]                       |
 
-For Llama 3.1 8B, rank 16 can mean 0.1% or 0.5% of the model, depending on which matrices receive an addition Trained share at rank 16 \| Queries and values only: (8,192 + 5,120) × 16 × 32 = 6.8 million, 0.1% \| All seven matrices: 41.9 million, 0.5%.
+For Llama 3.1 8B, rank 16 can mean 0.1% or 0.5% of the model, depending on which matrices receive an addition .
 
-Two rows with the same rank are comparable only if the same matrices receive an addition. Look for this before you take over a rank from the table.
+> **Calculation.** Trained share at rank 16: Queries and values only: (8,192 + 5,120) × 16 × 32 = 6.8 million, 0.1%; All seven matrices: 41.9 million, 0.5%
 
-LoRA is the usual choice in our table, and only three of the 21 studies compared it with full training. Take the habit as a starting point and not as evidence.
+**To remember.** Two rows with the same rank are comparable only if the same matrices receive an addition. Look for this before you take over a rank from the table.
+
+**To remember.** LoRA is the usual choice in our table, and only three of the 21 studies compared it with full training. Take the habit as a starting point and not as evidence.
 
 ## 2. Memory
 
@@ -139,7 +148,9 @@ LoRA is the usual choice in our table, and only three of the 21 studies compared
 
 The count needs only the number of fixed and of trained weights. A fixed weight takes 2 bytes and a trained one 16.
 
-**The three regimes for Llama 3.1 8B.** The model has 32 layers with vectors of 4,096 numbers and a feed-forward part of 14,336 [Grattafiori et al. 2024, Table 3], which gives 8.03 billion weights (see Lecture 2.4 §1). Frozen, they need 16.1 GB. With LoRA of rank 16 on all seven matrices of each layer, 16.7 GB are needed. Full training needs 128.5 GB Weights and training values of Llama 3.1 8B \| Frozen: 8.03 billion × 2 bytes = 16.06 GB \| LoRA, rank 16: 16.06 + 41.9 million × 16 bytes = 16.06 + 0.67 = 16.73 GB \| Full: 8.03 billion × 16 bytes = 128.5 GB.
+**The three regimes for Llama 3.1 8B.** The model has 32 layers with vectors of 4,096 numbers and a feed-forward part of 14,336 [Grattafiori et al. 2024, Table 3], which gives 8.03 billion weights (see Lecture 2.4 §1). Frozen, they need 16.1 GB. With LoRA of rank 16 on all seven matrices of each layer, 16.7 GB are needed. Full training needs 128.5 GB .
+
+> **Calculation.** Weights and training values of Llama 3.1 8B: Frozen: 8.03 billion × 2 bytes = 16.06 GB; LoRA, rank 16: 16.06 + 41.9 million × 16 bytes = 16.06 + 0.67 = 16.73 GB; Full: 8.03 billion × 16 bytes = 128.5 GB
 
 | Regime         |     Trained weights | Weights and training values |
 |:---------------|--------------------:|----------------------------:|
@@ -148,39 +159,59 @@ The count needs only the number of fixed and of trained weights. A fixed weight 
 | LoRA, rank 128 | 335.5 million, 4.2% |                     21.4 GB |
 | Full           |        8.03 billion |                    128.5 GB |
 
-The step from rank 16 to rank 128 adds 5 GB The same with rank 128 \| 81,920 × 128 × 32 = 335.5 million, 4.2% of all weights \| 16.06 + 335.5 million × 16 bytes = 21.4 GB. Full training needs eight times the memory of the frozen model, because each weight now carries its gradient, a precise copy, and two averages. On a single GPU with 80 GB it is impossible in this form.
+The step from rank 16 to rank 128 adds 5 GB . Full training needs eight times the memory of the frozen model, because each weight now carries its gradient, a precise copy, and two averages. On a single GPU with 80 GB it is impossible in this form.
+
+> **Calculation.** The same with rank 128: 81,920 × 128 × 32 = 335.5 million, 4.2% of all weights; 16.06 + 335.5 million × 16 bytes = 21.4 GB
 
 **Figure 2.** A trained weight costs eight times as much as a fixed one. Memory for training Llama 3.1 8B on one GPU, calculated. LoRA has rank 16 and is added to all matrices. The dashed lines mark GPUs with 48 and 80 GB. *Try:* add the intermediate results of one scan with 13,824 visual tokens. LoRA does not reduce them, and only a frozen model needs fewer. If all are kept, they are larger than the weights. *Simplified:* the encoder, the projector, and temporary values are left out.
 
-Choose the rank by the scores and not by the memory. For 8 billion parameters, even rank 128 adds only about 5 GB to the frozen model.
+**To remember.** Choose the rank by the scores and not by the memory. For 8 billion parameters, even rank 128 adds only about 5 GB to the frozen model.
 
 ### The intermediate results of one scan
 
 Figure 2 shows by default only the weights and the training values. The scan comes in addition. For each token, every layer produces the queries, keys, and values of attention, its result, and the numbers of the feed-forward part. If the weights of a layer are trained, the backward pass needs them.
 
-**One scan of the hospital.** With the request and a report of 250 tokens, one example has 14,138 tokens Tokens of one training example \| 13,824 visual + 64 of the request + 250 of the report = 14,138. If all intermediate results are kept, they take 63 GB with LoRA or in full training Values kept for one scan \| For each token and layer: 69,632 numbers × 2 bytes = 139,264 bytes \| These are the inputs and outputs of the four matrices of attention and of the feed-forward part, without the attention weights \| × 14,138 tokens × 32 layers = 63 GB. This is almost four times the memory of the weights.
+**One scan of the hospital.** With the request and a report of 250 tokens, one example has 14,138 tokens . If all intermediate results are kept, they take 63 GB with LoRA or in full training . This is almost four times the memory of the weights.
+
+> **Calculation.** Tokens of one training example: 13,824 visual + 64 of the request + 250 of the report = 14,138
+
+> **Calculation.** Values kept for one scan: For each token and layer: 69,632 numbers × 2 bytes = 139,264 bytes; These are the inputs and outputs of the four matrices of attention and of the feed-forward part, without the attention weights; × 14,138 tokens × 32 layers = 63 GB
 
 This is our estimate from the structure of the model. A published count for a similar network gives 34 bytes for each token, layer, and unit of width [Korthikanti et al. 2022, Section 4.1 Activations Memory Per Transformer Layer]. For a width of 4,096 this is the same number of bytes as ours. The exact agreement is partly chance, because the feed-forward part of that network has another form and some further values are stored. The formula supports the size of our estimate and not its last digit. The formula has a second term, the weights of attention between all pairs of tokens. It would be several hundred GB here. Common programs avoid it by calculating these weights again in small blocks [Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation].
 
-The 63 GB can be avoided as well. With gradient checkpointing, only the input of each layer is kept. When the backward pass arrives at a layer, its intermediate results are calculated once more (Chen et al. 2016). This leaves 5.7 GB The same with recomputation \| Input of every layer: 4,096 × 2 bytes × 14,138 × 32 = 3.7 GB \| One layer in full: 139,264 bytes × 14,138 = 2.0 GB \| Together 5.7 GB. The price is time. A study with a 4-billion model on slices of CT states that recomputation roughly halves the peak memory of the GPU, which also holds the weights, and makes the training about 30% longer [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Gradient checkpointing and flash attention’]. The authors do not say how they found these values.
+The 63 GB can be avoided as well. With gradient checkpointing, only the input of each layer is kept. When the backward pass arrives at a layer, its intermediate results are calculated once more (Chen et al. 2016). This leaves 5.7 GB . The price is time. A study with a 4-billion model on slices of CT states that recomputation roughly halves the peak memory of the GPU, which also holds the weights, and makes the training about 30% longer [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Gradient checkpointing and flash attention’]. The authors do not say how they found these values.
 
-The output layer adds a small amount. It gives a score to each entry of the vocabulary, but only the 250 positions of the report enter the loss, which requires 0.3 GB Scores of the output layer for the report \| 250 positions × 128,256 entries × 8 bytes = 0.26 GB \| 4 bytes for the score and 4 for its gradient. A program that calculates the scores for the visual tokens too would need more than 50 times as much.
+> **Calculation.** The same with recomputation: Input of every layer: 4,096 × 2 bytes × 14,138 × 32 = 3.7 GB; One layer in full: 139,264 bytes × 14,138 = 2.0 GB; Together 5.7 GB
 
-A frozen language model needs fewer intermediate results, because the input of a matrix serves only to calculate the gradient of this matrix, and a fixed matrix has none. The gradient still has to pass through every layer to the projector, so that 39 of the 63 GB remain, or 4.9 of the 5.7 GB with recomputation Values kept for one scan by a frozen model \| Not needed: the inputs of the fixed matrices \| For each token and layer: 43,008 numbers × 2 bytes = 86,016 bytes \| × 14,138 tokens × 32 layers = 39 GB \| With recomputation: 3.7 + 1.2 = 4.9 GB \| With the result of attention, 4,096 numbers more: 43 GB, or 5.0 GB with recomputation. This is the least that the calculation needs. The calculation in blocks described above also stores the result of attention [Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation], which gives 43 and 5.0 GB. A program may store more, in every regime.
+The output layer adds a small amount. It gives a score to each entry of the vocabulary, but only the 250 positions of the report enter the loss, which requires 0.3 GB . A program that calculates the scores for the visual tokens too would need more than 50 times as much.
 
-Now the regimes can be compared for a real training step with one scan. A frozen model needs at least 55 GB if all values are kept and 21 GB with recomputation. LoRA needs 80 and 23 GB. Full training needs 134 GB even with recomputation One scan on one GPU, without the encoder \| Frozen, all values kept: 16.1 + 38.9 + 0.3 = 55 GB \| Frozen with recomputation: 16.1 + 4.9 + 0.3 = 21 GB \| LoRA, all values kept: 16.7 + 63.0 + 0.3 = 80 GB \| LoRA with recomputation: 16.7 + 5.7 + 0.3 = 23 GB \| Full with recomputation: 128.5 + 5.7 + 0.3 = 134 GB.
+> **Calculation.** Scores of the output layer for the report: 250 positions × 128,256 entries × 8 bytes = 0.26 GB; 4 bytes for the score and 4 for its gradient
 
-These values shift the comparison in two ways. First, LoRA on all matrices does not reduce the intermediate results, because each of its small matrices needs the input of the matrix beside it. Second, the length of the input decides which part is larger. CT-CHAT gives its language model 256 visual tokens [Hamamci et al. 2024b, Developing the CT-CHAT model]. For such an input all intermediate results of LoRA together take 2.5 GB The same with 256 visual tokens \| 256 + 64 + 250 = 570 tokens \| 139,264 bytes × 570 × 32 = 2.5 GB, and the training values dominate. With 13,824 tokens the opposite holds for LoRA. The measures against this part of the memory are the subject of Lecture 4.5.
+A frozen language model needs fewer intermediate results, because the input of a matrix serves only to calculate the gradient of this matrix, and a fixed matrix has none. The gradient still has to pass through every layer to the projector, so that 39 of the 63 GB remain, or 4.9 of the 5.7 GB with recomputation . This is the least that the calculation needs. The calculation in blocks described above also stores the result of attention [Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation], which gives 43 and 5.0 GB. A program may store more, in every regime.
 
-If LoRA does not fit with a whole CT, switch on recomputation first. The fixed weights are then the largest part, 16 of about 23 GB. Storing them in 4 bits saves about 10 GB, and halving the visual tokens about 3 GB. Both can cost quality, so score the finished model. Freezing the language model would save only about 1.4 GB.
+> **Calculation.** Values kept for one scan by a frozen model: Not needed: the inputs of the fixed matrices; For each token and layer: 43,008 numbers × 2 bytes = 86,016 bytes; × 14,138 tokens × 32 layers = 39 GB; With recomputation: 3.7 + 1.2 = 4.9 GB; With the result of attention, 4,096 numbers more: 43 GB, or 5.0 GB with recomputation
+
+Now the regimes can be compared for a real training step with one scan. A frozen model needs at least 55 GB if all values are kept and 21 GB with recomputation. LoRA needs 80 and 23 GB. Full training needs 134 GB even with recomputation .
+
+> **Calculation.** One scan on one GPU, without the encoder: Frozen, all values kept: 16.1 + 38.9 + 0.3 = 55 GB; Frozen with recomputation: 16.1 + 4.9 + 0.3 = 21 GB; LoRA, all values kept: 16.7 + 63.0 + 0.3 = 80 GB; LoRA with recomputation: 16.7 + 5.7 + 0.3 = 23 GB; Full with recomputation: 128.5 + 5.7 + 0.3 = 134 GB
+
+These values shift the comparison in two ways. First, LoRA on all matrices does not reduce the intermediate results, because each of its small matrices needs the input of the matrix beside it. Second, the length of the input decides which part is larger. CT-CHAT gives its language model 256 visual tokens [Hamamci et al. 2024b, Developing the CT-CHAT model]. For such an input all intermediate results of LoRA together take 2.5 GB , and the training values dominate. With 13,824 tokens the opposite holds for LoRA. The measures against this part of the memory are the subject of Lecture 4.5.
+
+> **Calculation.** The same with 256 visual tokens: 256 + 64 + 250 = 570 tokens; 139,264 bytes × 570 × 32 = 2.5 GB
+
+**To remember.** If LoRA does not fit with a whole CT, switch on recomputation first. The fixed weights are then the largest part, 16 of about 23 GB. Storing them in 4 bits saves about 10 GB, and halving the visual tokens about 3 GB. Both can cost quality, so score the finished model. Freezing the language model would save only about 1.4 GB.
 
 ### Several GPUs and measured savings
 
 A model that does not fit on one GPU can be divided among several. The method ZeRO lets each GPU hold an equal part of the weights and training values [Rajbhandari et al. 2019, Section 1 Extended Introduction], and the parts are exchanged when they are needed (see Lecture 4.5).
 
-CT-CHAT with 70 billion parameters shows what this makes possible. It was trained with LoRA of rank 128 on four GPUs in this way [Hamamci et al. 2024b, Computational hardware and software], each with 80 GB [Hamamci et al. 2024b, Computational hardware and software]. The paper does not say which matrices received an addition. If all did, each GPU holds 42 GB of weights and training values by our count, and 38 GB remain for everything else. Full training would need 282 GB on each Training of Llama 3.1 70B \| Frozen: 70.55 billion × 2 bytes = 141 GB \| LoRA, rank 128: 1.66 billion × 16 bytes = 26.5 GB. Together 168 GB, on four GPUs 42 GB each \| Full: 70.55 billion × 16 bytes = 1,129 GB, on four GPUs 282 GB each. As long as everything stays on the GPUs, LoRA made the difference between possible and impossible for this model.
+CT-CHAT with 70 billion parameters shows what this makes possible. It was trained with LoRA of rank 128 on four GPUs in this way [Hamamci et al. 2024b, Computational hardware and software], each with 80 GB [Hamamci et al. 2024b, Computational hardware and software]. The paper does not say which matrices received an addition. If all did, each GPU holds 42 GB of weights and training values by our count, and 38 GB remain for everything else. Full training would need 282 GB on each . As long as everything stays on the GPUs, LoRA made the difference between possible and impossible for this model.
 
-For the smaller model the argument is weaker. Divided among eight GPUs, full training of 8 billion parameters needs 16 GB on each Full training of 8 billion parameters on eight GPUs \| 128.5 GB ÷ 8 = 16.1 GB each, no more than the frozen model on one. The authors of a careful comparison on text judge in the same way that with eight GPUs the advantage of LoRA disappears [Biderman et al. 2024, H.2 Training on Multiple GPUs with Fully Sharded Data Parallelism]. Divided in the same way, LoRA would of course need still less [Biderman et al. 2024, Table S14], but this no longer decides whether the training is possible.
+> **Calculation.** Training of Llama 3.1 70B: Frozen: 70.55 billion × 2 bytes = 141 GB; LoRA, rank 128: 1.66 billion × 16 bytes = 26.5 GB. Together 168 GB, on four GPUs 42 GB each; Full: 70.55 billion × 16 bytes = 1,129 GB, on four GPUs 282 GB each
+
+For the smaller model the argument is weaker. Divided among eight GPUs, full training of 8 billion parameters needs 16 GB on each , no more than the frozen model on one. The authors of a careful comparison on text judge in the same way that with eight GPUs the advantage of LoRA disappears [Biderman et al. 2024, H.2 Training on Multiple GPUs with Fully Sharded Data Parallelism]. Divided in the same way, LoRA would of course need still less [Biderman et al. 2024, Table S14], but this no longer decides whether the training is possible.
+
+> **Calculation.** Full training of 8 billion parameters on eight GPUs: 128.5 GB ÷ 8 = 16.1 GB each
 
 By the count above, LoRA saves 87% of the memory for weights and training values. Measurements show less. In the comparison just mentioned, a model with 7 billion parameters was trained on text with eight GPUs (Biderman et al. 2024). LoRA lowered the largest amount of memory in use by about 40% with small batches [Biderman et al. 2024, Appendix I LoRA Throughput and Memory Measurements], that is, with few texts processed at once. With large batches the saving was about 15% [Biderman et al. 2024, Appendix I LoRA Throughput and Memory Measurements]. The authors name the reason: the intermediate results grow with the batch and dominate [Biderman et al. 2024, Appendix I LoRA Throughput and Memory Measurements]. One scan with 13,824 tokens acts like a large batch of short texts. We found no such measurement for a CT system.
 
@@ -188,13 +219,15 @@ LoRA is not faster either, as one might expect from the small number of trained 
 
 Weights in 4 bits during the training
 
-QLoRA goes one step further. The fixed weights are stored with 4 bits [Dettmers et al. 2023, Abstract] each and are turned back into 16 bits [Dettmers et al. 2023, Section 3 QLoRA Finetuning] when they are used. The small trained matrices stay in 16 bits. For Llama 3.1 8B with rank 16 this needs 6.4 GB instead of 16.7 Llama 3.1 8B in 4 bits with LoRA of rank 16 \| Layers: 6.98 billion × 4.127 bits ÷ 8 = 3.6 GB \| Input and output table in 16 bits: 2.1 GB \| LoRA: 0.7 GB \| Together 6.4 GB. The authors could train a model with 65 billion parameters on a single GPU with 48 GB [Dettmers et al. 2023, Abstract]. In their test of general knowledge, the result was equal to LoRA in 16 bits [Dettmers et al. 2023, Section 4 QLoRA vs. Standard Finetuning, ‘k-bit QLoRA matches 16-bit full finetuning and…]. A later study gives a mixed picture. It trained five language models of 7 to 8 billion parameters in a similar way on 1,000 medical examination questions. Their weights had been rounded with another method [Twagirayezu and Mitra 2026, Table 4], and only the matrices of attention [Twagirayezu and Mitra 2026, Appendix B: QLoRA Fine-Tuning Recovery] received an addition. Compared with the same models in 4 bits before this training, the accuracy rose on another collection of questions and fell on the collection used for the training, in four of five models each [Twagirayezu and Mitra 2026, Appendix B: QLoRA Fine-Tuning Recovery]. A training in 16 bits, which would show what the rounding contributed, was not reported.
+QLoRA goes one step further. The fixed weights are stored with 4 bits [Dettmers et al. 2023, Abstract] each and are turned back into 16 bits [Dettmers et al. 2023, Section 3 QLoRA Finetuning] when they are used. The small trained matrices stay in 16 bits. For Llama 3.1 8B with rank 16 this needs 6.4 GB instead of 16.7 . The authors could train a model with 65 billion parameters on a single GPU with 48 GB [Dettmers et al. 2023, Abstract]. In their test of general knowledge, the result was equal to LoRA in 16 bits [Dettmers et al. 2023, Section 4 QLoRA vs. Standard Finetuning, ‘k-bit QLoRA matches 16-bit full finetuning and…]. A later study gives a mixed picture. It trained five language models of 7 to 8 billion parameters in a similar way on 1,000 medical examination questions. Their weights had been rounded with another method [Twagirayezu and Mitra 2026, Table 4], and only the matrices of attention [Twagirayezu and Mitra 2026, Appendix B: QLoRA Fine-Tuning Recovery] received an addition. Compared with the same models in 4 bits before this training, the accuracy rose on another collection of questions and fell on the collection used for the training, in four of five models each [Twagirayezu and Mitra 2026, Appendix B: QLoRA Fine-Tuning Recovery]. A training in 16 bits, which would show what the rounding contributed, was not reported.
+
+> **Calculation.** Llama 3.1 8B in 4 bits with LoRA of rank 16: Layers: 6.98 billion × 4.127 bits ÷ 8 = 3.6 GB; Input and output table in 16 bits: 2.1 GB; LoRA: 0.7 GB; Together 6.4 GB
 
 The intermediate results of the scan stay as they are. The method thus helps most where the model is large and the input is short. In the held papers we found no CT report model that was trained with QLoRA and compared with LoRA in 16 bits. How rounded weights affect medical answers is discussed in Lecture 5.2 §3.
 
-Consider weights in 4 bits if the weights fill the GPU and not the scan. Score the finished model against a training in 16 bits on a smaller model first, since the results on medical questions were mixed.
+**To remember.** Consider weights in 4 bits if the weights fill the GPU and not the scan. Score the finished model against a training in 16 bits on a smaller model first, since the results on medical questions were mixed.
 
-Before you plan a training, measure the largest amount of memory in one step with a whole CT on your own computer. If full training fits there, decide between it and LoRA by the scores.
+**To remember.** Before you plan a training, measure the largest amount of memory in one step with a whole CT on your own computer. If full training fits there, decide between it and LoRA by the scores.
 
 ## 3. Forgetting
 
@@ -212,15 +245,17 @@ It is no surprise [Biderman et al. 2024, Section 4.3 The Learning-Forgetting Tra
 
 What does this say about CT reports? Two features of the task point in different directions. The language of reports is narrow and close to what the model has read, which speaks for a low rank. The visual tokens are something entirely new, but the projector is trained for them in any case. Which of the two dominates cannot be read from experiments on text.
 
-In these tests on text, a low rank protected old abilities and limited new ones, and the rank moved the model between the two. Which exchange is better depends on the subject and was not measured for CT reports.
+**To remember.** In these tests on text, a low rank protected old abilities and limited new ones, and the rank moved the model between the two. Which exchange is better depends on the subject and was not measured for CT reports.
 
 ### General knowledge in a medical model
 
-MedGemma 1.5 was made from Gemma 3 by extended training of its language part on medical images and texts, while the encoder, taken over from the first MedGemma, stayed frozen [Sellergren et al. 2026, Section 2.1 Pretraining]. General training data were mixed in [Sellergren et al. 2026, Section 2.1 Pretraining]. The authors tested the result with MMLU Pro, a collection of difficult multiple-choice questions from many subjects. Gemma 3 with 4 billion parameters answers 43.6% correctly, the first MedGemma 39.1%, and MedGemma 1.5 33.8% [Sellergren et al. 2026, Table 6]. More than a fifth of the score was lost Share of the score that was lost \| MMLU Pro: (43.6 − 33.8) ÷ 43.6 = 22%. The authors suspect that this comes from the intensive training for images [Sellergren et al. 2026, Appendix A CT-RATE Evaluation] and consider the exchange worthwhile.
+MedGemma 1.5 was made from Gemma 3 by extended training of its language part on medical images and texts, while the encoder, taken over from the first MedGemma, stayed frozen [Sellergren et al. 2026, Section 2.1 Pretraining]. General training data were mixed in [Sellergren et al. 2026, Section 2.1 Pretraining]. The authors tested the result with MMLU Pro, a collection of difficult multiple-choice questions from many subjects. Gemma 3 with 4 billion parameters answers 43.6% correctly, the first MedGemma 39.1%, and MedGemma 1.5 33.8% [Sellergren et al. 2026, Table 6]. More than a fifth of the score was lost . The authors suspect that this comes from the intensive training for images [Sellergren et al. 2026, Appendix A CT-RATE Evaluation] and consider the exchange worthwhile.
+
+> **Calculation.** Share of the score that was lost: MMLU Pro: (43.6 − 33.8) ÷ 43.6 = 22%
 
 For a program that only drafts reports, a loss in such questions may be harmless. For one that also answers a physician’s questions or reads earlier letters, it may not be. The example also shows that mixing in general data does not prevent the loss with certainty.
 
-Intensive medical training can cost general knowledge, also if general data are mixed in. Decide beforehand which old abilities your system needs.
+**To remember.** Intensive medical training can cost general knowledge, also if general data are mixed in. Decide beforehand which old abilities your system needs.
 
 ### Tests for a CT system
 
@@ -237,7 +272,7 @@ A test need not be expensive. We suggest four parts, each answered by the model 
 
 An extreme case shows why the last part belongs to the list. RadFM, a model for several kinds of medical images, was trained further only on descriptions of findings. Afterwards it scored zero on all question tasks [Zhu et al. 2026b, Section 2.3 Results on CT-Bench QA Benchmark for all models] of the same collection. The authors of the collection suspect forgetting. A model that answers every request with a description would produce the same score. Forgetting between stages is the subject of Lecture 4.1.
 
-Test the old abilities before and after the training with the same questions, and count separately how many answers keep the requested form. A wrong form can hide knowledge that is still there.
+**To remember.** Test the old abilities before and after the training with the same questions, and count separately how many answers keep the requested form. A wrong form can hide knowledge that is still there.
 
 #### The rank of the change (research level)
 
@@ -245,7 +280,7 @@ Can one measure how much of a change a low rank can express? Biderman and collea
 
 A second study looked at the directions. The strongest patterns of a weight matrix, its largest *singular vectors*, stay nearly the same in full training. After LoRA, new strong patterns appear [Shuttleworth et al. 2024, Abstract] that have little in common with the old ones. The authors found that the forgetting caused by LoRA is mostly located there [Shuttleworth et al. 2024, Abstract]. Two models with the same score on the new task can thus differ inside, and they may differ on tasks that nobody tested. Both studies concern text.
 
-The rank of the change in full training is no guide for the rank of LoRA. Compare a few ranks by their scores, on the new task and on old ones.
+**To remember.** The rank of the change in full training is no guide for the rank of LoRA. Compare a few ranks by their scores, on the new task and on old ones.
 
 ## 4. Comparisons on CT
 
@@ -266,12 +301,14 @@ The order is the same in all five scores, except that LoRA and DoRA are equal in
 
 **Figure 3.** On 1,287 cases, the reports became worse the more of the language model was trained. One training for each point. The band covers seven frozen language models of 2 to 14 billion parameters from the same study. *Try:* change to another score. *Simplified:* the axis does not start at 0. The study gives no measure of chance, so none can be drawn.
 
-How large are these losses? The same study trained the projector for seven different frozen language models. Their GREEN values lie within 0.029. LoRA lost 0.030 against the frozen model, about as much as an exchange of the language model may cost. Full training lost 0.095, three times this range Losses against the frozen model, GREEN \| LoRA: 0.366 − 0.336 = 0.030 \| DoRA: 0.366 − 0.321 = 0.045 \| Full: 0.366 − 0.271 = 0.095 \| Seven frozen language models: 0.370 − 0.341 = 0.029 between the best and the weakest. The failure of full training is therefore more convincing than the difference between frozen and LoRA.
+How large are these losses? The same study trained the projector for seven different frozen language models. Their GREEN values lie within 0.029. LoRA lost 0.030 against the frozen model, about as much as an exchange of the language model may cost. Full training lost 0.095, three times this range . The failure of full training is therefore more convincing than the difference between frozen and LoRA.
+
+> **Calculation.** Losses against the frozen model, GREEN: LoRA: 0.366 − 0.336 = 0.030; DoRA: 0.366 − 0.321 = 0.045; Full: 0.366 − 0.271 = 0.095; Seven frozen language models: 0.370 − 0.341 = 0.029 between the best and the weakest
 
 The conditions restrict what follows for the chest.
 
-- **Body region.** Chest findings are available for 30.3% of the cases, abdominal ones for 99.8%, and pelvic ones for 86.9% [Baharoon et al. 2025, ¶21]. If this holds for the training part, about 390 of its cases describe the chest Cases with chest findings \| 30.3% of 1,287 = 390 \| The share is stated for the cases of the data set, and we apply it to the training part. The scores are not given for each regime and region.
-- **Length of the training.** Every model saw the cases 150 times [Baharoon et al. 2025, ¶22], in 48,300 steps Length of the training on AMOS-MM \| 1,287 cases ÷ 4 = 322 steps for one pass \| 322 × 150 = 48,300 steps. This favours learning by heart. The paper does not say whether the best state or the last one was scored.
+- **Body region.** Chest findings are available for 30.3% of the cases, abdominal ones for 99.8%, and pelvic ones for 86.9% [Baharoon et al. 2025, ¶21]. If this holds for the training part, about 390 of its cases describe the chest [Calculation: Cases with chest findings: 30.3% of 1,287 = 390; The share is stated for the cases of the data set, and we apply it to the training part]. The scores are not given for each regime and region.
+- **Length of the training.** Every model saw the cases 150 times [Baharoon et al. 2025, ¶22], in 48,300 steps [Calculation: Length of the training on AMOS-MM: 1,287 cases ÷ 4 = 322 steps for one pass; 322 × 150 = 48,300 steps]. This favours learning by heart. The paper does not say whether the best state or the last one was scored.
 - **Learning rate.** One value is given for all models, a “final” rate of 0.00005 with a falling schedule [Baharoon et al. 2025, ¶22]. Full training usually needs a lower rate than LoRA (§5).
 - **Settings of LoRA.** Rank, $\alpha$, and the adapted matrices are not given.
 - **Repetition and test.** We found no statement on repeated trainings. The 400 test cases are the validation set of a public competition [Baharoon et al. 2025, ¶21].
@@ -280,7 +317,7 @@ The authors are careful. They write that the result could come from a tendency t
 
 There is also a reason for caution with GREEN. In the same study, a simple rule added normal sentences for organs that the report had not mentioned. This raised the mean GREEN by 8% [Baharoon et al. 2025, ¶34], which by their table means 0.08, from 0.39 to 0.47 as a mean of chest, abdomen, and pelvis (see Lecture 4.4 §4). It left RaTEScore unchanged. For the order of the regimes, it helps that both scores agree.
 
-Before you apply this order to chest reports, repeat it with a rate of its own for each regime and with far fewer passes. The loss of LoRA was only about as large as the distance between two frozen language models.
+**To remember.** Before you apply this order to chest reports, repeat it with a rate of its own for each regime and with far fewer passes. The loss of LoRA was only about as large as the distance between two frozen language models.
 
 ### Few cases with the opposite result
 
@@ -288,7 +325,7 @@ A study outside CT warns against a simple rule on few cases. **Brain3D** writes 
 
 AMOS-MM and Brain3D thus point in opposite directions, and several differences could explain this. The second model of Brain3D continued the training of the first and had been trained for longer, whereas the four models of AMOS-MM were trained separately and equally long. The reports of Brain3D follow a fixed pattern of location, oedema, and necrosis [Barone et al. 2026, IV-B Datasets and Preprocessing], that is, of place, swelling by fluid, and dead tissue, and those of AMOS-MM describe all organs of a region. The longer training explains less if the first stage had already stopped improving. The authors ended a training after 15 passes without progress [Barone et al. 2026, IV-A Experimental Setup], but they do not say in which stage. The numbers of cases cannot decide between the two studies.
 
-When you read a result on few cases, ask how varied the reports are. A fixed pattern with a few terms may be learned from some hundred examples, free reports on many organs perhaps not.
+**To remember.** When you read a result on few cases, ask how varied the reports are. A fixed pattern with a few terms may be learned from some hundred examples, free reports on many organs perhaps not.
 
 ### LoRA against full training on CT-RATE
 
@@ -303,23 +340,29 @@ The first is **U-VLM** (Shi et al. 2026). Its own language model is tiny, and Qw
 | Abdomen | 1               |                            0.596 |                            0.588 |
 | Abdomen | 2               |                            0.525 |                            0.537 |
 
-Each regime wins twice, and no difference exceeds 0.012 Full training minus LoRA, F1 \| Chest: 0.275 − 0.268 = +0.007 and 0.156 − 0.167 = −0.011 \| Abdomen: 0.588 − 0.596 = −0.008 and 0.537 − 0.525 = +0.012. The overlap of wording was higher with full training in all four pairs. One result weakens the comparison: the tiny model of the authors, trained from the start, reached 0.415 [Shi et al. 2026, Section 3.2 Results] with the same input as the second version. On the chest, both regimes of the large model thus fell far short of what the visual tokens allowed. On the abdomen, they came closer to the tiny model, which reached 0.620 [Shi et al. 2026, Table 5] with the first version and 0.560 [Shi et al. 2026, Table 5] with the second. The paper gives one base learning rate for all report trainings [Shi et al. 2026, Section 3.1 Datasets and Setup] and does not mention a search.
+Each regime wins twice, and no difference exceeds 0.012 . The overlap of wording was higher with full training in all four pairs. One result weakens the comparison: the tiny model of the authors, trained from the start, reached 0.415 [Shi et al. 2026, Section 3.2 Results] with the same input as the second version. On the chest, both regimes of the large model thus fell far short of what the visual tokens allowed. On the abdomen, they came closer to the tiny model, which reached 0.620 [Shi et al. 2026, Table 5] with the first version and 0.560 [Shi et al. 2026, Table 5] with the second. The paper gives one base learning rate for all report trainings [Shi et al. 2026, Section 3.1 Datasets and Setup] and does not mention a search.
 
-The second is **ULTRA-VLM** with a language model of 9 billion parameters (Yu et al. 2026). It passes 3,376 visual tokens [Yu et al. 2026, F.1 Setup, ‘Training and Decoding’] to the language model and was trained on 80,590 volumes [Yu et al. 2026, F.1 Setup, ‘Data and Targets’] from CT-RATE and two other collections. In two otherwise equal trainings, in which the encoder was trained too, the macro F1 was 0.591 with LoRA [Yu et al. 2026, Table 8] and 0.602 with full training [Yu et al. 2026, Table 8] of the layers. The overlap of wording was slightly lower with full training. Here each regime had a rate of its own, 0.0001 for LoRA [Yu et al. 2026, Table S2] and a tenth of it for full training [Yu et al. 2026, F.1 Setup, ‘Training and Decoding’]. The same difference appears if each scan is counted once Full training minus LoRA, macro F1 \| 3,039 volumes: 0.602 − 0.591 = 0.011 \| 1,564 volumes: 0.603 − 0.593 = 0.010, but this uses the same two models and is no second proof.
+> **Calculation.** Full training minus LoRA, F1: Chest: 0.275 − 0.268 = +0.007 and 0.156 − 0.167 = −0.011; Abdomen: 0.588 − 0.596 = −0.008 and 0.537 − 0.525 = +0.012
+
+The second is **ULTRA-VLM** with a language model of 9 billion parameters (Yu et al. 2026). It passes 3,376 visual tokens [Yu et al. 2026, F.1 Setup, ‘Training and Decoding’] to the language model and was trained on 80,590 volumes [Yu et al. 2026, F.1 Setup, ‘Data and Targets’] from CT-RATE and two other collections. In two otherwise equal trainings, in which the encoder was trained too, the macro F1 was 0.591 with LoRA [Yu et al. 2026, Table 8] and 0.602 with full training [Yu et al. 2026, Table 8] of the layers. The overlap of wording was slightly lower with full training. Here each regime had a rate of its own, 0.0001 for LoRA [Yu et al. 2026, Table S2] and a tenth of it for full training [Yu et al. 2026, F.1 Setup, ‘Training and Decoding’]. The same difference appears if each scan is counted once , but this uses the same two models and is no second proof.
+
+> **Calculation.** Full training minus LoRA, macro F1: 3,039 volumes: 0.602 − 0.591 = 0.011; 1,564 volumes: 0.603 − 0.593 = 0.010
 
 In both studies, other decisions moved the score far more. In ULTRA-VLM, a list of abnormalities before the report raised the F1 from 0.535 [Yu et al. 2026, Table 8] to 0.591 [Yu et al. 2026, Table 8], five times the gain from full training. Neither study contains a frozen language model. Neither states a repetition, and both were tested on collections from which the training data came as well.
 
-If a colleague asks for full training because of a gain of 0.01, ask first how much the score varies between several trainings of each regime. A single further seed would confirm the gain in half of all cases even if the regimes were equal. With one scan and recomputation, full training needs almost six times the memory of LoRA.
+**To remember.** If a colleague asks for full training because of a gain of 0.01, ask first how much the score varies between several trainings of each regime. A single further seed would confirm the gain in half of all cases even if the regimes were equal. With one scan and recomputation, full training needs almost six times the memory of LoRA.
 
 ### Two stages of one training
 
 Two further studies on CT score the same model twice, as Brain3D did: after the projector has been trained alone, and after a second stage with LoRA. This does not compare two regimes, because the second state has also been trained for longer.
 
-**Jolia** did this with abdominal scans (Khlaut et al. 2026a). The language model received a single vector for the whole scan [Khlaut et al. 2026a, Appendix H Radiology Report Generation, ‘Architecture’]. After the second stage, RadGraph F1, the agreement in findings and their places, rose from 0.244 [Khlaut et al. 2026a, Table 18] to 0.317 [Khlaut et al. 2026a, Table 18]. All scores of wording rose as well. CRIMSON, however, a score in which serious errors count heavily, fell from −0.010 to −0.194 LoRA after the projector minus projector alone \| RadGraph F1: 0.317 − 0.244 = +0.073 \| CRIMSON: −0.194 − (−0.010) = −0.184. On this scale 0 stands for a normal report [Khlaut et al. 2026a, Appendix H Radiology Report Generation, ‘LLM-as-judge configuration’]. The two results need not contradict each other. A report that states more can agree with the original in more findings and also contain more serious errors. This explanation is ours. The stages differ in length too, with 10 times 500 steps [Khlaut et al. 2026a, Appendix H Radiology Report Generation, ‘Stage 2 — LoRA fine-tuning’] in the second after 3 times 500 [Khlaut et al. 2026a, Appendix H Radiology Report Generation, ‘Stage 1 — projector alignment’] in the first, and the second used whole findings sections [Khlaut et al. 2026a, Appendix H Radiology Report Generation, ‘Stage 2 — LoRA fine-tuning’] instead of mostly single organs.
+**Jolia** did this with abdominal scans (Khlaut et al. 2026a). The language model received a single vector for the whole scan [Khlaut et al. 2026a, Appendix H Radiology Report Generation, ‘Architecture’]. After the second stage, RadGraph F1, the agreement in findings and their places, rose from 0.244 [Khlaut et al. 2026a, Table 18] to 0.317 [Khlaut et al. 2026a, Table 18]. All scores of wording rose as well. CRIMSON, however, a score in which serious errors count heavily, fell from −0.010 to −0.194 . On this scale 0 stands for a normal report [Khlaut et al. 2026a, Appendix H Radiology Report Generation, ‘LLM-as-judge configuration’]. The two results need not contradict each other. A report that states more can agree with the original in more findings and also contain more serious errors. This explanation is ours. The stages differ in length too, with 10 times 500 steps [Khlaut et al. 2026a, Appendix H Radiology Report Generation, ‘Stage 2 — LoRA fine-tuning’] in the second after 3 times 500 [Khlaut et al. 2026a, Appendix H Radiology Report Generation, ‘Stage 1 — projector alignment’] in the first, and the second used whole findings sections [Khlaut et al. 2026a, Appendix H Radiology Report Generation, ‘Stage 2 — LoRA fine-tuning’] instead of mostly single organs.
+
+> **Calculation.** LoRA after the projector minus projector alone: RadGraph F1: 0.317 − 0.244 = +0.073; CRIMSON: −0.194 − (−0.010) = −0.184
 
 **ORCA** answered questions on CT-RATE scans (Liang et al. 2026c). The accuracy had reached its level at the end of the frozen stage. LoRA did not improve it, and it often fell slightly [Liang et al. 2026c, B.6 Training curves]. Short answers ask little of the style of a language model, so this result need not hold for reports.
 
-Score wording, findings, and serious errors separately after each stage. A further stage can move them in different directions, and a single score hides this.
+**To remember.** Score wording, findings, and serious errors separately after each stage. A further stage can move them in different directions, and a single score hides this.
 
 ### What the six studies show together
 
@@ -336,7 +379,7 @@ The table lists what was compared and what else differed. Each setting was train
 
 The three comparisons of regimes in the upper half would fit a simple idea: with few reports a large change does harm, and with many it does not. The studies do not prove it, and Brain3D had the fewest cases and gained from LoRA. In the lower half, a further stage gave a gain, a mixed result, and none. We therefore draw no rule from the number of reports. No held study took one system and varied this number for each regime. That is the experiment which a hospital with 3,000 scans would need.
 
-If you compare regimes yourself, give each the same start, the same number of steps, and a learning rate searched for it. By our reading, none of the six studies reports all three.
+**To remember.** If you compare regimes yourself, give each the same start, the same number of steps, and a learning rate searched for it. By our reading, none of the six studies reports all three.
 
 ## 5. Schedules and learning rates
 
@@ -350,7 +393,7 @@ The reason is plausible, but the evidence is thin. CT-CHAT used such a stage. It
 
 The stage has a practical use that does not depend on this question. It delivers a system with a frozen language model, from which a comparison can start. A score at this point does not yet show what training the language model adds, because every later state has also been trained for longer (§4).
 
-Train the projector first, score the system, and save it. For a comparison with LoRA, continue the training of this frozen system for the same number of steps (§6).
+**To remember.** Train the projector first, score the system, and save it. For a comparison with LoRA, continue the training of this frozen system for the same number of steps (§6).
 
 ### A rate for each part
 
@@ -360,11 +403,13 @@ The learning rate sets how far each step moves the weights. If it is too low, th
 - **The matrices of LoRA** are new as well and begin at zero. In the comparison on text, the best rates for them were about ten times as high as for full training [Biderman et al. 2024, Section 4.7 Hyperparameter sensitivity analyses for LoRA], for that model and those data.
 - **The weights of the language model and of the encoder** are already good and need small steps.
 
-NV-Reason-CT, which trains all three together, shows the order (Myronenko et al. 2026). The language model has a rate of 0.00002 [Myronenko et al. 2026, Section 3.9 Training and implementation details], the projector five times as much and the encoder a tenth [Myronenko et al. 2026, Section 3.9 Training and implementation details] Learning rates of the parts of NV-Reason-CT \| Language model: 0.00002 \| Encoder: 0.1 × 0.00002 = 0.000002 \| Projector: 5 × 0.00002 = 0.0001. ULTRA-VLM used a rate for LoRA ten times as high as for full training (§4). We found no ablation of these factors in either paper.
+NV-Reason-CT, which trains all three together, shows the order (Myronenko et al. 2026). The language model has a rate of 0.00002 [Myronenko et al. 2026, Section 3.9 Training and implementation details], the projector five times as much and the encoder a tenth [Myronenko et al. 2026, Section 3.9 Training and implementation details] . ULTRA-VLM used a rate for LoRA ten times as high as for full training (§4). We found no ablation of these factors in either paper.
+
+> **Calculation.** Learning rates of the parts of NV-Reason-CT: Language model: 0.00002; Encoder: 0.1 × 0.00002 = 0.000002; Projector: 5 × 0.00002 = 0.0001
 
 This order bears on the comparisons of §4. If all regimes receive the same rate, probably not all of them receive their best. In U-VLM and, as far as stated, in the study on AMOS-MM, the rate was common to all. Part of the loss of full training on the 1,287 cases may be a loss by a rate that was too high for it.
 
-If you move from LoRA to full training, begin the search near a tenth of the rate. The factor comes from text and from one CT system, so test values on both sides of it.
+**To remember.** If you move from LoRA to full training, begin the search near a tenth of the rate. The factor comes from text and from one CT system, so test values on both sides of it.
 
 ### A model that failed with borrowed settings
 
@@ -384,7 +429,7 @@ How would one recognise such a case? The signs below are partly from this study 
 | Loss hardly falls on either                                        | rate too low, or a part is frozen by mistake          | count the trained weights, raise the rate                                |
 | Fluent reports that are the same for every scan                    | the scan is not used                                  | exchange the scans between patients and score again (see Lecture 1.3 §7) |
 
-If a model fails equally in every repetition, try it with another encoder or another rate before you reject it. Equal repetitions exclude chance and not an unsuitable setting.
+**To remember.** If a model fails equally in every repetition, try it with another encoder or another rate before you reject it. Equal repetitions exclude chance and not an unsuitable setting.
 
 Whether to train the encoder too
 
@@ -398,7 +443,7 @@ The lecture concerns the language model, but its gradient can also reach the enc
 
 The encoders differ in quality and earlier training. A plausible reading is that an encoder which already separates the findings has more to lose, whereas a new task such as positions may need a change.
 
-Start with a fixed encoder and keep this system. If you train the encoder as well, count also the answers that do not fit the question, since a changed encoder can disturb even a fixed language model.
+**To remember.** Start with a fixed encoder and keep this system. If you train the encoder as well, count also the answers that do not fit the question, since a changed encoder can disturb even a fixed language model.
 
 #### A small search, step by step (research level)
 
@@ -410,9 +455,11 @@ A search over all settings is too expensive for CT. DeepTumorVQA shows a modest 
 | Learning rate        | 0.00001: 0.647, 0.00002: 0.663, 0.00005: 0.639 [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Hyperparameter sensitivity’] | 0.00002 |
 | Passes over the data | 1: 0.612, 2: 0.648, 3: 0.663, 4: 0.659 [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Hyperparameter sensitivity’]         | 3       |
 
-One setting was changed at a time, and each training took 48 GPU-hours [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Hyperparameter sensitivity’]. Three points can be learned from the table. Over the values tried, the number of passes changed the accuracy most, by 0.051, then the rank by 0.032, and the learning rate by 0.024 Best minus worst accuracy in the search \| Passes: 0.663 − 0.612 = 0.051 \| Rank: 0.663 − 0.631 = 0.032 \| Learning rate: 0.663 − 0.639 = 0.024. For each setting the best value lies between two worse ones, so the ranges were probably wide enough. And a rank above 16 gained nothing here, whereas the programming tasks of §3 needed 256. The values themselves belong to this task. The differences between neighbouring values are partly as small as 0.004, which a single training cannot settle.
+One setting was changed at a time, and each training took 48 GPU-hours [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Hyperparameter sensitivity’]. Three points can be learned from the table. Over the values tried, the number of passes changed the accuracy most, by 0.051, then the rank by 0.032, and the learning rate by 0.024 . For each setting the best value lies between two worse ones, so the ranges were probably wide enough. And a rank above 16 gained nothing here, whereas the programming tasks of §3 needed 256. The values themselves belong to this task. The differences between neighbouring values are partly as small as 0.004, which a single training cannot settle.
 
-Choose at least three values for each setting. If the best one lies at the edge of the range, continue in that direction, and repeat the training where two neighbours differ by less than 0.01.
+> **Calculation.** Best minus worst accuracy in the search: Passes: 0.663 − 0.612 = 0.051; Rank: 0.663 − 0.631 = 0.032; Learning rate: 0.663 − 0.639 = 0.024
+
+**To remember.** Choose at least three values for each setting. If the best one lies at the edge of the range, continue in that direction, and repeat the training where two neighbours differ by less than 0.01.
 
 ## 6. Choosing a regime
 
@@ -435,13 +482,19 @@ Choose at least three values for each setting. If the best one lies at the edge 
 
 The first five rows were measured in one or two studies each. The row on 17 and 128 GB follows from the number of weights and holds for every model of that size. The memory of the scan is an estimate and changes with the number of tokens. That a low rank forgets less was measured on text, and for CT reports it is open. The last two rows are advice. They would change with one good experiment.
 
-Write beside each setting of your plan whether it was measured, calculated, or taken over from habit. Spend your first trials on those from habit.
+**To remember.** Write beside each setting of your plan whether it was measured, calculated, or taken over from habit. Spend your first trials on those from habit.
 
 ### The constructed hospital
 
-**3,000 scans and one GPU with 48 GB.** The hospital first asks what is possible. Full training of 8 billion weights is not, as long as everything stays on the GPU. With 16 bytes for each weight, even a model of 3 billion would fill the GPU by itself Largest language model for full training on 48 GB \| 48 GB ÷ 16 bytes = 3 billion parameters, before anything else is stored \| 4 billion (Gemma 3): 3.88 × 16 = 62 GB. LoRA needs about 23 GB with recomputation and one scan at a time LoRA on the hospital’s GPU \| States at rank 16: 16.7 GB. One scan with recomputation: 5.7 GB. Scores: 0.3 GB \| Together 23 of 48 GB. The rest is for the encoder, the projector, and temporary values. This leaves room for the encoder.
+**3,000 scans and one GPU with 48 GB.** The hospital first asks what is possible. Full training of 8 billion weights is not, as long as everything stays on the GPU. With 16 bytes for each weight, even a model of 3 billion would fill the GPU by itself . LoRA needs about 23 GB with recomputation and one scan at a time . This leaves room for the encoder.
 
-The hospital then divides its patients. Of the 3,000 scans, 400 are kept as a validation set for all choices and 400 for one final test. No patient appears in two parts. The remaining 2,200 are used for training. This is more than the 1,287 cases on which freezing was best, and more than the 328 persons on whom a further stage with LoRA helped Persons for training in Brain3D \| 70% of 468 = 328. Neither number tells the hospital which regime will win.
+> **Calculation.** Largest language model for full training on 48 GB: 48 GB ÷ 16 bytes = 3 billion parameters, before anything else is stored; 4 billion (Gemma 3): 3.88 × 16 = 62 GB
+
+> **Calculation.** LoRA on the hospital’s GPU: States at rank 16: 16.7 GB. One scan with recomputation: 5.7 GB. Scores: 0.3 GB; Together 23 of 48 GB. The rest is for the encoder, the projector, and temporary values
+
+The hospital then divides its patients. Of the 3,000 scans, 400 are kept as a validation set for all choices and 400 for one final test. No patient appears in two parts. The remaining 2,200 are used for training. This is more than the 1,287 cases on which freezing was best, and more than the 328 persons on whom a further stage with LoRA helped . Neither number tells the hospital which regime will win.
+
+> **Calculation.** Persons for training in Brain3D: 70% of 468 = 328
 
 It proceeds in four steps, which are our advice.
 
@@ -454,7 +507,7 @@ What would change the advice? With 20,000 or more own reports, we would plan the
 
 The regimes also differ in what they do to the data of patients. A model that has seen the same report many times may later repeat it. For general models this has been tested. The makers of Gemma 3 state that language models can produce near copies of their training text [Team et al. 2025, Section 6 Memorization and Privacy]. For models trained on hospital reports we found no such test. A frozen language model cannot store reports in its weights, although the projector is still trained on them. The hospital should remove names and dates from the reports before the training and check the finished model for copied passages before anyone outside receives it.
 
-Let each addition prove itself against the simpler system, trained for the same number of steps. Otherwise you measure the additional training as well.
+**To remember.** Let each addition prove itself against the simpler system, trained for the same number of steps. Otherwise you measure the additional training as well.
 
 ### Statements that a paper should contain
 
@@ -468,7 +521,7 @@ The comparisons of §4 were hard to read because settings were missing. A paper 
 - The same system with a frozen language model, and the score with exchanged scans.
 - A test of old abilities before and after the training.
 
-Without its learning rates, a result on fine-tuning cannot be repeated. Without a frozen comparison, it does not show what training the language model added.
+**To remember.** Without its learning rates, a result on fine-tuning cannot be repeated. Without a frozen comparison, it does not show what training the language model added.
 
 ## 7. Summary
 
@@ -482,7 +535,7 @@ Unsuitable settings may matter more than the regime. With settings searched for 
 
 For a hospital with a few thousand reports, we recommend an order that makes each gain visible: first the projector alone, then LoRA with a search for the rate against a frozen model trained for as long, and full training only with much more data and a large computer.
 
-Decide before the training which score, which patients, and which old abilities will count. If the score is chosen afterwards, the choice of the score can decide which regime wins.
+**To remember.** Decide before the training which score, which patients, and which old abilities will count. If the score is chosen afterwards, the choice of the score can decide which regime wins.
 
 ## 8. Open questions
 
@@ -495,7 +548,7 @@ We searched the held papers. The following questions remained open. Other public
 - **Can one model serve several hospitals with a pair of small matrices for each?** The method allows it. We found no study on CT reports.
 - **Does training on weights in 4 bits harm the reports?** On text, the authors of the method found no loss, and a study on medical questions found mixed results (§2). We found no comparison on CT.
 
-A hospital can approach the first question for its own system. Train both regimes on a quarter, on half, and on all of the reports, each with several seeds, and see whether the distance between them changes. With single trainings and the largest spread on chest CT, 0.015, a change below about 0.06 could be chance by our calculation.
+**To remember.** A hospital can approach the first question for its own system. Train both regimes on a quarter, on half, and on all of the reports, each with several seeds, and see whether the distance between them changes. With single trainings and the largest spread on chest CT, 0.015, a change below about 0.06 could be chance by our calculation.
 
 ## 9. Check yourself
 
@@ -571,7 +624,7 @@ Table of evidence
 | Accuracy 28.1% before and 0% after training the encoder and projector          | (Fang et al. 2026)                                                           | preprint, single trainings                        | presence of findings, chest CT, language model frozen, before training on the questions                                                                                              |
 | Rank 16 better than 8 and 32                                                   | (Chen et al. 2026a)                                                          | preprint, single trainings                        | questions on CT slices with tumours, 5% of the training data                                                                                                                         |
 
-If you cite a number of this lecture, cite three conditions with it: the part of the body, the number of trainings, and whether the compared models were trained for equally long.
+**To remember.** If you cite a number of this lecture, cite three conditions with it: the part of the body, the number of trainings, and whether the compared models were trained for equally long.
 
 ## Further reading
 

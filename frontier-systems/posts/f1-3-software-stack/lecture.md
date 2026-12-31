@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f1-3-software-stack/ · Version 0.28 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [NVIDIA 2022, Hopper architecture post, NVIDIA H100 GPU architecture in-depth], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows a line of Python through the levels of software that translate it for the chip. It shows where overhead arises on the way, and how to identify the level that limits performance. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers and a few formulas), or Research (adds a formula for the execution time of a queue). The text can be understood without opening a box. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on Lectures 1.1 and 1.2.*
+Text in square brackets, such as [NVIDIA 2022, Hopper architecture post, NVIDIA H100 GPU architecture in-depth], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture follows a line of Python through the levels of software that translate it for the chip. It shows where overhead arises on the way, and how to identify the level that limits performance. The lecture builds on Lectures 1.1 and 1.2.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ This matters for two reasons. First, the loss can be large although every compon
 
 **Outline.** The background explains how the CPU and the accelerator divide the work, and which units of work pass between them. §1 follows one line of Python through all levels. §2 treats the launch of kernels on the GPU, and §3 the fusion of several operators into one kernel. §4 examines a single kernel, §5 models that are partitioned over many accelerators, and §6 the programs that operate a whole service or training loop. §7 combines these results into a method for identifying the limiting level and for deciding what to optimise first.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-If a model runs slowly, identify the level of software at which the time is lost before optimising any of them.
+**To remember.** If a model runs slowly, identify the level of software at which the time is lost before optimising any of them.
 
 ## Background
 
@@ -31,7 +30,7 @@ A server for large models contains two kinds of processor. The first is the *CPU
 
 The two divide the work. The Python program runs on the CPU from its first line to its last. When it reaches a computation on large arrays of numbers, called *tensors*, the CPU passes this computation to the accelerator. The data already reside in the main memory of the accelerator, the HBM of Lecture 1.1.
 
-The CPU launches the computations and the accelerator performs them, so a slow step can have its cause in either.
+**To remember.** The CPU launches the computations and the accelerator performs them, so a slow step can have its cause in either.
 
 ### Operators, kernels, and threads
 
@@ -46,19 +45,23 @@ __global__ void add(const float* a, const float* b, float* out, int n) {
 }
 ```
 
-The kernel contains no loop over the array. For one million pairs, the CPU launches it with one million threads. They are divided into thread groups, whose size the programmer chooses. With 256 threads in each there are 3,907 groups. The last one is not full, so the condition `if (i < n)` prevents its surplus threads from reading beyond the end of the arrays.Thread groups for one million elements \| 1,000,000 ÷ 256 = 3,906.25, so 3,907 groups The GPU distributes the groups over its *compute units*, the parts of the chip that work independently. An H100, here always in the SXM5 version, has 132 [NVIDIA 2022, Hopper architecture post, NVIDIA H100 GPU architecture in-depth] of these, so each processes about 30 thread groups. The threads of one group share a small and fast memory on the chip.
+The kernel contains no loop over the array. For one million pairs, the CPU launches it with one million threads. They are divided into thread groups, whose size the programmer chooses. With 256 threads in each there are 3,907 groups. The last one is not full, so the condition `if (i < n)` prevents its surplus threads from reading beyond the end of the arrays. The GPU distributes the groups over its *compute units*, the parts of the chip that work independently. An H100, here always in the SXM5 version, has 132 [NVIDIA 2022, Hopper architecture post, NVIDIA H100 GPU architecture in-depth] of these, so each processes about 30 thread groups. The threads of one group share a small and fast memory on the chip.
+
+> **Calculation.** Thread groups for one million elements: 1,000,000 ÷ 256 = 3,906.25, so 3,907 groups
 
 A typical kernel reads its inputs from the main memory, computes, and writes the result back. Here the computation is a single addition for each pair, so memory access accounts for almost all the time. A large matrix product is the opposite case, because each element is used many times.
 
-An operator is a mathematical step of the model, and a kernel is a program that implements it with many threads in parallel.
+**To remember.** An operator is a mathematical step of the model, and a kernel is a program that implements it with many threads in parallel.
 
 ### The running example
 
 The lecture uses the model of Lecture 1.1, with 70 billion parameters in 80 identical layers. Its parameters are stored in 2 bytes each, and it runs on H100 GPUs. We follow the *feed-forward part* of one layer. It consists of two large matrix products with small operators between them. The first product expands the vector of each token from 8,192 elements to 28,672, and the second projects it back. (Many models of this kind have a third product, called a gate, which is omitted here.)
 
-The same part is executed in training and in inference. In training it receives a sequence of 4,096 tokens at once. In inference, when the model generates text, it receives one new token from each of 8 conversations. The tensor between the two products then has 117 million elements in the first case and about 230,000 in the second.Size of the tensor between the two products \| Training: 4,096 tokens × 28,672 = 117,440,512 elements, × 2 bytes = 235 MB \| Inference: 8 tokens × 28,672 = 229,376 elements, × 2 bytes = 459 kB \| 4,096 ÷ 8 = 512
+The same part is executed in training and in inference. In training it receives a sequence of 4,096 tokens at once. In inference, when the model generates text, it receives one new token from each of 8 conversations. The tensor between the two products then has 117 million elements in the first case and about 230,000 in the second.
 
-The same operator has large tensors in training and very small ones in inference, so estimate the two cases separately.
+> **Calculation.** Size of the tensor between the two products: Training: 4,096 tokens × 28,672 = 117,440,512 elements, × 2 bytes = 235 MB; Inference: 8 tokens × 28,672 = 229,376 elements, × 2 bytes = 459 kB; 4,096 ÷ 8 = 512
+
+**To remember.** The same operator has large tensors in training and very small ones in inference, so estimate the two cases separately.
 
 ## 1. The levels of the stack
 
@@ -84,7 +87,7 @@ The feed-forward part of the running example can be written as `y = down(act(up(
 
 None of these levels changes the mathematics, apart from small differences in rounding. They differ in how efficiently they use the chip.
 
-Each level translates a request into a more detailed one. The number of kernels that the CPU has to launch depends on whether a compiler is used.
+**To remember.** Each level translates a request into a more detailed one. The number of kernels that the CPU has to launch depends on whether a compiler is used.
 
 ### What each level decides
 
@@ -101,7 +104,7 @@ The levels differ in the information available to them. A compiler sees many ope
 
 A highly optimised kernel is of little use if the CPU cannot launch it in time. The converse also holds: if a kernel uses only half of the chip’s performance, no level above it can recover the other half.
 
-A level can waste the performance that the level below it achieves, so a fast kernel alone does not make a step fast.
+**To remember.** A level can waste the performance that the level below it achieves, so a fast kernel alone does not make a step fast.
 
 Names of tools at each level
 
@@ -117,7 +120,7 @@ The table names tools at each level for the chips of NVIDIA, AMD, and Google. It
 
 The entries with a coloured underline rest on documentation of AMD (Porting CUDA code to HIP), of the JAX project (Pallas Design), and of the developers of TorchTPU (Introducing TorchTPU), on a comparison of accelerators by a software company (AI Chips Compared 2026: B200, H200, MI355X, Gaudi 3, TPU, Tr), and on a study of AMD’s MI300X (Ambati and Diep 2025). The other entries are general knowledge. Lecture 1.6 §2 describes what changes when a program is ported from one column to another.
 
-On another vendor’s chip the framework can often be retained, but the kernel libraries and the communication between accelerators are different.
+**To remember.** On another vendor’s chip the framework can often be retained, but the kernel libraries and the communication between accelerators are different.
 
 ### Versions that have to be compatible
 
@@ -125,7 +128,7 @@ The levels of the stack work only in certain combinations of versions. The frame
 
 A new version can also introduce a *regression*: it runs without an error but is slower, or requires more memory. The versions of all levels are therefore recorded with every run, and a new set is tested as a whole before it replaces the old one.
 
-The levels are tested as a set, so record and change them as a set.
+**To remember.** The levels are tested as a set, so record and change them as a set.
 
 ## 2. Launching kernels on the GPU
 
@@ -141,7 +144,7 @@ The kernels that wait in the queue are the *lead* of the CPU. A long kernel buil
 
 **Figure 2.** The GPU remains busy as long as the CPU is ahead. After a kernel of 25 µs, five kernels of 2 µs follow without a gap, because the CPU has launched them while the long one was running. With six kernels of 2 µs and no long one, the GPU is idle for 15 of 27 µs, counted from the start of the first. *Try:* increase the duration of the short kernels until the gaps disappear, at 5 µs. Then let the program wait for a value, and even the first case has a gap. *Simplified:* the times are an example. Each launch is assumed to take 5 µs, the value is returned without delay, and the GPU needs no time between two kernels.
 
-The GPU remains busy as long as the CPU is ahead. Pay attention to long sequences of short kernels.
+**To remember.** The GPU remains busy as long as the CPU is ahead. Pay attention to long sequences of short kernels.
 
 ### When launching takes longer than the work
 
@@ -160,22 +163,26 @@ Here $k$ is the number of kernels and $t_0$ the launch overhead, the CPU time fo
 1.  **Bytes.** One layer has 1 billion ÷ 16 parameters of 2 bytes, or 125 MB. The KV cache of one user is small and is neglected.
 2.  **Memory bandwidth.** The peak is 3.35 TB/s [Shah et al. 2024, Table 1], but real programs remain below it. For such a model, a single kernel written for this purpose achieved 78% of it [Harvard CS2680 2026, lecture 10 slides, Problem], or 2.6 TB/s. We use this value.
 3.  **GPU time.** Reading 125 MB takes 48 µs. There is no communication.
-4.  **Launches.** In 48 µs the CPU can launch 9 kernels.One layer of the small model \| 1 billion ÷ 16 layers × 2 bytes = 125 MB \| 125 MB ÷ 2.6 TB/s = 48 µs \| 48 µs ÷ 5 µs = 9.6, so 9 kernels
+4.  **Launches.** In 48 µs the CPU can launch 9 kernels. [Calculation: One layer of the small model: 1 billion ÷ 16 layers × 2 bytes = 125 MB; 125 MB ÷ 2.6 TB/s = 48 µs; 48 µs ÷ 5 µs = 9.6, so 9 kernels]
 
-The slides count about 7 kernels for each layer [Harvard CS2680 2026, lecture 10 slides, Problem] when such a model generates text. Launched one by one, they take 35 µs, so the layer is GPU-bound, with a small margin. In eager execution there are more kernels. We found no count for this case and assume 20. The launches then take 100 µs, and if nothing else is counted, the GPU is idle for about half of the time.Launches in the small model \| 7 kernels: 7 × 5 = 35 µs \| 20 kernels: 20 × 5 = 100 µs, of which the GPU is busy for 48 and idle for 52 Even with twice the memory bandwidth, the layer would still take 100 µs.
+The slides count about 7 kernels for each layer [Harvard CS2680 2026, lecture 10 slides, Problem] when such a model generates text. Launched one by one, they take 35 µs, so the layer is GPU-bound, with a small margin. In eager execution there are more kernels. We found no count for this case and assume 20. The launches then take 100 µs, and if nothing else is counted, the GPU is idle for about half of the time. Even with twice the memory bandwidth, the layer would still take 100 µs.
+
+> **Calculation.** Launches in the small model: 7 kernels: 7 × 5 = 35 µs; 20 kernels: 20 × 5 = 100 µs, of which the GPU is busy for 48 and idle for 52
 
 **Second case: the running example.** The model with 70 billion parameters is partitioned over 8 GPUs and generates text for 8 conversations, each with 4,096 earlier tokens.
 
 1.  **Bytes.** Each GPU reads an eighth of the weights of a layer, 219 MB. Its share of the KV cache is 17 MB. This holds for conversations of this length in a model with 8 key-value heads.
 2.  **Reading.** At 2.6 TB/s, the 236 MB take 91 µs.
 3.  **Communication.** Each layer requires two all-reduces, operations that sum partial results over all GPUs (§5). On servers with newer GPUs, even an all-gather of 1 KiB, which collects data without summing them, took 12 to 18 µs [He et al. 2026d, IV-B Microbenchmarks, ‘IV-B 2 AllGather Bandwidth and Latency’]. We assume 15 µs for each, 30 µs in all.
-4.  **Launches.** The GPU is busy for 121 µs, in which the CPU can launch 24 kernels.One layer of the running example on one of 8 GPUs \| Weights: 70 billion ÷ 80 layers × 2 bytes ÷ 8 GPUs = 219 MB \| KV cache: 8 conversations × 4,096 tokens × 4,096 bytes ÷ 8 GPUs = 17 MB \| Reading: 236 MB ÷ 2.6 TB/s = 91 µs \| With two all-reduces: 91 + 2 × 15 = 121 µs \| 121 µs ÷ 5 µs = 24 kernels
+4.  **Launches.** The GPU is busy for 121 µs, in which the CPU can launch 24 kernels. [Calculation: One layer of the running example on one of 8 GPUs: Weights: 70 billion ÷ 80 layers × 2 bytes ÷ 8 GPUs = 219 MB; KV cache: 8 conversations × 4,096 tokens × 4,096 bytes ÷ 8 GPUs = 17 MB; Reading: 236 MB ÷ 2.6 TB/s = 91 µs; With two all-reduces: 91 + 2 × 15 = 121 µs; 121 µs ÷ 5 µs = 24 kernels]
 
 With 20 kernels, the large model is thus close to the limit but still GPU-bound. A launch overhead of slightly more than 6 µs would make it CPU-bound. The more work each kernel contains, the less its launch matters.
 
-**What the estimate cannot decide.** With a launch overhead of 2 µs, 20 kernels would cause no loss even in the small model, whereas with 10 µs they would slow down both.The same limits for other launch overheads \| 2 µs: 24 kernels in the small model, 60 in the large one \| 10 µs: 4 and 12 The estimate also omits the short pause between two kernels on the GPU. The slides report that two serving programs achieved only about half of the memory bandwidth [Harvard CS2680 2026, lecture 10 slides, Problem] with the small model for this reason. At that rate, a layer takes 75 µs and not 48, which is about 4 µs more for each of the 7 kernels. With 20 kernels, such pauses could cost as much as the launches or more. Reducing the number of kernels lowers both costs.
+**What the estimate cannot decide.** With a launch overhead of 2 µs, 20 kernels would cause no loss even in the small model, whereas with 10 µs they would slow down both. The estimate also omits the short pause between two kernels on the GPU. The slides report that two serving programs achieved only about half of the memory bandwidth [Harvard CS2680 2026, lecture 10 slides, Problem] with the small model for this reason. At that rate, a layer takes 75 µs and not 48, which is about 4 µs more for each of the 7 kernels. With 20 kernels, such pauses could cost as much as the launches or more. Reducing the number of kernels lowers both costs.
 
-Many launches with little work for each leave the GPU idle. Estimate both times, and profile a real step to determine which is longer (§7).
+> **Calculation.** The same limits for other launch overheads: 2 µs: 24 kernels in the small model, 60 in the large one; 10 µs: 4 and 12
+
+**To remember.** Many launches with little work for each leave the GPU idle. Estimate both times, and profile a real step to determine which is longer (§7).
 
 #### The execution time of a queue (research level)
 
@@ -189,7 +196,7 @@ To derive this, consider the last kernel before which the GPU was idle. It began
 
 **Example.** Three kernels take 5 µs each to launch. One runs for 20 µs and two for 1 µs. If the long kernel comes first, the short ones are launched while it runs, and the program ends after 27 µs. If it comes last, the GPU is idle before every kernel, and the program takes 35 µs. For many identical layers in sequence this difference disappears, because each long kernel precedes the short ones of the next layer.
 
-In a short program, a long kernel at the beginning hides the launches of those that follow.
+**To remember.** In a short program, a long kernel at the beginning hides the launches of those that follow.
 
 ### Synchronisation: results that the program waits for
 
@@ -206,17 +213,19 @@ Other operations synchronise less visibly: printing a value from the GPU, copyin
 
 The remedy is to synchronise less often. The loss, for example, can be accumulated on the GPU and read every hundred steps.
 
-Each time Python requires a value from the GPU, the lead is lost. Read such values rarely.
+**To remember.** Each time Python requires a value from the GPU, the lead is lost. Read such values rarely.
 
 ### CUDA graphs: recorded sequences of kernels
 
 A training or serving program repeats the same step thousands of times. The sequence of its kernels can be recorded once and then replayed with a single launch. On NVIDIA GPUs such a recording is called a CUDA graph. It is distinct from the graph of the compiler in §1. The GPU still executes every kernel in turn, and only the launch overhead decreases.
 
-A CUDA graph therefore helps where the program is CPU-bound. In one system for reinforcement learning, generating answers with a model of 7 billion parameters took 16.3 s with CUDA graphs and 34.5 s without [Mei et al. 2024, Table 6], a factor of 2.1.Speedup from CUDA graphs in one case \| 34.5 s ÷ 16.3 s = 2.1 More than half of the time had thus been overhead that a recording avoids: Python, the framework, and the launches themselves. Where kernels are long, the speedup is smaller.
+A CUDA graph therefore helps where the program is CPU-bound. In one system for reinforcement learning, generating answers with a model of 7 billion parameters took 16.3 s with CUDA graphs and 34.5 s without [Mei et al. 2024, Table 6], a factor of 2.1. More than half of the time had thus been overhead that a recording avoids: Python, the framework, and the launches themselves. Where kernels are long, the speedup is smaller.
+
+> **Calculation.** Speedup from CUDA graphs in one case: 34.5 s ÷ 16.3 s = 2.1
 
 The recording contains the sizes and the memory addresses of all data, so all shapes must be fixed in advance [Yan et al. 2026a, 4.3. Breaking the Compute Efficiency Wall, ‘4.3.6. CUDA Graphs: Eliminating Host Overhead’], and the data must reside at the same addresses each time. A server, however, processes a varying number of conversations. One solution is to record several batch sizes and to pad each batch to the next larger one. Lecture 7.1 §5 describes how serving programs do this.
 
-A CUDA graph removes most of the launch overhead, but it requires fixed shapes and addresses.
+**To remember.** A CUDA graph removes most of the launch overhead, but it requires fixed shapes and addresses.
 
 ### Management of GPU memory
 
@@ -224,13 +233,15 @@ A kernel also requires memory for its results, which the runtime allocates. Each
 
 PyTorch also keeps a separate pool of memory for each stream. Memory in the pool of the communication stream cannot be used by the computation stream. An allocation can therefore fail although many gigabytes are free.
 
-An allocation can fail although enough memory is free. Compare the allocated memory, which tensors use, with the reserved memory, which the framework retains.
+**To remember.** An allocation can fail although enough memory is free. Compare the allocated memory, which tensors use, with the reserved memory, which the framework retains.
 
 A case of memory that could not be reused
 
-In this case, free memory could not be used because it belonged to another stream. A European project prepared the training of a model with about a trillion parameters. After an upgrade of its software stack [EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams], memory allocations failed at first and had to be retried, although 25 to 30 GiB were free. The cause was the separate pool for each stream, since memory freed by one stream can be reused only by the same stream [EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams]. The communication streams held 20.9 GiB that the computation stream could not use. The team allocated these data from the pool of the main stream and modified its own communication code. The retries ceased, and throughput increased from 996 to 1,210 tokens per second for each GPU [EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams].Throughput after the correction \| 1,210 ÷ 996 = 1.21, or 21% more
+In this case, free memory could not be used because it belonged to another stream. A European project prepared the training of a model with about a trillion parameters. After an upgrade of its software stack [EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams], memory allocations failed at first and had to be retried, although 25 to 30 GiB were free. The cause was the separate pool for each stream, since memory freed by one stream can be reused only by the same stream [EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams]. The communication streams held 20.9 GiB that the computation stream could not use. The team allocated these data from the pool of the main stream and modified its own communication code. The retries ceased, and throughput increased from 996 to 1,210 tokens per second for each GPU [EUROPA 2026, 1T MoE on JUPITER, De-fragging FSDPs Streams].
 
-If allocations fail although memory is free, determine which stream holds it.
+> **Calculation.** Throughput after the correction: 1,210 ÷ 996 = 1.21, or 21% more
+
+**To remember.** If allocations fail although memory is free, determine which stream holds it.
 
 ## 3. Operator fusion
 
@@ -244,21 +255,33 @@ If the first operator adds one to every element, its kernel reads the whole tens
 
 By §2, a layer is either GPU-bound or CPU-bound. Fusion helps in both cases, but by different mechanisms. We calculate with one GPU and its peak memory bandwidth.
 
-**In training, it reduces memory traffic.** The tensor between the products occupies 235 MB. Each elementwise kernel reads and writes it once, 470 MB in 140 µs. Five kernels require about 700 µs, and the fused kernel 140.Five elementwise operators in training \| One kernel: 2 × 235 MB = 470 MB, or 140 µs at 3.35 TB/s \| Separate: 5 × 140 = 701 µs \| Fused: 140 µs The factor of five is the best case. If the backward pass needs two of the intermediate results, the fused kernel has to write them as well, and the factor falls to 2.5.Keeping two intermediate results \| One tensor read and three written: 4 × 235 MB = 940 MB, or 280 µs \| 701 ÷ 280 = 2.5 The matrix products remain unchanged, so the forward pass of the whole feed-forward part becomes about 12% shorter in the best case, and 9% if two results are kept.The whole feed-forward part in training \| One matrix product: 2 × 4,096 × 8,192 × 28,672 operations ÷ 989 TFLOP/s = 1,946 µs \| Separate: 2 × 1,946 + 701 = 4,592 µs \| Fused: 2 × 1,946 + 140 = 4,031 µs, or 12% less
+**In training, it reduces memory traffic.** The tensor between the products occupies 235 MB. Each elementwise kernel reads and writes it once, 470 MB in 140 µs. Five kernels require about 700 µs, and the fused kernel 140. The factor of five is the best case. If the backward pass needs two of the intermediate results, the fused kernel has to write them as well, and the factor falls to 2.5. The matrix products remain unchanged, so the forward pass of the whole feed-forward part becomes about 12% shorter in the best case, and 9% if two results are kept.
 
-**In inference with the running example, it saves almost nothing.** The tensor is very small, and the five kernels together require 1.4 µs. Their launches take 25 µs, but the GPU does not wait for them. The matrix product before them reads its weights for 140 µs, during which the CPU has launched them all. Fusion shortens the feed-forward part by about 1 of 290 µs.The feed-forward part in inference, on one GPU \| One elementwise kernel: 2 × 459 kB ÷ 3.35 TB/s = 0.27 µs, and five take 1.4 µs \| One matrix product: 8,192 × 28,672 × 2 bytes = 470 MB, or 140 µs with its input and result \| Launching two matrix products and five elementwise kernels: 7 × 5 = 35 µs, less than the first product takes \| The whole part: 5 µs for the first launch + 2 × 140.4 + 1.4 = 287 µs \| Saved: 1.4 − 0.3 = 1.1 µs of 287 µs
+> **Calculation.** Five elementwise operators in training: One kernel: 2 × 235 MB = 470 MB, or 140 µs at 3.35 TB/s; Separate: 5 × 140 = 701 µs; Fused: 140 µs
 
-**Where the layer is CPU-bound, it saves launches.** The small model of §2, in eager execution with 20 kernels for each layer, required 100 µs. If five of them are fused into one, 16 remain, and the layer takes 80 µs.Fusion in the small model, eager execution \| 20 kernels: 20 × 5 = 100 µs \| 20 − 5 + 1 = 16 kernels: 16 × 5 = 80 µs, still more than the 48 µs of GPU work
+> **Calculation.** Keeping two intermediate results: One tensor read and three written: 4 × 235 MB = 940 MB, or 280 µs; 701 ÷ 280 = 2.5
+
+> **Calculation.** The whole feed-forward part in training: One matrix product: 2 × 4,096 × 8,192 × 28,672 operations ÷ 989 TFLOP/s = 1,946 µs; Separate: 2 × 1,946 + 701 = 4,592 µs; Fused: 2 × 1,946 + 140 = 4,031 µs, or 12% less
+
+**In inference with the running example, it saves almost nothing.** The tensor is very small, and the five kernels together require 1.4 µs. Their launches take 25 µs, but the GPU does not wait for them. The matrix product before them reads its weights for 140 µs, during which the CPU has launched them all. Fusion shortens the feed-forward part by about 1 of 290 µs.
+
+> **Calculation.** The feed-forward part in inference, on one GPU: One elementwise kernel: 2 × 459 kB ÷ 3.35 TB/s = 0.27 µs, and five take 1.4 µs; One matrix product: 8,192 × 28,672 × 2 bytes = 470 MB, or 140 µs with its input and result; Launching two matrix products and five elementwise kernels: 7 × 5 = 35 µs, less than the first product takes; The whole part: 5 µs for the first launch + 2 × 140.4 + 1.4 = 287 µs; Saved: 1.4 − 0.3 = 1.1 µs of 287 µs
+
+**Where the layer is CPU-bound, it saves launches.** The small model of §2, in eager execution with 20 kernels for each layer, required 100 µs. If five of them are fused into one, 16 remain, and the layer takes 80 µs.
+
+> **Calculation.** Fusion in the small model, eager execution: 20 kernels: 20 × 5 = 100 µs; 20 − 5 + 1 = 16 kernels: 16 × 5 = 80 µs, still more than the 48 µs of GPU work
 
 **Figure 3.** The time that five elementwise operators add to a layer, as five kernels and as one fused kernel. In training they add 701 µs of memory traffic as five kernels, and 140 as one. In inference with the running example they add almost nothing, because the long product before them hides their launches. A small model in eager execution is CPU-bound. There the five launches add 25 µs, and one launch 5. The first pair has its own scale. *Try:* change the launch overhead. Only the last pair changes. *Simplified:* the memory delivers its peak bandwidth of 3.35 TB/s, each launch is assumed to take 5 µs, and no intermediate result has to be kept.
 
-Fusion reduces memory traffic for large tensors. For small ones it reduces launches, which matters only where the GPU is waiting for them.
+**To remember.** Fusion reduces memory traffic for large tensors. For small ones it reduces launches, which matters only where the GPU is waiting for them.
 
 A measured case: numbers in 8 bits
 
-In this case, the speedup depended on whether elementwise operators were fused. The small training program nanochat was modified to multiply its matrices in 8 bits. This accelerates matrix products but adds elementwise operators that rescale the numbers. In 16 bits and with the compiler, the forward and backward pass of one feed-forward part took 4.79 ms [nanochat, experiment log, Results] on an H100. In 8 bits it took 4.55 ms with the compiler [nanochat, experiment log, Results] and 21.86 ms without it [nanochat, experiment log, Results]. The log of the project gives the reason: the rescaling operators were not fused [nanochat, experiment log, Results]. Without the compiler, the change would have made this part more than four times slower. The log does not give the time in 16 bits without the compiler, so part of this factor may have other causes.The 8-bit feed-forward part without the compiler \| 21.86 ms ÷ 4.79 ms = 4.6 times as long as in 16 bits with the compiler Even with it the speedup was small, and in full training this variant was slower than 16 bits [nanochat, experiment log, Results]. A simpler method of rescaling performed better.
+In this case, the speedup depended on whether elementwise operators were fused. The small training program nanochat was modified to multiply its matrices in 8 bits. This accelerates matrix products but adds elementwise operators that rescale the numbers. In 16 bits and with the compiler, the forward and backward pass of one feed-forward part took 4.79 ms [nanochat, experiment log, Results] on an H100. In 8 bits it took 4.55 ms with the compiler [nanochat, experiment log, Results] and 21.86 ms without it [nanochat, experiment log, Results]. The log of the project gives the reason: the rescaling operators were not fused [nanochat, experiment log, Results]. Without the compiler, the change would have made this part more than four times slower. The log does not give the time in 16 bits without the compiler, so part of this factor may have other causes. Even with it the speedup was small, and in full training this variant was slower than 16 bits [nanochat, experiment log, Results]. A simpler method of rescaling performed better.
 
-If a change adds elementwise operators, verify that they are fused, and then measure the full training step.
+> **Calculation.** The 8-bit feed-forward part without the compiler: 21.86 ms ÷ 4.79 ms = 4.6 times as long as in 16 bits with the compiler
+
+**To remember.** If a change adds elementwise operators, verify that they are fused, and then measure the full training step.
 
 ### How a compiler captures the program
 
@@ -276,7 +299,7 @@ One component then extracts the operators from the Python program, and a second 
 
 The speedup from a compiler depends on the rest of the step, and fusion is not its only source. In TorchTitan, compilation also reorders computation and communication [Liang et al. 2024, Section 2.2 Optimizing training efficiencies, ‘2.2.2 Regional compilation to exploit torc…]. In its authors’ tests, with the weights split over all GPUs, it increased the throughput of an 8B model by about 7% on 8 GPUs [Liang et al. 2024, Table 1] and by about 15% on 128 [Liang et al. 2024, Table 2].
 
-A compiler can fuse only the operators that it sees together in one graph.
+**To remember.** A compiler can fuse only the operators that it sees together in one graph.
 
 ### Graph breaks and recompilation
 
@@ -288,19 +311,21 @@ A compiled program may be hardly faster than before, or take minutes for some of
 
 PyTorch can log each graph break and its reason [PyTorch 2.16 torch.compile troubleshooting, TORCHLOGS], and each recompilation with the assumption that failed [PyTorch 2.16 torch.compile troubleshooting, TORCHLOGS].
 
-If a compiled program is slow, search the log for graph breaks and recompilations.
+**To remember.** If a compiled program is slow, search the log for graph breaks and recompilations.
 
 ### Fusions that require a new algorithm
 
 A compiler fuses operators by rules. It can determine, for example, that two elementwise operators may share one loop. For attention such rules were not sufficient.
 
-Attention first computes a matrix with one score for each pair of tokens. A second operator, the softmax, normalises each row of this matrix into attention weights that sum to one. This requires the sum of the whole row, so it seems that the matrix must be completed first. For the running model and 4,096 tokens, the score matrix of one layer occupies 2.1 GB. Writing and reading it once costs 1.3 ms.Table of scores for one layer \| 64 heads × 4,096 × 4,096 × 2 bytes = 2.1 GB \| Written once and read once: 4.3 GB ÷ 3.35 TB/s = 1.3 ms
+Attention first computes a matrix with one score for each pair of tokens. A second operator, the softmax, normalises each row of this matrix into attention weights that sum to one. This requires the sum of the whole row, so it seems that the matrix must be completed first. For the running model and 4,096 tokens, the score matrix of one layer occupies 2.1 GB. Writing and reading it once costs 1.3 ms.
+
+> **Calculation.** Table of scores for one layer: 64 heads × 4,096 × 4,096 × 2 bytes = 2.1 GB; Written once and read once: 4.3 GB ÷ 3.35 TB/s = 1.3 ms
 
 Programs avoid storing this matrix (see Lecture 1.1 §3). FlashAttention, published in 2022, is one method. It processes a row block by block and maintains a running sum and the partial output, but not the attention weights. If the first block has the sum 2 and the second also 2, the output of the first block was normalised by 2 instead of 4. It is multiplied by the correction factor ½. (The example omits the shift by the largest score, which real programs also have to correct.) Rescaled in this way, the blocks add up to the correct result [Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation]. All steps then fit into one kernel [Dao et al. 2022, Section 3.1 An Efficient Attention Algorithm With Tiling and Recomputation], and the matrix is never written to the main memory. Lecture 3.4 §4 derives the correction.
 
 The correction changes the algorithm and not only the order of its operations, so the usual fusion rules do not find it. Some compilers have since been extended with such transformations. The research compiler Neptune breaks a dependency on purpose and adds a correction term that restores the result [Neptune: Advanced ML Operator Fusion for Locality and Parall, Neptune: Advanced ML Operator Fusion for Locality and Parallelism on GPUs].
 
-The usual rules cannot fuse an operator that requires the complete result of the preceding one. Attention required an algorithm that works block by block.
+**To remember.** The usual rules cannot fuse an operator that requires the complete result of the preceding one. Attention required an algorithm that works block by block.
 
 ## 4. Inside a kernel
 
@@ -314,9 +339,11 @@ The matrix units are the parts of the chip that multiply matrices. The memory ne
 
 If the kernel loads a tile, then multiplies, then loads the next, the matrix units are idle during each load. This is the same loss as in §2, one level further down, and the remedy is similar. The kernel has several *buffers*, regions of the fast memory that hold tiles ready for use. The index of a thread determines its role: some threads load tiles into free buffers, while others keep the matrix units busy with a full one. In the words of the authors of the kernel library ThunderKittens, a second buffer can hide the latency of the memory [Spector et al. 2024, Section 3.2 Block parallelism with a generalized asynchronous template, ‘Programming abst…]. The method is known as software pipelining.
 
-**Size of the effect.** The same authors measured one kernel for matrix products on an H100 and varied only the number of buffers. The matrices had 4,096 rows and columns. With one buffer it achieved 260 TFLOP/s, and with four 760 [Spector et al. 2024, Table 1], 2.9 times as much.More buffers for tiles \| 760 ÷ 260 = 2.9
+**Size of the effect.** The same authors measured one kernel for matrix products on an H100 and varied only the number of buffers. The matrices had 4,096 rows and columns. With one buffer it achieved 260 TFLOP/s, and with four 760 [Spector et al. 2024, Table 1], 2.9 times as much.
 
-An efficient kernel loads the next tile while it multiplies the current one.
+> **Calculation.** More buffers for tiles: 760 ÷ 260 = 2.9
+
+**To remember.** An efficient kernel loads the next tile while it multiplies the current one.
 
 The order of the tiles
 
@@ -324,7 +351,7 @@ The order in which tiles are multiplied determines how often they are read from 
 
 ThunderKittens’ authors multiplied two matrices of 16,384 by 16,384 elements on an H100 and varied only the order in which the thread groups were scheduled. In the better order the kernel achieved 805 TFLOP/s and read 982 GB/s from the main memory. In the other it achieved 392 and read 3,070 GB/s [Spector et al. 2024, Table 3]. The second value is close to the full memory bandwidth. The slower kernel was thus limited by memory traffic that the faster one avoided.
 
-Thread groups that run concurrently should work on tiles that share data.
+**To remember.** Thread groups that run concurrently should work on tiles that share data.
 
 ### One operator, two kernels
 
@@ -332,7 +359,7 @@ The best kernel for a matrix product depends on the shape of the matrices. By Le
 
 The same line of Python thus calls for two different kernels. A library may select between them by the shape of the matrices.
 
-A kernel is efficient for a certain shape on a certain chip. Measure it with the shape and the chip that will be used.
+**To remember.** A kernel is efficient for a certain shape on a certain chip. Measure it with the shape and the chip that will be used.
 
 ### Libraries, tile languages, and hand-written kernels
 
@@ -346,7 +373,7 @@ The compiler generates kernels for fused elementwise operators (§3). For the la
 
 A new kernel has to be tested, maintained, and often rewritten for the next chip. This effort is justified only if a measurement shows that the kernel accounts for a large fraction of the step and performs far below the limit of the hardware.
 
-Use a library kernel first, and write one only where a measurement shows that the effort is justified.
+**To remember.** Use a library kernel first, and write one only where a measurement shows that the effort is justified.
 
 Tools for writing kernels
 
@@ -363,7 +390,7 @@ The table orders some tools of 2024 to 2026 from more to less control. The last 
 
 The conditions differ from row to row, so the last column does not rank the tools.
 
-The more a tool decides, the less code is required, and the less control remains for adapting to a new chip.
+**To remember.** The more a tool decides, the less code is required, and the less control remains for adapting to a new chip.
 
 ### Why a new chip requires new kernels
 
@@ -373,7 +400,7 @@ The kernels for attention illustrate this over two generations. The kernel Flash
 
 As Lecture 1.2 §1 describes, the next generation, NVIDIA’s B200, doubled the throughput of the matrix units, while other components of the chip improved by less or not at all [Zadouri et al. 2026, Section 1 Introduction]. By the analysis of the team behind FlashAttention-4, the exponential function in the softmax and the traffic to the small memory now took the most time, and the kernel was rewritten again.
 
-A new chip moves the bottleneck to another component, so existing kernels have to be tested and measured again.
+**To remember.** A new chip moves the bottleneck to another component, so existing kernels have to be tested and measured again.
 
 ## 5. Programs for many accelerators
 
@@ -389,7 +416,7 @@ The second product maps the 28,672 elements back to 8,192. Each result is a sum 
 
 In general, if the split runs along the dimension that is summed over, the sums are partial and communication must follow. If it runs along the dimension of the results, each GPU has complete results, but only some of them. Lecture 4.2 §1 calculates the cost of this communication.
 
-The dimension along which a matrix is split determines whether partial results have to be summed afterwards.
+**To remember.** The dimension along which a matrix is split determines whether partial results have to be summed afterwards.
 
 ### Three ways to write a parallel program
 
@@ -403,7 +430,7 @@ The all-reduce has to be placed after the second product. There are three ways t
 
 The choice depends on the use. The second way suits a plan that changes often, whereas the first and the third suit a single large run that is tuned with care. Lecture 9.2 §2 compares frameworks that follow them.
 
-If the plan changes often, let the software insert the communication. For a single large run, write it explicitly, and let a program check it if possible.
+**To remember.** If the plan changes often, let the software insert the communication. For a single large run, write it explicitly, and let a program check it if possible.
 
 The overhead of decisions at run time
 
@@ -411,7 +438,7 @@ A framework can also derive the communication while the program runs, at the cos
 
 Two measurements agree with this. The developers of TorchTitan compared `spmd_types` with their earlier method, which used DTensors, on small test models and 8 H100 GPUs. Without these decisions at run time the program was 42 to 46% faster in eager execution, and 5 to 9% faster when compiled. With CUDA graphs the difference almost disappeared [SPMD types in TorchTitan, Performance comparison]. HyperParallel-FSDP, a system for Huawei’s Ascend chips, has one mode that decides at run time and one that does not. On 16 devices, a step of a model with 30 billion parameters took 2.9% longer when it decided at run time, and 7.0% longer when the same batch was split into smaller micro-batches [Sun et al. 2026a, 7.2. Dual-Mode Distributed-Tensor Accuracy and Performance, ‘Production vs. Validation’].
 
-The overhead was large for small models in eager execution, and small for compiled or larger ones.
+**To remember.** The overhead was large for small models in eager execution, and small for compiled or larger ones.
 
 ### Overlapping communication with computation
 
@@ -423,7 +450,7 @@ The developers of the communication library Zero-SM NCCL measured this interfere
 
 The appropriate test therefore compares the duration of the whole step with and without the overlap.
 
-Overlap reduces idle time only if communication and computation do not compete for the same units.
+**To remember.** Overlap reduces idle time only if communication and computation do not compete for the same units.
 
 Two ways to overlap
 
@@ -445,7 +472,7 @@ The table gives results of 2024 to 2026. All were measured by the authors of the
 
 The last remark follows from §2: each copy has to be launched, and for small messages the launch overhead dominates. Lecture 4.4 (§3 and §4) treats the kernels for models with experts.
 
-Fused kernels suit many small transfers, and copy engines suit large ones.
+**To remember.** Fused kernels suit many small transfers, and copy engines suit large ones.
 
 ## 6. Programs that run the model
 
@@ -463,19 +490,21 @@ The control plane manages many replicas. It decides which replica receives a req
 
 This separation supports diagnosis. If the tokens of a request are generated slowly on a replica with little load, the cause lies in the engine or below. If the first token is delayed while other replicas are idle, the cause lies in the control plane. The same study recommends that one should optimise the engine first, and then the fleet of servers [Sisodia 2026, Section 15 Practical Guidance for Platform Teams].
 
-If tokens are generated slowly on a replica with little load, examine the engine or the levels below. If the first token is delayed while other replicas are idle, examine the control plane.
+**To remember.** If tokens are generated slowly on a replica with little load, examine the engine or the levels below. If the first token is delayed while other replicas are idle, examine the control plane.
 
 ### A cost that appears at another level
 
 When the load of a service increases, a new replica has to be started. This *cold start* can be slow because of the weights, hundreds of gigabytes that must be loaded from storage. But a new server must also prepare its kernels, which its compilers generate (§3). ModelExpress, a tool from NVIDIA’s Dynamo project, can transfer both, weights and compiled kernels, from a server that is already running. Its documentation reports a test with a large model on 8 GPUs, with an option enabled that tunes kernels during the start.
 
-With weights from storage the cold start took 8 minutes and 1 second [ai-dynamo/modelexpress, Weight and kernel-artifact transfer], and with weights from the other server 7 minutes [ai-dynamo/modelexpress, Weight and kernel-artifact transfer]. When compiled kernels were transferred as well, it took 1 minute and 44 seconds [ai-dynamo/modelexpress, Weight and kernel-artifact transfer]. The faster transfer of the weights saved about one minute, and the compiled kernels more than five.Time saved in the cold start \| Faster transfer of weights: 8 min 1 s − 7 min = 61 s \| Compiled kernels as well: 7 min − 1 min 44 s = 316 s
+With weights from storage the cold start took 8 minutes and 1 second [ai-dynamo/modelexpress, Weight and kernel-artifact transfer], and with weights from the other server 7 minutes [ai-dynamo/modelexpress, Weight and kernel-artifact transfer]. When compiled kernels were transferred as well, it took 1 minute and 44 seconds [ai-dynamo/modelexpress, Weight and kernel-artifact transfer]. The faster transfer of the weights saved about one minute, and the compiled kernels more than five.
+
+> **Calculation.** Time saved in the cold start: Faster transfer of weights: 8 min 1 s − 7 min = 61 s; Compiled kernels as well: 7 min − 1 min 44 s = 316 s
 
 Most of the time had thus been spent on kernels that the running server already had. The delay is observed when a server starts, but its largest component originated several levels below.
 
 The numbers were reported by the developers of the tool and hold for one model and one machine.
 
-Measure the components of a slow process again after each improvement, and optimise the largest one that remains.
+**To remember.** Measure the components of a slow process again after each improvement, and optimise the largest one that remains.
 
 ### Loops of generation and training
 
@@ -483,7 +512,7 @@ In reinforcement learning the model generates answers, the answers are scored, a
 
 Each may wait for the other. In the simplest, *synchronous* form, training begins only when the longest answer of the batch is complete, and until then GPUs with short answers are idle [Fu et al. 2025a, Abstract]. A faster kernel does not remove this idle time, because it is caused by the schedule of the loop. Lecture 6.5 §1 describes *asynchronous* loops, in which generation and training run at the same time.
 
-If generation and training wait for each other, change the schedule of the loop before optimising kernels.
+**To remember.** If generation and training wait for each other, change the schedule of the loop before optimising kernels.
 
 ## 7. Identifying and choosing the level to optimise
 
@@ -520,7 +549,7 @@ The table lists the causes treated in this lecture. Slow data loading, slow link
 
 The slowdown disappeared when the launches were eliminated, and also when the work became large enough. This indicates launch overhead, as in the first row of the table of symptoms, and not the computation in the kernel. The authors add that the comparison does not measure the launch time exactly [Tao et al. 2026, B.6 Verifying the Sync-Free Path], since recording also changes other factors. The numbers were obtained on one GPU in one run, and they exclude the time to convert the input to 8 bits.
 
-Profile a step before changing anything, and determine first whether the GPU was idle or busy.
+**To remember.** Profile a step before changing anything, and determine first whether the GPU was idle or busy.
 
 Reported speedups by level
 
@@ -542,7 +571,7 @@ The table collects speedups reported between 2024 and 2026. Most were measured b
 
 A speedup of a kernel alone is not a speedup of the step. Speedups from two rows cannot be multiplied either, because they were measured on different models and against different baselines. Lecture 1.4 §7 shows how to test a claimed speedup.
 
-Before using a reported speedup in an estimate, check the model, the chip, and the baseline.
+**To remember.** Before using a reported speedup in an estimate, check the model, the chip, and the baseline.
 
 ### What to optimise first
 
@@ -553,11 +582,15 @@ The order below is our own judgement. No text we read compares the levels by the
 3.  **Change the size of the work.** A larger batch increases the work for each launch. In a service, this can increase the latency of single answers, so it is a decision about the objective as well.
 4.  **Write a new kernel.** This is the last option, because it requires the most effort and may have to be repeated for the next chip.
 
-Before the last step, one calculation shows the possible speedup. A faster kernel shortens only its own part of the step. Suppose the matrix products take 60% of a training step, and a new kernel makes them 1.5 times faster. The step then becomes 1.25 times faster, by the rule in Lecture 1.1 §4. If they take only 10%, the same kernel yields 3%.From the kernel to the step \| 1 ÷ (0.4 + 0.6 ÷ 1.5) = 1.25 \| With a fraction of 10%: 1 ÷ (0.9 + 0.1 ÷ 1.5) = 1.03
+Before the last step, one calculation shows the possible speedup. A faster kernel shortens only its own part of the step. Suppose the matrix products take 60% of a training step, and a new kernel makes them 1.5 times faster. The step then becomes 1.25 times faster, by the rule in Lecture 1.1 §4. If they take only 10%, the same kernel yields 3%.
 
-**A decision.** Suppose that the GPU is idle for 25% of each step, at one place, and that matrix products take 60%. Two changes are possible: the new kernel from above, or the removal of a line that prints the loss in every step. If the gap disappears completely, the step becomes 1.33 times faster, for one changed line.A step without the idle time \| 1 ÷ (1 − 0.25) = 1.33 \| Fraction of the matrix products afterwards: 60 ÷ 75 = 80% The new kernel would yield a factor of 1.25, after weeks of work. The line is therefore changed first. The step is then profiled again, because the matrix products now account for 80% of a shorter step, which strengthens the case for the kernel.
+> **Calculation.** From the kernel to the step: 1 ÷ (0.4 + 0.6 ÷ 1.5) = 1.25; With a fraction of 10%: 1 ÷ (0.9 + 0.1 ÷ 1.5) = 1.03
 
-Try changes that require no new code first. A faster kernel shortens only its own part of the step.
+**A decision.** Suppose that the GPU is idle for 25% of each step, at one place, and that matrix products take 60%. Two changes are possible: the new kernel from above, or the removal of a line that prints the loss in every step. If the gap disappears completely, the step becomes 1.33 times faster, for one changed line. The new kernel would yield a factor of 1.25, after weeks of work. The line is therefore changed first. The step is then profiled again, because the matrix products now account for 80% of a shorter step, which strengthens the case for the kernel.
+
+> **Calculation.** A step without the idle time: 1 ÷ (1 − 0.25) = 1.33; Fraction of the matrix products afterwards: 60 ÷ 75 = 80%
+
+**To remember.** Try changes that require no new code first. A faster kernel shortens only its own part of the step.
 
 ## 8. Summary
 
@@ -626,7 +659,7 @@ Answers
 
 **Our examples.** They assume five identical elementwise operators and a constant memory bandwidth.
 
-Use the causes as a guide, and measure the size of their effects on your own machine.
+**To remember.** Use the causes as a guide, and measure the size of their effects on your own machine.
 
 ## Further reading
 

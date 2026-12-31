@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f9-8-teams/ · Version 0.12 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Amershi et al. 2019 (Microsoft), C. ML Modularity], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains which work has to be done to build and run a model, how it can be divided among people, and what each division costs. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain further cases, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 0.1 (the stages of a model) and continues the example of 9.1 and 9.5. Lecture 9.2 treats the review of code, 9.4 the decision to release, and 9.9 agents that take part in the work.*
+Text in square brackets, such as [Amershi et al. 2019 (Microsoft), C. ML Modularity], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains which work has to be done to build and run a model, how it can be divided among people, and what each division costs. This lecture builds on 0.1 (the stages of a model) and continues the example of 9.1 and 9.5. Lecture 9.2 treats the review of code, 9.4 the decision to release, and 9.9 agents that take part in the work.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ This lecture asks which work has to be done, how it can be divided, and what eac
 
 **Outline.** The background defines group, owner, handoff, and review. §1 lists the work and shows how six members cover it. §2 compares three ways to divide it (Figure 1). §3 follows one fault through several groups at three sizes (Figure 2). §4 treats handoffs, and §5 decisions and reviews. §6 calculates the compute for each researcher, the people needed for on-call duty, and the pairs that would have to talk to each other. §7 examines the evidence, and §8 proposes what to settle at which size.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A division of work decides which matters can be settled inside a group and which have to cross a border. Every matter that crosses a border needs an owner.
+**To remember.** A division of work decides which matters can be settled inside a group and which have to cross a border. Every matter that crosses a border needs an owner.
 
 ## Background: groups, owners, and handoffs
 
@@ -39,7 +38,7 @@ A handoff is the point at which one group passes an artefact or a duty to anothe
 
 A *review* is a judgement of a plan or a result by somebody other than its author. A *decision* settles what happens next. The two can lie with different people: a reviewer may only advise, or may be able to refuse. If the producer of a result is not allowed to be the one who checks it, this is called separation of duties.
 
-For any matter, three questions can be asked separately: who does the work, who is asked for a judgement, and who decides. The owner is the person who can name all three.
+**To remember.** For any matter, three questions can be asked separately: who does the work, who is asked for a judgement, and who decides. The owner is the person who can name all three.
 
 ## 1. The work and a team of six
 
@@ -68,7 +67,7 @@ The ten kinds of work in the example team, with the number of members who mainly
 
 At every size each kind of work appears somewhere, with the exception of the service, because the team of six publishes no model. What changes is whether it has people of its own. Where the table says “with the lead”, somebody does this work beside another task, and in a busy week it is the first to be postponed. Security, rights in data, and the documentation of the training system are typical examples, because their absence is not visible in any score. This is our reading of the material in Part 9 and not a measurement.
 
-List the work before the groups. Work that is done “beside something else” needs a named owner first, since nothing shows when it is not done.
+**To remember.** List the work before the groups. Work that is done “beside something else” needs a named owner first, since nothing shows when it is not done.
 
 ### Six members with direct contact
 
@@ -76,13 +75,15 @@ In the team of six, each member covers one of the six kinds of work with a 1 in 
 
 This arrangement has two weaknesses. The first is that knowledge exists once. If the member who maintains the training code is ill, a run that fails stays down.
 
-Suppose that each member is absent on 15% of the working days, for holidays, illness, or travel, and that the absences are independent. Then all six are present on only 38% of the days, and on the other 62% at least one kind of work has nobody. If the members form three pairs who can replace each other, a kind of work is left without anybody only when both members of a pair are absent. This happens on 7% of the days.Days on which some work has nobody \| All six present: 0.85 × 0.85 × 0.85 × 0.85 × 0.85 × 0.85 = 0.38 \| Somebody absent: 1 − 0.38 = 0.62 \| Both members of one pair absent: 0.15 × 0.15 = 0.0225 \| At least one of three pairs absent: 1 − 0.9775 × 0.9775 × 0.9775 = 0.07
+Suppose that each member is absent on 15% of the working days, for holidays, illness, or travel, and that the absences are independent. Then all six are present on only 38% of the days, and on the other 62% at least one kind of work has nobody. If the members form three pairs who can replace each other, a kind of work is left without anybody only when both members of a pair are absent. This happens on 7% of the days.
+
+> **Calculation.** Days on which some work has nobody: All six present: 0.85 × 0.85 × 0.85 × 0.85 × 0.85 × 0.85 = 0.38; Somebody absent: 1 − 0.38 = 0.62; Both members of one pair absent: 0.15 × 0.15 = 0.0225; At least one of three pairs absent: 1 − 0.9775 × 0.9775 × 0.9775 = 0.07
 
 The price of a substitute is time: a member who can replace another has to know that member’s work, for example by doing it for one week in every quarter.
 
 The second weakness concerns judgement. The member who evaluates a model has helped to plan it, and nobody in the room is without an interest in the result. A team of six cannot separate the roles completely. It can, however, fix the criterion before the run (see Lecture 9.1 §1), which costs little time.
 
-A small team saves coordination and pays with dependence on single people. For each kind of work, name a second member who has done it at least once.
+**To remember.** A small team saves coordination and pays with dependence on single people. For each kind of work, name a second member who has done it at least once.
 
 ## 2. Three ways to divide the work
 
@@ -104,7 +105,7 @@ A division by run also has the second weakness of the team of six: whoever score
 
 At 40 members the example team mixes two principles. Four groups follow the stages: data with 8 members, pretraining with 9, post-training with 7, and evaluation with 5. A fifth group of 8, called the platform group, maintains the training code, the cluster, and the storage for all of them. Three members form the lead. They are responsible for the plan, for the release, and for the rights in data.
 
-Name what crosses the borders before choosing a division. The matters that cross most often, or are most expensive when they wait, should lie inside one group.
+**To remember.** Name what crosses the borders before choosing a division. The matters that cross most often, or are most expensive when they wait, should lie inside one group.
 
 ### Decisions that belong to nobody
 
@@ -116,7 +117,7 @@ In the first state, a new variant of attention has been written twice, once for 
 
 A single group for the whole model, from the data to the server, would own both matters. In the example it would contain almost the whole team, and the question would return inside it. Such matters are therefore no fault of one particular division. They remain open only as long as nobody above the groups assigns them, and they can be found in advance: take two or three events of the past and follow each through the groups, as in the figure.
 
-Each of the three divisions leaves some decisions without an owner, in particular those that concern two stages at once. Find them by following past events, and assign each to one person by name.
+**To remember.** Each of the three divisions leaves some decisions without an owner, in particular those that concern two stages at once. Find them by following past events, and assign each to one person by name.
 
 ### Why a model is harder to divide than a program
 
@@ -126,7 +127,7 @@ Models resist this. Researchers at Microsoft observed in 2019, for products with
 
 It follows that code, cluster, and storage can be given to separate groups with a tested interface. For data, pretraining, post-training, and evaluation, a border is possible, but it needs frequent contact and a common evaluation of the whole model.
 
-Divide where a test can state what one side owes the other. Where only the trained model shows whether both sides fit, keep the groups in close contact and evaluate the whole model often.
+**To remember.** Divide where a test can state what one side owes the other. Where only the trained model shows whether both sides fit, keep the groups in close contact and evaluate the whole model often.
 
 ## 3. One fault across several groups
 
@@ -170,9 +171,13 @@ Here we assume that every step is known and done well, so that only one thing di
 | 7       | The evaluation group scores three models again                                                                                                                | 12 hours          |
 | 10      | The lead decides at its next meeting. Those who used the scores are informed                                                                                  | 20 hours, then 2  |
 
-The work is still 22 hours. With the 58 hours of waiting that we assume, 80 hours pass, or 10 working days.Duration with 40 members \| Work: 4 + 5 + 3 + 4 + 3 + 1 + 2 = 22 hours \| Waiting (assumed): 16 + 8 + 12 + 20 + 2 = 58 hours \| 22 + 58 = 80 hours = 10 days of 8 hours \| Share of work: 22 ÷ 80 = 28%
+The work is still 22 hours. With the 58 hours of waiting that we assume, 80 hours pass, or 10 working days.
 
-**Four hundred members.** The evaluation group does not know which of six data groups owns the source, and asks two of them in turn. The platform has a queue of requests. Two members of the lead each believe that the other one decides. If the matter waits 138 hours, as we assume here, 20 working days pass, or four weeks.Duration with 400 members \| Waiting (assumed): 32 + 24 + 8 + 24 + 40 + 10 = 138 hours \| 22 + 138 = 160 hours = 20 days of 8 hours \| Share of work: 22 ÷ 160 = 14%
+> **Calculation.** Duration with 40 members: Work: 4 + 5 + 3 + 4 + 3 + 1 + 2 = 22 hours; Waiting (assumed): 16 + 8 + 12 + 20 + 2 = 58 hours; 22 + 58 = 80 hours = 10 days of 8 hours; Share of work: 22 ÷ 80 = 28%
+
+**Four hundred members.** The evaluation group does not know which of six data groups owns the source, and asks two of them in turn. The platform has a queue of requests. Two members of the lead each believe that the other one decides. If the matter waits 138 hours, as we assume here, 20 working days pass, or four weeks.
+
+> **Calculation.** Duration with 400 members: Waiting (assumed): 32 + 24 + 8 + 24 + 40 + 10 = 138 hours; 22 + 138 = 160 hours = 20 days of 8 hours; Share of work: 22 ÷ 160 = 14%
 
 **Figure 2.** The same 22 hours of work in four cases. Green parts are work, grey parts are waiting. The waiting times were chosen by us, so the figure shows how waiting enters the duration, and not that larger teams are slower. *Try:* select a case and see below which group works on which day, and before which step the matter waits longest. *Simplified:* the amount of work is the same in all cases, although a larger team can have more copies and more runs to check.
 
@@ -180,11 +185,13 @@ Nobody in this account worked slowly. Each group finished what it had begun, whi
 
 The comparison favours the small team in two respects. It assumes that all members concerned are present, which by §1 is not the case on every day. It also leaves out what a larger team gains: it can replace an absent member, train a larger model, and separate reviewers from producers (§5).
 
-A matter that crosses a border can join the queue of the next group. Its duration is the work plus all waiting, so estimate both parts before deciding which one to shorten.
+**To remember.** A matter that crosses a border can join the queue of the next group. Its duration is the work plus all waiting, so estimate both parts before deciding which one to shorten.
 
 ### What shortens the duration
 
-Two remedies can be compared for the team of 400. The result depends on the share of waiting, which we assumed to be large. Better tools that halve the work of every step save 11 hours of 160, or 7%. Halving the waiting saves 69 hours, or 43%.Two remedies for the team of 400 \| Half the work: 22 ÷ 2 = 11 hours saved, 11 ÷ 160 = 7% \| Half the waiting: 138 ÷ 2 = 69 hours saved, 69 ÷ 160 = 43%
+Two remedies can be compared for the team of 400. The result depends on the share of waiting, which we assumed to be large. Better tools that halve the work of every step save 11 hours of 160, or 7%. Halving the waiting saves 69 hours, or 43%.
+
+> **Calculation.** Two remedies for the team of 400: Half the work: 22 ÷ 2 = 11 hours saved, 11 ÷ 160 = 7%; Half the waiting: 138 ÷ 2 = 69 hours saved, 69 ÷ 160 = 43%
 
 The team chooses four rules, and the last row of Figure 2 shows the effect that we assume for them:
 
@@ -193,11 +200,13 @@ The team chooses four rules, and the last row of Figure 2 shows the effect that 
 - Every data source has a named owner, listed where the run records are.
 - It is written down in advance who decides about contaminated results, namely the head of pretraining for a base model.
 
-If the waiting falls from 138 to 18 hours, which is again our assumption, the fault is dealt with in 5 working days.Duration with agreed owners \| Waiting (assumed): 4 + 4 + 4 + 4 + 2 = 18 hours \| 22 + 18 = 40 hours = 5 days of 8 hours \| Share of work: 22 ÷ 40 = 55%
+If the waiting falls from 138 to 18 hours, which is again our assumption, the fault is dealt with in 5 working days.
+
+> **Calculation.** Duration with agreed owners: Waiting (assumed): 4 + 4 + 4 + 4 + 2 = 18 hours; 22 + 18 = 40 hours = 5 days of 8 hours; Share of work: 22 ÷ 40 = 55%
 
 The rules have a price as well. The contact of each group is interrupted during that week, and the list of owners has to be maintained. The team therefore does not apply them to every request, but to matters that affect results on which others rely. For events that cannot wait at all, the roles and the on-call duty of Lecture 9.5 §4 apply.
 
-Measure this in your own team: record for one real matter how many hours were work, and when each group received it and took it up. If the share of work is small, name an owner for the whole path before buying faster tools.
+**To remember.** Measure this in your own team: record for one real matter how many hours were work, and when each group received it and took it up. If the share of work is small, name an owner for the whole path before buying faster tools.
 
 ## 4. Handoffs between groups
 
@@ -242,9 +251,9 @@ Google’s engineers for reliability, who run services that other groups have de
 
 The procedure fits a service that runs for years. A base model is handed over once for each version. Two parts can be transferred to it, in our view: the receiver tests before accepting, and the producer stays available for a stated time.
 
-A duty has passed only when the receiver has performed it once while the previous owner was still available.
+**To remember.** A duty has passed only when the receiver has performed it once while the previous owner was still available.
 
-Pass on the artefact with its origin, what must be preserved, what is known to be weak, and the result of a test in the receiver’s environment. Ask expressly for the third item, because the artefact itself does not show that it is missing.
+**To remember.** Pass on the artefact with its origin, what must be preserved, what is known to be weak, and the result of a test in the receiver’s environment. Ask expressly for the third item, because the artefact itself does not show that it is missing.
 
 ## 5. Decisions and reviews
 
@@ -262,7 +271,7 @@ A decision between groups becomes quicker and easier to understand later if thre
 
 In the example, the evaluation group prepares the decision about the contaminated results, and data and post-training are asked. Under the rules that the team of 400 agreed in §3, the head of pretraining decides within a day: the model is kept, its score in mathematics is replaced by the one without the 40 questions, and the next run uses the repaired data. Post-training would have preferred a new base model. The record says so, with the reason why this was not done: a new run at 70 billion parameters would have delayed the plan by a month. The head of pretraining has an interest in keeping the model. We consider this acceptable here, because the evaluation group supplies the new score and the objection is recorded.
 
-Name for each kind of decision one person who prepares it and one who decides. Record overruled objections, because they are the first thing to read if the decision proves wrong.
+**To remember.** Name for each kind of decision one person who prepares it and one who decides. Record overruled objections, because they are the first thing to read if the decision proves wrong.
 
 ### Separating producers from reviewers
 
@@ -272,7 +281,7 @@ Both rules protect a measurement. Both also create a border, with the costs of �
 
 The team of six cannot afford a group of its own for this. It keeps 200 questions of the evaluation in a place that only one member can read, and that member takes no part in the main runs. The team of 40 has an evaluation group of 5. The team of 400 also separates the tests for harm from the groups that developed the model, since a release depends on them.
 
-Separate the producer from the reviewer where the result decides about something irreversible. Elsewhere, in our view, a criterion written in advance is usually the better choice, since it needs no further handoff.
+**To remember.** Separate the producer from the reviewer where the result decides about something irreversible. Elsewhere, in our view, a criterion written in advance is usually the better choice, since it needs no further handoff.
 
 ### Reviews at two moments
 
@@ -299,9 +308,9 @@ Sources: (Responsible Scaling Policy), (Google DeepMind 2026, FSF v3.1), (Meta S
 
 The decisions are not of one kind. Anthropic’s concerns a report every three to six months [Responsible Scaling Policy, 3.1. Scope and Timing], and the plans for deployment and development [Responsible Scaling Policy, 3.4. Procedures] that follow from it. Google DeepMind, Meta, Microsoft, and OpenAI describe a decision before a deployment. xAI proceeds only if the risks are determined to be acceptable [xAI Frontier Artificial Intelligence Framework, 2.3. Systemic risk acceptance determination], and does not say who determines this. In the texts of Anthropic, Meta, and OpenAI, reviewers advise and executives decide (our reading). OpenAI promises to document the decision and the reasoning of its advisory group [OpenAI 2025, Preparedness Framework v2, Section 5.1 Internal governance], and Anthropic to pass the internal feedback to its board and the trust together with the decision [Responsible Scaling Policy, 3.4. Procedures]. In none of the six did we find a promise to mark or publish a decision as one taken against the reviewers.
 
-Ask of any such document who may say no, and whether an overruled objection is written down.
+**To remember.** Ask of any such document who may say no, and whether an overruled objection is written down.
 
-Review a plan while it can still be changed, and write the criterion of a review before its result is known.
+**To remember.** Review a plan while it can still be changed, and write the criterion of a review before its result is known.
 
 ## 6. The size of a team in numbers
 
@@ -321,29 +330,35 @@ To compare the sizes, we count test runs. A test run trains a model of the team�
 
 Compute for each researcher in the example. The researchers are those who work on data, pretraining, and post-training, and at six members everybody.
 
-For 40 members, 512 GPUs provide about 73,100 usable GPU-hours in a week, enough for 109 test runs, or 4.5 for each of 24 researchers.Test runs for each researcher, 40 members \| 512 GPUs × 168 hours × 0.85 = 73,114 GPU-hours per week \| Cost of a test run: 7 × 96 = 672 GPU-hours \| 73,114 ÷ 672 = 109 test runs \| 109 ÷ 24 = 4.5 The same steps give 16 for the team of six, and about one run in two weeks for each researcher in the team of 400.Test runs for each researcher, the other sizes \| 6 members: 64 × 168 × 0.85 = 9,139 GPU-hours, ÷ 96 = 95 runs, ÷ 6 = 16 \| 400 members: 4,096 × 168 × 0.85 = 584,909 GPU-hours \| Cost of a test run: 70 × 96 = 6,720 GPU-hours \| 584,909 ÷ 6,720 = 87 runs, ÷ 160 = 0.5
+For 40 members, 512 GPUs provide about 73,100 usable GPU-hours in a week, enough for 109 test runs, or 4.5 for each of 24 researchers. The same steps give 16 for the team of six, and about one run in two weeks for each researcher in the team of 400.
+
+> **Calculation.** Test runs for each researcher, 40 members: 512 GPUs × 168 hours × 0.85 = 73,114 GPU-hours per week; Cost of a test run: 7 × 96 = 672 GPU-hours; 73,114 ÷ 672 = 109 test runs; 109 ÷ 24 = 4.5
+
+> **Calculation.** Test runs for each researcher, the other sizes: 6 members: 64 × 168 × 0.85 = 9,139 GPU-hours, ÷ 96 = 95 runs, ÷ 6 = 16; 400 members: 4,096 × 168 × 0.85 = 584,909 GPU-hours; Cost of a test run: 70 × 96 = 6,720 GPU-hours; 584,909 ÷ 6,720 = 87 runs, ÷ 160 = 0.5
 
 Each researcher of the large team has more than twice as many GPUs as in the team of six, and can start about one thirtieth as many test runs. In the small team, the researcher’s time is probably the limit, since 16 separate questions a week can hardly be prepared and evaluated with care. In the large one the limit is the compute. A comparison needs at least two runs, and more if the variation between runs is to be known, so a researcher there waits about four weeks or longer for one answer. A decision about which question deserves a run then becomes a matter between groups, and somebody has to take it. Large teams reduce the problem by testing on smaller models and transferring the result, with the uncertainty that this brings (see Lecture 3.0 §6).
 
 Who receives the compute can be decided by a queue, by priorities, or by budgets. Ai2, the institute that develops the Olmo models, reported in October 2026 on a change between the last two. It manages thousands of GPUs for about 150 researchers [Ai2 2026, GPU scheduling, Overcommitting], and requests exceed the supply two to three times [Ai2 2026, GPU scheduling, Overcommitting]. When teams chose the priority of their own jobs, in the end all scheduled jobs had the highest [Ai2 2026, GPU scheduling, Overcommitting]. Now shares of GPU time are fixed in advance, within a project by its lead researcher and between programmes by a manager or the chief executive [Ai2 2026, GPU scheduling, Budgets not schedules]. In a test of 30 days, teams received 98% of the GPU-hours owed to them [Ai2 2026, GPU scheduling, Results]. The time owed is the budget, limited in each hour to what the team requested. By the institute’s own figures, the budgets were therefore carried out. Whether the compute went to the most valuable work was not measured. Lecture 5.5 §4 treats the scheduling itself.
 
-Calculate experiments per researcher and week, and not GPUs per researcher. If the number is below one, the choice of experiments is a common decision and needs an owner.
+**To remember.** Calculate experiments per researcher and week, and not GPUs per researcher. If the number is below one, the choice of experiments is a common decision and needs an owner.
 
 ### People on call
 
 A main run and a service continue at night. If somebody has to be reachable at every hour, the duty rotates among several people, which is called a rota. How many are needed follows from two numbers: how many are on duty at the same time, and which share of the time each may spend on duty.
 
-The handbook of Google’s engineers for reliability sets the share at no more than 25% [Google SRE book, being on call, Balance in Quantity]. With two people on duty at any time, one as a reserve, and shifts of a week, at least eight are needed [Google SRE book, being on call, Balance in Quantity], and each is on duty for one week in four.People for a rota \| 2 on duty ÷ 0.25 of the time = 8 people \| 1 on duty ÷ 0.25 = 4 people \| 2 on duty among 6 people: 2 ÷ 6 = 33% of the time \| 1 on duty among 6 people: 1 ÷ 6 = 17% The same handbook mentions that night shifts have detrimental effects on health [Google SRE book, being on call, Balance in Quantity], and recommends two sites in different time zones where the size permits it, with at least six people each [Google SRE book, being on call, Balance in Quantity]. The limit of 25% follows from the aim to keep at least half of the time for engineering [Google SRE book, being on call, Balance in Quantity] and to leave up to another quarter for other operational work [Google SRE book, being on call, Balance in Quantity]. These values are the experience of one company with services, and the eight include no reserve for absences. How often the person on duty is called matters as much as the share (see Lecture 9.5 §4).
+The handbook of Google’s engineers for reliability sets the share at no more than 25% [Google SRE book, being on call, Balance in Quantity]. With two people on duty at any time, one as a reserve, and shifts of a week, at least eight are needed [Google SRE book, being on call, Balance in Quantity], and each is on duty for one week in four. The same handbook mentions that night shifts have detrimental effects on health [Google SRE book, being on call, Balance in Quantity], and recommends two sites in different time zones where the size permits it, with at least six people each [Google SRE book, being on call, Balance in Quantity]. The limit of 25% follows from the aim to keep at least half of the time for engineering [Google SRE book, being on call, Balance in Quantity] and to leave up to another quarter for other operational work [Google SRE book, being on call, Balance in Quantity]. These values are the experience of one company with services, and the eight include no reserve for absences. How often the person on duty is called matters as much as the share (see Lecture 9.5 §4).
+
+> **Calculation.** People for a rota: 2 on duty ÷ 0.25 of the time = 8 people; 1 on duty ÷ 0.25 = 4 people; 2 on duty among 6 people: 2 ÷ 6 = 33% of the time; 1 on duty among 6 people: 1 ÷ 6 = 17%
 
 The number of people in a rota does not depend on the size of the team, and this is what makes it expensive for a small one:
 
 - **Six members.** Two on duty would mean a third of everybody’s time, above the handbook’s limit. The team decides against duty at night. A run on 8 GPUs that fails at 18:00 and waits until 9:00 loses 120 GPU-hours, a little more than one test run, and only occasionally.
 - **40 members.** The main run uses 512 GPUs, and the same night costs 7,680 GPU-hours. The platform group has exactly the eight people for one rota. A second rota for another purpose would have nobody.
-- **400 members.** The main run uses 12,288 GPUs, and one night costs 184,320 GPU-hours. Four rotas, for the run, the cluster, the service, and security, involve 32 people, or 8% of the team, each for a quarter of the time. For the 40 members, one rota involved 20%.Cost of a night without duty, and share of the rotas \| From 18:00 to 9:00: 15 hours \| 15 × 8 = 120 GPU-hours \| 15 × 512 = 7,680 GPU-hours \| 15 × 12,288 = 184,320 GPU-hours \| 8 ÷ 40 = 20% \| 4 × 8 = 32, and 32 ÷ 400 = 8%
+- **400 members.** The main run uses 12,288 GPUs, and one night costs 184,320 GPU-hours. Four rotas, for the run, the cluster, the service, and security, involve 32 people, or 8% of the team, each for a quarter of the time. For the 40 members, one rota involved 20%. [Calculation: Cost of a night without duty, and share of the rotas: From 18:00 to 9:00: 15 hours; 15 × 8 = 120 GPU-hours; 15 × 512 = 7,680 GPU-hours; 15 × 12,288 = 184,320 GPU-hours; 8 ÷ 40 = 20%; 4 × 8 = 32, and 32 ÷ 400 = 8%]
 
 We would begin with an automatic restart, so that nobody is needed for a common failure (see Lecture 5.3 §4). A rota is for what remains. A group with fewer than eight people should, in our view, not run one with two on duty by itself. It can share the duty with a related group, provided that the members of both practise each other’s tasks, or it can do without duty at night and say so to those who depend on it.
 
-People for a rota = people on duty at once ÷ the share of time that each may spend on duty. With two on duty and a quarter of the time this is eight, for a team of 40 as for one of 400.
+**To remember.** People for a rota = people on duty at once ÷ the share of time that each may spend on duty. With two on duty and a quarter of the time this is eight, for a team of 40 as for one of 400.
 
 ### Pairs that would have to talk to each other
 
@@ -355,13 +370,17 @@ $$
 
 pairs. A study of Windows Vista quotes the formula from a book by Brooks as the number of theoretical paths of communication among the engineers who work on the same code [Nagappan et al. 2008 (Windows Vista), 4. ORGANIZATIONAL METRICS].
 
-Six members form 15 pairs, 40 form 780, and 400 form 79,800. If every pair talked for only ten minutes a week, each member would spend 50 minutes in the team of six, 6.5 hours in the team of 40, and 66.5 hours in the team of 400, more than a working week contains.Pairs, and time in conversation \| 6 × 5 ÷ 2 = 15 pairs, 5 × 10 minutes = 50 minutes each per week \| 40 × 39 ÷ 2 = 780 pairs, 39 × 10 minutes = 6.5 hours \| 400 × 399 ÷ 2 = 79,800 pairs, 399 × 10 minutes = 66.5 hours
+Six members form 15 pairs, 40 form 780, and 400 form 79,800. If every pair talked for only ten minutes a week, each member would spend 50 minutes in the team of six, 6.5 hours in the team of 40, and 66.5 hours in the team of 400, more than a working week contains.
 
-The division into groups reduces this. The 40 members work in six groups, if the lead counts as one, and six groups form 15 pairs, as many as the six members did at the beginning. The 400 members work in 50 groups of eight, which form 1,225 pairs. This is again too many, so the groups are combined into ten areas with 45 pairs.Pairs of groups \| 6 × 5 ÷ 2 = 15 \| 400 ÷ 8 = 50 groups, 50 × 49 ÷ 2 = 1,225 \| 10 × 9 ÷ 2 = 45
+> **Calculation.** Pairs, and time in conversation: 6 × 5 ÷ 2 = 15 pairs, 5 × 10 minutes = 50 minutes each per week; 40 × 39 ÷ 2 = 780 pairs, 39 × 10 minutes = 6.5 hours; 400 × 399 ÷ 2 = 79,800 pairs, 399 × 10 minutes = 66.5 hours
+
+The division into groups reduces this. The 40 members work in six groups, if the lead counts as one, and six groups form 15 pairs, as many as the six members did at the beginning. The 400 members work in 50 groups of eight, which form 1,225 pairs. This is again too many, so the groups are combined into ten areas with 45 pairs.
+
+> **Calculation.** Pairs of groups: 6 × 5 ÷ 2 = 15; 400 ÷ 8 = 50 groups, 50 × 49 ÷ 2 = 1,225; 10 × 9 ÷ 2 = 45
 
 A pair is a possible contact and not a necessary one, and one meeting or one written note can serve many pairs. The formula therefore measures neither the cost of coordination nor the right size of a group. It shows that separate contact between all pairs becomes impossible as a team grows. Contacts then have to be chosen, and one that is left out can be a border at which a matter waits. Each additional level, from groups to areas, also adds a step between the person who finds a fault and the person who decides.
 
-Groups reduce the number of contacts, and this is their purpose. Decide explicitly which pairs of groups must talk every week, and write down for the others whom to ask.
+**To remember.** Groups reduce the number of contacts, and this is their purpose. Decide explicitly which pairs of groups must talk every week, and write down for the others whom to ask.
 
 ## 7. What is known about real organisations
 
@@ -400,11 +419,15 @@ Seven reports in the order of their dates. “Remains open” refers to the pass
 
 Where areas are given, most follow the stages, and others, such as infrastructure, serve several stages. This resembles the mixture of the example team in §2. In Olmo 3, 32 of the 67 people are named in more than one area, so the areas are not closed groups. We counted the different names in the nine lists. How closely two areas worked together does not follow from this.
 
-**Names are not working time.** A study of the cost of training had to turn names into staff. For all models but one, it assumed an interval of 90% for the time that each contributor gave: between 5% and 80% of full working time, with a median of 20% [Cottier et al. 2024, Section 2.5 Total amortized model development cost, ‘2.5.1 R&D staff costs’]. For the 284 contributors of GPT-4 [Cottier et al. 2024, Section 3.5 R&D staff are a significant fraction of costs over the whole model developmen…] this gives between 14 and 227 full-time positions if the same share holds for everybody, a range of a factor of 16.Names and working time, GPT-4 \| 284 × 0.05 = 14 full-time positions \| 284 × 0.20 = 57 \| 284 × 0.80 = 227 \| 0.80 ÷ 0.05 = 16 The shares are themselves an assumption of the study, so names alone do not determine the staff. Llama 3 is an exception, since it states thresholds. Its 236 core contributors and 321 others (our count) correspond to at least 221 people on average during the project. This assumes that everybody listed met the threshold, and it still counts people and not full working time.A lower bound for Llama 3 \| 236 people × 2/3 of the project = 157.3 \| 321 people × 1/5 of the project = 64.2 \| 157.3 + 64.2 = 221.5 people on average, at least
+**Names are not working time.** A study of the cost of training had to turn names into staff. For all models but one, it assumed an interval of 90% for the time that each contributor gave: between 5% and 80% of full working time, with a median of 20% [Cottier et al. 2024, Section 2.5 Total amortized model development cost, ‘2.5.1 R&D staff costs’]. For the 284 contributors of GPT-4 [Cottier et al. 2024, Section 3.5 R&D staff are a significant fraction of costs over the whole model developmen…] this gives between 14 and 227 full-time positions if the same share holds for everybody, a range of a factor of 16. The shares are themselves an assumption of the study, so names alone do not determine the staff. Llama 3 is an exception, since it states thresholds. Its 236 core contributors and 321 others (our count) correspond to at least 221 people on average during the project. This assumes that everybody listed met the threshold, and it still counts people and not full working time.
+
+> **Calculation.** Names and working time, GPT-4: 284 × 0.05 = 14 full-time positions; 284 × 0.20 = 57; 284 × 0.80 = 227; 0.80 ÷ 0.05 = 16
+
+> **Calculation.** A lower bound for Llama 3: 236 people × 2/3 of the project = 157.3; 321 people × 1/5 of the project = 64.2; 157.3 + 64.2 = 221.5 people on average, at least
 
 **Names are not a need.** The authors of the guide to SmolLM3, who work on models themselves, think that two or three people are probably enough to pretrain a model like Llama 3 today [Hugging Face, Smol Training Playbook, Superpower: Speed and Data], given enough compute, and that each further field needs a few more [Hugging Face, Smol Training Playbook, Superpower: Speed and Data]. This is one opinion about one stage, with the software of its time. The long list of Llama 3 covers a family of models with all of its stages, so the two statements do not contradict each other.
 
-A list of contributors supports statements about names and areas. Before drawing a conclusion about staff, ask for the rule by which people were included and for their share of working time.
+**To remember.** A list of contributors supports statements about names and areas. Before drawing a conclusion about staff, ask for the rule by which people were included and for their share of working time.
 
 ### Job advertisements
 
@@ -417,7 +440,7 @@ From these four texts it follows that both companies had groups for training sys
 
 We use no interviews with founders or employees. We held none that describes a division of work closely enough to be checked against a second source.
 
-An advertisement proves a wish to employ somebody for a task. It is weak evidence for how the work of a company is divided, and none for how well this functions.
+**To remember.** An advertisement proves a wish to employ somebody for a task. It is weak evidence for how the work of a company is divided, and none for how well this functions.
 
 ### Studies of software teams
 
@@ -437,9 +460,9 @@ Precision is the share of the binaries predicted to fail that did fail. Recall i
 
 The authors name the limits themselves: all data come from one software system [Nagappan et al. 2008 (Windows Vista), 6. THREATS TO VALDITY], and the results cannot be assumed to hold beyond the environment of the study [Nagappan et al. 2008 (Windows Vista), 7. CONCLUSION AND FUTURE WORK].
 
-A measure of the organisation can tell where to look for faults. It does not tell that changing the organisation would remove them.
+**To remember.** A measure of the organisation can tell where to look for faults. It does not tell that changing the organisation would remove them.
 
-In two studies of software teams, organisation and results were related, and neither shows a cause. For the training of large models, we found no published comparison that supports one way of organising the work over another.
+**To remember.** In two studies of software teams, organisation and results were related, and neither shows a cause. For the training of large models, we found no published comparison that supports one way of organising the work over another.
 
 ## 8. Organising step by step
 
@@ -464,7 +487,7 @@ After the fault of §3, the team of 40 wrote a table with one line for each bord
 
 The test in the last sentence is available to every team. Take a fault that has happened, follow it through the table of owners, and mark each place at which nobody would have acted. By our estimate it takes about an hour, and it tests the table and not the people.
 
-Introduce a rule when a border has made a matter wait, and test it on a fault that has already happened. A rule that no past fault would have needed can wait.
+**To remember.** Introduce a rule when a border has made a matter wait, and test it on a fault that has already happened. A rule that no past fault would have needed can wait.
 
 ## 9. Summary
 

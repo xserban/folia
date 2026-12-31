@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm1-continuum-foundations/ · Version 0.15 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Colebank et al. 2024, Modeling Languages and Packages], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture opens the series. It explains what models of blood flow leave out: the cells of the blood, its changing viscosity, the movement of the wall, and one or more dimensions. Two short calculations for a made-up adult show which simplification holds in the aorta and which in the artery of the neck. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. No earlier lecture is needed. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Colebank et al. 2024, Modeling Languages and Packages], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture opens the series. It explains what models of blood flow leave out: the cells of the blood, its changing viscosity, the movement of the wall, and one or more dimensions. Two short calculations for a made-up adult show which simplification holds in the aorta and which in the artery of the neck. No earlier lecture is needed. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -29,9 +30,7 @@ At the end of every lecture, the same four questions are put to its models: What
 
 **Outline.** §1 explains why blood speeds up in a narrower vessel and what the two basic laws leave open. §2 contains the main calculation: friction reaches 0.66 mm into the vessel, which is little in the aorta and much in the carotid artery. §3 asks when one number is enough for the viscosity, and §4 what happens to a wall that widens. §5 orders the models by what they keep, and ends with a table that leads from the question to the model.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Before reading a result of a blood flow model, list what the model leaves out. The list decides which questions the result can answer.
+**To remember.** Before reading a result of a blood flow model, list what the model leaves out. The list decides which questions the result can answer.
 
 ## Background
 
@@ -45,7 +44,7 @@ Four ideas are used in all sections. The derivations stand in the background mod
 
 **Numbers without a unit.** Whether an effect matters is decided by comparing it with another one. The ratio of two lengths, two forces, or two times has no unit. If it is far from 1, one of the two effects can often be left out, though not everywhere: close to the wall friction always counts. The lecture uses four such ratios: width of the vessel against a blood cell, radius against the reach of friction, momentum against friction, and length of a segment against the length of the pulse wave.
 
-When someone gives a shear rate for a vessel, ask at which place in the vessel and at which moment of the beat. In steady flow it runs from zero on the axis to its largest value at the wall, and in pulsating flow the largest value can lie elsewhere for a moment.
+**To remember.** When someone gives a shear rate for a vessel, ask at which place in the vessel and at which moment of the beat. In steady flow it runs from zero on the axis to its largest value at the wall, and in pulsating flow the largest value can lie elsewhere for a moment.
 
 ## 1. Volume and force
 
@@ -55,7 +54,9 @@ When someone gives a shear rate for a vessel, ask at which place in the vessel a
 
 Almost half of the blood consists of cells. Red blood cells are discs of 6 to 8 μm in diameter [Wajihah and Sankar 2023, Components of blood] and make up about 40 to 45% of the volume [Wajihah and Sankar 2023, Components of blood]. This share is the haematocrit. A model of a smooth fluid replaces the cells by averages. The speed “at a point” is the average over a small region that holds many cells and is still small against the vessel.
 
-Our carotid artery is 1,000 cells wide and the aorta 4,000.Cells across the vessel \| 8 mm ÷ 8 μm = 1,000 in the carotid artery \| 32 mm ÷ 8 μm = 4,000 in the aorta There is ample room for such an average in both.
+Our carotid artery is 1,000 cells wide and the aorta 4,000. There is ample room for such an average in both.
+
+> **Calculation.** Cells across the vessel: 8 mm ÷ 8 μm = 1,000 in the carotid artery; 32 mm ÷ 8 μm = 4,000 in the aorta
 
 In small vessels the room is missing. Below about one millimetre [Wajihah and Sankar 2023, Blood viscosity] the viscosity of blood appears lower than in a wide tube, and much more clearly so in vessels of 100 to 200 μm. One reason is that the cells keep away from the wall. A viscosity measured in a large sample is then no longer the right number.
 
@@ -67,7 +68,11 @@ The blood needs a push to become faster. The push is a difference of pressure: h
 \Delta p = \tfrac12\,\rho\,\big(U_2^2 - U_1^2\big),
 $$ with the density $\rho$ and the mean speeds $U_1$ before and $U_2$ in the narrow part. The square is important: twice the speed difference needs more than twice the pressure.
 
-At the peak of the beat the blood in the aorta of our adult flows at about 0.46 m/s, if the 70 mL leave the heart within 0.30 s.Peak flow and speed in the aorta \| Our assumption: the 70 mL leave the heart within 0.30 s, as half a sine wave \| Mean during that time: 70 ÷ 0.30 = 233 mL/s, peak: × π/2 = 367 mL/s \| Cross-section: π × (3.2 cm)² ÷ 4 = 8.04 cm² \| 367 ÷ 8.04 = 46 cm/s Suppose that the aorta narrowed from 32 to 24 mm, a narrowing by a quarter of the diameter. The speed would rise to 0.81 m/s, and the pressure would fall by 1.8 mmHg.The same flow through a narrower aorta \| Area smaller by (32 ÷ 24)² = 1.78, so the speed rises from 0.46 to 0.81 m/s \| ½ × 1060 × (0.81² − 0.46²) = 238 Pa, with unrounded speeds \| ÷ 133.3 Pa per mmHg = 1.8 mmHg This is little against an arterial pressure of about 100 mmHg. For stronger narrowings the fall grows quickly, and part of the pressure is lost for good (see Lecture 5 §3).
+At the peak of the beat the blood in the aorta of our adult flows at about 0.46 m/s, if the 70 mL leave the heart within 0.30 s. Suppose that the aorta narrowed from 32 to 24 mm, a narrowing by a quarter of the diameter. The speed would rise to 0.81 m/s, and the pressure would fall by 1.8 mmHg. This is little against an arterial pressure of about 100 mmHg. For stronger narrowings the fall grows quickly, and part of the pressure is lost for good (see Lecture 5 §3).
+
+> **Calculation.** Peak flow and speed in the aorta: Our assumption: the 70 mL leave the heart within 0.30 s, as half a sine wave; Mean during that time: 70 ÷ 0.30 = 233 mL/s, peak: × π/2 = 367 mL/s; Cross-section: π × (3.2 cm)² ÷ 4 = 8.04 cm²; 367 ÷ 8.04 = 46 cm/s
+
+> **Calculation.** The same flow through a narrower aorta: Area smaller by (32 ÷ 24)² = 1.78, so the speed rises from 0.46 to 0.81 m/s; ½ × 1060 × (0.81² − 0.46²) = 238 Pa, with unrounded speeds; ÷ 133.3 Pa per mmHg = 1.8 mmHg
 
 ### What the two laws leave open
 
@@ -84,9 +89,9 @@ $$ Here $\mathbf u$ is the velocity and $p$ the pressure, measured without the p
 
 In a solid wall the same second law holds. The material law is then written with the stretch and not with the rate of stretching (M6 S2 and S3).
 
-Match each term of the equation with one of the simplifications of this lecture. Whoever drops a term should be able to say how small it is against the others.
+**To remember.** Match each term of the equation with one of the simplifications of this lecture. Whoever drops a term should be able to say how small it is against the others.
 
-Split every model of blood flow into the two laws and the assumptions about the material and the edges. The laws are not in dispute, so a doubtful result should send you to the assumptions first.
+**To remember.** Split every model of blood flow into the two laws and the assumptions about the material and the edges. The laws are not in dispute, so a doubtful result should send you to the assumptions first.
 
 ## 2. How far friction reaches
 
@@ -100,9 +105,13 @@ In an artery the flow keeps changing. Each change begins at the wall, where the 
 \delta = \sqrt{\frac{\nu}{\omega}} .
 $$
 
-For our adult, $\delta$ is 0.66 mm.Reach of friction \| Kinematic viscosity: 0.0035 ÷ 1060 = 3.3 × 10⁻⁶ m²/s = 3.3 mm²/s \| Angular frequency: 2π × 1.2 per second = 7.54 per second \| √(3.3 ÷ 7.54) = 0.66 mm Only the blood and the heart rate enter the calculation. The length is therefore the same in the aorta, in the carotid artery, and in every other vessel of this person.
+For our adult, $\delta$ is 0.66 mm. Only the blood and the heart rate enter the calculation. The length is therefore the same in the aorta, in the carotid artery, and in every other vessel of this person.
 
-The length is a scale and not a boundary. Beside a flat wall, 5% of the disturbance is still present at a depth of 2.8 mm.Depth at which only 5% of the disturbance is left \| Beside a flat wall it falls by the factor e over √2 × 0.66 mm = 0.94 mm \| ln 20 × 0.94 mm = 2.8 mm \| Share of the radius: 2.8 ÷ 16 = 18% in the aorta, 2.8 ÷ 4 = 70% in the carotid artery In the aorta this is less than a fifth of the way to the axis, in the carotid artery more than two thirds.
+> **Calculation.** Reach of friction: Kinematic viscosity: 0.0035 ÷ 1060 = 3.3 × 10⁻⁶ m²/s = 3.3 mm²/s; Angular frequency: 2π × 1.2 per second = 7.54 per second; √(3.3 ÷ 7.54) = 0.66 mm
+
+The length is a scale and not a boundary. Beside a flat wall, 5% of the disturbance is still present at a depth of 2.8 mm. In the aorta this is less than a fifth of the way to the axis, in the carotid artery more than two thirds.
+
+> **Calculation.** Depth at which only 5% of the disturbance is left: Beside a flat wall it falls by the factor e over √2 × 0.66 mm = 0.94 mm; ln 20 × 0.94 mm = 2.8 mm; Share of the radius: 2.8 ÷ 16 = 18% in the aorta, 2.8 ÷ 4 = 70% in the carotid artery
 
 ### The Womersley number: radius against reach
 
@@ -110,7 +119,9 @@ The radius $R$ divided by this length is the Womersley number: $$
 \mathrm{Wo} = \frac{R}{\delta} = R\,\sqrt{\frac{\omega}{\nu}} .
 $$
 
-It is 24 in the aorta and 6 in the carotid artery.Radius in units of this length \| Aorta: 16 mm ÷ 0.66 mm = 24 \| Carotid artery: 4 mm ÷ 0.66 mm = 6
+It is 24 in the aorta and 6 in the carotid artery.
+
+> **Calculation.** Radius in units of this length: Aorta: 16 mm ÷ 0.66 mm = 24; Carotid artery: 4 mm ÷ 0.66 mm = 6
 
 If Wo is well below 1, friction reaches the axis in each swing, and the profile is a parabola at every moment. If Wo is far above 1, the middle of the vessel moves as a plug. Figure 1 shows our two arteries. In the aorta, the swinging part of the flow is almost as fast on the axis as on average over the cross-section. In the carotid artery it is 1.34 times as fast on the axis (exact solution for a straight rigid tube, our calculation). A parabola would give 2, a plug 1. The fastest place is not the axis but a ring a little more than 2 mm from the wall, in both arteries. Lecture 2 §2 explains why.
 
@@ -122,7 +133,9 @@ This holds for the swinging part alone. The mean flow of the beat would keep its
 
 The second ratio compares the momentum that the blood carries along with friction. It is the Reynolds number $\mathrm{Re} = UD/\nu$, with the mean speed $U$ and the diameter $D$. At high values, blood that has been set in motion keeps its direction. It overshoots a bend, or it forms a jet behind a narrowing. In a long straight pipe with steady flow, irregular eddies become possible at about 2,000 (M5 S3).
 
-In our aorta the number is about 1,000 on average and 4,400 at the peak of the beat. In the carotid artery it is about 290 and 600.Reynolds numbers \| Aorta: 0.10 m/s × 0.032 m ÷ (3.3 × 10⁻⁶ m²/s) = 1,012 on average, with 0.46 m/s 4,417 at the peak \| Carotid artery: 0.12 m/s × 0.008 m ÷ (3.3 × 10⁻⁶ m²/s) = 289 on average, with 0.25 m/s 598 at the peak \| Computed with unrounded speeds
+In our aorta the number is about 1,000 on average and 4,400 at the peak of the beat. In the carotid artery it is about 290 and 600.
+
+> **Calculation.** Reynolds numbers: Aorta: 0.10 m/s × 0.032 m ÷ (3.3 × 10⁻⁶ m²/s) = 1,012 on average, with 0.46 m/s 4,417 at the peak; Carotid artery: 0.12 m/s × 0.008 m ÷ (3.3 × 10⁻⁶ m²/s) = 289 on average, with 0.25 m/s 598 at the peak; Computed with unrounded speeds
 
 The aorta thus passes the limit of the straight pipe at every beat, and the carotid artery stays well below it. This does not prove that the flow in the aorta is turbulent. The peak is short, and the aorta is not a straight pipe. It does show that one word is missing in many descriptions: a Reynolds number has to be called a mean or a peak. A survey notes that the mean is typically 3 to 4 times smaller than the peak [Williamson et al. 2024, Part 1: Literature Search], and cites one study of the aorta for it. In our carotid artery the factor is 2.
 
@@ -153,9 +166,9 @@ This box lists conventions that change the numbers without a warning.
 
 **A third number.** The two parts of the acceleration can be compared as well, the change in time with the change of place. Their ratio is the Strouhal number, $\mathrm{St} = \omega D/U = 4\,\mathrm{Wo}^2/\mathrm{Re}$. At the peak of the beat it is 0.5 in our aorta and 0.2 in the carotid artery. Where the vessel changes over the length of one diameter, as at a branch, the change of place is then the larger part. Along a straight stretch it is the other way round. It adds no new information, since it follows from the other two.
 
-Recompute a dimensionless number from diameter, speed, frequency, and viscosity before you compare it. If it is off by 2, 2.5, or 6.3, look for a different convention.
+**To remember.** Recompute a dimensionless number from diameter, speed, frequency, and viscosity before you compare it. If it is off by 2, 2.5, or 6.3, look for a different convention.
 
-Compute $\delta$ once for a person and compare it with the radius of each vessel. Where the radius is much larger, the assumption of a parabolic profile fails for the swinging flow, before anything has been simulated. A small ratio does not prove a parabola, because the vessel must also be long and straight.
+**To remember.** Compute $\delta$ once for a person and compare it with the radius of each vessel. Where the radius is much larger, the assumption of a parabolic profile fails for the swinging flow, before anything has been simulated. A small ratio does not prove a parabola, because the vessel must also be long and straight.
 
 ## 3. Blood as a fluid
 
@@ -179,15 +192,21 @@ The values do not contradict each other as much as it seems, because the curve h
 
 ### The carotid artery with both laws
 
-On average over the beat, 6 mL/s flow through the carotid artery of our adult. We treat this flow as steady. With the constant 3.5 mPa·s the wall shear stress is 0.42 Pa. With thinning blood and the same flow it is 0.57 Pa, 37% more.Wall shear stress in the carotid artery with both laws \| Mean speed: 6 mL/s through 0.50 cm² = 0.12 m/s \| Shear rate at the wall with constant viscosity: 8 × 0.12 ÷ 0.008 = 119 per second \| Constant viscosity: 0.0035 × 119 = 0.42 Pa \| Thinning blood, solved numerically for the same 6 mL/s: 0.57 Pa \| 0.571 ÷ 0.418 = 1.37 About 70% of the cross-section has a shear rate below 100 per second. At the peak flow of 12.4 mL/s, again treated as steady, the difference is still 22%.
+On average over the beat, 6 mL/s flow through the carotid artery of our adult. We treat this flow as steady. With the constant 3.5 mPa·s the wall shear stress is 0.42 Pa. With thinning blood and the same flow it is 0.57 Pa, 37% more. About 70% of the cross-section has a shear rate below 100 per second. At the peak flow of 12.4 mL/s, again treated as steady, the difference is still 22%.
+
+> **Calculation.** Wall shear stress in the carotid artery with both laws: Mean speed: 6 mL/s through 0.50 cm² = 0.12 m/s; Shear rate at the wall with constant viscosity: 8 × 0.12 ÷ 0.008 = 119 per second; Constant viscosity: 0.0035 × 119 = 0.42 Pa; Thinning blood, solved numerically for the same 6 mL/s: 0.57 Pa; 0.571 ÷ 0.418 = 1.37
 
 In a pulsating flow the difference is smaller, and thinning blood still gives more. We solved the equation of the tube step by step for two made-up beats with the same average and the same peak, one a sine wave and one a short pulse. Averaged over the beat with its sign, so that backward stress counts as negative, the wall shear stress is 28% and 35% higher with thinning blood than with the constant. If only the size counts and not the direction, the averages differ by 19% and 31%. The largest value of the beat is only 15% and 14% higher, less than the steady estimate.
 
-The difference has two causes, the law and the constant with which it is compared. A larger constant would hide it. With 4.8 mPa·s a Newtonian fluid would give the same wall shear stress at this flow.The constant that gives the same wall shear stress \| 3.5 mPa·s × 1.37 = 4.8 mPa·s Constants of about 4 to 4.5 mPa·s [Fan et al. 2025, Section 3.1 Numerical simulations] are used too, and in our artery 4 would leave a difference of 20% and 4.5 one of 6%. No single number is right for all vessels, since the shear rate differs between them.
+The difference has two causes, the law and the constant with which it is compared. A larger constant would hide it. With 4.8 mPa·s a Newtonian fluid would give the same wall shear stress at this flow. Constants of about 4 to 4.5 mPa·s [Fan et al. 2025, Section 3.1 Numerical simulations] are used too, and in our artery 4 would leave a difference of 20% and 4.5 one of 6%. No single number is right for all vessels, since the shear rate differs between them.
+
+> **Calculation.** The constant that gives the same wall shear stress: 3.5 mPa·s × 1.37 = 4.8 mPa·s
 
 **Figure 2.** Viscosity of thinning blood against the shear rate, on logarithmic axes. The horizontal line is the constant viscosity. The thick part of the curve shows which shear rates occur in our carotid artery, up to the wall. On the axis the rate is zero, which a logarithmic axis cannot show. At the average flow most of the cross-section lies on the steep part of the curve, where the constant is too low. *Try:* move the constant to 4.8 mPa·s, and the two wall shear stresses agree. Then raise the flow to 12.4 mL/s, and they differ again. *Simplified:* steady flow in a straight rigid tube, and one published set of constants for the Carreau law.
 
-The pressure is a different matter. Over 10 cm of this artery friction uses up 0.16 mmHg with the constant and 0.21 mmHg with thinning blood.Fall in pressure through friction over 10 cm of the carotid artery \| Force balance: 4 × wall shear stress × length ÷ diameter \| Constant viscosity: 4 × 0.42 × 0.10 ÷ 0.008 = 21 Pa = 0.16 mmHg \| Thinning blood: 4 × 0.57 × 0.10 ÷ 0.008 = 29 Pa = 0.21 mmHg The relative difference is again 37%, but both values are tiny against the arterial pressure of about 100 mmHg. Most of the pressure is used up in much smaller vessels (see Lecture 3 §1).
+The pressure is a different matter. Over 10 cm of this artery friction uses up 0.16 mmHg with the constant and 0.21 mmHg with thinning blood. The relative difference is again 37%, but both values are tiny against the arterial pressure of about 100 mmHg. Most of the pressure is used up in much smaller vessels (see Lecture 3 §1).
+
+> **Calculation.** Fall in pressure through friction over 10 cm of the carotid artery: Force balance: 4 × wall shear stress × length ÷ diameter; Constant viscosity: 4 × 0.42 × 0.10 ÷ 0.008 = 21 Pa = 0.16 mmHg; Thinning blood: 4 × 0.57 × 0.10 ÷ 0.008 = 29 Pa = 0.21 mmHg
 
 ### What simulations show
 
@@ -200,7 +219,9 @@ For the carotid artery itself, a study with magnetic resonance imaging and simul
 
 The result for the abdominal aorta does not contradict our calculation in principle. It concerns the places with the fastest shear, where a law for thinning blood usually comes close to the constant, in that study 3.45 mPa·s [Computational Assessment of Shear Stress-Driven Flow Alterat, 2.1. Governing Equations]. Our calculation concerns an average flow in a straight vessel. This explanation is our supposition: the constants of the law used there are not in the text available to us, so we could not check it. It would explain why the difference is small. The higher value with the constant needs a further reason, for example that the law falls below 3.45 mPa·s in the fastest flow, or that the blood is distributed differently over the cross-section. Together the two studies that compared viscosity laws and our calculation say that even the sign of the error depends on the place, the flow, and the constants.
 
-The doubt grows where a vessel is wide and the flow slow. If the same flow passes through a vessel three times as wide, as in a large aneurysm, a local widening of an artery, the typical shear rate falls by a factor of 27.The same flow in a vessel three times as wide \| Area 9 times larger, so the mean speed is 9 times lower \| The same change of speed is spread over 3 times the width \| 9 × 3 = 27 Starting from 100 per second, it would fall to about 4, and the Carreau law then gives a viscosity three times as high (our estimate). A real aneurysm also contains jets and slow eddies, which this estimate does not show.
+The doubt grows where a vessel is wide and the flow slow. If the same flow passes through a vessel three times as wide, as in a large aneurysm, a local widening of an artery, the typical shear rate falls by a factor of 27. Starting from 100 per second, it would fall to about 4, and the Carreau law then gives a viscosity three times as high (our estimate). A real aneurysm also contains jets and slow eddies, which this estimate does not show.
+
+> **Calculation.** The same flow in a vessel three times as wide: Area 9 times larger, so the mean speed is 9 times lower; The same change of speed is spread over 3 times the width; 9 × 3 = 27
 
 What a viscosity law leaves out, and a number copied with an error
 
@@ -212,9 +233,9 @@ This box collects three limits of the Carreau law that matter when it is used fo
 
 **Memory.** Stacks need time to form. The lecture notes quoted above give ten to sixty seconds [Blood flow lecture notes, Warsaw 2005, 2. Blood as a Newtonian Fluid], much longer than a beat. A law that knows only the present shear rate thickens the blood at once. During the short slow phases of a beat it may therefore exaggerate the effect. This argument is ours and has not been tested here.
 
-Trace the constants of a viscosity law to the measurement behind them, or at least run the calculation with a second published set. The difference shows how far the result can be trusted.
+**To remember.** Trace the constants of a viscosity law to the measurement behind them, or at least run the calculation with a second published set. The difference shows how far the result can be trusted.
 
-Ask for a tolerance and not for a threshold. For the pressure in a large artery a constant viscosity will do, and probably for the pattern on the wall. If the size of the wall shear stress is the result, or an area below a fixed limit, calculate it with both laws and report both, because a constant can be tuned to one flow only.
+**To remember.** Ask for a tolerance and not for a threshold. For the pressure in a large artery a constant viscosity will do, and probably for the pattern on the wall. If the size of the wall shear stress is the result, or an area below a fixed limit, calculate it with both laws and report both, because a constant can be tuned to one flow only.
 
 ## 4. The wall
 
@@ -222,9 +243,13 @@ Ask for a tolerance and not for a threshold. For the pressure in a large artery 
 
 ### A wider ring has a thinner wall
 
-Artery walls can be treated as incompressible [Ogden, summer-school chapter, Section 2.1 The Geometry of Deformation], like rubber. Picture a ring cut from an artery. If its circumference grows by 10% and its length along the vessel stays the same, the wall must become about 9% thinner.Thickness of the wider ring \| Circumference × thickness stays the same: 1.10 × thickness = 1 \| 1 ÷ 1.10 = 0.91, so the wall is 9% thinner
+Artery walls can be treated as incompressible [Ogden, summer-school chapter, Section 2.1 The Geometry of Deformation], like rubber. Picture a ring cut from an artery. If its circumference grows by 10% and its length along the vessel stays the same, the wall must become about 9% thinner.
 
-The load on the wall rises at the same time. In a thin ring, the stress around the vessel is the pressure times the radius divided by the thickness (M6 S2). After the widening the radius is larger and the thickness smaller. The stress is 21% higher, even at the same pressure.Stress in the wall at the same pressure \| Stress around the vessel = pressure × radius ÷ thickness \| 1.10 ÷ 0.91 = 1.21 A soft material would therefore give way more and more easily, like a balloon that suddenly becomes easy to inflate. A healthy artery does not do this.
+> **Calculation.** Thickness of the wider ring: Circumference × thickness stays the same: 1.10 × thickness = 1; 1 ÷ 1.10 = 0.91, so the wall is 9% thinner
+
+The load on the wall rises at the same time. In a thin ring, the stress around the vessel is the pressure times the radius divided by the thickness (M6 S2). After the widening the radius is larger and the thickness smaller. The stress is 21% higher, even at the same pressure. A soft material would therefore give way more and more easily, like a balloon that suddenly becomes easy to inflate. A healthy artery does not do this.
+
+> **Calculation.** Stress in the wall at the same pressure: Stress around the vessel = pressure × radius ÷ thickness; 1.10 ÷ 0.91 = 1.21
 
 ### Fibres that tighten
 
@@ -247,9 +272,9 @@ The neo-Hookean law describes rubber with one constant, the shear modulus $G$ (M
 - **Stress without load.** An artery that carries no load, neither a pressure nor a pull along its length, is still not free of stress. The stress that remains is called residual stress [Ogden, summer-school chapter, Section 2.2.1 Residual Stress], and a model that starts from an unloaded ring without it distributes the load differently through the wall.
 - **Loss in every beat.** A real wall gives back slightly less energy than it has stored. A law based on stored energy alone has no such loss (M6 S5).
 
-Before using a stiffness from a paper, note the pressure at which it was measured and the law to which it belongs. A constant taken out of its law has no meaning.
+**To remember.** Before using a stiffness from a paper, note the pressure at which it was measured and the law to which it belongs. A constant taken out of its law has no meaning.
 
-Decide between a rigid and a moving wall by the question. If the travel of the pressure pulse matters, the wall has to move, because the wave exists only through the wall. If only its height matters, a store behind a rigid vessel can be enough.
+**To remember.** Decide between a rigid and a moving wall by the question. If the travel of the pressure pulse matters, the wall has to move, because the wave exists only through the wall. If only its height matters, a store behind a rigid vessel can be enough.
 
 ## 5. The ladder of models
 
@@ -265,13 +290,19 @@ Decide between a rigid and a moving wall by the question. If the travel of the p
 
 The pulse wave takes time to pass through a segment. If one value is to stand for the whole segment, the pressures at its two ends must be nearly equal at every moment. The measure is the wavelength, the way that the wave travels during one beat: its speed $c$ divided by the frequency $f$.
 
-With 5 m/s and 1.2 beats per second, the wave of our adult is 4.2 m long, longer than the person. A piece of the carotid artery of 5 cm is about 1% of it. A way of 60 cm, which we take for the length of the aorta, is 14%.Wavelength and segment \| 5 m/s ÷ 1.2 per second = 4.2 m \| 5 cm: 1.2% of the wavelength, 0.05 ÷ 5 = 10 ms \| 60 cm: 14% of the wavelength, 0.60 ÷ 5 = 120 ms The length matters through the pressure difference between the two ends. For a single sine wave this difference is at most 0.08 times the amplitude over the short piece, and it reaches 0.87 times over the long way.Largest pressure difference between the two ends \| For a single sine wave: 2 × amplitude × sin(π × length ÷ wavelength) \| 5 cm: 2 × sin(π × 0.012) = 0.08 times the amplitude \| 60 cm: 2 × sin(π × 0.144) = 0.87 times the amplitude One pressure is a good description of the first and a bad one of the second.
+With 5 m/s and 1.2 beats per second, the wave of our adult is 4.2 m long, longer than the person. A piece of the carotid artery of 5 cm is about 1% of it. A way of 60 cm, which we take for the length of the aorta, is 14%. The length matters through the pressure difference between the two ends. For a single sine wave this difference is at most 0.08 times the amplitude over the short piece, and it reaches 0.87 times over the long way. One pressure is a good description of the first and a bad one of the second.
+
+> **Calculation.** Wavelength and segment: 5 m/s ÷ 1.2 per second = 4.2 m; 5 cm: 1.2% of the wavelength, 0.05 ÷ 5 = 10 ms; 60 cm: 14% of the wavelength, 0.60 ÷ 5 = 120 ms
+
+> **Calculation.** Largest pressure difference between the two ends: For a single sine wave: 2 × amplitude × sin(π × length ÷ wavelength); 5 cm: 2 × sin(π × 0.012) = 0.08 times the amplitude; 60 cm: 2 × sin(π × 0.144) = 0.87 times the amplitude
 
 Two limits remain. The short piece must not contain a strong narrowing: from 8 to 2 mm, about 13 mmHg would be lost where the vessel widens again, at a steady flow of 6 mL/s (our estimate for a sudden widening, without friction, see Lecture 5 §3). And one pressure does not mean one flow. If the pressure swings by 20 mmHg to each side of its mean, once per beat, the 5 cm store blood, and inflow and outflow differ by up to 1.9 mL/s, 30% of the swing of the carotid flow (our calculation, see Lecture 3 §1). A lumped model therefore needs a store in such a segment.
 
 **Figure 3.** One arterial segment on the three steps of the ladder. Top: in three dimensions the speed varies across the vessel (drawn schematically). Middle: in one dimension the pressure varies along the vessel, here at the moment of the largest difference between the ends. Dotted lines mark the highest and the lowest pressure of the wave. Bottom: the lumped model has one pressure, and the shaded area is what it misses. *Try:* shorten the segment to 5 cm, and the shaded area nearly disappears. Then choose a faster wave, as in a stiffer artery, and a longer segment is allowed. *Simplified:* one sine wave of 1.2 swings per second, travelling in one direction without reflections.
 
-The estimate uses the slowest harmonic. The steep rise of the pressure contains faster ones with shorter waves. For the tenth harmonic the wave is only 0.42 m long, and even across 5 cm the pressures differ by up to 0.74 times its amplitude.The same 5 cm for the tenth harmonic \| 5 m/s ÷ 12 per second = 0.42 m \| 2 × sin(π × 0.05 ÷ 0.42) = 0.74 This harmonic is small, at least in the speed of the blood. In the carotid arteries of the 17 volunteers mentioned in the introduction, 95% of the content of the speed signal lay below 12 swings per second [Holdsworth et al. 1999 (abstract), ¶4]. The mean and the height of the pulse can thus be right in a model that gets the shape of its rise wrong.
+The estimate uses the slowest harmonic. The steep rise of the pressure contains faster ones with shorter waves. For the tenth harmonic the wave is only 0.42 m long, and even across 5 cm the pressures differ by up to 0.74 times its amplitude. This harmonic is small, at least in the speed of the blood. In the carotid arteries of the 17 volunteers mentioned in the introduction, 95% of the content of the speed signal lay below 12 swings per second [Holdsworth et al. 1999 (abstract), ¶4]. The mean and the height of the pulse can thus be right in a model that gets the shape of its rise wrong.
+
+> **Calculation.** The same 5 cm for the tenth harmonic: 5 m/s ÷ 12 per second = 0.42 m; 2 × sin(π × 0.05 ÷ 0.42) = 0.74
 
 ### How certain is the speed of the wave?
 
@@ -299,7 +330,7 @@ Within its limits a simple model can be as good as a complex one. The guideline 
 
 The steps can also be mixed. For an aneurysm of the abdominal aorta it is common practice to compute the widened piece in three dimensions and the vessels behind it with a simpler model [Ramazanli et al. 2025, 3.2.3. Lumped Parameter Model]. Each part of the body then stands on the step that its question needs.
 
-Write down the quantity you need before choosing a model. Then start at the bottom of the ladder and climb only when you can name the thing that the simpler model cannot show.
+**To remember.** Write down the quantity you need before choosing a model. Then start at the bottom of the ladder and climb only when you can name the thing that the simpler model cannot show.
 
 ## 6. Summary
 
@@ -395,9 +426,9 @@ This table lists the published results on which the lecture rests, with the kind
 | Aorta in one and three dimensions                             | Xiao et al., quoted by Colebank et al. 2024 | model against model, with a moving wall in three dimensions               | not stated in the guideline                                      |
 | 37% (steady), 28% and 35% (two beats), 0.66 mm, 0.08 and 0.87 | ours                                        | calculations for a straight tube, the last three values for one sine wave | made-up adult                                                    |
 
-Look for the rows with people in them. They support the size of vessels and flows. None of them measured the effect of a simplification.
+**To remember.** Look for the rows with people in them. They support the size of vessels and flows. None of them measured the effect of a simplification.
 
-Use the calculations of this lecture to sort effects by size, and measured values of your own vessel to decide. An estimate that puts an effect at a third of the result is a reason to check, not a correction factor.
+**To remember.** Use the calculations of this lecture to sort effects by size, and measured values of your own vessel to decide. An estimate that puts an effect at a third of the result is a reason to check, not a correction factor.
 
 ## Further reading
 

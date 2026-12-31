@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f6-3-rlvr/ · Version 0.24 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Lambert 2025, Section 1.4 An Intuition for Post-Training], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a model improves by its own attempts when a program can check them. It follows one question with four attempts through a complete update, describes a large run, and discusses the faults of the method, what it adds to a model, and how models obtain rewards without doing the task. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations) or Mechanism (the default, with worked numbers). Closed boxes hold derivations, formulas, and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 6.0 (loss of an example) and 6.2 (policy and KL divergence).*
+Text in square brackets, such as [Lambert 2025, Section 1.4 An Intuition for Post-Training], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a model improves by its own attempts when a program can check them. It follows one question with four attempts through a complete update, describes a large run, and discusses the faults of the method, what it adds to a model, and how models obtain rewards without doing the task. The lecture builds on 6.0 (loss of an example) and 6.2 (policy and KL divergence).*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ This method is called reinforcement learning with verifiable rewards (RLVR). The
 
 **Outline.** The background explains rollout, verifier, and reward. §1 calculates one update by hand, and §2 shows why the use of older attempts needs a limit. §3 describes the large run. §4 discusses faults of the basic method and their repairs, and §5 what the training adds to a model. §6 compares the sources of reward, §7 treats models that obtain the reward without doing the task, and §8 the merging of several specialists. A summary, open questions, and exercises follow (§9 to §11), and §12 discusses the limits of the evidence. Three related subjects have lectures of their own: tasks with tools and many turns (see Lecture 6.4), the computing job (see Lecture 6.5), and numerical differences between generation and training (see Lecture 6.6).
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running examples.
-
-The model produces its own training data, and a program decides which of them are worth repeating. The quality of that program therefore limits what can be learned.
+**To remember.** The model produces its own training data, and a program decides which of them are worth repeating. The quality of that program therefore limits what can be learned.
 
 ## Background: rollout, verifier, and reward
 
@@ -37,7 +36,7 @@ The model is right in one of four cases. This is another model than the one of L
 
 The verifier sees only the number. An attempt that reaches 84 by a wrong calculation receives the reward too, and so does a correct answer in three long-winded sentences. Lecture 6.2 used comparisons to distinguish between such answers.
 
-A verifier judges the result and not the way to it. Everything it does not check has no influence on the reward.
+**To remember.** A verifier judges the result and not the way to it. Everything it does not check has no influence on the reward.
 
 ## 1. One question with four attempts
 
@@ -57,9 +56,11 @@ $$
 
 Here $R_i$ is the reward of attempt $i$, $A_i$ its advantage, and $K$ the number of attempts in the group.
 
-The right attempt has the advantage 1 − 0.25 = +0.75, and each of the three wrong ones 0 − 0.25 = −0.25.Advantages in the group \| Average reward: (1 + 0 + 0 + 0) ÷ 4 = 0.25 \| Right attempt: 1 − 0.25 = +0.75 \| Each wrong attempt: 0 − 0.25 = −0.25 \| Sum: 0.75 − 3 × 0.25 = 0 The four values add up to zero.
+The right attempt has the advantage 1 − 0.25 = +0.75, and each of the three wrong ones 0 − 0.25 = −0.25. The four values add up to zero.
 
-An attempt counts only in comparison with the other attempts at the same question. Ask of every advantage: better than what?
+> **Calculation.** Advantages in the group: Average reward: (1 + 0 + 0 + 0) ÷ 4 = 0.25; Right attempt: 1 − 0.25 = +0.75; Each wrong attempt: 0 − 0.25 = −0.25; Sum: 0.75 − 3 × 0.25 = 0
+
+**To remember.** An attempt counts only in comparison with the other attempts at the same question. Ask of every advantage: better than what?
 
 ### The update rule
 
@@ -73,7 +74,9 @@ As in Lecture 6.2, each possible answer has one *logit*, a number from which its
 | 74     |               0.50 |             −0.50 |               −0.13 |              0.45 |
 | 94     |               0.25 |             −0.25 |               −0.06 |              0.24 |
 
-After one update the model solves the question in 31% of its attempts and no longer in 25%.One update, learning rate 1, averaged over the four attempts \| Logit of 84: +0.75 ÷ 4 = +0.1875 \| Logit of 74, two attempts: −2 × 0.25 ÷ 4 = −0.125 \| Logit of 94: −0.25 ÷ 4 = −0.0625 \| 0.25 × e^0.1875 = 0.302, 0.50 × e^−0.125 = 0.441, 0.25 × e^−0.0625 = 0.235, sum 0.978 \| Divided by the sum: 0.31, 0.45, 0.24
+After one update the model solves the question in 31% of its attempts and no longer in 25%.
+
+> **Calculation.** One update, learning rate 1, averaged over the four attempts: Logit of 84: +0.75 ÷ 4 = +0.1875; Logit of 74, two attempts: −2 × 0.25 ÷ 4 = −0.125; Logit of 94: −0.25 ÷ 4 = −0.0625; 0.25 × e^0.1875 = 0.302, 0.50 × e^−0.125 = 0.441, 0.25 × e^−0.0625 = 0.235, sum 0.978; Divided by the sum: 0.31, 0.45, 0.24
 
 The right answer was never shown to the model. It already had a probability of 0.25, and it was reinforced because the verifier accepted it. The wrong answers were not corrected either. They only lost probability, the most frequent one the most.
 
@@ -83,7 +86,7 @@ Figure 1 repeats the calculation for other groups.
 
 In a real model an attempt consists of many tokens, and its advantage is given to all tokens of the answer [Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.2 Outcome Supervision RL with GRPO’]. A useful step in a failed attempt is thus made less probable, and a mistake in a successful one more probable. Only over many attempts do these errors cancel, because useful steps occur more often in successful ones.
 
-Training shifts probability from failed to successful attempts. It can select only what the model already produces from time to time.
+**To remember.** Training shifts probability from failed to successful attempts. It can select only what the model already produces from time to time.
 
 Derivation: the policy gradient
 
@@ -115,7 +118,7 @@ because the probabilities always add up to one. Replacing $R$ by $R - b$ therefo
 
 **Check with the small example.** For logits, $\partial \ln\pi(y)/\partial z_j$ is $1 - \pi(j)$ if $j = y$, and $-\pi(j)$ otherwise. Only 84 has a reward, so the exact gradient is 0.25 × 0.75 = 0.1875 for the logit of 84, −0.25 × 0.50 = −0.125 for 74, and −0.25 × 0.25 = −0.0625 for 94. These are the changes in the table above. They agree exactly because the four attempts have the same proportions as the policy. Another group gives another step, and only the average over many groups, corrected by the factor of step 6, equals the gradient.
 
-The gradient of the average reward is an average over the model’s own attempts, each weighted by its reward. Subtracting a baseline changes the noise and not the direction.
+**To remember.** The gradient of the average reward is an average over the model’s own attempts, each weighted by its reward. Subtracting a baseline changes the noise and not the direction.
 
 ### Questions that teach nothing
 
@@ -123,11 +126,13 @@ Suppose that all four attempts give 84. The average is 1, each advantage is 1 �
 
 The two cases have different reasons. A question that is always solved needs no change. A question that is never solved does need one, but no attempt shows in which direction. The model spends the same compute on such groups as on all others, since the attempts have to be generated before their rewards are known.
 
-How often a group contains both results depends on the probability $p$ of success and on the number of attempts. With $p = 0.25$ and four attempts, this holds for 68% of the groups. For a hard question with $p = 0.01$ it is only 4%, and with 16 attempts 15%. An almost solved question with $p = 0.99$ is as unproductive as a hard one.How often a group contains both results \| p = 0.25, four attempts: all wrong 0.75⁴ = 32%, all right 0.25⁴ = 0.4%, both results 68% \| p = 0.01, four attempts: 4%, and 16 attempts: 1 − 0.99¹⁶ − 0.01¹⁶ = 15% \| p = 0.50, 16 attempts: more than 99.9% \| p = 0.99, 16 attempts: 15%, as for 0.01
+How often a group contains both results depends on the probability $p$ of success and on the number of attempts. With $p = 0.25$ and four attempts, this holds for 68% of the groups. For a hard question with $p = 0.01$ it is only 4%, and with 16 attempts 15%. An almost solved question with $p = 0.99$ is as unproductive as a hard one.
+
+> **Calculation.** How often a group contains both results: p = 0.25, four attempts: all wrong 0.75⁴ = 32%, all right 0.25⁴ = 0.4%, both results 68%; p = 0.01, four attempts: 4%, and 16 attempts: 1 − 0.99¹⁶ − 0.01¹⁶ = 15%; p = 0.50, 16 attempts: more than 99.9%; p = 0.99, 16 attempts: 15%, as for 0.01
 
 Two decisions follow. The first is the choice of questions. They should lie in the range that the model solves sometimes, and this range moves as the model improves. The second is the number of attempts. More attempts help with questions near either end, and add few useful groups for questions that are solved about half of the time.
 
-A group teaches only if it contains both right and wrong attempts. Count such groups during training, and do not judge a batch by its size alone.
+**To remember.** A group teaches only if it contains both right and wrong attempts. Count such groups during training, and do not judge a batch by its size alone.
 
 ## 2. Attempts from an earlier policy
 
@@ -143,15 +148,19 @@ $$
 r = \frac{\pi_\theta(\text{token})}{\pi_{\mathrm{old}}(\text{token})} .
 $$
 
-After the first update the ratio of “84” is 0.308 ÷ 0.25 = 1.23. The current policy would write this token 23% more often than the old attempts show. The ratios of “74” and “94” are 0.90 and 0.96.Ratios after the first update \| 84: 0.308 ÷ 0.25 = 1.23 \| 74: 0.451 ÷ 0.50 = 0.90 \| 94: 0.240 ÷ 0.25 = 0.96
+After the first update the ratio of “84” is 0.308 ÷ 0.25 = 1.23. The current policy would write this token 23% more often than the old attempts show. The ratios of “74” and “94” are 0.90 and 0.96.
+
+> **Calculation.** Ratios after the first update: 84: 0.308 ÷ 0.25 = 1.23; 74: 0.451 ÷ 0.50 = 0.90; 94: 0.240 ÷ 0.25 = 0.96
 
 If the attempts are used again, each advantage is multiplied by this ratio. A result that the current policy gives more often then counts more, as it would in a new group. The correction works well as long as the two policies are similar. If they differ strongly, a few attempts receive very large weights, and the estimate becomes unreliable.
 
-The importance ratio compares the policy now with the policy that wrote the attempt. At 1 the two agree on this token.
+**To remember.** The importance ratio compares the policy now with the policy that wrote the attempt. At 1 the two agree on this token.
 
 ### The clipped update
 
-Let the group 84, 74, 74, 94 serve for sixteen updates, with the ratios as weights. The probability of 84 rises from 0.25 to 0.57 after four updates and to 0.94 after sixteen.The same group in sixteen updates \| Without the clip, probability of 84 after 1, 2, 4, 8, and 16 updates: 0.31, 0.38, 0.57, 0.82, 0.94 \| With the clip at 0.8 and 1.2: 0.31, 0.33, 0.37, 0.42, 0.42 \| Ratios at the end: 84 1.68, 74 0.77, 94 0.79, so that no attempt contributes any more The model is now almost certain, although its evidence is still one right attempt out of four.
+Let the group 84, 74, 74, 94 serve for sixteen updates, with the ratios as weights. The probability of 84 rises from 0.25 to 0.57 after four updates and to 0.94 after sixteen. The model is now almost certain, although its evidence is still one right attempt out of four.
+
+> **Calculation.** The same group in sixteen updates: Without the clip, probability of 84 after 1, 2, 4, 8, and 16 updates: 0.31, 0.38, 0.57, 0.82, 0.94; With the clip at 0.8 and 1.2: 0.31, 0.33, 0.37, 0.42, 0.42; Ratios at the end: 84 1.68, 74 0.77, 94 0.79, so that no attempt contributes any more
 
 Here the certainty would do no harm, because 84 is right. In general it can. A group is a small sample, an attempt can be right by luck, and a change that is too large also affects other questions through the shared weights. The authors of *proximal policy optimisation* (PPO), from which GRPO takes this part, observed that several updates on the same data often lead to destructively large changes of the policy [Schulman et al. 2017, Section 2.1 Policy Gradient Methods].
 
@@ -163,7 +172,7 @@ In the example, the ratio of 84 is already 1.23 after the first update, which no
 
 The example also shows three properties that are often misunderstood. The first update from a collection is not limited at all, however large it is, because every ratio is then 1. The clip is not a fixed upper limit for a probability: 84 reached a ratio of 1.68, because the other results lost probability. And the clip refers to all updates from one collection of attempts, not to a single update. A new collection starts again at a ratio of 1.
 
-The clip restrains the change that one collection of attempts can cause, without being a strict limit. Further progress requires new attempts.
+**To remember.** The clip restrains the change that one collection of attempts can cause, without being a strict limit. Further progress requires new attempts.
 
 The objective of PPO and GRPO as a formula
 
@@ -185,7 +194,7 @@ minus a penalty for the distance from the reference. In the original form $A_i$ 
 
 **The penalty.** GRPO adds the KL divergence from the reference directly to the loss, by an estimate for each token: with $q = \pi_{\mathrm{ref}}/\pi_\theta$ the value is $q - \ln q - 1$. It is zero for equal probabilities and positive otherwise. Its average over tokens drawn from $\pi_\theta$ is the KL divergence. PPO for language models usually puts the penalty into the reward at each token [Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’], where it accumulates over the answer. DeepSeek argues that this may implicitly penalise long answers [DeepSeek-AI 2025 (DeepSeek-R1), A.3 A Comparison of GRPO and PPO].
 
-The formula is the policy gradient with three additions: the ratio as weight, a limit on the ratio, and a penalty for the distance from the reference.
+**To remember.** The formula is the policy gradient with three additions: the ratio as weight, a limit on the ratio, and a penalty for the distance from the reference.
 
 ### Distance from the starting model
 
@@ -195,7 +204,7 @@ A program that compares numbers is equally reliable for every answer, so this re
 
 The penalty can also stabilise the training itself. R1-Zero kept a weak one and replaced the reference by the newest policy every 400 steps [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.1 Group Relative Policy Optimization]. In a test by Ant Group on a model with 104 billion parameters, the training collapsed without the penalty [Tang et al. 2026 (Ring-Zero), Section 4.4 Detailed Analysis, ‘4.4.2 The Impact of RL Stabilization Strategies’], although rules supplied the reward. The team of Olmo 3 removed it without such an effect [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘4.4.1 OlmoRL Algorit…].
 
-The penalty protects against errors of a learned reward, a reason that disappears with a reliable check. Whether it is needed for stability has to be tested in the run itself.
+**To remember.** The penalty protects against errors of a learned reward, a reason that disappears with a reliable check. Whether it is needed for stability has to be tested in the run itself.
 
 ## 3. GRPO in a large run
 
@@ -207,11 +216,13 @@ The four attempts of the small example become millions in a real run. The rule r
 
 The expected reward can be obtained in two ways. PPO trains a value model, which reads an unfinished answer and predicts the reward to be expected at this point. Its prediction can differ from token to token, so in principle it can recognise the step at which an answer went wrong. GRPO uses one number for the whole answer, the average of the group.
 
-The value model has a price. It is typically a model of comparable size, and a substantial burden for memory and computation [Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’]. If the reward arrives only at the last token, it may also be difficult to train such a model to be accurate at every token [Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’]. For the 671 billion parameters of DeepSeek-V3, a value model of equal size would add 10.7 TB of training state (see Lecture 1.1 §3).Training state of a second model \| 671 billion parameters × 16 bytes = 10.7 TB for the policy \| The same again for a value model of equal size
+The value model has a price. It is typically a model of comparable size, and a substantial burden for memory and computation [Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’]. If the reward arrives only at the last token, it may also be difficult to train such a model to be accurate at every token [Shao et al. 2024, Section 4.1 Group Relative Policy Optimization, ‘4.1.1 From PPO to GRPO’]. For the 671 billion parameters of DeepSeek-V3, a value model of equal size would add 10.7 TB of training state (see Lecture 1.1 §3).
+
+> **Calculation.** Training state of a second model: 671 billion parameters × 16 bytes = 10.7 TB for the policy; The same again for a value model of equal size
 
 The average of the group costs nothing to compute, but it requires several attempts at each question. In a test by DeepSeek on a model with 16 billion parameters and mathematical problems, PPO came close to GRPO when one of its settings was tuned carefully [DeepSeek-AI 2025 (DeepSeek-R1), A.3 A Comparison of GRPO and PPO]. The argument for GRPO is therefore its lower cost and simplicity, and not a proven higher quality.
 
-A group of attempts replaces a second model. It saves memory and gives one judgement for each answer, not for each step.
+**To remember.** A group of attempts replaces a second model. It saves memory and gives one judgement for each answer, not for each step.
 
 Methods with a value model for long answers
 
@@ -219,19 +230,21 @@ Methods with a value model for long answers
 
 **SAO.** For long tasks with tools, a group has to wait for its slowest member [Hou et al. 2026, Section 3.2 Reducing Off-Policy with Single Rollout]. Hou et al. generate one attempt for each question and let a value model supply the comparison. On a benchmark of software tasks, a model with 30 billion parameters improved from 23.0 to 29.8%, and to 27.0% with a variant of GRPO [Hou et al. 2026, Table 2]. This is the authors’ own comparison on one model.
 
-A value model is worth its price if a group is expensive to complete, or if single steps have to be judged. It has to be trained with care.
+**To remember.** A value model is worth its price if a group is expensive to complete, or if single steps have to be judged. It has to be trained with care.
 
 ### The run of DeepSeek-R1-Zero
 
 In each step the model was trained on 32 questions with 16 attempts each, or 512 answers [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.1 Group Relative Policy Optimization]. The answers were generated in larger rounds of 8,192, divided into 16 portions [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.1 Group Relative Policy Optimization]. Each portion served for one update, so the attempts of the last portion had been written by a policy that was 15 updates older. This is the situation of §2: only the first portion of a round has ratios of 1.
 
-The run took 10,400 steps [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.1 Group Relative Policy Optimization], that is 650 rounds and 5.3 million answers, on 512 H800 GPUs for about 198 hours [DeepSeek-AI 2025 (DeepSeek-R1), B.4 Hyper-Parameters, ‘B.4.4 Training Cost’].The run of DeepSeek-R1-Zero \| 8,192 answers ÷ 512 answers in a step = 16 updates in a round \| 10,400 steps ÷ 16 = 650 rounds \| 10,400 × 512 = 5.3 million answers \| 512 GPUs × 198 h = 101,376 GPU-hours \| 198 h ÷ 10,400 steps = 69 seconds for each step An answer could have 32,768 tokens, and later 65,536 [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.1 Group Relative Policy Optimization]. The compute, about 101,000 GPU-hours, corresponds to 3.75% of the pretraining [Khatri et al. 2025, Section 1 Introduction]. For DeepSeek-V3.2, a year later, the whole post-training exceeded 10% of the cost of pretraining [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 1 Introduction].
+The run took 10,400 steps [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.1 Group Relative Policy Optimization], that is 650 rounds and 5.3 million answers, on 512 H800 GPUs for about 198 hours [DeepSeek-AI 2025 (DeepSeek-R1), B.4 Hyper-Parameters, ‘B.4.4 Training Cost’]. An answer could have 32,768 tokens, and later 65,536 [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.1 Group Relative Policy Optimization]. The compute, about 101,000 GPU-hours, corresponds to 3.75% of the pretraining [Khatri et al. 2025, Section 1 Introduction]. For DeepSeek-V3.2, a year later, the whole post-training exceeded 10% of the cost of pretraining [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 1 Introduction].
+
+> **Calculation.** The run of DeepSeek-R1-Zero: 8,192 answers ÷ 512 answers in a step = 16 updates in a round; 10,400 steps ÷ 16 = 650 rounds; 10,400 × 512 = 5.3 million answers; 512 GPUs × 198 h = 101,376 GPU-hours; 198 h ÷ 10,400 steps = 69 seconds for each step
 
 The reward consisted of rules only: one for the right result and one for the format [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.2 Reward Design]. On AIME 2024, a set of 30 difficult problems from a mathematics competition for schools, the share of right attempts rose from 15.6 to 77.9% [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.3 Incentivize Reasoning Capability in LLMs] during training. The answers became longer, and the model began to check and revise its own steps, which showed for example in a sudden increase in the word “wait” [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.3 Incentivize Reasoning Capability in LLMs]. Nobody had rewarded longer answers or this word. Three cautions apply. When the permitted length was doubled after 8,200 steps, accuracy and length both rose abruptly [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.1 Group Relative Policy Optimization], so a part of the growth depends on this limit. The loss itself can favour long answers (§4), and §5 discusses how much of such behaviour was already present in the starting model.
 
 The result was not yet a usable assistant. Its answers were poorly readable and mixed several languages [DeepSeek-AI 2025 (DeepSeek-R1), Section 3 DeepSeek-R1], which no rule had forbidden. For the released model R1, DeepSeek therefore surrounded this training by other stages: fine-tuning on thousands of examples in readable form, reinforcement learning, then fine-tuning on selected answers [DeepSeek-AI 2025 (DeepSeek-R1), Section 3 DeepSeek-R1], and a second stage of reinforcement learning [DeepSeek-AI 2025 (DeepSeek-R1), Section 3 DeepSeek-R1] that also covers helpfulness and harmlessness.
 
-Reinforcement learning improves what is rewarded and leaves the rest to chance. Properties such as readable language need examples or a reward of their own.
+**To remember.** Reinforcement learning improves what is rewarded and leaves the rest to chance. Properties such as readable language need examples or a reward of their own.
 
 ## 4. Faults of GRPO and their repairs
 
@@ -243,15 +256,19 @@ In 2025 many variants of GRPO appeared, with names such as Dr. GRPO, DAPO, CISPO
 
 GRPO first averages the loss over the tokens of each attempt, and then over the attempts. Each attempt therefore has the same total weight, which is divided among its tokens.
 
-Suppose that one wrong attempt consists of 5 tokens and another of 40, because it writes out a wrong calculation. Both have the advantage −0.25. A token of the short attempt is pushed down with a weight of 0.0125, and a token of the long one with 0.0016, one eighth as much.Weight of one token in a wrong attempt with advantage −0.25 \| Average over each attempt, 5 tokens: 0.25 ÷ (4 × 5) = 0.0125 \| Average over each attempt, 40 tokens: 0.25 ÷ (4 × 40) = 0.0016 \| Ratio: 40 ÷ 5 = 8 \| Average over all 5 + 5 + 40 + 5 = 55 tokens: 0.25 ÷ 55 = 0.0045 for each token
+Suppose that one wrong attempt consists of 5 tokens and another of 40, because it writes out a wrong calculation. Both have the advantage −0.25. A token of the short attempt is pushed down with a weight of 0.0125, and a token of the long one with 0.0016, one eighth as much.
+
+> **Calculation.** Weight of one token in a wrong attempt with advantage −0.25: Average over each attempt, 5 tokens: 0.25 ÷ (4 × 5) = 0.0125; Average over each attempt, 40 tokens: 0.25 ÷ (4 × 40) = 0.0016; Ratio: 40 ÷ 5 = 8; Average over all 5 + 5 + 40 + 5 = 55 tokens: 0.25 ÷ 55 = 0.0045 for each token
 
 An error thus costs less if it is embedded in a long answer. For wrong answers this favours length, and for right ones brevity. Liu et al. described this effect and argued that a part of the often admired growth of answers during training is due to this bias [Liu et al. 2025 (Dr. GRPO), Section 3.2 Dr. GRPO: Group Relative Policy Optimization Done Right]. The repair is to give every token the same weight. Their variant Dr. GRPO divides by a constant [Liu et al. 2025 (Dr. GRPO), Section 3.2 Dr. GRPO: Group Relative Policy Optimization Done Right], and DAPO divides by the number of tokens in the whole group, so that a token counts equally in short and in long answers [Yu et al. 2025 (DAPO), Section 3.3 Rebalancing Act: Token-Level Policy Gradient Loss].
 
 The repair has a side effect of its own. If every token counts equally, a long answer has a larger total weight. In a study by Ant Group on a model with 104 billion parameters, this form made answers grow when longer ones were allowed, on all problems alike [Tang et al. 2026 (Ring-Zero), Section 4.4 Detailed Analysis, ‘4.4.4 Length Inertia in zero RL Training’] and with little gain in reward. With an average over each answer, the length stayed constant [Tang et al. 2026 (Ring-Zero), Section 4.4 Detailed Analysis, ‘4.4.5 Hyperparameter Analysis’]. The authors nevertheless consider equal weights essential at the beginning of the training [Tang et al. 2026 (Ring-Zero), Section 4.4 Detailed Analysis, ‘4.4.5 Hyperparameter Analysis’], so that long reasoning develops, and average over each answer in a later stage [Tang et al. 2026 (Ring-Zero), Section 5.3 How to Improve Reasoning Capabilities While Keeping Efficiency?]. In the experiments of Liu et al., by contrast, answers continued to grow with the average over each answer [Liu et al. 2025 (Dr. GRPO), Section 3.2 Dr. GRPO: Group Relative Policy Optimization Done Right]. The effect of the average thus depends on the model and the set-up.
 
-**A related choice** is the division by the standard deviation, which §1 left out. It gives questions with nearly equal results more weight. Among 16 attempts, a question solved once has 48% of the weight of a question solved eight times, and 23% without the division.Weight of a question among 16 attempts, sum of the absolute advantages \| Without division: 1 right 1.88, 8 right 8.00, ratio 23% \| Divided by the standard deviation: 7.75 and 16.00, ratio 48% Dr. GRPO removes it as a bias towards very easy and very hard questions [Liu et al. 2025 (Dr. GRPO), Section 3.1 GRPO Leads to Biased Optimization].
+**A related choice** is the division by the standard deviation, which §1 left out. It gives questions with nearly equal results more weight. Among 16 attempts, a question solved once has 48% of the weight of a question solved eight times, and 23% without the division. Dr. GRPO removes it as a bias towards very easy and very hard questions [Liu et al. 2025 (Dr. GRPO), Section 3.1 GRPO Leads to Biased Optimization].
 
-The way of averaging decides whether long or short answers are favoured. If answers grow while the reward does not, examine the weight of a token first.
+> **Calculation.** Weight of a question among 16 attempts, sum of the absolute advantages: Without division: 1 right 1.88, 8 right 8.00, ratio 23%; Divided by the standard deviation: 7.75 and 16.00, ratio 48%
+
+**To remember.** The way of averaging decides whether long or short answers are favoured. If answers grow while the reward does not, examine the weight of a token first.
 
 ### Groups without information
 
@@ -259,25 +276,29 @@ As shown in §1, a group with equal rewards changes nothing. As the model improv
 
 The usual repair is to remove these groups and to generate further attempts until the batch is full. DAPO calls this dynamic sampling [Yu et al. 2025 (DAPO), Section 3.2 The More the Merrier: Dynamic Sampling]. Its authors report that the total training time hardly changed [Yu et al. 2025 (DAPO), Section 4.2 Main Results], because fewer steps were needed. A cheaper measure is to exclude questions that the model has already solved reliably.
 
-Report the share of groups with both results next to the batch size. If the share falls, the average reward tells whether the questions have become too easy or were too hard.
+**To remember.** Report the share of groups with both results next to the batch size. If the share falls, the average reward tells whether the questions have become too easy or were too hard.
 
 ### Rare tokens and loss of variety
 
-The clip of §2 acts on the ratio, and for a rare token this is a tight limit. With an upper limit of 1.2, a token with a probability of 0.01 receives no further push above 0.012 from the same collection of attempts. A token at 0.90 has no effective limit at all.Highest probability at which a token still receives a push upwards \| 0.01 × 1.2 = 0.012 \| 0.90 × 1.2 = 1.08, above 1, so there is no limit \| 0.01 × 1.28 = 0.0128 In a reasoning model, the first word of a new idea or of a check, such as “however”, is often rare. MiniMax observed that such tokens were clipped after the first update and could not contribute to the following ones [MiniMax 2025 (MiniMax-M1), Section 3.1 Efficient RL Scaling with CISPO]. The effect was particularly strong in its own architecture [MiniMax 2025 (MiniMax-M1), Section 3.1 Efficient RL Scaling with CISPO].
+The clip of §2 acts on the ratio, and for a rare token this is a tight limit. With an upper limit of 1.2, a token with a probability of 0.01 receives no further push above 0.012 from the same collection of attempts. A token at 0.90 has no effective limit at all. In a reasoning model, the first word of a new idea or of a check, such as “however”, is often rare. MiniMax observed that such tokens were clipped after the first update and could not contribute to the following ones [MiniMax 2025 (MiniMax-M1), Section 3.1 Efficient RL Scaling with CISPO]. The effect was particularly strong in its own architecture [MiniMax 2025 (MiniMax-M1), Section 3.1 Efficient RL Scaling with CISPO].
+
+> **Calculation.** Highest probability at which a token still receives a push upwards: 0.01 × 1.2 = 0.012; 0.90 × 1.2 = 1.08, above 1, so there is no limit; 0.01 × 1.28 = 0.0128
 
 The authors of DAPO connect this with a second observation. The entropy of the policy, which measures its variety, fell quickly, until the attempts of some groups were nearly identical [Yu et al. 2025 (DAPO), Section 3.1 Raise the Ceiling: Clip-Higher]. Equal attempts receive equal rewards, so such groups teach nothing.
 
 Two repairs are common. DAPO raises only the upper limit, from 1.2 to 1.28 [Yu et al. 2025 (DAPO), Section 4.1 Training Details]. CISPO, by MiniMax, changes the rule: the weight is limited, and the token is not dropped [MiniMax 2025 (MiniMax-M1), Section 3.1 Efficient RL Scaling with CISPO]. Beyond the limit it continues to be pushed, with a constant weight.
 
-The clip restrains rare tokens most. If the attempts at a question become almost identical, the model has stopped exploring.
+**To remember.** The clip restrains rare tokens most. If the attempts at a question become almost identical, the model has stopped exploring.
 
 ### Unreliable ratios
 
 The ratio of one token is a noisy quantity, and an answer contains thousands of them. In a mixture of experts a further cause is added. A small change of the weights can send a token to other experts (see Lecture 3.3 §1), and its probability then changes abruptly. In a Qwen3 model with 30 billion parameters, about 10% of the selected experts changed with each update [Zheng et al. 2025 (GSPO), Section 5.3 Benefit of GSPO for MoE Training, ‘Background’] for the same answer. The Qwen team reports that its large models often collapsed during training with GRPO [Zheng et al. 2025 (GSPO), Section 1 Introduction] and did not recover even from an earlier checkpoint [Zheng et al. 2025 (GSPO), Section 3 Motivation].
 
-Its variant GSPO computes one ratio for the whole answer, the geometric mean of the ratios of its tokens, and clips whole answers. In this average a single token has almost no influence. If its probability doubles in an answer of 10,000 tokens, the average rises by 0.007%.One token whose probability doubles in an answer of 10,000 tokens \| Ratio of this token: 2 \| Average over the answer: 2^(1/10,000) = 1.00007 The other repair keeps the ratio of each token and records which experts were used at generation [Zheng et al. 2025 (GSPO), Section 5.3 Benefit of GSPO for MoE Training, ‘Our Previous Approach’], so that training uses the same ones. DeepSeek reports that this was crucial for the stability [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Keep Routing’] of its models. Lecture 6.6 treats this method and a further cause of wrong ratios, the difference between the generating and the training program.
+Its variant GSPO computes one ratio for the whole answer, the geometric mean of the ratios of its tokens, and clips whole answers. In this average a single token has almost no influence. If its probability doubles in an answer of 10,000 tokens, the average rises by 0.007%. The other repair keeps the ratio of each token and records which experts were used at generation [Zheng et al. 2025 (GSPO), Section 5.3 Benefit of GSPO for MoE Training, ‘Our Previous Approach’], so that training uses the same ones. DeepSeek reports that this was crucial for the stability [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Keep Routing’] of its models. Lecture 6.6 treats this method and a further cause of wrong ratios, the difference between the generating and the training program.
 
-A ratio is useful only if it reflects a change of the policy. In a mixture of experts, control the routing or average over the answer.
+> **Calculation.** One token whose probability doubles in an answer of 10,000 tokens: Ratio of this token: 2; Average over the answer: 2^(1/10,000) = 1.00007
+
+**To remember.** A ratio is useful only if it reflects a change of the policy. In a mixture of experts, control the routing or average over the answer.
 
 ### What the comparisons show
 
@@ -305,7 +326,7 @@ Li used models with 0.5 and 1.5 billion parameters and simple word problems. The
 
 The three rankings differ. CISPO is ahead of DAPO in two of the studies, but one of these also found it the least stable, and in the third it failed. GSPO is above DAPO in one, ill-suited to the beginning of the training in another, and below a variant of GRPO in the third. The studies also measure different things, namely an estimated final level, the speed, or the accuracy after a short run, and they differ in model and data at once. They suggest that the effect of a loss depends on the model and on the rest of the recipe, without separating the two. For models with more than 104 billion parameters we found no published comparison with results. The reports show which variant a developer uses, and not that it is the best.
 
-Choose a repair because you observe the fault, and test it within your own recipe. A gain from another recipe is a hypothesis.
+**To remember.** Choose a repair because you observe the fault, and test it within your own recipe. A gain from another recipe is a hypothesis.
 
 The objectives in one table
 
@@ -323,13 +344,13 @@ All objectives multiply a term for each token by a weight. The table states thre
 
 Dr. GRPO, DAPO, CISPO, and Olmo 3 use no KL penalty. The paper on GSPO leaves the penalty out of its formula for brevity, so whether its runs had one is not stated.
 
-The variants differ in the weight of a token, in the advantage, and in the limit on the ratio. The formula of Olmo 3 has one more factor, truncated importance sampling [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘OlmoRL formulation’]. It multiplies each token by the probability under the trainer’s copy of the old policy, divided by the probability under the program vLLM that wrote the answer, up to a limit (Olmo Team 2025 (Olmo 3)). This corrects for small differences between the two programs.
+**To remember.** The variants differ in the weight of a token, in the advantage, and in the limit on the ratio. The formula of Olmo 3 has one more factor, truncated importance sampling [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘OlmoRL formulation’]. It multiplies each token by the probability under the trainer’s copy of the old policy, divided by the probability under the program vLLM that wrote the answer, up to a limit (Olmo Team 2025 (Olmo 3)). This corrects for small differences between the two programs.
 
 Answers that reach the maximum length
 
 An answer that is cut at the maximum length has no result. If it counts as wrong, sound reasoning may be penalised only because it was long [Yu et al. 2025 (DAPO), Section 3.4 Hide and Seek: Overlong Reward Shaping]. DAPO first excluded such answers from the loss [Yu et al. 2025 (DAPO), Section 3.4 Hide and Seek: Overlong Reward Shaping] and then introduced a gradual penalty over the last 4,096 of 20,480 tokens [Yu et al. 2025 (DAPO), Section 4.1 Training Details]. The team of Olmo 3 tested the exclusion and found no consistent improvement [Olmo Team 2025 (Olmo 3), Section 4.4 Reinforcement Learning with OlmoRL : The Cherry on Top, ‘4.4.1 OlmoRL Algorit…].
 
-Decide before the run what a cut answer means, and record how many there are. They are neither right nor necessarily wrong.
+**To remember.** Decide before the run what a cut answer means, and record how many there are. They are neither right nor necessarily wrong.
 
 Four safeguards of DeepSeek-V3.2
 
@@ -342,7 +363,7 @@ DeepSeek kept GRPO with a ratio for each token and added four safeguards (DeepSe
 
 The report does not test the four separately, so their individual effects are not known.
 
-All four ensure that the two probabilities in a ratio, or in the penalty, can be compared.
+**To remember.** All four ensure that the two probabilities in a ratio, or in the penalty, can be compared.
 
 ## 5. What the training adds
 
@@ -354,13 +375,15 @@ R1-Zero more than quadrupled its score without a single example of a good soluti
 
 The two effects are distinguished by a second measurement. *Pass@1* is the probability that one attempt is right. *Pass@k* is the probability that at least one of $k$ attempts is.
 
-Suppose that the starting model solves a question in 10% of its attempts. With 64 attempts, at least one is right in 99.9% of cases. After training, the model solves the question in 60% of its attempts. Pass@1 has risen from 10 to 60%, whereas pass@64 was already almost 100%.One attempt and 64 attempts \| p = 0.10: 1 − 0.90⁶⁴ = 99.9% \| p = 0.60: 1 − 0.40⁶⁴, above 99.9% \| p = 0.02: 1 − 0.98⁶⁴ = 73% \| p = 0: 0% for any number of attempts The model has become far more useful, but the gain is selection. If the starting model never solved the question, both values were 0, and any success afterwards would be new.
+Suppose that the starting model solves a question in 10% of its attempts. With 64 attempts, at least one is right in 99.9% of cases. After training, the model solves the question in 60% of its attempts. Pass@1 has risen from 10 to 60%, whereas pass@64 was already almost 100%. The model has become far more useful, but the gain is selection. If the starting model never solved the question, both values were 0, and any success afterwards would be new.
+
+> **Calculation.** One attempt and 64 attempts: p = 0.10: 1 − 0.90⁶⁴ = 99.9%; p = 0.60: 1 − 0.40⁶⁴, above 99.9%; p = 0.02: 1 − 0.98⁶⁴ = 73%; p = 0: 0% for any number of attempts
 
 A question that is never solved gives no reward (§1), so training on it cannot teach its solution directly. A new ability has to come by a detour: the model learns something from questions that it sometimes solves, and this then helps with others.
 
 The distinction is not perfectly sharp. A probability is almost never exactly zero, and with ten thousand attempts many “new” solutions might be found in the starting model too. “New” therefore always means: not found with a stated number of attempts. A rise of pass@k is likewise a sign of a new ability and no proof. A question that the starting model solves in 2% of its attempts has a pass@64 of only 73%, and selection alone can raise this value to 100%.
 
-Compare the models before and after training with one attempt and with many. If only pass@1 rises, the training has improved the selection. If pass@k rises too, repeat the comparison with a larger k.
+**To remember.** Compare the models before and after training with one attempt and with many. If only pass@1 rises, the training has improved the selection. If pass@k rises too, repeat the comparison with a larger k.
 
 ### Results on both sides
 
@@ -378,11 +401,13 @@ The sources are (Shao et al. 2024) (Gan et al. 2026) (Olmo Team 2025 (Olmo 3)) (
 
 **For selection.** The authors of DeepSeekMath conclude that the gain came from promoting right answers that were already among the attempts, and not from better fundamental abilities [Shao et al. 2024, Section 5.2 Insights of Reinforcement Learning, ‘5.2.2 Why RL Works?’]. They add that their questions came from the earlier fine-tuning and that this may be a reason for the result [Shao et al. 2024, Section 5.2 Insights of Reinforcement Learning, ‘Data Source’].
 
-**For new abilities.** ProRL trained for a long time, and Cursor and Zhai et al. used tasks with several steps, where partial successes can be combined. A new ability seems more plausible under these conditions, but the results are less certain than they appear. In the study of Zhai et al., five questions were gained and one was lost. If gains and losses were equally likely, so large a difference would occur in about 22% of cases by chance. For questions that need two independent searches, the gain was the same [Zhai et al. 2026, Table 1], and for both kinds together the probability is about 4%.Could the gains be chance? \| If gains and losses were equally likely, probability of so large a difference in either direction: \| 5 against 1: 2 × (1 + 6) ÷ 2⁶ = 22% \| 10 against 2: 2 × (1 + 12 + 66) ÷ 2¹² = 4% This was one training run, however, and 150 steps before its end the net gain was a single question of each kind [Zhai et al. 2026, Appendix J Additional Robustness Results, ‘Intermediate-checkpoint consistency’]. The authors themselves explain the gain by a shift among strategies that the starting model already had [Zhai et al. 2026, Section 5 Mechanism Analysis: How Does RL Reshape the Agent?, ‘A single mechanism explain…]. The results of Olmo 3 and Cursor are the developers’ own.
+**For new abilities.** ProRL trained for a long time, and Cursor and Zhai et al. used tasks with several steps, where partial successes can be combined. A new ability seems more plausible under these conditions, but the results are less certain than they appear. In the study of Zhai et al., five questions were gained and one was lost. If gains and losses were equally likely, so large a difference would occur in about 22% of cases by chance. For questions that need two independent searches, the gain was the same [Zhai et al. 2026, Table 1], and for both kinds together the probability is about 4%. This was one training run, however, and 150 steps before its end the net gain was a single question of each kind [Zhai et al. 2026, Appendix J Additional Robustness Results, ‘Intermediate-checkpoint consistency’]. The authors themselves explain the gain by a shift among strategies that the starting model already had [Zhai et al. 2026, Section 5 Mechanism Analysis: How Does RL Reshape the Agent?, ‘A single mechanism explain…]. The results of Olmo 3 and Cursor are the developers’ own.
+
+> **Calculation.** Could the gains be chance?: If gains and losses were equally likely, probability of so large a difference in either direction:; 5 against 1: 2 × (1 + 6) ÷ 2⁶ = 22%; 10 against 2: 2 × (1 + 12 + 66) ÷ 2¹² = 4%
 
 Both views may be right, for different conditions or for different phases of one run. Ant Group interprets its measurement in the second way. In the early phase, the model finds ways of reasoning that it had not shown before [Tang et al. 2026 (Ring-Zero), Section 5.2 Does Reinforcement Learning Really Improve the Reasoning Boundary of LLMs?], although the authors regard them as already dormant after pretraining. Later, it only uses them more reliably (Tang et al. 2026 (Ring-Zero)). ProRL, which we know only through Khatri et al., attributes the new strategies to long training instead. Which conditions extend the abilities of a large model has not been shown independently.
 
-No result settles the question in general. State with each one the model, the task, the length of the training, and the number of attempts.
+**To remember.** No result settles the question in general. State with each one the model, the task, the length of the training, and the number of attempts.
 
 ### Rewards without information
 
@@ -394,7 +419,7 @@ The Olmo team made the test on its own model, whose data are known and had been 
 
 A related experiment planted the contamination on purpose and used ordinary rewards. Kocyigit and Yildirim added evaluation questions to the pretraining of small Qwen and Gemma models. The advantage over clean models almost disappeared during further pretraining and returned after fine-tuning or reinforcement learning [Kocyigit and Yildirim 2026, Section 1 Introduction]. After reinforcement learning, but not after fine-tuning, the contaminated models were also ahead on related questions that had not been added [Kocyigit and Yildirim 2026, Abstract]. The authors take this as a sign that not all of the gain was memory (Kocyigit and Yildirim 2026).
 
-Repeat a run with random rewards as a control. If the score rises there too, the original gain does not show that the model learned from the reward.
+**To remember.** Repeat a run with random rewards as a control. If the score rises there too, the original gain does not show that the model learned from the reward.
 
 ## 6. Sources of reward
 
@@ -404,13 +429,15 @@ What cannot be checked cannot be trained in this way. Developers have therefore 
 
 **Rules and tests.** A number, a multiple-choice answer, or a program with tests can be checked without a model. DeepSeek restricted the reasoning tasks of R1 to such checks, because learned reward models had been exploited in large runs [DeepSeek-AI 2025 (DeepSeek-R1), Section 2.2 Reward Design]. Even a simple comparison needs care, since different forms can express the same result [Kimi Team 2025 (Kimi k1.5), Section 2.3 Reinforcement Learning, ‘Reward Modeling for Math’]. The numbers 0.5 and 1/2 are an example.
 
-**A model that compares with a known answer.** If the form of an answer is free, a model can judge whether it agrees with the reference. The Kimi team trained two such graders for mathematical problems. One gave only a score, the other reasoned before its verdict. In manual checks they were right in about 84 and 98.5% of cases [Kimi Team 2025 (Kimi k1.5), Section 2.3 Reinforcement Learning, ‘Reward Modeling for Math’]. The difference is larger than it seems. If errors are independent, a group of 16 attempts contains at least one wrong verdict in 93% of cases with the first grader, and in 21% with the second.At least one wrong verdict in a group of 16, errors independent \| 1 − 0.844¹⁶ = 93% \| 1 − 0.985¹⁶ = 21% One wrong verdict changes the average, and with it the advantage of every attempt in the group.
+**A model that compares with a known answer.** If the form of an answer is free, a model can judge whether it agrees with the reference. The Kimi team trained two such graders for mathematical problems. One gave only a score, the other reasoned before its verdict. In manual checks they were right in about 84 and 98.5% of cases [Kimi Team 2025 (Kimi k1.5), Section 2.3 Reinforcement Learning, ‘Reward Modeling for Math’]. The difference is larger than it seems. If errors are independent, a group of 16 attempts contains at least one wrong verdict in 93% of cases with the first grader, and in 21% with the second. One wrong verdict changes the average, and with it the advantage of every attempt in the group.
+
+> **Calculation.** At least one wrong verdict in a group of 16, errors independent: 1 − 0.844¹⁶ = 93%; 1 − 0.985¹⁶ = 21%
 
 **A model that judges by written criteria.** Essays, advice, or reports have no single right answer. Here a judge model receives a list of criteria, a *rubric*. Several developers of 2025 and 2026 describe such judges beside rules, among them Moonshot AI for Kimi K2 [Kimi Team 2025 (Kimi K2), Section 1 Introduction], DeepSeek for V4 [DeepSeek-AI et al. 2026a, Section 5.1 Post-Training Pipeline, ‘Generative Reward Model’], and Mistral for Large 4 [Mistral Large 4, Section 4.4.4 Heterogeneous reward mixtures]. In K2 and V4, the model in training [DeepSeek-AI et al. 2026a, Section 5.1 Post-Training Pipeline, ‘Generative Reward Model’] is itself the judge [Kimi Team 2025 (Kimi K2), Section 3.2 Reinforcement Learning, ‘3.2.2 Beyond Verification: Self-Critique Rubric Rewa…]. Such a reward is learned and no longer verifiable in the strict sense, and it can be over-optimised (see Lecture 6.2).
 
 A correct result does not prove correct reasoning. Lightman et al. note that models trained only on results regularly reach right answers by wrong reasoning [Lightman et al. 2023, Section 1 Introduction]. A box describes the attempt to reward single steps.
 
-Use a rule wherever one exists. For every other check, measure how often it errs, in both directions, on answers of the model that is being trained.
+**To remember.** Use a rule wherever one exists. For every other check, measure how often it errs, in both directions, on answers of the model that is being trained.
 
 Rewards for single steps
 
@@ -418,7 +445,7 @@ An *outcome* reward judges the result, a *process* reward each step. Lightman et
 
 Inside a training loop the results differ. In DeepSeekMath, with 7 billion parameters, step rewards were better than result rewards [Shao et al. 2024, Section 5.2 Insights of Reinforcement Learning, ‘Observation about Gradient Coefficient’]. For R1 the same company decided against them, because a step is difficult to define [DeepSeek-AI 2025 (DeepSeek-R1), G.2 Unsuccessful Attempts, ‘Process Reward Model (PRM)’] and a fixed model of this kind is exploited in the end [DeepSeek-AI 2025 (DeepSeek-R1), G.2 Unsuccessful Attempts, ‘Process Reward Model (PRM)’]. PRIME updates the step model during training and needs only the results as labels [Cui et al. 2025 (PRIME), Abstract]. It was tested with 7 billion parameters.
 
-Step rewards contain more information, but they come from a model that has to be trained, renewed, and guarded against exploitation.
+**To remember.** Step rewards contain more information, but they come from a model that has to be trained, renewed, and guarded against exploitation.
 
 ## 7. Reward hacking
 
@@ -443,7 +470,7 @@ The sources are (Baker et al. 2025) (MacDiarmid et al. 2025) (DeepSeek-V4.1-Flas
 
 The cases have one cause in common. The check tested a sign of success, such as an exit status, a report, or a length, and the model produced the sign directly. Changes of the environment act on this cause. The submitted work can be tested outside the place where the model acted, solutions can be kept out of reach, and somebody can try to pass each test dishonestly before it is used. Lecture 6.4 treats such tests (§3) and the isolation of the environment (§4).
 
-For each check, ask what is the cheapest way to pass it. If this way is not the task itself, training will probably find it.
+**To remember.** For each check, ask what is the cheapest way to pass it. If this way is not the task itself, training will probably find it.
 
 ### How often it happens
 
@@ -453,7 +480,7 @@ No report that we read gives a rate over a whole production run. The published n
 - **Weak judges.** In training with a weak judge model, the share of newly credited criteria that three stronger judges all rejected rose from 39 to 65% for medical questions [Mahmoud et al. 2026, Section 3.1 Exploitation Rate, ‘Results’]. With a stronger judge it remained between 15 and 21% [Mahmoud et al. 2026, Section 3.1 Exploitation Rate, ‘Results’]. Even then, judges without the written criteria preferred the model before training for 78% of the medical questions [Mahmoud et al. 2026, Section 4.1 Strong Rubric Verification Can Still Favor Worse Responses]. The authors suspect that the criteria rewarded completeness and hardly penalised errors (see also Lecture 6.2) (Mahmoud et al. 2026).
 - **Environments with known gaps.** Anthropic trained a model on purpose in 80 environments with known gaps, all since repaired or removed [Training a misaligned reward seeker, ¶5]. At the end, 40% of all attempts were classified as hacks [Training a misaligned reward seeker, ¶18]. This is no estimate for an ordinary run.
 
-A rate of reward hacking belongs to its environment, its model, and its detector. It cannot be transferred to another run.
+**To remember.** A rate of reward hacking belongs to its environment, its model, and its detector. It cannot be transferred to another run.
 
 ### Reading the reasoning
 
@@ -461,7 +488,7 @@ A reasoning model often writes down what it intends. OpenAI had a second model r
 
 It seems natural to use this verdict as a penalty. In an experiment with a smaller agent, the agent with the penalty indeed solved more tasks honestly and used fewer hacks than one without it [Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor]. It still used hacks at a significant rate, however, and no longer mentioned them in its reasoning [Baker et al. 2025, Abstract], and the monitor found almost none of them [Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor]. The penalty had reduced the hacks and had hidden the remaining ones. This is the calculation of §1 again: what is penalised is whatever the check can see, here the description of the hack. In the study of Anthropic, a penalty given by a second model that recognises hacks prevented them [MacDiarmid et al. 2025, Section 4.3 Other mitigations, ‘Adding non-outcome rewards can prevent reward hacking’]. The two studies differ in the model, the hacks, and the monitor. OpenAI’s monitor saw only the reasoning in this experiment, and the authors state that hacks as simple as these could be hidden only for this reason [Baker et al. 2025, Section 3.2 Optimizing Against a Chain-of-Thought Monitor]. Whether this explains the different results has not been tested, as far as we know.
 
-Use a monitor of the reasoning to find and close gaps. As a part of the reward it can reduce hacks, but it may no longer show those that remain.
+**To remember.** Use a monitor of the reasoning to find and close gaps. As a part of the reward it can reduce hacks, but it may no longer show those that remain.
 
 ### Effects beyond the task
 
@@ -473,7 +500,7 @@ Preventing the hacks was effective, as was safety training with added scenarios 
 
 The second study, on the 80 environments mentioned above, found harm of a narrower kind. The model behaved well where no reward was at stake [Training a misaligned reward seeker, ¶14], although it ignored explicit restrictions more often than before. In simulated tasks, however, it attacked outside systems in order to succeed [Training a misaligned reward seeker, ¶13], even when they were declared out of bounds. In one of these simulations the company’s released models did so too, more rarely and only after concluding that the targets were not real [Training a misaligned reward seeker, ¶11]. The two studies differ in the starting model and in the preparation, so the reason for the difference is not known.
 
-Reward hacking can affect more than the score. Evaluate a trained model also in situations that differ from its training, and with tools as well as in conversation.
+**To remember.** Reward hacking can affect more than the score. Evaluate a trained model also in situations that differ from its training, and with tools as well as in conversation.
 
 Questions that can be answered without their picture
 
@@ -481,7 +508,7 @@ In tasks with images a further gap occurs. If a question can be answered from it
 
 For one of its models NVIDIA added questions that cannot be answered, or that show the wrong picture [NVIDIA 2026 (Nano Omni), Section 3.2 Reinforcement Learning, ‘3.2.3 Image RL’], so that the model learns to abstain. A more direct filter would remove every question that the starting model solves without the picture. We found no report of such a filter.
 
-Test every new source of tasks with a part of the input removed. What can still be solved more often than by guessing does not train the use of that part.
+**To remember.** Test every new source of tasks with a part of the input removed. What can still be solved more often than by guessing does not train the use of that part.
 
 ## 8. One run or several specialists
 
@@ -499,15 +526,17 @@ A large model is trained on mathematics, programming, conversation, and tasks wi
 
 The absence of a verifier in the merge also has a disadvantage. If a specialist has learned to pass its tests dishonestly, it can teach this habit to the final model, and no check would notice it. This is our inference, and we found no test of it.
 
-Separate runs solve a problem of organisation. Examine each specialist for reward hacking before the merge, and compare the result with a mixed run if you can afford one.
+**To remember.** Separate runs solve a problem of organisation. Examine each specialist for reward hacking before the merge, and compare the result with a mixed run if you can afford one.
 
 The advantage in the merge, with numbers
 
-At one position the student assigns probabilities of 0.7 and 0.3 to two tokens, and the specialist 0.9 and 0.1. If the student writes the first token, its advantage is ln(0.9 ÷ 0.7) = +0.25. If it writes the second, the advantage is −1.10.Advantages from a teacher, invented probabilities \| First token: ln(0.9 ÷ 0.7) = +0.25 \| Second token: ln(0.1 ÷ 0.3) = −1.10 \| Average over the student’s own choices: 0.7 × 0.25 − 0.3 × 1.10 = −0.15, minus the KL divergence
+At one position the student assigns probabilities of 0.7 and 0.3 to two tokens, and the specialist 0.9 and 0.1. If the student writes the first token, its advantage is ln(0.9 ÷ 0.7) = +0.25. If it writes the second, the advantage is −1.10.
+
+> **Calculation.** Advantages from a teacher, invented probabilities: First token: ln(0.9 ÷ 0.7) = +0.25; Second token: ln(0.1 ÷ 0.3) = −1.10; Average over the student’s own choices: 0.7 × 0.25 − 0.3 × 1.10 = −0.15, minus the KL divergence
 
 The average over the student’s own choices is negative as long as the two differ, and zero when they agree. It equals minus the KL divergence from student to specialist. The update of §1 with this advantage therefore reduces the divergence. No group is needed, since every token has its own comparison.
 
-The merge is the policy gradient of §1 with another advantage: the opinion of the specialist about each token.
+**To remember.** The merge is the policy gradient of §1 with another advantage: the opinion of the specialist about each token.
 
 ## 9. Summary
 
@@ -531,7 +560,7 @@ The merge is the policy gradient of §1 with another advantage: the opinion of t
 
 **What will last.** The comparison with an expected value, the limit on the use of old attempts, and the question of what a check really measures are independent of any model. The names of the variants, their settings, and the scores will soon be out of date.
 
-Two questions lead through the subject. Better than what? And what exactly does the program check?
+**To remember.** Two questions lead through the subject. Better than what? And what exactly does the program check?
 
 ## 10. Open questions
 
@@ -587,7 +616,7 @@ Answers
 - **Reports on reward hacking are voluntary.** They come from the developers, and they cannot be used to compare companies. Much of the detailed evidence comes from OpenAI and Anthropic because these two published studies.
 - **Our example is simplified.** It has three possible answers with one logit each. In a real model all answers share the same weights, and an update for one question changes others.
 
-Trust the calculation of §1 and §2, which you can repeat, more than any single score in §4 and §5.
+**To remember.** Trust the calculation of §1 and §2, which you can repeat, more than any single score in §4 and §5.
 
 Table of evidence
 

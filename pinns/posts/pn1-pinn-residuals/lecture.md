@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/pinns/posts/pn1-pinn-residuals/ · Version 0.30 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Bertaglia and Cabini 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a neural network is trained to satisfy an equation and a set of measurements at the same time, and how wrong such a network can still be when its training loss is small. Choose a depth at the top of the page: Intuition (a short summary of each section, without equations), Mechanism (the default, with worked numbers for the flow in one artery), or Research (adds the derivation of an error bound, the bound for a pulsating flow, and equations for which no such bound exists). Closed boxes hold further examples and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture opens the series. It assumes that you know neural networks, gradient descent, and partial derivatives, and it explains the mechanics of the flow where they are needed.*
+Text in square brackets, such as [Bertaglia and Cabini 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a neural network is trained to satisfy an equation and a set of measurements at the same time, and how wrong such a network can still be when its training loss is small. The lecture opens the series. It assumes that you know neural networks, gradient descent, and partial derivatives, and it explains the mechanics of the flow where they are needed.*
 
 ## Introduction
 
@@ -21,9 +22,7 @@ One study from the literature, a preprint, stands beside it. Its authors reconst
 
 **Outline.** §1 introduces the artery, its equation, and its synthetic measurements. §2 constructs the loss term by term. §3 asks which unknown parameters the measurements can determine at all, and §4 compares three ways of writing the residual. §5 contains the main calculation, the relation between residual and error. §6 collects checks for the usual case in which the true solution is unknown, and §7 applies all of this to the study of the simulated aorta.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-The residual of a network can always be computed, and its error in general cannot. When you read that a loss is small, ask which statement about the error follows from it, and under which conditions.
+**To remember.** The residual of a network can always be computed, and its error in general cannot. When you read that a loss is small, ask which statement about the error follows from it, and under which conditions.
 
 ## 1. Flow in an artery as an equation with data
 
@@ -47,9 +46,13 @@ $$
 
 The profile is a parabola. $U = GR^2/(8\mu)$ is the mean velocity over the cross-section, and the velocity on the axis is twice as high. The friction of the blood on the wall, the wall shear stress, follows from the slope of the profile at the wall and equals $\tau_w = GR/2$. The background module M5 derives these formulas in its section S4.
 
-The artery of the series has a radius of 4 mm, a mean flow of 6 mL/s, a viscosity of 3.5 mPa·s, and a density of 1,060 kg/m³. Its mean velocity is then 0.119 m/s, its pressure gradient 209 Pa/m, and its wall shear stress 0.418 Pa.The artery in numbers \| Mean velocity: 6 × 10⁻⁶ m³/s ÷ (π × 0.004² m²) = 0.119 m/s \| Pressure gradient: 8 × 0.0035 × 0.1194 ÷ 0.004² = 209 Pa/m \| Wall shear stress: 209 × 0.004 ÷ 2 = 0.418 Pa Over a length of 10 cm the pressure falls by only 21 Pa, or 0.16 mmHg.Fall of the pressure over 10 cm \| 208.9 Pa/m × 0.1 m = 20.9 Pa \| 20.9 ÷ 133.3 Pa per mmHg = 0.16 mmHg In this lecture velocities are given in per cent of the mean velocity $U$, so that 1% means 1.2 mm/s, and residuals in per cent of the pressure gradient $G$.
+The artery of the series has a radius of 4 mm, a mean flow of 6 mL/s, a viscosity of 3.5 mPa·s, and a density of 1,060 kg/m³. Its mean velocity is then 0.119 m/s, its pressure gradient 209 Pa/m, and its wall shear stress 0.418 Pa. Over a length of 10 cm the pressure falls by only 21 Pa, or 0.16 mmHg. In this lecture velocities are given in per cent of the mean velocity $U$, so that 1% means 1.2 mm/s, and residuals in per cent of the pressure gradient $G$.
 
-Write down which quantities the equation contains, and which condition selects its solution. A network can infer only what is connected to the measurements by one of the two.
+> **Calculation.** The artery in numbers: Mean velocity: 6 × 10⁻⁶ m³/s ÷ (π × 0.004² m²) = 0.119 m/s; Pressure gradient: 8 × 0.0035 × 0.1194 ÷ 0.004² = 209 Pa/m; Wall shear stress: 209 × 0.004 ÷ 2 = 0.418 Pa
+
+> **Calculation.** Fall of the pressure over 10 cm: 208.9 Pa/m × 0.1 m = 20.9 Pa; 20.9 ÷ 133.3 Pa per mmHg = 0.16 mmHg
+
+**To remember.** Write down which quantities the equation contains, and which condition selects its solution. A network can infer only what is connected to the measurements by one of the two.
 
 ### Synthetic measurements
 
@@ -66,7 +69,7 @@ The advantage is that the true velocity, the true pressure gradient, and the tru
 
 A method that fails on the example will hardly work in a patient. A method that succeeds has shown only that it can solve this equation from such data.
 
-A test on synthetic data shows the errors of the method, because the truth is known. It says nothing about errors of the equation, because the data were made with it. Ask of every validation with simulated data which of the two it measured.
+**To remember.** A test on synthetic data shows the errors of the method, because the truth is known. It says nothing about errors of the equation, because the data were made with it. Ask of every validation with simulated data which of the two it measured.
 
 ### Forward and inverse problems
 
@@ -74,7 +77,7 @@ The same equation is used in two directions. In a forward problem the constants 
 
 In an inverse problem the velocity has been measured at some points, and one of the constants is sought, for example the pressure gradient. The information then runs from the effect back to its cause. Such a problem can have no solution that fits all noisy measurements exactly, or many that fit them equally well, and small errors in the measurements can become large errors in the constant. A PINN treats both directions with the same loss, and only the terms and the trained quantities change. This is convenient, but it does not remove the difficulties of the inverse direction, which §3 examines.
 
-Before an inverse problem is solved, list what is unknown on one side and what is measured on the other. The network does not add information to this list.
+**To remember.** Before an inverse problem is solved, list what is unknown on one side and what is measured on the other. The network does not add information to this list.
 
 ## 2. The composite loss
 
@@ -90,7 +93,9 @@ $$
 \mathcal R(r) = \mu\,\frac1r\frac{\mathrm d}{\mathrm dr}\Big(r\,\frac{\mathrm du_\theta}{\mathrm dr}\Big) + G .
 $$
 
-It has the unit of a pressure gradient. A residual of 10 Pa/m at some point means that friction and push fail to cancel there by 10 Pa/m, about 5% of the 209 Pa/m that drive the flow.A residual of 10 Pa/m \| 10 ÷ 209 = 0.048, or 4.8% It does not mean that the velocity is wrong by 5%. The relation between the two is the subject of §5.
+It has the unit of a pressure gradient. A residual of 10 Pa/m at some point means that friction and push fail to cancel there by 10 Pa/m, about 5% of the 209 Pa/m that drive the flow. It does not mean that the velocity is wrong by 5%. The relation between the two is the subject of §5.
+
+> **Calculation.** A residual of 10 Pa/m: 10 ÷ 209 = 0.048, or 4.8%
 
 The residual is evaluated at a finite number of collocation points inside the vessel. No measurement is needed there, so they can be chosen freely and in any number. The mean of the squared residuals over these points estimates the average over the whole cross-section. Like every estimate from samples, it can miss what lies between them.
 
@@ -98,7 +103,7 @@ A constructed example shows how this can happen. Suppose that only five collocat
 
 The remedy is simple. Many points are used, or new random points are drawn during training, and the residual is finally computed at points that were not used. Lecture 3 treats the placement of the points.
 
-The loss knows the residual only at the collocation points. After training, compute the residual again on a finer set of points, and report that value.
+**To remember.** The loss knows the residual only at the collocation points. After training, compute the residual again on a finer set of points, and report that value.
 
 How a small network and its derivatives are computed
 
@@ -112,7 +117,7 @@ $$
 
 At the input, $x = r$, $x' = 1$, and $x'' = 0$. Applied to each layer in turn, the rule gives the velocity and its two derivatives without any step size. Training then differentiates the loss once more, with respect to the weights, by ordinary backpropagation. The background module M2 explains forward and reverse differentiation (section S5).
 
-The activation function must have as many useful derivatives as the equation needs. The second derivative of a ReLU network is zero almost everywhere, so such a network cannot satisfy this equation in the form used here.
+**To remember.** The activation function must have as many useful derivatives as the equation needs. The second derivative of a ReLU network is zero almost everywhere, so such a network cannot satisfy this equation in the form used here.
 
 ### The terms of the loss
 
@@ -132,7 +137,9 @@ All terms are penalties. A condition enforced in this way is called *soft*, beca
 
 What each term can see becomes clear if the network is wrong in a known way. Two kinds of error are useful for this purpose. Any smooth error of the velocity profile can be written as a sum of them, just as a periodic signal can be written as a sum of sine waves. The first is a *wave*, an error that vanishes at the wall and, except for the first wave, changes its sign on the way there. In a round tube the natural waves have the shape of Bessel functions, which look like cosines whose height decreases outwards. They have a convenient property: friction turns each wave into a multiple of itself. The wave with number $k$ crosses zero $k$ times, counting the wall. Its friction term is the wave itself, multiplied by $-\mu\,j_k^2/R^2$, where $j_1 = 2.405$, $j_2 = 5.520$, and $j_3 = 8.654$ are tabulated numbers. The second error is an *offset*, a velocity that is too high by the same amount everywhere, also at the wall.
 
-Let the network return the exact profile plus the third wave, with a height on the axis of 5% of the mean velocity. The residual of the exact profile is zero, so only the wave contributes, and its residual on the axis is 47% of the pressure gradient.Residual of the third wave on the axis \| Factor: 8.654² ÷ 8 = 9.36 (derived in §5) \| 9.36 × 5% = 47% of the pressure gradient The wall loss is zero, because the wave vanishes at the wall. Now let the network return the exact profile plus an offset of 5%. The derivatives do not change, so the residual is zero everywhere, and only the wall loss, with 5% of the mean velocity, reveals the error. The measurements could reveal both errors, but the noise of a single value is also 5%, so many measurements are needed.
+Let the network return the exact profile plus the third wave, with a height on the axis of 5% of the mean velocity. The residual of the exact profile is zero, so only the wave contributes, and its residual on the axis is 47% of the pressure gradient. The wall loss is zero, because the wave vanishes at the wall. Now let the network return the exact profile plus an offset of 5%. The derivatives do not change, so the residual is zero everywhere, and only the wall loss, with 5% of the mean velocity, reveals the error. The measurements could reveal both errors, but the noise of a single value is also 5%, so many measurements are needed.
+
+> **Calculation.** Residual of the third wave on the axis: Factor: 8.654² ÷ 8 = 9.36 (derived in §5); 9.36 × 5% = 47% of the pressure gradient
 
 Figure 1 shows the two errors side by side with the terms that respond to them.
 
@@ -140,7 +147,7 @@ Figure 1 shows the two errors side by side with the terms that respond to them.
 
 The example also shows why the weights are difficult to choose. Two errors of the same height appear as 47% in one term and as 5% in another, and the squares that enter the loss differ even more. Weights can be found by trial: the authors of the study in §7 weighted the data ten times as much as the equation [Bertaglia and Cabini 2026, Section 2.4 APNN implementation and validation datasets, ‘2.4.1 APNN architecture and tra…], and state that they selected these values empirically. Lecture 3 examines automatic methods.
 
-A total loss mixes terms that see different errors. Ask for each term separately, each relative to a physical quantity, before judging a training run.
+**To remember.** A total loss mixes terms that see different errors. Ask for each term separately, each relative to a physical quantity, before judging a training run.
 
 ## 3. Unknown parameters
 
@@ -158,7 +165,7 @@ The residual shows the same. If $G$ and $\mu$ are both multiplied by the same fa
 
 The remaining freedom also has a direction. A smaller $\mu$ and a smaller $G$ make the residual smaller, and with it the loss, although the network has not improved. Dividing the residual by the trained $G$, or training only the ratio, removes this side effect.
 
-Before training, look for combinations of the unknown constants that leave every measured quantity unchanged. If one exists, train the combination and not the separate constants.
+**To remember.** Before training, look for combinations of the unknown constants that leave every measured quantity unchanged. If one exists, train the combination and not the separate constants.
 
 ### Ten networks and ten viscosities
 
@@ -166,17 +173,27 @@ The argument concerns the minimum of the loss. A training run shows what an unsu
 
 **Our run.** Ten networks were trained on the same 40 noisy velocities, each with its own random weights and its own starting values, between 1 and 10 mPa·s for the viscosity and between 50 and 1,000 Pa/m for the pressure gradient. Each had two hidden layers of 20 units and 64 collocation points, and was trained for 20,000 steps with all weights of the loss terms equal to one. All ten are reported.
 
-All ten succeeded by the usual standards. The residual at new points was at most 2.7% of the pressure gradient that the network had found, and the velocity was wrong by 1.7% of the mean velocity.The ten networks compared with the exact solution, at 1,000 new points \| Residual, root mean square: 0.35% to 2.72% of the trained pressure gradient \| Error of the velocity, root mean square: 1.67% to 1.69% of the mean velocity The viscosities, however, lie between 2.2 and 10.5 mPa·s, against a true value of 3.5, and the pressure gradients between 135 and 635 Pa/m, against 209. The ratio of the two is nearly the same in all ten, between 60,400 and 60,700 per metre and second, 1.3% to 1.7% above the true value.Ratio of pressure gradient and viscosity \| True: 208.89 ÷ 0.0035 = 59,683 per metre and second \| Ten networks: 60,440 to 60,668 \| Relative to the true value: 1.0127 to 1.0165
+All ten succeeded by the usual standards. The residual at new points was at most 2.7% of the pressure gradient that the network had found, and the velocity was wrong by 1.7% of the mean velocity. The viscosities, however, lie between 2.2 and 10.5 mPa·s, against a true value of 3.5, and the pressure gradients between 135 and 635 Pa/m, against 209. The ratio of the two is nearly the same in all ten, between 60,400 and 60,700 per metre and second, 1.3% to 1.7% above the true value.
+
+> **Calculation.** The ten networks compared with the exact solution, at 1,000 new points: Residual, root mean square: 0.35% to 2.72% of the trained pressure gradient; Error of the velocity, root mean square: 1.67% to 1.69% of the mean velocity
+
+> **Calculation.** Ratio of pressure gradient and viscosity: True: 208.89 ÷ 0.0035 = 59,683 per metre and second; Ten networks: 60,440 to 60,668; Relative to the true value: 1.0127 to 1.0165
 
 Figure 2 shows the ten results. All lie on one line through the origin, and where on the line a network ends depends on where it started. A single run would have returned one viscosity, and nothing in its loss would have indicated that the value was arbitrary.
 
 **Figure 2.** The velocity fixes only the ratio of pressure gradient and viscosity. Each open circle is the starting point of one of ten networks in our run, and each filled circle its result after training. The ten results lie on one line through the origin, the line of constant ratio, which nearly passes through the true values (diamond). *Try:* assume that the viscosity is known, and read the pressure gradient that all ten networks then agree on. *Simplified:* one artery, one set of 40 synthetic measurements, and one size of network.
 
-A viscosity that no longer changes is no evidence either. The runs above stored the viscosity only at the start and at the end, so we repeated them with the same random numbers and recorded it every 1,000 steps. The final values were identical. In the second half of the training the viscosities changed by at most 1.1%, which looks like convergence. The step size, however, is reduced continuously during these runs, to a thousandth of its first value at the end. In ten further runs with a constant step size, every viscosity was still decreasing, by 6% to 9% in the second half, whereas the ratios changed by less than 0.3%.Change from step 10,000 to step 20,000, ten networks each \| Step size decreasing: viscosity 0.04% to 1.1% lower \| Step size constant: viscosity 5.8% to 9.1% lower \| Step size constant: ratio changed by at most 0.25% The apparent stability is therefore partly a result of the small steps. The common decrease fits the side effect named above, that smaller constants make the equation loss smaller. We did not test this explanation with a separate run. The authors of the comparison cited above suspect the same mechanism [Jekic et al. 2025, Section 5.1 1D Burgers’ equation] in their own runs.
+A viscosity that no longer changes is no evidence either. The runs above stored the viscosity only at the start and at the end, so we repeated them with the same random numbers and recorded it every 1,000 steps. The final values were identical. In the second half of the training the viscosities changed by at most 1.1%, which looks like convergence. The step size, however, is reduced continuously during these runs, to a thousandth of its first value at the end. In ten further runs with a constant step size, every viscosity was still decreasing, by 6% to 9% in the second half, whereas the ratios changed by less than 0.3%. The apparent stability is therefore partly a result of the small steps. The common decrease fits the side effect named above, that smaller constants make the equation loss smaller. We did not test this explanation with a separate run. The authors of the comparison cited above suspect the same mechanism [Jekic et al. 2025, Section 5.1 1D Burgers’ equation] in their own runs.
 
-The runs contain a second lesson. The ten ratios agree with each other within 0.4%, whereas all of them are wrong by about 1.6%.Spread and common deviation \| Largest minus smallest ratio: (60,668 − 60,440) ÷ 59,683 = 0.38% \| Mean of the ten: 60,617, which is 1.6% above the true value The common deviation comes from the noise, which is the same for all ten because they were trained on the same measurements. Fitting the exact parabola to the 40 values by least squares, without any network, gives almost the same ratio, 1.4% above the true value.The ratio without a network \| Height of the best parabola through the 40 values, converted to the ratio: 60,538 per metre and second \| 60,538 ÷ 59,683 = 1.014 Agreement between networks thus measures how well the training converges, and not how close the result is to the truth. How the noise limits the precision of an estimate is the subject of Lecture 5.
+> **Calculation.** Change from step 10,000 to step 20,000, ten networks each: Step size decreasing: viscosity 0.04% to 1.1% lower; Step size constant: viscosity 5.8% to 9.1% lower; Step size constant: ratio changed by at most 0.25%
 
-A constant that is stable at the end of training is not thereby determined by the data, because small steps alone can produce this picture. Repeat the training from other starting values of the constant, and not only from other weights of the network.
+The runs contain a second lesson. The ten ratios agree with each other within 0.4%, whereas all of them are wrong by about 1.6%. The common deviation comes from the noise, which is the same for all ten because they were trained on the same measurements. Fitting the exact parabola to the 40 values by least squares, without any network, gives almost the same ratio, 1.4% above the true value. Agreement between networks thus measures how well the training converges, and not how close the result is to the truth. How the noise limits the precision of an estimate is the subject of Lecture 5.
+
+> **Calculation.** Spread and common deviation: Largest minus smallest ratio: (60,668 − 60,440) ÷ 59,683 = 0.38%; Mean of the ten: 60,617, which is 1.6% above the true value
+
+> **Calculation.** The ratio without a network: Height of the best parabola through the 40 values, converted to the ratio: 60,538 per metre and second; 60,538 ÷ 59,683 = 1.014
+
+**To remember.** A constant that is stable at the end of training is not thereby determined by the data, because small steps alone can produce this picture. Repeat the training from other starting values of the constant, and not only from other weights of the network.
 
 ### Measurements that separate the two
 
@@ -188,7 +205,7 @@ If the velocity alone does not suffice, the next question is what should be meas
 
 Two further quantities need attention. The first is the level of the pressure, which the velocity never determines. The equation contains only the change of the pressure along the vessel, so the pressure itself has to be measured at one place at least. The second is the wall shear stress, which a steady velocity does not determine either: the slope of the velocity at the wall follows from the measurements, but the stress is this slope multiplied by $\mu$.
 
-Choose an additional measurement by the combination that is missing, not by what is easiest to add. More values of the same velocity improve the ratio and never separate its two parts.
+**To remember.** Choose an additional measurement by the combination that is missing, not by what is easiest to add. More values of the same velocity improve the ratio and never separate its two parts.
 
 Fields that were never measured, in published work
 
@@ -198,7 +215,7 @@ In the first, a network received velocities behind a cylinder, 5,000 values or 1
 
 In the second study the only input was the concentration of a dye carried by the flow, and the network was trained on the Navier–Stokes equations together with the equation for the transport of the dye. For one simulated flow in an aneurysm of a brain artery, with a geometry taken from a patient and exact concentrations from the simulation [Raissi et al. 2020, Abstract], the network returned velocity and pressure without any information about the conditions at the boundary [Raissi et al. 2020, Abstract]. The main text describes the agreement with the simulation as very good [Raissi et al. 2020, Abstract], without a number. A related approach goes further and proposes the terms of the equation themselves from data (Raissi 2018). It is not used in this series.
 
-A hidden field can be inferred only as far as the equation ties it to the measured one. Ask which part of it, such as the level of the pressure, the equation leaves open.
+**To remember.** A hidden field can be inferred only as far as the equation ties it to the measured one. Ask which part of it, such as the level of the pressure, the equation leaves open.
 
 ## 4. Forms of the residual
 
@@ -218,7 +235,9 @@ Only the first derivative remains, and in the example with two layers this balan
 
 The *variational form* does not use a balance at all. For some equations the solution is the minimum of an energy, and the network can be trained to reduce this energy directly. The method is known as Deep Ritz (E and Yu 2017). For the flow in the artery such an energy exists, and the box below evaluates it. It requires that the equation is the derivative of an energy [De Ryck and Mishra 2024, Section 2.3 Physics-informed residuals and loss functions, ‘2.3.3 Variational formulation’], which holds for slow, steady, viscous flow but not for the Navier–Stokes equations with inertia.
 
-The forms also differ in the weight they give to an error. The last column of the table below compares the third wave of §2 with the first at the same root-mean-square error in the velocity. In the strong form the third wave costs 168 times as much, in the energy 13 times as much, and in a comparison with measured velocities exactly as much.Weight of the third wave relative to the first, at the same root-mean-square error \| Ratio of the wave numbers: 8.654 ÷ 2.405 = 3.60 \| Strong form, squared second derivative: 3.60 to the fourth power = 168 \| Energy, squared first derivative: 3.60² = 13 \| Data, squared velocity: 1 The strong form therefore suppresses fine waves most severely and is, in relation, least sensitive to slow errors that extend over the entire vessel.
+The forms also differ in the weight they give to an error. The last column of the table below compares the third wave of §2 with the first at the same root-mean-square error in the velocity. In the strong form the third wave costs 168 times as much, in the energy 13 times as much, and in a comparison with measured velocities exactly as much. The strong form therefore suppresses fine waves most severely and is, in relation, least sensitive to slow errors that extend over the entire vessel.
+
+> **Calculation.** Weight of the third wave relative to the first, at the same root-mean-square error: Ratio of the wave numbers: 8.654 ÷ 2.405 = 3.60; Strong form, squared second derivative: 3.60 to the fourth power = 168; Energy, squared first derivative: 3.60² = 13; Data, squared velocity: 1
 
 | Form                 | Demand on the network                          | Derivatives needed here | Weight of the third wave relative to the first |
 |:---------------------|:-----------------------------------------------|:------------------------|-----------------------------------------------:|
@@ -231,7 +250,7 @@ Three forms of the same equation, for the steady flow in the artery.
 
 Some solutions are so rough that they require a form of their own. In models of arteries, waves can in principle steepen until they form a jump. For equations that produce jumps, a review of the theory notes that the solution may not satisfy the strong form at every point [De Ryck and Mishra 2024, Section 2.3 Physics-informed residuals and loss functions, ‘2.3.2 Weak formulation’]. For the simplest class of them, conservation laws with a single unknown, a variant called weak PINN has been proposed and analysed [De Ryck et al. 2022b, Abstract]. The flows of this series are smooth, and it uses the strong form.
 
-Choose the form by the smoothness of the solution: a jump in a material property or in the solution rules out the strong form at that place. Never compare the loss values of two forms, because the same error has a different size in each.
+**To remember.** Choose the form by the smoothness of the solution: a jump in a material property or in the solution rules out the strong form at that place. Never compare the loss values of two forms, because the same error has a different size in each.
 
 The energy of the flow in the artery
 
@@ -243,11 +262,15 @@ $$
 
 over all velocities that vanish at the wall. The first part is half the power lost by friction, and the second is the power supplied by the pressure. Setting the derivative of $E$ to zero gives back the equation of §1.
 
-At the exact solution the two powers are equal, so the minimum is minus half the power of the pressure. For the artery it is −0.63 mW per metre.The smallest energy, per metre of vessel \| Power of the pressure: 209 Pa/m × 6 × 10⁻⁶ m³/s = 1.25 mW/m \| Half of it, with a minus sign: −0.63 mW/m An error that vanishes at the wall always raises the energy. The third wave with a height of 5% raises it by only 0.17% of this value, although its residual in the strong form is 47%.Rise of the energy by the third wave \| Relative to the minimum: (height ÷ mean velocity)² × 8.654² × J₁(8.654)² ÷ 8 \| 0.05² × 74.9 × 0.0737 ÷ 8 = 0.0017, or 0.17%
+At the exact solution the two powers are equal, so the minimum is minus half the power of the pressure. For the artery it is −0.63 mW per metre. An error that vanishes at the wall always raises the energy. The third wave with a height of 5% raises it by only 0.17% of this value, although its residual in the strong form is 47%.
+
+> **Calculation.** The smallest energy, per metre of vessel: Power of the pressure: 209 Pa/m × 6 × 10⁻⁶ m³/s = 1.25 mW/m; Half of it, with a minus sign: −0.63 mW/m
+
+> **Calculation.** Rise of the energy by the third wave: Relative to the minimum: (height ÷ mean velocity)² × 8.654² × J₁(8.654)² ÷ 8; 0.05² × 74.9 × 0.0737 ÷ 8 = 0.0017, or 0.17%
 
 The minimum is thus not zero, and it is usually unknown. Whereas a strong residual of zero proves that the equation is satisfied, an energy of −0.62 mW per metre proves nothing until the minimum is known. The wall condition also needs an extra term here, and the original paper uses a penalty with a fixed weight of 500 [E and Yu 2017, Section 3.1 The Poisson equation in two dimension] in its first example.
 
-A decreasing energy shows progress, but its value does not show how far the minimum is away. With the variational form, plan an independent check of the solution from the start.
+**To remember.** A decreasing energy shows progress, but its value does not show how far the minimum is away. With the variational form, plan an independent check of the solution from the start.
 
 ## 5. Residual and error
 
@@ -273,7 +296,11 @@ $$
 
 The viscosity, the radius, and the flow have disappeared. The factor $j_k^2/8$ is 0.72 for the first wave, 9.4 for the third, and 117 for the tenth.
 
-**Four errors of the same height.** Each error is 5% of the mean velocity on the axis. The first wave leaves a residual of 3.6% of the pressure gradient, the third 47%, and the tenth 587%. The offset leaves none.Residual of an error of 5% \| First wave: 2.405² ÷ 8 = 0.723, times 5% = 3.6% \| Third wave: 8.654² ÷ 8 = 9.36, times 5% = 47% \| Tenth wave: 30.635² ÷ 8 = 117.3, times 5% = 587% \| Offset: its derivatives are zero, so the residual is 0% The consequences for quantities of medical interest are different again. The first wave changes the flow rate by 2.2%, the tenth by 0.05%, and the offset by the full 5%. The wall shear stress shows the opposite order among the waves, because it depends on the slope at the wall: the first wave changes it by 1.6%, the tenth by 5.5%, and the offset not at all.Flow rate and wall shear stress \| Flow rate, relative: 2 × 5% × \|J₁(j)\| ÷ j \| First wave: 2 × 5% × 0.519 ÷ 2.405 = 2.16% \| Third wave: 2 × 5% × 0.271 ÷ 8.654 = 0.31% \| Tenth wave: 2 × 5% × 0.144 ÷ 30.635 = 0.05% \| Wall shear stress, relative: 5% × j × \|J₁(j)\| ÷ 4 \| First wave: 5% × 2.405 × 0.519 ÷ 4 = 1.6% \| Third wave: 5% × 8.654 × 0.271 ÷ 4 = 2.9% \| Tenth wave: 5% × 30.635 × 0.144 ÷ 4 = 5.5%
+**Four errors of the same height.** Each error is 5% of the mean velocity on the axis. The first wave leaves a residual of 3.6% of the pressure gradient, the third 47%, and the tenth 587%. The offset leaves none. The consequences for quantities of medical interest are different again. The first wave changes the flow rate by 2.2%, the tenth by 0.05%, and the offset by the full 5%. The wall shear stress shows the opposite order among the waves, because it depends on the slope at the wall: the first wave changes it by 1.6%, the tenth by 5.5%, and the offset not at all.
+
+> **Calculation.** Residual of an error of 5%: First wave: 2.405² ÷ 8 = 0.723, times 5% = 3.6%; Third wave: 8.654² ÷ 8 = 9.36, times 5% = 47%; Tenth wave: 30.635² ÷ 8 = 117.3, times 5% = 587%; Offset: its derivatives are zero, so the residual is 0%
+
+> **Calculation.** Flow rate and wall shear stress: Flow rate, relative: 2 × 5% × \|J₁(j)\| ÷ j; First wave: 2 × 5% × 0.519 ÷ 2.405 = 2.16%; Third wave: 2 × 5% × 0.271 ÷ 8.654 = 0.31%; Tenth wave: 2 × 5% × 0.144 ÷ 30.635 = 0.05%; Wall shear stress, relative: 5% × j × \|J₁(j)\| ÷ 4; First wave: 5% × 2.405 × 0.519 ÷ 4 = 1.6%; Third wave: 5% × 8.654 × 0.271 ÷ 4 = 2.9%; Tenth wave: 5% × 30.635 × 0.144 ÷ 4 = 5.5%
 
 | Error, 5% of the mean velocity on the axis | Residual on the axis, % of the pressure gradient | Error of the flow rate | Error of the wall shear stress |
 |:-------------------------------------------|-------------------------------------------------:|-----------------------:|-------------------------------:|
@@ -284,7 +311,9 @@ The viscosity, the radius, and the flow have disappeared. The factor $j_k^2/8$ i
 
 Four errors of the same height in the artery, and what the residual shows of them. Sizes without sign.
 
-The calculation can be read in the other direction, which is the one needed in practice. Suppose that a residual of 3.6% is reported and nothing else. If it has the shape of the first wave, the velocity on the axis is wrong by 5%. If it has the shape of the tenth, the velocity is wrong by only 0.03%.Error behind a residual of 3.6% \| First wave: 3.6% ÷ 0.723 = 5.0% \| Tenth wave: 3.6% ÷ 117.3 = 0.03% Figure 3 shows all ten waves. The residual therefore does not determine the error. Among the waves, the first hides the largest error behind a given residual.
+The calculation can be read in the other direction, which is the one needed in practice. Suppose that a residual of 3.6% is reported and nothing else. If it has the shape of the first wave, the velocity on the axis is wrong by 5%. If it has the shape of the tenth, the velocity is wrong by only 0.03%. Figure 3 shows all ten waves. The residual therefore does not determine the error. Among the waves, the first hides the largest error behind a given residual.
+
+> **Calculation.** Error behind a residual of 3.6%: First wave: 3.6% ÷ 0.723 = 5.0%; Tenth wave: 3.6% ÷ 117.3 = 0.03%
 
 **Figure 3.** The same residual can belong to very different errors. Each point is one wave, from the first to the tenth. Its residual is plotted to the right and its error upwards, both by their height on the axis and on logarithmic scales. At first all ten waves have the same residual, 3.6% of the pressure gradient, and their errors range from 5% to 0.03%. The line marks the largest error that a single wave can have for a given residual. For an error of any other shape it is a limit only if both are taken as root mean squares over the cross-section. The point at the left edge is an offset, whose residual is zero. *Try:* switch to ten waves with the same error, and read their residuals. *Simplified:* steady flow in a round tube, where all of this can be calculated exactly.
 
@@ -294,17 +323,23 @@ $$
 \frac{\|e\|}{U} \;\le\; 1.38\,\frac{\|\mathcal R\|}{G} \;+\; \frac{|u_\theta(R)|}{U} .
 $$
 
-The number 1.38 is $8/j_1^2$, the reciprocal of the factor of the first wave.Constant of the bound \| 8 ÷ 2.405² = 1.38 The second term covers the offset. For the values on the axis the bound does not hold: a residual of 1% of the pressure gradient that is the same everywhere belongs to an error of 1% of the flow itself, which is 2% of the mean velocity on the axis. Properties of this kind are called stability estimates: a small residual implies a small error, with a constant that belongs to the equation and not to the network. In our runs with the correct wall and without measurements, described below, the bound gives at most 1.4%, and the actual errors were between 0.05% and 0.19%.Bound and error in our run with the correct wall \| Largest residual: 1.00% of the pressure gradient \| Bound: 1.38 × 1.00% = 1.4% of the mean velocity, and the velocity at the wall adds less than 0.01% \| Actual errors: 0.05% to 0.19% The bound holds and is cautious, as a worst case must be.
+The number 1.38 is $8/j_1^2$, the reciprocal of the factor of the first wave. The second term covers the offset. For the values on the axis the bound does not hold: a residual of 1% of the pressure gradient that is the same everywhere belongs to an error of 1% of the flow itself, which is 2% of the mean velocity on the axis. Properties of this kind are called stability estimates: a small residual implies a small error, with a constant that belongs to the equation and not to the network. In our runs with the correct wall and without measurements, described below, the bound gives at most 1.4%, and the actual errors were between 0.05% and 0.19%. The bound holds and is cautious, as a worst case must be.
+
+> **Calculation.** Constant of the bound: 8 ÷ 2.405² = 1.38
+
+> **Calculation.** Bound and error in our run with the correct wall: Largest residual: 1.00% of the pressure gradient; Bound: 1.38 × 1.00% = 1.4% of the mean velocity, and the velocity at the wall adds less than 0.01%; Actual errors: 0.05% to 0.19%
 
 Three things are thus required before an error can be derived from a residual: the residual over the whole domain and not only at the collocation points, the error at the wall, and the constant. For the artery the constant is harmless. For other equations it can be large, can grow with time, or may not exist, which the Research part describes.
 
-A residual limits the error only together with the constant of the equation and the error at the boundary. If a paper reports a residual alone, ask for the other two.
+**To remember.** A residual limits the error only together with the constant of the equation and the error at the boundary. If a paper reports a residual alone, ask for the other two.
 
 ### A wall in the wrong place
 
 The bound compares the network with the exact solution of the problem *as it was stated*. If the statement itself is wrong and no measurement contradicts it, the loss cannot show it. For an artery the most likely fault of this kind is the position of the wall, which is read from an image.
 
-If the wall is drawn at 3.9 mm and not at 4.0 mm, the network is trained to be zero at 3.9 mm. The profile that satisfies the equation there is the correct parabola minus a constant, 9.9% of the mean velocity.Profile with the wall at 3.9 mm \| 3.9 ÷ 4.0 = 0.975 \| The velocity is lower by 2 × (1 − 0.975²) = 0.099 times the mean velocity, or 9.9% The equation loss and the wall loss of this profile are both exactly zero.
+If the wall is drawn at 3.9 mm and not at 4.0 mm, the network is trained to be zero at 3.9 mm. The profile that satisfies the equation there is the correct parabola minus a constant, 9.9% of the mean velocity. The equation loss and the wall loss of this profile are both exactly zero.
+
+> **Calculation.** Profile with the wall at 3.9 mm: 3.9 ÷ 4.0 = 0.975; The velocity is lower by 2 × (1 − 0.975²) = 0.099 times the mean velocity, or 9.9%
 
 **Our run.** The forward problem, with known viscosity and pressure gradient and without measurements, was given to three groups of ten networks. Their architecture, points, and training were as in §3. The first group was trained with the wall at the correct position, the second without any wall loss, and the third with the wall at 3.9 mm.
 
@@ -324,13 +359,21 @@ Figure 4 shows the 30 profiles. In the third group, all ten networks agree with 
 
 In an inverse problem, the measurements contradict the wrong wall, and the loss can react. How clearly it does so depends on what else is free to adapt.
 
-**The same wall with measurements.** The ten networks of §3 were trained again on the same 40 noisy velocities, with viscosity and pressure gradient unknown, but with the wall at 3.9 mm. The velocity was then wrong by 4.4% to 4.7% of the mean velocity, less than half as much as without measurements. A part of the fault had moved into the estimated constant: the ratio of pressure gradient and viscosity became 7.5% to 10% too high, against 1.3% to 1.7% with the correct wall.Ten networks with measurements and the wall at 3.9 mm \| Error of the velocity over the whole cross-section, root mean square: 4.44% to 4.70% of the mean velocity \| Ratio: 64,133 to 65,676 per metre and second, true value 59,683 \| Too high by 7.5% to 10.0% The residual at new points ranged from 0.1% to 11% of the pressure gradient that the network had found, and in four of the ten networks it was higher than in any network with the correct wall. The data loss increased from 0.0031 to between 0.0040 and 0.0043. This corresponds to a typical deviation from the measurements of 6.3% to 6.5% of the mean velocity and not of 5.6%.Typical deviation from the 40 measurements used for training \| Correct wall: √0.00309 = 5.6% \| Wall at 3.9 mm: √0.00402 = 6.3% to √0.00426 = 6.5% The wall loss increased at least twentyfold: the velocity at the drawn wall was 1.7% to 1.9% of the mean velocity, against 0.4% with the correct wall.Velocity at the drawn wall, square root of the wall loss \| Wall at 3.9 mm: √0.00029 = 1.7% to √0.00036 = 1.9% \| Correct wall: at most √0.000014 = 0.4% \| Smallest increase: 0.000288 ÷ 0.0000143 = 20 times
+**The same wall with measurements.** The ten networks of §3 were trained again on the same 40 noisy velocities, with viscosity and pressure gradient unknown, but with the wall at 3.9 mm. The velocity was then wrong by 4.4% to 4.7% of the mean velocity, less than half as much as without measurements. A part of the fault had moved into the estimated constant: the ratio of pressure gradient and viscosity became 7.5% to 10% too high, against 1.3% to 1.7% with the correct wall. The residual at new points ranged from 0.1% to 11% of the pressure gradient that the network had found, and in four of the ten networks it was higher than in any network with the correct wall. The data loss increased from 0.0031 to between 0.0040 and 0.0043. This corresponds to a typical deviation from the measurements of 6.3% to 6.5% of the mean velocity and not of 5.6%. The wall loss increased at least twentyfold: the velocity at the drawn wall was 1.7% to 1.9% of the mean velocity, against 0.4% with the correct wall.
+
+> **Calculation.** Ten networks with measurements and the wall at 3.9 mm: Error of the velocity over the whole cross-section, root mean square: 4.44% to 4.70% of the mean velocity; Ratio: 64,133 to 65,676 per metre and second, true value 59,683; Too high by 7.5% to 10.0%
+
+> **Calculation.** Typical deviation from the 40 measurements used for training: Correct wall: √0.00309 = 5.6%; Wall at 3.9 mm: √0.00402 = 6.3% to √0.00426 = 6.5%
+
+> **Calculation.** Velocity at the drawn wall, square root of the wall loss: Wall at 3.9 mm: √0.00029 = 1.7% to √0.00036 = 1.9%; Correct wall: at most √0.000014 = 0.4%; Smallest increase: 0.000288 ÷ 0.0000143 = 20 times
 
 These increases are easy to see here, because a run with the correct wall is available for comparison. An investigator has only the higher values. If the noise is known to be 5%, a deviation of 6.3% from 40 measurements is suspicious. If it is not known, the size of the deviation alone cannot be distinguished from noise. The wall loss is a further hint, provided that it is reported separately. §6 examines what the size and the pattern of such deviations can show.
 
-The effect can also be estimated without training. If the flow rate is measured and the pressure gradient is calculated from it, a radius that is 2.5% too small makes the pressure gradient 11% too large, because it depends on the fourth power of the radius.Pressure gradient from the flow rate, with a radius of 3.9 mm \| The pressure gradient is proportional to the flow rate divided by the fourth power of the radius \| 1 ÷ 0.975⁴ = 1.107, or 11% too high Lecture 4 §5 examines a wrong wall for networks that satisfy the wall condition exactly.
+The effect can also be estimated without training. If the flow rate is measured and the pressure gradient is calculated from it, a radius that is 2.5% too small makes the pressure gradient 11% too large, because it depends on the fourth power of the radius. Lecture 4 §5 examines a wrong wall for networks that satisfy the wall condition exactly.
 
-The loss tests whether the network solves the stated problem, and it shows a wrong statement only as far as measurements contradict it. An unknown constant can absorb a large part of the contradiction. Vary the inputs that were read from an image, such as the position of the wall, and report how much the result changes.
+> **Calculation.** Pressure gradient from the flow rate, with a radius of 3.9 mm: The pressure gradient is proportional to the flow rate divided by the fourth power of the radius; 1 ÷ 0.975⁴ = 1.107, or 11% too high
+
+**To remember.** The loss tests whether the network solves the stated problem, and it shows a wrong statement only as far as measurements contradict it. An unknown constant can absorb a large part of the contradiction. Vary the inputs that were read from an image, such as the position of the wall, and report how much the result changes.
 
 ### Three sources of error
 
@@ -344,7 +387,7 @@ Two further errors lie outside this division, because they concern the problem a
 
 Each part has its own test. If the residual at new points is much larger than at the training points, there were too few points. If both are large, the network or the optimiser is at fault, and a longer run or a larger network shows which. If both are small and an independent measurement disagrees, the model or the measurement has to be examined.
 
-Locate the error before changing the network. Compare the residual at training points, the residual at new points, and an independent measurement, and change the part that this comparison identifies.
+**To remember.** Locate the error before changing the network. Compare the residual at training points, the residual at new points, and an independent measurement, and change the part that this comparison identifies.
 
 #### Derivation of the bound, and where it fails (research level)
 
@@ -364,15 +407,19 @@ $$
 
 The constants $M$ and $\omega$ belong to the equation. In several applications the constants can be calculated, and $\omega$ can be determined as the real part of the largest eigenvalue of the operator [Hillebrecht and Unger 2022, III-A Hard boundary constraints], here $-\mu j_1^2/(\rho R^2)$, and $M$ is 1 because the eigenfunctions are orthogonal.
 
-For the artery $\omega$ is −1.19 per second. An error in the assumed starting velocity decays with a time constant of 0.84 s, about the duration of one heartbeat at 72 beats per minute, which is 0.83 s.Decay of a wrong start in the artery \| Viscosity divided by density: 0.0035 ÷ 1060 = 3.30 × 10⁻⁶ m²/s \| Rate: 3.30 × 10⁻⁶ × 2.405² ÷ 0.004² = 1.19 per second, so the time constant is 0.84 s \| One beat: 60 s ÷ 72 = 0.83 s \| After three beats, 2.5 s: exp(−1.19 × 2.5) = 0.05 After three beats, 5% of it remains. A constant residual of 1% of the pressure gradient leads in the long run to at most 1.38% error, the same number as in the steady case. For this flow the constant does not grow with time, and a starting value that is unknown can be replaced by calculating a few beats in advance.
+For the artery $\omega$ is −1.19 per second. An error in the assumed starting velocity decays with a time constant of 0.84 s, about the duration of one heartbeat at 72 beats per minute, which is 0.83 s. After three beats, 5% of it remains. A constant residual of 1% of the pressure gradient leads in the long run to at most 1.38% error, the same number as in the steady case. For this flow the constant does not grow with time, and a starting value that is unknown can be replaced by calculating a few beats in advance.
+
+> **Calculation.** Decay of a wrong start in the artery: Viscosity divided by density: 0.0035 ÷ 1060 = 3.30 × 10⁻⁶ m²/s; Rate: 3.30 × 10⁻⁶ × 2.405² ÷ 0.004² = 1.19 per second, so the time constant is 0.84 s; One beat: 60 s ÷ 72 = 0.83 s; After three beats, 2.5 s: exp(−1.19 × 2.5) = 0.05
 
 **Constants that grow.** This good behaviour comes from the friction, which damps every error. For equations with a nonlinear source term, the constant in a published estimate contains a factor that increases exponentially with the duration [De Ryck and Mishra 2024, Section 5.1 Stability for forward problems]. The estimate then remains true but soon says little.
 
 **Equations without a constant.** For the Hamilton–Jacobi–Bellman equation of optimal control, there is an example in which the integral of the $p$-th power of the residual is as small as desired, the final condition is met exactly, and the error is still as large as desired, for every $p$ up to a quarter of the dimension $d$ [De Ryck and Mishra 2024, Section 5.1 Stability for forward problems] (Wang et al. 2022b). The usual mean square, $p = 2$, is therefore affected from eight dimensions on. The remedy proposed is a loss that penalises the largest residual [Wang et al. 2022b, Abstract].
 
-**Inverse problems.** Here the estimate usually depends on an assumption about the solution, such as a limit on its size, and is called conditional stability. The data and the equation then control the error only through a power smaller than one, or through a logarithm. For one inverse problem of the Poisson equation, the published bound on the whole domain is a negative power, below one, of the size of the logarithm of the combined residual of equation and data, with a constant that also depends on the network itself [De Ryck and Mishra 2024, Section 5.2 Stability for inverse problems]. If the combined residual falls from 0.01 to 0.0001, a hundredfold, such a bound improves by less than a factor of two, provided that the constant stays the same.A bound with the logarithm of the residual \| Size of the logarithm: 4.6 at 0.01 and 9.2 at 0.0001, twice as large \| Bound: divided by 2 to a power between 0 and 1, so by less than 2
+**Inverse problems.** Here the estimate usually depends on an assumption about the solution, such as a limit on its size, and is called conditional stability. The data and the equation then control the error only through a power smaller than one, or through a logarithm. For one inverse problem of the Poisson equation, the published bound on the whole domain is a negative power, below one, of the size of the logarithm of the combined residual of equation and data, with a constant that also depends on the network itself [De Ryck and Mishra 2024, Section 5.2 Stability for inverse problems]. If the combined residual falls from 0.01 to 0.0001, a hundredfold, such a bound improves by less than a factor of two, provided that the constant stays the same.
 
-The bound of the artery cannot be carried over to another equation. Before quoting a bound, find out whether its constant is known, whether it grows with time, and whether it needs assumptions about the solution.
+> **Calculation.** A bound with the logarithm of the residual: Size of the logarithm: 4.6 at 0.01 and 9.2 at 0.0001, twice as large; Bound: divided by 2 to a power between 0 and 1, so by less than 2
+
+**To remember.** The bound of the artery cannot be carried over to another equation. Before quoting a bound, find out whether its constant is known, whether it grows with time, and whether it needs assumptions about the solution.
 
 ## 6. Error without a reference
 
@@ -386,13 +433,23 @@ All errors in §3 and §5 were calculated with the exact solution. For a real ve
 
 *Size.* The deviations are compared with the noise. An error far below the noise remains invisible.
 
-In the run of §3, 40 further velocities were withheld. The ten networks deviate from them by 5.3% of the mean velocity (root mean square). The exact solution deviates from them by 5.2%.Deviation from the 40 withheld velocities, root mean square \| Ten networks: 5.28% to 5.30% of the mean velocity \| Exact solution: 5.20%, which is the noise of these 40 values The remaining error of the networks, 1.7%, is almost invisible beside the noise. The wall at 3.9 mm would be detected in the networks of §5 that were trained without measurements. There it lowers every velocity by about 10% of the mean velocity, and the mean of 40 deviations is uncertain by only 0.8%.Detecting a common deviation with 40 noisy values \| Uncertainty of their mean: 5% ÷ √40 = 0.8% \| Wall at 3.9 mm: 9.9%, about 12 times as large
+In the run of §3, 40 further velocities were withheld. The ten networks deviate from them by 5.3% of the mean velocity (root mean square). The exact solution deviates from them by 5.2%. The remaining error of the networks, 1.7%, is almost invisible beside the noise. The wall at 3.9 mm would be detected in the networks of §5 that were trained without measurements. There it lowers every velocity by about 10% of the mean velocity, and the mean of 40 deviations is uncertain by only 0.8%.
 
-A network that was trained on measurements has partly adapted to them, and the fault is harder to see. With the wall at 3.9 mm, the networks of §5 have an error of 4.4% to 4.7%. Together with a noise of 5%, this gives deviations of about 7%.Error and noise together, if they are independent \| √(5² + 4.4²) = 6.7% to √(5² + 4.7²) = 6.9% Whether 7% is too much can be judged only with a noise level known from elsewhere, for example from repeated measurements at one place. It cannot be judged by a comparison with the training measurements, because they contradict the wrong wall in the same way and deviate from the network by a similar amount. We tested this in further runs of our own, with ten networks for each wall. Their size and training were those of §3, but each network had its own 40 measurements with a noise of 5%, and each was compared with many new sets of withheld values. The size of 40 withheld deviations revealed the wrong wall in 76% of the sets if the noise was known. If the noise was taken from the training measurements, it did so in 5%, no more often than a false alarm.Share of the sets of 40 withheld values that are reported, by their size, noise of 5% \| Noise known: 76% with the wall at 3.9 mm, 6% with the correct wall \| Noise taken from the training values: 5% with the wall at 3.9 mm, 7% with the correct wall
+> **Calculation.** Deviation from the 40 withheld velocities, root mean square: Ten networks: 5.28% to 5.30% of the mean velocity; Exact solution: 5.20%, which is the noise of these 40 values
+
+> **Calculation.** Detecting a common deviation with 40 noisy values: Uncertainty of their mean: 5% ÷ √40 = 0.8%; Wall at 3.9 mm: 9.9%, about 12 times as large
+
+A network that was trained on measurements has partly adapted to them, and the fault is harder to see. With the wall at 3.9 mm, the networks of §5 have an error of 4.4% to 4.7%. Together with a noise of 5%, this gives deviations of about 7%. Whether 7% is too much can be judged only with a noise level known from elsewhere, for example from repeated measurements at one place. It cannot be judged by a comparison with the training measurements, because they contradict the wrong wall in the same way and deviate from the network by a similar amount. We tested this in further runs of our own, with ten networks for each wall. Their size and training were those of §3, but each network had its own 40 measurements with a noise of 5%, and each was compared with many new sets of withheld values. The size of 40 withheld deviations revealed the wrong wall in 76% of the sets if the noise was known. If the noise was taken from the training measurements, it did so in 5%, no more often than a false alarm.
+
+> **Calculation.** Error and noise together, if they are independent: √(5² + 4.4²) = 6.7% to √(5² + 4.7²) = 6.9%
+
+> **Calculation.** Share of the sets of 40 withheld values that are reported, by their size, noise of 5%: Noise known: 76% with the wall at 3.9 mm, 6% with the correct wall; Noise taken from the training values: 5% with the wall at 3.9 mm, 7% with the correct wall
 
 *Pattern.* The deviations are plotted against the position in the vessel. Independent noise scatters around zero everywhere. A wall that is drawn too far inside leaves a trend: near the wall the measured velocities lie mostly above the network, and towards the middle mostly below it. The noise does not have to be known for this, because the scatter around the trend shows how large it is.
 
-**The trend in the artery.** In the same networks, with a noise of 5% and the wall at 3.9 mm, a test for a trend reported a fault in 96% of the sets of 40 withheld values. Even the 40 training values showed the trend, in all ten networks. With the correct wall, the test gave a false alarm in 6% of the withheld sets and in none of the ten networks. With a noise of 10%, the trend was found in only 47% of the withheld sets and in six of ten networks.Share of the sets of 40 withheld values that are reported, by their trend \| Noise of 5%: 96% with the wall at 3.9 mm, 6% with the correct wall \| Noise of 10%: 47% with the wall at 3.9 mm, 6% with the correct wall \| The 40 training values, noise of 5%: 10 of 10 networks with the wall at 3.9 mm, 0 of 10 with the correct wall \| The 40 training values, noise of 10%: 6 of 10 and 0 of 10
+**The trend in the artery.** In the same networks, with a noise of 5% and the wall at 3.9 mm, a test for a trend reported a fault in 96% of the sets of 40 withheld values. Even the 40 training values showed the trend, in all ten networks. With the correct wall, the test gave a false alarm in 6% of the withheld sets and in none of the ten networks. With a noise of 10%, the trend was found in only 47% of the withheld sets and in six of ten networks.
+
+> **Calculation.** Share of the sets of 40 withheld values that are reported, by their trend: Noise of 5%: 96% with the wall at 3.9 mm, 6% with the correct wall; Noise of 10%: 47% with the wall at 3.9 mm, 6% with the correct wall; The 40 training values, noise of 5%: 10 of 10 networks with the wall at 3.9 mm, 0 of 10 with the correct wall; The 40 training values, noise of 10%: 6 of 10 and 0 of 10
 
 Both ways have limits.
 
@@ -403,7 +460,9 @@ Both ways have limits.
 
 How the size and the trend were tested
 
-For each setting ten networks were trained on 40 measurements, and 10,000 sets of new withheld values were drawn for each network. The limits were set so that pure noise exceeds them in 5% of the sets. For 40 values and a known noise of 5%, the limit for the size is a deviation of 5.9%.Limit for 40 values and a known noise of 5% \| 95% point of chi-squared with 40 degrees of freedom: 55.76 \| 5% × √(55.76 ÷ 40) = 5.9% The noise has to be known well for this, since the limit is not far above it. For the trend, a straight line in the squared radius is fitted to the deviations, and its slope is compared with the scatter around the line.
+For each setting ten networks were trained on 40 measurements, and 10,000 sets of new withheld values were drawn for each network. The limits were set so that pure noise exceeds them in 5% of the sets. For 40 values and a known noise of 5%, the limit for the size is a deviation of 5.9%. The noise has to be known well for this, since the limit is not far above it. For the trend, a straight line in the squared radius is fitted to the deviations, and its slope is compared with the scatter around the line.
+
+> **Calculation.** Limit for 40 values and a known noise of 5%: 95% point of chi-squared with 40 degrees of freedom: 55.76; 5% × √(55.76 ÷ 40) = 5.9%
 
 | Networks                                | Wall    | Size, noise known | Size, noise from the training values | Trend | Trend in the 40 training values |
 |:----------------------------------------|:--------|------------------:|-------------------------------------:|------:|--------------------------------:|
@@ -418,13 +477,19 @@ Share of the sets of 40 withheld values in which a fault is reported, mean of te
 
 The networks with noise of their own have velocity errors of 3.7% to 4.6% with the wrong wall and a noise of 5%, slightly less than those of §5. Single networks differ. With a noise of 5% and the wall at 3.9 mm, the size showed the fault in 66% to 88% of the sets if the noise was known, and the trend in 83% to 99%. With a noise of 10% these ranges are 14% to 35% and 30% to 66%. With a noise of 5% that is estimated from the training values, the correct wall was reported in none of the sets for some networks and in 40% of them for another.
 
-More values help against a stronger noise. With 10% noise and 400 withheld values, the trend was found in nearly all sets and the size showed the fault in 73%.More withheld values, noise of 10%, wall at 3.9 mm \| 100 values: 35% by size with known noise, 82% by trend \| 400 values: 73% by size with known noise, 100% by trend They also reveal the error of the network. The networks of §3 have the correct wall and an error of 1.7%. The trend was reported for them in 23% of the sets of 40 values and in 98% of the sets of 400.Trend in the networks of §3, correct wall \| 40 withheld values: reported in 23% of the sets \| 400 withheld values: reported in 98% of the sets \| 40 training values: 0 of 10 networks
+More values help against a stronger noise. With 10% noise and 400 withheld values, the trend was found in nearly all sets and the size showed the fault in 73%. They also reveal the error of the network. The networks of §3 have the correct wall and an error of 1.7%. The trend was reported for them in 23% of the sets of 40 values and in 98% of the sets of 400.
 
-For systematic errors of the measurements, the exact profile was fitted in place of a network. A constant 5% of the mean velocity, added to every value, gave a trend in 73% of the sets. A common factor of 1.05 gave one in 8%, about as often as measurements without a systematic error.Trend with the correct wall and a systematic error of the measurements, exact profile fitted to 40 values \| 5% of the mean velocity added to every value: reported in 73% of the sets of 40 withheld values \| Every value multiplied by 1.05: reported in 8% of the sets of 40 withheld values \| No systematic error: reported in 7% of the sets of 40 withheld values
+> **Calculation.** More withheld values, noise of 10%, wall at 3.9 mm: 100 values: 35% by size with known noise, 82% by trend; 400 values: 73% by size with known noise, 100% by trend
+
+> **Calculation.** Trend in the networks of §3, correct wall: 40 withheld values: reported in 23% of the sets; 400 withheld values: reported in 98% of the sets; 40 training values: 0 of 10 networks
+
+For systematic errors of the measurements, the exact profile was fitted in place of a network. A constant 5% of the mean velocity, added to every value, gave a trend in 73% of the sets. A common factor of 1.05 gave one in 8%, about as often as measurements without a systematic error.
+
+> **Calculation.** Trend with the correct wall and a systematic error of the measurements, exact profile fitted to 40 values: 5% of the mean velocity added to every value: reported in 73% of the sets of 40 withheld values; Every value multiplied by 1.05: reported in 8% of the sets of 40 withheld values; No systematic error: reported in 7% of the sets of 40 withheld values
 
 All these shares hold for independent noise, for places spread over the whole cross-section up to the wall, and for this fault.
 
-Before relying on such a test, apply it to synthetic data with the correct wall and with a wrong one. This shows how often it gives a false alarm and which size of fault it can find with the available measurements.
+**To remember.** Before relying on such a test, apply it to synthetic data with the correct wall and with a wrong one. This shows how often it gives a false alarm and which size of fault it can find with the available measurements.
 
 Withheld measurements are sometimes also used to decide when to stop the training. This failed in the comparison cited in §3, for Burgers’ equation in one dimension with synthetic data and strong noise. In the training histories that the authors show, the model passed its best state and became worse, and the validation loss did not show when [Jekic et al. 2025, Section 4.1 1D Burgers’ equation, ‘4.1.2 Results, 1D Burgers’ equation’].
 
@@ -449,7 +514,7 @@ What each check can detect. Our own summary, from the examples of this lecture.
 
 No row of the table is complete. If the constants are unknown, only the measurement of another physical quantity can detect a factor that all measurements share, and it is also the most expensive check. This is the reason why studies of blood pressure from ultrasound need a measured pressure for comparison, and why the quality of that measurement matters as much as that of the method.
 
-Report at least one check that uses the equation only, such as the residual at new points, and one that uses a measurement kept out of the training. Compare the size of the deviations with a noise level known from elsewhere, because the fit itself cannot supply it. Also plot them against the position, because a trend can show a fault that the size alone may hide. State which faults neither check would have shown.
+**To remember.** Report at least one check that uses the equation only, such as the residual at new points, and one that uses a measurement kept out of the training. Compare the size of the deviations with a noise level known from elsewhere, because the fit itself cannot supply it. Also plot them against the position, because a trend can show a fault that the size alone may hide. State which faults neither check would have shown.
 
 ## 7. Pressure from ultrasound of an artery
 
@@ -471,21 +536,27 @@ Two versions are compared. The ordinary PINN uses the wall equation in its usual
 
 The first test uses a simulated aorta: one vessel, calculated by a classical solver with 12 cells [Bertaglia and Cabini 2026, Table 1] from the same equations that the networks are trained on. By the terms of §1 it tests the method and not the model.
 
-List what a method was given before judging what it inferred. Here the level of the pressure, the slow stiffness, and the geometry were given. Together with the measured area, these already determine most of the pressure in the simulated aorta.
+**To remember.** List what a method was given before judging what it inferred. Here the level of the pressure, the slow stiffness, and the geometry were given. Together with the measured area, these already determine most of the pressure in the simulated aorta.
 
 ### Pressure against a simple baseline
 
 At the measured place, the asymptotic-preserving network has a mean relative error of 0.28% [Bertaglia and Cabini 2026, Table 3] for the pressure, and the ordinary PINN one of 21.12% [Bertaglia and Cabini 2026, Table 3]. Both reproduce the area and the velocity well. The case is thus an example of a good fit with a wrong hidden field: the ordinary network matches the measured area within 0.03%, and its pressure curve has a visibly lower amplitude [Bertaglia and Cabini 2026, Section 3.1 Synthetic data tests results] than the reference.
 
-A comparison of two networks does not show how difficult the problem is. The study contains no simpler method, so we estimate one. The given quantities define an elastic law, which turns each measured area into a pressure without any training. It neglects only the delay of the wall. With the constants of the simulated aorta, this neglect is equivalent to a shift in time by about 3 ms, in a heartbeat of 950 ms.Delay between the pressure and the elastic law \| 0.009 s × (0.727 ÷ 0.533 − 1) = 0.0033 s, or 3.3 ms \| One beat at 63 beats per minute: 60 ÷ 63 = 0.952 s The mean error that results depends on the range of the pressure during the beat, which the paper does not state. For assumed ranges of 30 to 50 mmHg it is 0.25% to 0.39%.Mean relative error of the elastic law \| Diastolic pressure: 9.467 kPa = 71 mmHg \| Pulse pressure 30 mmHg: mean change 2 × 30 ÷ 0.952 = 63 mmHg/s, times 0.003276 s = 0.206 mmHg, divided by a mean pressure of 81 mmHg = 0.25% \| Pulse pressure 50 mmHg: mean change 2 × 50 ÷ 0.952 = 105 mmHg/s, times 0.003276 s = 0.344 mmHg, divided by a mean pressure of 88 mmHg = 0.39% An area error like that of the networks adds a little less than 0.1%.
+A comparison of two networks does not show how difficult the problem is. The study contains no simpler method, so we estimate one. The given quantities define an elastic law, which turns each measured area into a pressure without any training. It neglects only the delay of the wall. With the constants of the simulated aorta, this neglect is equivalent to a shift in time by about 3 ms, in a heartbeat of 950 ms. The mean error that results depends on the range of the pressure during the beat, which the paper does not state. For assumed ranges of 30 to 50 mmHg it is 0.25% to 0.39%. An area error like that of the networks adds a little less than 0.1%.
 
-Under these assumptions, the elastic law alone would reach roughly the same accuracy as the better network. The area of this simulated aorta follows the pressure with so little delay that there is hardly anything left to learn at the measured place. A second comparison puts the ordinary PINN into perspective. The constant diastolic pressure, assumed for the entire beat, would have an error of 12% to 19% under the same assumptions.Error of a constant diastolic pressure \| Pulse pressure 30 mmHg: the mean pressure is one third of it higher, 10.0 ÷ 81 = 12% \| Pulse pressure 50 mmHg: the mean pressure is one third of it higher, 16.7 ÷ 88 = 19% An error of 21% is no better than that. Figure 5 places the results side by side.
+> **Calculation.** Delay between the pressure and the elastic law: 0.009 s × (0.727 ÷ 0.533 − 1) = 0.0033 s, or 3.3 ms; One beat at 63 beats per minute: 60 ÷ 63 = 0.952 s
+
+> **Calculation.** Mean relative error of the elastic law: Diastolic pressure: 9.467 kPa = 71 mmHg; Pulse pressure 30 mmHg: mean change 2 × 30 ÷ 0.952 = 63 mmHg/s, times 0.003276 s = 0.206 mmHg, divided by a mean pressure of 81 mmHg = 0.25%; Pulse pressure 50 mmHg: mean change 2 × 50 ÷ 0.952 = 105 mmHg/s, times 0.003276 s = 0.344 mmHg, divided by a mean pressure of 88 mmHg = 0.39%
+
+Under these assumptions, the elastic law alone would reach roughly the same accuracy as the better network. The area of this simulated aorta follows the pressure with so little delay that there is hardly anything left to learn at the measured place. A second comparison puts the ordinary PINN into perspective. The constant diastolic pressure, assumed for the entire beat, would have an error of 12% to 19% under the same assumptions. An error of 21% is no better than that. Figure 5 places the results side by side.
+
+> **Calculation.** Error of a constant diastolic pressure: Pulse pressure 30 mmHg: the mean pressure is one third of it higher, 10.0 ÷ 81 = 12%; Pulse pressure 50 mmHg: the mean pressure is one third of it higher, 16.7 ÷ 88 = 19%
 
 **Figure 5.** A good pressure needs a comparison. The points show the mean relative error of the pressure in the simulated aorta at the measured place, on a logarithmic scale: the two networks of the study, and two estimates of ours that use no network. The second view shows the errors of the two wall constants. *Try:* change the assumed pulse pressure, which the paper does not state, and see that the elastic law stays close to the better network and the constant pressure close to the ordinary one. *Simplified:* the two baselines assume a pressure that rises and falls once per beat, and a small delay of the wall.
 
 Two points should be added in fairness. The baseline yields the pressure only where the area is measured. The network also returns area, velocity, and pressure along the rest of the vessel, where it had no measurements, with an error of 0.26% for the pressure [Bertaglia and Cabini 2026, Table 3] over the whole domain. And the estimate is ours, made with stated assumptions and not with the authors’ data. It shows that the comparison is needed, not that the method has no advantage.
 
-Compare an inferred quantity with the value that the given inputs yield without a network. If the two errors are similar, the study has not yet shown what the training adds.
+**To remember.** Compare an inferred quantity with the value that the given inputs yield without a network. If the two errors are similar, the study has not yet shown what the training adds.
 
 ### Wall constants and three volunteers
 
@@ -497,11 +568,11 @@ The second test used the common carotid arteries of three healthy volunteers, wi
 
 - **The reference is calibrated.** It was recorded with a pen pressed on the neck (applanation tonometry), which gives the shape of the pressure curve in arbitrary units. Its maximum and minimum were set to the systolic and diastolic pressures of an arm cuff [Bertaglia and Cabini 2026, Section 2.4 APNN implementation and validation datasets, ‘Internal pressure’]. It is not a pressure measured inside the carotid artery. The authors justify the scaling with a mean and a diastolic pressure that are similar along the arteries [Bertaglia and Cabini 2026, Section 2.4 APNN implementation and validation datasets, ‘Internal pressure’]. This argument does not cover the systolic pressure, to which the maximum was set.
 - **It was aligned in time.** The pressure curve was shifted until it matched the area curve best [Bertaglia and Cabini 2026, Section 2.4 APNN implementation and validation datasets, ‘Internal pressure’]. A delay between the two, which is the effect of the relaxation time, is thereby partly removed from the reference. The area curve is also what the network was trained on, so the reference is not independent of its input.
-- **The stiffness is only partly individual.** The table of the vessels lists the same wall thickness [Bertaglia and Cabini 2026, Table 2] and the same wave speed for all three persons, so that their slow stiffnesses differ only through the measured radius. The slow stiffness depends on the square of the wave speed, so a true speed that is 10% higher means a stiffness 21% higher, and with the elastic law the calculated range of the pressure changes in the same proportion.Stiffness from the wave speed \| 1.10² = 1.21, or 21% higher
+- **The stiffness is only partly individual.** The table of the vessels lists the same wall thickness [Bertaglia and Cabini 2026, Table 2] and the same wave speed for all three persons, so that their slow stiffnesses differ only through the measured radius. The slow stiffness depends on the square of the wave speed, so a true speed that is 10% higher means a stiffness 21% higher, and with the elastic law the calculated range of the pressure changes in the same proportion. [Calculation: Stiffness from the wave speed: 1.10² = 1.21, or 21% higher]
 
 For the volunteers, the reference values of the wall constants are estimates as well, and the authors state that they do not represent exact ground truth [Bertaglia and Cabini 2026, Section 3.2 In vivo data tests results]. The study therefore shows that the method runs on real recordings and returns plausible pressures. Whether it is accurate enough for a medical decision would require more persons, individual stiffnesses, and a pressure measured inside the vessel.
 
-Judge each inferred quantity by its own reference, and ask how that reference was obtained. A pressure close to a calibrated curve is agreement with the calibration as much as with the artery.
+**To remember.** Judge each inferred quantity by its own reference, and ask how that reference was obtained. A pressure close to a calibrated curve is agreement with the calibration as much as with the artery.
 
 ## 8. Summary
 
@@ -578,7 +649,7 @@ Answers
 - **Our baseline is an estimate.** It was not calculated with the data of the study. It assumes a pulse pressure of 30 to 50 mmHg, a pressure that rises and falls once per beat, and a small delay of the wall.
 - **Theorems hold under their assumptions.** The bounds quoted in the Research part concern the equations named there. The example of the Hamilton–Jacobi–Bellman equation shows that a small loss can be misleading in high dimension, and not that it is in every such problem.
 
-Transfer the way of reasoning to other flows, and not the numbers. For a new vessel, repeat the calculation of a bound, or test with synthetic data that resemble the real measurements.
+**To remember.** Transfer the way of reasoning to other flows, and not the numbers. For a new vessel, repeat the calculation of a bound, or test with synthetic data that resemble the real measurements.
 
 Table of evidence
 

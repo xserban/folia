@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm2-lumped-models/ · Version 0.15 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Heldt et al. 2002, Parameter Assignments], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture describes the circulation by a few numbers per part. It explains why the arterial pressure does not fall to zero between two beats, what a pressure curve can and cannot tell, how a heart answers to a higher resistance, and what has to stand at the outlets of a larger model. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. Lecture 1 gives the ladder of models and the made-up adult. Its §5 is enough to follow this lecture. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Heldt et al. 2002, Parameter Assignments], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture describes the circulation by a few numbers per part. It explains why the arterial pressure does not fall to zero between two beats, what a pressure curve can and cannot tell, how a heart answers to a higher resistance, and what has to stand at the outlets of a larger model. Lecture 1 gives the ladder of models and the made-up adult. Its §5 is enough to follow this lecture. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -26,9 +27,7 @@ The resistance equals the 1.0 mmHg·s/mL [Heldt et al. 2002, Parameter Assignmen
 
 **Outline.** §1 describes a single vessel by three numbers. §2 builds the smallest model of all arteries and calculates the fall from 100 to 70 mmHg. §3 shows that one pressure curve cannot fix all numbers of this model. §4 adds the heart and asks what happens when the resistance rises. §5 turns to the outlets of larger models, among them an artery that feeds the heart muscle itself. §6 collects the questions for which one number per part is not enough.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A lumped model answers questions about how much and when, for a whole part of the circulation. Ask it nothing about where.
+**To remember.** A lumped model answers questions about how much and when, for a whole part of the circulation. Ask it nothing about where.
 
 ## Background
 
@@ -42,7 +41,7 @@ A lumped model answers questions about how much and when, for a whole part of th
 
 **A store that empties itself.** Imagine a bucket with a hole near the bottom. The higher the water stands, the faster it runs out, and the faster the level falls. If outflow and level are proportional, the level falls by the same share in equal times. After one *time constant* 37% is left, after two 14%. The arteries behave in this way while the aortic valve is closed. The background module M2 S2 treats such equations and their solution by computer.
 
-A time constant is a property of the store and its outlet together. It says nothing about the starting height.
+**To remember.** A time constant is a property of the store and its outlet together. It says nothing about the starting height.
 
 ## 1. A vessel as three numbers
 
@@ -58,7 +57,11 @@ $$
 
 with the viscosity $\mu$. The fourth power decides everything that follows. Half the radius means sixteen times the resistance.
 
-For 5 cm of our carotid artery the formula gives 0.013 mmHg·s/mL, so its mean flow of 6 mL/s uses up 0.08 mmHg.Pressure used up by friction in 5 cm of the carotid artery \| Resistance: 8 × 0.0035 × 0.05 ÷ (π × 0.004⁴) Pa·s/m³ = 0.013 mmHg·s/mL \| × 6 mL/s = 0.08 mmHg In 30 cm of the aorta the whole output of the heart costs 0.03 mmHg.Pressure used up by friction in 30 cm of the aorta \| 8 × 0.0035 × 0.30 ÷ (π × 0.016⁴) Pa·s/m³ = 0.00031 mmHg·s/mL \| × 84 mL/s = 0.03 mmHg Together, the arteries that one can see on an ordinary image use up a small part of the 84 mmHg that are lost between aorta and veins. The rest is lost where vessels are narrow: mainly in the smallest arteries and the *arterioles* [Westerhof et al. 2009, Section 1 Introduction] that follow them. The body has millions of these vessels side by side, and yet the fourth power wins. They are also the place where the body adjusts its resistance, because muscle in their wall can change the radius.
+For 5 cm of our carotid artery the formula gives 0.013 mmHg·s/mL, so its mean flow of 6 mL/s uses up 0.08 mmHg. In 30 cm of the aorta the whole output of the heart costs 0.03 mmHg. Together, the arteries that one can see on an ordinary image use up a small part of the 84 mmHg that are lost between aorta and veins. The rest is lost where vessels are narrow: mainly in the smallest arteries and the *arterioles* [Westerhof et al. 2009, Section 1 Introduction] that follow them. The body has millions of these vessels side by side, and yet the fourth power wins. They are also the place where the body adjusts its resistance, because muscle in their wall can change the radius.
+
+> **Calculation.** Pressure used up by friction in 5 cm of the carotid artery: Resistance: 8 × 0.0035 × 0.05 ÷ (π × 0.004⁴) Pa·s/m³ = 0.013 mmHg·s/mL; × 6 mL/s = 0.08 mmHg
+
+> **Calculation.** Pressure used up by friction in 30 cm of the aorta: 8 × 0.0035 × 0.30 ÷ (π × 0.016⁴) Pa·s/m³ = 0.00031 mmHg·s/mL; × 84 mL/s = 0.03 mmHg
 
 ### Storing
 
@@ -68,7 +71,11 @@ $$
 C = \frac{A\,\ell}{\rho\,c^2}.
 $$
 
-A stiff wall gives a fast wave and a small store. The 5 cm of the carotid artery contain 2.5 mL of blood and take up 0.0126 mL more for each mmHg.Volume stored by 5 cm of the carotid artery \| Volume of the segment: π × (0.8 cm)² ÷ 4 × 5 cm = 2.51 mL \| Density × wave speed² = 1060 × 5² = 26,500 Pa = 199 mmHg \| 2.51 ÷ 199 = 0.0126 mL per mmHg This looks negligible, but it has a consequence. If the pressure swings by 20 mmHg to either side of its mean, the flow that enters the segment and the flow that leaves it differ by up to 1.9 mL/s.Largest difference between inflow and outflow \| Pressure as one sine wave with 20 mmHg to either side of the mean, 1.2 per second \| Fastest rise: 2π × 1.2 × 20 = 151 mmHg/s \| 0.0126 × 151 = 1.9 mL/s That is about a third of the mean flow of 6 mL/s. Our 5 m/s may be too slow for this artery, since published stiffness values give 5.8 to 8.2 m/s (our calculation, see Lecture 4 §3). At 7 m/s the difference would be about half as large.
+A stiff wall gives a fast wave and a small store. The 5 cm of the carotid artery contain 2.5 mL of blood and take up 0.0126 mL more for each mmHg. This looks negligible, but it has a consequence. If the pressure swings by 20 mmHg to either side of its mean, the flow that enters the segment and the flow that leaves it differ by up to 1.9 mL/s. That is about a third of the mean flow of 6 mL/s. Our 5 m/s may be too slow for this artery, since published stiffness values give 5.8 to 8.2 m/s (our calculation, see Lecture 4 §3). At 7 m/s the difference would be about half as large.
+
+> **Calculation.** Volume stored by 5 cm of the carotid artery: Volume of the segment: π × (0.8 cm)² ÷ 4 × 5 cm = 2.51 mL; Density × wave speed² = 1060 × 5² = 26,500 Pa = 199 mmHg; 2.51 ÷ 199 = 0.0126 mL per mmHg
+
+> **Calculation.** Largest difference between inflow and outflow: Pressure as one sine wave with 20 mmHg to either side of the mean, 1.2 per second; Fastest rise: 2π × 1.2 × 20 = 151 mmHg/s; 0.0126 × 151 = 1.9 mL/s
 
 **One pressure for a segment therefore does not mean one flow.** The two flows are equal only on average over a beat. A model of a store has an inflow and an outflow, and a reader has to know which of them a result shows.
 
@@ -80,7 +87,9 @@ $$
 L = \frac{\rho\,\ell}{A}.
 $$
 
-In the 5 cm of the carotid artery the swinging part of the flow needs up to 0.38 mmHg for this.Pressure for speeding up and slowing down \| Inertance: 1060 × 0.05 ÷ (5.03 × 10⁻⁵) Pa·s²/m³ = 0.0079 mmHg·s²/mL \| Flow as one sine wave with 12.4 − 6 = 6.4 mL/s to either side: 2π × 1.2 × 6.4 × 0.0079 = 0.38 mmHg The friction of the same swinging part, taken from the formula for steady flow, is only 0.08 mmHg, almost five times less. Lecture 2 (§§2 and 3) shows why the formula for steady flow is too low here. The order remains the same.
+In the 5 cm of the carotid artery the swinging part of the flow needs up to 0.38 mmHg for this. The friction of the same swinging part, taken from the formula for steady flow, is only 0.08 mmHg, almost five times less. Lecture 2 (§§2 and 3) shows why the formula for steady flow is too low here. The order remains the same.
+
+> **Calculation.** Pressure for speeding up and slowing down: Inertance: 1060 × 0.05 ÷ (5.03 × 10⁻⁵) Pa·s²/m³ = 0.0079 mmHg·s²/mL; Flow as one sine wave with 12.4 − 6 = 6.4 mL/s to either side: 2π × 1.2 × 6.4 × 0.0079 = 0.38 mmHg
 
 ### Size decides
 
@@ -94,7 +103,7 @@ Our calculation for straight tubes with 3.5 mPa·s and 5 m/s in all three. In a 
 
 From the first row to the last the roles change. The aorta stores and carries momentum. The small artery resists. A model of all arteries can use this: one store for the large vessels and one resistance for the small ones. That is the model of the next section.
 
-Before you write three numbers for every vessel, compare their effects for your widths and your heart rate. Usually one or two of them matter, and the others only make the model harder to fit.
+**To remember.** Before you write three numbers for every vessel, compare their effects for your widths and your heart rate. Usually one or two of them matter, and the others only make the model harder to fit.
 
 ## 2. The Windkessel
 
@@ -102,7 +111,9 @@ Before you write three numbers for every vessel, compare their effects for your 
 
 ### Why the pressure does not fall to zero
 
-Suppose the arteries were rigid. Then the blood would have to leave at the same rate at which the heart sends it in. The pressure would follow the flow, rise to 372 mmHg at the peak, and drop to the 5 mmHg of the veins as soon as the valve closes.Pressure without a store \| Peak flow of the half sine: 70 ÷ 0.30 × π/2 = 367 mL/s \| 5 + 1.00 × 367 = 372 mmHg, and 5 mmHg as soon as the valve is closed Nothing like this happens. Real arteries widen, keep part of the blood, and push it on later.
+Suppose the arteries were rigid. Then the blood would have to leave at the same rate at which the heart sends it in. The pressure would follow the flow, rise to 372 mmHg at the peak, and drop to the 5 mmHg of the veins as soon as the valve closes. Nothing like this happens. Real arteries widen, keep part of the blood, and push it on later.
+
+> **Calculation.** Pressure without a store: Peak flow of the half sine: 70 ÷ 0.30 × π/2 = 367 mL/s; 5 + 1.00 × 367 = 372 mmHg, and 5 mmHg as soon as the valve is closed
 
 The idea is old. In the early nineteenth century Weber probably was the first to compare the large arteries with a part of the fire engines of his time [Westerhof et al. 2009, Section 1 Introduction]. In such an engine, water was pumped in strokes into a closed chamber. The air in the chamber was pressed together and pushed the water out evenly. The chamber was called *Windkessel*, German for air chamber [Alastruey et al. 2023, 2.2.4. Applications], and the model has kept the name.
 
@@ -122,9 +133,13 @@ $$
 \tau = R\,C.
 $$
 
-**Calculation by hand.** In our adult the store of 1.5 mL/mmHg empties through 0.95 mmHg·s/mL, the resistance behind the entrance. The time constant is 0.95 × 1.5 = 1.43 s. The valve is closed for 0.53 s of each beat. In this time 68.8% of the pressure above that of the veins remains. If the valve closes at 100 mmHg, the next beat begins at 5 + 95 × 0.688 = 70 mmHg.From 100 to 70 mmHg \| Time constant: 0.95 × 1.5 = 1.425 s \| Time with a closed valve: 0.833 − 0.300 = 0.533 s \| Share that is left: e to the power −0.533 ÷ 1.425 = 0.688 \| Above the venous pressure: (100 − 5) × 0.688 = 65 mmHg \| 65 + 5 = 70 mmHg
+**Calculation by hand.** In our adult the store of 1.5 mL/mmHg empties through 0.95 mmHg·s/mL, the resistance behind the entrance. The time constant is 0.95 × 1.5 = 1.43 s. The valve is closed for 0.53 s of each beat. In this time 68.8% of the pressure above that of the veins remains. If the valve closes at 100 mmHg, the next beat begins at 5 + 95 × 0.688 = 70 mmHg.
 
-In these 0.53 s the store gives back 44.5 mL. So more than 60% of the 70 mL reach the small vessels after the heart has finished pumping.Volume that leaves the store while the valve is closed \| 1.5 mL/mmHg × (100.0 − 70.3) mmHg = 44.5 mL \| 44.5 ÷ 70 = 0.64
+> **Calculation.** From 100 to 70 mmHg: Time constant: 0.95 × 1.5 = 1.425 s; Time with a closed valve: 0.833 − 0.300 = 0.533 s; Share that is left: e to the power −0.533 ÷ 1.425 = 0.688; Above the venous pressure: (100 − 5) × 0.688 = 65 mmHg; 65 + 5 = 70 mmHg
+
+In these 0.53 s the store gives back 44.5 mL. So more than 60% of the 70 mL reach the small vessels after the heart has finished pumping.
+
+> **Calculation.** Volume that leaves the store while the valve is closed: 1.5 mL/mmHg × (100.0 − 70.3) mmHg = 44.5 mL; 44.5 ÷ 70 = 0.64
 
 The result shows at once what changes the lowest pressure. For the same flow from the heart, a shorter pause, a larger resistance, or a larger store keeps it high. Stiff arteries let it fall further, and they also raise the peak, because less of the stroke finds room.
 
@@ -138,7 +153,9 @@ $$
 Z_c = \frac{\rho\,c}{A}.
 $$
 
-With the width of our aorta it is 0.049 mmHg·s/mL.Characteristic impedance of our aorta \| Density × wave speed ÷ cross-section: 1060 × 5 ÷ (8.04 × 10⁻⁴) Pa·s/m³ \| = 0.049 mmHg·s/mL We use 0.05. The model with *three elements* puts this number in front of the store. The pressure in the aorta is then the pressure in the store plus $Z_c\,Q$. In people and other mammals $Z_c$ is about 5 to 7% of the resistance of the small vessels [Westerhof et al. 2009, Section 2 Improvement of Frank's Windkessel: the three-element Windkessel].
+With the width of our aorta it is 0.049 mmHg·s/mL. We use 0.05. The model with *three elements* puts this number in front of the store. The pressure in the aorta is then the pressure in the store plus $Z_c\,Q$. In people and other mammals $Z_c$ is about 5 to 7% of the resistance of the small vessels [Westerhof et al. 2009, Section 2 Improvement of Frank's Windkessel: the three-element Windkessel].
+
+> **Calculation.** Characteristic impedance of our aorta: Density × wave speed ÷ cross-section: 1060 × 5 ÷ (8.04 × 10⁻⁴) Pa·s/m³; = 0.049 mmHg·s/mL
 
 **Figure 1.** **The same beat in two models.** Upper panel: the flow from the heart. Lower panel: the pressure in the aorta. With two elements (dashed) it swings between 74 and 105 mmHg, with three elements between 70 and 111 mmHg. The mean is 89 mmHg in both. *Try:* halve the store, then raise the resistance, and watch which of the two changes the mean. *Simplified:* the flow is imposed and stays the same whatever the pressure does. Our calculation.
 
@@ -146,13 +163,17 @@ How good is this? In one study, a model of 55 arteries with travelling waves was
 
 ### Which resistance is meant
 
-Over a whole beat the store gives back what it took. The mean pressure therefore depends on the resistance and not on the compliance:Mean pressure \| 70 mL × 1.2 per second = 84 mL/s \| 5 + 1.00 × 84 = 89 mmHg
+Over a whole beat the store gives back what it took. The mean pressure therefore depends on the resistance and not on the compliance:
+
+> **Calculation.** Mean pressure: 70 mL × 1.2 per second = 84 mL/s; 5 + 1.00 × 84 = 89 mmHg
 
 $$
 \bar p = p_v + R_T\,\bar Q .
 $$
 
-Here $R_T$ is the *total* resistance from the aorta to the veins, 1.00 mmHg·s/mL in our adult. In the model with three elements it has two parts, $Z_c = 0.05$ at the entrance and $R_d = 0.95$ behind it. A doctor who divides mean pressure by mean flow gets the total. A program with three elements asks for the outer part. If the total is typed in by mistake, the mean pressure is 4.2 mmHg too high.The total resistance written into the outer element \| 0.05 + 1.00 = 1.05 mmHg·s/mL \| 5 + 1.05 × 84 = 93.2 mmHg, which is 4.2 too high The error is small enough to be overlooked, and a fit then corrects it by a wrong value elsewhere.
+Here $R_T$ is the *total* resistance from the aorta to the veins, 1.00 mmHg·s/mL in our adult. In the model with three elements it has two parts, $Z_c = 0.05$ at the entrance and $R_d = 0.95$ behind it. A doctor who divides mean pressure by mean flow gets the total. A program with three elements asks for the outer part. If the total is typed in by mistake, the mean pressure is 4.2 mmHg too high. The error is small enough to be overlooked, and a fit then corrects it by a wrong value elsewhere.
+
+> **Calculation.** The total resistance written into the outer element: 0.05 + 1.00 = 1.05 mmHg·s/mL; 5 + 1.05 × 84 = 93.2 mmHg, which is 4.2 too high
 
 There is a second trap. $Z_c$ is not a resistance [Westerhof et al. 2009, Section 2 Improvement of Frank's Windkessel: the three-element Windkessel]. It describes a wave and uses up no pressure in a steady flow. The model treats it like a resistance anyway, and so the steady flow pays for it. A fourth element was introduced to repair this.
 
@@ -166,7 +187,7 @@ This box describes two ways to add the inertance of §1 to the Windkessel, and w
 
 Both are called “four-element Windkessel” in papers, so look at the drawing before you copy a value. The inertance is very difficult to estimate, which is an argument for three elements [Westerhof et al. 2009, Section 3 The four-element Windkessel].
 
-Resistance sets the mean pressure. Resistance times compliance sets how fast it falls while the valve is closed. When you take a resistance from a paper, find out first whether it includes the entrance.
+**To remember.** Resistance sets the mean pressure. Resistance times compliance sets how fast it falls while the valve is closed. When you take a resistance from a paper, find out first whether it includes the entrance.
 
 ## 3. What pressure alone can tell
 
@@ -184,7 +205,9 @@ With one measured flow the valley closes to a point. A single number is enough: 
 
 ### The pressure at rest
 
-One more quantity hides in the decay. The pressure does not fall towards zero. It falls towards a resting pressure, in our model that of the veins. Whoever assumes zero gets a time constant of 1.52 s in place of 1.43 s.Time constant with the wrong resting pressure \| Straight line through the logarithm of our pressure while the valve is closed \| Pressure counted from 5 mmHg: 1.43 s \| Pressure counted from 0: 1.52 s, 6% more In people the resting value depends on how strongly the small vessels are contracted, and it is hard to obtain [Westerhof et al. 2009, Section 5 Estimation of total arterial compliance]. In our adult the error is 6%. With a higher resting pressure or a longer pause it would be larger.
+One more quantity hides in the decay. The pressure does not fall towards zero. It falls towards a resting pressure, in our model that of the veins. Whoever assumes zero gets a time constant of 1.52 s in place of 1.43 s. In people the resting value depends on how strongly the small vessels are contracted, and it is hard to obtain [Westerhof et al. 2009, Section 5 Estimation of total arterial compliance]. In our adult the error is 6%. With a higher resting pressure or a longer pause it would be larger.
+
+> **Calculation.** Time constant with the wrong resting pressure: Straight line through the logarithm of our pressure while the valve is closed; Pressure counted from 5 mmHg: 1.43 s; Pressure counted from 0: 1.52 s, 6% more
 
 Perfect data would show the resting pressure in the curvature of the decay. A single measured pause hardly does: with independent noise of 1 mmHg on 53 points of one pause, a fit of both in our calculation gave time constants between about 0.9 and 3 s in nine of ten cases, where the true value is 1.43 s. The review mentions such a fit of both as an alternative [Westerhof et al. 2009, Section 5 Estimation of total arterial compliance], and the mean of many beats helps: with 30 pauses averaged, the range shrinks to 1.3 to 1.6 s. The mean pressure cannot help here. It is the resting pressure plus flow times resistance, one equation for two unknowns. Data from a single steady state of one person do not separate them well. Lecture 11 shows by how much the uncertainty grows.
 
@@ -192,7 +215,9 @@ Perfect data would show the resting pressure in the curvature of the decay. A si
 
 Nobody can seal off the arteries of a person and inflate them [Alastruey et al. 2023, 3.2.4. Compliance], so every value of the total compliance is an estimate that goes through a model. Three ways are common. What is said here about their errors comes from the review of Westerhof et al. The review quotes other studies for it and does not say in these passages how or in whom they tested the methods.
 
-**Stroke volume divided by pulse pressure.** This would be right if no blood left the arteries while the heart ejects. But blood leaves all the time, and the ratio is too high, by up to 60% [Westerhof et al. 2009, Section 5 Estimation of total arterial compliance]. In our adult it gives 1.71 mL/mmHg in the model with three elements and 2.26 with two, where the true value is 1.50.Stroke volume divided by pulse pressure \| Three elements: 70 ÷ (111.2 − 70.3) = 1.71 mL/mmHg, 14% too much \| Two elements: 70 ÷ (105.0 − 74.1) = 2.26 mL/mmHg, 51% too much
+**Stroke volume divided by pulse pressure.** This would be right if no blood left the arteries while the heart ejects. But blood leaves all the time, and the ratio is too high, by up to 60% [Westerhof et al. 2009, Section 5 Estimation of total arterial compliance]. In our adult it gives 1.71 mL/mmHg in the model with three elements and 2.26 with two, where the true value is 1.50.
+
+> **Calculation.** Stroke volume divided by pulse pressure: Three elements: 70 ÷ (111.2 − 70.3) = 1.71 mL/mmHg, 14% too much; Two elements: 70 ÷ (105.0 − 74.1) = 2.26 mL/mmHg, 51% too much
 
 **Fitting the highest and the lowest pressure with two elements.** This needs the measured flow. The shape of the curve comes out wrong, but the two pressures are predicted accurately [Westerhof et al. 2009, Section 5 Estimation of total arterial compliance], because they depend mostly on the slow part of the pulse. Westerhof et al. report that this method was superior to the first, and to one that uses the area under the pressure curve in diastole, in a comparison.
 
@@ -200,7 +225,7 @@ Nobody can seal off the arteries of a person and inflate them [Alastruey et al. 
 
 Our own test shows how this can happen. We took the pressure of a model with four elements, the inertance beside the entrance, and fitted three elements to it. The best fit missed the curve by less than 1 mmHg on average. Its compliance was 2.16 mL/mmHg, and the true value was 1.50. The size of this error belongs to the inertance that we chose, 0.0075 mmHg·s²/mL. With 0.02 the fit gives 1.82, and with 0.05 it gives 1.62. The fit used the compliance to imitate an element that it did not have.
 
-A good fit shows that a model can produce the curve. It does not show that its numbers are properties of the person. Before you use a fitted compliance, ask which other values would have fitted as well.
+**To remember.** A good fit shows that a model can produce the curve. It does not show that its numbers are properties of the person. Before you use a fitted compliance, ask which other values would have fitted as well.
 
 ## 4. The heart as a chamber that stiffens
 
@@ -229,7 +254,9 @@ Plotted with the volume to the right and the pressure upwards, one beat is a loo
 
 We join four parts: this chamber, two valves, the three elements of §2, and a soft store for the veins. The blood that leaves the arteries returns to the veins, and from there to the heart. Nothing is imposed except the heart rate and the amount of blood. The largest and smallest elastance, 2.00 and 0.06 mmHg/mL, and the softness of the veins come from a published model [Tlałka et al. 2024, Mechanical one-chamber model, ‘Mechanical parameters for cardiovascular one-chamber (1CH)…]. The curve between the two elastances is a formula in common use [Yusuf et al. 2026, Section 2.1 Deterministic Models, ‘2.1.1 Time-Varying Elastance Model’]. We chose the amount of blood so that the stroke volume is 70 mL.
 
-**Our adult in the loop.** The left ventricle fills to 134 mL and empties to 64 mL. Two corners of the loop can be checked by hand, because the pressure and the stiffness are known there.Both volumes by hand \| The valve closes at 104 mmHg, shortly after the largest stiffness, when it is 1.92 mmHg/mL: 10 + 104 ÷ 1.92 = 64 mL \| At the end of filling the pressure is 7.46 mmHg: 10 + 7.46 ÷ 0.06 = 134 mL \| 134 − 64 = 70 mL The ejection fraction, the share of the filled volume that is ejected, is 0.52. The aorta has 114/72 mmHg with a mean of 93 mmHg. The flow now has a shape of its own. It lasts 0.25 s and peaks at 495 mL/s, shorter and higher than the half sine of §2.
+**Our adult in the loop.** The left ventricle fills to 134 mL and empties to 64 mL. Two corners of the loop can be checked by hand, because the pressure and the stiffness are known there. The ejection fraction, the share of the filled volume that is ejected, is 0.52. The aorta has 114/72 mmHg with a mean of 93 mmHg. The flow now has a shape of its own. It lasts 0.25 s and peaks at 495 mL/s, shorter and higher than the half sine of §2.
+
+> **Calculation.** Both volumes by hand: The valve closes at 104 mmHg, shortly after the largest stiffness, when it is 1.92 mmHg/mL: 10 + 104 ÷ 1.92 = 64 mL; At the end of filling the pressure is 7.46 mmHg: 10 + 7.46 ÷ 0.06 = 134 mL; 134 − 64 = 70 mL
 
 The mean is 4 mmHg higher than in §2, although flow and resistance are the same. The pressure of the veins makes the difference: here it is a result, 8.9 mmHg, and no longer 5 mmHg by choice.
 
@@ -247,9 +274,13 @@ Now the small vessels contract, and the total resistance rises from 1.00 to 1.50
 
 Our calculation. The column with the imposed flow uses the model of §2, which starts from 89 mmHg.
 
-With an imposed flow the answer is simple and wrong. The model obeys, sends 84 mL/s through a larger resistance, and reports 131 mmHg.Mean pressure with an imposed flow \| Total resistance 1.50 in place of 1.00, 84 mL/s as before \| 5 + 1.50 × 84 = 131 mmHg It has no way to say that a heart may not manage this.
+With an imposed flow the answer is simple and wrong. The model obeys, sends 84 mL/s through a larger resistance, and reports 131 mmHg. It has no way to say that a heart may not manage this.
 
-In the loop the heart answers. The mean pressure rises to 103 mmHg, and the stroke volume falls by 17 mL.Mean pressure in the loop \| 53.1 mL × 1.2 per second = 63.7 mL/s \| Pressure of the veins 7.8 mmHg: 7.8 + 1.50 × 63.7 = 103 mmHg Two causes act together:
+> **Calculation.** Mean pressure with an imposed flow: Total resistance 1.50 in place of 1.00, 84 mL/s as before; 5 + 1.50 × 84 = 131 mmHg
+
+In the loop the heart answers. The mean pressure rises to 103 mmHg, and the stroke volume falls by 17 mL. Two causes act together:
+
+> **Calculation.** Mean pressure in the loop: 53.1 mL × 1.2 per second = 63.7 mL/s; Pressure of the veins 7.8 mmHg: 7.8 + 1.50 × 63.7 = 103 mmHg
 
 - **The load is higher.** The heart has to eject against a higher pressure. The valve opens later, and the ejection ends at a larger volume. The load during ejection is called *afterload*.
 - **The filling is lower.** The arteries hold 17 mL more than before, and this blood is missing in the veins and in the heart. The filling before the beat is called *preload*.
@@ -280,7 +311,7 @@ This box collects what measurements say about the elastance, and one result abou
 
 Lecture 7 explains where the elastance comes from: from the fibres of the heart muscle.
 
-Impose a flow if you know it for the state you ask about. If you ask how the circulation answers to a change and the new flow is not known, the heart has to be in the model, because it is part of the answer.
+**To remember.** Impose a flow if you know it for the state you ask about. If you ask how the circulation answers to a change and the new flow is not known, the heart has to be in the model, because it is part of the answer.
 
 ## 5. At the outlets of a larger model
 
@@ -292,7 +323,9 @@ Suppose you simulate the lower end of the aorta, where it divides into the arter
 
 Vignon-Clementel et al. calculated what this does (Vignon-Clementel et al. 2006). In their idealised branch with rigid walls one side has lost 75% of its cross-section [Vignon-Clementel et al. 2006, 3. Results], which is half of the diameter. With equal pressures at both ends, 70% of the flow went to the open side and 30% to the narrowed one [Vignon-Clementel et al. 2006, 3. Results]. With equal small vessels behind both ends, described as a branching tree, it was 50% and 50% [Vignon-Clementel et al. 2006, 3. Results].
 
-The reason is a comparison of resistances. With fixed pressures at the ends, only the short pieces inside the model resist, and there the narrowing matters. In the body the small vessels follow, and their resistance is far larger than that of both pieces. A calculation with round numbers shows the effect. If the narrowed piece resists 2.33 times as much as the open one, the flow divides 70 to 30. Put 20 times the resistance of the open piece behind each, and it divides 52 to 48.Division of the flow with small vessels behind both branches \| Large branches alone, 70 to 30: the narrowed one resists 70 ÷ 30 = 2.33 times as much as the other \| Add 20 times the resistance of the open branch behind each: 21 and 22.33 \| Share of the open branch: 22.33 ÷ (21 + 22.33) = 52%
+The reason is a comparison of resistances. With fixed pressures at the ends, only the short pieces inside the model resist, and there the narrowing matters. In the body the small vessels follow, and their resistance is far larger than that of both pieces. A calculation with round numbers shows the effect. If the narrowed piece resists 2.33 times as much as the open one, the flow divides 70 to 30. Put 20 times the resistance of the open piece behind each, and it divides 52 to 48.
+
+> **Calculation.** Division of the flow with small vessels behind both branches: Large branches alone, 70 to 30: the narrowed one resists 70 ÷ 30 = 2.33 times as much as the other; Add 20 times the resistance of the open branch behind each: 21 and 22.33; Share of the open branch: 22.33 ÷ (21 + 22.33) = 52%
 
 The result holds for rest. The authors add in their paper of 2006, without showing data, that it agrees with observations in patients at rest whose arteries to the legs have lost less than 85% of the area [Vignon-Clementel et al. 2006, 3. Results]. When the small vessels open during exercise, their resistance falls, and the narrowing begins to count. A diagnosis can be built on this, and Lecture 12 §2 is about it.
 
@@ -322,7 +355,7 @@ Ratios of the mean flows in systole and diastole, measured with Doppler ultrasou
 
 **Figure 4.** **The muscle moves the flow into diastole.** Upper panel: pressures in the aorta and in the left ventricle, from the loop of §4. Lower panel: flow through a constant resistance, divided by its mean, without pressure from the muscle (dashed) and with it (solid). *Try:* move the share from 0 to 50%. *Simplified:* one resistance, no store, a back pressure of 20 mmHg, and flow in one direction only. Our calculation, not a measured flow.
 
-An outlet is a statement about everything that the image does not show. Before you believe how a model divides the flow, look at what stands at its ends, and for the heart muscle also at what squeezes it.
+**To remember.** An outlet is a statement about everything that the image does not show. Before you believe how a model divides the flow, look at what stands at its ends, and for the heart muscle also at what squeezes it.
 
 ## 6. Where one number is not enough
 
@@ -330,7 +363,9 @@ An outlet is a statement about everything that the image does not show. Before y
 
 ### Delay and growth of the pulse
 
-The pulse needs time. At 5 m/s it passes 30 cm in 0.06 s.Delay over 30 cm \| 0.30 m ÷ 5 m/s = 0.06 s In a model with one pressure for these 30 cm it needs no time at all. The pulse also changes its height on the way, because a wave returns from the end and adds to the arriving one (see Lecture 4 §4). In our calculation for a tube of this length, closed by a Windkessel, the pulse pressure is 29 mmHg at the inlet and 37 mmHg at the outlet. The one compartment gives 32 mmHg for both.
+The pulse needs time. At 5 m/s it passes 30 cm in 0.06 s. In a model with one pressure for these 30 cm it needs no time at all. The pulse also changes its height on the way, because a wave returns from the end and adds to the arriving one (see Lecture 4 §4). In our calculation for a tube of this length, closed by a Windkessel, the pulse pressure is 29 mmHg at the inlet and 37 mmHg at the outlet. The one compartment gives 32 mmHg for both.
+
+> **Calculation.** Delay over 30 cm: 0.30 m ÷ 5 m/s = 0.06 s
 
 Several compartments in a row bring both effects back.
 
@@ -372,7 +407,7 @@ A single store stands for all arteries together. If only the aorta stiffens, the
 
 Questions about the arteries and the smallest model that can answer them.
 
-If the answer contains the words “where” or “arrives”, one number per part cannot give it. Add parts for a delay, and dimensions for a pattern.
+**To remember.** If the answer contains the words “where” or “arrives”, one number per part cannot give it. Add parts for a delay, and dimensions for a pattern.
 
 ## 7. Summary
 
@@ -472,9 +507,9 @@ This table lists the published results on which the lecture rests, with the kind
 | Stiffness of the ventricle, 2.00 and 0.06 mmHg/mL, and softness of the veins                                                               | Tlałka et al. 2024                   | constants of a model                                   | none                                    |
 | Numbers without a source mark in the text                                                                                                  | ours                                 | choices, and calculations with lumped models           | made-up adult                           |
 
-Look at the third column. “Model against model” shows what a simplification changes. Only a comparison with measurements shows whether the result is right.
+**To remember.** Look at the third column. “Model against model” shows what a simplification changes. Only a comparison with measurements shows whether the result is right.
 
-Trust the direction of an effect in a lumped model sooner than its size. The size depends on the parts that somebody decided to leave out. If such a part acts in the opposite direction, as a slower heart and more blood from the veins do for the stroke volume in §4, even the direction may change.
+**To remember.** Trust the direction of an effect in a lumped model sooner than its size. The size depends on the parts that somebody decided to leave out. If such a part acts in the opposite direction, as a slower heart and more blood from the veins do for the stroke volume in §4, even the direction may change.
 
 ## Further reading
 

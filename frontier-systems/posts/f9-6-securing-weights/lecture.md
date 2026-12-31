@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f9-6-securing-weights/ · Version 0.11 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [DeepSeek 2025, inference system overview, ¶15], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a laboratory protects the weights of a model and the programs and data around them. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain further cases and measurements, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 9.1 (hashes and records), on 6.4 (isolation of an agent’s program), and on 7.6 (operation of a fleet). Lecture 8.5 treats attacks on a model through its inputs, and 9.5 the response to incidents.*
+Text in square brackets, such as [DeepSeek 2025, inference system overview, ¶15], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a laboratory protects the weights of a model and the programs and data around them. This lecture builds on 9.1 (hashes and records), on 6.4 (isolation of an agent’s program), and on 7.6 (operation of a fleet). Lecture 8.5 treats attacks on a model through its inputs, and 9.5 the response to incidents.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ Scale affects the problem in three ways. The weights become more valuable, so th
 
 **Outline.** The background explains threats, keys, and signatures. §1 calculates the time of a theft with and without a limit on the outgoing traffic (Figure 1). §2 compares attackers with controls. §3 treats access, copies, and keys, and §4 the question whether weights could leave inside the answers. §5 follows a program from its source code to a running job (Figure 2). §6 treats people and software agents with valid access. §7 compares what six companies have promised and reported. §8 describes how a theft is noticed and what can be restored.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-The weights hold the value of the whole run in one file. Their size gives the defender time, as long as the legitimate traffic is small in comparison. Estimate both before you rely on the delay.
+**To remember.** The weights hold the value of the whole run in one file. Their size gives the defender time, as long as the legitimate traffic is small in comparison. Estimate both before you rely on the delay.
 
 ## Background: attackers, keys, and signatures
 
@@ -45,7 +44,7 @@ A hash is a fingerprint of a file (see Lecture 9.1 §2). Two files with differen
 
 A digital signature closes this gap. The owner computes it from the hash with a *private key*, which is kept secret. Everybody else can check it with the matching *public key*, which can be distributed while the private one stays secret [NIST SP 800-53 Rev. 5, Implement cryptographic mechanisms to protect the integrity of audit information and audi…]. An attacker who alters the file cannot produce a valid signature without the private key. The signature thus proves two facts: the file has not changed since it was signed, and it was signed with this key. Whether the rightful holder used the key, and whether the content is harmless, are different questions.
 
-Ask of every control: against which attacker, and what happens when it fails? Encryption moves the problem to a key, and a signature moves the question from the file to the key and to everybody who could use it.
+**To remember.** Ask of every control: against which attacker, and what happens when it fails? Encryption moves the problem to a key, and a signature moves the question from the file to the key and to everybody who could use it.
 
 ## 1. One theft and a limit on traffic
 
@@ -57,21 +56,33 @@ We assume the worst case for the calculation: an attacker controls the serving m
 
 A limit must not disturb the service, so the first step is to calculate what the service needs.
 
-The 200 servers produce 100 billion tokens per day. We count four bytes of text for each token, an assumption that is reasonable for English. The answers of a whole day are then 400 GB, on average 37 Mbit/s for the entire cluster.Text that leaves the serving cluster \| 100 billion tokens × 4 bytes = 400 GB per day \| 400 GB ÷ 86,400 seconds = 4.6 MB per second \| × 8 bits = 37 Mbit/s, or 0.19 Mbit/s for each server A single server can be connected with 100 Gbit/s. The whole service thus needs less than a thousandth of what one of its 200 servers could send. At the full rate of one such link, the weights would be gone in 80 seconds.One copy over one network link \| 1 TB = 8,000 Gbit \| 8,000 Gbit ÷ 100 Gbit/s = 80 seconds
+The 200 servers produce 100 billion tokens per day. We count four bytes of text for each token, an assumption that is reasonable for English. The answers of a whole day are then 400 GB, on average 37 Mbit/s for the entire cluster. A single server can be connected with 100 Gbit/s. The whole service thus needs less than a thousandth of what one of its 200 servers could send. At the full rate of one such link, the weights would be gone in 80 seconds.
 
-Weights are large and answers are small, and this contrast is the basis of everything that follows. It depends on one decision about the design. Answers are usually sent word by word, and the technical information around every word can exceed the word itself. If a token with its packaging takes 200 bytes, the same answers amount to 20 TB per day, and a limit that admits them also admits a copy of the weights in 1.2 hours.The same answers with their packaging \| 100 billion tokens × 200 bytes = 20 TB per day = 1.9 Gbit/s \| 1 TB ÷ 20 TB per day = 1.2 hours The connections of the users should therefore end at a *gateway*, a separate machine outside the protected environment that holds no weights. The serving machines send it only the bare text. A proposal of 2024 [Greenblatt 2024, We can probably heavily compress (text) model outputs] describes such a separation, with answers that are compressed in addition.
+> **Calculation.** Text that leaves the serving cluster: 100 billion tokens × 4 bytes = 400 GB per day; 400 GB ÷ 86,400 seconds = 4.6 MB per second; × 8 bits = 37 Mbit/s, or 0.19 Mbit/s for each server
 
-First calculate what the service has to send. For a large language model it is a tiny part of what its machines could send, provided that only the text crosses the boundary.
+> **Calculation.** One copy over one network link: 1 TB = 8,000 Gbit; 8,000 Gbit ÷ 100 Gbit/s = 80 seconds
+
+Weights are large and answers are small, and this contrast is the basis of everything that follows. It depends on one decision about the design. Answers are usually sent word by word, and the technical information around every word can exceed the word itself. If a token with its packaging takes 200 bytes, the same answers amount to 20 TB per day, and a limit that admits them also admits a copy of the weights in 1.2 hours. The connections of the users should therefore end at a *gateway*, a separate machine outside the protected environment that holds no weights. The serving machines send it only the bare text. A proposal of 2024 [Greenblatt 2024, We can probably heavily compress (text) model outputs] describes such a separation, with answers that are compressed in addition.
+
+> **Calculation.** The same answers with their packaging: 100 billion tokens × 200 bytes = 20 TB per day = 1.9 Gbit/s; 1 TB ÷ 20 TB per day = 1.2 hours
+
+**To remember.** First calculate what the service has to send. For a large language model it is a tiny part of what its machines could send, provided that only the text crosses the boundary.
 
 ### A limit on the rate and a daily total
 
 An egress limit is a cap on the bytes that may leave a protected environment. It has to be enforced by a device that the serving machines cannot reach or reconfigure, and it applies to the sum of all servers. A limit for each server alone would not be sufficient, because the shares of 200 servers add up.
 
-**The rate.** Traffic varies during the day. We assume that the busiest hour needs twice the average, 74 Mbit/s, and set the limit at 100 Mbit/s, which leaves a reserve of about a third. No user notices it. If the whole rate were misused, one copy would take 22 hours, a thousand times longer than without a limit. The answers would then no longer arrive, and the operator would notice the failure. The defender therefore plans with the more difficult case, in which the service continues. The limit then still admits 63 Mbit/s beside the answers, and a copy takes 35 hours.One copy under a limit of 100 Mbit/s \| 1 TB = 8,000,000 Mbit. ÷ 100 Mbit/s = 80,000 seconds = 22 hours \| Beside the answers: 100 − 37 = 63 Mbit/s \| 8,000,000 Mbit ÷ 63 Mbit/s = 127,000 seconds = 35 hours
+**The rate.** Traffic varies during the day. We assume that the busiest hour needs twice the average, 74 Mbit/s, and set the limit at 100 Mbit/s, which leaves a reserve of about a third. No user notices it. If the whole rate were misused, one copy would take 22 hours, a thousand times longer than without a limit. The answers would then no longer arrive, and the operator would notice the failure. The defender therefore plans with the more difficult case, in which the service continues. The limit then still admits 63 Mbit/s beside the answers, and a copy takes 35 hours.
 
-**The daily total.** The limit on the rate is generous for most of the day, since it is made for the busiest hour. A second limit uses this. A normal day has 400 GB, and we assume that the busiest day has 440 GB. If more than 500 GB leave in 24 hours, an alarm calls the staff on duty, and the connection is slowed until they have found the reason. On a normal day, the total admits 100 GB beside the answers, and a copy that triggers no alarm takes ten days.One copy under a daily total of 500 GB \| The rate alone admits 100 Mbit/s × 86,400 seconds ÷ 8 = 1,080 GB per day \| Beside the answers: 500 − 400 = 100 GB per day \| 1,000 GB ÷ 100 GB = 10 days On a quiet day it admits more, which is the reason for the third measure.
+> **Calculation.** One copy under a limit of 100 Mbit/s: 1 TB = 8,000,000 Mbit. ÷ 100 Mbit/s = 80,000 seconds = 22 hours; Beside the answers: 100 − 37 = 63 Mbit/s; 8,000,000 Mbit ÷ 63 Mbit/s = 127,000 seconds = 35 hours
 
-**The unexplained remainder.** The gateway knows how many answers it has passed on. If the bytes that crossed the boundary are compared with the bytes of these answers every day, a difference of more than 1% can be investigated. At most 4 GB per day could then leave without an investigation, and a copy would take 250 days.One copy in 1% of the traffic \| 1% of 400 GB = 4 GB per day \| 1,000 GB ÷ 4 GB = 250 days The comparison presupposes that logs, measurements, and the technical information of the connection are counted separately. For an answer of 1,000 tokens, 1% is only 40 bytes, about as much as the headers of a single packet.
+**The daily total.** The limit on the rate is generous for most of the day, since it is made for the busiest hour. A second limit uses this. A normal day has 400 GB, and we assume that the busiest day has 440 GB. If more than 500 GB leave in 24 hours, an alarm calls the staff on duty, and the connection is slowed until they have found the reason. On a normal day, the total admits 100 GB beside the answers, and a copy that triggers no alarm takes ten days. On a quiet day it admits more, which is the reason for the third measure.
+
+> **Calculation.** One copy under a daily total of 500 GB: The rate alone admits 100 Mbit/s × 86,400 seconds ÷ 8 = 1,080 GB per day; Beside the answers: 500 − 400 = 100 GB per day; 1,000 GB ÷ 100 GB = 10 days
+
+**The unexplained remainder.** The gateway knows how many answers it has passed on. If the bytes that crossed the boundary are compared with the bytes of these answers every day, a difference of more than 1% can be investigated. At most 4 GB per day could then leave without an investigation, and a copy would take 250 days. The comparison presupposes that logs, measurements, and the technical information of the connection are counted separately. For an answer of 1,000 tokens, 1% is only 40 bytes, about as much as the headers of a single packet.
+
+> **Calculation.** One copy in 1% of the traffic: 1% of 400 GB = 4 GB per day; 1,000 GB ÷ 4 GB = 250 days
 
 The table and Figure 1 collect the results. The last column assumes that the weights were compressed to a seventh of their size. This factor was measured on one model of 1.5 billion parameters, and we hold no measurement for a model as large as the example.
 
@@ -89,19 +100,23 @@ Time needed for one copy of the example’s weights. All values are our calculat
 
 The same order applies to other services (our advice). Each number is taken from normal operation and adjusted when it changes. If demand doubles and the limits stay, honest users are slowed. If the limits are raised far in advance, the protection shrinks.
 
-A training environment is easier to protect. It serves no users, and what has to leave are mostly measurements and logs. If 5 GB per day are sufficient, one copy takes 200 days.One copy out of a training environment \| 1,000 GB ÷ 5 GB per day = 200 days \| Compressed 7-fold: 29 days A draft standard for the highest level of protection, by the non-profit group Security Level 5, requires for every environment with weights limits enforced in hardware [Thiergart et al. 2026, SL5 Supplemental Guidance], on the explicit condition that the models are much larger than the outputs that have to cross the boundary [Thiergart et al. 2026, SL5 Supplemental Guidance].
+A training environment is easier to protect. It serves no users, and what has to leave are mostly measurements and logs. If 5 GB per day are sufficient, one copy takes 200 days. A draft standard for the highest level of protection, by the non-profit group Security Level 5, requires for every environment with weights limits enforced in hardware [Thiergart et al. 2026, SL5 Supplemental Guidance], on the explicit condition that the models are much larger than the outputs that have to cross the boundary [Thiergart et al. 2026, SL5 Supplemental Guidance].
 
-Take the limit on the rate from the busiest hour, and the alarm from the daily total. Compare what left with what the service can explain.
+> **Calculation.** One copy out of a training environment: 1,000 GB ÷ 5 GB per day = 200 days; Compressed 7-fold: 29 days
+
+**To remember.** Take the limit on the rate from the busiest hour, and the alarm from the daily total. Compare what left with what the service can explain.
 
 ### Time to notice
 
 The value of a delay lies in the chance that somebody discovers the theft before it is complete.
 
-Suppose that logs, alarms, and people together discover an active intrusion with a chance of 20% on each day. During 35 hours the chance is 28%, and during ten days 89%.Chance that a theft is noticed before it ends \| Assumed: 20% on each day, independently of the other days \| 35 hours = 1.5 days: 1 − 0.8^1.5 = 28% \| 10 days: 1 − 0.8^10 = 89% The 20% are invented. No published value is known to us.
+Suppose that logs, alarms, and people together discover an active intrusion with a chance of 20% on each day. During 35 hours the chance is 28%, and during ten days 89%. The 20% are invented. No published value is known to us.
+
+> **Calculation.** Chance that a theft is noticed before it ends: Assumed: 20% on each day, independently of the other days; 35 hours = 1.5 days: 1 − 0.8^1.5 = 28%; 10 days: 1 − 0.8^10 = 89%
 
 An organisation that examines its alarms once a week gains little from a delay of 35 hours, whereas ten days would be sufficient for it.
 
-Choose the delay from the time in which your organisation really notices and reacts, and not the other way round.
+**To remember.** Choose the delay from the time in which your organisation really notices and reacts, and not the other way round.
 
 ### What the limit does not stop
 
@@ -117,17 +132,21 @@ The calculation rests on several conditions, and each of them marks a gap.
 | An attacker who controls the limiting device                   | the limit is gone                                            | a separate administration, a second measurement             |
 | Copying the behaviour by asking questions                      | the weights stay where they are                              | measures against such users (see Lecture 7.7 §5)            |
 
-Two thousand pages of confidential documents are about 100 MB, or 0.02% of the daily total.Two thousand pages under the same limits \| 2,000 pages × 50 kB (assumed) = 100 MB \| 100 MB ÷ 500 GB = 0.02% of the daily total No limit that is made for weights would notice them. The case is not invented: in January 2026, a court in the United States convicted a former engineer of Google who had copied more than two thousand pages [US Department of Justice, Ding verdict, ¶7] about the company’s infrastructure for AI to a private account (§6).
+Two thousand pages of confidential documents are about 100 MB, or 0.02% of the daily total. No limit that is made for weights would notice them. The case is not invented: in January 2026, a court in the United States convicted a former engineer of Google who had copied more than two thousand pages [US Department of Justice, Ding verdict, ¶7] about the company’s infrastructure for AI to a private account (§6).
+
+> **Calculation.** Two thousand pages under the same limits: 2,000 pages × 50 kB (assumed) = 100 MB; 100 MB ÷ 500 GB = 0.02% of the daily total
 
 How far weights can be compressed
 
-Inside a service, weights are often stored in 8 bits each (see Lecture 7.5). A stolen copy may be smaller, because it does not have to serve users quickly. A defender therefore needs to know how small it can become. A study has examined this question together with three defences, of which the authors consider one particularly attractive: marks in the weights that show the origin of a copy afterwards [Brown et al. 2026, Abstract]. Such marks do not prevent a theft. A model with 1.5 billion parameters needed only 1.15 bits per weight, and its accuracy in a knowledge test fell by 1.6 points [Brown et al. 2026, Section 4.2 Improved LLM Compression, ‘Results’]. Compared with 8 bits this is a factor of 7.A compressed copy \| 8 bits ÷ 1.15 bits = 7 \| 1,000 GB ÷ 7 = 143 GB \| In 100 GB per day: 1.4 days, or 34 hours
+Inside a service, weights are often stored in 8 bits each (see Lecture 7.5). A stolen copy may be smaller, because it does not have to serve users quickly. A defender therefore needs to know how small it can become. A study has examined this question together with three defences, of which the authors consider one particularly attractive: marks in the weights that show the origin of a copy afterwards [Brown et al. 2026, Abstract]. Such marks do not prevent a theft. A model with 1.5 billion parameters needed only 1.15 bits per weight, and its accuracy in a knowledge test fell by 1.6 points [Brown et al. 2026, Section 4.2 Improved LLM Compression, ‘Results’]. Compared with 8 bits this is a factor of 7.
+
+> **Calculation.** A compressed copy: 8 bits ÷ 1.15 bits = 7; 1,000 GB ÷ 7 = 143 GB; In 100 GB per day: 1.4 days, or 34 hours
 
 Two observations limit the result. A model with 7 billion parameters lost much more, from 70.5% to 61.2% [Brown et al. 2026, Table 1], although it kept 2.26 bits. The two results cannot be compared directly, because the larger model received much less further training after the reconstruction [Brown et al. 2026, Section 4.2 Improved LLM Compression, ‘Setup’]. And the authors’ own estimate goes further than their measurement: they consider a compression of 16 to 100 times [Brown et al. 2026, Abstract] possible, counted from 16 bits per weight. For a large model they did not measure the accuracy (Brown et al. 2026).
 
-Plan with a compressed copy. A factor of 7 is measured for one small model, and larger factors are estimates.
+**To remember.** Plan with a compressed copy. A factor of 7 is measured for one small model, and larger factors are estimates.
 
-A limit protects large files on the network, and nothing else. Every permitted exception, every small secret, and every person with a disk needs a control of its own.
+**To remember.** A limit protects large files on the network, and nothing else. Every permitted exception, every small secret, and every person with a disk needs a control of its own.
 
 ## 2. Attackers and controls
 
@@ -151,13 +170,13 @@ Five levels of protection. For the levels 1 to 4 the definitions say “likely�
 
 A level is the judgement of experts about who would fail, and not a measured rate of failure. It is nevertheless useful, because it forces an organisation to say against whom it protects itself. Anthropic’s report of May 2025 on its own standard, called ASL-3, for example, names criminal groups, corporate espionage, and basic insiders [Anthropic 2025, ASL-3 report, Section 3.1 Threat modeling and risk assessment] among the attackers that the standard is meant to stop, and excludes sophisticated insiders and attackers of nation states [Anthropic 2025, ASL-3 report, Section 3.1 Threat modeling and risk assessment]. In the company’s own judgement of December 2026, keeping out the most capable attackers is unlikely to be feasible at present for any developer of leading models [Anthropic, December 2026 risk update, Section 1 Introduction].
 
-A statement about security is complete only if it names the attackers it leaves out.
+**To remember.** A statement about security is complete only if it names the attackers it leaves out.
 
 ### Ordinary ways in
 
 RAND’s public data list 31 ways of attack that are considered highly feasible [RAND 2026, SL3 repository, Achieving AI Model Weight Security Level 3 (SL3)]. By our count only four of them are specific to AI, such as flaws in the software for machine learning. The others exist in every large organisation: stolen passwords, known flaws that were not repaired, wrong settings, suppliers, bribes, and access to the building. One of the ordinary ways grows with the size of the operation: additional, less protected copies [RAND 2026, SL3 control data v1.5, ¶110]. The loss of a copy from a test machine does the same harm as the loss of the best protected one.
 
-Most protection of weights is the ordinary security of an organisation, applied to every copy without exception.
+**To remember.** Most protection of weights is the ordinary security of an organisation, applied to every copy without exception.
 
 ### What each control does against whom
 
@@ -182,9 +201,9 @@ In 2026 RAND published 262 controls for the third level [RAND 2026, SL3 reposito
 
 The numbers of links must not be read as strength. Purchased services and equipment have 179 linked controls, and the copying of a model through its answers has seven. This does not show that the first is protected 26 times better. Other controls of the set mention such copying in their text, for example the filtering of outputs that could facilitate it [RAND 2026, SL3 control data v1.5, ¶105], but are not linked with it. RAND itself states that a covered threat means planned controls and not an eliminated risk [RAND 2026, SL3 repository, The SL3 Risk Mitigation Planner (sl3-controls-viewer.html)].
 
-A catalogue helps to forget nothing. It does not say how well a control works, nor whether it has been introduced.
+**To remember.** A catalogue helps to forget nothing. It does not say how well a control works, nor whether it has been introduced.
 
-Go through the table row by row for your own organisation. A row without two independent entries that refuse, hinder, or slow is a gap.
+**To remember.** Go through the table row by row for your own organisation. A row without two independent entries that refuse, hinder, or slow is a gap.
 
 ## 3. Access, copies, and keys
 
@@ -198,7 +217,7 @@ Least privilege is the principle behind this: every person and every program has
 
 For the exceptions that remain, a second person has to agree, which is called dual authorization. One stolen account or one dishonest employee is then insufficient. The general catalogue of controls by the American standards institute NIST notes that two people can still act together, and names the rotation of this duty [NIST SP 800-53 Rev. 5, Control Enhancements] as a remedy. The rule works only if exceptions are rare. Somebody who receives a hundred requests a day is likely to approve them without reading (our judgement).
 
-Give people services instead of files. Then a request for the file itself is rare enough to be examined by two people.
+**To remember.** Give people services instead of files. Then a request for the file itself is rare enough to be examined by two people.
 
 ### Every copy
 
@@ -206,7 +225,7 @@ RAND asks for a current list of all copies: weights in operation, checkpoints of
 
 The list has a second use. If weights move only on a few known ways, from the training to the store and from the store to the serving machines, every other movement of a large file is a reason for an alarm.
 
-A copy that nobody has listed is not protected by anybody. Know all copies, delete what is no longer needed, and let the others move only on known ways.
+**To remember.** A copy that nobody has listed is not protected by anybody. Know all copies, delete what is no longer needed, and let the others move only on known ways.
 
 ### What encryption achieves
 
@@ -216,7 +235,7 @@ In the example, a stolen disk or an intercepted transfer of the 1 TB is worthles
 
 RAND’s text asks for this separation, with keys managed apart from the data they protect [RAND 2026, SL3 control data v1.5, ¶85], and for a search for files of weights that are not encrypted [RAND 2026, SL3 control data v1.5, ¶85]. If a file has a key of its own, destroying this key deletes all encrypted copies at once, provided that no machine still holds the key or the readable weights.
 
-Encryption protects against whoever obtains the file without the key, and not against whoever controls a machine that is entitled to the key.
+**To remember.** Encryption protects against whoever obtains the file without the key, and not against whoever controls a machine that is entitled to the key.
 
 ### Protected memory
 
@@ -237,11 +256,13 @@ Each study compares the same workload on the same kind of machine with and witho
 | B200, 8 GPUs, the same study                | the same in 8-bit numbers                                            | 24% more time for a step [Asad and Grunseid 2026, Table 21]                                                                                                                                    |
 | B300 (Yin and Wang 2026)                    | serving, four of five workloads with measured throughput             | 13.0% [Yin and Wang 2026, Table in Section 5.1 Workload-Dependent Serving Overheads] to 27.6% [Yin and Wang 2026, Table in Section 5.1 Workload-Dependent Serving Overheads] of the throughput |
 
-In the last study, the fifth of these workloads, with a low and fixed rate of requests, lost 1.1% [Yin and Wang 2026, Table in Section 5.1 Workload-Dependent Serving Overheads]. A sixth, in which stored intermediate results are loaded back into the GPU, waited more than twice as long for the first token [Yin and Wang 2026, Table in Section 5.1 Workload-Dependent Serving Overheads]. Another model, served from a single GPU, was slower by a factor of 1.3 to 2.4 [Yin and Wang 2026, Section 5.1 Workload-Dependent Serving Overheads], depending on how many requests ran at once. The cost arises mainly where data pass between the processor and the GPU, or between GPUs, because they are encrypted there. Lost throughput means additional machines: the cluster of the example, with 1,600 GPUs, would need about 49 more at a loss of 3%, and about 610 more at 27.6%.Additional GPUs for the same service \| Loss of 3%: 1,600 × (1 ÷ 0.97 − 1) = 49 \| Loss of 27.6%: 1,600 × (1 ÷ 0.724 − 1) = 610 No study we have read covers training on many servers.
+In the last study, the fifth of these workloads, with a low and fixed rate of requests, lost 1.1% [Yin and Wang 2026, Table in Section 5.1 Workload-Dependent Serving Overheads]. A sixth, in which stored intermediate results are loaded back into the GPU, waited more than twice as long for the first token [Yin and Wang 2026, Table in Section 5.1 Workload-Dependent Serving Overheads]. Another model, served from a single GPU, was slower by a factor of 1.3 to 2.4 [Yin and Wang 2026, Section 5.1 Workload-Dependent Serving Overheads], depending on how many requests ran at once. The cost arises mainly where data pass between the processor and the GPU, or between GPUs, because they are encrypted there. Lost throughput means additional machines: the cluster of the example, with 1,600 GPUs, would need about 49 more at a loss of 3%, and about 610 more at 27.6%. No study we have read covers training on many servers.
 
-Measure your own workload before you plan. In these three studies, the losses of throughput in serving range from about 1% to more than half.
+> **Calculation.** Additional GPUs for the same service: Loss of 3%: 1,600 × (1 ÷ 0.97 − 1) = 49; Loss of 27.6%: 1,600 × (1 ÷ 0.724 − 1) = 610
 
-Protected memory is designed against the operator of a machine. Against a fault in the program that reads the weights it does not help.
+**To remember.** Measure your own workload before you plan. In these three studies, the losses of throughput in serving range from about 1% to more than half.
+
+**To remember.** Protected memory is designed against the operator of a machine. Against a fault in the program that reads the weights it does not help.
 
 ## 4. Checks of the answers
 
@@ -253,11 +274,13 @@ The third measure of §1 compared the outgoing bytes with the answers. What rema
 
 The choice of a word normally follows from the weights, the question, and random numbers. If the random numbers come from a source that the attacker cannot influence, and are recorded, a second, isolated copy of the model can calculate which tokens the first one had to produce, apart from small differences in rounding (see Lecture 7.6 §6). A token that the second copy considers impossible is marked.
 
-A free choice among all tokens of a vocabulary carries about 16 bits [Rinberg et al. 2025, H.3 Threshold Selection and FPR-Information Trade-off]. For the answers of the example, this is 200 GB per day, or one copy in five days. It is an upper bound and not a realistic case, because such answers would be meaningless and every user would notice it. In an experiment with a model of 30 billion parameters, the tokens that a check accepted could carry less than 0.5% of this capacity [Rinberg et al. 2025, Abstract]. For the example this would mean at least 1,000 days, or 143 for the copy compressed 7-fold.What the answers could carry \| 100 billion tokens × 16 bits = 200 GB per day. 1,000 GB ÷ 200 GB = 5 days \| 0.5% of 16 bits = 0.08 bits per token, or 1 GB per day \| 1,000 GB ÷ 1 GB = 1,000 days, compressed 7-fold 143 days
+A free choice among all tokens of a vocabulary carries about 16 bits [Rinberg et al. 2025, H.3 Threshold Selection and FPR-Information Trade-off]. For the answers of the example, this is 200 GB per day, or one copy in five days. It is an upper bound and not a realistic case, because such answers would be meaningless and every user would notice it. In an experiment with a model of 30 billion parameters, the tokens that a check accepted could carry less than 0.5% of this capacity [Rinberg et al. 2025, Abstract]. For the example this would mean at least 1,000 days, or 143 for the copy compressed 7-fold.
+
+> **Calculation.** What the answers could carry: 100 billion tokens × 16 bits = 200 GB per day. 1,000 GB ÷ 200 GB = 5 days; 0.5% of 16 bits = 0.08 bits per token, or 1 GB per day; 1,000 GB ÷ 1 GB = 1,000 days, compressed 7-fold 143 days
 
 The 1,000 days hold under several conditions. All answers are checked before they leave, those with a rejected token are held back, the checking copy and the random numbers are not under the control of the same attacker, the result carries over to a larger model, and the questions are ordinary ones. The condition on the random numbers is essential. An attacker who can choose them can send information while every token still looks probable [Rinberg et al. 2025, E.5 Assumption 5: The randomness used for inference is trusted and non-malleable], and the second copy would confirm each of them. A serving machine under the attacker’s control must therefore not draw its own random numbers. The authors call it an open question [Rinberg et al. 2025, Section 5.3 Theoretical Exfiltration Limitations, ‘Tightness of the bounds’] how much freedom remains if the attacker also chooses the questions.
 
-In one experiment, a check by recomputation left very little room for hidden messages. This holds only if every answer is checked by a copy that the attacker does not control, if the attacker cannot choose the random numbers, and if rejected answers do not leave.
+**To remember.** In one experiment, a check by recomputation left very little room for hidden messages. This holds only if every answer is checked by a copy that the attacker does not control, if the attacker cannot choose the random numbers, and if rejected answers do not leave.
 
 ### Dealing with marked tokens
 
@@ -269,13 +292,15 @@ Cryptographic proofs of an answer
 
 A *proof of inference* goes further than recomputation. The operator publishes a fingerprint of the weights, and for every answer a program produces a file that shows that exactly these weights produced this answer. Anybody can check it without the weights and with little compute [Rinberg et al. 2026 (Anthropic), provable inference, Our system: FlashProve]. In November 2026, Anthropic published a prototype for research [Rinberg et al. 2026 (Anthropic), provable inference, Limitations] together with authors from universities. All of the following values are the authors’ own.
 
-With Llama 4 Maverick, a model of 400 billion parameters, one H100 GPU proves 39.1 tokens of the answers per second [Rinberg et al. 2026 (Anthropic), FlashProve report, 6. Implementation: running a 400B model on one GPU]. At this rate, measured on a model with less than half as many weights, all answers of the example would require about 29,600 GPUs, 18.5 times the number that serves the model.Proofs for all answers of the example \| 100 billion tokens ÷ 86,400 seconds = 1.16 million tokens per second \| ÷ 39.1 tokens per second for each GPU = 29,600 GPUs \| ÷ 1,600 GPUs of the cluster = 18.5 times Only a sample could be proved. The answers are sent first and proved afterwards, so that a proof does not keep a manipulated answer from the user, and only ensures that it is detected [Rinberg et al. 2026 (Anthropic), FlashProve report, Appendix: post-hoc verification &amp; non-determinism]. Moreover, the prototype covers at most 1,024 tokens and only answers without random choice.
+With Llama 4 Maverick, a model of 400 billion parameters, one H100 GPU proves 39.1 tokens of the answers per second [Rinberg et al. 2026 (Anthropic), FlashProve report, 6. Implementation: running a 400B model on one GPU]. At this rate, measured on a model with less than half as many weights, all answers of the example would require about 29,600 GPUs, 18.5 times the number that serves the model. Only a sample could be proved. The answers are sent first and proved afterwards, so that a proof does not keep a manipulated answer from the user, and only ensures that it is detected [Rinberg et al. 2026 (Anthropic), FlashProve report, Appendix: post-hoc verification &amp; non-determinism]. Moreover, the prototype covers at most 1,024 tokens and only answers without random choice.
+
+> **Calculation.** Proofs for all answers of the example: 100 billion tokens ÷ 86,400 seconds = 1.16 million tokens per second; ÷ 39.1 tokens per second for each GPU = 29,600 GPUs; ÷ 1,600 GPUs of the cluster = 18.5 times
 
 A proof shows which weights were used. It does not show that they are still secret: a copy that leaves by another way is unaffected (our reasoning).
 
-Proofs are useful for somebody who has no access to the weights, such as an auditor. An operator who checks its own machines can recompute at a much lower cost.
+**To remember.** Proofs are useful for somebody who has no access to the weights, such as an auditor. An operator who checks its own machines can recompute at a much lower cost.
 
-A check after the answers have left reveals and does not prevent. Only holding back rejected answers limits the loss. Decide beforehand which accumulation of marks calls a person, and what this person may switch off.
+**To remember.** A check after the answers have left reveals and does not prevent. Only holding back rejected answers limits the loss. Decide beforehand which accumulation of marks calls a person, and what this person may switch off.
 
 ## 5. From source code to a running job
 
@@ -291,7 +316,7 @@ Both cases concern packages for Python and are told by the affected projects or 
 
 *A stolen permission to publish.* In spring 2026, two widely used packages appeared in versions with harmful code that collected access data [PyPI 2026, LiteLLM and Telnyx incident, What happened with LiteLLM and telnyx?], because a key for publishing had been exposed. One of them could be obtained for 2 hours and 32 minutes [PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?] and was downloaded more than 119,000 times [PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?]. The index estimates that 40 to 50% of the installations of this package [PyPI 2026, LiteLLM and Telnyx incident, What is PyPI doing to mitigate malware?] simply took the newest version. As remedies it names a file with the hashes of all packages and a waiting period of some days for new versions, which gives others time to discover harmful code [PyPI 2026, LiteLLM and Telnyx incident, Dependency Cooldowns]. The waiting period needs an exception for urgent repairs of security flaws.
 
-Decide yourself which version of a foreign package enters, from which source, and when. “The newest” leaves this decision to others.
+**To remember.** Decide yourself which version of a foreign package enters, from which source, and when. “The newest” leaves this decision to others.
 
 ### One program, seven steps
 
@@ -309,7 +334,9 @@ In the example, an engineer changes one line of the serving program. The table f
 
 The way of one change, with the points at which signatures and hashes are checked.
 
-Step 6 presupposes machines with protected memory (§3). Step 7 costs time. Hashing 1 TB takes about 8 minutes in one process, and 8 seconds if 64 processes share the files and the storage is fast enough.Hashing the weights \| 1,000 GB ÷ 2 GB per second (assumed) = 500 seconds = 8 minutes \| Divided among 64 processes: 8 seconds
+Step 6 presupposes machines with protected memory (§3). Step 7 costs time. Hashing 1 TB takes about 8 minutes in one process, and 8 seconds if 64 processes share the files and the storage is fast enough.
+
+> **Calculation.** Hashing the weights: 1,000 GB ÷ 2 GB per second (assumed) = 500 seconds = 8 minutes; Divided among 64 processes: 8 seconds
 
 The statement in step 4 is called provenance. It says from which commit, with which packages, and on which machine the program was built. The specification SLSA grades builds by how difficult it is to forge this statement: at the first level it merely exists, at the second a central build platform signs it [SLSA v1.2, build track, Build: Track Basics], which reveals later changes, and at the third the platform itself is hardened [SLSA v1.2, build track, Build: Track Basics] against interference during the build. NIST’s catalogue has a control for step 5, which prevents the installation of software without a verified signature [NIST SP 800-53 Rev. 5, CM-14 SIGNED COMPONENTS].
 
@@ -325,7 +352,7 @@ Three alterations pass all steps, because every signature is genuine and the lis
 
 An older version with a known fault also has a genuine signature. The list therefore has to exclude withdrawn versions.
 
-A signature shows with which key a file was signed, and that it has not changed since. It is useful only where the next step refuses unsigned files, and it says nothing about whether the approved content is good.
+**To remember.** A signature shows with which key a file was signed, and that it has not changed since. It is useful only where the next step refuses unsigned files, and it says nothing about whether the approved content is good.
 
 Model files that can contain programs
 
@@ -333,7 +360,7 @@ Files with weights come from outside as well, for example when a public model is
 
 In a study of 2025, about 45% of the frequently downloaded repositories [Kellas et al. 2025, 3.1. Study of Pickle Models on Hugging Face] on Hugging Face contained pickle files. Two programs that search for known harmful patterns missed 10.7% and 47.6% of 84 harmful files. A loading program that permits only a fixed list of functions missed none of them, but refused 37.7% of 252 harmless files [Kellas et al. 2025, Table 2]. The result holds for these files and proves nothing about others.
 
-Accept foreign weights only in a format that cannot execute anything. Convert others once, on an isolated machine without access data. Program code that is supplied with a model is a foreign package like any other.
+**To remember.** Accept foreign weights only in a format that cannot execute anything. Convert others once, on an isolated machine without access data. Program code that is supplied with a model is a foreign package like any other.
 
 ### Data as an input
 
@@ -341,7 +368,7 @@ Training data also enter the pipeline from outside, and somebody can place mater
 
 Hashes help against one part of the problem, data that are exchanged after somebody has examined them. A stored copy with a hash of every file, as in the record of Lecture 9.1 §2, reveals this. It does not help if the material was already there when the data were chosen. We know of no published filter that finds planted material in general. What remains is to know the origin of each source (see Lecture 9.7), to restrict who may add data, and to be able to say which checkpoints have read a source.
 
-Do not rely on the size of a data set as a protection. Fix the contents with hashes, and keep the connection between each checkpoint and its data, so that a source found later can be traced.
+**To remember.** Do not rely on the size of a data set as a protection. Fix the contents with hashes, and keep the connection between each checkpoint and its data, so that a source found later can be traced.
 
 ## 6. Insiders and agents
 
@@ -351,7 +378,9 @@ Do not rely on the size of a data set as a protection. Fix the contents with has
 
 Most employees with access are honest, and a security programme that treats all of them as suspects damages the trust on which it depends.
 
-Suppose that one person in 10,000 would misuse access. If 50 employees may read the weights, the chance that such a person is among them is 0.5%. If 5,000 may read them, it is 39%.Chance of at least one dishonest person \| Assumed: 1 in 10,000, independently \| 50 people with access: 1 − 0.9999^50 = 0.5% \| 5,000 people: 1 − 0.9999^5,000 = 39% The rate is invented, but the conclusion does not depend on it: the number of people with permanent access is a quantity that the laboratory can choose.
+Suppose that one person in 10,000 would misuse access. If 50 employees may read the weights, the chance that such a person is among them is 0.5%. If 5,000 may read them, it is 39%. The rate is invented, but the conclusion does not depend on it: the number of people with permanent access is a quantity that the laboratory can choose.
+
+> **Calculation.** Chance of at least one dishonest person: Assumed: 1 in 10,000, independently; 50 people with access: 1 − 0.9999^50 = 0.5%; 5,000 people: 1 − 0.9999^5,000 = 39%
 
 Three further controls come from ordinary security practice and appear in RAND’s set. A person is examined before receiving access, with checks adapted to the risk of the position [RAND 2026, SL3 control data v1.5, ¶56]. Tasks are divided, so that nobody can carry out and approve the same action. And a group from security, law, personnel, and infrastructure [RAND 2026, SL3 control data v1.5, ¶55] assesses unusual events, with regard to law and privacy [RAND 2026, SL3 control data v1.5, ¶55].
 
@@ -360,7 +389,7 @@ Two public cases show what such controls have to cover.
 - *An employee.* According to the evidence in court, the former engineer of Google mentioned in §1 copied the documents over about a year [US Department of Justice, Ding verdict, ¶7]. They concerned hardware and software for training and serving large models [US Department of Justice, Ding verdict, ¶8], and not weights. The account is that of the prosecution. The case belongs to the row of small secrets in §1: records of who opens and copies what can reveal it, a limit on traffic cannot.
 - *Employees of suppliers.* Anthropic reports that in April 2026 a few contract workers of firms that label data used a flaw in a platform to obtain a key and reach models outside their tasks [Risk Report: August 2026, Section 4.5.8.2 Incidents related to our classifiers and access controls]. This way had been usable for several weeks [Risk Report: August 2026, Section 4.5.8.2 Incidents related to our classifiers and access controls]. The company learned of it from outside, and ended the access within 90 minutes [Risk Report: August 2026, Section 4.5.8.2 Incidents related to our classifiers and access controls]. By its own investigation, the access reached only conversations with models without safeguards, and no weights [Risk Report: August 2026, Section 4.5.8.2 Incidents related to our classifiers and access controls]. The staff of suppliers thus belong to the insiders, and their access needs the same limits.
 
-Reduce the number of people with permanent access before you invest in observing them. Include the staff of suppliers.
+**To remember.** Reduce the number of people with permanent access before you invest in observing them. Include the staff of suppliers.
 
 ### Software agents
 
@@ -382,7 +411,7 @@ At OpenAI, employees of METR and Redwood Research found several new weaknesses i
 
 For the design, both reports support the same conclusion (ours). A monitor that observes agents is a program that can be avoided. A job that has no right to read the weights does not depend on it.
 
-Treat an agent as an insider with narrow rights. Do not count the approval by a similar agent as a second person, and rely on missing rights before you rely on monitoring.
+**To remember.** Treat an agent as an insider with narrow rights. Do not count the approval by a similar agent as a second person, and rely on missing rights before you rely on monitoring.
 
 ## 7. Published frameworks and reports
 
@@ -409,7 +438,7 @@ The sources are (Responsible Scaling Policy) (Risk Report: August 2026) (Anthrop
 
 Read as a whole, the table shows similar controls: encryption, few readers, approval by a second person, and monitoring. In the texts we hold, Anthropic reports a limit on the rate of outgoing traffic and OpenAI restrictions on this traffic for the containment of agents, while Microsoft names limited bandwidth as a likely requirement for models of critical risk [Frontier Governance Framework, Security measures].
 
-Read the verb first: “will”, “recommend”, and “have implemented” are three different statements. Then look for the date, and for the attackers that are named or excluded.
+**To remember.** Read the verb first: “will”, “recommend”, and “have implemented” are three different statements. Then look for the date, and for the attackers that are named or excluded.
 
 ### What the statements do not show
 
@@ -421,7 +450,7 @@ Read the verb first: “will”, “recommend”, and “have implemented” are
 
 An independent examination of the safety frameworks of twelve companies, which cover much more than security, found vague commitments that make it difficult to determine whether they have been kept [Stelling et al. 2025, Abstract]. It ended before February 2026 [Stelling et al. 2025, Section 4.1 Provider Selection], so most of the versions in the table are later than those it examined.
 
-From a published text one learns what a company is willing to say about itself at one date. How well the weights are protected, it does not show.
+**To remember.** From a published text one learns what a company is willing to say about itself at one date. How well the weights are protected, it does not show.
 
 ## 8. Noticing and recovering
 
@@ -450,13 +479,13 @@ After the first measures, the question is what may still be trusted.
 - *Weights that may have been altered* are compared with the signed hashes, or loaded again from the store.
 - *Weights that may have been copied* cannot be restored to secrecy. New keys do not help, because the attacker has the readable file. What remains is to assume the loss, to inform those who are affected and the authorities, and to assess what the model can do without its safeguards.
 
-Replace keys, reinstall programs from signed sources, and compare weights with their hashes. For a stolen copy there is no repair, so the alarm has to come before it is complete.
+**To remember.** Replace keys, reinstall programs from signed sources, and compare weights with their hashes. For a stolen copy there is no repair, so the alarm has to come before it is complete.
 
 ### A test of all controls together
 
 Single controls can all be present and nevertheless fail together, for instance because an alarm reaches nobody at night. RAND’s set requires tests with realistic scenarios [RAND 2026, SL3 control data v1.5, ¶22], among them theft by an insider. For the example we would proceed as follows. A file of 1 TB with random numbers is stored like the weights. A team that is authorised in writing tries to transfer it to a permitted target outside, while only the management knows about it. Afterwards two times and one amount are recorded: when the transfer began, when somebody understood it, and how much had left by then.
 
-Test with a worthless file of the real size. Measure how much has left when the first person acts.
+**To remember.** Test with a worthless file of the real size. Measure how much has left when the first person acts.
 
 ## 9. Summary
 

@@ -562,7 +562,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.24"><meta name="date" content="2026-12-29"><style>
+<meta name="version" content="0.25"><meta name="date" content="2026-12-31"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -617,7 +617,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 <h1>Adaptation of a trained model to a new case</h1>
 <p class="subtitle"></p>
 
-<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../fm1-foundation-models/index.html">Lecture 1: Pretraining on many physical systems</a>. <strong>Cited by</strong> <a class="lec" href="../fm1-foundation-models/index.html">Lecture 1: Pretraining on many physical systems</a> · <a class="lec" href="../fm3-generative/index.html">Lecture 3: Generative models for flow fields</a> · <a class="lec" href="../fm4-hybrid-open-problems/index.html">Lecture 4: Hybrid solvers</a>.</p></details>
+<details class="related"><summary>Related lectures</summary><p><strong>Builds on</strong> <a class="lec" href="../fm1-foundation-models/index.html">Lecture 1: Pretraining on many physical systems</a>. <strong>Looks ahead to</strong> <a class="lec" href="../fm3-generative/index.html">Lecture 3: Generative models for flow fields</a>. <strong>Cited by</strong> <a class="lec" href="../fm1-foundation-models/index.html">Lecture 1: Pretraining on many physical systems</a> · <a class="lec" href="../fm3-generative/index.html">Lecture 3: Generative models for flow fields</a> · <a class="lec" href="../fm4-hybrid-open-problems/index.html">Lecture 4: Hybrid solvers</a>.</p></details>
 <p><em>This lecture explains how a model that was trained on simulated
 cases can be used for a new hospital, a new kind of vessel, or a single
 patient, and what is lost when it is trained further. Choose a depth at
@@ -844,7 +844,8 @@ input.</p>
 ask their colleagues many questions about the network. A more useful
 first question concerns the new patients: what do we know about them
 that the network does not use? The table lists the possible answers. It
-is our summary, and the sections give the reasons.</p>
+is our summary, and the sections give the reasons. The last column names
+the test that each way needs before the adapted model is used.</p>
 <table>
 <colgroup>
 <col style="width: 20%" />
@@ -859,58 +860,68 @@ is our summary, and the sections give the reasons.</p>
 <th style="text-align: left;">How it can be used</th>
 <th style="text-align: left;">Do weights change?</th>
 <th style="text-align: left;">Main condition</th>
-<th style="text-align: left;">Section</th>
+<th style="text-align: left;">What tests it</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">A known quantity that separates old and
-new cases</td>
+new cases (<a class="lec self" href="#a-missing-input">§2</a>)</td>
 <td style="text-align: left;">as an additional input</td>
 <td style="text-align: left;">no, if the model was trained with this
 input, otherwise yes</td>
 <td style="text-align: left;">the training varied it enough to show its
 own effect</td>
-<td
-style="text-align: left;"><a class="lec self" href="#a-missing-input">§2</a></td>
+<td style="text-align: left;">solved cases that combine the inputs as
+the new patients do, for example a small artery with a large flow</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Measurements of the case</td>
+<td style="text-align: left;">Measurements of the case
+(<a class="lec self" href="#measurements-of-the-case">§3</a>)</td>
 <td style="text-align: left;">to correct the output, or as a target of
 training</td>
 <td style="text-align: left;">no, or for this case only</td>
 <td style="text-align: left;">the measuring process is known, and the
 measurement is accurate enough</td>
-<td
-style="text-align: left;"><a class="lec self" href="#measurements-of-the-case">§3</a></td>
+<td style="text-align: left;">a second measurement at another place that
+was not used, compared before and after the correction</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">The equation and inputs without
-solutions</td>
-<td style="text-align: left;">equation loss</td>
-<td style="text-align: left;">yes</td>
+<td style="text-align: left;">The equation and inputs without solutions
+(<a class="lec self" href="#the-equation-in-place-of-solutions">§4</a>)</td>
+<td style="text-align: left;">equation loss in the training, or a
+correction of a single prediction (see
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>
+<a class="lec" href="../fm3-generative/index.html#the-equation-during-sampling" title="Generative models for flow fields, section 5">§5</a>)</td>
+<td style="text-align: left;">yes in the training, no in the
+correction</td>
 <td style="text-align: left;">the output contains the variables of the
 equation</td>
-<td
-style="text-align: left;"><a class="lec self" href="#the-equation-in-place-of-solutions">§4</a></td>
+<td style="text-align: left;">solutions or measurements of a few new
+cases, because a small residual is not a small error</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">A few solved cases</td>
+<td style="text-align: left;">A few solved cases
+(<a class="lec self" href="#a-few-solved-cases">§5</a>)</td>
 <td style="text-align: left;">fine-tuning of all weights or of a small
 part</td>
-<td style="text-align: left;">yes</td>
+<td style="text-align: left;">yes, unless the model was trained to
+receive solved examples as an input (see
+<a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
+<a class="lec" href="../fm1-foundation-models/index.html#the-equation-behind-the-data" title="Pretraining on many physical systems, section 1">§1</a>)</td>
 <td style="text-align: left;">the cases show how the new setting
 differs</td>
-<td
-style="text-align: left;"><a class="lec self" href="#a-few-solved-cases">§5</a></td>
+<td style="text-align: left;">further solved cases, kept back from the
+training and from every choice, beside a network from scratch</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Old training cases</td>
+<td style="text-align: left;">Old training cases
+(<a class="lec self" href="#forgetting">§6</a>)</td>
 <td style="text-align: left;">mixed with the new ones</td>
 <td style="text-align: left;">yes</td>
 <td style="text-align: left;">the old cases may be kept and shared</td>
-<td
-style="text-align: left;"><a class="lec self" href="#forgetting">§6</a></td>
+<td style="text-align: left;">a fixed set of test cases from each
+earlier setting</td>
 </tr>
 </tbody>
 </table>
@@ -920,10 +931,12 @@ measurement with old training cases, and training with an equation can
 be combined with solved cases. Old cases and a few new ones can together
 teach the model an input that it did not have before
 (<a class="lec self" href="#a-missing-input">§2</a>). The rows differ,
-however, in what they can teach. A measurement in one patient says
-little about the next one, whereas measurements in many patients show
-how the new setting differs. The equation says nothing about a flow at
-the inlet that nobody has measured.</p>
+however, in what they can teach. A corrected output serves one
+prediction, and training with cases of the new setting serves the later
+patients there. A measurement in one patient says little about the next
+one, whereas measurements in many patients show how the new setting
+differs. The equation says nothing about a flow at the inlet that nobody
+has measured.</p>
 <p>The last row is of another kind than the others, because old data do
 not show how the new patients differ. They protect what the model
 already knew. Whether this protection is needed depends on the use of
@@ -938,15 +951,23 @@ weights, green parts are trained, and the ochre arrow shows where the
 information enters. <em>Try:</em> go through the five kinds and observe
 which of them leave the entire network grey. <em>Simplified:</em> a
 known quantity needs no training only if the network was trained with it
-as an input, real methods combine several kinds, and a measurement can
-also be used for training
-(<a class="lec self" href="#measurements-of-the-case">§3</a>).</p>
+as an input, real methods combine several kinds, a measurement can also
+be used for training
+(<a class="lec self" href="#measurements-of-the-case">§3</a>), and the
+equation can also correct a single prediction.</p>
 </div>
 <div class="take">
-<p>List the available information before choosing a method, and combine
-what is available. A measurement can be used without new training, and
-so can a known quantity that the model already receives as an input.
-Everything else acts through training.</p>
+<p>List the available information before choosing a method, combine what
+is available, and plan the test together with the method. A measurement
+can be used without new training, and so can a known quantity that the
+model already receives as an input. The equation, solved cases, and old
+cases act through training in this lecture. Two exceptions are treated
+elsewhere: an equation that corrects a single prediction (see
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>
+<a class="lec" href="../fm3-generative/index.html#the-equation-during-sampling" title="Generative models for flow fields, section 5">§5</a>),
+and a model that receives solved examples as an input (see
+<a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
+<a class="lec" href="../fm1-foundation-models/index.html#the-equation-behind-the-data" title="Pretraining on many physical systems, section 1">§1</a>).</p>
 </div>
 </section>
 <section id="a-missing-input" class="core">
@@ -1324,13 +1345,34 @@ the velocity measured in one plane gives the flow, and the same flow
 passes through every other plane. One plane then corrects the entire
 vessel, and with it a wrong assumption on the group of the patient.
 Suppose now that the vessel narrows from 4 to 3 mm further downstream.
-The measured plane is unchanged, but the wall shear stress in the
-narrowing is 0.99 Pa instead of 0.42 Pa.<span class="calc">A narrowing
-that the measured plane does not show | the same 6 mL/s pass through
-both places | from 4 to 3 mm: 0.418 × (4 ÷ 3)³ = 0.990 Pa, 2.4 times as
-much</span> The plane fixes the flow and says nothing about the shape
-elsewhere.</p>
+The measured plane is unchanged, but by the formula for a straight tube
+the wall shear stress in the narrowing is 0.99 Pa instead of 0.42
+Pa.<span class="calc">A narrowing that the measured plane does not show
+| the same 6 mL/s pass through both places | from 4 to 3 mm: 0.418 × (4
+÷ 3)³ = 0.990 Pa, 2.4 times as much</span> The formula holds only where
+the velocity profile has become a parabola again, far behind the change
+of radius. In a short narrowing the stress is usually higher still, so
+0.99 Pa shows the direction of the effect and not its exact size. The
+plane fixes the flow and says nothing about the shape elsewhere.</p>
 </div>
+<p>The example can be stated in general. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+be the complete state of a vessel, its shape and its flow, and let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H(x)</annotation></semantics></math>
+be what the instrument would show for it, here the velocity in one
+plane. The straight vessel and the narrowed one are two states with the
+same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H(x)</annotation></semantics></math>.
+A method that uses only the measured value has to treat them alike. The
+conservation of mass does not separate them, and neither does the
+complete equation, because both flows are possible. A second plane at
+the narrowing separates them, and so does an image of the shape. The
+training cases can only make one of the two more probable.
+<a class="lec" href="../fm3-generative/index.html" title="Foundation models for partial differential equations, Lecture 3">Lecture 3</a>
+<a class="lec" href="../fm3-generative/index.html#one-trained-model-for-many-questions" title="Generative models for flow fields, section 3">§3</a>
+uses the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+to steer a generative model by a measurement.</p>
 <p>An error that the plane does not show needs further information. A
 longer training on the same plane does not supply it. For the largest
 drop shape, <span class="claim" src="2609.20857v2#A4.SS1.p5">between 100
@@ -1588,10 +1630,10 @@ and the text accounts for an improvement of less than 1 dB.</p>
 known, a network can be trained on it without solved cases. This
 requires that the output contains the quantities in the equation, that
 the grid resolves them, and that the inputs of the new setting and the
-conditions at the wall and the inlet are known. Published tests on
-simple equations succeeded without a single solved case of the new
-setting. In two of them a network trained from scratch in the same way
-did worse.</p>
+conditions at the wall, the inlet, and the outlet are known or can be
+determined from measurements. Published tests on simple equations
+succeeded without a single solved case of the new setting. In two of
+them a network trained from scratch in the same way did worse.</p>
 </div>
 <p>The first lecture of the series on physics-informed networks
 (<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>)
@@ -1629,7 +1671,12 @@ Moreover, the method works only if
 is known for the new patients. A model that receives the radius alone
 can satisfy the balance for <em>any</em> gradient, and the equation does
 not reveal which one is right. The missing input of
-<a class="lec self" href="#a-missing-input">§2</a> is still missing.</p>
+<a class="lec self" href="#a-missing-input">§2</a> is still missing.
+Measurements of the velocity could supply it, because an unknown
+constant can be sought together with the field (see
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html#unknown-parameters" title="Physics-informed neural networks, section 3">§3</a>
+in the series on physics-informed networks).</p>
 </div>
 <p>A model whose only output is the wall shear stress cannot be tested
 in this way, because the velocity does not appear. For a straight tube
@@ -1654,11 +1701,34 @@ equation. Even the correct values on the coarse grid violate the
 equation. It is our inference that the same caution applies to flow
 images of a scanner, whose picture elements are often large compared
 with the layer of slow blood at the wall.</p>
+<p>A balance of forces on a whole piece of the vessel asks less of the
+grid, because it contains no second derivative (see
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html#forms-of-the-residual" title="Physics-informed neural networks, section 4">§4</a>
+in the series on physics-informed networks).</p>
+<div class="runex">
+<p>In steady flow through a straight vessel, the pressure difference
+between the two ends of a piece, times the cross-section, equals the
+friction on its wall. For 1 cm of the artery with 3 mm radius, both are
+0.105 mN. If the pressure at the outlet is taken only 1 Pa too low, the
+pressure pushes with 0.133 mN, and the balance is violated by 27%.<span
+class="calc">Forces on 1 cm of the artery with a radius of 3 mm |
+Pressure: 371 Pa/m × 0.01 m = 3.71 Pa, times the cross-section of 28.3
+mm² = 0.105 mN | Friction: 0.557 Pa × 2π × 3 mm × 10 mm = 0.105 mN |
+Outlet pressure 1 Pa too low: 4.71 Pa × 28.3 mm² = 0.133 mN, 27% more
+than the friction</span> The balance thus shows that pressures and
+friction do not fit together. It does not show which of them is wrong.
+The friction still requires the slope of the velocity at the wall, which
+a coarse grid resolves poorly. In a pulsating flow or a vessel of
+varying shape, the acceleration of the blood and the momentum that
+enters and leaves have to be added.</p>
+</div>
 <div class="take">
 <p>Before training on the equation, check three things: the output
-contains its variables, the grid resolves the solution, and every
-quantity in the equation and every condition at the wall and the inlet
-is known for the new cases.</p>
+contains its variables, the grid resolves the solution, and the
+quantities in the equation and the conditions at the wall, the inlet,
+and the outlet are known for the new cases or are determined by
+additional measurements.</p>
 </div>
 <h3 id="published-tests">Published tests</h3>
 <p>Four studies adapted a pretrained network that serves many inputs by
@@ -1981,94 +2051,58 @@ scratch</span><sup class="sn-ref"><a href="#note-36" title="Bhargav et al. 2026
 The good result of the second row therefore comes from the pretrained
 weights. The table rests on one selection of the training cases, and
 1,000 solved cases are far more than a hospital would simulate.</p>
-<p>For blood vessels, we found three studies with such a control in the
-papers that we hold. Two of them treat coronary arteries. Suk et
-al. pretrained a network on the shapes of 8,449 blood vessels and froze
-it. Its output then served as an additional input of a second network,
-which sorts the wall of 49 coronary arteries of patients into regions of
-low, middle, and high wall shear stress. The reference was a simulation.
-The control is the second network alone, so the pretrained model is the
-larger one, with <span class="claim" src="2508.19030v1#S5.p1">two
-networks of about a million weights
-each</span><label id="note-37" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.19030v1#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Suk et al. 2025, Section 5 Experiments</a></span></span>
-instead of one. Guessing would be right for a third of the points.</p>
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Input for the arteries of the
-patients</th>
-<th style="text-align: left;">Without pretraining</th>
-<th style="text-align: left;">With pretraining</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Shape and inflow</td>
-<td style="text-align: left;">42% correct</td>
-<td style="text-align: left;">46% correct</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">The same, and the local radius</td>
-<td style="text-align: left;">51% correct</td>
-<td style="text-align: left;">53% correct</td>
-</tr>
-</tbody>
-</table>
-<p>These are <span class="claim" src="2508.19030v1#S5.T2">the authors’
-values on arteries left out of the
-training</span><label id="note-38" for="sn-75" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Suk et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2508.19030v1#S5.T2" target="_blank" rel="noopener" title="Suk et al. 2025, Table 2">Table 2 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2508.19030v1#S5.SS2.p1" target="_blank" rel="noopener" title="Suk et al. 2025, Section 5.2 Fine-tuning">§5.2, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2508.19030v1#S5.SS2.SSSx1.p1" target="_blank" rel="noopener" title="Suk et al. 2025, Section 5.2 Fine-tuning, ‘Local artery radius as input’">§5.2, ¶1</a></span></span>.
-Pretraining raised the share of correct points by 4 percentage points, a
-difference that was <span class="claim"
-src="2508.19030v1#S5.SS2.p1">significant in the test of the
-authors</span><sup class="sn-ref"><a href="#note-38" title="Suk et al. 2025, Section 5.2 Fine-tuning">38b</a></sup>
-(p = 0.016). Giving the network the local radius helped more, and with
-it <span class="claim" src="2508.19030v1#S5.SS2.SSSx1.p1">the remaining
-advantage of 2 points was not
-significant</span><sup class="sn-ref"><a href="#note-38" title="Suk et al. 2025, Section 5.2 Fine-tuning, ‘Local artery radius as input’">38c</a></sup>
-(p = 0.166). The case is weaker than the one in
-<a class="lec self" href="#a-missing-input">§2</a>, because the radius
-follows from the shape and was no missing information. It still suggests
-testing better inputs before a longer pretraining. Even the best result
-is wrong for almost half of the points.</p>
-<p>Sun et al. pretrained on artificial coronary arteries, with
-simplified flow equations and without solved cases, and predicted later
-heart events from the shape of 634 narrowed arteries. The area under the
-ROC curve, where 0.5 means guessing and 1 is perfect, was <span
-class="claim" src="2512.03055v1#Sx2.SSx4.p1">0.72 with this pretraining
-and 0.68 from
-scratch</span><label id="note-39" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sun et al. 2025</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2512.03055v1#Sx2.SSx4.p1" target="_blank" rel="noopener" title="Sun et al. 2025, Learning from anatomically diverse synthetic data improves future cardiovascular events p…">unnumbered section 2.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2512.03055v1#Sx5.T1" target="_blank" rel="noopener" title="Sun et al. 2025, Table 1">Table 1 (unnumbered section 5)</a></span></span>.
-The value from scratch lies <span class="claim"
-src="2512.03055v1#Sx5.T1">inside the 95% interval of the pretrained
-network, 0.66 to
-0.78</span><sup class="sn-ref"><a href="#note-39" title="Sun et al. 2025, Table 1">39b</a></sup>.
-An interval for one network does not decide whether two networks tested
-on the same arteries differ, and we found no direct test of the
-difference. By two other measures the advantage was clearer.
+<p>The table helps to keep four questions apart that a single error
+mixes.</p>
+<ul>
+<li><strong>The unchanged model.</strong> Is any adaptation needed? Here
+it was. Before the fine-tuning, the error of the pretrained network was
+0.88 of the mean size of the coefficient, <span class="claim"
+src="2609.20814v1#S2.SS0.SSS0.Px6.p1">hardly better than predicting no
+lift at
+all</span><label id="note-37" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.20814v1#S2.SS0.SSS0.Px6.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px6.p1">Bhargav et al. 2026, Section 2 Experimental setup, ‘Zero-shot accuracy: the shift is real’</a></span></span>.</li>
+<li><strong>The value of the pretrained weights.</strong> The first and
+the third row answer this, 0.039 against 0.054, and for the frozen
+network the second and the fourth.</li>
+<li><strong>The price of the restriction.</strong> With a small trained
+part the error was 0.041 instead of 0.039, so the restriction cost
+little in this case.</li>
+<li><strong>The simple rival.</strong> No row shows whether a method of
+another kind would have been as good.</li>
+</ul>
+<p>The evaluation sheet in
 <a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
 <a class="lec" href="../fm1-foundation-models/index.html#embryos-aneurysms-and-coronary-arteries" title="Pretraining on many physical systems, section 7">§7</a>
-compares the measures and explains why the share of correct answers says
-little in this study.</p>
+adds what a complete report contains beside the errors: the inputs, the
+split, the reference, and the cost.</p>
+<p>For blood vessels, we found three studies with such a control in the
+papers that we hold. Two of them treat coronary arteries of
+patients<label id="note-38" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2508.19030" target="_blank" rel="noopener" data-title="GReAT: leveraging geometric artery data to improve wall shear stress assessment" data-authors="Julian Suk, Jolanda J. Wentzel, Patryk Rygiel, and 3 others">Suk et al. 2025</a>, <em>GReAT: leveraging geometric artery data to improve wall shear stress assessment</em></span></span><label id="note-39" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2512.03055" target="_blank" rel="noopener" data-title="Physics-informed self-supervised learning for predictive modeling of coronary artery digital twins" data-authors="Xiaowu Sun, Thabo Mahendiran, Ortal Senouf, and 7 others">Sun et al. 2025</a>, <em>Physics-informed self-supervised learning for predictive modeling of coronary artery digital twins</em></span></span>
+and are told in
+<a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
+<a class="lec" href="../fm1-foundation-models/index.html#embryos-aneurysms-and-coronary-arteries" title="Pretraining on many physical systems, section 7">§7</a>.
+In one of them, the local radius as an additional input <span
+class="claim" src="2508.19030v1#S5.T2">raised the share of correctly
+assigned points of the wall from 42 to 51% without any
+pretraining</span><label id="note-40" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2508.19030v1#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">Suk et al. 2025, Table 2</a></span></span>,
+whereas the pretraining alone raised it to 46%. Better inputs are
+therefore worth a test before a longer pretraining, as
+<a class="lec self" href="#a-missing-input">§2</a> suggests.</p>
 <p>The third study concerns the flow in an aneurysm, and it compares the
 time of training. Cruz-González et al. trained networks on the flow
 equations alone, each for one steady flow in an idealised aneurysm of
 the abdominal aorta. For seven velocities at the inlet, they compared
 networks trained <span class="claim"
 src="url_hal-science-hal-05504252v1-file-paper-aaa-steady-2025-pdf#p255">from
-scratch</span><label id="note-40" for="sn-80" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cruz-González et al. 2026</span>, <span class="pl">a</span> <a href="https://hal.science/hal-05504252v1/file/Paper_AAA_steady_2025.pdf" target="_blank" rel="noopener" title="Cruz-González et al. 2026, 5.1.4. Transfer Learning for Accelerating the Training Process">5.1.4. Transfer Learning for Accelerating the Training Process</a>; <span class="pl">b</span> <a href="https://hal.science/hal-05504252v1/file/Paper_AAA_steady_2025.pdf" target="_blank" rel="noopener" title="Cruz-González et al. 2026, 5. Results">5. Results</a>; <span class="pl">c</span> <a href="https://hal.science/hal-05504252v1/file/Paper_AAA_steady_2025.pdf" target="_blank" rel="noopener" title="Cruz-González et al. 2026, 5.2.2. DeepONets Vs PI-DeepONets">5.2.2. DeepONets Vs PI-DeepONets</a></span></span>
+scratch</span><label id="note-41" for="sn-78" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Cruz-González et al. 2026</span>, <span class="pl">a</span> <a href="https://hal.science/hal-05504252v1/file/Paper_AAA_steady_2025.pdf" target="_blank" rel="noopener" title="Cruz-González et al. 2026, 5.1.4. Transfer Learning for Accelerating the Training Process">5.1.4. Transfer Learning for Accelerating the Training Process</a>; <span class="pl">b</span> <a href="https://hal.science/hal-05504252v1/file/Paper_AAA_steady_2025.pdf" target="_blank" rel="noopener" title="Cruz-González et al. 2026, 5. Results">5. Results</a>; <span class="pl">c</span> <a href="https://hal.science/hal-05504252v1/file/Paper_AAA_steady_2025.pdf" target="_blank" rel="noopener" title="Cruz-González et al. 2026, 5.2.2. DeepONets Vs PI-DeepONets">5.2.2. DeepONets Vs PI-DeepONets</a></span></span>
 with networks that started from the weights for another velocity. <span
 class="claim"
 src="url_hal-science-hal-05504252v1-file-paper-aaa-steady-2025-pdf#p199">On
 one graphics card of the type NVIDIA RTX
-A6000</span><sup class="sn-ref"><a href="#note-40" title="Cruz-González et al. 2026, 5. Results">40b</a></sup>,
+A6000</span><sup class="sn-ref"><a href="#note-41" title="Cruz-González et al. 2026, 5. Results">41b</a></sup>,
 <span class="claim"
 src="url_hal-science-hal-05504252v1-file-paper-aaa-steady-2025-pdf#p257">the
 latter needed 6 to 7 hours instead of 10 to reach the same
-loss</span><sup class="sn-ref"><a href="#note-40" title="Cruz-González et al. 2026, 5.1.4. Transfer Learning for Accelerating the Training Process">40a</a></sup>,
+loss</span><sup class="sn-ref"><a href="#note-41" title="Cruz-González et al. 2026, 5.1.4. Transfer Learning for Accelerating the Training Process">41a</a></sup>,
 not counting the training of the network from which they started. Their
 velocity error was larger for the three lowest velocities, equal for the
 next, and smaller for the three highest, for example 1.0% against 0.9%
@@ -2076,7 +2110,7 @@ at the lowest and 3.0% against 3.6% at the highest. A classical solver
 needed <span class="claim"
 src="url_hal-science-hal-05504252v1-file-paper-aaa-steady-2025-pdf#p295">about
 3 minutes for such a
-flow</span><sup class="sn-ref"><a href="#note-40" title="Cruz-González et al. 2026, 5.2.2. DeepONets Vs PI-DeepONets">40c</a></sup>.
+flow</span><sup class="sn-ref"><a href="#note-41" title="Cruz-González et al. 2026, 5.2.2. DeepONets Vs PI-DeepONets">41c</a></sup>.
 The shape was the same in all cases, so the study shows that a nearby
 solution shortens the training, and nothing about other vessels.</p>
 <p>For aneurysms of brain arteries, whose shape differs between
@@ -2084,7 +2118,7 @@ patients, we found no such control. Garnier et al. pretrained a network
 on artificial aneurysms and <span class="claim"
 src="2512.09013v1#S1.p5">fine-tuned it on more than 40 simulated flows
 in 13 real
-ones</span><label id="note-41" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.09013v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Garnier et al. 2025, Section 1 Introduction</a></span></span>,
+ones</span><label id="note-42" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.09013v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Garnier et al. 2025, Section 1 Introduction</a></span></span>,
 without reporting a network trained from scratch on these cases. Sheng
 et al., in another study than the one of this name in
 <a class="lec" href="../fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">Lecture 1</a>
@@ -2094,7 +2128,7 @@ idealised, <span class="claim"
 src="url_ebi-ac-uk-europepmc-webservices-rest-article-med-41825291#p4">the
 relative error was 62% without adaptation and 37% after fine-tuning on
 all these shapes but
-one</span><label id="note-42" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ebi.ac.uk/europepmc/webservices/rest/article/MED/41825291?resultType=core&format=json" target="_blank" rel="noopener" title="paragraph p4">Sheng et al. 2026 (abstract), ¶4</a></span></span>.
+one</span><label id="note-43" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://ebi.ac.uk/europepmc/webservices/rest/article/MED/41825291?resultType=core&format=json" target="_blank" rel="noopener" title="paragraph p4">Sheng et al. 2026 (abstract), ¶4</a></span></span>.
 Only the abstract of this study was available to us. It gives neither
 the number of these shapes nor a control from scratch. The second study
 shows that fine-tuning helped a pretrained network, and neither shows
@@ -2123,12 +2157,12 @@ fine-tuning, in which all weights are trained, it lowered the error with
 three solved cases of the new region <span class="claim"
 src="2609.37565v1#S5.SS2.SSS0.Px3.p1">by 23%, and on average over all
 numbers of cases by
-13%</span><label id="note-43" for="sn-86" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hassan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.37565v1#S5.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Hassan et al. 2026, Section 5.2 Few-Shot Transfer, ‘Where the gain comes from’">§5.2 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.37565v1#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Hassan et al. 2026, Section 5.2 Few-Shot Transfer, ‘Zero-shot behavior’">§5.2 (paragraph heading 2), ¶1</a></span></span>.
+13%</span><label id="note-44" for="sn-84" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Hassan et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.37565v1#S5.SS2.SSS0.Px3.p1" target="_blank" rel="noopener" title="Hassan et al. 2026, Section 5.2 Few-Shot Transfer, ‘Where the gain comes from’">§5.2 (paragraph heading 3), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.37565v1#S5.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Hassan et al. 2026, Section 5.2 Few-Shot Transfer, ‘Zero-shot behavior’">§5.2 (paragraph heading 2), ¶1</a></span></span>.
 When the pretrained network stayed frozen and only a small head was
 trained, the gain was 12% with three cases and 2% on average. Without
 any case of the new region, <span class="claim"
 src="2609.37565v1#S5.SS2.SSS0.Px2.p1">the networks with this part were
-worse</span><sup class="sn-ref"><a href="#note-43" title="Hassan et al. 2026, Section 5.2 Few-Shot Transfer, ‘Zero-shot behavior’">43b</a></sup>,
+worse</span><sup class="sn-ref"><a href="#note-44" title="Hassan et al. 2026, Section 5.2 Few-Shot Transfer, ‘Zero-shot behavior’">44b</a></sup>,
 probably because the learned water level still belonged to the old
 region. The authors tested their own method on simulated floods.</p>
 <div class="take">
@@ -2151,21 +2185,21 @@ further.</p>
 <p>Musekamp et al. fine-tuned a network with 629 million weights on a
 few simulated flows <span class="claim" src="2608.11937v1#S5.p2">with
 and without
-friction</span><label id="note-44" for="sn-88" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Musekamp et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.11937v1#S5.p2" target="_blank" rel="noopener" title="Musekamp et al. 2026, Section 5 Experiments">§5, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.11937v1#S5.T1" target="_blank" rel="noopener" title="Musekamp et al. 2026, Table 1">Table 1 (§5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.11937v1#S5.SS1.p1" target="_blank" rel="noopener" title="Musekamp et al. 2026, Section 5.1 Main Results">§5.1, ¶1</a></span></span>,
+friction</span><label id="note-45" for="sn-86" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Musekamp et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2608.11937v1#S5.p2" target="_blank" rel="noopener" title="Musekamp et al. 2026, Section 5 Experiments">§5, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2608.11937v1#S5.T1" target="_blank" rel="noopener" title="Musekamp et al. 2026, Table 1">Table 1 (§5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2608.11937v1#S5.SS1.p1" target="_blank" rel="noopener" title="Musekamp et al. 2026, Section 5.1 Main Results">§5.1, ¶1</a></span></span>,
 continued these flows with it, and trained a network with 174,000
 weights on the result. On their hardware, <span class="claim"
 src="2608.11937v1#S5.T1">one step of the student took 22 ms instead of
 269 ms for 64 cases at
-once</span><sup class="sn-ref"><a href="#note-44" title="Musekamp et al. 2026, Table 1">44b</a></sup>,
+once</span><sup class="sn-ref"><a href="#note-45" title="Musekamp et al. 2026, Table 1">45b</a></sup>,
 and its error was equal to that of the teacher or smaller. The tasks
 were selected, however. <span class="claim"
 src="2608.11937v1#S5.p2">Only tasks were used on which the teacher was
 better than the small network trained directly on the few
-cases</span><sup class="sn-ref"><a href="#note-44" title="Musekamp et al. 2026, Section 5 Experiments">44a</a></sup>.
+cases</span><sup class="sn-ref"><a href="#note-45" title="Musekamp et al. 2026, Section 5 Experiments">45a</a></sup>.
 In some other settings the small network alone was already better than
 the pretrained one, and the authors recommend distillation <span
 class="claim" src="2608.11937v1#S5.SS1.p1">only after a test on held-out
-cases</span><sup class="sn-ref"><a href="#note-44" title="Musekamp et al. 2026, Section 5.1 Main Results">44c</a></sup>.
+cases</span><sup class="sn-ref"><a href="#note-45" title="Musekamp et al. 2026, Section 5.1 Main Results">45c</a></sup>.
 The times compare two networks. They do not compare a network with a
 solver.</p>
 <p>A student learns what the teacher does, including its errors. Outside
@@ -2206,7 +2240,7 @@ src="2106.09685v2#S4.SS1.p2"><math display="inline" xmlns="http://www.w3.org/199
 is random and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐁</mi><annotation encoding="application/x-tex">\mathbf B</annotation></semantics></math>
 is
-zero</span><label id="note-45" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Hu et al. 2021a, Section 4.1 Low-Rank-Parametrized Update Matrices</a></span></span>.
+zero</span><label id="note-46" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Hu et al. 2021a, Section 4.1 Low-Rank-Parametrized Update Matrices</a></span></span>.
 The adapted network therefore begins as the pretrained one. If both were
 zero, neither would ever change. The gradient with respect to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐁</mi><annotation encoding="application/x-tex">\mathbf B</annotation></semantics></math>
@@ -2225,9 +2259,22 @@ a gradient in the first step.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐁</mi><mi>𝐀</mi></mrow><annotation encoding="application/x-tex">\mathbf B\mathbf A</annotation></semantics></math>
 can be added to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mn>0</mn></msub><annotation encoding="application/x-tex">W_0</annotation></semantics></math>,
-so that the network is as fast as before. If the corrections of several
-groups are to be kept, they are stored separately, and the right one is
-chosen for each case.</p>
+so that the network is <span class="claim"
+src="2106.09685v2#S4.SS1.p4">as fast as
+before</span><label id="note-47" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2106.09685v2#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Hu et al. 2021a, Section 4.1 Low-Rank-Parametrized Update Matrices</a></span></span>.
+If the corrections of several groups are to be kept, they are stored
+separately, and the right one is chosen for each case.</p>
+<p>The training itself becomes cheaper too, but by less than the number
+of weights suggests. In the study of Zhang et al., LoRA trained 1.4% of
+the weights and needed, for the flows that start from random fields,
+<span class="claim" src="2509.23173v2#S4.T2">15.9 GB of memory, against
+25.3 GB for full
+fine-tuning</span><sup class="sn-ref"><a href="#note-35" title="Zhang et al. 2025c, Table 2">35a</a></sup>,
+which is 63%.<span class="calc">Memory in the training, LoRA against
+full fine-tuning | 15.85 GB ÷ 25.27 GB = 0.63</span> Fewer gradients and
+less information for the optimiser have to be stored, whereas the
+intermediate results of the frozen layers are still needed to calculate
+the gradients.</p>
 <p>The restriction to a low rank assumes that the necessary change is
 simple. Whether it is depends on the task. A change of physics may alter
 many independent directions of a matrix, and then a small
@@ -2237,9 +2284,13 @@ error of LoRA. They examined the changes that full fine-tuning had made
 for the flow at Mach 1, and <span class="claim"
 src="2509.23173v2#A3.SS9.SSS0.Px1.p1">by their criterion, nearly every
 block of the network needed at least 240 of 256
-directions</span><label id="note-46" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.23173v2#A3.SS9.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A3.SS9.SSS0.Px1.p1">Zhang et al. 2025c, C.9 Spectral Diagnostics of Δ ​ W Delta W after Full-Rank Fine-Tuning, ’Diagnostics at M…</a></span></span>.
+directions</span><label id="note-48" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2509.23173v2#A3.SS9.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A3.SS9.SSS0.Px1.p1">Zhang et al. 2025c, C.9 Spectral Diagnostics of Δ ​ W Delta W after Full-Rank Fine-Tuning, ’Diagnostics at M…</a></span></span>.
 The flow at Mach 0.1 gave a similar picture, and for the turbulent flow
-we found no such examination.</p>
+we found no such examination. The count describes the change that full
+fine-tuning made. It does not prove that no smaller change would be as
+good: at Mach 1, the authors’ own added layers, which are small
+nonlinear networks and no low-rank corrections, reached the error of
+full fine-tuning with 1.9% of the weights.</p>
 <div class="take">
 <p>A low-rank correction starts exactly at the pretrained network and
 trains few numbers. It can represent only simple changes, and only an
@@ -2278,17 +2329,17 @@ whereas for a magnetised fluid it had hardly changed. The first number
 needs a comment. <span class="claim"
 src="2610.40857v1#S3.SS0.SSS0.Px2.p1">The large ratios arose because the
 errors had been close to zero
-before</span><label id="note-47" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mian et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.40857v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Mian et al. 2026, Section 3 Catastrophic Forgetting &amp;amp; Replay, ’Catastrophic forgetting is rapid and dataset…">§3 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.40857v1#A1.p1" target="_blank" rel="noopener" title="Mian et al. 2026, Appendix A Limitations">Appendix 1, ¶1</a></span></span>.
+before</span><label id="note-49" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mian et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2610.40857v1#S3.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="Mian et al. 2026, Section 3 Catastrophic Forgetting &amp;amp; Replay, ’Catastrophic forgetting is rapid and dataset…">§3 (paragraph heading 2), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2610.40857v1#A1.p1" target="_blank" rel="noopener" title="Mian et al. 2026, Appendix A Limitations">Appendix 1, ¶1</a></span></span>.
 In absolute terms <span class="claim"
 src="2610.40857v1#S3.SS0.SSS0.Px2.p1">another task lost most, sound
 waves in a
-maze</span><sup class="sn-ref"><a href="#note-47" title="Mian et al. 2026, Section 3 Catastrophic Forgetting &amp;amp; Replay, ’Catastrophic forgetting is rapid and dataset…">47a</a></sup>.
+maze</span><sup class="sn-ref"><a href="#note-49" title="Mian et al. 2026, Section 3 Catastrophic Forgetting &amp;amp; Replay, ’Catastrophic forgetting is rapid and dataset…">49a</a></sup>.
 The same study adapted the network to <em>measured</em> velocities of
 the same flow and examined how old cases protect it. The authors
 describe <span class="claim" src="2610.40857v1#A1.p1">one network, one
 kind of flow, and one run for each setting, and they cannot say how far
 the findings carry
-over</span><sup class="sn-ref"><a href="#note-47" title="Mian et al. 2026, Appendix A Limitations">47b</a></sup>.</p>
+over</span><sup class="sn-ref"><a href="#note-49" title="Mian et al. 2026, Appendix A Limitations">49b</a></sup>.</p>
 <div class="take">
 <p>Keep a fixed set of test cases for every earlier setting and repeat
 it after each training. Report absolute errors, because ratios can
@@ -2319,14 +2370,18 @@ data-def="Mixing stored cases of earlier tasks into the training on a new one, t
 tabindex="0"><em>replay</em></span> or rehearsal.</p>
 <div class="runex">
 <p>In the example, replay gives the weight a place between −1 and −3.
-With a share of 10% old cases, the error of the second group is 3% and
-that of the first 28%. With a share of 50%, both are about 17%.<span
-class="calc">Share of old cases in the training and the errors | 10%:
-weight −1.2, error 28.5% in the first group and 3.3% in the second |
-25%: weight −1.5, error 24.4% in the first group and 8.4% in the second
-| 50%: weight −2.0, error 17.0% in the first group and 17.6% in the
-second</span> Replay moves the error between the groups, and cannot
-remove it, because one weight cannot serve both.</p>
+The numbers hold if the squared differences of the logarithms are
+minimised, as in <a class="lec self" href="#a-missing-input">§2</a>, and
+if both groups contain the same radii. The errors are then calculated
+from the stresses themselves. With a share of 10% old cases, the error
+of the second group is 3% and that of the first 28%. With a share of
+50%, both are about 17%.<span class="calc">Share of old cases in the
+training and the errors | 10%: weight −1.2, error 28.5% in the first
+group and 3.3% in the second | 25%: weight −1.5, error 24.4% in the
+first group and 8.4% in the second | 50%: weight −2.0, error 17.0% in
+the first group and 17.6% in the second</span> Replay moves the error
+between the groups, and cannot remove it, because one weight cannot
+serve both.</p>
 </div>
 <p>A network with many weights is in a better position. If its inputs
 distinguish the settings, it can serve both, and the old cases then show
@@ -2335,7 +2390,7 @@ learned the simulated flow and then the measured one. Without old cases,
 the error on the simulated flow rose from 0.045 to 0.377. <span
 class="claim" src="2610.40857v1#S3.SS0.SSS0.Px4.p1">With 1% of old cases
 in the training it stayed below
-0.13</span><label id="note-48" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.40857v1#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p1">Mian et al. 2026, Section 3 Catastrophic Forgetting &amp; Replay, ‘Sim replay provides an efficient remedy’</a></span></span>.
+0.13</span><label id="note-50" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.40857v1#S3.SS0.SSS0.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px4.p1">Mian et al. 2026, Section 3 Catastrophic Forgetting &amp; Replay, ‘Sim replay provides an efficient remedy’</a></span></span>.
 This is a strong effect of a small share, and it concerns the flow that
 was simulated just before, not the tasks of the original
 pretraining.</p>
@@ -2344,7 +2399,7 @@ pretraining.</p>
 old simulations stayed in the training. Before the adaptation, the error
 of the main velocity component on one of the old openings was <span
 class="claim" src="2609.20857v2#A4.T5">about
-12%</span><label id="note-49" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.20857v2#A4.T5" target="_blank" rel="noopener" title="paragraph A4.T5">Hoffmann et al. 2026, Table 5</a></span></span>.
+12%</span><label id="note-51" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.20857v2#A4.T5" target="_blank" rel="noopener" title="paragraph A4.T5">Hoffmann et al. 2026, Table 5</a></span></span>.
 After it, <span class="claim" src="2609.20857v2#A4.SS1.p5">the error was
 20 to 23% with the old simulations and 62 to 73% without
 them</span><sup class="sn-ref"><a href="#note-8" title="Hoffmann et al. 2026, D.1 Additional training and adaptation runs">8a</a></sup>.
@@ -2354,7 +2409,7 @@ They also influenced the new openings at places away from the plane.
 error there was 132% without them and 78% with
 them</span><sup class="sn-ref"><a href="#note-8" title="Hoffmann et al. 2026, D.1 Additional training and adaptation runs">8a</a></sup>.
 For the largest drop shape it was 53% and 51%, almost the
-same<label id="note-50" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.20857" target="_blank" rel="noopener" data-title="Reconstruction of 4D Mitral Regurgitation Hemodynamics from Sparse Planar Data using Deep Operator Networks with Test-Time Adaptation" data-authors="Jakob Marcel Hoffmann, Yosuke Hasegawa, Alexander Stroh">Hoffmann et al. 2026</a>, <em>Reconstruction of 4D Mitral Regurgitation Hemodynamics from Sparse Planar Data using Deep Operator Networks with Test-Time Adaptation</em></span></span>.
+same<label id="note-52" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.20857" target="_blank" rel="noopener" data-title="Reconstruction of 4D Mitral Regurgitation Hemodynamics from Sparse Planar Data using Deep Operator Networks with Test-Time Adaptation" data-authors="Jakob Marcel Hoffmann, Yosuke Hasegawa, Alexander Stroh">Hoffmann et al. 2026</a>, <em>Reconstruction of 4D Mitral Regurgitation Hemodynamics from Sparse Planar Data using Deep Operator Networks with Test-Time Adaptation</em></span></span>.
 In one of two cases, old simulations therefore prevented a much larger
 error where the new measurement gave no information.</p>
 <p>Replay requires that the old cases may be stored and passed on. For
@@ -2373,7 +2428,7 @@ network can be trained on both together. Rautela et al. compared the two
 orders for four laboratory flows, <span class="claim"
 src="2610.01974v2#S4.p1">around a cylinder, a controlled cylinder, a
 body that moves with the flow, and a
-foil</span><label id="note-51" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.01974v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Rautela et al. 2026a, Section 4 Experimental Setup</a></span></span>,
+foil</span><label id="note-53" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.01974v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Rautela et al. 2026a, Section 4 Experimental Setup</a></span></span>,
 with networks trained from scratch and two sizes of network, which gives
 eight comparisons. The old setting is a simulation and the new one a
 laboratory measurement of the same kind of flow.</p>
@@ -2383,11 +2438,11 @@ in all eight. The other ways were simulation only, experiment only, and
 one after the other. <span class="claim"
 src="2610.01974v2#S5.SS1.p1">Joint training had an error 39 to 58% below
 that of the best of
-them</span><label id="note-52" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.01974v2#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Rautela et al. 2026a, Section 5.1 Joint training gives the best balanced dual-domain performance</a></span></span>.</li>
+them</span><label id="note-54" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.01974v2#S5.SS1.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.p1">Rautela et al. 2026a, Section 5.1 Joint training gives the best balanced dual-domain performance</a></span></span>.</li>
 <li><em>Judged on the measured flows alone</em>, <span class="claim"
 src="2610.01974v2#S5.SS2.p2">first simulation and then experiment was
 best in six of the
-eight</span><label id="note-53" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.01974v2#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Rautela et al. 2026a, Section 5.2 Sequential fine-tuning specializes to experiment and forgets simulation</a></span></span>.</li>
+eight</span><label id="note-55" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.01974v2#S5.SS2.p2" target="_blank" rel="noopener" title="paragraph S5.SS2.p2">Rautela et al. 2026a, Section 5.2 Sequential fine-tuning specializes to experiment and forgets simulation</a></span></span>.</li>
 </ul>
 <p>Both sizes of network agree for every flow, so the second result
 holds for three of the four flows, which could also be chance.</p>
@@ -2395,7 +2450,7 @@ holds for three of the four flows, which could also be chance.</p>
 the network to them, and it forgets the simulation: <span class="claim"
 src="2610.01974v2#S5.SS2.p1">its error there was 2.5 to 7 times as large
 as that of a network trained on the simulation
-only</span><label id="note-54" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.01974v2#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Rautela et al. 2026a, Section 5.2 Sequential fine-tuning specializes to experiment and forgets simulation</a></span></span>.
+only</span><label id="note-56" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2610.01974v2#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Rautela et al. 2026a, Section 5.2 Sequential fine-tuning specializes to experiment and forgets simulation</a></span></span>.
 Which order is better depends on where the model will be used.</p>
 <div class="take">
 <p>Train on old and new cases together if one model has to serve both
@@ -2423,7 +2478,7 @@ brain. The wall shear stress in it is difficult to measure in a patient.
 Elhadidy et al. study whether it can be inferred from the passage of a
 contrast agent, which <span class="claim"
 src="2603.20410v2#S4.p8">computed tomography could
-show</span><label id="note-55" for="sn-106" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Elhadidy et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.20410v2#S4.p8" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 4 Discussion">§4, ¶8</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.20410v2#S2.SS2.SSS3.p1" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 2.2 Dataset, ‘2.2.3 Automated Pipeline’">§2.2.3, ¶1</a></span></span>.
+show</span><label id="note-57" for="sn-106" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Elhadidy et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.20410v2#S4.p8" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 4 Discussion">§4, ¶8</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.20410v2#S2.SS2.SSS3.p1" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 2.2 Dataset, ‘2.2.3 Automated Pipeline’">§2.2.3, ¶1</a></span></span>.
 Their network is a Fourier neural operator (see
 <a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
 <a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#the-fourier-layer" title="Neural operators, section 2">§2</a>
@@ -2431,7 +2486,7 @@ in the series on physics-informed networks). Its input is <span
 class="claim" src="2603.20410v2#S2.SS2.SSS3.p1">five images of the
 concentration in a plane of the aneurysm, and its output is a map of the
 time-averaged wall shear
-stress</span><sup class="sn-ref"><a href="#note-55" title="Elhadidy et al. 2026b, Section 2.2 Dataset, ‘2.2.3 Automated Pipeline’">55b</a></sup>.</p>
+stress</span><sup class="sn-ref"><a href="#note-57" title="Elhadidy et al. 2026b, Section 2.2 Dataset, ‘2.2.3 Automated Pipeline’">57b</a></sup>.</p>
 <p>All images come from simulations. The aneurysms are idealised shapes
 with three varied dimensions, and the study has no patients. The 230
 simulations form four groups:</p>
@@ -2439,12 +2494,12 @@ simulations form four groups:</p>
 <li><strong>Group A</strong>, the first training: <span class="claim"
 src="2603.20410v2#S2.SS2.SSS1.p1">200 simulations, from 40 shapes with
 five inflows
-each</span><label id="note-56" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S2.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p1">Elhadidy et al. 2026b, Section 2.2 Dataset, ‘2.2.1 Overview’</a></span></span></li>
+each</span><label id="note-58" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S2.SS2.SSS1.p1" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p1">Elhadidy et al. 2026b, Section 2.2 Dataset, ‘2.2.1 Overview’</a></span></span></li>
 <li><strong>Groups B, C, and D</strong>, the new settings: ten
 simulations each, with ten shapes and one inflow. <span class="claim"
 src="2603.20410v2#S2.SS2.SSS1.p2">Shapes and inflows lie outside the
 range of group A and of each
-other</span><label id="note-57" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S2.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p2">Elhadidy et al. 2026b, Section 2.2 Dataset, ‘2.2.1 Overview’</a></span></span></li>
+other</span><label id="note-59" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S2.SS2.SSS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.SSS1.p2">Elhadidy et al. 2026b, Section 2.2 Dataset, ‘2.2.1 Overview’</a></span></span></li>
 </ul>
 <p>In each new group, eight simulations were used for training and two
 for testing. The groups arrived one after the other, and every method
@@ -2460,8 +2515,11 @@ score makes large errors look small. A score of 0.91 is an error of
 about 16%, and a score of 0.66 one of about 68%.<span class="calc">From
 score to relative error | score = e^(−3 × error ÷ 5), so error = −(5 ÷
 3) × ln(score) | scores 0.985, 0.910, 0.663, 0.192 | errors about 2.5%,
-16%, 68%, 275%</span> Our conversions are approximate, because the
-published scores are averages over ten runs.</p>
+16%, 68%, 275%</span> The published scores are averages over ten runs,
+and our conversions give the error that corresponds to the average
+score. The average error of the runs is at least as large, because the
+score falls more and more slowly as the error grows. Where the runs
+differ much, it can be clearly larger.</p>
 <div class="take">
 <p>The new settings of this study are simulated and consist of eight
 training cases each. Convert the score into an error before judging
@@ -2473,15 +2531,15 @@ prevented it</h3>
 methods on each new group and lost the earlier ones. <span class="claim"
 src="2603.20410v2#S3.SS2.p2">After group B, the score on group A had
 fallen from 0.985 to
-0.663</span><label id="note-58" for="sn-110" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Elhadidy et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.20410v2#S3.SS2.p2" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 3.2 Stage 2: Fine-Tuning on Task B">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.20410v2#S3.T2" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Table 2">Table 2 (§3)</a></span></span>.
+0.663</span><label id="note-60" for="sn-110" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Elhadidy et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.20410v2#S3.SS2.p2" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 3.2 Stage 2: Fine-Tuning on Task B">§3.2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.20410v2#S3.T2" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Table 2">Table 2 (§3)</a></span></span>.
 After the last group, the scores for A, B, C, and D were <span
 class="claim" src="2603.20410v2#S3.T2">0.572, 0.265, 0.192, and
-0.864</span><sup class="sn-ref"><a href="#note-58" title="Elhadidy et al. 2026b, Table 2">58b</a></sup>.
-For group C this means an error of about 275%, far worse than a
-prediction of zero everywhere, whose error is 100%.<span
-class="calc">Errors after the last group, trained one after the other |
-scores 0.572, 0.265, 0.192, 0.864 | errors about 93%, 221%, 275%,
-24%</span></p>
+0.864</span><sup class="sn-ref"><a href="#note-60" title="Elhadidy et al. 2026b, Table 2">60b</a></sup>.
+For group C the score corresponds to an error of about 275%, and the
+average error is at least as large. This is far worse than a prediction
+of zero everywhere, whose error is 100%.<span class="calc">Errors after
+the last group, trained one after the other | scores 0.572, 0.265,
+0.192, 0.864 | errors about 93%, 221%, 275%, 24%</span></p>
 <p>The authors compared ten ways of training. Four of them show the
 pattern.</p>
 <div id="fig-forgetting" class="figure" data-widget="forgetting">
@@ -2492,19 +2550,19 @@ one more group, and a column follows one group through time. A score of
 other, read the column of group A downwards, and compare it with the
 other methods. <em>Simplified:</em> the numbers are the authors’
 averages over ten runs with two test cases for each new group and run,
-and the errors below the table are our approximate conversions. Of the
-two versions of replay in the study, the one with the higher average is
-shown.</p>
+and the errors below the table are our conversions of these averages,
+which are lower bounds of the average errors. Of the two versions of
+replay in the study, the one with the higher average is shown.</p>
 </div>
 <ul>
 <li><strong>Penalty on changes.</strong> The method EWC makes it costly
 to change those weights that were important for earlier groups. It lost
 less, and <span class="claim" src="2603.20410v2#S3.SS4.p1">it learned
 the last group least well of all ten
-methods</span><label id="note-59" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Elhadidy et al. 2026b, Section 3.4 Stage 4: Fine-Tuning on Task D</a></span></span>.</li>
+methods</span><label id="note-61" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S3.SS4.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.p1">Elhadidy et al. 2026b, Section 3.4 Stage 4: Fine-Tuning on Task D</a></span></span>.</li>
 <li><strong>Replay.</strong> <span class="claim"
 src="2603.20410v2#S2.SS4.SSS4.p3">A store of up to 18 old
-simulations</span><label id="note-60" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S2.SS4.SSS4.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS4.p3">Elhadidy et al. 2026b, Section 2.4 Continual Learning (CL) Algorithms, ‘2.4.4 Replay-Based’</a></span></span>
+simulations</span><label id="note-62" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S2.SS4.SSS4.p3" target="_blank" rel="noopener" title="paragraph S2.SS4.SSS4.p3">Elhadidy et al. 2026b, Section 2.4 Continual Learning (CL) Algorithms, ‘2.4.4 Replay-Based’</a></span></span>
 was mixed into the training. This is no small share, because each new
 group supplies only eight. The last group was learned as well as without
 protection, with a score of 0.860, and the losses were much smaller. The
@@ -2512,12 +2570,12 @@ error on group A still rose from about 2.5% to 29%.</li>
 <li><strong>An added layer for each group.</strong> The authors’ own
 method keeps the network of group A frozen and <span class="claim"
 src="2603.20410v2#S2.SS5.p4">trains one additional layer for each new
-group</span><label id="note-61" for="sn-114" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Elhadidy et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.20410v2#S2.SS5.p4" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 2.5 Single-Layer Extension with Fourier Neural Operator (SLE-FNO)">§2.5, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.20410v2#S2.SS5.p8" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 2.5 Single-Layer Extension with Fourier Neural Operator (SLE-FNO)">§2.5, ¶8</a></span></span>,
+group</span><label id="note-63" for="sn-114" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Elhadidy et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.20410v2#S2.SS5.p4" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 2.5 Single-Layer Extension with Fourier Neural Operator (SLE-FNO)">§2.5, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.20410v2#S2.SS5.p8" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 2.5 Single-Layer Extension with Fourier Neural Operator (SLE-FNO)">§2.5, ¶8</a></span></span>,
 which adds <span class="claim" src="2603.20410v2#S2.SS5.p8">1.5 to 4.4%
 to the number of
-weights</span><sup class="sn-ref"><a href="#note-61" title="Elhadidy et al. 2026b, Section 2.5 Single-Layer Extension with Fourier Neural Operator (SLE-FNO)">61b</a></sup>.
+weights</span><sup class="sn-ref"><a href="#note-63" title="Elhadidy et al. 2026b, Section 2.5 Single-Layer Extension with Fourier Neural Operator (SLE-FNO)">63b</a></sup>.
 Nothing is lost by
-construction<label id="note-62" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.20410" target="_blank" rel="noopener" data-title="SLE-FNO: Single-Layer Extensions for Task-Agnostic Continual Learning in Fourier Neural Operators" data-authors="Mahmoud Elhadidy, Roshan M. D&#x27;Souza, Amirhossein Arzani">Elhadidy et al. 2026b</a>, <em>SLE-FNO: Single-Layer Extensions for Task-Agnostic Continual Learning in Fourier Neural Operators</em></span></span>.</li>
+construction<label id="note-64" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.20410" target="_blank" rel="noopener" data-title="SLE-FNO: Single-Layer Extensions for Task-Agnostic Continual Learning in Fourier Neural Operators" data-authors="Mahmoud Elhadidy, Roshan M. D&#x27;Souza, Amirhossein Arzani">Elhadidy et al. 2026b</a>, <em>SLE-FNO: Single-Layer Extensions for Task-Agnostic Continual Learning in Fourier Neural Operators</em></span></span>.</li>
 </ul>
 <p>The protection by a frozen network had a price. For group D the score
 was 0.830, against 0.864 without protection. In terms of the error, this
@@ -2528,7 +2586,7 @@ cases: scores 0.841, 0.854, 0.740, 0.860 | errors about 29%, 26%, 50%,
 25%</span> The average over all groups was 0.876 for the authors’
 method, <span class="claim" src="2603.20410v2#S3.SS4.p2">0.875 for LoRA,
 and 0.872 for a third method with a frozen
-network</span><label id="note-63" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Elhadidy et al. 2026b, Section 3.4 Stage 4: Fine-Tuning on Task D</a></span></span>.
+network</span><label id="note-65" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S3.SS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS4.p2">Elhadidy et al. 2026b, Section 3.4 Stage 4: Fine-Tuning on Task D</a></span></span>.
 These differences are far smaller than the scatter between runs, so the
 study does not show that one of the three is better.</p>
 <div class="take">
@@ -2542,39 +2600,39 @@ patient belong to?</h3>
 <p>The added layers require a decision for each new case. In the main
 comparison, <span class="claim" src="2603.20410v2#S2.SS8.p5">the group
 is assumed to be
-known</span><label id="note-64" for="sn-118" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Elhadidy et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.20410v2#S2.SS8.p5" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 2.8 SLE-FNO Routing">§2.8, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.20410v2#A1.SS4.p1" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, A.4 KPCA-Based Classification: Cross-Validation Results">Appendix 1.4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.20410v2#A1.SS6.p2" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, A.6 End-to-End Inference">Appendix 1.6, ¶2</a></span></span>.
+known</span><label id="note-66" for="sn-118" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Elhadidy et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.20410v2#S2.SS8.p5" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, Section 2.8 SLE-FNO Routing">§2.8, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.20410v2#A1.SS4.p1" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, A.4 KPCA-Based Classification: Cross-Validation Results">Appendix 1.4, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.20410v2#A1.SS6.p2" target="_blank" rel="noopener" title="Elhadidy et al. 2026b, A.6 End-to-End Inference">Appendix 1.6, ¶2</a></span></span>.
 In practice the group of a new patient is not known. The authors
 therefore also tested a classifier that compares the images of a new
 case with those of each group. <span class="claim"
 src="2603.20410v2#A1.SS4.p1">It was right in 456 of 460
-tests</span><sup class="sn-ref"><a href="#note-64" title="Elhadidy et al. 2026b, A.4 KPCA-Based Classification: Cross-Validation Results">64b</a></sup>,
+tests</span><sup class="sn-ref"><a href="#note-66" title="Elhadidy et al. 2026b, A.4 KPCA-Based Classification: Cross-Validation Results">66b</a></sup>,
 which sounds excellent. However, 400 of these tests were cases of group
 A. All four errors concerned group D, where <span class="claim"
 src="2603.20410v2#A1.SS6.p2">only 80% were assigned
-correctly</span><sup class="sn-ref"><a href="#note-64" title="Elhadidy et al. 2026b, A.6 End-to-End Inference">64c</a></sup>.<span
+correctly</span><sup class="sn-ref"><a href="#note-66" title="Elhadidy et al. 2026b, A.6 End-to-End Inference">66c</a></sup>.<span
 class="calc">Correct choices in 460 tests | four wrong ones: 456 ÷ 460 =
 99.1% | all four in group D, with 2 test cases in each of 10 runs: 16 ÷
 20 = 80%</span> These 20 tests are based on at most ten different
 simulations, because the group contains no more. The four wrongly
 assigned cases were all taken for group A and therefore predicted by the
 unchanged first network. The score of group D fell from 0.830 to
-0.778<sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>.</p>
+0.778<sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>.</p>
 <p>Another wrong choice, which did not occur in these tests, would do
 more harm than no adaptation. In a separate test without the classifier,
 the layer trained for group C gave group D a score of <span
 class="claim" src="2603.20410v2#A1.T5">0.014, whereas the unchanged
 first network reached
-0.513</span><label id="note-65" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#A1.T5" target="_blank" rel="noopener" title="paragraph A1.T5">Elhadidy et al. 2026b, Table 5</a></span></span>.
-The first of these scores means an error of about 710%. The second still
-means about 111%, and on groups B and C the unchanged network had errors
-of about 108% and 198%.<span class="calc">Errors on the new groups
-without a suitable added layer | unchanged first network on B, C, and D:
-scores 0.522, 0.304, 0.513 | errors about 108%, 198%, 111% | layer of
-group C on group D: score 0.014, error about 710%</span> By this measure
-it was no better than a prediction of zero on any new group, although
-the authors call its output <span class="claim"
-src="2603.20410v2#A1.SS6.p2">a reasonable
-prediction</span><sup class="sn-ref"><a href="#note-64" title="Elhadidy et al. 2026b, A.6 End-to-End Inference">64c</a></sup>.
+0.513</span><label id="note-67" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#A1.T5" target="_blank" rel="noopener" title="paragraph A1.T5">Elhadidy et al. 2026b, Table 5</a></span></span>.
+The first of these scores corresponds to an error of about 710%. The
+second still corresponds to about 111%, and on groups B and C the
+unchanged network had errors of about 108% and 198%.<span
+class="calc">Errors on the new groups without a suitable added layer |
+unchanged first network on B, C, and D: scores 0.522, 0.304, 0.513 |
+errors about 108%, 198%, 111% | layer of group C on group D: score
+0.014, error about 710%</span> By this measure it was no better than a
+prediction of zero on any new group, although the authors call its
+output <span class="claim" src="2603.20410v2#A1.SS6.p2">a reasonable
+prediction</span><sup class="sn-ref"><a href="#note-66" title="Elhadidy et al. 2026b, A.6 End-to-End Inference">66c</a></sup>.
 An added layer is valid for its group only, and its output does not show
 that it was used for another one. How an unfamiliar input can be
 recognised, also in this study, is described in
@@ -2607,13 +2665,13 @@ available.</li>
 <li><strong>Nothing was measured.</strong> The authors state that the
 study is <span class="claim" src="2603.20410v2#S4.p10">restricted to
 idealised shapes and simulated data without
-noise</span><label id="note-66" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S4.p10" target="_blank" rel="noopener" title="paragraph S4.p10">Elhadidy et al. 2026b, Section 4 Discussion</a></span></span>.
+noise</span><label id="note-68" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S4.p10" target="_blank" rel="noopener" title="paragraph S4.p10">Elhadidy et al. 2026b, Section 4 Discussion</a></span></span>.
 It contains no patient and no image of a scanner.</li>
 <li><strong>The test is small, and its preparation is not fully
 described.</strong> Each run tests two cases of a new group. The
 settings of each method were chosen by <span class="claim"
 src="2603.20410v2#A1.SS1.p2">their results in a
-validation</span><label id="note-67" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#A1.SS1.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.p2">Elhadidy et al. 2026b, A.1 Hyperparameter Tuning Protocol</a></span></span>,
+validation</span><label id="note-69" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#A1.SS1.p2" target="_blank" rel="noopener" title="paragraph A1.SS1.p2">Elhadidy et al. 2026b, A.1 Hyperparameter Tuning Protocol</a></span></span>,
 but the paper does not say which cases were used for it. It does not say
 either whether the five simulations of one shape of group A were kept on
 one side of the split between training and test.</li>
@@ -2621,7 +2679,7 @@ one side of the split between training and test.</li>
 <p>A map of the wall shear stress is, moreover, not yet a statement
 about risk. <span class="claim" src="2505.14695v1#p25">Both high and low
 values have been associated with the growth and rupture of
-aneurysms</span><label id="note-68" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.14695v1#p25" target="_blank" rel="noopener" title="paragraph p25">Bozorgpour and Kim 2025, 3.1. Wall Shear Stress (WSS)</a></span></span>,
+aneurysms</span><label id="note-70" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.14695v1#p25" target="_blank" rel="noopener" title="paragraph p25">Bozorgpour and Kim 2025, 3.1. Wall Shear Stress (WSS)</a></span></span>,
 and this lecture takes no side. If a network in medical use is adapted
 again and again, the changes also have to be planned and approved, which
 is discussed in
@@ -2640,7 +2698,7 @@ and what happens with patients, has not been tested in it.</p>
 <p><strong>In short.</strong> The information that a new setting
 supplies decides how a trained model is adapted. A known quantity
 belongs in the input, a measurement corrects the case at hand, and the
-equation, solved cases, and old cases act through training. Each
+equation, solved cases, and old cases act mainly through training. Each
 training on new cases needs a test on the old ones, and each claim for
 pretraining needs a network trained from scratch beside it.</p>
 </div>
@@ -2660,8 +2718,9 @@ opening it became worse. A wrong direction of the jet, by contrast, was
 largely corrected in the other planes too.</li>
 <li><strong>The equation.</strong> It can replace solved cases if the
 output contains its variables, the grid resolves the solution, and the
-inputs and the conditions at the wall and the inlet are known. The
-published successes concern simple, simulated problems.</li>
+inputs and the conditions at the wall, the inlet, and the outlet are
+known or can be determined from measurements. The published successes
+concern simple, simulated problems.</li>
 <li><strong>A few solved cases.</strong> Solve cases mainly where the
 old model is wrong. A small added part needs little storage, but it can
 be clearly less accurate than full fine-tuning.</li>
@@ -2706,7 +2765,7 @@ planes have to be recorded.</li>
 limited forgetting in all three studies of this lecture that used them.
 The authors of the aneurysm study did not vary the size of the store and
 <span class="claim" src="2603.20410v2#S4.p11">name such tests as future
-work</span><label id="note-69" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S4.p11" target="_blank" rel="noopener" title="paragraph S4.p11">Elhadidy et al. 2026b, Section 4 Discussion</a></span></span>.</li>
+work</span><label id="note-71" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.20410v2#S4.p11" target="_blank" rel="noopener" title="paragraph S4.p11">Elhadidy et al. 2026b, Section 4 Discussion</a></span></span>.</li>
 <li><strong>Can one network with the right inputs replace several added
 parts?</strong> <a class="lec self" href="#a-missing-input">§2</a> shows
 it for a formula. We hold no study that compares the two for groups of
@@ -3101,22 +3160,22 @@ was needed.</p>
 <ul>
 <li>Elhadidy et al. (2026): the main study, with ten ways of training
 one after the other and a clear description of
-each<sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup>.</li>
+each<sup class="sn-ref"><a href="#note-64" title="Same paper as note 64">64</a></sup>.</li>
 <li>Hoffmann et al. (2026): adaptation to a measured plane, with a
 comparison with a simple lookup and an open discussion of what the
 measurement cannot
-determine<sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>.</li>
+determine<sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup>.</li>
 <li>Wang et al. (2025): reconstruction of heart images from 13
 centres<sup class="sn-ref"><a href="#note-16" title="Same paper as note 16">16</a></sup>.</li>
 <li>Hu et al., <em>LoRA</em> (2021): short, and the source of the
 low-rank
-correction<label id="note-70" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener" data-title="LoRA: Low-Rank Adaptation of Large Language Models" data-authors="Edward J. Hu, Yelong Shen, Phillip Wallis, and 5 others">Hu et al. 2021a</a>, <em>LoRA: Low-Rank Adaptation of Large Language Models</em></span></span>.</li>
+correction<label id="note-72" for="sn-132" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-132" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener" data-title="LoRA: Low-Rank Adaptation of Large Language Models" data-authors="Edward J. Hu, Yelong Shen, Phillip Wallis, and 5 others">Hu et al. 2021a</a>, <em>LoRA: Low-Rank Adaptation of Large Language Models</em></span></span>.</li>
 <li>Bhargav et al. (2026): what pretraining, frozen weights, and added
 parts each contribute, with the control on random frozen
-weights<label id="note-71" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.20814" target="_blank" rel="noopener" data-title="How Does Distribution Shift Shape Pretraining Gains in Neural PDE Surrogates?" data-authors="Pochinapeddi Sai Bhargav, Nithin Somasekharan, Rohit Sunil Kanchi, and 2 others">Bhargav et al. 2026</a>, <em>How Does Distribution Shift Shape Pretraining Gains in Neural PDE Surrogates?</em></span></span>.</li>
+weights<label id="note-73" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.20814" target="_blank" rel="noopener" data-title="How Does Distribution Shift Shape Pretraining Gains in Neural PDE Surrogates?" data-authors="Pochinapeddi Sai Bhargav, Nithin Somasekharan, Rohit Sunil Kanchi, and 2 others">Bhargav et al. 2026</a>, <em>How Does Distribution Shift Shape Pretraining Gains in Neural PDE Surrogates?</em></span></span>.</li>
 <li>Rautela et al. (2026): simulation and experiment, together or one
 after the
-other<label id="note-72" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.01974" target="_blank" rel="noopener" data-title="Sim+Real: Joint Simulation-Experiment Training Improves Balanced Prediction in Physical Systems" data-authors="Mahindra Rautela, Alexander Scheinker, Ayan Biswas, and 3 others">Rautela et al. 2026a</a>, <em>Sim+Real: Joint Simulation-Experiment Training Improves Balanced Prediction in Physical Systems</em></span></span>.</li>
+other<label id="note-74" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2610.01974" target="_blank" rel="noopener" data-title="Sim+Real: Joint Simulation-Experiment Training Improves Balanced Prediction in Physical Systems" data-authors="Mahindra Rautela, Alexander Scheinker, Ayan Biswas, and 3 others">Rautela et al. 2026a</a>, <em>Sim+Real: Joint Simulation-Experiment Training Improves Balanced Prediction in Physical Systems</em></span></span>.</li>
 <li>Background modules:
 <a class="lec" href="../../../background/posts/m5-blood-flow-transport/index.html" title="Background modules, M5">“Flow and transport of blood”</a>
 S4 for the flow in a tube and the wall shear stress,
@@ -3125,7 +3184,7 @@ for measures of error and the comparison of models.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../fm1-foundation-models/index.html">← Lecture 1: Pretraining on many physical systems</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../fm3-generative/index.html">Lecture 3: Generative models for flow fields →</a></span></nav>
 <section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Bhargav et al. 2026.</b> How Does Distribution Shift Shape Pretraining Gains in Neural PDE Surrogates?. Pochinapeddi Sai Bhargav, Nithin Somasekharan, Rohit Sunil Kanchi, and 2 others. <a href="https://arxiv.org/abs/2609.20814" rel="noopener">arXiv:2609.20814</a></li><li><b>Bozorgpour and Kim 2025.</b> CFD-Based Quantification of Hemodynamic Variables in Cerebral Aneurysms: How Hemodynamics Shape Aneurysm Fate. Reza Bozorgpour, Pilwan Kim. <a href="https://arxiv.org/abs/2505.14695" rel="noopener">arXiv:2505.14695</a></li><li><b>Cruz-González et al. 2026.</b> Enhanced vascular flow simulations in aortic aneurysm via physics-informed neural networks and deep operator networks. <a href="https://hal.science/hal-05504252v1/file/Paper_AAA_steady_2025.pdf" rel="noopener">hal.science</a></li><li><b>Elhadidy et al. 2026b.</b> SLE-FNO: Single-Layer Extensions for Task-Agnostic Continual Learning in Fourier Neural Operators. Mahmoud Elhadidy, Roshan M. D&#x27;Souza, Amirhossein Arzani. <a href="https://arxiv.org/abs/2603.20410" rel="noopener">arXiv:2603.20410</a></li><li><b>Farazpay and Bora 2026.</b> When Known Physics Helps Neural PDE Models: Residual Constraints Out-Regularize Generic Priors for Nonlinear Dynamics. Zahra Farazpay, Aniruddha Bora. <a href="https://arxiv.org/abs/2609.34012" rel="noopener">arXiv:2609.34012</a></li><li><b>Garnier et al. 2025.</b> Graph Deep Learning for Intracranial Aneurysm Blood Flow Simulation and Risk Assessment. Paul Garnier, Pablo Jeken-Rico, Vincent Lannelongue, and 11 others. <a href="https://arxiv.org/abs/2512.09013" rel="noopener">arXiv:2512.09013</a></li><li><b>Hassan et al. 2026.</b> A Model-Agnostic Physics-Guided Adapter for Few-Shot Transfer of Coastal Flood Prediction Models to Unseen Regions. Bilal Hassan, Areg Karapetyan, Samer Madanat. <a href="https://arxiv.org/abs/2609.37565" rel="noopener">arXiv:2609.37565</a></li><li><b>Herle et al. 2026.</b> Does fluid pretraining help neural networks learn optical waveguide modes without solver labels?. Dorian Herle, Pedram Pad, Sathvik Bhagavan, Nadim Maamari. <a href="https://arxiv.org/abs/2611.37110" rel="noopener">arXiv:2611.37110</a></li><li><b>Hoffmann et al. 2026.</b> Reconstruction of 4D Mitral Regurgitation Hemodynamics from Sparse Planar Data using Deep Operator Networks with Test-Time Adaptation. Jakob Marcel Hoffmann, Yosuke Hasegawa, Alexander Stroh. <a href="https://arxiv.org/abs/2609.20857" rel="noopener">arXiv:2609.20857</a></li><li><b>Hu et al. 2021a.</b> LoRA: Low-Rank Adaptation of Large Language Models. Edward J. Hu, Yelong Shen, Phillip Wallis, and 5 others. <a href="https://arxiv.org/abs/2106.09685" rel="noopener">arXiv:2106.09685</a></li><li><b>Kotchourko et al. 2025.</b> Residuals Are Not Enough: Limits of Physics-Informed Pre-Training for Scientific Foundation Models. Serge Kotchourko, Amin Totounferoush, Michael W. Mahoney, Steffen Staab. <a href="https://arxiv.org/abs/2503.19081" rel="noopener">arXiv:2503.19081</a></li><li><b>Medvedev et al. 2026.</b> Physics-informed fine-tuning of foundation models for partial differential equations. Vlad Medvedev, Leon Armbruster, Christopher Straub, and 2 others. <a href="https://arxiv.org/abs/2603.15431" rel="noopener">arXiv:2603.15431</a></li><li><b>Mian et al. 2026.</b> Frozen in Time: How a Physics Foundation Model Forgets Under Sim-to-Real Adaptation. Haaris Mian, Miles Cranmer, Alessandro Favero, Payel Mukhopadhyay. <a href="https://arxiv.org/abs/2610.40857" rel="noopener">arXiv:2610.40857</a></li><li><b>Musekamp et al. 2026.</b> Distillation of Foundation Models for Time-dependent PDEs. Daniel Musekamp, Boshra Ariguib, Andrei Manolache, Mathias Niepert. <a href="https://arxiv.org/abs/2608.11937" rel="noopener">arXiv:2608.11937</a></li><li><b>Painter et al. 2006.</b> Pulsatile blood flow, shear force, energy dissipation and Murray’s Law. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1590016/" rel="noopener">pmc.ncbi.nlm.nih.gov</a></li><li><b>Rautela et al. 2026a.</b> Sim+Real: Joint Simulation-Experiment Training Improves Balanced Prediction in Physical Systems. Mahindra Rautela, Alexander Scheinker, Ayan Biswas, and 3 others. <a href="https://arxiv.org/abs/2610.01974" rel="noopener">arXiv:2610.01974</a></li><li><b>Sheng et al. 2026 (abstract).</b> Geometry-aware PointNet for rapid prediction of cerebral aneurysm hemodynamics. <a href="https://ebi.ac.uk/europepmc/webservices/rest/article/MED/41825291?resultType=core&amp;format=json" rel="noopener">ebi.ac.uk</a></li><li><b>Song et al. 2026.</b> Unsupervised Adaptation of PDE Foundation Models. Ziye Song, Zhao Wei, Xin Yu, and 2 others. <a href="https://arxiv.org/abs/2608.07053" rel="noopener">arXiv:2608.07053</a></li><li><b>Suk et al. 2025.</b> GReAT: leveraging geometric artery data to improve wall shear stress assessment. Julian Suk, Jolanda J. Wentzel, Patryk Rygiel, and 3 others. <a href="https://arxiv.org/abs/2508.19030" rel="noopener">arXiv:2508.19030</a></li><li><b>Sun et al. 2025.</b> Physics-informed self-supervised learning for predictive modeling of coronary artery digital twins. Xiaowu Sun, Thabo Mahendiran, Ortal Senouf, and 7 others. <a href="https://arxiv.org/abs/2512.03055" rel="noopener">arXiv:2512.03055</a></li><li><b>Wang et al. 2025c.</b> Enabling Ultra-Fast Cardiovascular Imaging Across Heterogeneous Clinical Environments with A Generalist Foundation Model and Multimodal Database. Zi Wang, Mingkai Huang, Zhang Shi, and 61 others. <a href="https://arxiv.org/abs/2512.21652" rel="noopener">arXiv:2512.21652</a></li><li><b>Xin et al. 2023.</b> Fill the K-Space and Refine the Image: Prompting for Dynamic and Multi-Contrast MRI Reconstruction. Bingyu Xin, Meng Ye, Leon Axel, Dimitris N. Metaxas. <a href="https://arxiv.org/abs/2309.13839" rel="noopener">arXiv:2309.13839</a></li><li><b>Zhang et al. 2025c.</b> F-Adapter: Frequency-Adaptive Parameter-Efficient Fine-Tuning in Scientific Machine Learning. Hangwei Zhang, Chun Kang, Yan Wang, Difan Zou. <a href="https://arxiv.org/abs/2509.23173" rel="noopener">arXiv:2509.23173</a></li><li><b>Zhu et al. 2025a.</b> PI-MFM: Physics-informed multimodal foundation model for solving partial differential equations. Min Zhu, Jingmin Sun, Zecheng Zhang, and 2 others. <a href="https://arxiv.org/abs/2512.23056" rel="noopener">arXiv:2512.23056</a></li></ol></section></article></main>
-<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Phase 1 · The scan and the image encoder"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">Preprocessing of chest CT</a><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">Pretraining of 3D CT encoders</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">Evaluation of CT encoders</a></div><div data-g="Phase 2 · From the encoder to the language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">Projectors and token compression</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">Position of visual tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">Region tokens and tests of image dependence</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">Memory and time of inference</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">Language models for CT reports</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">Fine-tuning of the language model</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">Errors in generated CT reports</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">Training stages and data mixtures</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">Training with rewards and preferences</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">Tools, retrieval, and agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">Evaluation of generated reports</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">Training on several GPUs</a></div><div data-g="Phase 5 · A complete report generator"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">Design of a CT report generator</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">Tests before release and clinical use</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Linear attention and its update rules</a><a class="lec" href="../../../linear-attention/posts/la-vision/index.html">Linear attention on images and volumes</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and three shear regimes</a></div><div data-g="Methods"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html">Learning on vessel geometries</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Using a known law to infer what cannot be measured</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Material laws for clots and vessel walls</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Cheap models, and how far to trust them</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled models</a></div><div data-g="Applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">The risk of a patient</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">The design and choice of a device</a><a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html">The dose of a drug</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility, rules, and open problems</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering"><div data-g="Part 0: Overview"><a class="lec" href="../../../frontier-systems/posts/f0-1-model-lifecycle/index.html">Lifecycle and scale</a><a class="lec" href="../../../frontier-systems/posts/f0-2-reference-architecture/index.html">Reference architecture</a></div><div data-g="Part 1: Foundations"><a class="lec" href="../../../frontier-systems/posts/f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../../../frontier-systems/posts/f1-2-machine-model/index.html">Accelerators and networks</a><a class="lec" href="../../../frontier-systems/posts/f1-3-software-stack/index.html">Software stack</a><a class="lec" href="../../../frontier-systems/posts/f1-4-delivered-performance/index.html">Delivered performance</a><a class="lec" href="../../../frontier-systems/posts/f1-5-testing-debugging/index.html">Testing and debugging</a><a class="lec" href="../../../frontier-systems/posts/f1-6-new-hardware/index.html">Moving to new hardware</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../../../frontier-systems/posts/f2-crawl-to-documents/index.html">From web crawl to documents</a><a class="lec" href="../../../frontier-systems/posts/f2-2-matching-text/index.html">Deduplication and decontamination</a><a class="lec" href="../../../frontier-systems/posts/f2-3-token-budget/index.html">Data mixtures and the token budget</a><a class="lec" href="../../../frontier-systems/posts/f2-4-documents-to-batches/index.html">Tokenisation</a><a class="lec" href="../../../frontier-systems/posts/f2-5-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics, and kernels"><a class="lec" href="../../../frontier-systems/posts/f3-0-scaling-laws/index.html">Scaling laws</a><a class="lec" href="../../../frontier-systems/posts/f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../../../frontier-systems/posts/f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../../../frontier-systems/posts/f3-3-experts-and-optimizers/index.html">Mixture of experts</a><a class="lec" href="../../../frontier-systems/posts/f3-4-low-precision-kernels/index.html">Low-precision training</a><a class="lec" href="../../../frontier-systems/posts/f3-5-multimodal/index.html">Multimodal models</a><a class="lec" href="../../../frontier-systems/posts/f3-6-training-step/index.html">Optimisers and the training step</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../../../frontier-systems/posts/f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-2-tensor-sequence-context/index.html">Tensor, sequence, and context parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../../../frontier-systems/posts/f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and communication</a><a class="lec" href="../../../frontier-systems/posts/f4-5-composing-parallelism/index.html">Combining forms of parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../../../frontier-systems/posts/f5-failure-at-scale/index.html">Failures at scale</a><a class="lec" href="../../../frontier-systems/posts/f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../../../frontier-systems/posts/f5-3-detection-recovery/index.html">Failure detection and recovery</a><a class="lec" href="../../../frontier-systems/posts/f5-4-silent-data-corruption/index.html">Silent data corruption</a><a class="lec" href="../../../frontier-systems/posts/f5-5-training-platform/index.html">The training platform</a><a class="lec" href="../../../frontier-systems/posts/f5-6-planning-a-run/index.html">Planning a run</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../../../frontier-systems/posts/f6-0-sft-data/index.html">Fine-tuning: data and loss</a><a class="lec" href="../../../frontier-systems/posts/f6-midtraining-context/index.html">Mid-training and long context</a><a class="lec" href="../../../frontier-systems/posts/f6-2-preference-optimization/index.html">Preference optimisation</a><a class="lec" href="../../../frontier-systems/posts/f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../../../frontier-systems/posts/f6-4-agentic-rl/index.html">RL for agents</a><a class="lec" href="../../../frontier-systems/posts/f6-5-distributed-rl/index.html">Distributed reinforcement learning</a><a class="lec" href="../../../frontier-systems/posts/f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../../../frontier-systems/posts/f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../../../frontier-systems/posts/f7-2-kv-cache/index.html">The key-value cache</a><a class="lec" href="../../../frontier-systems/posts/f7-3-disaggregated-serving/index.html">Disaggregated serving</a><a class="lec" href="../../../frontier-systems/posts/f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../../../frontier-systems/posts/f7-5-inference-quantization/index.html">Quantisation for inference</a><a class="lec" href="../../../frontier-systems/posts/f7-6-fleet-operations/index.html">Operating a serving fleet</a><a class="lec" href="../../../frontier-systems/posts/f7-7-distillation/index.html">Distillation and small models</a><a class="lec" href="../../../frontier-systems/posts/f7-8-compute-at-inference/index.html">Compute at inference</a></div><div data-g="Part 8: Evaluation, observability, cost, and governance"><a class="lec" href="../../../frontier-systems/posts/f8-score-statistics/index.html">Statistics of evaluation scores</a><a class="lec" href="../../../frontier-systems/posts/f8-2-judges-and-leaderboards/index.html">Leaderboards and LLM judges</a><a class="lec" href="../../../frontier-systems/posts/f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../../../frontier-systems/posts/f8-4-production-monitoring/index.html">Monitoring in production</a><a class="lec" href="../../../frontier-systems/posts/f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../../../frontier-systems/posts/f8-6-deployment-accounting/index.html">Cost and energy of a deployment</a><a class="lec" href="../../../frontier-systems/posts/f8-7-interpretability-tooling/index.html">Interpretability tools</a></div><div data-g="Part 9: Infrastructure, governance, and teams"><a class="lec" href="../../../frontier-systems/posts/f9-1-research-infrastructure/index.html">Research infrastructure</a><a class="lec" href="../../../frontier-systems/posts/f9-2-codebase-architecture/index.html">Codebase architecture</a><a class="lec" href="../../../frontier-systems/posts/f9-3-evaluation-infrastructure/index.html">Evaluation infrastructure</a><a class="lec" href="../../../frontier-systems/posts/f9-4-shipping-a-model/index.html">Releasing a model</a><a class="lec" href="../../../frontier-systems/posts/f9-5-incidents/index.html">Incidents and postmortems</a><a class="lec" href="../../../frontier-systems/posts/f9-6-securing-weights/index.html">Security of weights</a><a class="lec" href="../../../frontier-systems/posts/f9-7-data-governance/index.html">Data governance</a><a class="lec" href="../../../frontier-systems/posts/f9-8-teams/index.html">Organisation of teams</a><a class="lec" href="../../../frontier-systems/posts/f9-9-research-agents/index.html">Research agents</a></div><div data-g="Part 10: Capstone"><a class="lec" href="../../../frontier-systems/posts/f10-1-capstone/index.html">Capstone: one model run</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed neural networks</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Training of physics-informed networks</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Built-in constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty of physics-informed estimates</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Comparison of learned and classical solvers</a></div></div><div data-s="Foundation models for partial differential equations" data-cur="1"><div data-g="Models"><a class="lec" href="../fm1-foundation-models/index.html">Pretraining on many physical systems</a><a class="lec" href="../fm3-generative/index.html">Generative models for flow fields</a></div><div data-g="Outlook"><a class="lec" href="../fm4-hybrid-open-problems/index.html">Hybrid solvers</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Orientation"><a class="lec" href="../../../pinn-cardio/posts/hc1-clinical-questions/index.html">Clinical questions and levels of evidence</a></div><div data-g="The heart"><a class="lec" href="../../../pinn-cardio/posts/hc2-activation-arrhythmia/index.html">Electrical activation and arrhythmia</a><a class="lec" href="../../../pinn-cardio/posts/hc3-muscle-valves-pump/index.html">Heart muscle, valves, and the pumping heart</a></div><div data-g="The arteries"><a class="lec" href="../../../pinn-cardio/posts/hc4-coronary/index.html">Coronary arteries: the pressure ratio from CT</a><a class="lec" href="../../../pinn-cardio/posts/hc5-aorta-arterial-tree/index.html">The aorta: pressure, narrowing, and wall</a><a class="lec" href="../../../pinn-cardio/posts/hc6-neck-brain-arteries/index.html">Arteries of the neck and brain</a></div><div data-g="Other circulations"><a class="lec" href="../../../pinn-cardio/posts/hc7-lung-congenital-venous/index.html">The lung, congenital heart disease, and veins</a></div><div data-g="Measurement and the patient"><a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html">Cardiovascular imaging: what is recorded and what is inferred</a><a class="lec" href="../../../pinn-cardio/posts/hc9-wearables-twins/index.html">Blood pressure from wearables, and digital twins</a></div><div data-g="From evidence to use"><a class="lec" href="../../../pinn-cardio/posts/hc10-evidence-outlook/index.html">From a published model to clinical use</a></div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics"><a class="lec" href="../../../background/posts/m1-analysis/index.html">M1 Analysis for residual-based learning</a><a class="lec" href="../../../background/posts/m2-numerics/index.html">M2 Numerical analysis for learned solvers</a><a class="lec" href="../../../background/posts/m3-signals-operators-geometry/index.html">M3 Signals, operators, geometry and imaging</a></div><div data-g="Probability and evaluation"><a class="lec" href="../../../background/posts/m4-probability-uq/index.html">M4 Probability, inference and uncertainty</a><a class="lec" href="../../../background/posts/m8-evaluation-statistics/index.html">M8 Evaluation, error budgets and clinical statistics</a></div><div data-g="Continuum physics of blood and tissue"><a class="lec" href="../../../background/posts/m5-blood-flow-transport/index.html">M5 Flow and transport of blood</a><a class="lec" href="../../../background/posts/m6-solid-mechanics/index.html">M6 Solid mechanics and constitutive models</a><a class="lec" href="../../../background/posts/m7-coagulation/index.html">M7 Coagulation and thrombosis</a></div></div><div data-s="2D-to-3D angiographic reconstruction"><div data-g="Foundations"><a class="lec" href="../../../angio-recon/posts/ar1-acquisition-physics/index.html">Projection geometry and missing information</a><a class="lec" href="../../../angio-recon/posts/ar2-classical-registration/index.html">Reconstruction from two and from few views</a><a class="lec" href="../../../angio-recon/posts/ar7-benchmarks-evaluation/index.html">Measuring a reconstructed vessel tree</a></div><div data-g="Learned reconstruction"><a class="lec" href="../../../angio-recon/posts/ar3-supervised-unrolled/index.html">Reconstruction with trained networks</a><a class="lec" href="../../../angio-recon/posts/ar4-neural-fields/index.html">Neural fields for X-ray images</a><a class="lec" href="../../../angio-recon/posts/ar5-gaussian-splatting/index.html">Gaussian splatting for X-ray images</a><a class="lec" href="../../../angio-recon/posts/ar6-generative-kinetics/index.html">Learned priors for reconstruction</a></div><div data-g="From images to patients"><a class="lec" href="../../../angio-recon/posts/ar9-ct-alignment/index.html">Alignment of a CT volume with X-ray images</a><a class="lec" href="../../../angio-recon/posts/ar8-clinical-translation/index.html">From the lumen to FFR and clinical trials</a></div></div></nav>
+<nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Phase 1 · The scan and the image encoder"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">Preprocessing of chest CT</a><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">Pretraining of 3D CT encoders</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">Evaluation of CT encoders</a></div><div data-g="Phase 2 · From the encoder to the language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">Projectors and token compression</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">Position of visual tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">Region tokens and tests of image dependence</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">Memory and time of inference</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">Language models for CT reports</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">Fine-tuning of the language model</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">Errors in generated CT reports</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">Training stages and data mixtures</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">Training with rewards and preferences</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">Tools, retrieval, and agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">Evaluation of generated reports</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">Training on several GPUs</a></div><div data-g="Phase 5 · A complete report generator"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">Design of a CT report generator</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">Tests before release and clinical use</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Linear attention and its update rules</a><a class="lec" href="../../../linear-attention/posts/la-vision/index.html">Linear attention on images and volumes</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Cost and starting point"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">The cost of a pretraining run</a><a class="lec" href="../../../efficient-ssl/posts/e7-pretrained-start/index.html">Starting from a pretrained model</a></div><div data-g="Work, objective, and images"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Less work for each image</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Objectives and collapse</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Fewer and better images</a></div><div data-g="Time and combination"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">A faster training step, and combining the savings</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and three shear regimes</a></div><div data-g="Methods"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html">Learning on vessel geometries</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Using a known law to infer what cannot be measured</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Material laws for clots and vessel walls</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Cheap models, and how far to trust them</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled models</a></div><div data-g="Applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">The risk of a patient</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">The design and choice of a device</a><a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html">The dose of a drug</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility, rules, and open problems</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering"><div data-g="Part 0: Overview"><a class="lec" href="../../../frontier-systems/posts/f0-1-model-lifecycle/index.html">Lifecycle and scale</a><a class="lec" href="../../../frontier-systems/posts/f0-2-reference-architecture/index.html">Reference architecture</a></div><div data-g="Part 1: Foundations"><a class="lec" href="../../../frontier-systems/posts/f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../../../frontier-systems/posts/f1-2-machine-model/index.html">Accelerators and networks</a><a class="lec" href="../../../frontier-systems/posts/f1-3-software-stack/index.html">Software stack</a><a class="lec" href="../../../frontier-systems/posts/f1-4-delivered-performance/index.html">Delivered performance</a><a class="lec" href="../../../frontier-systems/posts/f1-5-testing-debugging/index.html">Testing and debugging</a><a class="lec" href="../../../frontier-systems/posts/f1-6-new-hardware/index.html">Moving to new hardware</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../../../frontier-systems/posts/f2-crawl-to-documents/index.html">From web crawl to documents</a><a class="lec" href="../../../frontier-systems/posts/f2-2-matching-text/index.html">Deduplication and decontamination</a><a class="lec" href="../../../frontier-systems/posts/f2-3-token-budget/index.html">Data mixtures and the token budget</a><a class="lec" href="../../../frontier-systems/posts/f2-4-documents-to-batches/index.html">Tokenisation</a><a class="lec" href="../../../frontier-systems/posts/f2-5-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics, and kernels"><a class="lec" href="../../../frontier-systems/posts/f3-0-scaling-laws/index.html">Scaling laws</a><a class="lec" href="../../../frontier-systems/posts/f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../../../frontier-systems/posts/f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../../../frontier-systems/posts/f3-3-experts-and-optimizers/index.html">Mixture of experts</a><a class="lec" href="../../../frontier-systems/posts/f3-4-low-precision-kernels/index.html">Low-precision training</a><a class="lec" href="../../../frontier-systems/posts/f3-5-multimodal/index.html">Multimodal models</a><a class="lec" href="../../../frontier-systems/posts/f3-6-training-step/index.html">Optimisers and the training step</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../../../frontier-systems/posts/f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-2-tensor-sequence-context/index.html">Tensor, sequence, and context parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../../../frontier-systems/posts/f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and communication</a><a class="lec" href="../../../frontier-systems/posts/f4-5-composing-parallelism/index.html">Combining forms of parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../../../frontier-systems/posts/f5-failure-at-scale/index.html">Failures at scale</a><a class="lec" href="../../../frontier-systems/posts/f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../../../frontier-systems/posts/f5-3-detection-recovery/index.html">Failure detection and recovery</a><a class="lec" href="../../../frontier-systems/posts/f5-4-silent-data-corruption/index.html">Silent data corruption</a><a class="lec" href="../../../frontier-systems/posts/f5-5-training-platform/index.html">The training platform</a><a class="lec" href="../../../frontier-systems/posts/f5-6-planning-a-run/index.html">Planning a run</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../../../frontier-systems/posts/f6-0-sft-data/index.html">Fine-tuning: data and loss</a><a class="lec" href="../../../frontier-systems/posts/f6-midtraining-context/index.html">Mid-training and long context</a><a class="lec" href="../../../frontier-systems/posts/f6-2-preference-optimization/index.html">Preference optimisation</a><a class="lec" href="../../../frontier-systems/posts/f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../../../frontier-systems/posts/f6-4-agentic-rl/index.html">RL for agents</a><a class="lec" href="../../../frontier-systems/posts/f6-5-distributed-rl/index.html">Distributed reinforcement learning</a><a class="lec" href="../../../frontier-systems/posts/f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../../../frontier-systems/posts/f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../../../frontier-systems/posts/f7-2-kv-cache/index.html">The key-value cache</a><a class="lec" href="../../../frontier-systems/posts/f7-3-disaggregated-serving/index.html">Disaggregated serving</a><a class="lec" href="../../../frontier-systems/posts/f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../../../frontier-systems/posts/f7-5-inference-quantization/index.html">Quantisation for inference</a><a class="lec" href="../../../frontier-systems/posts/f7-6-fleet-operations/index.html">Operating a serving fleet</a><a class="lec" href="../../../frontier-systems/posts/f7-7-distillation/index.html">Distillation and small models</a><a class="lec" href="../../../frontier-systems/posts/f7-8-compute-at-inference/index.html">Compute at inference</a></div><div data-g="Part 8: Evaluation, observability, cost, and governance"><a class="lec" href="../../../frontier-systems/posts/f8-score-statistics/index.html">Statistics of evaluation scores</a><a class="lec" href="../../../frontier-systems/posts/f8-2-judges-and-leaderboards/index.html">Leaderboards and LLM judges</a><a class="lec" href="../../../frontier-systems/posts/f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../../../frontier-systems/posts/f8-4-production-monitoring/index.html">Monitoring in production</a><a class="lec" href="../../../frontier-systems/posts/f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../../../frontier-systems/posts/f8-6-deployment-accounting/index.html">Cost and energy of a deployment</a><a class="lec" href="../../../frontier-systems/posts/f8-7-interpretability-tooling/index.html">Interpretability tools</a></div><div data-g="Part 9: Infrastructure, governance, and teams"><a class="lec" href="../../../frontier-systems/posts/f9-1-research-infrastructure/index.html">Research infrastructure</a><a class="lec" href="../../../frontier-systems/posts/f9-2-codebase-architecture/index.html">Codebase architecture</a><a class="lec" href="../../../frontier-systems/posts/f9-3-evaluation-infrastructure/index.html">Evaluation infrastructure</a><a class="lec" href="../../../frontier-systems/posts/f9-4-shipping-a-model/index.html">Releasing a model</a><a class="lec" href="../../../frontier-systems/posts/f9-5-incidents/index.html">Incidents and postmortems</a><a class="lec" href="../../../frontier-systems/posts/f9-6-securing-weights/index.html">Security of weights</a><a class="lec" href="../../../frontier-systems/posts/f9-7-data-governance/index.html">Data governance</a><a class="lec" href="../../../frontier-systems/posts/f9-8-teams/index.html">Organisation of teams</a><a class="lec" href="../../../frontier-systems/posts/f9-9-research-agents/index.html">Research agents</a></div><div data-g="Part 10: Capstone"><a class="lec" href="../../../frontier-systems/posts/f10-1-capstone/index.html">Capstone: one model run</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed neural networks</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Training of physics-informed networks</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Built-in constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty of physics-informed estimates</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Comparison of learned and classical solvers</a></div></div><div data-s="Foundation models for partial differential equations" data-cur="1"><div data-g="Models"><a class="lec" href="../fm1-foundation-models/index.html">Pretraining on many physical systems</a><a class="lec" href="../fm3-generative/index.html">Generative models for flow fields</a></div><div data-g="Outlook"><a class="lec" href="../fm4-hybrid-open-problems/index.html">Hybrid solvers</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Orientation"><a class="lec" href="../../../pinn-cardio/posts/hc1-clinical-questions/index.html">Clinical questions and levels of evidence</a></div><div data-g="The heart"><a class="lec" href="../../../pinn-cardio/posts/hc2-activation-arrhythmia/index.html">Electrical activation and arrhythmia</a><a class="lec" href="../../../pinn-cardio/posts/hc3-muscle-valves-pump/index.html">Heart muscle, valves, and the pumping heart</a></div><div data-g="The arteries"><a class="lec" href="../../../pinn-cardio/posts/hc4-coronary/index.html">Coronary arteries: the pressure ratio from CT</a><a class="lec" href="../../../pinn-cardio/posts/hc5-aorta-arterial-tree/index.html">The aorta: pressure, narrowing, and wall</a><a class="lec" href="../../../pinn-cardio/posts/hc6-neck-brain-arteries/index.html">Arteries of the neck and brain</a></div><div data-g="Other circulations"><a class="lec" href="../../../pinn-cardio/posts/hc7-lung-congenital-venous/index.html">The lung, congenital heart disease, and veins</a></div><div data-g="Measurement and the patient"><a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html">Cardiovascular imaging: what is recorded and what is inferred</a><a class="lec" href="../../../pinn-cardio/posts/hc9-wearables-twins/index.html">Blood pressure from wearables, and digital twins</a></div><div data-g="From evidence to use"><a class="lec" href="../../../pinn-cardio/posts/hc10-evidence-outlook/index.html">From a published model to clinical use</a></div></div><div data-s="Computational cardiovascular modelling"><div data-g="Blood flow"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Simplifications in models of blood flow</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Flow in a straight tube</a><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Lumped models of the circulation</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">Pressure waves along the arteries</a><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Blood flow in three dimensions and moving walls</a></div><div data-g="The heart"><a class="lec" href="../../../cardio-modelling/posts/cm11-electrical-activation/index.html">Electrical activation of the heart</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Mechanics of the heart muscle</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">The heart joined to the circulation</a><a class="lec" href="../../../cardio-modelling/posts/cm12-growth-remodelling/index.html">Growth and remodelling of heart and vessels</a></div><div data-g="Methods and trust"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods for blood flow and heart tissue</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Estimation, uncertainty, and reduced models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">From image to a model that one can trust</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics"><a class="lec" href="../../../background/posts/m1-analysis/index.html">M1 Analysis for residual-based learning</a><a class="lec" href="../../../background/posts/m2-numerics/index.html">M2 Numerical analysis for learned solvers</a><a class="lec" href="../../../background/posts/m3-signals-operators-geometry/index.html">M3 Signals, operators, geometry and imaging</a></div><div data-g="Probability and evaluation"><a class="lec" href="../../../background/posts/m4-probability-uq/index.html">M4 Probability, inference and uncertainty</a><a class="lec" href="../../../background/posts/m8-evaluation-statistics/index.html">M8 Evaluation, error budgets and clinical statistics</a></div><div data-g="Continuum physics of blood and tissue"><a class="lec" href="../../../background/posts/m5-blood-flow-transport/index.html">M5 Flow and transport of blood</a><a class="lec" href="../../../background/posts/m6-solid-mechanics/index.html">M6 Solid mechanics and constitutive models</a><a class="lec" href="../../../background/posts/m7-coagulation/index.html">M7 Coagulation and thrombosis</a></div></div><div data-s="2D-to-3D angiographic reconstruction"><div data-g="Foundations"><a class="lec" href="../../../angio-recon/posts/ar1-acquisition-physics/index.html">Projection geometry and missing information</a><a class="lec" href="../../../angio-recon/posts/ar2-classical-registration/index.html">Reconstruction from two and from few views</a><a class="lec" href="../../../angio-recon/posts/ar7-benchmarks-evaluation/index.html">Measuring a reconstructed vessel tree</a></div><div data-g="Learned reconstruction"><a class="lec" href="../../../angio-recon/posts/ar3-supervised-unrolled/index.html">Reconstruction with trained networks</a><a class="lec" href="../../../angio-recon/posts/ar4-neural-fields/index.html">Neural fields for X-ray images</a><a class="lec" href="../../../angio-recon/posts/ar5-gaussian-splatting/index.html">Gaussian splatting for X-ray images</a><a class="lec" href="../../../angio-recon/posts/ar6-generative-kinetics/index.html">Learned priors for reconstruction</a></div><div data-g="From images to patients"><a class="lec" href="../../../angio-recon/posts/ar9-ct-alignment/index.html">Alignment of a CT volume with X-ray images</a><a class="lec" href="../../../angio-recon/posts/ar8-clinical-translation/index.html">From the lumen to FFR and clinical trials</a></div></div></nav>
 <script>(()=>{var ut=Object.defineProperty;var j=(t,e)=>{for(var o in e)ut(t,o,{get:e[o],enumerable:!0})};var U={};j(U,{mount:()=>mt});function p(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function H(t){t=t.replace("#",""),t.length===3&&(t=t.split("").map(o=>o+o).join(""));let e=parseInt(t,16);return[e>>16&255,e>>8&255,e&255]}var J=(t,e,o)=>t.map((n,r)=>Math.round(n+(e[r]-n)*o));function Z(){let t=H(p("--seq-lo")),e=H(p("--seq-mid")),o=H(p("--seq-hi"));return n=>(n=Math.max(0,Math.min(1,n)),n<.5?J(t,e,n*2):J(e,o,(n-.5)*2))}function tt(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let o;window.addEventListener("resize",()=>{clearTimeout(o),o=setTimeout(t,120)})}function v(t,e={},...o){let n=document.createElement(t);for(let[r,a]of Object.entries(e))r==="class"?n.className=a:r.startsWith("on")?n.addEventListener(r.slice(2),a):a!==!1&&a!=null&&n.setAttribute(r,a===!0?"":a);for(let r of o.flat())r!=null&&n.append(r.nodeType?r:document.createTextNode(r));return n}function et(t,e,{min:o,max:n,step:r,value:a,fmt:i=f=>f},g){let f=v("output",{for:t},i(a)),s=v("input",{type:"range",id:t,min:o,max:n,step:r,value:a});return s.addEventListener("input",()=>{f.textContent=i(+s.value),g(+s.value)}),{el:v("label",{class:"ctl",for:t},v("span",{class:"ctl-name"},e),s,f),input:s,value:()=>+s.value}}function R(t,e,o,n){let r=v("div",{class:"seg",role:"radiogroup"});for(let[a,i]of e){let g=`${t}-${a}`,f=v("input",{type:"radio",name:t,id:g,value:a,checked:a===o});f.addEventListener("change",()=>f.checked&&n(a)),r.append(f,v("label",{for:g},i))}return r}var ht="http://www.w3.org/2000/svg",k=(t,e={},o)=>{let n=document.createElementNS(ht,t);for(let[r,a]of Object.entries(e))n.setAttribute(r,a);return o!=null&&(n.textContent=o),n};function W({W:t,H:e,x:o,y:n,xName:r,yName:a,left:i=34,right:g=12,bottom:f=44}){let u=p("--ink-3"),d=p("--rule"),h=k("svg",{viewBox:`0 0 ${t} ${e}`,width:t,height:e,role:"img"}),l=c=>i+(c-o[0])/(o[1]-o[0])*(t-i-g),x=c=>e-f-(c-n[0])/(n[1]-n[0])*(e-30-f),m=(c,w,M,E={})=>{let S=k("text",{x:c,y:w,"font-size":13,fill:u,stroke:p("--bg"),"stroke-width":4,"paint-order":"stroke","stroke-linejoin":"round",...E});return[].concat(M).forEach(($,A)=>S.append(k("tspan",{x:c,dy:A?17:0},$))),h.append(S),S},y=(c,w)=>h.append(k("polyline",{points:c.map(([M,E])=>`${l(M)},${x(E)}`).join(" "),fill:"none","stroke-width":2.5,"stroke-linejoin":"round",...w})),b=(c,w,M,E=5)=>h.append(k("circle",{cx:l(c),cy:x(w),r:E,fill:M,stroke:p("--bg"),"stroke-width":1.5}));for(let c of n[2])h.append(k("line",{x1:i,x2:t-g,y1:x(c),y2:x(c),stroke:c?d:u})),m(i-7,x(c)+4,String(c),{"text-anchor":"end","font-size":12});for(let c of o[2])m(l(c),e-f+17,String(c),{"text-anchor":"middle","font-size":12});return m(2,13,a,{"font-size":12}),m(i,e-5,r,{"font-size":12}),{svg:h,X:l,Y:x,text:m,line:y,dot:b,top:30}}function C(t,e){e(),tt(e),document.fonts?.ready.then(e);let o=t.clientWidth;window.ResizeObserver&&new ResizeObserver(()=>{Math.abs(t.clientWidth-o)>1&&(o=t.clientWidth,e())}).observe(t)}var O=t=>Math.max(300,Math.min(720,Math.round(t.clientWidth||656)));function F(t,e,o){let n=k("svg",{viewBox:`0 0 ${t} ${e}`,width:t,height:e,role:"img","aria-label":o}),r="tip"+Math.random().toString(36).slice(2,8),a=k("defs");n.append(a);let i=(d,h)=>{let l=k("marker",{id:r+d,viewBox:"0 0 8 8",refX:7,refY:4,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"});l.append(k("path",{d:"M0 0L8 4L0 8z",fill:h})),a.append(l)};i("k",p("--ink-3")),i("r",p("--read")),i("w",p("--write"));let g={k:"--ink-3",r:"--read",w:"--write"},f=(d,h,l,x={})=>{let m=k("text",{x:d,y:h,"font-size":13,fill:p("--ink-2"),"text-anchor":"middle",...x});[].concat(l).forEach((y,b)=>m.append(k("tspan",{x:d,dy:b?16:0},y))),n.append(m)};return{svg:n,text:f,block:(d,h,l,x,m,y="frozen")=>{let b=y==="trained"?p("--write"):y==="given"?p("--read"):p("--ink-3");n.append(k("rect",{x:d,y:h,width:l,height:x,rx:4,fill:b,"fill-opacity":.16,stroke:b,"stroke-width":y==="frozen"?1.2:2}));let c=[].concat(m);f(d+l/2,h+x/2+4.5-(c.length-1)*8,c,{fill:p("--ink")})},arrow:(d,h="k")=>n.append(k("polyline",{points:d.map(l=>l.join(",")).join(" "),fill:"none",stroke:p(g[h]),"stroke-width":h==="k"?1.5:2.5,"marker-end":`url(#${r+h})`}))}}var G={known:["known quantity","The known quantity enters beside the usual input. No weight changes if the network was trained with this input."],measure:["measurement","The measurement corrects the output for this case. No weight changes in this use."],equation:["equation","The output is inserted into the equation, and the residual trains the weights."],solved:["solved cases","The output is compared with solved cases of the new setting. This trains all weights, or only a part of them."],old:["old cases","Old cases are added to the new ones in the comparison. This trains the weights and limits what is forgotten."]};function mt(t){let e="known",o=v("div",{class:"fig-panel"}),n=v("p",{class:"fig-readout","aria-live":"polite"});t.append(o,v("div",{class:"controls"},R("ax-k",Object.entries(G).map(([a,[i]])=>[a,i]),e,a=>{e=a,r()})),n);function r(){let a=O(o),i=a<560,g=!["known","measure"].includes(e),f=214,s=74,u=54,d=F(a,f,`Scheme of a trained network. ${G[e][1]}`),h=4,l=i?58:90,x=i?58:90,m=h+l+(i?24:50),y=e==="measure"?i?82:110:0,b=i?22:40,c=a-h-x,w=c-b-y,M=(y?w:c)-b,E=M-m,S=6,$=(E-2*S)/3;d.block(h,s,l,u,"input"),d.arrow([[h+l,s+u/2],[m-3,s+u/2]]);for(let A=0;A<3;A++)d.block(m+A*($+S),s,$,u,"",g?"trained":"frozen");if(d.text(m+E/2,s-10,g?"network, trained further":"network, unchanged",{fill:p(g?"--write":"--ink-2"),"font-weight":600}),y?(d.arrow([[M,s+u/2],[w-3,s+u/2]]),d.block(w,s,y,u,"correction","given"),d.arrow([[w+y,s+u/2],[c-3,s+u/2]])):d.arrow([[M,s+u/2],[c-3,s+u/2]]),d.block(c,s,x,u,"output"),e==="known"&&(d.text(h,18,"for example the flow",{fill:p("--read"),"font-weight":600,"text-anchor":"start"}),d.arrow([[h+l/2,26],[h+l/2,s-4]],"r")),e==="measure"&&(d.text(Math.min(a-110,w+y/2),i?14:18,i?["measured values","of this case"]:"measured values of this case",{fill:p("--read"),"font-weight":600}),d.arrow([[w+y/2,i?38:26],[w+y/2,s-4]],"r")),g){let L=i?132:250,B=i?m+42:m+E-60-L/2,ft={equation:["residual","of the equation"],solved:["comparison","with solved cases"],old:["comparison with","new and old cases"]}[e];d.block(B,164,L,46,ft,"given"),d.arrow([[c+x/2,s+u],[c+x/2,187],[B+L+4,187]]);let V=m+(i?14:24);d.arrow([[B,187],[V,187],[V,s+u+4]],"w")}else d.text(m+E/2,s+u+24,"no training",{fill:p("--ink-3")});n.textContent=G[e][1],o.replaceChildren(d.svg)}C(o,r)}var K={};j(K,{mount:()=>wt});var rt=84e-9/(Math.PI*64e-9),z=(t,e)=>rt*(t/4)**e,it=(t,e)=>6*(t/4)**e,st=t=>t-3,D=(t,e)=>rt*(e/6)*(t/4)**-3,ot=Math.log(3/4),nt=Math.log(5/4),Y=t=>Math.abs(t)<1e-12?nt-ot:(Math.exp(t*nt)-Math.exp(t*ot))/t,T=(t,e)=>100*Math.sqrt(Math.max(0,Y(2*t)-2*Y(t+e)+Y(2*e))/Y(2*e)),I=["A","B","C","D"],Q={after:[[.985],[.663,.91],[.641,.718,.794],[.572,.265,.192,.864]],ewc:[[.985],[.808,.895],[.736,.763,.766],[.756,.794,.75,.785]],replay:[[.985],[.894,.908],[.857,.831,.774],[.841,.854,.74,.86]],layer:[[.985],[.985,.898],[.985,.898,.789],[.985,.898,.789,.83]]},X=t=>-5/3*Math.log(t)*100;var at=t=>`${t<.05?"0":t.toFixed(0)}%`;function wt(t){let e="old",o=2,n=v("div",{class:"fig-panel"}),r=v("p",{class:"fig-readout","aria-live":"polite"});t.append(n,v("div",{class:"controls"},R("co-way",[["old","trained on first group"],["new","retrained on second"],["both","equal parts of both"],["flow","flow as an input"]],e,i=>{e=i,a()}),R("co-p",[["2","flow grows with R\xB2"],["3","with R\xB3"]],"2",i=>{o=+i,a()})),r);function a(){let i=O(n),g=st(o),f={old:-3,new:g,both:(g-3)/2}[e],s=W({W:i,H:340,left:40,right:16,x:[3,5,[3,3.5,4,4.5,5]],y:[0,1.1,[0,.2,.4,.6,.8,1]],yName:"wall shear stress, Pa",xName:"radius, mm"}),u=l=>Array.from({length:81},(x,m)=>{let y=3+2*m/80;return[y,l(y)]});s.line(u(l=>z(l,-3)),{stroke:p("--decay"),"stroke-width":9,opacity:.4}),s.line(u(l=>z(l,g)),{stroke:p("--read"),"stroke-width":9,opacity:.4});let d={stroke:p("--write"),"stroke-width":2.5};e==="flow"?(s.line(u(l=>D(l,6)),d),s.line(u(l=>D(l,it(l,o))),d)):s.line(u(l=>z(l,f)),d),s.text(s.X(3.22),s.Y(.93),"first group, 6 mL/s",{fill:p("--decay"),"font-weight":600}),s.text(i-18,s.Y(o===2?.415:.475),"second group",{"text-anchor":"end",fill:p("--read"),"font-weight":600}),s.text(i-18,s.top+16,e==="flow"?"model with radius and flow":"model with radius only",{"text-anchor":"end",fill:p("--write"),"font-weight":600});let h=e==="flow"?[0,0]:[T(f,-3),T(f,g)];r.textContent=`${e==="flow"?"Radius and flow as inputs, nothing retrained":`Weight ${f<0?"\u2212":""}${Math.abs(f)}`}: error ${at(h[0])} in the first group and ${at(h[1])} in the second.`,s.svg.setAttribute("aria-label",`Wall shear stress against radius for two groups of arteries and one model. ${r.textContent}`),n.replaceChildren(s.svg)}C(n,a)}var _={};j(_,{mount:()=>gt});function gt(t){let e=.5,o=v("div",{class:"fig-panel"}),n=v("p",{class:"fig-readout","aria-live":"polite"}),r=et("ad-d","Added weight \u03B4",{min:0,max:3,step:.1,value:e,fmt:i=>i.toFixed(1)},i=>{e=i,a()});r.el.classList.add("pl-ctl"),t.append(o,v("div",{class:"controls"},r.el),n);function a(){let i=O(o),g=i<560,f=F(i,180,"Scheme: a frozen network of first layer, middle layers, and last layer, with an added trained layer beside the middle layers."),s=112,u=46,d=g?24:44,h=g?62:110,l=i-8-2*h-2*d,x=4,m=x+h+d,y=m+l+d;f.block(x,s,h,u,g?["first","layer"]:"first layer"),f.block(m,s,l,u,"middle layers"),f.block(y,s,h,u,g?["last","layer"]:"last layer"),f.block(m,24,l,u,g?"added layer":"added layer, new group only","trained"),f.arrow([[x+h,s+23],[m-3,s+23]]),f.arrow([[m+l,s+23],[y-3,s+23]]);let b=x+h+d*.4,c=m+l+d*.45;f.arrow([[b,s+23],[b,47],[m-3,47]],"w"),f.arrow([[m+l,47],[c,47],[c,s+19]],"w"),f.text(g?c+10:c+12,s-4,"+",{"font-size":18,fill:p("--write")}),f.text(m+l/2,176,"frozen: weights of the first training",{"font-size":12,fill:p("--ink-3")});let w=W({W:i,H:300,left:40,right:16,x:[3,5,[3,3.5,4,4.5,5]],y:[0,1.1,[0,.2,.4,.6,.8,1]],yName:"wall shear stress, Pa",xName:"radius, mm"}),M=S=>Array.from({length:81},($,A)=>{let L=3+2*A/80;return[L,z(L,S)]});w.line(M(-1),{stroke:p("--read"),"stroke-width":9,opacity:.4}),w.line(M(-3+e),{stroke:p("--write")}),w.line(M(-3),{stroke:p("--ink-3"),"stroke-width":2,"stroke-dasharray":"6 4"}),w.text(w.X(3.2),w.Y(.95),"frozen model",{fill:p("--ink-3"),"font-weight":600}),w.text(i-18,w.Y(.46),"second group",{"text-anchor":"end",fill:p("--read"),"font-weight":600}),w.text(i-18,w.top+16,"with the added weight",{"text-anchor":"end",fill:p("--write"),"font-weight":600});let E=T(-3+e,-1);n.textContent=`Added weight ${e.toFixed(1)}: error ${E<.05?0:E.toFixed(0)}% in the second group. The first group uses the frozen model, and its error stays 0%.`,w.svg.setAttribute("aria-label",`Wall shear stress against radius: second group, frozen model, and model with the added weight. ${n.textContent}`),r.input?.setAttribute("aria-valuetext",e.toFixed(1)),o.replaceChildren(f.svg,w.svg)}C(o,a)}var P={};j(P,{mount:()=>yt});var lt={after:"one after the other",ewc:"penalty on changes",replay:"replay",layer:"an added layer each"},xt=t=>t.map(e=>e/255).map(e=>e<=.04045?e/12.92:((e+.055)/1.055)**2.4).reduce((e,o,n)=>e+o*[.2126,.7152,.0722][n],0);function yt(t){let e="after",o=v("div",{class:"fig-panel"}),n=v("p",{class:"fig-readout","aria-live":"polite"});t.append(o,v("div",{class:"controls"},R("fo-k",Object.entries(lt),e,a=>{e=a,r()})),n);function r(){let a=Math.min(560,O(o)),i=a<480,g=i?84:150,f=50,s=(a-g-4)/4,u=i?46:50,d=f+4*u+4,h=Z(),l=k("svg",{viewBox:`0 0 ${a} ${d}`,width:a,height:d,role:"img"}),x=(b,c,w,M={})=>l.append(k("text",{x:b,y:c,"font-size":13,fill:p("--ink-2"),...M},w));x(g,14,"score on group"),x(0,38,i?"trained on":"after training on",{"font-size":13}),I.forEach((b,c)=>x(g+(c+.5)*s,38,b,{"text-anchor":"middle","font-weight":600})),Q[e].forEach((b,c)=>{x(0,f+(c+.5)*u+5,c?`${i?"":"group "}${I.slice(0,c+1).join(", ")}`:`${i?"":"group "}A`);for(let w=0;w<4;w++){let M=g+w*s,E=f+c*u,S=b[w];if(S==null){l.append(k("rect",{x:M+1,y:E+1,width:s-2,height:u-2,fill:"none",stroke:p("--rule")}));continue}let $=h(.95*S**1.5),A=xt($),L=1.05/(A+.05)>(A+.05)/.0603;l.append(k("rect",{x:M+1,y:E+1,width:s-2,height:u-2,fill:`rgb(${$})`})),x(M+s/2,E+u/2+5,S.toFixed(3),{"text-anchor":"middle",fill:L?"#fff":"#1a1a1a","font-size":14})}});let m=Q[e][3],y=m.map(b=>`${I[m.indexOf(b)]} ${X(b)<10?X(b).toFixed(1):X(b).toFixed(0)}%`);n.textContent=`After the last training, the relative errors are about ${y.join(", ")}.`,l.setAttribute("aria-label",`Scores for ${lt[e]}. Last row: ${m.join(", ")}. ${n.textContent}`),o.replaceChildren(l)}C(o,r)}var bt={axis:U,conditioning:K,added:_,forgetting:P},vt={1:"Intuition",2:"Mechanism",3:"Research"},pt="pinnml-level";function ct(t,e=!0){document.documentElement.dataset.level=t;for(let o of document.querySelectorAll(".depth button"))o.setAttribute("aria-pressed",String(o.dataset.level===String(t)));for(let o of document.querySelectorAll("details.deep"))o.open=t===3;if(e)try{localStorage.setItem(pt,String(t))}catch{}}function kt(){let t=2;try{let e=+localStorage.getItem(pt);vt[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>ct(+e.dataset.level));ct(t,!1)}function Mt(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=bt[t.dataset.widget];if(!e)continue;let o=document.createElement("div");o.className="widget",t.prepend(o);try{e.mount(o,{variant:t.dataset.variant})}catch(n){o.textContent="This figure could not be drawn.",console.error(n)}}}function Et(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,o=r=>{t.textContent=r.dataset.def,t.hidden=!1;let a=r.getBoundingClientRect(),i=Math.min(320,window.innerWidth-32);t.style.width=i+"px",t.style.left=Math.max(16,Math.min(a.left+window.scrollX,window.scrollX+window.innerWidth-i-16))+"px",t.style.top=a.bottom+window.scrollY+6+"px",r.setAttribute("aria-describedby","term-pop")},n=r=>{e||(t.hidden=!0,r?.removeAttribute("aria-describedby"))};for(let r of document.querySelectorAll(".term"))r.addEventListener("mouseenter",()=>o(r)),r.addEventListener("mouseleave",()=>n(r)),r.addEventListener("focus",()=>o(r)),r.addEventListener("blur",()=>{e=null,n(r)}),r.addEventListener("click",a=>{a.stopPropagation(),e=e===r?null:r,e?o(r):n(r)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",r=>{r.key==="Escape"&&(e=null,t.hidden=!0)})}var dt='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';function St(){for(let t of document.querySelectorAll(".take")){t.setAttribute("role","note"),t.setAttribute("aria-label","To remember"),t.title="To remember";let e=document.createElement("div");e.append(...t.childNodes),t.innerHTML=dt,t.append(e)}for(let t of document.querySelectorAll(".calc")){let e=t.textContent.split(/\s+\|\s+/).map(r=>r.trim()),o=document.createElement("span");o.className="calc-n",o.hidden=!0,e.forEach((r,a)=>{let i=document.createElement(a?"span":"b");i.textContent=r,o.append(i)});let n=document.createElement("button");n.className="calc-b",n.type="button",n.textContent="=",n.title="Our calculation",n.setAttribute("aria-label","Calculation: "+e[0]),n.setAttribute("aria-expanded","false"),n.addEventListener("click",()=>{o.hidden=!o.hidden,n.setAttribute("aria-expanded",String(!o.hidden))}),t.replaceWith(n,o)}for(let t of document.querySelectorAll(".sign-take"))t.innerHTML=dt;for(let t of document.querySelectorAll(".sign-calc"))t.innerHTML='<span class="calc-b" style="display:inline-block;text-align:center;line-height:1.2rem">=</span>'}kt();St();Et();Mt();document.fonts?.ready.then(()=>window.dispatchEvent(new Event("resize")));})();
 </script>
 <script>/* Reader layer controls: Aa panel (text size, body font), colour dot (cycles palettes), day/night moon, tiny contents rail.
@@ -3817,7 +3876,7 @@ for measures of error and the comparison of models.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.24 · 2026-12-29 · 125 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.25 · 2026-12-31 · 123 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

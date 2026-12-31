@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/efficient-ssl/posts/e1-compute-and-distillation/ · Version 0.23 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [He et al. 2021, Section 3 Approach, ‘MAE encoder’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how an image encoder learns without labels, how its quality is tested, and how the cost of its training can be calculated before the training starts. Choose a depth at the top of the page: Intuition (a short summary of each section, without equations), Mechanism (the default, with worked numbers for a small group with eight GPUs), or Research (adds the formula for the work of one Transformer layer and its check against published counts). Closed boxes hold further examples and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture opens the series. It assumes that you know deep learning and the Vision Transformer, and it introduces self-supervised learning and the hardware where they are needed.*
+Text in square brackets, such as [He et al. 2021, Section 3 Approach, ‘MAE encoder’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how an image encoder learns without labels, how its quality is tested, and how the cost of its training can be calculated before the training starts. The lecture opens the series. It assumes that you know deep learning and the Vision Transformer, and it introduces self-supervised learning and the hardware where they are needed.*
 
 ## Introduction
 
@@ -19,7 +20,9 @@ $$
 
 An image that is used in ten passes over the data counts ten times. The work is the number of arithmetic operations, and the time for each operation depends on the graphics processor (GPU) and on how well the program uses it. Every method of the series lowers one of these factors, and many of them raise another. A method that halves the work for each image but needs twice as many passes has saved nothing.
 
-**Running example.** A made-up group accompanies the series. It owns 10 million unlabelled photographs from wildlife cameras, which stand in the forest and take a picture when something moves. Most photographs belong to long series that are nearly identical. The group would like to have an encoder for them, in order to recognise species and count animals later with few labels. It has eight GPUs of the type A100 for seven days, which are 1,344 GPU-hours.Budget of the group \| 8 GPUs × 7 days × 24 hours = 1,344 GPU-hours A GPU-hour is one GPU in use for one hour. All numbers about this group are invented or calculated by us. The question of this lecture is which training runs fit into its week.
+**Running example.** A made-up group accompanies the series. It owns 10 million unlabelled photographs from wildlife cameras, which stand in the forest and take a picture when something moves. Most photographs belong to long series that are nearly identical. The group would like to have an encoder for them, in order to recognise species and count animals later with few labels. It has eight GPUs of the type A100 for seven days, which are 1,344 GPU-hours. A GPU-hour is one GPU in use for one hour. All numbers about this group are invented or calculated by us. The question of this lecture is which training runs fit into its week.
+
+> **Calculation.** Budget of the group: 8 GPUs × 7 days × 24 hours = 1,344 GPU-hours
 
 The later lectures take up the factors one by one:
 
@@ -34,9 +37,7 @@ The later lectures take up the factors one by one:
 
 **Outline.** §1 introduces self-supervised learning with three recipes. §2 describes the tests by which an encoder is judged. §3 counts the work for one image, §4 converts work into hours, and §5 adds the number of passes over the data. §6 examines published costs and ends with three questions that can be asked of every claim of a cheaper method.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-The cost of a run is a product of three factors. When a method promises a saving, find out which factor becomes smaller, and what happens to the other two. Only the product shows whether anything was saved.
+**To remember.** The cost of a run is a product of three factors. When a method promises a saving, find out which factor becomes smaller, and what happens to the other two. Only the product shows whether anything was saved.
 
 ## 1. Learning without labels
 
@@ -48,17 +49,21 @@ In supervised training, the network receives an image, and its output is compare
 
 The answer itself is of no interest. Nobody needs a program that guesses hidden parts of photographs of which the whole is available. The hope is that a network can only guess well if it has learned what animals, trees, and shadows look like, and that this knowledge is useful elsewhere. The part of the network that is kept is the encoder. Here it is a Vision Transformer. It cuts the image into square patches, turns each patch into a vector called a token, and processes all tokens together. Its output is one vector for each patch, the patch’s embedding. An additional token, the class token, belongs to no patch and usually serves as a summary of the image. All other parts of the training set-up, whatever they cost, are discarded at the end.
 
-The group chooses the common network ViT-B/16, with patches of 16 by 16 pixels, and reduces its photographs to 224 by 224 pixels. Each photograph then has 196 patches.Patches of one photograph \| 224 ÷ 16 = 14 patches along each side \| 14 × 14 = 196
+The group chooses the common network ViT-B/16, with patches of 16 by 16 pixels, and reduces its photographs to 224 by 224 pixels. Each photograph then has 196 patches.
 
-Two costs have to be kept apart from the beginning: what the training computes, and what the finished encoder computes. The parts that are discarded after training belong only to the first.
+> **Calculation.** Patches of one photograph: 224 ÷ 16 = 14 patches along each side; 14 × 14 = 196
+
+**To remember.** Two costs have to be kept apart from the beginning: what the training computes, and what the finished encoder computes. The parts that are discarded after training belong only to the first.
 
 ### Hidden patches: MAE
 
-The simplest recipe hides patches and asks for their pixels. It is called MAE, for masked autoencoder (He et al. 2021). Usually 75% of the patches, chosen at random, are removed. What makes the recipe cheap is that the encoder receives only the visible patches [He et al. 2021, Section 3 Approach, ‘MAE encoder’]. Of the 196 patches it processes 49.Patches that the encoder of MAE sees \| 25% of 196 = 49 \| Hidden: 196 − 49 = 147
+The simplest recipe hides patches and asks for their pixels. It is called MAE, for masked autoencoder (He et al. 2021). Usually 75% of the patches, chosen at random, are removed. What makes the recipe cheap is that the encoder receives only the visible patches [He et al. 2021, Section 3 Approach, ‘MAE encoder’]. Of the 196 patches it processes 49.
+
+> **Calculation.** Patches that the encoder of MAE sees: 25% of 196 = 49; Hidden: 196 − 49 = 147
 
 A second, smaller Transformer, the *decoder*, then fills the gaps. It receives the encoder’s output for the 49 visible patches, and at each of the 147 hidden places a mask token, a learned vector that only says that something is missing here. From these it predicts the pixels. The loss is the mean squared difference from the true pixels, computed on the hidden patches only [He et al. 2021, Section 3 Approach, ‘Reconstruction target’]. The decoder is needed only during pretraining [He et al. 2021, Section 3 Approach, ‘MAE decoder’], and is discarded afterwards.
 
-MAE is a useful reference for costs because it has a single encoder, one view of each image, and no teacher. Its decoder must still be included, because it processes all 196 places.
+**To remember.** MAE is a useful reference for costs because it has a single encoder, one view of each image, and no teacher. Its decoder must still be included, because it processes all 196 places.
 
 ### Hidden descriptions: I-JEPA
 
@@ -66,7 +71,7 @@ Many details of a hidden patch cannot be predicted and do not matter, for exampl
 
 The second encoder is not trained by the loss. Its weights are a moving average of the weights of the first [Assran et al. 2023, Section 3 Method, ‘Loss’]. After every update, they move a small distance towards those of the first encoder, so the second is a slower, smoother copy of it.
 
-A target that a network computes costs an additional pass through that network for every image. A target made of pixels costs nothing.
+**To remember.** A target that a network computes costs an additional pass through that network for every image. A target made of pixels costs nothing.
 
 ### Several views: the DINO type
 
@@ -78,7 +83,7 @@ Figure 1 places the three recipes side by side.
 
 **Figure 1.** The recipes differ in what the trained encoder receives and in what it must predict. Each square of the grid is one of the 196 patches of a photograph, and the coloured squares are those that the trained encoder receives. MAE gives it 49 patches. I-JEPA gives it one large block without the hidden parts. The DINO type gives it several complete views. *Try:* switch to what is predicted. Only MAE predicts pixels, and the other two need a teacher for the target. *Simplified:* the blocks and views are placed by hand, and four of the eight small views are drawn.
 
-More views give the network more to compare, and each of them has to be computed. Count the views before comparing two recipes by their epochs.
+**To remember.** More views give the network more to compare, and each of them has to be computed. Count the views before comparing two recipes by their epochs.
 
 ### Three kinds of teacher, and collapse
 
@@ -92,7 +97,7 @@ The word “teacher” is used for three different things in this literature. Th
 
 A target that comes from a network creates a danger that pixels do not have. If student and teacher both return the same vector for every image, they agree perfectly, the loss is small, and nothing has been learned. This is called collapse. In one test with a ViT-S/16, trained for 300 epochs on ImageNet, DINO without its moving teacher reached an accuracy of 0.1% [Caron et al. 2021, Table 7], which is chance for 1,000 classes. Why the known recipes avoid collapse, and which of their parts are necessary, is the subject of Lecture 4. MAE cannot collapse in this way, because its target is given by the image.
 
-When a paper mentions a teacher, ask who trained it and whether it changes. With a frozen or pretrained teacher, the hours of the student alone are not the whole cost.
+**To remember.** When a paper mentions a teacher, ask who trained it and whether it changes. With a frozen or pretrained teacher, the hours of the student alone are not the whole cost.
 
 What DINOv2 and DINOv3 add to the DINO type
 
@@ -106,7 +111,7 @@ The two large open models of this family, DINOv2 and DINOv3, combine the compari
 
 These additions act on the outputs of the networks. The passes through student and teacher remain the largest part of the work, so the count of §3 also describes them approximately.
 
-Parts that act on the outputs are usually cheap in computation and can still decide whether the training succeeds. Count them as risks, and count the passes through the networks as costs.
+**To remember.** Parts that act on the outputs are usually cheap in computation and can still decide whether the training succeeds. Count them as risks, and count the passes through the networks as costs.
 
 ## 2. Judging an encoder
 
@@ -132,7 +137,7 @@ In fine-tuning, the pretrained weights are only the starting point, and the enti
 
 In segmentation, every pixel receives a class. The common score is the mean intersection over union, or mIoU: for each class, the number of pixels that are correctly assigned to it, divided by the number that belong to it in the prediction or in the truth, then averaged over the classes. It shows whether the embeddings of single patches are useful, which a summary of the image does not show. It exists for frozen and for fine-tuned encoders, and the two values cannot be compared. Two collections of photographs with a label for every pixel appear in this lecture, Pascal VOC and the more difficult ADE20K.
 
-A score without the name of its test says little. Note for every score whether the encoder was fixed, what was trained on top, and how many labels were used.
+**To remember.** A score without the name of its test says little. Note for every score whether the encoder was fixed, what was trained on top, and how many labels were used.
 
 ### The order depends on the test
 
@@ -148,7 +153,7 @@ The linear test puts DINO ahead by ten points, and fine-tuning puts MAE ahead by
 
 The group will have a few thousand labelled photographs at most, and wants to use one encoder for several tasks. A test with a fixed encoder therefore resembles its use more closely than fine-tuning with a million labels. The labelled photographs have to be divided by camera. If they were divided at random, nearly identical photographs of one series would be in both parts, and the test would mainly measure memory.
 
-Choose the test before the runs, and choose the one that resembles the later use. Whoever chooses it afterwards can find a favourable one for almost every method.
+**To remember.** Choose the test before the runs, and choose the one that resembles the later use. Whoever chooses it afterwards can find a favourable one for almost every method.
 
 Two larger comparisons that rank the methods differently
 
@@ -165,7 +170,7 @@ The test differs, and so do the version of the DINO type and the length of the t
 
 The first study also contains a result that is easily forgotten. After pretraining a ViT-B on two very large collections, and tested in segmentation, training with labels or with captions gave more accuracy for the same number of operations than most methods without labels [Koppula et al. 2022, Section 3.1 Compute Efficiency of Supervised and Self-supervised Learning], with MAE close behind. The effort of obtaining the labels is not part of this count. Where labels exist, they are the first competitor.
 
-“At equal budget” can mean equal updates, equal epochs, equal operations, or equal hours. Look for the sentence that says which, because the order of the methods can depend on it.
+**To remember.** “At equal budget” can mean equal updates, equal epochs, equal operations, or equal hours. Look for the sentence that says which, because the order of the methods can depend on it.
 
 ### Chance between runs
 
@@ -175,7 +180,7 @@ One careful exception is the study of BYOL, a relative of DINO without categorie
 
 Many papers give a much smaller number, for example ±0.2. It often belongs to something else: the encoder was trained once, and only the small classifier on top was trained several times. One recent study says this openly about its own value: it measures the variation of the test, and not that of the pretraining [Yamada and Tsai 2026, Section 4.2 Frozen-feature quality and robustness, ‘Dense semantics and image-level discr…].
 
-Between two methods that were each trained once, treat a difference of less than about one point as undecided, unless the paper shows the spread between complete runs. The limit is our own choice, and a larger difference is not yet a proof. For own decisions, repeat a short run of both methods with three random seeds before trusting a small gain.
+**To remember.** Between two methods that were each trained once, treat a difference of less than about one point as undecided, unless the paper shows the spread between complete runs. The limit is our own choice, and a larger difference is not yet a proof. For own decisions, repeat a short run of both methods with three random seeds before trusting a small gain.
 
 ## 3. The work for one image
 
@@ -187,25 +192,41 @@ A FLOP is one floating-point operation, for example a multiplication or an addit
 
 In a training step, an image first passes through the network from the input to the output. This is the *forward pass*. The *backward pass* then calculates how each weight has to change. It costs about twice as much, because each matrix product of the forward pass leads to two in the backward pass, one for the weights and one for the signal that is passed on to the layer below. A trained network thus costs about three forward passes [Kaplan et al. 2020, Section 2.1 Parameter and Compute Scaling of Transformers] for each image, whereas a teacher, which receives no gradient, costs one.
 
-The size of one forward pass depends on the network and on the number of tokens, $N$. For ViT-B/16 with the 196 patches of a photograph and the class token, it is 35 GFLOP.One forward pass of ViT-B/16 with 197 tokens \| One layer: 24 × 197 × 768² + 4 × 197² × 768 = 2.91 GFLOP \| 12 layers: 34.9 GFLOP At this size, the attention between the tokens, whose cost grows with $N^2$, contributes only 4%. The rest grows in proportion to $N$. Half as many tokens therefore cost about half as much. This changes for videos and very large images (see Lecture 3 §1).
+The size of one forward pass depends on the network and on the number of tokens, $N$. For ViT-B/16 with the 196 patches of a photograph and the class token, it is 35 GFLOP. At this size, the attention between the tokens, whose cost grows with $N^2$, contributes only 4%. The rest grows in proportion to $N$. Half as many tokens therefore cost about half as much. This changes for videos and very large images (see Lecture 3 §1).
 
-For an ordinary image, count the tokens that pass through each network, multiply by the size of the network (layers × width²), and by three where it is trained. The estimate is sufficient to compare the work of two recipes. Tokens alone are sufficient only if all networks have the same size.
+> **Calculation.** One forward pass of ViT-B/16 with 197 tokens: One layer: 24 × 197 × 768² + 4 × 197² × 768 = 2.91 GFLOP; 12 layers: 34.9 GFLOP
+
+**To remember.** For an ordinary image, count the tokens that pass through each network, multiply by the size of the network (layers × width²), and by three where it is trained. The estimate is sufficient to compare the work of two recipes. Tokens alone are sufficient only if all networks have the same size.
 
 ### MAE and its decoder
 
-In MAE, the encoder processes 49 visible patches and the class token, which takes 8.6 GFLOP. The decoder processes all 197 tokens. It is much smaller for each token, with 8 layers of width 512 [He et al. 2021, Section 4.1 Main Properties, ‘Decoder design’] instead of 12 layers of width 768. It nevertheless needs 10.6 GFLOP, more than the encoder. Forward and backward together make 57 GFLOP for each image.Work of MAE for one image \| Encoder, 50 tokens: 8.59 GFLOP \| Decoder, 197 tokens: 10.55 GFLOP \| Forward: 19.14, and × 3 with the backward pass: 57 GFLOP
+In MAE, the encoder processes 49 visible patches and the class token, which takes 8.6 GFLOP. The decoder processes all 197 tokens. It is much smaller for each token, with 8 layers of width 512 [He et al. 2021, Section 4.1 Main Properties, ‘Decoder design’] instead of 12 layers of width 768. It nevertheless needs 10.6 GFLOP, more than the encoder. Forward and backward together make 57 GFLOP for each image.
 
-The decoder thus takes 55% of the work.Share of the decoder in the work of MAE \| 10.55 ÷ 19.14 = 55% A measurement by a group that was not involved in MAE points in the same direction. It attributes roughly 65% of the time [Koppula et al. 2022, A.5 Profiling of MAE] of the forward and backward pass to the decoder, also with 75% of the patches hidden. The passage does not state the size of the network. If more patches are hidden, only the encoder becomes cheaper, so the saving soon comes to an end. With larger encoders, the share of the same decoder is smaller.
+> **Calculation.** Work of MAE for one image: Encoder, 50 tokens: 8.59 GFLOP; Decoder, 197 tokens: 10.55 GFLOP; Forward: 19.14, and × 3 with the backward pass: 57 GFLOP
 
-What does the removal of the hidden patches save? If all 197 tokens passed through the encoder, one image would cost 136 GFLOP instead of 57, or 2.4 times as much.Work with all tokens in the encoder \| Forward: 34.89 + 10.55 = 45.45 GFLOP \| × 3 = 136 GFLOP \| 136 ÷ 57 = 2.4 This is less than the factor of four that the 75% suggest, again because of the decoder.
+The decoder thus takes 55% of the work. A measurement by a group that was not involved in MAE points in the same direction. It attributes roughly 65% of the time [Koppula et al. 2022, A.5 Profiling of MAE] of the forward and backward pass to the decoder, also with 75% of the patches hidden. The passage does not state the size of the network. If more patches are hidden, only the encoder becomes cheaper, so the saving soon comes to an end. With larger encoders, the share of the same decoder is smaller.
 
-Hiding 75% of the patches does not save 75% of the work. Add up all networks of the training step, including those that are discarded later.
+> **Calculation.** Share of the decoder in the work of MAE: 10.55 ÷ 19.14 = 55%
+
+What does the removal of the hidden patches save? If all 197 tokens passed through the encoder, one image would cost 136 GFLOP instead of 57, or 2.4 times as much. This is less than the factor of four that the 75% suggest, again because of the decoder.
+
+> **Calculation.** Work with all tokens in the encoder: Forward: 34.89 + 10.55 = 45.45 GFLOP; × 3 = 136 GFLOP; 136 ÷ 57 = 2.4
+
+**To remember.** Hiding 75% of the patches does not save 75% of the work. Add up all networks of the training step, including those that are discarded later.
 
 ### Views and a teacher
 
-Consider a recipe of the DINO type with two large and eight small views. A large view has 196 patches, and a small one, with 96 pixels, has 36. The student processes all ten views forward and backward, which costs 361 GFLOP. The teacher processes the two large views forward only, which adds 70 GFLOP. The sum is 431 GFLOP for each image.Work of the DINO type for one image \| Student, forward: 2 × 34.89 + 8 × 6.34 = 120.5 GFLOP \| Student with the backward pass: × 3 = 361 GFLOP \| Teacher, forward only: 2 × 34.9 = 70 GFLOP \| Sum: 431 GFLOP This is 7.5 times the work of MAE, and four times the work of ordinary training on one view with labels.DINO type compared with MAE and with ordinary training \| 431 ÷ 57 = 7.5 \| One image with labels: 3 × 34.9 = 105 GFLOP, and 431 ÷ 105 = 4.1
+Consider a recipe of the DINO type with two large and eight small views. A large view has 196 patches, and a small one, with 96 pixels, has 36. The student processes all ten views forward and backward, which costs 361 GFLOP. The teacher processes the two large views forward only, which adds 70 GFLOP. The sum is 431 GFLOP for each image. This is 7.5 times the work of MAE, and four times the work of ordinary training on one view with labels.
 
-Figure 2 shows how the sum is composed. Two results are unexpected at first sight. The teacher, often mentioned as the burden of these methods, causes only 16% of the work.Share of the teacher \| 70 ÷ 431 = 16% And the eight small views together cost less than the two large ones, because each has few tokens. The share of the teacher depends on the views: it is 25% without small views and 20% with four. In I-JEPA, where the student sees only a part of one view, the teacher causes about 35% of the work.Share of the teacher with other views \| No small views: 70 ÷ 279 = 25% \| Four small views: 70 ÷ 355 = 20% \| I-JEPA, one pass with 196 tokens: 34.7 ÷ 98 = 35%
+> **Calculation.** Work of the DINO type for one image: Student, forward: 2 × 34.89 + 8 × 6.34 = 120.5 GFLOP; Student with the backward pass: × 3 = 361 GFLOP; Teacher, forward only: 2 × 34.9 = 70 GFLOP; Sum: 431 GFLOP
+
+> **Calculation.** DINO type compared with MAE and with ordinary training: 431 ÷ 57 = 7.5; One image with labels: 3 × 34.9 = 105 GFLOP, and 431 ÷ 105 = 4.1
+
+Figure 2 shows how the sum is composed. Two results are unexpected at first sight. The teacher, often mentioned as the burden of these methods, causes only 16% of the work. And the eight small views together cost less than the two large ones, because each has few tokens. The share of the teacher depends on the views: it is 25% without small views and 20% with four. In I-JEPA, where the student sees only a part of one view, the teacher causes about 35% of the work.
+
+> **Calculation.** Share of the teacher: 70 ÷ 431 = 16%
+
+> **Calculation.** Share of the teacher with other views: No small views: 70 ÷ 279 = 25%; Four small views: 70 ÷ 355 = 20%; I-JEPA, one pass with 196 tokens: 34.7 ÷ 98 = 35%
 
 **Figure 2.** Views multiply the work for one image, and the teacher adds less than its name suggests. The squares show the tokens of each view, one square for each patch. The bar below adds up the work: the student for the large and for the small views, then the teacher. The two marks show the work of MAE and of ordinary training on one view. *Try:* reduce the number of small views to zero. The work falls from 431 to 279 GFLOP, and not to a fifth, although eight of ten views have disappeared. *Simplified:* only the passes through the Vision Transformer are counted, without the last layers that produce the scores, and without the preparation of the images.
 
@@ -220,15 +241,17 @@ The table collects the values for the group’s network. The row for I-JEPA is a
 | DINO type, 2 large and 8 small views, without a teacher | encoder on 2 × 197 and 8 × 37              |                    |                 361 |
 | The same with a moving teacher                          | the same                                   | teacher on 2 × 197 |                 431 |
 
-In recipes with many views, the views are the cost, and the teacher is a small part of it. The work for one image therefore falls most with fewer or smaller views. Whether the whole run becomes cheaper is a different question, because views can save passes (§5).
+**To remember.** In recipes with many views, the views are the cost, and the teacher is a small part of it. The work for one image therefore falls most with fewer or smaller views. Whether the whole run becomes cheaper is a different question, because views can save passes (§5).
 
 One image in the training of DINOv3
 
-DINOv3 uses the same scheme with larger views, and this box counts them. The student sees two large views of 256 pixels and eight small ones of 112 pixels [Siméoni et al. 2025, Appendix C Implementation Details], and the teacher the large ones. With patches of 16 pixels, a large view has 256 tokens and a small one 49. If one token in one forward pass is the unit, one image costs 3,224 units, or 4.2 times one large view with labels.Token-passes for one image of DINOv3 \| Large view: (256 ÷ 16)² = 256 tokens, small view: (112 ÷ 16)² = 49 \| Student: 3 × (2 × 256 + 8 × 49) = 2,712 \| Teacher: 2 × 256 = 512, in total 3,224 \| One view with labels: 3 × 256 = 768, and 3,224 ÷ 768 = 4.2 \| Teacher: 512 ÷ 3,224 = 16% This is almost the ratio of the smaller recipe above, 4.1, although the network has 6.7 billion weights and not 86 million. The ratio depends on the views and hardly on the network.
+DINOv3 uses the same scheme with larger views, and this box counts them. The student sees two large views of 256 pixels and eight small ones of 112 pixels [Siméoni et al. 2025, Appendix C Implementation Details], and the teacher the large ones. With patches of 16 pixels, a large view has 256 tokens and a small one 49. If one token in one forward pass is the unit, one image costs 3,224 units, or 4.2 times one large view with labels. This is almost the ratio of the smaller recipe above, 4.1, although the network has 6.7 billion weights and not 86 million. The ratio depends on the views and hardly on the network.
+
+> **Calculation.** Token-passes for one image of DINOv3: Large view: (256 ÷ 16)² = 256 tokens, small view: (112 ÷ 16)² = 49; Student: 3 × (2 × 256 + 8 × 49) = 2,712; Teacher: 2 × 256 = 512, in total 3,224; One view with labels: 3 × 256 = 768, and 3,224 ÷ 768 = 4.2; Teacher: 512 ÷ 3,224 = 16%
 
 The count is approximate. It leaves out the class token and the four additional register tokens. It also ignores that the training skips layers of the student at random, with a rate of 0.4 [Siméoni et al. 2025, Appendix C Implementation Details], which can save work if the program does not compute them. The passage does not say whether the rate is the same for all layers.
 
-If all passes of a recipe use the same network, its cost relative to one view with labels hardly depends on the size of the network. This does not hold for MAE, whose small decoder does not grow with the encoder.
+**To remember.** If all passes of a recipe use the same network, its cost relative to one view with labels hardly depends on the size of the network. This does not hold for MAE, whose small decoder does not grow with the encoder.
 
 #### The formula for one layer, and a check (research level)
 
@@ -240,9 +263,11 @@ $$
 
 The share of the second term is $N/(N + 6d)$. For $d = 768$ and $N = 197$ it is 4%, and it reaches one half only at $N = 6d = 4{,}608$ tokens.
 
-The formula leaves out the normalisation, the activation functions, the embedding of the patches, and the heads. A published count allows a check. For LeJEPA, a recipe with two large and six small views and without a teacher, a run of 300 epochs on ImageNet-1K was counted with a program at 121 × 10¹⁸ FLOP [Yamada and Tsai 2026, Table 11], or 315 GFLOP for each image. The formula gives 323.Our formula against a published count \| LeJEPA, 2 large and 6 small views, no teacher: 3 × (2 × 34.9 + 6 × 6.34) = 323 GFLOP \| Counted: 121 × 10¹⁸ ÷ 300 epochs ÷ 1.28 million images = 315 GFLOP For MAE, the same table of the paper lists 56 GFLOP, and we calculate 57 (Yamada and Tsai 2026). For iBOT, with two large and ten small views and a teacher, the formula gives 469 and the table 514. The remaining tenth may lie in iBOT’s heads, which the formula omits. We have not verified this.
+The formula leaves out the normalisation, the activation functions, the embedding of the patches, and the heads. A published count allows a check. For LeJEPA, a recipe with two large and six small views and without a teacher, a run of 300 epochs on ImageNet-1K was counted with a program at 121 × 10¹⁸ FLOP [Yamada and Tsai 2026, Table 11], or 315 GFLOP for each image. The formula gives 323. For MAE, the same table of the paper lists 56 GFLOP, and we calculate 57 (Yamada and Tsai 2026). For iBOT, with two large and ten small views and a teacher, the formula gives 469 and the table 514. The remaining tenth may lie in iBOT’s heads, which the formula omits. We have not verified this.
 
-A count by formula is accurate to a few per cent for the Transformer itself. Where a recipe has large heads or additional modules, it is probably too low.
+> **Calculation.** Our formula against a published count: LeJEPA, 2 large and 6 small views, no teacher: 3 × (2 × 34.9 + 6 × 6.34) = 323 GFLOP; Counted: 121 × 10¹⁸ ÷ 300 epochs ÷ 1.28 million images = 315 GFLOP
+
+**To remember.** A count by formula is accurate to a few per cent for the Transformer itself. Where a recipe has large heads or additional modules, it is probably too low.
 
 ## 4. From work to hours
 
@@ -262,11 +287,15 @@ $$
 
 The number 3,600 converts seconds into hours. Large and carefully tuned trainings report used shares of about one half: 55% for a vision model with 22 billion weights [Dehghani et al. 2023a, Section 3 Training Infrastructure and Efficiency, ‘Parameter sharding’], trained with labels [Dehghani et al. 2023a, Section 4.1 Training details, ‘Dataset’] on Google’s own processors.
 
-Before using a peak from a data sheet, read the small print. If the value holds for sparse matrices, divide it by two.
+**To remember.** Before using a peak from a data sheet, read the small print. If the value holds for sparse matrices, divide it by two.
 
 ### The plan of the group
 
-The group assumes a used share of 35%. This is less than the large, tuned trainings reach, and it is an assumption that has to be tested. For 300 epochs of MAE, that is, 300 passes over the 10 million photographs, it calculates 438 GPU-hours, or 2.3 days on its eight GPUs.Hours for 300 epochs of MAE \| Images: 10 million × 300 = 3 billion \| Work: 3 × 10⁹ × 57.4 × 10⁹ = 1.72 × 10²⁰ FLOP \| Speed used: 312 × 10¹² × 0.35 = 109 × 10¹² FLOP per second \| 1.58 × 10⁶ seconds, ÷ 3,600 = 438 GPU-hoursDays on eight GPUs \| 438 ÷ 8 ÷ 24 = 2.3 days The other recipes follow in the same way:
+The group assumes a used share of 35%. This is less than the large, tuned trainings reach, and it is an assumption that has to be tested. For 300 epochs of MAE, that is, 300 passes over the 10 million photographs, it calculates 438 GPU-hours, or 2.3 days on its eight GPUs. The other recipes follow in the same way:
+
+> **Calculation.** Hours for 300 epochs of MAE: Images: 10 million × 300 = 3 billion; Work: 3 × 10⁹ × 57.4 × 10⁹ = 1.72 × 10²⁰ FLOP; Speed used: 312 × 10¹² × 0.35 = 109 × 10¹² FLOP per second; 1.58 × 10⁶ seconds, ÷ 3,600 = 438 GPU-hours
+
+> **Calculation.** Days on eight GPUs: 438 ÷ 8 ÷ 24 = 2.3 days
 
 | Recipe                             | GFLOP for one image | GPU-hours for 100 epochs | for 300 epochs | 300 epochs within 1,344 hours? |
 |:-----------------------------------|--------------------:|-------------------------:|---------------:|:-------------------------------|
@@ -276,17 +305,23 @@ The group assumes a used share of 35%. This is less than the large, tuned traini
 | DINO type without a teacher        |                 361 |                      919 |          2,758 | no                             |
 | DINO type with a moving teacher    |                 431 |                    1,097 |          3,291 | no, only 100 epochs            |
 
-At a used share of 35%, the week therefore allows one run of the DINO type with 100 epochs, or three runs of MAE with 300. The table assumes the same share for all recipes, and its last column changes with it. The run of the DINO type needs a share of at least 29%, I-JEPA with 300 epochs 20%, and one run of MAE 12%.Least used share at which a plan fits into 1,344 GPU-hours \| MAE, 300 epochs: 438 × 35% ÷ 1,344 = 11.4% \| I-JEPA, 300 epochs: 748 × 35% ÷ 1,344 = 19.5% \| DINO type, 100 epochs: 1,097 × 35% ÷ 1,344 = 28.6% The table does not say which of these encoders would be better.
+At a used share of 35%, the week therefore allows one run of the DINO type with 100 epochs, or three runs of MAE with 300. The table assumes the same share for all recipes, and its last column changes with it. The run of the DINO type needs a share of at least 29%, I-JEPA with 300 epochs 20%, and one run of MAE 12%. The table does not say which of these encoders would be better.
 
-A budget is often better understood as a number of complete runs. A plan that uses the whole budget for a single run leaves nothing for a failed start or for a second random seed.
+> **Calculation.** Least used share at which a plan fits into 1,344 GPU-hours: MAE, 300 epochs: 438 × 35% ÷ 1,344 = 11.4%; I-JEPA, 300 epochs: 748 × 35% ÷ 1,344 = 19.5%; DINO type, 100 epochs: 1,097 × 35% ÷ 1,344 = 28.6%
+
+**To remember.** A budget is often better understood as a number of complete runs. A plan that uses the whole budget for a single run leaves nothing for a failed start or for a second random seed.
 
 ### A check against a measured run
 
-A calculation of this kind should be compared with a clock at least once. The study DailyMAE offers the opportunity: the same recipe, the same network, and also eight GPUs of the type A100 [Wu et al. 2024, Table 1]. Its authors accelerated the loading of the images. The 800 epochs on ImageNet-1K then took 19 hours and 56 minutes [Wu et al. 2024, Table 1], or 159 GPU-hours. Our formula gives 150. The run thus used 33% of the peak, close to the 35% of the plan.Used share in the DailyMAE run \| Measured: 19 h 56 min × 8 GPUs = 159 GPU-hours \| Our formula at 35%: 1.28 million × 800 × 57 GFLOP takes 150 GPU-hours \| Share that gives 159 hours: 35% × 150 ÷ 159 = 33% With 33%, the group’s two plans would take 465 and 1,163 hours, and each would still fit. Three runs of MAE, 3 × 465 = 1,395 hours, would no longer fit.The group’s plans at 33% instead of 35% \| MAE, 300 epochs: 438 × 35 ÷ 33 = 465 GPU-hours \| DINO type, 100 epochs: 1,097 × 35 ÷ 33 = 1,163 GPU-hours
+A calculation of this kind should be compared with a clock at least once. The study DailyMAE offers the opportunity: the same recipe, the same network, and also eight GPUs of the type A100 [Wu et al. 2024, Table 1]. Its authors accelerated the loading of the images. The 800 epochs on ImageNet-1K then took 19 hours and 56 minutes [Wu et al. 2024, Table 1], or 159 GPU-hours. Our formula gives 150. The run thus used 33% of the peak, close to the 35% of the plan. With 33%, the group’s two plans would take 465 and 1,163 hours, and each would still fit. Three runs of MAE, 3 × 465 = 1,395 hours, would no longer fit.
+
+> **Calculation.** Used share in the DailyMAE run: Measured: 19 h 56 min × 8 GPUs = 159 GPU-hours; Our formula at 35%: 1.28 million × 800 × 57 GFLOP takes 150 GPU-hours; Share that gives 159 hours: 35% × 150 ÷ 159 = 33%
+
+> **Calculation.** The group’s plans at 33% instead of 35%: MAE, 300 epochs: 438 × 35 ÷ 33 = 465 GPU-hours; DINO type, 100 epochs: 1,097 × 35 ÷ 33 = 1,163 GPU-hours
 
 The run confirms the order of magnitude for this recipe, on this machine, with fast loading. It does not show that the group will reach the same share. Its photographs, its disks, and its program are different.
 
-Test a calculated cost against one measured run that is as similar as possible. Agreement makes a large error in the calculation unlikely, although two errors can cancel. It does not show that the next run will have the same share.
+**To remember.** Test a calculated cost against one measured run that is as similar as possible. Agreement makes a large error in the calculation unlikely, although two errors can cancel. It does not show that the next run will have the same share.
 
 What the DailyMAE study can and cannot show
 
@@ -302,27 +337,37 @@ The study is known for training MAE “in 18 hours” and “up to 5.8 times” 
 - **The 5.8 times** divide the first row by the last. The table lists the first row under A100 GPUs. Another table of the paper gives the same 102 hours and 35 minutes for a different machine [Wu et al. 2024, Table 12], which has the older V100 GPUs [Wu et al. 2024, Table 3], and the introduction mentions about 800 V100-hours for the original program. The factor therefore probably contains the change of the GPU as well as the faster loading. The paper does not resolve this.
 - **The accuracies** differ by about 0.1 points, which is within the chance between runs. No loss through smaller images or compressed files is visible in this test, but one of less than about a point could not be seen.
 - **What the middle row shows** is the time of a complete run with its own loading. How long the same run would take without fast loading on the same machine is not known.
-- **Two further rows do not fit this picture.** With images of 192 pixels throughout, the same training took only 8 hours and 39 minutes [Wu et al. 2024, Table 10], and with 160 pixels 8 hours and 7 minutes [Wu et al. 2024, Table 10]. The work falls by a quarter to a half, but the time by more than half. By our formula, these runs would have used 55% and 41% of the peak.Used share in two further runs of DailyMAE, by the same formula \| 192 pixels: 42 GFLOP for each image, 8 h 39 min on 8 GPUs, a share of 55% \| 160 pixels: 29 GFLOP for each image, 8 h 7 min on 8 GPUs, a share of 41% The paper does not explain the difference. The 33% is therefore one measured value, and neither a limit nor a typical share.
+- **Two further rows do not fit this picture.** With images of 192 pixels throughout, the same training took only 8 hours and 39 minutes [Wu et al. 2024, Table 10], and with 160 pixels 8 hours and 7 minutes [Wu et al. 2024, Table 10]. The work falls by a quarter to a half, but the time by more than half. By our formula, these runs would have used 55% and 41% of the peak. [Calculation: Used share in two further runs of DailyMAE, by the same formula: 192 pixels: 42 GFLOP for each image, 8 h 39 min on 8 GPUs, a share of 55%; 160 pixels: 29 GFLOP for each image, 8 h 7 min on 8 GPUs, a share of 41%] The paper does not explain the difference. The 33% is therefore one measured value, and neither a limit nor a typical share.
 
-A record time combines several changes. For a check, use the row that differs from the own plan in as few respects as possible.
+**To remember.** A record time combines several changes. For a check, use the row that differs from the own plan in as few respects as possible.
 
 ### A wide range of shares
 
-A second group measured several recipes with ViT-B/16 on ImageNet-1K, on one machine with four H100 GPUs (Yamada and Tsai 2026). The programs were the original ones, except for one recipe with many views, which the group had to rewrite. A training step used 128 images for each GPU, and 512 in the run of I-JEPA. From its times we calculated the used share: 9% for I-JEPA, 10% for MAE, and 13% and 16% for two recipes with many views.Used share on H100 GPUs, from measured minutes for one epoch of 1.28 million images \| Peak of one H100: 1,979 ÷ 2 = 989.5 TFLOP/s \| MAE: 57 GFLOP in 3.0 min on 4 GPUs: 10% \| I-JEPA: 98 GFLOP in 5.6 min: 9% \| LeJEPA, 8 views: 323 GFLOP in 10.8 min: 16% \| iBOT, 12 views: 469 GFLOP in 19.8 min: 13%, and 14% with the published count of 514 GFLOP These GPUs are three times as fast as an A100 on paper, and for MAE, one GPU-hour nevertheless processed about as many images as an A100-hour of the DailyMAE run.Images of MAE in one GPU-hour \| H100: 1.28 million ÷ (3.0 min × 4 ÷ 60) = 6.4 million \| A100: 1.28 million × 800 ÷ 159 = 6.4 million The cause of the low shares cannot be determined from the paper. The number of images in a step does not explain them alone, because I-JEPA had the largest number and the lowest share.
+A second group measured several recipes with ViT-B/16 on ImageNet-1K, on one machine with four H100 GPUs (Yamada and Tsai 2026). The programs were the original ones, except for one recipe with many views, which the group had to rewrite. A training step used 128 images for each GPU, and 512 in the run of I-JEPA. From its times we calculated the used share: 9% for I-JEPA, 10% for MAE, and 13% and 16% for two recipes with many views. These GPUs are three times as fast as an A100 on paper, and for MAE, one GPU-hour nevertheless processed about as many images as an A100-hour of the DailyMAE run. The cause of the low shares cannot be determined from the paper. The number of images in a step does not explain them alone, because I-JEPA had the largest number and the lowest share.
+
+> **Calculation.** Used share on H100 GPUs, from measured minutes for one epoch of 1.28 million images: Peak of one H100: 1,979 ÷ 2 = 989.5 TFLOP/s; MAE: 57 GFLOP in 3.0 min on 4 GPUs: 10%; I-JEPA: 98 GFLOP in 5.6 min: 9%; LeJEPA, 8 views: 323 GFLOP in 10.8 min: 16%; iBOT, 12 views: 469 GFLOP in 19.8 min: 13%, and 14% with the published count of 514 GFLOP
+
+> **Calculation.** Images of MAE in one GPU-hour: H100: 1.28 million ÷ (3.0 min × 4 ÷ 60) = 6.4 million; A100: 1.28 million × 800 ÷ 159 = 6.4 million
 
 The 35% of our plan is confirmed only by one run on A100 GPUs with a well-prepared program. The group should not expect it without preparation.
 
-If the group reached only 10%, its 300 epochs of MAE would take 1,533 GPU-hours and would no longer fit into the week.MAE for 300 epochs if only 10% of the peak is used \| 438 × 35 ÷ 10 = 1,533 GPU-hours Nothing in the recipe would have changed. The group therefore measures before it plans. It trains for a few hundred steps with its own photographs, notes the images processed in each second, and calculates the share. At 35%, MAE would process about 1,900 images per second on each GPU.Images per second on one A100 at 35% \| 109.2 × 10¹² ÷ (57.4 × 10⁹) = 1,902
+If the group reached only 10%, its 300 epochs of MAE would take 1,533 GPU-hours and would no longer fit into the week. Nothing in the recipe would have changed. The group therefore measures before it plans. It trains for a few hundred steps with its own photographs, notes the images processed in each second, and calculates the share. At 35%, MAE would process about 1,900 images per second on each GPU.
+
+> **Calculation.** MAE for 300 epochs if only 10% of the peak is used: 438 × 35 ÷ 10 = 1,533 GPU-hours
+
+> **Calculation.** Images per second on one A100 at 35%: 109.2 × 10¹² ÷ (57.4 × 10⁹) = 1,902
 
 The share is also the reason why hours on different GPUs cannot be converted with the ratio of their peaks. Lecture 6 examines where the time is lost and how the share can be raised.
 
-Measure the images processed in each second on the own machine, with the own data, before planning. A few minutes of measurement replace the most uncertain number of the calculation.
+**To remember.** Measure the images processed in each second on the own machine, with the own data, before planning. A few minutes of measurement replace the most uncertain number of the calculation.
 
 A second report on A100 GPUs that cannot be used
 
-A third study ran MAE on ImageNet-1K on single GPUs of this type and reports about 250 GPU-hours [Southworth et al. 2026, E.2 Implementation Details]. The sentence names a ViT-B and the larger ViT-L. The study trained each of them with two optimisers [Southworth et al. 2026, Section 6 Beyond image classification], so there were at least four runs, and the sentence does not make clear to which of them the hours belong. The share would be 13% for one run of the ViT-B, 22% for one of the ViT-L, and 36% for one of each together. All four together would mean 71%, more than any measured run in this lecture reached.Used share if a run of MAE took 250 A100-hours \| ViT-B, 500 epochs: 57 GFLOP × 500 × 1.28 million images: 13% \| ViT-L, 400 epochs: 123 GFLOP × 400 × 1.28 million images: 22% \| One run of each in the 250 hours: 36% \| Two runs of each: 71% The first two are far below the 33% of the run with fast loading, and the third agrees with it. Low shares on the A100 are thus possible and not shown.
+A third study ran MAE on ImageNet-1K on single GPUs of this type and reports about 250 GPU-hours [Southworth et al. 2026, E.2 Implementation Details]. The sentence names a ViT-B and the larger ViT-L. The study trained each of them with two optimisers [Southworth et al. 2026, Section 6 Beyond image classification], so there were at least four runs, and the sentence does not make clear to which of them the hours belong. The share would be 13% for one run of the ViT-B, 22% for one of the ViT-L, and 36% for one of each together. All four together would mean 71%, more than any measured run in this lecture reached. The first two are far below the 33% of the run with fast loading, and the third agrees with it. Low shares on the A100 are thus possible and not shown.
 
-Published hours can be converted into a used share only if the text says which runs they contain.
+> **Calculation.** Used share if a run of MAE took 250 A100-hours: ViT-B, 500 epochs: 57 GFLOP × 500 × 1.28 million images: 13%; ViT-L, 400 epochs: 123 GFLOP × 400 × 1.28 million images: 22%; One run of each in the 250 hours: 36%; Two runs of each: 71%
+
+**To remember.** Published hours can be converted into a used share only if the text says which runs they contain.
 
 ## 5. Number of passes
 
@@ -332,19 +377,27 @@ Published hours can be converted into a used share only if the text says which r
 
 An epoch is one pass over all images of the data set. A *step* is one update of the weights. It uses a *batch* of images, distributed over the GPUs. The number of images is the number of epochs times the size of the data set, and equally the number of steps times the batch size.
 
-With a batch of 4,096 photographs, one epoch of the group has about 2,400 steps.Steps in one epoch of the group \| 10 million ÷ 4,096 = 2,441 \| 300 epochs: 732,300 steps With 100 epochs, the network processes a billion photographs. On ImageNet-1K, the same billion would be 781 epochs.The same number of epochs, different numbers of images \| 100 epochs of 10 million = 1 billion images = 781 epochs of ImageNet-1K \| 1,600 epochs of ImageNet-1K = 2.05 billion images A schedule such as “1,600 epochs”, taken from a paper on ImageNet-1K, therefore cannot simply be transferred to a data set of another size. The group’s 300 epochs of MAE are 3 billion images, more than this schedule has. They are a choice, and 200 epochs are a plan to consider if the used share is low. How many are enough for nearly identical photographs is open (§8).
+With a batch of 4,096 photographs, one epoch of the group has about 2,400 steps. With 100 epochs, the network processes a billion photographs. On ImageNet-1K, the same billion would be 781 epochs. A schedule such as “1,600 epochs”, taken from a paper on ImageNet-1K, therefore cannot simply be transferred to a data set of another size. The group’s 300 epochs of MAE are 3 billion images, more than this schedule has. They are a choice, and 200 epochs are a plan to consider if the used share is low. How many are enough for nearly identical photographs is open (§8).
+
+> **Calculation.** Steps in one epoch of the group: 10 million ÷ 4,096 = 2,441; 300 epochs: 732,300 steps
+
+> **Calculation.** The same number of epochs, different numbers of images: 100 epochs of 10 million = 1 billion images = 781 epochs of ImageNet-1K; 1,600 epochs of ImageNet-1K = 2.05 billion images
 
 For a comparison of costs, the number of images is the safest of the three. An epoch depends on the size of the data set, and a step on the batch size. If one method uses batches of 4,096 images and another of 2,048, “half as many steps” can mean a quarter of the images or the same number, depending on which method is meant.
 
 How many epochs are enough cannot be calculated in advance. It is a property of the recipe, the network, and the data, and is found by experiment. With the larger ViT-L on ImageNet-1K, for example, MAE was still improving in the linear test at 1,600 epochs [He et al. 2021, Section 4.1 Main Properties, ‘Training schedule’], whereas MoCo v3, a method that compares views, stopped improving at 300 [He et al. 2021, Section 4.1 Main Properties, ‘Training schedule’]. The authors of MAE point to the reason that was counted in §3: in each epoch, MAE’s encoder sees a quarter of the patches of an image, and an encoder with two views sees all patches twice.
 
-Translate every schedule into the number of images processed before comparing it with another. Epochs and steps have the same meaning only if data set and batch size are the same.
+**To remember.** Translate every schedule into the number of images processed before comparing it with another. Epochs and steps have the same meaning only if data set and batch size are the same.
 
 ### I-JEPA and MAE on the same machine
 
 A recipe may cost more for each image and less for the whole run. I-JEPA is the best-known example. Its authors reported that a run with the large network ViT-H/14 needed fewer than 1,200 GPU-hours and was more than ten times as efficient as MAE (Assran et al. 2023). This factor has been quoted often. The box below shows how little is known about its basis.
 
-A third party has since timed both original programs on one machine with four H100 GPUs, for ViT-B/16 on ImageNet-1K (Yamada and Tsai 2026). MAE took 3.0 minutes for each epoch [Yamada and Tsai 2026, Appendix E Pre-training cost, ‘Timing details for Tab. 11’], and I-JEPA 5.6 minutes [Yamada and Tsai 2026, Appendix E Pre-training cost, ‘Timing details for Tab. 11’], 1.9 times as long.I-JEPA against MAE for one epoch \| Time: 5.6 ÷ 3.0 = 1.9 \| Work: 98 ÷ 57 = 1.7 \| Epochs: 1,600 ÷ 600 = 2.7 This agrees roughly with the work, which is 1.7 times as large. The usual schedule of MAE has 1,600 epochs, and the run of I-JEPA had 600, which is also the schedule of the original paper for this network [Assran et al. 2023, Table 1]. The complete runs therefore take about 320 and 225 GPU-hours. I-JEPA is cheaper by a factor of 1.4.GPU-hours of the two runs on four H100 \| MAE: 3.0 min × 1,600 epochs × 4 GPUs ÷ 60 = 320 \| I-JEPA: 56.3 h × 4 GPUs = 225 \| 320 ÷ 225 = 1.4 Figure 3 shows the two factors as the sides of a rectangle.
+A third party has since timed both original programs on one machine with four H100 GPUs, for ViT-B/16 on ImageNet-1K (Yamada and Tsai 2026). MAE took 3.0 minutes for each epoch [Yamada and Tsai 2026, Appendix E Pre-training cost, ‘Timing details for Tab. 11’], and I-JEPA 5.6 minutes [Yamada and Tsai 2026, Appendix E Pre-training cost, ‘Timing details for Tab. 11’], 1.9 times as long. This agrees roughly with the work, which is 1.7 times as large. The usual schedule of MAE has 1,600 epochs, and the run of I-JEPA had 600, which is also the schedule of the original paper for this network [Assran et al. 2023, Table 1]. The complete runs therefore take about 320 and 225 GPU-hours. I-JEPA is cheaper by a factor of 1.4. Figure 3 shows the two factors as the sides of a rectangle.
+
+> **Calculation.** I-JEPA against MAE for one epoch: Time: 5.6 ÷ 3.0 = 1.9; Work: 98 ÷ 57 = 1.7; Epochs: 1,600 ÷ 600 = 2.7
+
+> **Calculation.** GPU-hours of the two runs on four H100: MAE: 3.0 min × 1,600 epochs × 4 GPUs ÷ 60 = 320; I-JEPA: 56.3 h × 4 GPUs = 225; 320 ÷ 225 = 1.4
 
 **Figure 3.** The cost of a run is an area: the number of epochs times the hours for one epoch. MAE has the long, low rectangle, and I-JEPA the short, high one. The areas differ much less than the sides. *Try:* give MAE the 600 epochs of I-JEPA. MAE is then cheaper by almost a factor of two, and the order is reversed. *Simplified:* one measurement for each method, on one machine with four H100 GPUs. The time of MAE for one epoch is an average over 19 epochs, from which the authors calculated the whole run.
 
@@ -360,7 +413,7 @@ Most importantly, 1,600 epochs are a choice, and so are 600. The factor of 1.4 i
 
 Each encoder is ahead in one test, and the third is undecided. With one training run each, not even the direction of a small difference is certain. The comparison shows that a shorter schedule can outweigh a teacher and a dearer image in the hours. It does not show which recipe reaches a given quality with fewer hours, because this study did not test MAE with a shorter schedule. The authors themselves call their comparisons no experiments at equal compute [Yamada and Tsai 2026, Section 4.2 Frozen-feature quality and robustness, ‘Pre-training cost’].
 
-A saving in passes is real only if the shorter run reaches the same quality in the test that matters. Ask for scores at several lengths of training for both methods.
+**To remember.** A saving in passes is real only if the shorter run reaches the same quality in the test that matters. Ask for scores at several lengths of training for both methods.
 
 Where “over ten times more efficient” comes from
 
@@ -369,13 +422,13 @@ The factor of ten stands in the paper on I-JEPA, and the paper itself gives two 
 - **The statement.** ViT-H/14 on ImageNet took less than 1,200 GPU-hours [Assran et al. 2023, Section 1 Introduction], on 16 A100 in under 72 hours [Assran et al. 2023, Abstract]. This is called over ten times more efficient [Assran et al. 2023, Section 1 Introduction] than MAE. The hours of MAE, its GPUs, and its program are not stated in the passages we read. A figure of the paper shows accuracy with 1% of the labels against GPU-hours, so the comparison may refer to equal accuracy.
 - **The explanation.** An iteration is said to be about 7% slower [Assran et al. 2023, Section 7 Scalability, ‘Model Efficiency’] than one of MAE, and I-JEPA to need roughly five times fewer iterations [Assran et al. 2023, Section 7 Scalability, ‘Model Efficiency’]. These two numbers give a factor of 5 ÷ 1.07 = 4.7, and not 10.
 - **The meaning of “iteration” is open.** With ViT-H/14, the schedules are 1,600 and 300 epochs, so MAE processes 5.3 times as many images. MAE uses batches of 4,096 images and I-JEPA of 2,048, so the ratio of the steps is only 2.7.
-- **Our estimate of the work.** With ViT-H/14, we estimate 743 GFLOP for each image of I-JEPA and 289 for MAE, if the hidden shares are those of ViT-B/16. I-JEPA would then cost 2.6 times as much for each image, and the whole run about half as much as MAE’s.Work of I-JEPA and MAE with ViT-H/14, estimated \| MAE: 3 × (82.5 + 14.0) = 289 GFLOP for each image \| I-JEPA: 3 × (113.3 + 23.5) + 332.9 = 743 GFLOP \| For each image: 743 ÷ 289 = 2.6 \| For the runs: (289 × 1,600) ÷ (743 × 300) = 2.1
+- **Our estimate of the work.** With ViT-H/14, we estimate 743 GFLOP for each image of I-JEPA and 289 for MAE, if the hidden shares are those of ViT-B/16. I-JEPA would then cost 2.6 times as much for each image, and the whole run about half as much as MAE’s. [Calculation: Work of I-JEPA and MAE with ViT-H/14, estimated: MAE: 3 × (82.5 + 14.0) = 289 GFLOP for each image; I-JEPA: 3 × (113.3 + 23.5) + 332.9 = 743 GFLOP; For each image: 743 ÷ 289 = 2.6; For the runs: (289 × 1,600) ÷ (743 × 300) = 2.1]
 
 The third-party measurement gives a factor of 1.4 and our estimate one of about 2, both far below ten. They do not confirm each other, because the first concerns time with ViT-B/16 and the second work with ViT-H/14. Neither repeats the experiment of the authors, which used other hardware and possibly another definition.
 
 In quality, the authors report both sides. With 1% of the labels, and with the kind of adaptation that suited each method best [Assran et al. 2023, Table 2], I-JEPA reaches 73.3% [Assran et al. 2023, Table 2] and MAE 71.5% [Assran et al. 2023, Table 2]. After fine-tuning with all labels at 448 pixels, MAE is ahead, with patches of 14 pixels against 16 for I-JEPA: 87.8% against 87.1% [Assran et al. 2023, Table 15]. This encoder of I-JEPA was also pretrained at 448 pixels [Assran et al. 2023, Table 1], so it is not the one whose hours are discussed here.
 
-When a factor and its explanation stand in the same paper, multiply the explanation. If the product differs from the factor, use neither without further evidence.
+**To remember.** When a factor and its explanation stand in the same paper, multiply the explanation. If the product differs from the factor, use neither without further evidence.
 
 Why MAE’s run with ViT-H/14 has no bar of 12,000 hours in this lecture
 
@@ -383,9 +436,11 @@ From “less than 1,200 GPU-hours” and “over ten times”, one could conclud
 
 The value would be the product of an upper limit and a lower limit, and such a product limits nothing. It was never measured. The authors of MAE report their time on other processors: 34.5 hours for 800 epochs [He et al. 2021, Table 2] on 128 cores of the type TPU-v3 [He et al. 2021, Table 2], which cannot be converted into A100-hours without a common measurement.
 
-A rough estimate is possible. If MAE used the same share of the peak as the run of I-JEPA, about 22%, its 1,600 epochs would take about 2,400 A100-hours.Hours of MAE with ViT-H/14, if the GPUs worked as in the run of I-JEPA \| I-JEPA: 743 GFLOP × 300 epochs needs 254 A100-hours at the full peak, and took up to 16 × 72 = 1,152: a used share of 22% \| MAE: 528 hours at the full peak, ÷ 0.22 = 2,393 hours \| 12,000 hours would mean a used share of 4% For 12,000 hours, the share would have to be 4%. This is not impossible, for example with slow loading of the images, but it would then describe the program and not the method.
+A rough estimate is possible. If MAE used the same share of the peak as the run of I-JEPA, about 22%, its 1,600 epochs would take about 2,400 A100-hours. For 12,000 hours, the share would have to be 4%. This is not impossible, for example with slow loading of the images, but it would then describe the program and not the method.
 
-Do not multiply an upper limit by a lower limit. If no measurement exists, give an estimate with its assumptions, or leave the place empty.
+> **Calculation.** Hours of MAE with ViT-H/14, if the GPUs worked as in the run of I-JEPA: I-JEPA: 743 GFLOP × 300 epochs needs 254 A100-hours at the full peak, and took up to 16 × 72 = 1,152: a used share of 22%; MAE: 528 hours at the full peak, ÷ 0.22 = 2,393 hours; 12,000 hours would mean a used share of 4%
+
+**To remember.** Do not multiply an upper limit by a lower limit. If no measurement exists, give an estimate with its assumptions, or leave the place empty.
 
 ### More views, fewer passes
 
@@ -398,11 +453,15 @@ The second example concerns the small views of the DINO type. In §3, they appea
 | 2 large, 10 small |    100 |             24.2 | 74.6% [Caron et al. 2021, Table 8] |
 | 2 large, 10 small |    300 |             72.6 |                              76.1% |
 
-With the small views, each epoch takes 1.6 times as long. The run with 100 epochs nevertheless ends with a higher accuracy than the run with 300 epochs and without them, after 24 hours instead of 46.Hours for DINO with and without small views \| 2 large views, 300 epochs: 45.9 h \| 2 large and 10 small views, 100 epochs: 24.2 h \| For each epoch: (24.2 ÷ 100) ÷ (45.9 ÷ 300) = 1.6 times as long \| For the run: 24.2 ÷ 45.9 = 0.53 Our formula gives a factor of 1.7 for the work of one image, close to the measured time.Work with ten small views, ViT-S/16 \| With: 121 GFLOP, without: 73 GFLOP \| 121 ÷ 73 = 1.7 The price is memory, 15.4 instead of 9.3 gigabytes on each GPU [Caron et al. 2021, Section 5.4 Compute requirements].
+With the small views, each epoch takes 1.6 times as long. The run with 100 epochs nevertheless ends with a higher accuracy than the run with 300 epochs and without them, after 24 hours instead of 46. Our formula gives a factor of 1.7 for the work of one image, close to the measured time. The price is memory, 15.4 instead of 9.3 gigabytes on each GPU [Caron et al. 2021, Section 5.4 Compute requirements].
+
+> **Calculation.** Hours for DINO with and without small views: 2 large views, 300 epochs: 45.9 h; 2 large and 10 small views, 100 epochs: 24.2 h; For each epoch: (24.2 ÷ 100) ÷ (45.9 ÷ 300) = 1.6 times as long; For the run: 24.2 ÷ 45.9 = 0.53
+
+> **Calculation.** Work with ten small views, ViT-S/16: With: 121 GFLOP, without: 73 GFLOP; 121 ÷ 73 = 1.7
 
 This comparison is stronger than the one before, because one group measured all four runs with the same program and the same test. It is still a single series of runs, by the authors of the method, with one test.
 
-Additional work for each image can be an investment that saves passes. Judge it by the time until a given score is reached, and not by the work for one image.
+**To remember.** Additional work for each image can be an investment that saves passes. Judge it by the time until a given score is reached, and not by the work for one image.
 
 ## 6. Published costs
 
@@ -414,21 +473,29 @@ Figure 4 places the runs of this lecture and a few larger ones on a common axis.
 
 **Figure 4.** Published costs of single runs span more than three orders of magnitude if a projected run is counted, and they are not all of the same kind. A filled bar is a measured or reported run, a hatched one is calculated from a measured part, and an empty one with a dashed outline was projected and never carried out. The vertical line is the week of the group, 1,344 GPU-hours. *Try:* show only the measured and reported runs. The longest bar disappears, and with it a factor of almost nine. *Simplified:* hours on A100 and H100 GPUs stand on the same axis, although an hour does not mean the same work on both.
 
-The week of the group is sufficient for the runs with ViT-B/16 on ImageNet-1K, which has about an eighth of the group’s number of images. I-JEPA’s run with the much larger ViT-H/14, reported with at most 1,152 GPU-hours, would also fit. DINOv2 took 22,016 GPU-hours [Oquab et al. 2023, Table 14] on A100 GPUs for its largest network, a ViT-g with 1.1 billion weights [Oquab et al. 2023, Section 5 Efficient implementation, ‘Fast and memory-efficient attention’]. This is 16 weeks of the group (Oquab et al. 2023).Published runs in weeks of the group \| DINOv2: 22,016 ÷ 1,344 = 16 weeks \| I-JEPA with ViT-H/14: 1,152 ÷ 1,344 = 0.9 weeks DINOv3 took 61,440 GPU-hours [Siméoni et al. 2025, Table 20] on the faster H100, for a network with 6.7 billion weights. The two runs also used different collections of images. Runs of this size are possible only for a few companies and for public computing centres. Their results are nevertheless available to the group, because the finished encoders have been published. This is the subject of Lecture 2.
+The week of the group is sufficient for the runs with ViT-B/16 on ImageNet-1K, which has about an eighth of the group’s number of images. I-JEPA’s run with the much larger ViT-H/14, reported with at most 1,152 GPU-hours, would also fit. DINOv2 took 22,016 GPU-hours [Oquab et al. 2023, Table 14] on A100 GPUs for its largest network, a ViT-g with 1.1 billion weights [Oquab et al. 2023, Section 5 Efficient implementation, ‘Fast and memory-efficient attention’]. This is 16 weeks of the group (Oquab et al. 2023). DINOv3 took 61,440 GPU-hours [Siméoni et al. 2025, Table 20] on the faster H100, for a network with 6.7 billion weights. The two runs also used different collections of images. Runs of this size are possible only for a few companies and for public computing centres. Their results are nevertheless available to the group, because the finished encoders have been published. This is the subject of Lecture 2.
 
-A budget in GPU-hours can also be read as money. In 2023, a study calculated with 1.575 dollars for one A100-hour [Li et al. 2023a, Table 4] in a commercial cloud. The week of the group would cost about 2,100 dollars at this rate.Price of the group’s week at a published rate \| 1,344 × 1.575 dollars = 2,117 dollars Prices change quickly, so the rate has to be looked up again for every plan.
+> **Calculation.** Published runs in weeks of the group: DINOv2: 22,016 ÷ 1,344 = 16 weeks; I-JEPA with ViT-H/14: 1,152 ÷ 1,344 = 0.9 weeks
 
-Read an hour together with the type of GPU, the network, and the data set. Without these three, it cannot be compared with anything.
+A budget in GPU-hours can also be read as money. In 2023, a study calculated with 1.575 dollars for one A100-hour [Li et al. 2023a, Table 4] in a commercial cloud. The week of the group would cost about 2,100 dollars at this rate. Prices change quickly, so the rate has to be looked up again for every plan.
+
+> **Calculation.** Price of the group’s week at a published rate: 1,344 × 1.575 dollars = 2,117 dollars
+
+**To remember.** Read an hour together with the type of GPU, the network, and the data set. Without these three, it cannot be compared with anything.
 
 ### The final run and the project
 
-The hours in a paper usually belong to the final run. Before it, there were attempts with other settings, failed runs, and smaller models. Two teams have estimated their whole project. For DINOv3, it was about 9 million GPU-hours [Siméoni et al. 2025, Section 9 Environmental Impact, ‘Carbon Footprint of the Whole Project’], 146 times the final run.The final run as a share of the project, DINOv3 \| 61,440 ÷ 9,000,000 = 0.7% \| 9,000,000 ÷ 61,440 = 146 For DINOv2, it was in the order of 200,000 GPU-days [Oquab et al. 2023, Section 9 Estimating the Environmental Impact of Training our Models, ‘Carbon footprint o…], or 4.8 million GPU-hours, of which the final run is 0.5%.The final run as a share of the project, DINOv2 \| 200,000 GPU-days × 24 = 4.8 million GPU-hours \| 22,016 ÷ 4,800,000 = 0.5% Both are rough estimates by the makers, and both projects include further models and studies besides the one run.
+The hours in a paper usually belong to the final run. Before it, there were attempts with other settings, failed runs, and smaller models. Two teams have estimated their whole project. For DINOv3, it was about 9 million GPU-hours [Siméoni et al. 2025, Section 9 Environmental Impact, ‘Carbon Footprint of the Whole Project’], 146 times the final run. For DINOv2, it was in the order of 200,000 GPU-days [Oquab et al. 2023, Section 9 Estimating the Environmental Impact of Training our Models, ‘Carbon footprint o…], or 4.8 million GPU-hours, of which the final run is 0.5%. Both are rough estimates by the makers, and both projects include further models and studies besides the one run.
+
+> **Calculation.** The final run as a share of the project, DINOv3: 61,440 ÷ 9,000,000 = 0.7%; 9,000,000 ÷ 61,440 = 146
+
+> **Calculation.** The final run as a share of the project, DINOv2: 200,000 GPU-days × 24 = 4.8 million GPU-hours; 22,016 ÷ 4,800,000 = 0.5%
 
 A small group will not need a hundred attempts. It repeats a known recipe. But the direction is the same: someone who follows a published recipe pays for one run, and someone who develops a new one pays for many.
 
 The group reserves its week accordingly. A few hours go to the measurement of the used share and to short tests of the settings. One run of MAE takes about a third of the week. A second run with another random seed, or a run of I-JEPA with 300 epochs, then still fits. If the group chose the DINO type with 100 epochs, a single run would fill four fifths of the week, and a wrong setting noticed at the end could not be corrected by a second run. All these plans assume a used share of 35% (§4).
 
-Plan the attempts together with the final run. If only one complete run fits into the budget, use a recipe that others have already repeated.
+**To remember.** Plan the attempts together with the final run. If only one complete run fits into the budget, use a recipe that others have already repeated.
 
 ### Measured, projected, and derived
 
@@ -447,11 +514,13 @@ An example of a projected baseline: the video model V-JEPA 2
 
 V-JEPA 2 is a large self-supervised encoder for videos, and its paper compares the actual training with a more expensive one that was not carried out. With long clips at high resolution from the beginning, the training would have required about 60 GPU-years [Assran et al. 2025, Section 2.4 Pretraining Recipe, ‘Efficient Progressive-Resolution Training’]. The authors therefore trained with short clips at low resolution first, and used the expensive setting only at the end. They state a reduction of the GPU time by a factor of 8.4 [Assran et al. 2025, Section 2.4 Pretraining Recipe, ‘Efficient Progressive-Resolution Training’], compared with the same network, a ViT-g, trained on the long clips in all phases.
 
-Sixty GPU-years are about 526,000 GPU-hours, and the actual run follows as about 63,000.V-JEPA 2, projected and derived \| 60 GPU-years × 8,760 hours = 525,600 GPU-hours \| 525,600 ÷ 8.4 = 62,571 GPU-hours The first value is a projection by the authors, the second a division by us, and neither is a reported measurement. The paper shows that the cheaper training reached good results. It cannot show whether the expensive one would have been better.
+Sixty GPU-years are about 526,000 GPU-hours, and the actual run follows as about 63,000. The first value is a projection by the authors, the second a division by us, and neither is a reported measurement. The paper shows that the cheaper training reached good results. It cannot show whether the expensive one would have been better.
 
-If the baseline was only projected, accept the hours that were saved as an estimate, and make no statement about the quality that may have been lost.
+> **Calculation.** V-JEPA 2, projected and derived: 60 GPU-years × 8,760 hours = 525,600 GPU-hours; 525,600 ÷ 8.4 = 62,571 GPU-hours
 
-Write the kind of each number next to it: measured, extrapolated, projected, or calculated. Ratios of numbers of different kinds should not appear without this remark.
+**To remember.** If the baseline was only projected, accept the hours that were saved as an estimate, and make no statement about the quality that may have been lost.
+
+**To remember.** Write the kind of each number next to it: measured, extrapolated, projected, or calculated. Ratios of numbers of different kinds should not appear without this remark.
 
 ### Three questions for every saving
 
@@ -468,7 +537,7 @@ The answers for the two examples of §5 are:
 | I-JEPA against MAE, 1.4 times fewer GPU-hours              | passes | work for each image         | no. Two schedules, and each encoder ahead in one test          |
 | Ten small views in DINO, 24 instead of 46 hours on 16 GPUs | passes | work for each image, memory | nearly. Less time and a higher score in one test, one run each |
 
-A claim that names one factor and is silent about the other two is incomplete. Look for the missing values before adopting the method, and note them as unknown if they are not reported.
+**To remember.** A claim that names one factor and is silent about the other two is incomplete. Look for the missing values before adopting the method, and note them as unknown if they are not reported.
 
 ## 7. Summary
 
@@ -484,7 +553,7 @@ A claim that names one factor and is silent about the other two is incomplete. L
 
 **The group at the end of the lecture.** At an assumed share of 35%, its week allows three runs of MAE with 300 epochs and no reserve, or one run of the DINO type with 100. At the measured 33%, only two runs of MAE fit. At a share of 10%, not even one run of MAE with 300 epochs would fit, but one with 200 would. Its first step is therefore a measurement of a few minutes. Its second step is a question that this lecture has left out: does it have to train from the beginning at all? An open DINOv3 encoder with the network of the group, a ViT-B/16, exists. Lecture 2 begins there.
 
-Calculate the work, measure the speed, fix the test, and then compare. In this order, each step prevents an error that would remain invisible in the next.
+**To remember.** Calculate the work, measure the speed, fix the test, and then compare. In this order, each step prevents an error that would remain invisible in the next.
 
 ## 8. Open questions
 
@@ -493,7 +562,7 @@ Calculate the work, measure the speed, fix the test, and then compare. In this o
 - **Why did the used share differ so much between the two groups?** The machines, the batch sizes, and the programs differed at the same time.
 - **How many epochs do ten million nearly identical photographs need?** Published schedules come from collections of varied photographs. Whether a series of similar photographs counts as many images or as few is discussed in Lecture 5 §2, and has not been measured for photographs like those of the group in the sources that we read.
 
-None of these questions needs a large cluster, although repeated runs of several recipes take a group of this size some weeks. A small group that repeats its runs and reports hours, share, and spread would add something that is missing.
+**To remember.** None of these questions needs a large cluster, although repeated runs of several recipes take a group of this size some weeks. A small group that repeats its runs and reports hours, share, and spread would add something that is missing.
 
 ## 9. Check yourself
 
@@ -534,7 +603,7 @@ Answers
 10. All hours grow by 35 ÷ 20 = 1.75. MAE takes about 767 hours and fits once. I-JEPA takes about 1,309 and would fill the week almost completely. MAE with all tokens needs about 1,821 and does not fit. Before choosing, it is worth looking for the cause of the low share, because a higher share makes every plan cheaper. If it cannot be raised, one run of MAE leaves 577 hours. This is enough for tests and a failed start, but not for a second run of 300 epochs. Two runs of 200 epochs, about 511 hours each, would fit, and each would still process 2 billion images. Whether they are as good has to be tested (§4, §5, §6).
 11. The second one, because its test resembles the use: a fixed encoder and a class for each pixel. Both should be tested on the group’s own labelled photographs, divided by camera, because neither published test contains such photographs (§2).
 
-The questions under “Estimate” need only the numbers of §3 and §4 and a few divisions. If a claim cannot be checked in this way, the missing number is the first thing to ask for.
+**To remember.** The questions under “Estimate” need only the numbers of §3 and §4 and a few divisions. If a claim cannot be checked in this way, the missing number is the first thing to ask for.
 
 ## 10. Limits of the evidence
 
@@ -548,7 +617,7 @@ The questions under “Estimate” need only the numbers of §3 and §4 and a fe
 - **The test scores come from different papers** in the table of §2. The methods were trained for different lengths, and mostly measured by their own authors. The value of DINO in the linear test uses the class token together with the mean of the patch embeddings, which adds 0.2 points [Caron et al. 2021, F Evaluation Protocols, ‘ViT-B representations for linear eval’] to the class token alone.
 - **Costs of whole projects are rough estimates** by their makers, and exist here for two projects of one company.
 
-Transfer the way of calculating to your own case, and not the hours. The ratios between recipes are more stable than any single number of hours.
+**To remember.** Transfer the way of calculating to your own case, and not the hours. The ratios between recipes are more stable than any single number of hours.
 
 Table of evidence
 

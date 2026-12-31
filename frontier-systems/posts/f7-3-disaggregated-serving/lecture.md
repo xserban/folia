@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f7-3-disaggregated-serving/ · Version 0.21 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Zhong et al. 2024, Section 2.3 Problems and Opportunities], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains when it pays to compute prompts and answers on separate GPUs, how large the two groups should be, how a model with many experts is spread over a group, and how a configuration is found. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the division of a decode step between unlike devices). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 7.1, which introduces the engine and the running example, and on 4.4, which explains the exchange between experts. Lecture 7.6 continues with routing and scaling.*
+Text in square brackets, such as [Zhong et al. 2024, Section 2.3 Problems and Opportunities], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains when it pays to compute prompts and answers on separate GPUs, how large the two groups should be, how a model with many experts is spread over a group, and how a configuration is found. This lecture builds on 7.1, which introduces the engine and the running example, and on 4.4, which explains the exchange between experts. Lecture 7.6 continues with routing and scaling.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ The second subject is the distribution of a model with many experts. For such a 
 
 **Outline.** §1 follows the request through one group of GPUs that serves both phases. §2 follows it through two groups and calculates the transfer of its cache. §3 derives when the separation pays and compares the result with measurements. §4 determines the sizes of the two groups and examines what happens when the mix of requests changes. §5 distributes the experts of a large model over many GPUs. §6 describes how a configuration is found among hundreds.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Separating the phases exchanges one cost for another. Before you compare numbers, ask what the separated system was compared with, and under which latency limit.
+**To remember.** Separating the phases exchanges one cost for another. Before you compare numbers, ask what the separated system was compared with, and under which latency limit.
 
 ## Background: replicas, pools, and limits
 
@@ -46,7 +45,7 @@ A *replica* holds one copy of the weights on one or more GPUs. A *pool* is a set
 
 We use three quantities of Lecture 7.1 §3: the time to first token (TTFT) from the arrival, the time per output token (TPOT) as a mean over one request, and each single interval between two tokens. A design is judged by the GPU-seconds that it spends on a request while the limits are met. This is the inverse of the goodput for each GPU. In §1 to §4, our limit is a TPOT of 20 ms, or 50 tokens a second for each user.
 
-Count the GPUs of all pools when you compare designs. A decode pool that looks twice as fast is no gain if the prefill pool needs as many GPUs again.
+**To remember.** Count the GPUs of all pools when you compare designs. A decode pool that looks twice as fast is no gain if the prefill pool needs as many GPUs again.
 
 ## 1. One pool for both phases
 
@@ -58,29 +57,35 @@ A replica that is in balance starts as many requests as it finishes. If 26 answe
 
 Our request runs with 25 others in one replica. A step for the 26 answers takes 13.05 ms. About every 390 ms, a new prompt arrives, and its prefill of 136 ms is placed between two steps. During this time, no answer advances. The interval that contains the prefill lasts 149 ms, while the others last 13 ms.
 
-Averaged over all steps, the prompts add 6.9 ms, so the mean interval is 20 ms, the limit. One pool that computes whole prompts, 26 requests \| Step for the answers: 10.45 + 26 × 0.100 = 13.05 ms \| New prompts in each step: 26 ÷ 511 = 0.051, each 136 ms, so 6.91 ms on average \| Mean interval: 13.05 ms + 6.91 ms = 19.97 ms \| A prompt arrives every 511 ÷ 26 = 19.7 steps, or 392 ms \| Interval with a prompt in it: 136 + 13 = 149 ms More than 26 requests cannot be admitted, although the memory has room for 134. During its answer, our request is interrupted about 26 times.
+Averaged over all steps, the prompts add 6.9 ms, so the mean interval is 20 ms, the limit. More than 26 requests cannot be admitted, although the memory has room for 134. During its answer, our request is interrupted about 26 times.
+
+> **Calculation.** One pool that computes whole prompts, 26 requests: Step for the answers: 10.45 + 26 × 0.100 = 13.05 ms; New prompts in each step: 26 ÷ 511 = 0.051, each 136 ms, so 6.91 ms on average; Mean interval: 13.05 ms + 6.91 ms = 19.97 ms; A prompt arrives every 511 ÷ 26 = 19.7 steps, or 392 ms; Interval with a prompt in it: 136 + 13 = 149 ms
 
 The disturbance acts in both directions. An answer waits for the prompts of others, and a prompt that arrives has to wait until the current step or an earlier prompt is finished. The authors of DistServe describe the effect as a slowdown of both [Zhong et al. 2024, Section 2.3 Problems and Opportunities]. A fixed priority does not solve this, because whichever phase goes first, the other waits.
 
-If prompts are computed whole, more than a third of the mean interval in this example belongs to the prompts of other users. A mean of 20 ms can hide pauses of 149 ms, so ask for the longest interval as well.
+**To remember.** If prompts are computed whole, more than a third of the mean interval in this example belongs to the prompts of other users. A mean of 20 ms can hide pauses of 149 ms, so ask for the longest interval as well.
 
 ### Prompts in pieces
 
 Lecture 7.1 §4 introduced the better schedule. A prompt is divided into pieces, and each step computes one piece together with one token for each running answer (chunked prefill). This works because a decode step leaves arithmetic unused while it reads the weights. The replica could compute 295 tokens in this time and needs only one for each answer.
 
-With pieces, 49 requests fit into the limit of 20 ms. For the prompts to keep up with the answers that end, each step has to take 368 prompt tokens. The layers then need 14.8 ms and the caches 4.9 ms. One pool that computes prompts in pieces, 49 requests \| Prompt tokens in each step: 49 ÷ 511 × 3,840 = 368 \| Layers: (49 + 368) × 140 GFLOP ÷ 3,956 TFLOP/s = 14.77 ms \| Caches: 49 × 0.100 = 4.91 ms \| Step: 19.7 ms \| First token: 3,840 ÷ 368 = 10.4, so 11 steps, or 216 ms No interval is longer than the others. The first token, however, arrives after 216 ms rather than 136 ms, because the prompt passes through eleven steps that also serve the answers.
+With pieces, 49 requests fit into the limit of 20 ms. For the prompts to keep up with the answers that end, each step has to take 368 prompt tokens. The layers then need 14.8 ms and the caches 4.9 ms. No interval is longer than the others. The first token, however, arrives after 216 ms rather than 136 ms, because the prompt passes through eleven steps that also serve the answers.
 
-Of the 368 prompt tokens, 246 use arithmetic that would be idle in a step for answers alone. Two thirds of the work for the prompts thus costs no additional time. With 34 or fewer requests, all of it is free in this sense. Prompt tokens that find idle arithmetic \| Computed while the weights are read: 10.45 ms ÷ 35.4 µs = 295 tokens \| 49 requests: 295 − 49 = 246 free, 368 needed, so 67% \| 34 requests: 295 − 34 = 261 free, 255 needed, so all
+> **Calculation.** One pool that computes prompts in pieces, 49 requests: Prompt tokens in each step: 49 ÷ 511 × 3,840 = 368; Layers: (49 + 368) × 140 GFLOP ÷ 3,956 TFLOP/s = 14.77 ms; Caches: 49 × 0.100 = 4.91 ms; Step: 19.7 ms; First token: 3,840 ÷ 368 = 10.4, so 11 steps, or 216 ms
+
+Of the 368 prompt tokens, 246 use arithmetic that would be idle in a step for answers alone. Two thirds of the work for the prompts thus costs no additional time. With 34 or fewer requests, all of it is free in this sense.
+
+> **Calculation.** Prompt tokens that find idle arithmetic: Computed while the weights are read: 10.45 ms ÷ 35.4 µs = 295 tokens; 49 requests: 295 − 49 = 246 free, 368 needed, so 67%; 34 requests: 295 − 34 = 261 free, 255 needed, so all
 
 This is the ideal case. It assumes that prompts arrive evenly, that every step is filled exactly, and that pieces cause no additional work. In practice they do, since each piece reads the cache of all earlier pieces and more steps have to be started. The authors of Sarathi-Serve, who proposed the method, measured the overhead on the prefill of a model with 34 billion parameters. It was at most about 25% with pieces of 512 tokens and almost negligible with 2,048 [Agrawal et al. 2024b, Section 5.4 Ablation Study, ‘5.4.1 Overhead of chunked-prefills’].
 
-Pieces let the prompts use arithmetic that decode leaves idle, and they remove the long pauses. The price is a later first token and some overhead, which grows as the pieces become smaller.
+**To remember.** Pieces let the prompts use arithmetic that decode leaves idle, and they remove the long pauses. The price is a later first token and some overhead, which grows as the pieces become smaller.
 
 ### One configuration for two kinds of work
 
 One pool has one kind of GPU, one number of GPUs for each replica, and one way of dividing the model. The phases would choose differently. A prompt gains from more arithmetic and, under a strict limit for the first token, from more GPUs. An answer gains from memory bandwidth and from a large batch. In one pool, the configuration has to follow the stricter of the two limits, which often leads to more hardware than needed [Zhong et al. 2024, Section 2.3 Problems and Opportunities]. For models with many experts, §5 shows that the difference is large: prefill works well in a small group and decode in a wide one.
 
-Pieces solve the conflict in time, but not the conflict over the configuration. If your two phases need clearly different hardware or group sizes, this is the stronger reason for two pools.
+**To remember.** Pieces solve the conflict in time, but not the conflict over the configuration. If your two phases need clearly different hardware or group sizes, this is the stronger reason for two pools.
 
 ## 2. Two pools, and the transfer of the cache
 
@@ -88,7 +93,9 @@ Pieces solve the conflict in time, but not the conflict over the configuration. 
 
 ### The request in two pools
 
-Our request arrives at a prefill replica that is free. After 136 ms its prompt is computed, and the first token is sent to the user. The same replica now holds 1.26 GB of keys and values, which the decode pool needs. Each of its four GPUs has a network card with 50 GB/s and sends its quarter. The transfer takes 6.3 ms. Transfer of the example cache \| 3,840 × 327,680 bytes = 1.26 GB \| Four links: 4 × 50 = 200 GB/s \| 1.26 ÷ 200 = 6.3 ms, or 4.6% of the 136 ms of the prefill
+Our request arrives at a prefill replica that is free. After 136 ms its prompt is computed, and the first token is sent to the user. The same replica now holds 1.26 GB of keys and values, which the decode pool needs. Each of its four GPUs has a network card with 50 GB/s and sends its quarter. The transfer takes 6.3 ms.
+
+> **Calculation.** Transfer of the example cache: 3,840 × 327,680 bytes = 1.26 GB; Four links: 4 × 50 = 200 GB/s; 1.26 ÷ 200 = 6.3 ms, or 4.6% of the 136 ms of the prefill
 
 The decode replica then admits the request at its next step. It runs 95 requests, and every step takes 20 ms, whatever prompts arrive elsewhere. The second token appears 26 to 46 ms after the first, depending on how the arrival of the cache falls between two steps. All later intervals last 20 ms.
 
@@ -96,11 +103,13 @@ The transfer thus delays the *second* token, and not the first, as long as the p
 
 **Figure 1.** The first second of the example request in three designs, each at a mean interval of at most 20 ms. Whole prompts of other users stop the answer again and again. Pieces remove the pauses and delay the first token, and the first bar of this row stands for eleven steps that serve our prompt and other answers together. Two pools give an early first token and equal intervals, and the transfer appears between the first and the second token. *Try:* reduce the bandwidth until the pause after the first token is longer than the prefill. *Simplified:* prompts of others arrive at equal distances, no request waits in a queue, and all rates are peak rates.
 
-In a service with two pools, a slow transfer appears as a long interval between the first and the second token. Measure this interval separately, since neither TTFT nor TPOT shows it clearly.
+**To remember.** In a service with two pools, a slow transfer appears as a long interval between the first and the second token. Measure this interval separately, since neither TTFT nor TPOT shows it clearly.
 
 ### Size of the transfer
 
-Both the transfer and the computing of the layers grow in proportion to the prompt. Their ratio therefore depends only on the model and the machine. For each prompt token, the example has to send 327,680 bytes and to compute 140 billion operations. On one GPU with one link, this takes 6.6 µs and 142 µs, a ratio of 4.6%. Transfer and prefill for each token \| Bytes: 327,680 ÷ 50 GB/s = 6.55 µs on one link \| Operations: 140 GFLOP ÷ 989 TFLOP/s = 141.6 µs on one GPU \| 6.55 ÷ 141.6 = 4.6% The number of GPUs cancels, as long as each has its own link.
+Both the transfer and the computing of the layers grow in proportion to the prompt. Their ratio therefore depends only on the model and the machine. For each prompt token, the example has to send 327,680 bytes and to compute 140 billion operations. On one GPU with one link, this takes 6.6 µs and 142 µs, a ratio of 4.6%. The number of GPUs cancels, as long as each has its own link.
+
+> **Calculation.** Transfer and prefill for each token: Bytes: 327,680 ÷ 50 GB/s = 6.55 µs on one link; Operations: 140 GFLOP ÷ 989 TFLOP/s = 141.6 µs on one GPU; 6.55 ÷ 141.6 = 4.6%
 
 The ratio is a comparison of two ideal times. In one measurement, 42 to 43 of the 50 GB/s of a card were reached (see the background of Lecture 4.1). At this rate, the transfer would take about 7.4 ms. If the prefill reaches half of the peak rate and the network its full rate, the ratio falls to 2.3%, and in the opposite case it doubles. The network also has to keep up with the rate of requests. A decode replica that receives nine of our requests a second takes in about 12 GB/s, 6% of its 200 GB/s.
 
@@ -116,17 +125,21 @@ For the dense example, $\kappa$ = 327,680 bytes, and $N$ = 70 billion. DeepSeek-
 
 The arithmetic of attention is omitted. It grows with the square of the prompt and makes the ratio smaller. For the prompt of 3,840 tokens it adds less than 4% to the prefill. For 61,000 tokens it adds more than half, and the ratio of the dense example falls to 3%.
 
-Estimate the transfer as tokens × bytes per token ÷ bandwidth of all links of the replica, and compare it with the prefill. Compact caches (see Lecture 3.2 §1) help here as much as in memory.
+**To remember.** Estimate the transfer as tokens × bytes per token ÷ bandwidth of all links of the replica, and compare it with the prefill. Compact caches (see Lecture 3.2 §1) help here as much as in memory.
 
 ### When the transfer becomes expensive
 
 Two situations change the ratio by a factor of ten or more.
 
-**A slow network.** The servers in the evaluation of DistServe were connected at 25 Gb/s [Zhong et al. 2024, Section 6.1 Experiments Setup]. If two replicas of our example shared such a link, the transfer of one cache would take 0.8 s, six times the prefill, and one replica could send only one cache a second. The same transfer over a slow network \| 25 Gb/s = 3.125 GB/s for eight GPUs, half of it for four \| 1.26 GB ÷ 1.56 GB/s = 805 ms, or 5.9 times the prefill \| At most 1 ÷ 0.81 s = 1.2 caches a second, compared with 7.4 prompts The authors therefore placed the two phases so that the cache moves only over the links inside a server [Zhong et al. 2024, Section 4.2 Placement for Low Node-Affinity Cluster].
+**A slow network.** The servers in the evaluation of DistServe were connected at 25 Gb/s [Zhong et al. 2024, Section 6.1 Experiments Setup]. If two replicas of our example shared such a link, the transfer of one cache would take 0.8 s, six times the prefill, and one replica could send only one cache a second. The authors therefore placed the two phases so that the cache moves only over the links inside a server [Zhong et al. 2024, Section 4.2 Placement for Low Node-Affinity Cluster].
+
+> **Calculation.** The same transfer over a slow network: 25 Gb/s = 3.125 GB/s for eight GPUs, half of it for four; 1.26 GB ÷ 1.56 GB/s = 805 ms, or 5.9 times the prefill; At most 1 ÷ 0.81 s = 1.2 caches a second, compared with 7.4 prompts
 
 **A prompt that is mostly cached.** If the beginning of a prompt has been computed before, its keys and values are reused (see Lecture 7.1 §6, and Lecture 7.2 §3). The prefill becomes much shorter. The decode replica nevertheless needs the whole cache, including the reused part, unless it still holds this part itself.
 
-Take the example model with a request from a coding agent. In traces of GitHub Copilot, the median prompt has 61,000 tokens, and the median of the cached tokens is 49,500 [Liu et al. 2026l, Section 4.1 LLM Call Basics]. A request with these two values has to compute 11,500 tokens. This takes 0.83 s, half of it for the attention of the new tokens to the whole prompt. The transfer of the whole cache takes 0.1 s, or 12% of the prefill. Agent prompt of 61,000 tokens, 49,500 of them cached \| Layers: 11,500 × 140 GFLOP ÷ 3,956 TFLOP/s = 407 ms \| Attention of the new tokens to the whole prompt: 1.31 million × (61,000² − 49,500²) operations ÷ 3,956 TFLOP/s = 421 ms \| Transfer of the whole cache: 20.0 GB ÷ 200 GB/s = 100 ms \| 100 ÷ (407 + 421) = 12% If 96% of the prompt were cached, it would be 55%.
+Take the example model with a request from a coding agent. In traces of GitHub Copilot, the median prompt has 61,000 tokens, and the median of the cached tokens is 49,500 [Liu et al. 2026l, Section 4.1 LLM Call Basics]. A request with these two values has to compute 11,500 tokens. This takes 0.83 s, half of it for the attention of the new tokens to the whole prompt. The transfer of the whole cache takes 0.1 s, or 12% of the prefill. If 96% of the prompt were cached, it would be 55%.
+
+> **Calculation.** Agent prompt of 61,000 tokens, 49,500 of them cached: Layers: 11,500 × 140 GFLOP ÷ 3,956 TFLOP/s = 407 ms; Attention of the new tokens to the whole prompt: 1.31 million × (61,000² − 49,500²) operations ÷ 3,956 TFLOP/s = 421 ms; Transfer of the whole cache: 20.0 GB ÷ 200 GB/s = 100 ms; 100 ÷ (407 + 421) = 12%
 
 | Case, dense example on four H100s     |  Prefill | Transfer | Ratio |
 |:--------------------------------------|---------:|---------:|------:|
@@ -158,7 +171,7 @@ The bandwidth between buildings is usually far lower than inside one. DeepSeek n
 
 The study “Prefill-as-a-Service” measured the rate at which a prefill server with eight H200 GPUs produces cache. For prompts of 32,000 tokens it is 3.87 Gb/s for the hybrid model Kimi Linear [Qin et al. 2026c, Table 3] and 33.35 Gb/s for Qwen3-235B [Qin et al. 2026c, Table 3]. For an internal model of the first kind with a trillion parameters, the authors examine an additional cluster of 32 H200 GPUs for long prompts beside two pools with 64 H20 GPUs. They estimate 54% more throughput than with two pools on H20 GPUs alone (96 of them), but only about 15% at equal cost [Qin et al. 2026c, Abstract]. The estimate feeds measured rates into a model of the throughput, and is not a measured service.
 
-The transfer is small for prompts that are computed in full over a fast network. Check two cases before you separate the pools: links of 25 Gb/s, and prompts of which more than about four fifths are cached.
+**To remember.** The transfer is small for prompts that are computed in full over a fast network. Check two cases before you separate the pools: links of 25 Gb/s, and prompts of which more than about four fifths are cached.
 
 ## 3. When separation pays
 
@@ -166,7 +179,9 @@ The transfer is small for prompts that are computed in full over a fast network.
 
 ### Three designs for the same load
 
-We fill each design with copies of our request until the mean interval reaches 20 ms, and divide the time of the GPUs by the number of requests. GPU-seconds of the example request at a mean interval of 20 ms \| Whole prompts: 4 × 511 × 19.97 ms ÷ 26 = 1.57 \| Pieces: 4 × 511 × 19.67 ms ÷ 49 = 0.82 \| Two pools: 4 × 0.136 s = 0.54 for the prompt, and 4 × 511 × 19.96 ms ÷ 95 = 0.43 for the answer, together 0.97
+We fill each design with copies of our request until the mean interval reaches 20 ms, and divide the time of the GPUs by the number of requests.
+
+> **Calculation.** GPU-seconds of the example request at a mean interval of 20 ms: Whole prompts: 4 × 511 × 19.97 ms ÷ 26 = 1.57; Pieces: 4 × 511 × 19.67 ms ÷ 49 = 0.82; Two pools: 4 × 0.136 s = 0.54 for the prompt, and 4 × 511 × 19.96 ms ÷ 95 = 0.43 for the answer, together 0.97
 
 |                                                    | One pool, whole prompts | One pool, pieces | Two pools |
 |:---------------------------------------------------|------------------------:|-----------------:|----------:|
@@ -182,9 +197,13 @@ Under these conditions, two pools save 38% compared with whole prompts. Compared
 
 The 19% belongs to these conditions and is not a property of the two designs. Two things can change them.
 
-**The overhead of pieces.** If the prefill in pieces takes 25% longer, the upper value measured for small pieces in §1, one pool needs 0.96 GPU-seconds, and the two designs are about equal. How much may mixing lose? \| 0.973 ÷ 0.821 = 1.19 \| With 25% more time for the prompts: 0.82 + 0.25 × 0.54 = 0.96 GPU-seconds Requests that arrive in bursts, steps that cannot be filled exactly, and a safety margin for the longest interval add to the loss.
+**The overhead of pieces.** If the prefill in pieces takes 25% longer, the upper value measured for small pieces in §1, one pool needs 0.96 GPU-seconds, and the two designs are about equal. Requests that arrive in bursts, steps that cannot be filled exactly, and a safety margin for the longest interval add to the loss.
 
-**The limit, and time that is added to every step.** Real steps take longer than the bound. In the two measured cases of Lecture 7.1 §2, the difference was 23 and 28 ms. If a part of it is the same for every step, whatever the step contains, the size of the batch becomes important, because all requests of a batch share this time. The decode pool has the larger batches. The table repeats the calculation for other limits and with such an additional time. A fixed additional time for each step \| 5 ms more, limit 20 ms, pieces: 37 requests, 4 × 511 × 19.86 ms ÷ 37 = 1.10 \| Two pools: 4 × 0.141 s + 4 × 511 × 19.96 ms ÷ 45 = 0.56 + 0.91 = 1.47 \| 25 ms more, limit 45 ms, pieces: 49 requests, 4 × 511 × 44.67 ms ÷ 49 = 1.86 \| Two pools: 4 × 0.161 s + 4 × 511 × 44.96 ms ÷ 95 = 0.64 + 0.97 = 1.61
+> **Calculation.** How much may mixing lose?: 0.973 ÷ 0.821 = 1.19; With 25% more time for the prompts: 0.82 + 0.25 × 0.54 = 0.96 GPU-seconds
+
+**The limit, and time that is added to every step.** Real steps take longer than the bound. In the two measured cases of Lecture 7.1 §2, the difference was 23 and 28 ms. If a part of it is the same for every step, whatever the step contains, the size of the batch becomes important, because all requests of a batch share this time. The decode pool has the larger batches. The table repeats the calculation for other limits and with such an additional time.
+
+> **Calculation.** A fixed additional time for each step: 5 ms more, limit 20 ms, pieces: 37 requests, 4 × 511 × 19.86 ms ÷ 37 = 1.10; Two pools: 4 × 0.141 s + 4 × 511 × 19.96 ms ÷ 45 = 0.56 + 0.91 = 1.47; 25 ms more, limit 45 ms, pieces: 49 requests, 4 × 511 × 44.67 ms ÷ 49 = 1.86; Two pools: 4 × 0.161 s + 4 × 511 × 44.96 ms ÷ 95 = 0.64 + 0.97 = 1.61
 
 | Limit | Added to every step | One pool, pieces | Two pools | Two pools compared with one |
 |------:|--------------------:|-----------------:|----------:|----------------------------:|
@@ -198,7 +217,7 @@ GPU-seconds for each example request, calculated. The added time is an assumptio
 
 In the last row, 95 requests share the additional time in the decode pool and only 49 in the mixed one, and two pools win. In the row above it, the limit leaves so little time that the batches shrink and more arithmetic is idle, and two pools lose more than before. The calculation thus explains which effects compete. It does not decide which design is cheaper on a real engine.
 
-Look for the schedule of the baseline first, then for the latency limits. A gain against an engine that computes whole prompts says little about a comparison with pieces. In that comparison, the overhead of the engine can change even the sign, and the limit determines how much it matters, so both designs have to be measured.
+**To remember.** Look for the schedule of the baseline first, then for the latency limits. A gain against an engine that computes whole prompts says little about a comparison with pieces. In that comparison, the overhead of the engine can change even the sign, and the limit determines how much it matters, so both designs have to be measured.
 
 ### Cases in which it does not pay
 
@@ -217,7 +236,7 @@ Cases for one pool.
 
 The opposite conditions favour two pools: strict limits for every interval, long prompts with little reuse, many GPUs, a fast network, and phases that need different hardware or groups of different sizes.
 
-A small service can start with one pool and prompts in pieces, because this is the simpler system. Test two pools when measurements show that prompts still cause long intervals, or when the decode group has to be much wider than the prefill group.
+**To remember.** A small service can start with one pool and prompts in pieces, because this is the simpler system. Test two pools when measurements show that prompts still cause long intervals, or when the decode group has to be much wider than the prefill group.
 
 ### What has been measured
 
@@ -249,7 +268,7 @@ A service with two pools can still compute some prompts directly in the decode p
 
 The rule agrees with §1 and §2. A short remaining prompt finds idle arithmetic in the decode pool, and its transfer would be expensive.
 
-Neither design is better in general. Compare both at your own two limits and with equal tuning, because a change of the limits alone can reverse the order.
+**To remember.** Neither design is better in general. Compare both at your own two limits and with equal tuning, because a change of the limits alone can reverse the order.
 
 ## 4. Sizes of the two pools
 
@@ -257,7 +276,9 @@ Neither design is better in general. Compare both at your own two limits and wit
 
 ### Equal rates
 
-A prefill replica of our example finishes a prompt every 136 ms, or 7.4 requests a second. A decode replica finishes 9.3 requests a second, because 95 answers run together and each lasts 10.2 s. For equal rates, 1.27 prefill replicas are needed for each decode replica. Rates of one replica of each kind \| Prefill: 1 ÷ 0.1359 s = 7.36 requests a second \| Decode: 95 requests ÷ (511 × 19.96 ms) = 9.31 requests a second \| 9.31 ÷ 7.36 = 1.27 prefill replicas for each decode replica, close to 5 for 4
+A prefill replica of our example finishes a prompt every 136 ms, or 7.4 requests a second. A decode replica finishes 9.3 requests a second, because 95 answers run together and each lasts 10.2 s. For equal rates, 1.27 prefill replicas are needed for each decode replica.
+
+> **Calculation.** Rates of one replica of each kind: Prefill: 1 ÷ 0.1359 s = 7.36 requests a second; Decode: 95 requests ÷ (511 × 19.96 ms) = 9.31 requests a second; 9.31 ÷ 7.36 = 1.27 prefill replicas for each decode replica, close to 5 for 4
 
 Replicas are whole numbers, and the slower pool determines the rate of the service:
 
@@ -271,7 +292,7 @@ Small services lose part of their GPUs to rounding. All rates are upper bounds w
 
 With eight GPUs, a request costs 12% more than with pools in the right proportion. This is one reason why a small service is often better served by one pool.
 
-The proportion of the pools is the ratio of the GPU-seconds that prefill and decode need for one request. Calculate it with the tokens that really have to be computed, since the prefill of cached tokens is saved.
+**To remember.** The proportion of the pools is the ratio of the GPU-seconds that prefill and decode need for one request. Calculate it with the tokens that really have to be computed, since the prefill of cached tokens is saved.
 
 ### A changing mix
 
@@ -295,27 +316,33 @@ Services react in three ways:
 
 Different mixes occur in practice. In a design study with requests from two services at Microsoft, one variant of Splitwise received 35 prefill and 5 decode machines for coding, and 25 and 15 for conversation [Patel et al. 2023, VI-B Iso-power throughput-optimized clusters].
 
-If one pool is idle while the other has a queue, the mix has changed. Observe how busy each pool is, and not only the mean over all GPUs.
+**To remember.** If one pool is idle while the other has a queue, the mix has changed. Observe how busy each pool is, and not only the mean over all GPUs.
 
 ### Waiting for a prefill
 
 A prefill replica should not be busy all the time. Requests arrive irregularly, and one that finds the replica busy has to wait. If requests arrive independently of each other and every prefill takes equally long, the mean waiting time has a closed formula (M/D/1 queue).
 
-For our prefill of 136 ms, the mean wait is 0.27 s if the replica is busy 80% of the time, 0.61 s at 90%, and 1.3 s at 95%. Mean wait at one prefill replica \| Wait = share of time busy × duration ÷ (2 × share of time idle) \| 80% busy: 0.8 × 136 ÷ 0.4 = 272 ms \| 90% busy: 0.9 × 136 ÷ 0.2 = 612 ms \| 95% busy: 0.95 × 136 ÷ 0.1 = 1,291 ms The transfer of 6 ms, which appears as the cost of separation, is small against this waiting time.
+For our prefill of 136 ms, the mean wait is 0.27 s if the replica is busy 80% of the time, 0.61 s at 90%, and 1.3 s at 95%. The transfer of 6 ms, which appears as the cost of separation, is small against this waiting time.
+
+> **Calculation.** Mean wait at one prefill replica: Wait = share of time busy × duration ÷ (2 × share of time idle); 80% busy: 0.8 × 136 ÷ 0.4 = 272 ms; 90% busy: 0.9 × 136 ÷ 0.2 = 612 ms; 95% busy: 0.95 × 136 ÷ 0.1 = 1,291 ms
 
 Several replicas behind a good dispatcher wait less, because a request can go to a free one. The steep rise near full load remains.
 
-Plan the prefill pool from the limit for the first token. In a pool with one replica, the wait at 90% load is already more than four times as long as the prefill itself.
+**To remember.** Plan the prefill pool from the limit for the first token. In a pool with one replica, the wait at 90% load is already more than four times as long as the prefill itself.
 
 ### One day of a published service
 
 DeepSeek published totals of its service with the models V3 and R1 for one day, 27 to 28 February 2025. On average, 226.75 servers with eight H800s each [DeepSeek 2025, inference system overview, ¶15] processed 608 billion input tokens, 342 billion of them from the cache, and 168 billion output tokens [DeepSeek 2025, inference system overview, ¶17]. A server delivered about 73,700 input tokens a second during prefill, including those from the cache, or about 14,800 output tokens during decode [DeepSeek 2025, inference system overview, ¶17].
 
-The sizes of the pools are not stated, but they can be inferred. The input would occupy 95 servers and the output 131, and the sum, 227, agrees with the published average. The two pools of one day \| Input: 608 billion tokens ÷ 86,400 s = 7.04 million a second, ÷ 73,700 = 95 servers \| Output: 168 billion ÷ 86,400 s = 1.94 million a second, ÷ 14,800 = 131 servers \| Together 227, and 226.75 are reported \| Output for each GPU of both pools: 168 billion ÷ (226.75 × 8 × 86,400 s) = 1,072 tokens a second DeepSeek does not say so, but we conclude that each of the two rates counts only the servers of its own pool, and that on average there were about seven prefill servers for ten decode servers. For each GPU of the whole service, the output was about 1,070 tokens a second, and not the 1,850 that follow from the decode rate alone.
+The sizes of the pools are not stated, but they can be inferred. The input would occupy 95 servers and the output 131, and the sum, 227, agrees with the published average. DeepSeek does not say so, but we conclude that each of the two rates counts only the servers of its own pool, and that on average there were about seven prefill servers for ten decode servers. For each GPU of the whole service, the output was about 1,070 tokens a second, and not the 1,850 that follow from the decode rate alone.
+
+> **Calculation.** The two pools of one day: Input: 608 billion tokens ÷ 86,400 s = 7.04 million a second, ÷ 73,700 = 95 servers; Output: 168 billion ÷ 86,400 s = 1.94 million a second, ÷ 14,800 = 131 servers; Together 227, and 226.75 are reported; Output for each GPU of both pools: 168 billion ÷ (226.75 × 8 × 86,400 s) = 1,072 tokens a second
 
 What the theoretical income counts
 
-The same text calculates a daily income of \$562,027 and a margin of 545% over cost, if all tokens were billed at the prices of DeepSeek-R1 [DeepSeek 2025, inference system overview, ¶18]. The numbers can be reproduced. Theoretical income of the day \| 342 billion cached input tokens × \$0.14 per million = \$47,880 \| 266 billion other input tokens × \$0.55 = \$146,300 \| 168 billion output tokens × \$2.19 = \$367,920 \| Together about \$562,100 \| Cost: 226.75 servers × 8 GPUs × 24 h × \$2 = \$87,072 \| (562,027 − 87,072) ÷ 87,072 = 545%
+The same text calculates a daily income of \$562,027 and a margin of 545% over cost, if all tokens were billed at the prices of DeepSeek-R1 [DeepSeek 2025, inference system overview, ¶18]. The numbers can be reproduced.
+
+> **Calculation.** Theoretical income of the day: 342 billion cached input tokens × \$0.14 per million = \$47,880; 266 billion other input tokens × \$0.55 = \$146,300; 168 billion output tokens × \$2.19 = \$367,920; Together about \$562,100; Cost: 226.75 servers × 8 GPUs × 24 h × \$2 = \$87,072; (562,027 − 87,072) ÷ 87,072 = 545%
 
 **The income is hypothetical.** All requests are counted, also the free ones from the web page and the application. DeepSeek states that the actual income was substantially lower, because V3 is cheaper than R1, only some services are paid, and prices fall at night [DeepSeek 2025, inference system overview, ¶20].
 
@@ -337,7 +364,7 @@ Overload
 
 When too many requests arrive, some have to be rejected. With two pools, it is wasteful to compute a prompt whose answer then finds no place. Mooncake therefore checks both pools when a request arrives [Qin et al. 2024, Section 7.2 Early Rejection]. This caused a new problem. The load of the decode pool becomes visible only after the prefill, so the loads of the two pools fluctuated in opposite directions [Qin et al. 2024, Section 7.3 Load Fluctuation Caused by Early Rejection]. A prediction of the decode load reduced this. In one test, the number of rejected requests fell from 4,183 without the early check to 3,771 with it and 3,589 with the prediction [Qin et al. 2024, Section 8.2 Performance in Overload Scenarios].
 
-A published rate for a “node” may count one pool only. Divide the total output by all GPUs, those for prefill included, before you compare it with another service.
+**To remember.** A published rate for a “node” may count one pool only. Divide the total output by all GPUs, those for prefill included, before you compare it with another service.
 
 ## 5. Wide expert parallelism
 
@@ -347,19 +374,27 @@ A model with experts sends each token to a few of its many feed-forward blocks (
 
 ### Why the experts are spread
 
-DeepSeek-V3 has 256 routed experts in each of 58 layers, and a token uses eight of them. It might seem that little has to be read for a token. In a batch, however, different tokens choose different experts. If the choices were even and independent, 100 tokens would need 245 of the 256 experts of a layer. Experts that a batch of 100 tokens needs \| Not chosen by one token: 1 − 8 ÷ 256 = 0.969 \| Not chosen by any of 100: 0.969¹⁰⁰ = 0.042 \| Needed: 0.958 × 256 = 245 experts A single server would therefore read almost all of its weights in every step, as a dense model does, although each token uses only one eighteenth of them. The 671 GB of weights in one byte each also exceed the 640 GB of a server with eight H800s.
+DeepSeek-V3 has 256 routed experts in each of 58 layers, and a token uses eight of them. It might seem that little has to be read for a token. In a batch, however, different tokens choose different experts. If the choices were even and independent, 100 tokens would need 245 of the 256 experts of a layer. A single server would therefore read almost all of its weights in every step, as a dense model does, although each token uses only one eighteenth of them. The 671 GB of weights in one byte each also exceed the 640 GB of a server with eight H800s.
 
-In a wide group, each GPU reads only its own few experts. These serve the tokens of *all* GPUs, so each expert receives a large batch. With weights of one byte, the H800 computes 1,978 TFLOP/s, twice the rate for two bytes. Reading an expert then takes as long as computing 295 tokens with it. Tokens at which computing takes as long as reading an expert \| Reading: 44 MB ÷ 3.35 TB/s = 13.1 µs \| Computing: 2 × 44 million operations ÷ 1,978 TFLOP/s = 44.5 ns for each token \| 13.1 µs ÷ 44.5 ns = 295 tokens In a group with 144 GPUs and 88 requests on each, an expert receives about 350 tokens in a step, just enough to use the arithmetic if they arrive together. Tokens for each copy of an expert in one step \| 144 GPUs × 88 requests × 8 experts = 101,376 copies \| ÷ (256 + 32) copies of experts = 352 tokens
+> **Calculation.** Experts that a batch of 100 tokens needs: Not chosen by one token: 1 − 8 ÷ 256 = 0.969; Not chosen by any of 100: 0.969¹⁰⁰ = 0.042; Needed: 0.958 × 256 = 245 experts
+
+In a wide group, each GPU reads only its own few experts. These serve the tokens of *all* GPUs, so each expert receives a large batch. With weights of one byte, the H800 computes 1,978 TFLOP/s, twice the rate for two bytes. Reading an expert then takes as long as computing 295 tokens with it. In a group with 144 GPUs and 88 requests on each, an expert receives about 350 tokens in a step, just enough to use the arithmetic if they arrive together.
+
+> **Calculation.** Tokens at which computing takes as long as reading an expert: Reading: 44 MB ÷ 3.35 TB/s = 13.1 µs; Computing: 2 × 44 million operations ÷ 1,978 TFLOP/s = 44.5 ns for each token; 13.1 µs ÷ 44.5 ns = 295 tokens
+
+> **Calculation.** Tokens for each copy of an expert in one step: 144 GPUs × 88 requests × 8 experts = 101,376 copies; ÷ (256 + 32) copies of experts = 352 tokens
 
 Attention is divided differently. Each GPU keeps complete requests with their caches and computes attention for them alone, so no cache has to be exchanged. For this, every GPU needs a copy of the attention weights and of the other parts that every token uses.
 
-Spreading the experts gives each of them more tokens for one reading of its weights. The gain ends when every expert already has enough tokens to be limited by arithmetic.
+**To remember.** Spreading the experts gives each of them more tokens for one reading of its weights. The gain ends when every expert already has enough tokens to be limited by arithmetic.
 
 ### Four parts of a step
 
-We calculate one decode step for the service in §4. DeepSeek states that a decode group has 144 GPUs, of which each holds two routed experts and one shared expert [DeepSeek 2025, inference system overview, ¶6]. The mean context was 4,989 tokens, and users received 20 to 22 tokens a second [DeepSeek 2025, inference system overview, ¶17]. The 288 places are more than the 256 experts, because 32 places hold additional copies of experts. At 1,850 tokens a second for each GPU, about 88 requests must have run on each. Requests for each GPU \| 14,800 ÷ 8 = 1,850 tokens a second for each GPU \| ÷ 21 tokens a second for each user = 88 requests \| At 20 to 22 tokens a second: 92 to 84
+We calculate one decode step for the service in §4. DeepSeek states that a decode group has 144 GPUs, of which each holds two routed experts and one shared expert [DeepSeek 2025, inference system overview, ¶6]. The mean context was 4,989 tokens, and users received 20 to 22 tokens a second [DeepSeek 2025, inference system overview, ¶17]. The 288 places are more than the 256 experts, because 32 places hold additional copies of experts. At 1,850 tokens a second for each GPU, about 88 requests must have run on each.
 
-1.  **Own weights.** Every GPU holds the attention layers, the shared experts, the first three layers, which have no routed experts, and the output layer. These are 16.2 GB in one byte for each parameter. Weights that every GPU holds itself \| Attention: 187 million in each of 61 layers = 11.4 billion \| Shared experts: 58 × 44 million = 2.6 billion \| Three dense layers, output layer, and routers: 1.2 + 0.9 + 0.1 billion \| Together 16.2 billion, at one byte 16.2 GB \| Check: with all 14,848 experts and the input table 671 billion, with eight experts in each layer 37 billion, as published
+> **Calculation.** Requests for each GPU: 14,800 ÷ 8 = 1,850 tokens a second for each GPU; ÷ 21 tokens a second for each user = 88 requests; At 20 to 22 tokens a second: 92 to 84
+
+1.  **Own weights.** Every GPU holds the attention layers, the shared experts, the first three layers, which have no routed experts, and the output layer. These are 16.2 GB in one byte for each parameter. [Calculation: Weights that every GPU holds itself: Attention: 187 million in each of 61 layers = 11.4 billion; Shared experts: 58 × 44 million = 2.6 billion; Three dense layers, output layer, and routers: 1.2 + 0.9 + 0.1 billion; Together 16.2 billion, at one byte 16.2 GB; Check: with all 14,848 experts and the input table 671 billion, with eight experts in each layer 37 billion, as published]
 2.  **Caches.** Each of the 88 requests has 4,989 tokens of 70,272 bytes, together 31 GB.
 3.  **Experts.** Two routed experts in each of 58 layers are 5.1 GB. On average, 88 × 8 tokens arrive in each layer.
 4.  **Exchange.** Each token is sent to eight experts with one byte for each of its 7,168 numbers and returns with two bytes. The shared expert is on the GPU itself. The 88 tokens of one GPU go through the network card if the expert is on another server, as is the case for 136 of 144 GPUs. We count 50 GB/s, the rate of this one card, and a separate copy for each expert. In training, DeepSeek sends a token only once to each server and at most to four of them (see Lecture 4.4 §1), which would about halve this part. By our calculation, the times and rates measured with DeepSeek’s library, which are given below, correspond to about eight copies for each token (192 µs at 39 GB/s are 7.5 MB for 128 tokens), so we do not assume this saving.
@@ -372,11 +407,13 @@ We calculate one decode step for the service in §4. DeepSeek states that a deco
 | Exchange at 50 GB/s |         |           |     16.6 ms |
 | **Sum**             |         |           | **32.4 ms** |
 
-One decode step of DeepSeek-V3 with 88 requests on each H800, at peak rates and with even loads. For each part of the GPU’s work, the larger of the two times counts. One decode step of a GPU with 88 requests \| Own weights: 16.2 GB ÷ 3.35 TB/s = 4.8 ms. Computing: 88 × 2 × 16.2 GFLOP ÷ 1,978 TFLOP/s = 1.4 ms \| Caches: 88 × 4,989 × 70,272 bytes = 30.9 GB ÷ 3.35 TB/s = 9.2 ms. Computing the attention: 7.5 ms \| Two experts in 58 layers: 5.1 GB ÷ 3.35 TB/s = 1.5 ms. Computing 88 × 8 tokens in 58 layers: 1.8 ms \| Exchange: 88 × 8 × 136/144 copies × 7,168 × 3 bytes × 58 layers = 829 MB ÷ 50 GB/s = 16.6 ms \| Sum: 32.4 ms
+One decode step of DeepSeek-V3 with 88 requests on each H800, at peak rates and with even loads. For each part of the GPU’s work, the larger of the two times counts. [Calculation: One decode step of a GPU with 88 requests: Own weights: 16.2 GB ÷ 3.35 TB/s = 4.8 ms. Computing: 88 × 2 × 16.2 GFLOP ÷ 1,978 TFLOP/s = 1.4 ms; Caches: 88 × 4,989 × 70,272 bytes = 30.9 GB ÷ 3.35 TB/s = 9.2 ms. Computing the attention: 7.5 ms; Two experts in 58 layers: 5.1 GB ÷ 3.35 TB/s = 1.5 ms. Computing 88 × 8 tokens in 58 layers: 1.8 ms; Exchange: 88 × 8 × 136/144 copies × 7,168 × 3 bytes × 58 layers = 829 MB ÷ 50 GB/s = 16.6 ms; Sum: 32.4 ms]
 
-The exchange is the largest part. While data are on the way, the GPU could compute, and DeepSeek uses this. It divides the batch into two halves, so that one computes while the other communicates [DeepSeek 2025, inference system overview, ¶7] (see Lecture 4.4 §4). In the prefill, the halves take turns. For decode, whose parts have unequal lengths, it divides attention into two parts and uses a pipeline of five stages [DeepSeek 2025, inference system overview, ¶9]. We calculate only an ideal case with two halves. If the exchange were hidden completely, the GPU’s own work would remain. Each half has to read the weights again, so this work grows from 15.9 to 21.9 ms. The step in two halves \| Own weights, read twice: 2 × 4.83 = 9.7 ms \| Caches: 9.2 ms \| Experts, read twice: 2 × 1.52 = 3.0 ms \| Work of the GPU: 21.9 ms, and the exchange of 16.6 ms is hidden behind it
+The exchange is the largest part. While data are on the way, the GPU could compute, and DeepSeek uses this. It divides the batch into two halves, so that one computes while the other communicates [DeepSeek 2025, inference system overview, ¶7] (see Lecture 4.4 §4). In the prefill, the halves take turns. For decode, whose parts have unequal lengths, it divides attention into two parts and uses a pipeline of five stages [DeepSeek 2025, inference system overview, ¶9]. We calculate only an ideal case with two halves. If the exchange were hidden completely, the GPU’s own work would remain. Each half has to read the weights again, so this work grows from 15.9 to 21.9 ms.
 
-Calculate the four parts before you optimise one of them. In this example, caches and exchange take four fifths of the step, so a faster kernel for the experts would hardly be noticed.
+> **Calculation.** The step in two halves: Own weights, read twice: 2 × 4.83 = 9.7 ms; Caches: 9.2 ms; Experts, read twice: 2 × 1.52 = 3.0 ms; Work of the GPU: 21.9 ms, and the exchange of 16.6 ms is hidden behind it
+
+**To remember.** Calculate the four parts before you optimise one of them. In this example, caches and exchange take four fifths of the step, so a faster kernel for the experts would hardly be noticed.
 
 ### The width of the group
 
@@ -397,7 +434,9 @@ Width has a second cost, a larger reach of faults (see Lecture 5.1 §5). Accordi
 
 The limit that the network alone sets
 
-DeepSeek calculated how fast an answer can become if only the exchange took time. The conditions are 32 tokens on each device in each of two halves, one expert on each device, nine copies of each token including the one for the shared expert, 50 GB/s, and no latency. The result is 14.76 ms for each token, or 67 tokens a second [Zhao et al. 2025a, 2.3. Increasing Inference Speed, ‘2.3.2. Inference Speed Limits’]. DeepSeek’s limit from the network \| 3 bytes × 32 tokens × 9 copies × 7,000 numbers = 6.05 MB \| ÷ 50 GB/s = 121 µs, twice for the two halves = 242 µs in each layer \| × 61 layers = 14.76 ms, or × 58 layers = 14.0 ms The paper counts all 61 layers, although three have no experts.
+DeepSeek calculated how fast an answer can become if only the exchange took time. The conditions are 32 tokens on each device in each of two halves, one expert on each device, nine copies of each token including the one for the shared expert, 50 GB/s, and no latency. The result is 14.76 ms for each token, or 67 tokens a second [Zhao et al. 2025a, 2.3. Increasing Inference Speed, ‘2.3.2. Inference Speed Limits’]. The paper counts all 61 layers, although three have no experts.
+
+> **Calculation.** DeepSeek’s limit from the network: 3 bytes × 32 tokens × 9 copies × 7,000 numbers = 6.05 MB; ÷ 50 GB/s = 121 µs, twice for the two halves = 242 µs in each layer; × 61 layers = 14.76 ms, or × 58 layers = 14.0 ms
 
 With 900 GB/s, the same formula gives 0.82 ms, or about 1,200 tokens a second. The authors call this purely theoretical [Zhao et al. 2025a, 2.3. Increasing Inference Speed, ‘2.3.2. Inference Speed Limits’], and they note that in practice attention usually takes most of the time [Zhao et al. 2025a, 2.3. Increasing Inference Speed, ‘2.3.2. Inference Speed Limits’].
 
@@ -417,7 +456,7 @@ SemiAnalysis measured a real pair in May 2026, for DeepSeek-R1 in four bits, pro
 
 The factor of 4.39 is the highest point of the curve. The two systems also used different widths, since the servers were run with at most eight GPUs in a group. The table therefore compares two complete configurations, and not only two networks.
 
-Find out first whether the exchange is hidden behind other work. If it is not, stop at the width where the experts’ part has become small. If it is, more width can still help, until waiting for the slowest GPU and the loss after a fault outweigh the gain.
+**To remember.** Find out first whether the exchange is hidden behind other work. If it is not, stop at the width where the experts’ part has become small. If it is, more width can still help, until waiting for the slowest GPU and the loss after a fault outweigh the gain.
 
 ### Calculation and published service
 
@@ -430,19 +469,25 @@ Several differences are known:
 - **The loads of the experts are uneven.** In DeepInfer, the busiest GPU of a decode group had 9% more expert work than the mean [deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Expert-parallel load balancing], after popular experts had received copies. Lecture 4.4 §2 treats such loads.
 - **The model may produce more than one token in a step.** DeepSeek’s text does not say whether it used multi-token prediction (see Lecture 3.3 §4). If it did, its steps took longer than 50 ms.
 
-A second case is a benchmark that DeepSeek published for 128 requests on each H800 with contexts of 4,096 tokens. It reached about 50.2 ms and 2,325 tokens a second for each GPU [Zuo et al. 2025, Table 3]. If the group had 128 GPUs, which the table does not state, our sum without overlap would be 42 ms. The step for 128 requests with 4,096 tokens in a group of 128 GPUs \| Own weights 4.8 ms, caches 11.0 ms, experts 2.6 ms, exchange 23.9 ms \| Sum: 42.4 ms
+A second case is a benchmark that DeepSeek published for 128 requests on each H800 with contexts of 4,096 tokens. It reached about 50.2 ms and 2,325 tokens a second for each GPU [Zuo et al. 2025, Table 3]. If the group had 128 GPUs, which the table does not state, our sum without overlap would be 42 ms.
 
-When a calculation explains only half to two thirds of a measured time, list what it omits before you trust its advice. Here the order of the parts is more reliable than the sum.
+> **Calculation.** The step for 128 requests with 4,096 tokens in a group of 128 GPUs: Own weights 4.8 ms, caches 11.0 ms, experts 2.6 ms, exchange 23.9 ms; Sum: 42.4 ms
+
+**To remember.** When a calculation explains only half to two thirds of a measured time, list what it omits before you trust its advice. Here the order of the parts is more reliable than the sum.
 
 ### Small groups for prefill, wide ones for decode
 
-In prefill, each GPU processes thousands of prompt tokens at once. If each of 16 GPUs has 16,384 tokens, every expert receives about 8,000 of them, far more than the 295 that it needs to be limited by arithmetic. Tokens for each expert in a prefill step \| 16,384 tokens on each GPU × 8 experts = 131,072 copies \| On 16 GPUs: 16 × 131,072 ÷ 256 = 8,192 for each expert \| On 32 GPUs: 32 × 131,072 ÷ 256 = 16,384 More width would only add exchange. The group can be as small as the memory permits, for V3 on H800s two servers. Smallest group for prefill of DeepSeek-V3 \| All routed experts: 14,848 × 44 MB = 654 GB \| Free on each GPU: 80 − 17 = 63 GB, before any cache \| 654 ÷ 63 = 10.4 GPUs, so two servers
+In prefill, each GPU processes thousands of prompt tokens at once. If each of 16 GPUs has 16,384 tokens, every expert receives about 8,000 of them, far more than the 295 that it needs to be limited by arithmetic. More width would only add exchange. The group can be as small as the memory permits, for V3 on H800s two servers.
+
+> **Calculation.** Tokens for each expert in a prefill step: 16,384 tokens on each GPU × 8 experts = 131,072 copies; On 16 GPUs: 16 × 131,072 ÷ 256 = 8,192 for each expert; On 32 GPUs: 32 × 131,072 ÷ 256 = 16,384
+
+> **Calculation.** Smallest group for prefill of DeepSeek-V3: All routed experts: 14,848 × 44 MB = 654 GB; Free on each GPU: 80 − 17 = 63 GB, before any cache; 654 ÷ 63 = 10.4 GPUs, so two servers
 
 DeepSeek’s service used 32 GPUs for a prefill group and 144 for a decode group [DeepSeek 2025, inference system overview, ¶6]. For DeepSeek-V4.1-Flash, the documentation of DeepInfer recommends 2 to 8 GPUs for prefill, as few as the memory allows [deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Inference system overview], and 64 to 128 for decode [deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Inference system overview]. Since it finds a ratio of about 1 to 1 between the pools, it names 64 GPUs for prefill and 64 for decode [deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Inference system overview] as the smallest efficient unit. Measurements for V4.1-Flash agree on the side of prefill, although the authors attribute much of the loss to uneven work between the GPUs and not to the exchange. A group of four reached only 83% of the throughput for each GPU of a group of two [Serving DeepSeek-V4.1-Flash at Scale: vLLM Matches DeepInfer, Prefill: DEP2 works best].
 
 The two widths cannot be combined in one pool. For large models with experts, this argument for separation is independent of the disturbance in §1.
 
-Choose the width of each pool on its own. Prefill needs the smallest group that holds the model, and decode a group wide enough to give each expert a few hundred tokens.
+**To remember.** Choose the width of each pool on its own. Prefill needs the smallest group that holds the model, and decode a group wide enough to give each expert a few hundred tokens.
 
 #### Attention and experts on different devices (research level)
 
@@ -460,7 +505,7 @@ An operator has to choose one pool or two, the hardware and the number of GPUs f
 
 The authors of the simulator Vidur estimated the cost of a complete test for LLaMA2-70B. It would need 42,000 GPU-hours, or about \$218,000, while their search took an hour on a machine without GPUs [Agrawal et al. 2024a, Section 1 Introduction]. The result also becomes outdated. In their study, the best size of the batch and even the best GPU changed with the kind of requests [Agrawal et al. 2024a, Section 7.3 What-if Analysis], so they advise repeating the search when the requests change [Agrawal et al. 2024a, Section 6 Vidur-Search].
 
-Keep the search as a procedure that can be repeated, with a recorded sample of your own requests. The best configuration of last quarter may belong to requests that no longer arrive.
+**To remember.** Keep the search as a procedure that can be repeated, with a recorded sample of your own requests. The best configuration of last quarter may belong to requests that no longer arrive.
 
 ### Three ways to predict
 
@@ -478,15 +523,17 @@ Three published tools and their stated errors
 
 The authors of BLIS also tested other tools and found median errors of 17 to 619% [Guhathakurta et al. 2026, 1. Introduction], highest outside the conditions for which each had been calibrated. In one case, the configuration with four GPUs that AIConfigurator recommended had a mean TTFT of 732 ms [Guhathakurta et al. 2026, 5. Configuration Search], and the limit was 300 ms. Its recommendation with six GPUs met the limit (Guhathakurta et al. 2026). These are tests by the developers of a competing tool. AIConfigurator can evaluate far more configurations in a short time, and it covers two pools.
 
-Use each method for the question it can answer: calculation for “impossible”, tables for “roughly how fast”, simulation for “with which percentiles”. None of them replaces a measurement of the final candidates.
+**To remember.** Use each method for the question it can answer: calculation for “impossible”, tables for “roughly how fast”, simulation for “with which percentiles”. None of them replaces a measurement of the final candidates.
 
 ### Errors grow near full load
 
-Suppose that a tool predicts the duration of our prefill 5% too long. If the replica is busy half of the time, the predicted wait in the queue is 16% too high. At 90%, it is twice the true value. An error of 5% in the duration of a prefill \| True: 90% busy, 136 ms, mean wait 612 ms \| Predicted: 94.5% busy, 143 ms, mean wait 1,226 ms \| 1,226 ÷ 612 = 2.0 times \| At 50% the error of the wait would be 16%
+Suppose that a tool predicts the duration of our prefill 5% too long. If the replica is busy half of the time, the predicted wait in the queue is 16% too high. At 90%, it is twice the true value.
+
+> **Calculation.** An error of 5% in the duration of a prefill: True: 90% busy, 136 ms, mean wait 612 ms; Predicted: 94.5% busy, 143 ms, mean wait 1,226 ms; 1,226 ÷ 612 = 2.0 times; At 50% the error of the wait would be 16%
 
 The model of the time is equally good in both cases. The queue amplifies its error, because the wait depends on the small remaining idle time. The authors of Vidur describe the same effect: close to the capacity, small differences lead to a sharp increase in latency [Agrawal et al. 2024a, Section 7.2 Simulator Fidelity].
 
-Ask at which load a tool was tested. An error of a few per cent at half load says little about the TTFT at 90%.
+**To remember.** Ask at which load a tool was tested. An error of a few per cent at half load says little about the TTFT at 90%.
 
 ### What the tools do not cover
 
@@ -500,7 +547,7 @@ A procedure that respects these limits has five steps:
 4.  Measure the best three to five with an open loop at the planned load and slightly above it (see Lecture 7.1 §3).
 5.  Choose with a reserve, and repeat the search when the mix of requests changes.
 
-Always let one well-tuned pool take part in the measurement. Neither a calculation nor a published factor can replace this comparison on your own requests.
+**To remember.** Always let one well-tuned pool take part in the measurement. Neither a calculation nor a published factor can replace this comparison on your own requests.
 
 ## 7. Summary
 

@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/ct-vlm/posts/p5-3-capstone-training-serving/ · Version 0.24 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Wang et al. 2026d, Table 9], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains which tests a report generator for chest CT needs before a hospital uses it, why the conditions are fixed before the results are known, and what the studies with radiologists show. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation on 18 findings, the number of cases for a rare finding, and the studies with readers), or Research (opens the formula behind the main calculation). A closed box holds a table of evidence for looking up, and the text can be understood without it. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on F1 and uncertainty and Lecture 4.4 on the evaluation of reports. It describes rules for medical products by the texts we could read and is no legal advice.*
+Text in square brackets, such as [Wang et al. 2026d, Table 9], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains which tests a report generator for chest CT needs before a hospital uses it, why the conditions are fixed before the results are known, and what the studies with radiologists show. A closed box holds a table of evidence for looking up, and the text can be understood without it. The lecture assumes Lecture 1.3 on F1 and uncertainty and Lecture 4.4 on the evaluation of reports. It describes rules for medical products by the texts we could read and is no legal advice.*
 
 ## Introduction
 
@@ -21,9 +22,7 @@ Three questions follow.
 
 **Outline.** The background follows one scan from the archive to the signed report. §1 explains why the conditions for a release are written down before the test, and shows with one set of answers how much the choice of an average can hide. This is the main calculation. It also shows how to find a condition when no source gives one. §2 lists the tests of the reports. §3 is about the program that runs, with fewer bits or on another server. §4 describes the studies with radiologists. §5 treats the place in the hospital, the rules for medical products as far as we hold official texts, and what can be watched after the start.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Before you look at any score, write down the use, the test, and the result at which you would not release the system. If you cannot name such a result, the test cannot fail and decides nothing.
+**To remember.** Before you look at any score, write down the use, the test, and the result at which you would not release the system. If you cannot name such a result, the test cannot fail and decides nothing.
 
 ## Background
 
@@ -39,7 +38,7 @@ Five kinds of test differ in the steps that they include. A benchmark on stored 
 
 **Figure 1.** Each test covers only the steps that it runs through. The seven steps from the scan to the signed report, with those marked that a test includes. *Try:* begin with the stored volumes, as in a benchmark, and then choose the silent run. Three more steps are covered. *Simplified:* the assignment is ours. Which steps a study with readers includes depends on whether it uses the screen and the archive of the hospital.
 
-Mark for each test of a system which of the seven steps it covers. The steps without a mark are the ones where the first surprise in the hospital can come from.
+**To remember.** Mark for each test of a system which of the seven steps it covers. The steps without a mark are the ones where the first surprise in the hospital can come from.
 
 ### Words for a release
 
@@ -47,7 +46,7 @@ By a **release** we mean the decision that a certain version of a system may be 
 
 The output of a **silent run** is compared later with the reports that were signed in the usual way.
 
-Write the intended use before the condition. The same score can be enough for one use and too low for another, so a limit without a use has no meaning.
+**To remember.** Write the intended use before the condition. The same score can be enough for one use and too low for another, so a limit without a use has no meaning.
 
 ## 1. Conditions set in advance
 
@@ -57,11 +56,17 @@ Write the intended use before the condition. The same score can be enough for on
 
 Rad-VL-JEPA is a system for chest CT that answers a separate question for each finding (Wang et al. 2026d). Its authors publish, for each of the 18 findings of CT-RATE, how often the finding occurs, the precision, and the sensitivity. These three numbers are enough to rebuild all counts and every average. The authors measured their own system on the validation set of CT-RATE, which they had already used in earlier experiments, and give no interval for these values. For the calculation this does not matter, because it compares averages of the same answers. The values are no independent proof of how good the system is.
 
-Take the pericardial effusion. It is present in 7.44% of the volumes, and the system has a precision of 33.33% and a sensitivity of 62.39% [Wang et al. 2026d, Table 9]. Of 1,000 volumes, about 74 show the effusion. The system finds 46 of them, misses 28, and reports the effusion in 93 others where the reference has none. In the remaining 833 it correctly answers no. The F1 is twice the number of correct answers of a class, divided by the same number plus all errors. The errors are 28 + 93 = 121 for both classes. The F1 of the positive class is therefore 92 ÷ (92 + 121) = 0.43. The F1 of the negative class is 1,666 ÷ (1,666 + 121) = 0.93, because most volumes have no effusion and most of these are answered correctly. The weighted F1 joins the two, with 7.44% of the weight on the first and 92.56% on the second (see Lecture 1.3 §3). It is 0.90 Pericardial effusion in 1,000 volumes \| Found: 1,000 × 0.0744 × 0.6239 = 46.4, missed: 74.4 − 46.4 = 28.0 \| False alarms: 46.4 ÷ 0.3333 − 46.4 = 92.9, correct “no”: 1,000 − 46.4 − 28.0 − 92.9 = 832.7 \| Positive F1: 2 × 46.4 ÷ (2 × 46.4 + 92.9 + 28.0) = 0.434 \| Negative F1: 2 × 832.7 ÷ (2 × 832.7 + 92.9 + 28.0) = 0.932 \| Weighted F1: 0.0744 × 0.434 + 0.9256 × 0.932 = 0.895 \| Accuracy: 0.0464 + 0.8327 = 0.879.
+Take the pericardial effusion. It is present in 7.44% of the volumes, and the system has a precision of 33.33% and a sensitivity of 62.39% [Wang et al. 2026d, Table 9]. Of 1,000 volumes, about 74 show the effusion. The system finds 46 of them, misses 28, and reports the effusion in 93 others where the reference has none. In the remaining 833 it correctly answers no. The F1 is twice the number of correct answers of a class, divided by the same number plus all errors. The errors are 28 + 93 = 121 for both classes. The F1 of the positive class is therefore 92 ÷ (92 + 121) = 0.43. The F1 of the negative class is 1,666 ÷ (1,666 + 121) = 0.93, because most volumes have no effusion and most of these are answered correctly. The weighted F1 joins the two, with 7.44% of the weight on the first and 92.56% on the second (see Lecture 1.3 §3). It is 0.90 .
 
-Now suppose that a second system never writes “pericardial effusion”. It is useless for this finding, and its positive F1 is 0. Its weighted F1 is still 0.89, and its share of correct answers even rises, from 87.9 to 92.6% The effusion is never written \| Found 0, missed 74.4, false alarms 0, correct “no” 925.6 \| Positive F1: 0 \| Negative F1: 2 × 925.6 ÷ (2 × 925.6 + 74.4) = 0.961 \| Weighted F1: 0.9256 × 0.961 = 0.890 \| Accuracy: 0.926. Two of the three numbers do not notice that a finding has disappeared, or welcome it.
+> **Calculation.** Pericardial effusion in 1,000 volumes: Found: 1,000 × 0.0744 × 0.6239 = 46.4, missed: 74.4 − 46.4 = 28.0; False alarms: 46.4 ÷ 0.3333 − 46.4 = 92.9, correct “no”: 1,000 − 46.4 − 28.0 − 92.9 = 832.7; Positive F1: 2 × 46.4 ÷ (2 × 46.4 + 92.9 + 28.0) = 0.434; Negative F1: 2 × 832.7 ÷ (2 × 832.7 + 92.9 + 28.0) = 0.932; Weighted F1: 0.0744 × 0.434 + 0.9256 × 0.932 = 0.895; Accuracy: 0.0464 + 0.8327 = 0.879
 
-The same holds for the mean over all 18 findings. Figure 2 shows each of them. The macro F1 is 0.58 [Wang et al. 2026d, Table 9], and the weighted F1, which the paper does not give, is 0.84 by our calculation. If the six rarest findings are never written, the macro F1 falls to 0.42 and the weighted F1 to 0.83 Means over 18 findings \| All findings: positive F1 0.582, weighted F1 0.841, accuracy 0.834 \| The six rarest never written: 0.417, 0.829, 0.839 \| Change: −0.165, −0.012, +0.005.
+Now suppose that a second system never writes “pericardial effusion”. It is useless for this finding, and its positive F1 is 0. Its weighted F1 is still 0.89, and its share of correct answers even rises, from 87.9 to 92.6% . Two of the three numbers do not notice that a finding has disappeared, or welcome it.
+
+> **Calculation.** The effusion is never written: Found 0, missed 74.4, false alarms 0, correct “no” 925.6; Positive F1: 0; Negative F1: 2 × 925.6 ÷ (2 × 925.6 + 74.4) = 0.961; Weighted F1: 0.9256 × 0.961 = 0.890; Accuracy: 0.926
+
+The same holds for the mean over all 18 findings. Figure 2 shows each of them. The macro F1 is 0.58 [Wang et al. 2026d, Table 9], and the weighted F1, which the paper does not give, is 0.84 by our calculation. If the six rarest findings are never written, the macro F1 falls to 0.42 and the weighted F1 to 0.83 .
+
+> **Calculation.** Means over 18 findings: All findings: positive F1 0.582, weighted F1 0.841, accuracy 0.834; The six rarest never written: 0.417, 0.829, 0.839; Change: −0.165, −0.012, +0.005
 
 | Findings that are never written   | Macro F1 | Weighted F1 | Accuracy |
 |:----------------------------------|---------:|------------:|---------:|
@@ -75,7 +80,7 @@ The same holds for the mean over all 18 findings. Figure 2 shows each of them. T
 
 A system with “F1 = 0.84” would pass a condition that asks only for “an F1 of at least 0.80”, even after it had lost six findings. This is why a condition has to name the average, and why it is fixed before the results are known.
 
-Write the condition with the full name of the score and its average. For rare findings, add a condition for each finding of its own, since no mean over 18 findings protects a single one.
+**To remember.** Write the condition with the full name of the score and its average. For rare findings, add a condition for each finding of its own, since no mean over 18 findings protects a single one.
 
 #### The weighted F1 of a finding that is never written (research level)
 
@@ -87,7 +92,7 @@ $$
 
 For $\pi = 0.0744$ the formula gives 0.890, as counted above, and for a finding in 1% of the scans 0.985. The rarer a finding is, the better a system looks that has forgotten it. A second formula of this section concerns the number of cases. For a sensitivity $s$ that should be known to within $\pm h$, about $n = 1.96^2 s(1-s)/h^2$ positive cases are needed, and $n/\pi$ scans. Half the width needs four times as many scans, and half the frequency twice as many.
 
-The score of silence is $1 - 1.5\pi$. Compare every weighted F1 of a rare finding with this value.
+**To remember.** The score of silence is $1 - 1.5\pi$. Compare every weighted F1 of a rare finding with this value.
 
 ### Why the order matters
 
@@ -95,7 +100,7 @@ A test after which the limit is chosen has no limit. This is rarely bad intentio
 
 Three papers support the rule from different sides. A review of systems for CT and other volumes asks, for the comparison of a general system with specialised ones, for criteria that are fixed in advance and fit the intended use and the clinical risk [Ye et al. 2026, Section 5.4 Cross-Task Evaluation and Validation]. In a study of language models with fewer bits, the authors conclude that margins have to be declared before the test [Rasmussen and Qin 2026, Implications for Evaluation Practice] if someone wants to claim that the smaller model is safe to use. The team of CARE, a system that recognises diseases on CT, followed such a rule for one part of its work. It simulated a worklist in which patients with a low score wait longer. The threshold was chosen on earlier data so that at most 5% of the patients with the disease would be placed in the slow queue [Zhuang et al. 2026, Section 2.4 Prospective validation, ‘CARE supports the workload-aware three-tier worklist…], and it was applied to the new patients without adjustment [Zhuang et al. 2026, Section 2.4 Prospective validation, ‘CARE supports the workload-aware three-tier worklist…].
 
-Store the conditions with a date and a name before the final test is run. A changed condition is allowed, but then it needs new scans.
+**To remember.** Store the conditions with a date and a name before the final test is run. A changed condition is allowed, but then it needs new scans.
 
 ### How to find a number
 
@@ -107,13 +112,25 @@ In the publications collected for this series we found no limits for the release
 
 The third step often shows that a wish cannot be tested.
 
-**How many cases does the rare finding need?** The hospital demands that the lower end of the 95% interval of the sensitivity for pericardial effusion lies at 50% or more. If the finding is as frequent as in CT-RATE, its 400 test scans contain about 30 effusions Effusions in the test set \| 400 × 0.0744 = 29.8. Suppose that the system finds about 62%, like Rad-VL-JEPA. With 30 cases the interval reaches 17 points to either side, from about 45 to 79% Interval of a sensitivity of 62% with 30 cases \| 1.96 × √(0.62 × 0.38 ÷ 30) = 0.174 \| 0.62 ± 0.174 = 0.45 to 0.79. The system would fail, although it may well be good enough. It would pass only if it found 21 of the 30 Smallest number of 30 that passes a lower limit of 50% \| 20 of 30: 0.667 − 1.96 × √(0.667 × 0.333 ÷ 30) = 0.498 \| 21 of 30: 0.700 − 1.96 × √(0.700 × 0.300 ÷ 30) = 0.536 \| Wilson’s formula, more exact for few cases, gives 0.488 and 0.521 and the same number.
+**How many cases does the rare finding need?** The hospital demands that the lower end of the 95% interval of the sensitivity for pericardial effusion lies at 50% or more. If the finding is as frequent as in CT-RATE, its 400 test scans contain about 30 effusions . Suppose that the system finds about 62%, like Rad-VL-JEPA. With 30 cases the interval reaches 17 points to either side, from about 45 to 79% . The system would fail, although it may well be good enough. It would pass only if it found 21 of the 30 .
 
-For an interval of 10 points to either side, about 91 effusions are needed, and therefore about 1,220 scans Scans for an interval of ± 10 points \| Cases: 0.62 × 0.38 × 1.96² ÷ 0.10² = 90.5, so 91 \| Scans at 7.44%: 91 ÷ 0.0744 = 1,223. This number answers how precisely the sensitivity is known, and not how probable it is that the system passes. A system with a true sensitivity of 62% passes the limit of 50% with a probability of 24% if there are 30 effusions, and of 66% if there are 91. For a probability of 80% it needs about 135 Chance to reach a lower limit of 50%, binomial distribution, independent cases \| 30 cases, true sensitivity 62%: at least 21 found, 24% \| 91 cases, true sensitivity 62%: at least 55 found, 66% \| 30 cases, true sensitivity 80%: at least 21 found, 94% \| From 135 cases on, a system with 62% always has a chance of at least 80% \| 135 ÷ 0.0744 = 1,815 scans. With the 400 test scans, only a clearly better system would pass this limit reliably, for example one with a sensitivity of 80%. Several conditions together are harder to meet. If a system passes each of ten independent limits with a probability of 94%, it passes all ten in only about half of the tests Ten independent limits \| 0.94¹⁰ = 0.54.
+> **Calculation.** Effusions in the test set: 400 × 0.0744 = 29.8
+
+> **Calculation.** Interval of a sensitivity of 62% with 30 cases: 1.96 × √(0.62 × 0.38 ÷ 30) = 0.174; 0.62 ± 0.174 = 0.45 to 0.79
+
+> **Calculation.** Smallest number of 30 that passes a lower limit of 50%: 20 of 30: 0.667 − 1.96 × √(0.667 × 0.333 ÷ 30) = 0.498; 21 of 30: 0.700 − 1.96 × √(0.700 × 0.300 ÷ 30) = 0.536; Wilson’s formula, more exact for few cases, gives 0.488 and 0.521 and the same number
+
+For an interval of 10 points to either side, about 91 effusions are needed, and therefore about 1,220 scans . This number answers how precisely the sensitivity is known, and not how probable it is that the system passes. A system with a true sensitivity of 62% passes the limit of 50% with a probability of 24% if there are 30 effusions, and of 66% if there are 91. For a probability of 80% it needs about 135 . With the 400 test scans, only a clearly better system would pass this limit reliably, for example one with a sensitivity of 80%. Several conditions together are harder to meet. If a system passes each of ten independent limits with a probability of 94%, it passes all ten in only about half of the tests .
+
+> **Calculation.** Scans for an interval of ± 10 points: Cases: 0.62 × 0.38 × 1.96² ÷ 0.10² = 90.5, so 91; Scans at 7.44%: 91 ÷ 0.0744 = 1,223
+
+> **Calculation.** Chance to reach a lower limit of 50%, binomial distribution, independent cases: 30 cases, true sensitivity 62%: at least 21 found, 24%; 91 cases, true sensitivity 62%: at least 55 found, 66%; 30 cases, true sensitivity 80%: at least 21 found, 94%; From 135 cases on, a system with 62% always has a chance of at least 80%; 135 ÷ 0.0744 = 1,815 scans
+
+> **Calculation.** Ten independent limits: 0.94¹⁰ = 0.54
 
 Three ways lead out. The hospital can collect more scans, for example in a silent run (§5). It can search its archive for reports with the finding, which gives cases for the sensitivity but says nothing about the precision, because the share of effusions is then artificial. Or it can leave this finding out of the test, state openly that the system was not tested for it, and tell its radiologists.
 
-Count the positive cases of a finding before you set a limit for it. With about 30 cases, a sensitivity is known to within roughly 17 points, and with about 90 to within 10. Then calculate how probable it is that a system as good as you expect would pass, for this finding and for all conditions together. If this probability is low, a failed test says little about the system.
+**To remember.** Count the positive cases of a finding before you set a limit for it. With about 30 cases, a sensitivity is known to within roughly 17 points, and with about 90 to within 10. Then calculate how probable it is that a system as good as you expect would pass, for this finding and for all conditions together. If this probability is low, a failed test says little about the system.
 
 ## 2. Tests of findings and of dependence on the image
 
@@ -135,13 +152,23 @@ Lecture 4.4 §7 lists what a small group should report during development. A rel
 
 “Lower end” and “upper end” mean those of the two-sided 95% interval, with the patient as the unit. For the shares in row 2 it is calculated with Wilson’s formula, which is more exact for few cases and for shares near 0 or 100%. For the F1 in row 5 it comes from the bootstrap over patients (see Lecture 1.3 §4).
 
-Row 2 needs both limits. A system that writes “pericardial effusion” in every report has a sensitivity of 100%, and only the limit for false alarms rejects it. In the test set, about 370 scans have no effusion, and we assume that each comes from another patient. At most 25 of them may show a false alarm, a measured share of 6.8% Largest number of false alarms that passes, by Wilson’s formula \| Scans without the finding: 400 − 30 = 370 \| 25 of 370, 6.8%: upper end 9.8% \| 26 of 370, 7.0%: upper end 10.1%. A system whose true share is 7% passes in only about 48% of such tests, and one with 10% in about 2%. The simpler formula of §1 would let 27 pass, and the two chances would be 64 and 5% Chance to stay below 10% by the upper end, binomial distribution, 370 scans \| Wilson, at most 25: true share 7%: 48%, true share 10%: 2% \| Simple formula, at most 27: true share 7%: 64%, true share 10%: 5%. The hospital therefore writes the formula into the condition before the test, since the choice alone can decide whether a system passes. For a rare finding, even 10% are many: in the calculation of §1, two of three reported effusions were false. The radiologists therefore have to say how many false alarms they accept for each finding.
+Row 2 needs both limits. A system that writes “pericardial effusion” in every report has a sensitivity of 100%, and only the limit for false alarms rejects it. In the test set, about 370 scans have no effusion, and we assume that each comes from another patient. At most 25 of them may show a false alarm, a measured share of 6.8% . A system whose true share is 7% passes in only about 48% of such tests, and one with 10% in about 2%. The simpler formula of §1 would let 27 pass, and the two chances would be 64 and 5% . The hospital therefore writes the formula into the condition before the test, since the choice alone can decide whether a system passes. For a rare finding, even 10% are many: in the calculation of §1, two of three reported effusions were false. The radiologists therefore have to say how many false alarms they accept for each finding.
+
+> **Calculation.** Largest number of false alarms that passes, by Wilson’s formula: Scans without the finding: 400 − 30 = 370; 25 of 370, 6.8%: upper end 9.8%; 26 of 370, 7.0%: upper end 10.1%
+
+> **Calculation.** Chance to stay below 10% by the upper end, binomial distribution, 370 scans: Wilson, at most 25: true share 7%: 48%, true share 10%: 2%; Simple formula, at most 27: true share 7%: 64%, true share 10%: 5%
 
 Row 1 separates two questions, how often the system gives a draft and whether the draft is right. If every scan led to an error message, nothing would be hidden, but the system would be useless. If scans without a draft were left out of the sensitivity, a system could improve it by failing on difficult scans. Their findings therefore count as missed. From the share of false alarms in row 2 they are left out, so that they do not count as correct. This share can still look better than it is if the drafts fail on difficult scans, and row 1 only limits how many are missing.
 
-Row 4 looks strict and is weaker than it seems. If 100 drafts contain no wrong side, the true rate can still be close to 3% No error in 100 drafts \| Largest rate r with (1 − r)¹⁰⁰ = 0.05 \| r = 1 − 0.05^(1 ÷ 100) = 0.030. With 100 drafts a day that name a side, this would be up to three wrong sides each day. The row can also reject a good system: one with a wrong side in 1 of 100 drafts fails in 63% of such tests A true rate of 1% in 100 drafts \| At least one wrong side: 1 − 0.99¹⁰⁰ = 0.63. Only drafts that name a side count here. If there were only 12 of them, a rate of up to 22% would still be possible No error in 12 drafts \| 1 − 0.05^(1 ÷ 12) = 0.22.
+Row 4 looks strict and is weaker than it seems. If 100 drafts contain no wrong side, the true rate can still be close to 3% . With 100 drafts a day that name a side, this would be up to three wrong sides each day. The row can also reject a good system: one with a wrong side in 1 of 100 drafts fails in 63% of such tests . Only drafts that name a side count here. If there were only 12 of them, a rate of up to 22% would still be possible .
 
-“No error found” is a statement about the number of drafts that were read. Without this number it cannot be used as a condition: 100 drafts without an error exclude only rates above about 3%.
+> **Calculation.** No error in 100 drafts: Largest rate r with (1 − r)¹⁰⁰ = 0.05; r = 1 − 0.05^(1 ÷ 100) = 0.030
+
+> **Calculation.** A true rate of 1% in 100 drafts: At least one wrong side: 1 − 0.99¹⁰⁰ = 0.63
+
+> **Calculation.** No error in 12 drafts: 1 − 0.05^(1 ÷ 12) = 0.22
+
+**To remember.** “No error found” is a statement about the number of drafts that were read. Without this number it cannot be used as a condition: 100 drafts without an error exclude only rates above about 3%.
 
 ### Two labellers
 
@@ -166,7 +193,7 @@ For a release, the two tests answer different questions. One asks whether the 18
 
 **Two labellers for the hospital.** The first labeller is RadBERT with the 18 labels, because its values can be compared with papers (see Lecture 4.4 §3). The second is a language model. For rows 2 and 5 it reads the same findings as RadBERT, with the same rule for uncertain statements, because otherwise a difference could come from the list. In a separate run it receives a longer list written by the radiologists of the hospital, which shows what the 18 labels leave out. If a new version of the report generator is better by the first and worse by the second, it is not released until someone has read the reports on which the two disagree.
 
-Choose two labellers that fail in different ways, for example a fixed classifier and a language model. Let both read the same findings. If they lead to different decisions, read the reports. A mean of the two would hide the reason.
+**To remember.** Choose two labellers that fail in different ways, for example a fixed classifier and a language model. Let both read the same findings. If they lead to different decisions, read the reports. A mean of the two would hide the reason.
 
 ### Dependence on the image
 
@@ -174,7 +201,7 @@ In a comparison of nine variants of encoders on CT-RATE, reports for the scan of
 
 Row 5 of the list asks for the difference and not for the value. The exchanged scan is the cheapest test of this kind, since the system runs a second time with the scans in another order. Everything that is calculated from the scan, such as visual tokens, outlines, and the output of classifiers, has to come from the exchanged scan. Other data of the patient, such as the reason for the examination, stay with the reference. Tests that edit a single scan say more, namely whether the finding changes when its place in the image is changed (see Lecture 2.3 §4). They need outlines of the findings and a careful control. We would use them during development, and the exchanged scan for each release.
 
-Repeat the test with exchanged scans for each version that is to be released. It needs no new labels, and it is the row that is made for a fluent system that does not look at the scan.
+**To remember.** Repeat the test with exchanged scans for each version that is to be released. It needs no new labels, and it is the row that is made for a fluent system that does not look at the scan.
 
 ### Scans from later months
 
@@ -182,7 +209,7 @@ The 400 test scans come from the same collection as the training. Patients, scan
 
 The paper does not separate the reasons. The two groups differ in time and also in how the patients were selected. The size of the fall cannot be carried over to another hospital, where the selection may not change. It shows that a value from the internal test can be too high for later patients.
 
-Keep the final test on your own scans, and add scans that are newer than everything used in the training. If the two results differ, the newer scans are closer to the patients whom the system will meet.
+**To remember.** Keep the final test on your own scans, and add scans that are newer than everything used in the training. If the two results differ, the newer scans are closer to the patients whom the system will meet.
 
 ## 3. The model that runs
 
@@ -194,7 +221,7 @@ The weights of a model alone do not determine its report. The result also depend
 
 Even a change that seems technical can be measured. The team of CheapCT generated reports with its models on another server program, vLLM. One setting, the penalty for repeated words, had to be made equal before the results agreed closely. Even then the F1 of the findings, the same score as in §2, shifted by about 0.01, and the order of the encoders stayed the same [Liang et al. 2026b, C.2 Implementation details]. This is one observation by one team, given without an interval. On another model or server the shift may be smaller or larger.
 
-Give each complete version a name that contains the weights, the number format, the program and its release, and all settings. Test under this name, and run nothing else.
+**To remember.** Give each complete version a name that contains the weights, the number format, the program and its release, and all settings. Test under this name, and run nothing else.
 
 ### Fewer bits
 
@@ -211,7 +238,7 @@ Four studies are useful. All of them were made with text and without images. A f
 
 The changes of the first study are relative. “19.7% worse” means that the share of correct answers fell from 21.3 to 17.1%.
 
-Ask whether a loss is given relative to the old value or in percentage points. A relative loss of a fifth can be four points if the model answered few questions correctly in the first place.
+**To remember.** Ask whether a loss is given relative to the old value or in percentage points. A relative loss of a fifth can be four points if the model answered few questions correctly in the first place.
 
 ### Losses, gains, and their causes
 
@@ -221,17 +248,21 @@ The choice of the example texts matters as well. The five models were compressed
 
 The authors call 8 bits safe. Their own table is less clear. On 19 questions about emergencies, one model lost 9.4% with 8 bits and 26.8% with 4 bits [Twagirayezu and Mitra 2026, Table 1]. The interval of its score with 16 bits runs from 0.09 to 0.49. It describes this one score and not the difference between two versions that answered the same 19 questions, so it proves neither a loss nor its absence. The authors themselves call the result a preliminary signal [Twagirayezu and Mitra 2026, HealthBench: Open-Ended Generation and Risk Stratification].
 
-A mean over many questions says little about the rare and urgent ones. After a change of the number format, look at the urgent findings separately, and count how many cases there are.
+**To remember.** A mean over many questions says little about the rare and urgent ones. After a change of the number format, look at the urgent findings separately, and count how many cases there are.
 
 ### What follows for reports on CT
 
 We searched the publications of this series for a report generator on CT that was tested with 8 or 4 bits and found none. What fewer bits do to a side, a size, or a rare finding is therefore unknown.
 
-**The hospital considers 4 bits.** It repeats rows 1 to 5 of the list in §2 with the new version. For this comparison it uses its 400 validation scans (see Lecture 5.1 §1), because the final test is kept for the version that is chosen. Both versions see the same patients, so only the scans count on which they differ. Suppose that among the 30 pericardial effusions the smaller version loses three and gains one. The sensitivity falls by 7 points, and the interval of this difference reaches from a loss of 20 points to a gain of 6 Paired difference with 30 effusions \| Lost 3, gained 1: (1 − 3) ÷ 30 = −0.067 \| Standard error: √(3 + 1 − (3 − 1)² ÷ 30) ÷ 30 = 0.066 \| −0.067 ± 1.96 × 0.066 = −0.195 to 0.062. If the condition allows a loss of 5 points, the test has not shown that the smaller version is good enough. It has not shown the opposite either. With 30 cases, even an equal version can hardly meet this limit: one loss and one gain already give an interval of 9 points to either side. If no answer changes, the formula gives a width of zero, although 30 cases without a loss cannot exclude a true loss of up to about 10% Small samples of 30 cases \| One loss and one gain: 1.96 × √2 ÷ 30 = 0.09 \| No loss among 30: 1 − 0.05^(1 ÷ 30) = 0.095.
+**The hospital considers 4 bits.** It repeats rows 1 to 5 of the list in §2 with the new version. For this comparison it uses its 400 validation scans (see Lecture 5.1 §1), because the final test is kept for the version that is chosen. Both versions see the same patients, so only the scans count on which they differ. Suppose that among the 30 pericardial effusions the smaller version loses three and gains one. The sensitivity falls by 7 points, and the interval of this difference reaches from a loss of 20 points to a gain of 6 . If the condition allows a loss of 5 points, the test has not shown that the smaller version is good enough. It has not shown the opposite either. With 30 cases, even an equal version can hardly meet this limit: one loss and one gain already give an interval of 9 points to either side. If no answer changes, the formula gives a width of zero, although 30 cases without a loss cannot exclude a true loss of up to about 10% .
+
+> **Calculation.** Paired difference with 30 effusions: Lost 3, gained 1: (1 − 3) ÷ 30 = −0.067; Standard error: √(3 + 1 − (3 − 1)² ÷ 30) ÷ 30 = 0.066; −0.067 ± 1.96 × 0.066 = −0.195 to 0.062
+
+> **Calculation.** Small samples of 30 cases: One loss and one gain: 1.96 × √2 ÷ 30 = 0.09; No loss among 30: 1 − 0.05^(1 ÷ 30) = 0.095
 
 “No significant difference” is therefore no proof that two versions are equal. The condition has to state the largest loss that would be accepted, and the whole interval must lie above it.
 
-Choose the number format before the final test and test only this version. If a later change is needed, state in advance which loss you accept, and compare both versions on the same scans.
+**To remember.** Choose the number format before the final test and test only this version. If a later change is needed, state in advance which loss you accept, and compare both versions on the same scans.
 
 ## 4. Readers
 
@@ -244,7 +275,7 @@ The same radiologists read the same cases with and without the system. This is a
 - **Memory.** Who sees a case for the second time may remember it. The two readings are therefore separated by a washout period, a pause of some weeks.
 - **Practice.** Readers become faster with the task and with the screen. If everyone begins without the system, practice and help cannot be separated. The order has to differ between readers or between cases, best by chance.
 
-Check a design against both dangers separately. A pause protects against memory and not against practice. Against practice, the order has to be balanced.
+**To remember.** Check a design against both dangers separately. A pause protects against memory and not against practice. Against practice, the order has to be balanced.
 
 ### The studies
 
@@ -258,7 +289,7 @@ Check a design against both dangers separately. A pause protects against memory 
 
 The last two studies let everyone begin without help. In the last one the reader had seen the scan shortly before, so the second time contains the review and the correction of a finished text, and no first reading of the scan. The halved time cannot be assigned to the system. The paper itself calls the result preliminary and says that accuracy and safety need a separate evaluation [Myronenko et al. 2026, Section 5.5 Subjective Evaluation with Expert Radiologists, ‘Trust & Confidence’]. In ACTOR’s study, practice and memory may explain a part of the gain, because the pause could be as short as one day. The system alone answered 71.4% of the closed questions in 0.4 minutes [Qian et al. 2026 (ACTOR), Section 5.4 Ablation Study], more than the radiologists alone and fewer than both together. The authors call their results preliminary [Qian et al. 2026 (ACTOR), Section 5.5 Radiologist Collaboration Study]. The paper also describes the reading without help in two ways, as work at the usual archive screen [Qian et al. 2026 (ACTOR), Section 5.5 Radiologist Collaboration Study] and as work with prepared key images in a document [Qian et al. 2026 (ACTOR), E.1 Protocol].
 
-Read three things before the result of such a study: who ran it, in which order the readers worked, and how long the pause was. If all readers began without help, practice may explain a part of the gain.
+**To remember.** Read three things before the result of such a study: who ran it, in which order the readers worked, and how long the pause was. If all readers began without help, practice may explain a part of the gain.
 
 ### Drafts of reports
 
@@ -266,11 +297,13 @@ Astra’s study is the one that comes closest to the subject of this series, sin
 
 In CARE’s experiment with drafts, the scans came from FLARE25, which the paper lists for its reports as a collection of chest and abdomen and as internal [Zhuang et al. 2026, Table 31]. Only the external collections were kept for testing alone [Zhuang et al. 2026, Extended Data]. We infer that the report generator had learned from other scans of FLARE25, unlike Astra, which was tried at an outside institution. How many of the 20 showed the chest is not said. Three further radiologists compared the reports in pairs, without knowing which one had been written with help, and preferred that one in 162 of 240 judgements [Zhuang et al. 2026, Section 2.3 Vision–language tasks, ‘Report generation’]. The authors speak of first evidence that the idea works [Zhuang et al. 2026, Section 2.3 Vision–language tasks, ‘Report generation’].
 
-Drafts for chest CT saved about three tenths of the time in one balanced study with four readers and 40 scans, run by the makers. This is a good reason for a trial of your own and no value to plan a department with.
+**To remember.** Drafts for chest CT saved about three tenths of the time in one balanced study with four readers and 40 scans, run by the makers. This is a good reason for a trial of your own and no value to plan a department with.
 
 ### Correct and wrong help
 
-CARE’s larger experiment is the strongest in design. It was a registered trial, and the order of help was drawn at random [Zhuang et al. 2026, Section 2.5 Crossover RCT: human–AI interaction evaluation], with a pause of four weeks. The scans came from one hospital. Each reader saw all 310 scans twice, which gives 3,720 pairs of readings Pairs of readings \| 12 readers × 310 scans = 3,720. The help consisted of scores for diseases and maps of the relevant places [Zhuang et al. 2026, Section 2.5 Crossover RCT: human–AI interaction evaluation]. It contained no draft of a report.
+CARE’s larger experiment is the strongest in design. It was a registered trial, and the order of help was drawn at random [Zhuang et al. 2026, Section 2.5 Crossover RCT: human–AI interaction evaluation], with a pause of four weeks. The scans came from one hospital. Each reader saw all 310 scans twice, which gives 3,720 pairs of readings . The help consisted of scores for diseases and maps of the relevant places [Zhuang et al. 2026, Section 2.5 Crossover RCT: human–AI interaction evaluation]. It contained no draft of a report.
+
+> **Calculation.** Pairs of readings: 12 readers × 310 scans = 3,720
 
 The share of correct diagnoses rose from 78.3 to 91.5% [Zhuang et al. 2026, Table 45], and for the chest from 74.1 to 91.7% [Zhuang et al. 2026, Table 45]. The median time fell from 27 to 18 s [Zhuang et al. 2026, Table 47]. For the chest alone it fell from 25 to 18 s, and this gain is not certain [Zhuang et al. 2026, Table 47]: the interval of the ratio of the times runs from 0.68 to 1.12 and includes no change.
 
@@ -282,7 +315,11 @@ In 288 of the 3,720 readings with help the prediction was wrong. This is the mos
 | the same as the wrong prediction              |  11 of 288 [Zhuang et al. 2026, Table 51] |   2 of 120 |
 | wrong in another way                          |  22 of 288 [Zhuang et al. 2026, Table 51] |  13 of 120 |
 
-The readers rarely followed a wrong hint in this setting. On the same scans without help, they were right in 202 of 288 readings, against 255 with help Readings without help on the scans with a wrong prediction \| Wrong with help: 11 + 22 = 33 \| Of these, wrong without help as well: 26, so 33 − 26 = 7 were right without help \| Right both times: 195 \| Right without help: 195 + 7 = 202. This shows only that the readers were not worse with help than without it on these scans as a whole. It does not show that a wrong hint is harmless or even useful. The authors themselves warn that errors of the model can still influence the decisions of readers [Zhuang et al. 2026, Section 3 Discussion], because the readers’ results remained linked to whether the model was right. The paper gives no reason for the gain, and there are no readings of these scans with a correct hint with which it could be compared. The scans are also few: the 288 readings belong to 24 scans, ten of them of the chest, each read by 12 radiologists Scans with a wrong prediction \| 288 ÷ 12 = 24 \| Chest: 120 ÷ 12 = 10.
+The readers rarely followed a wrong hint in this setting. On the same scans without help, they were right in 202 of 288 readings, against 255 with help . This shows only that the readers were not worse with help than without it on these scans as a whole. It does not show that a wrong hint is harmless or even useful. The authors themselves warn that errors of the model can still influence the decisions of readers [Zhuang et al. 2026, Section 3 Discussion], because the readers’ results remained linked to whether the model was right. The paper gives no reason for the gain, and there are no readings of these scans with a correct hint with which it could be compared. The scans are also few: the 288 readings belong to 24 scans, ten of them of the chest, each read by 12 radiologists .
+
+> **Calculation.** Readings without help on the scans with a wrong prediction: Wrong with help: 11 + 22 = 33; Of these, wrong without help as well: 26, so 33 − 26 = 7 were right without help; Right both times: 195; Right without help: 195 + 7 = 202
+
+> **Calculation.** Scans with a wrong prediction: 288 ÷ 12 = 24; Chest: 120 ÷ 12 = 10
 
 The fear behind such experiments is called automation bias, the habit of accepting the output of a machine without a check. Four features of the experiment limit what follows for drafts.
 
@@ -291,7 +328,7 @@ The fear behind such experiments is called automation bias, the habit of accepti
 - **The model alone.** Over all regions, the model was correct for 92.3% of the scans [Zhuang et al. 2026, Table 52], slightly more often than the readers with its help. For the chest the order was reversed, with 90.2% [Zhuang et al. 2026, Table 48] for the model and 91.7% for the readers. We found no test of either difference in the paper. The experiment therefore leaves open whether readers with help are better than the model alone.
 - **The readers.** They worked in the hospital from which the scans came, and the list of the authors’ contributions names eleven of them [Zhuang et al. 2026, Author contributions]. They could not be kept from knowing when they had help.
 
-The diagnosis of twelve radiologists agreed with a wrong score in 11 of 288 readings of 24 scans. Do not carry this number over to drafts of reports. For them, count in your own trial how often an omission or a wrong side of the draft remains in the signed report.
+**To remember.** The diagnosis of twelve radiologists agreed with a wrong score in 11 of 288 readings of 24 scans. Do not carry this number over to drafts of reports. For them, count in your own trial how often an omission or a wrong side of the draft remains in the signed report.
 
 ### What the studies leave open
 
@@ -302,9 +339,11 @@ We searched the publications of this series for studies with readers, for crosso
 - **No independent test.** Each study was made by the team that built the system.
 - **No count of omissions in drafts.** We found no number for how often a reader noticed that a finding was missing from a draft. Astra’s authors write that fewer abnormalities were missed [Wang et al. 2026b, Section 2.5 Astra improves clinical efficiency and diagnostic quality in human–AI collabo…] with drafts than without. This compares two ways of working. It does not say what happened to the omissions of the drafts themselves.
 
-**A trial for the hospital.** After the tests on stored scans, four radiologists report 40 chest scans with and without drafts, as in Astra’s study. By chance, half of the scans have a draft in the first round, and after a pause of at least two weeks the others. The hospital chooses scans on which the draft is known to be wrong, for example with the small pericardial effusion missing, so that errors occur often enough to be counted. The readers are told that some drafts contain errors, which may make them more careful than in daily work. Two other radiologists compare the signed reports with the scan. If 20 drafts contain a planted or known error and four readers see each of them, the trial yields 80 chances to notice an error Chances to notice an error \| 20 drafts × 4 readers = 80. These are fewer than 80 independent cases, because the readers judge the same drafts. The condition written down in advance compares the errors that remain in the signed reports with those in the reports written without drafts. The saved time is a second result. Since half of the drafts are known to be wrong, neither the time nor the total number of errors holds for daily work. The errors are therefore given separately for the scans with a wrong draft and for the others.
+**A trial for the hospital.** After the tests on stored scans, four radiologists report 40 chest scans with and without drafts, as in Astra’s study. By chance, half of the scans have a draft in the first round, and after a pause of at least two weeks the others. The hospital chooses scans on which the draft is known to be wrong, for example with the small pericardial effusion missing, so that errors occur often enough to be counted. The readers are told that some drafts contain errors, which may make them more careful than in daily work. Two other radiologists compare the signed reports with the scan. If 20 drafts contain a planted or known error and four readers see each of them, the trial yields 80 chances to notice an error . These are fewer than 80 independent cases, because the readers judge the same drafts. The condition written down in advance compares the errors that remain in the signed reports with those in the reports written without drafts. The saved time is a second result. Since half of the drafts are known to be wrong, neither the time nor the total number of errors holds for daily work. The errors are therefore given separately for the scans with a wrong draft and for the others.
 
-Make the errors that remain in the signed report the main result of a trial, compared with reports written without drafts, and the time the second. Drafts that save time are not ready for release if, with as many wrong drafts as in daily work, they leave more omissions than work without them.
+> **Calculation.** Chances to notice an error: 20 drafts × 4 readers = 80
+
+**To remember.** Make the errors that remain in the signed report the main result of a trial, compared with reports written without drafts, and the time the second. Drafts that save time are not ready for release if, with as many wrong drafts as in daily work, they leave more omissions than work without them.
 
 ## 5. Place in the hospital, regulation, and monitoring
 
@@ -318,7 +357,7 @@ Two things that matter for drafts are missing in it. It does not treat the text 
 
 The time for one draft is seldom the limit, since it can be written while the scan waits in the worklist. What counts is that the drafts keep up with the scans (see Lecture 2.4 §6). The failures count as well. If the program receives no usable series, the radiologist has to see that no draft exists. Silence could be read as a normal result.
 
-Store the draft, the version that wrote it, and the signed report together from the first day. Without this triple, an error found later cannot be traced to a draft and a version.
+**To remember.** Store the draft, the version that wrote it, and the signed report together from the first day. Without this triple, an error found later cannot be traced to a draft and a version.
 
 ### What the official texts say
 
@@ -336,7 +375,7 @@ FDA is the authority for medical products in the United States. In our copy of i
 
 The text on planned changes has a practical side for §3. A move to another number format, or a new training with own scans, looks like the kind of change for which such a plan is made. Our copy is only the announcement of the guidance. Whether a certain change qualifies has to be looked up in the guidance itself.
 
-Note the status of a rule beside its date. A draft, a final guidance that binds nobody, and a law that applies only from a later day have different weight.
+**To remember.** Note the status of a rule beside its date. A draft, a final guidance that binds nobody, and a law that applies only from a later day have different weight.
 
 ### Draft or product
 
@@ -356,7 +395,7 @@ The survey also states that no system in use writes complete reports from the sc
 
 The plan to sell the system to others later (see Lecture 5.1 §5) can change every answer. The hospital asks the questions for both uses.
 
-Bring the date of every rule you quote, and read the original text again before a decision. “Only a draft” is a description of the use and no answer to the legal question.
+**To remember.** Bring the date of every rule you quote, and read the original text again before a decision. “Only a draft” is a description of the use and no answer to the legal question.
 
 ### Watching the system after the start
 
@@ -372,15 +411,25 @@ After the start the hospital has two texts for each scan, the draft and the sign
 
 The last row can be read in two ways. A high share may mean that the drafts are good or that nobody corrects them any more. The signed report is also no independent reference, because its author has read the draft. If a draft leaves out the pericardial effusion and the radiologist overlooks it too, both texts agree and the comparison counts a success.
 
-The way out is a small sample without drafts. For a few scans each week, chosen by chance, the radiologist reports without seeing the draft, which is stored in silence. Only these pairs measure the system independently, and they also show whether signed reports have become different since the drafts exist. For rare findings the answer comes slowly: with ten such scans a week, 30 pericardial effusions would take about 40 weeks Waiting for 30 effusions \| 30 ÷ 0.0744 ÷ 10 scans a week = 40 weeks.
+The way out is a small sample without drafts. For a few scans each week, chosen by chance, the radiologist reports without seeing the draft, which is stored in silence. Only these pairs measure the system independently, and they also show whether signed reports have become different since the drafts exist. For rare findings the answer comes slowly: with ten such scans a week, 30 pericardial effusions would take about 40 weeks .
 
-**A weekly count.** The hospital makes 100 chest CTs a day in our example, so 700 a week. If its drafts name a pericardial effusion as often as CT-RATE has one, about 52 drafts a week contain the finding. By chance alone the number varies between about 38 and 65 in 95 of 100 weeks Weekly number of drafts with an effusion \| 700 × 0.074 = 51.8 \| 1.96 × √(700 × 0.074 × 0.926) = 13.6 \| 51.8 ± 13.6 = 38 to 65. A fall by a quarter, to about 39, would still lie in this range and could go unnoticed in one week. Real weeks vary more, for example with the season. If all 18 findings are watched in this way, about one of them leaves its range every week without any reason False alarms with 18 findings \| 18 × 0.05 = 0.9 for each week. The hospital therefore asks for two unusual weeks in a row, or for a change after a known event such as an update, before it stops the system. The price is a delay: after a fall by a quarter, two such weeks in a row come only after about six weeks on average Two low weeks in a row after a fall by a quarter \| Chance of a week with at most 38 of 700, at 5.55%: 0.487 \| Average delay: (1 + 0.487) ÷ 0.487² = 6.3 weeks. If a finding disappears from the drafts altogether, the hospital does not wait.
+> **Calculation.** Waiting for 30 effusions: 30 ÷ 0.0744 ÷ 10 scans a week = 40 weeks
 
-A silent run before the start uses the same tools. At 100 scans a day, the 91 pericardial effusions of §1 come together in about 12 days of scans, and at 10 scans a day in four months Duration of a silent run for 91 effusions \| 91 ÷ 0.0744 = 1,223 scans \| 1,223 ÷ 100 = 12 days \| 1,223 ÷ 10 = 122 days. The 135 effusions of §1, for a chance of 80% to pass, take about 18 days at 100 scans a day. The labels come from the signed reports, which were written without the drafts.
+**A weekly count.** The hospital makes 100 chest CTs a day in our example, so 700 a week. If its drafts name a pericardial effusion as often as CT-RATE has one, about 52 drafts a week contain the finding. By chance alone the number varies between about 38 and 65 in 95 of 100 weeks . A fall by a quarter, to about 39, would still lie in this range and could go unnoticed in one week. Real weeks vary more, for example with the season. If all 18 findings are watched in this way, about one of them leaves its range every week without any reason . The hospital therefore asks for two unusual weeks in a row, or for a change after a known event such as an update, before it stops the system. The price is a delay: after a fall by a quarter, two such weeks in a row come only after about six weeks on average . If a finding disappears from the drafts altogether, the hospital does not wait.
+
+> **Calculation.** Weekly number of drafts with an effusion: 700 × 0.074 = 51.8; 1.96 × √(700 × 0.074 × 0.926) = 13.6; 51.8 ± 13.6 = 38 to 65
+
+> **Calculation.** False alarms with 18 findings: 18 × 0.05 = 0.9 for each week
+
+> **Calculation.** Two low weeks in a row after a fall by a quarter: Chance of a week with at most 38 of 700, at 5.55%: 0.487; Average delay: (1 + 0.487) ÷ 0.487² = 6.3 weeks
+
+A silent run before the start uses the same tools. At 100 scans a day, the 91 pericardial effusions of §1 come together in about 12 days of scans, and at 10 scans a day in four months . The 135 effusions of §1, for a chance of 80% to pass, take about 18 days at 100 scans a day. The labels come from the signed reports, which were written without the drafts.
+
+> **Calculation.** Duration of a silent run for 91 effusions: 91 ÷ 0.0744 = 1,223 scans; 1,223 ÷ 100 = 12 days; 1,223 ÷ 10 = 122 days
 
 Before the start it is also decided who watches these numbers, who may switch the system off, and what the radiologists do on that day. A way of working without drafts has to stay in use.
 
-Keep a random sample of scans that are reported without a draft. Without it, the comparison of drafts and signed reports shows only the errors that someone has noticed.
+**To remember.** Keep a random sample of scans that are reported without a draft. Without it, the comparison of drafts and signed reports shows only the errors that someone has noticed.
 
 ## 6. Summary
 
@@ -398,7 +447,7 @@ The rules for medical products change, and the official texts that have to be re
 
 Two larger questions remain open. The first is which complete design is best. Finished systems have been compared within one test (§2), but they differ in data, encoder, language model, and training at the same time, and each team had its own system in its table. The second is whether patients are better off with such a system. It needs trials in routine work, probably at many hospitals. A single hospital can still answer smaller questions with its own scans, two labellers, and a few willing radiologists: which findings its system misses, and which errors of the drafts remain in the signed reports.
 
-Four sentences belong in every request for a release: this is the version, this is its use, these were the conditions and their date, and this is what we did not test.
+**To remember.** Four sentences belong in every request for a release: this is the version, this is its use, these were the conditions and their date, and this is what we did not test.
 
 ## 7. Open questions
 
@@ -410,7 +459,7 @@ We searched the publications collected for this series for words such as reader 
 - **Which sensitivity is enough for which finding?** This is no technical question. It needs radiologists, the doctors who ask for the scan, and patients.
 - **How fast do report generators age?** CARE’s result on later patients concerns scores for diseases at one hospital over four months. We found no such measurement for reports.
 
-One hospital with one GPU can give a first answer to the second and the third question. It holds for its own system, and other groups can repeat the test with theirs.
+**To remember.** One hospital with one GPU can give a first answer to the second and the third question. It holds for its own system, and other groups can repeat the test with theirs.
 
 ## 8. Check yourself
 
@@ -490,7 +539,7 @@ Table of evidence
 | 26.25 to 13.13 minutes                                 | (Myronenko et al. 2026)                                        | preprint, own system, same sitting                | ten scans, two radiologists                                                                                                                                                                                                                                                  |
 | Status and dates of rules                              | official pages                                                 | texts of authorities                              | copies of 2 and 3 December 2026                                                                                                                                                                                                                                              |
 
-The firmest statements here are arithmetic: what an average hides, and how many cases an interval needs. The weakest are the gains by drafts, because nobody outside the teams has repeated them.
+**To remember.** The firmest statements here are arithmetic: what an average hides, and how many cases an interval needs. The weakest are the gains by drafts, because nobody outside the teams has repeated them.
 
 ## Further reading
 

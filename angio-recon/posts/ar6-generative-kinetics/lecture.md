@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/angio-recon/posts/ar6-generative-kinetics/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Bhadra et al. 2021, III-A Hallucination map in the generalized measurement space], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what a generative model that was trained on coronary trees can add to two angiograms, why all of its results can fit the images and still be wrong, and when a further view is needed in its place. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the definitions of seen and unseen errors for a linear measurement, and the approximations of practical samplers). Closed boxes hold flow matching, contrast timing in the brain, tables, and answers for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture builds on Lectures 1 to 5.*
+Text in square brackets, such as [Bhadra et al. 2021, III-A Hallucination map in the generalized measurement space], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what a generative model that was trained on coronary trees can add to two angiograms, why all of its results can fit the images and still be wrong, and when a further view is needed in its place. This lecture builds on Lectures 1 to 5.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ This is an attractive property. A method that can return several answers can als
 
 **Outline.** The background explains what it means to learn a distribution of trees and to draw samples from it. §1 contains the main calculation, a case with two pixels and one ray in which all samples fit the measurement and most are wrong. §2 separates the errors that the views can reveal from those that they cannot. §3 explains diffusion models and how the views enter them, and §4 why such a method does not have to begin from noise. §5 reports the results on simulated coronary trees, with two views and with more. §6 examines whether the disagreement between samples marks the doubtful places, and §7 what happens to a narrowing that is rare in the training set. §8 turns these results into a decision between a prior and a third view.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-For each part of a reconstruction from a learned prior, ask whether the views determined it or the training cases did. The appearance of the result does not tell you.
+**To remember.** For each part of a reconstruction from a learned prior, ask whether the views determined it or the training cases did. The appearance of the result does not tell you.
 
 ## Background: distributions, samples, and averages
 
@@ -31,7 +30,7 @@ A *distribution* assigns a probability to every possible volume. The distributio
 
 Bayes’ rule states how the two are connected. The posterior probability of a tree is proportional to the product of two numbers: its frequency in the prior, and the probability of the measured images if this tree were the true one. If two trees explain the images equally well, the second number is the same for both. Their ratio in the posterior is then the same as in the prior, and the images have contributed nothing to the choice between them.
 
-Images change the ratio of two possible trees only if the trees would produce different images. Otherwise the prior alone decides between them.
+**To remember.** Images change the ratio of two possible trees only if the trees would produce different images. Otherwise the prior alone decides between them.
 
 ### Samples and averages
 
@@ -41,7 +40,7 @@ A network trained with a squared error gives something else. Its output is the a
 
 Drawing samples therefore solves one problem of Lecture 4 and not the other. It avoids the compromise and can show the doubt. It does not add any information about the patient.
 
-Look at several samples and not at one. A single sample is as sharp and as plausible where the images decide as it is where they do not.
+**To remember.** Look at several samples and not at one. A single sample is as sharp and as plausible where the images decide as it is where they do not.
 
 ## 1. Two pixels and one ray
 
@@ -57,11 +56,13 @@ The training set contains two types of anatomy. In the *front type* the wide ves
 
 Both types have the sum 1, so both explain the measurement equally well. By the rule from the background, their ratio does not change. The posterior contains 70% of the front type and 30% of the back type, exactly as the training set did.
 
-We drew 400 samples from this case with the method that §3 explains. All of them fit the ray exactly, and 69% belong to the front type (Figure 1). The small difference from 70% is due to chance.Deviation expected by chance \| 400 samples, each of the front type with a probability of 0.7 \| √(0.7 × 0.3 ÷ 400) = 2.3 percentage points \| 69% differs from 70% by less than this More than two thirds of the samples thus show the wrong anatomy for this patient, although the prior is perfect, the measurement is exact, and every sample fits it.
+We drew 400 samples from this case with the method that §3 explains. All of them fit the ray exactly, and 69% belong to the front type (Figure 1). The small difference from 70% is due to chance. More than two thirds of the samples thus show the wrong anatomy for this patient, although the prior is perfect, the measurement is exact, and every sample fits it.
+
+> **Calculation.** Deviation expected by chance: 400 samples, each of the front type with a probability of 0.7; √(0.7 × 0.3 ÷ 400) = 2.3 percentage points; 69% differs from 70% by less than this
 
 **Figure 1.** All samples fit the measured ray, and most of them show the wrong anatomy. Each dot is one of 400 samples. Its position gives the values of the two pixels, and the line contains all pairs with the measured sum. The ring marks the patient. *Try:* change the frequency of the front type, and then add a second view, which measures the front pixel alone. *Simplified:* two pixels, a prior that is known exactly, and measurements without noise.
 
-Do not count a perfect fit to the images as evidence for a sample. In this case the wrong samples fit as exactly as the right ones.
+**To remember.** Do not count a perfect fit to the images as evidence for a sample. In this case the wrong samples fit as exactly as the right ones.
 
 ### Dependence on the assumptions
 
@@ -69,9 +70,13 @@ The 69% is a result of the assumptions, and three of them determine it.
 
 **The frequency in the training set.** This is the assumption that sets the number. If the front type makes up 30, 50, or 90% of the training set, 28, 47, or 90% of our 400 samples show it. The small deviations are again due to chance. Neither more samples nor a better network would change this, because the samples repeat the frequencies correctly.
 
-**The patient.** We chose a patient of the rarer type. For a patient of the front type the same 69% would be right. If the patients have the same frequencies as the training set, 42% of all samples are wrong on average, against 50% if the type were chosen by tossing a coin.Wrong samples in an average over many patients \| Patients of the front type: 70%, and 30% of their samples are wrong: 0.7 × 0.3 = 21% \| Patients of the back type: 30%, and 70% of their samples are wrong: 0.3 × 0.7 = 21% \| Sum: 42%. Two types drawn with equal chances would be wrong in 50% The prior is therefore a little better than chance for the group and misleading for the patients of the rarer type, and the measurement does not show who they are.
+**The patient.** We chose a patient of the rarer type. For a patient of the front type the same 69% would be right. If the patients have the same frequencies as the training set, 42% of all samples are wrong on average, against 50% if the type were chosen by tossing a coin. The prior is therefore a little better than chance for the group and misleading for the patients of the rarer type, and the measurement does not show who they are.
 
-**An equal fit of both types.** This assumption can turn the message. Suppose that the front type had the values (0.9, 0.3) and therefore the sum 1.2. The measured sum of 1 would then speak against it, and by Bayes’ rule its share in the posterior would fall from 70 to 33%.Share of the front type if its sum is 1.2 instead of 1 \| Spread of the sum of two pixels: √2 × 0.08 = 0.113 \| The sum 1 lies 0.2 away from the front type: exp(−0.2² ÷ (2 × 0.113²)) = 0.21, against 1 for the back type \| Frequency times fit: 0.7 × 0.21 = 0.147 for the front type, 0.3 × 1 = 0.300 for the back type \| Share of the front type: 0.147 ÷ (0.147 + 0.300) = 33% \| With a spread within each type of 0.04 the share would be 0.4%, and with 0.16 it would be 61% This number depends on the variation within each type, which we chose. If the values varied half as much, the share would fall to 0.4%, and if they varied twice as much, only to 61%. The larger the difference compared with the variation, the more the measurement decides and the less the frequency matters.
+> **Calculation.** Wrong samples in an average over many patients: Patients of the front type: 70%, and 30% of their samples are wrong: 0.7 × 0.3 = 21%; Patients of the back type: 30%, and 70% of their samples are wrong: 0.3 × 0.7 = 21%; Sum: 42%. Two types drawn with equal chances would be wrong in 50%
+
+**An equal fit of both types.** This assumption can turn the message. Suppose that the front type had the values (0.9, 0.3) and therefore the sum 1.2. The measured sum of 1 would then speak against it, and by Bayes’ rule its share in the posterior would fall from 70 to 33%. This number depends on the variation within each type, which we chose. If the values varied half as much, the share would fall to 0.4%, and if they varied twice as much, only to 61%. The larger the difference compared with the variation, the more the measurement decides and the less the frequency matters.
+
+> **Calculation.** Share of the front type if its sum is 1.2 instead of 1: Spread of the sum of two pixels: √2 × 0.08 = 0.113; The sum 1 lies 0.2 away from the front type: exp(−0.2² ÷ (2 × 0.113²)) = 0.21, against 1 for the back type; Frequency times fit: 0.7 × 0.21 = 0.147 for the front type, 0.3 × 1 = 0.300 for the back type; Share of the front type: 0.147 ÷ (0.147 + 0.300) = 33%; With a spread within each type of 0.04 the share would be 0.4%, and with 0.16 it would be 61%
 
 The samples follow this rule only if the method weighs how well each type fits. The simple method with which we drew the 400 samples does not. In this second case it still returned the front type in 70% of the samples, because it makes every sample fit and does not record how much it had to change it (see the Research part of §3).
 
@@ -79,7 +84,7 @@ A second view removes the problem if it separates the two types. If it measures 
 
 Two views of a real tree lie between these cases. In a slice of 128 by 128 pixels about which nothing is known, two exact views leave 98% of the independent patterns open (see Lecture 1 §6). A tree is far more restricted than such a slice, so this number does not say how much a prior has to supply. It shows that the unmeasured part is large.
 
-Compare the images that the possible trees would produce. If the images would be the same, the samples can only show the frequencies of the training set. If they differ clearly, compared with the noise and with the variation within each type, the images can decide, provided that the method weighs how well each tree fits.
+**To remember.** Compare the images that the possible trees would produce. If the images would be the same, the samples can only show the frequencies of the training set. If they differ clearly, compared with the noise and with the variation within each type, the images can decide, provided that the method weighs how well each tree fits.
 
 ## 2. Seen and unseen errors
 
@@ -91,7 +96,9 @@ The case with two pixels contained only one kind of error, since all samples fit
 
 Take the same patient, with the values (0.2, 0.8), and a sample with the values (0.9, 0.3). Its sum is 1.2, although the ray measured 1. Both pixels are wrong, by 0.7 and by −0.5.
 
-The *seen part* of this error is the smallest change of both pixels that explains the wrong sum, 0.1 for each pixel. The *unseen part* is the rest, 0.6 for the front pixel and −0.6 for the back pixel.The two parts of an error \| Error of the sample: (0.9 − 0.2, 0.3 − 0.8) = (0.7, −0.5) \| Seen part, half of the wrong sum for each pixel: (0.7 − 0.5) ÷ 2 = 0.1, so (0.1, 0.1) \| Unseen part, the rest: (0.7 − 0.1, −0.5 − 0.1) = (0.6, −0.6), with the sum 0 It adds up to zero, and the ray does not react to it. In the language of Lecture 1, it lies in the null space of the measurement.
+The *seen part* of this error is the smallest change of both pixels that explains the wrong sum, 0.1 for each pixel. The *unseen part* is the rest, 0.6 for the front pixel and −0.6 for the back pixel. It adds up to zero, and the ray does not react to it. In the language of Lecture 1, it lies in the null space of the measurement.
+
+> **Calculation.** The two parts of an error: Error of the sample: (0.9 − 0.2, 0.3 − 0.8) = (0.7, −0.5); Seen part, half of the wrong sum for each pixel: (0.7 − 0.5) ÷ 2 = 0.1, so (0.1, 0.1); Unseen part, the rest: (0.7 − 0.1, −0.5 − 0.1) = (0.6, −0.6), with the sum 0
 
 If 0.1 is subtracted from each pixel, the sample becomes (0.8, 0.2). Its sum is now right, and its misfit is zero. The unseen part has not changed at all, and the sample still shows the wrong type.
 
@@ -99,7 +106,7 @@ The same split exists for any number of views. The seen part can be calculated w
 
 The authors of the two definitions demonstrated them on simulated magnetic resonance images of single slices [Bhadra et al. 2021, IV-A Stylized imaging system], but the argument requires only a linear measurement. In the papers read for this lecture, nobody has calculated the two parts for a coronary reconstruction.
 
-Project a reconstruction into its views and look at the difference. If it is large, the shape, the outlines, or the assumed geometry is wrong (see Lecture 2 §3). If it is small, only the seen part has been tested.
+**To remember.** Project a reconstruction into its views and look at the difference. If it is large, the shape, the outlines, or the assumed geometry is wrong (see Lecture 2 §3). If it is small, only the seen part has been tested.
 
 ### Unseen errors at a narrowing
 
@@ -109,7 +116,7 @@ The second kind is the more dangerous one for a diagnosis, because the error is 
 
 A test against the views used is not the only possible one. A view that was withheld from the method can reveal a part of the unseen error, namely the part that this view sees (see Lecture 4 §3).
 
-Before the reconstruction, mark the places that no view shows without overlap. An error there can pass every comparison with the images that were used.
+**To remember.** Before the reconstruction, mark the places that no view shows without overlap. An error there can pass every comparison with the images that were used.
 
 #### Definitions for a linear measurement (research level)
 
@@ -123,7 +130,7 @@ The first term contains only $x_{\mathrm{rec}}$ and the images. The second conta
 
 With noise, patterns that are only weakly determined belong in practice to the unseen part, because their inversion multiplies the noise (see Lecture 1 §6). The definitions of Bhadra et al. therefore allow directions with small singular values to be left out [Bhadra et al. 2021, II-B Generalized measurement and null components] of the seen part, with a tolerance that has to be chosen. In their test, a network was applied to images unlike those of its training. False structures of the unseen kind appeared [Bhadra et al. 2021, V-A Differences between error and hallucination maps], and the authors attribute them to the change of the images.
 
-State the tolerance when you report the unseen part. It decides which weakly measured patterns count as seen.
+**To remember.** State the tolerance when you report the unseen part. It decides which weakly measured patterns count as seen.
 
 ## 3. Diffusion with measured views
 
@@ -143,9 +150,11 @@ Here $\epsilon$ is noise with a standard deviation of 1 in each voxel. The numbe
 
 A network receives the noisy volume and the level, and is trained with a squared error to predict the noise that was added. If the predicted noise is subtracted, a guess of the clean volume remains. To make good guesses, the network has to know what the training examples look like. Only the clean examples are needed, and no X-ray images (Ho et al. 2020).
 
-With a single subtraction the result would be poor. From pure noise, the best guess under a squared error is the average of all examples, for the same reason as in Lecture 4. In the case with two pixels it is (0.62, 0.38), which belongs to neither type.Guess from pure noise \| Front pixel: 0.7 × 0.8 + 0.3 × 0.2 = 0.62 \| Back pixel: 0.7 × 0.2 + 0.3 × 0.8 = 0.38 The method therefore removes only a part of the noise. It mixes the guess with the present state, adds a little fresh noise, and asks the network again at the next lower level. The random parts soon move the state closer to one type, the following guesses move further in this direction, and at the end one clean example remains. If the network has learned well, different random numbers lead to the types in the proportions of the training set.
+With a single subtraction the result would be poor. From pure noise, the best guess under a squared error is the average of all examples, for the same reason as in Lecture 4. In the case with two pixels it is (0.62, 0.38), which belongs to neither type. The method therefore removes only a part of the noise. It mixes the guess with the present state, adds a little fresh noise, and asks the network again at the next lower level. The random parts soon move the state closer to one type, the following guesses move further in this direction, and at the end one clean example remains. If the network has learned well, different random numbers lead to the types in the proportions of the training set.
 
-A diffusion model learns by removing noise from examples, and it returns examples in the frequencies of its training set. Ask what this set contained before you ask how the network was built.
+> **Calculation.** Guess from pure noise: Front pixel: 0.7 × 0.8 + 0.3 × 0.2 = 0.62; Back pixel: 0.7 × 0.2 + 0.3 × 0.8 = 0.38
+
+**To remember.** A diffusion model learns by removing noise from examples, and it returns examples in the frequencies of its training set. Ask what this set contained before you ask how the network was built.
 
 ### One step with a measured ray
 
@@ -159,7 +168,7 @@ One step near the end can be calculated by hand for the two pixels. Suppose that
 
 - **Guess.** The best guess lies between the middle of the front type, (0.80, 0.20), and the state. How far it moves towards the state follows from two spreads: the variation of 0.08 within the type and the noise of 0.10. Here it covers a fraction of 0.39 of the way. At this noise level the clean pair is also weakened by the factor 0.995, so the distance is measured from 0.995 times the middle to the state, and 0.39 of it is added to the middle. This gives (0.841, 0.220). With more noise it would stay closer to the middle.
 - **Correct.** The sum of the guess is 1.06, but the ray measured 1. The correction distributes the excess equally and gives (0.810, 0.190).
-- **Return.** The next state should contain noise with a standard deviation of 0.05. The variance of the noise thus falls from 0.0100 to 0.0025, by three quarters. The corrected guess accordingly receives a weight of 0.75 and the old state one of 0.25, by the rule of the original diffusion model (Ho et al. 2020). The result is (0.833, 0.205), to which fresh noise with a standard deviation of 0.04 is added.One step with a measured ray \| State (0.90, 0.25). Its noise has a spread of 0.10, a variance of 0.10² = 0.01. The clean pair in it is multiplied by √(1 − 0.01) = 0.995 \| Factor of the guess, for a spread of 0.08 within the type: 0.995 × 0.08² ÷ (0.99 × 0.08² + 0.01) = 0.39. The larger the noise, the smaller it is \| Guess, from the middle (0.80, 0.20) of the front type: 0.80 + 0.39 × (0.90 − 0.995 × 0.80) = 0.841, and 0.20 + 0.39 × (0.25 − 0.995 × 0.20) = 0.220. The back type is too far away to count \| Correction: the sum is 1.06, so each pixel is lowered by 0.03: (0.810, 0.190) \| Next noise: spread 0.05, variance 0.0025. One step removes the fraction b = 1 − 0.99 ÷ 0.9975 = 0.0075 of the signal power \| Weight of the corrected guess: √0.9975 × 0.0075 ÷ 0.01 = 0.75. Weight of the old state: √(1 − 0.0075) × 0.0025 ÷ 0.01 = 0.25 \| Next state: 0.75 × 0.810 + 0.25 × 0.90 = 0.833, and 0.75 × 0.190 + 0.25 × 0.25 = 0.205 \| Fresh noise: spread √(0.0075 × 0.0025 ÷ 0.01) = 0.04
+- **Return.** The next state should contain noise with a standard deviation of 0.05. The variance of the noise thus falls from 0.0100 to 0.0025, by three quarters. The corrected guess accordingly receives a weight of 0.75 and the old state one of 0.25, by the rule of the original diffusion model (Ho et al. 2020). The result is (0.833, 0.205), to which fresh noise with a standard deviation of 0.04 is added. [Calculation: One step with a measured ray: State (0.90, 0.25). Its noise has a spread of 0.10, a variance of 0.10² = 0.01. The clean pair in it is multiplied by √(1 − 0.01) = 0.995; Factor of the guess, for a spread of 0.08 within the type: 0.995 × 0.08² ÷ (0.99 × 0.08² + 0.01) = 0.39. The larger the noise, the smaller it is; Guess, from the middle (0.80, 0.20) of the front type: 0.80 + 0.39 × (0.90 − 0.995 × 0.80) = 0.841, and 0.20 + 0.39 × (0.25 − 0.995 × 0.20) = 0.220. The back type is too far away to count; Correction: the sum is 1.06, so each pixel is lowered by 0.03: (0.810, 0.190); Next noise: spread 0.05, variance 0.0025. One step removes the fraction b = 1 − 0.99 ÷ 0.9975 = 0.0075 of the signal power; Weight of the corrected guess: √0.9975 × 0.0075 ÷ 0.01 = 0.75. Weight of the old state: √(1 − 0.0075) × 0.0025 ÷ 0.01 = 0.25; Next state: 0.75 × 0.810 + 0.25 × 0.90 = 0.833, and 0.75 × 0.190 + 0.25 × 0.25 = 0.205; Fresh noise: spread √(0.0075 × 0.0025 ÷ 0.01) = 0.04]
 
 The next step begins there. In the last step nothing is added after the correction, so the sample fits the ray exactly.
 
@@ -167,7 +176,7 @@ The calculation also shows what the correction does not do. It moved both pixels
 
 In this small case the correction makes the fit exact. For coronary images this would be a mistake, because the images contain noise and the outlines contain errors. The coronary method of §5 therefore takes only a limited step in the direction that reduces the disagreement, and doubtful pixels count less [Wang et al. 2026, III-E Projection Observation Model and Data Consistency].
 
-Follow the guess through the correction. What the correction cannot change is decided by the training set and by chance.
+**To remember.** Follow the guess through the correction. What the correction cannot change is decided by the training set and by chance.
 
 ### A prior for every geometry
 
@@ -177,7 +186,7 @@ This is a practical difference from the networks of Lecture 4. They are trained 
 
 A prior without images has its own limitation. It was trained on volumes from one source, with their resolution, their labelling, and their selection of patients. A change of the C-arm needs no new training, but a change of the population may.
 
-Ask two separate questions about transfer: whether the views may differ from those of the training, and whether the patients may. A prior trained on volumes alone answers only the first with yes.
+**To remember.** Ask two separate questions about transfer: whether the views may differ from those of the training, and whether the patients may. A prior trained on volumes alone answers only the first with yes.
 
 #### Approximations of practical samplers (research level)
 
@@ -187,7 +196,7 @@ Let the front type have the values (0.9, 0.3) again. Its sum of 1.2 does not agr
 
 The result belongs to this rule of correction, which enforces the fit completely. A method that weighs the types by their fit at every noise level would reach the 33%, and other approximations can lie elsewhere. The coronary method of §5 takes limited steps, and its proportions have not been tested. It nevertheless shows that a good fit at the end does not mean that the samples have the right proportions.
 
-If a correction enforces the fit, record how far it had to move each sample. A type that fits only after a large correction is less probable than its share among the samples suggests.
+**To remember.** If a correction enforces the fit, record how far it had to move each sample. A type that fits only after a large correction is less probable than its share among the samples suggests.
 
 ## 4. A rough start
 
@@ -199,13 +208,17 @@ A diffusion model begins from noise because it knows nothing about the example t
 
 In a first step, a two-dimensional network marks the vessels in each view. Unlike the prior, this second network was trained on X-ray images, namely on simulated projections with one visibility of the vessels [Wang et al. 2026, IV-B Implementation Details, ‘IV-B 3 Vessel Segmentation’]. Each marked outline is projected back through the volume, and only those voxels are kept that lie inside the outline in all views [Wang et al. 2026, III-C Fast Geometric Initialization with Visual Hull]. The result is called the visual hull. If all outlines are complete, the true vessels lie inside it, but it contains more. Two views turn a round lumen into a square, and wherever the rays of two different vessels meet, a false crossing remains (see Lecture 2 §4). If a vessel is missing in the outline of one view, it is missing in the hull as well.
 
-In a cross-section with the healthy artery of 3.0 mm and a side branch of 1.5 mm, seen from two directions at right angles, the hull consists of four rectangles. Two contain the vessels, and two are false. On a grid with voxels of 0.75 mm, 16 of its 36 voxels belong to the false crossings.Voxels in the four rectangles \| Assumed voxel: 0.75 mm, so the vessels are 3.0 ÷ 0.75 = 4 and 1.5 ÷ 0.75 = 2 voxels wide \| Around the true vessels: 4 × 4 + 2 × 2 = 20 \| False crossings: 4 × 2 + 2 × 4 = 16, or 16 of 36 voxels The size of the voxels, the position of the branch, and the right angle in place of the 62 degrees of the example are assumed.
+In a cross-section with the healthy artery of 3.0 mm and a side branch of 1.5 mm, seen from two directions at right angles, the hull consists of four rectangles. Two contain the vessels, and two are false. On a grid with voxels of 0.75 mm, 16 of its 36 voxels belong to the false crossings. The size of the voxels, the position of the branch, and the right angle in place of the 62 degrees of the example are assumed.
+
+> **Calculation.** Voxels in the four rectangles: Assumed voxel: 0.75 mm, so the vessels are 3.0 ÷ 0.75 = 4 and 1.5 ÷ 0.75 = 2 voxels wide; Around the true vessels: 4 × 4 + 2 × 2 = 20; False crossings: 4 × 2 + 2 × 4 = 16, or 16 of 36 voxels
 
 ### The amount of noise
 
 The hull should be neither trusted completely nor ignored. The method therefore gives each voxel of the hull the value 0.30 and all others the value 0 [Wang et al. 2026, IV-B Implementation Details, ‘IV-B 4 Reconstruction Settings’], where 1 would mean that the voxel certainly belongs to a vessel. It then adds noise of a chosen level, the *start step*, and lets the diffusion model continue from there. The model has 200 levels [Wang et al. 2026, IV-B Implementation Details, ‘IV-B 1 Diffusion Prior Training’], and start steps from 10 to 30 [Wang et al. 2026, IV-D Effect of Measurement Quality on Diffusion Refinement] were tested.
 
-How much of the hull survives can be calculated. At start step 10, the difference between the inside and the outside of the hull is 8 times the standard deviation of the noise. At start step 30 it is 2.7 times. At step 200, the last level of this model and close to a start from pure noise, it is 0.2 times, so that the outlines can no longer be recognised by eye.Distance of the outlines from the noise \| On the scale of the network, 0.30 becomes 2 × 0.30 − 1 = −0.4, and 0 becomes −1. The difference is 0.6 \| Start step 10: the signal is multiplied by 0.997, and the noise has a spread of 0.0741: 0.6 × 0.997 ÷ 0.0741 = 8.1 \| Start step 30: the signal is multiplied by 0.977, and the noise has a spread of 0.2133: 0.6 × 0.977 ÷ 0.2133 = 2.7 \| Start step 200: the signal is multiplied by 0.364, and the noise has a spread of 0.9316: 0.6 × 0.364 ÷ 0.9316 = 0.2 Figure 2 shows the cross-section at these levels.
+How much of the hull survives can be calculated. At start step 10, the difference between the inside and the outside of the hull is 8 times the standard deviation of the noise. At start step 30 it is 2.7 times. At step 200, the last level of this model and close to a start from pure noise, it is 0.2 times, so that the outlines can no longer be recognised by eye. Figure 2 shows the cross-section at these levels.
+
+> **Calculation.** Distance of the outlines from the noise: On the scale of the network, 0.30 becomes 2 × 0.30 − 1 = −0.4, and 0 becomes −1. The difference is 0.6; Start step 10: the signal is multiplied by 0.997, and the noise has a spread of 0.0741: 0.6 × 0.997 ÷ 0.0741 = 8.1; Start step 30: the signal is multiplied by 0.977, and the noise has a spread of 0.2133: 0.6 × 0.977 ÷ 0.2133 = 2.7; Start step 200: the signal is multiplied by 0.364, and the noise has a spread of 0.9316: 0.6 × 0.364 ÷ 0.9316 = 0.2
 
 **Figure 2.** The more noise the start receives, the less of the outlines remains for the prior to follow. The first panel shows the hull of two vessels from two views, with the true vessels as circles and two false crossings without a circle. The other panels show the same section after noise has been added at start steps 10, 30, and 200. *Simplified:* one cross-section with assumed voxels of 0.75 mm, exact outlines, and one random draw of the noise. The network sees the whole volume and can also use the neighbouring sections.
 
@@ -213,7 +226,7 @@ The start step is thus a decision between two sources of information. With littl
 
 The best choice depended on the data. The authors compared the start steps on 50 trees that were not used for the final results [Wang et al. 2026, IV-C Evaluation Protocol]. With weakly visible vessels, the mean Dice score was highest at start step 25 for two views and 15 for eight [Wang et al. 2026, IV-D Effect of Measurement Quality on Diffusion Refinement]. With clearly visible vessels it was highest at 15 for two views and 10 for the others [Wang et al. 2026, IV-D Effect of Measurement Quality on Diffusion Refinement]. For weakly visible vessels, the differences between neighbouring values were modest [Wang et al. 2026, IV-D Effect of Measurement Quality on Diffusion Refinement]. For the final results they chose one step for each visibility, 20 for weakly and 10 for clearly visible vessels, and not the best one for each number of views. They conclude that no start step is best in all cases [Wang et al. 2026, IV-D Effect of Measurement Quality on Diffusion Refinement].
 
-Ask how much noise a method adds to its first estimate, and on which data the amount was chosen. In the one coronary study, good outlines called for little noise, and poor outlines or few views for more. Another method or other images may need another choice.
+**To remember.** Ask how much noise a method adds to its first estimate, and on which data the amount was chosen. In the one coronary study, good outlines called for little noise, and poor outlines or few views for more. Another method or other images may need another choice.
 
 Flow matching and fewer steps
 
@@ -223,11 +236,13 @@ Every step of a diffusion model requires one run of a large network, so methods 
 
 **Reusing a direction.** One can also compute the direction once and use it for several steps. If nothing is done between these steps, this is the same as one large step: five steps of 1/50 in the same direction are one step of 1/10. A gain is possible only if something happens in between. A method for tomography, called EFMCT, corrects the image with the measured data after each step (Shi et al. 2026). The main table of the paper contains no plain method with the same number of network runs, so the gain from the reuse itself cannot be read from it.
 
-**Results.** The method was tested on slices of computed tomography with simulated data from 40 and 20 views, for one test patient in each of two data sets [Shi et al. 2026, Section 3 Results]. For the first data set and 40 views, it needed 7 runs of the network and 0.83 seconds [Shi et al. 2026, Table 1], and the fastest diffusion method 50 runs and 3.83 seconds [Shi et al. 2026, Table 1]. Its images were almost as similar to the truth as those of the best method in this respect, a classical one. They fitted the measured data less well than those of the fastest diffusion method, with a mean misfit of 183 [Shi et al. 2026, Table 1] against 19 [Shi et al. 2026, Table 1].Speed and fit of the fast method, 40 views, first data set \| Time: 3.83 s ÷ 0.83 s = 4.6 times faster than the fastest diffusion method \| PSNR: 31.94 − 31.52 = 0.42 dB below the best method \| Mean misfit: 182.80 ÷ 19.09 = 9.6 times as large The misfit varied strongly from slice to slice, with a standard deviation of 104. No vessels were tested, and two views were not.
+**Results.** The method was tested on slices of computed tomography with simulated data from 40 and 20 views, for one test patient in each of two data sets [Shi et al. 2026, Section 3 Results]. For the first data set and 40 views, it needed 7 runs of the network and 0.83 seconds [Shi et al. 2026, Table 1], and the fastest diffusion method 50 runs and 3.83 seconds [Shi et al. 2026, Table 1]. Its images were almost as similar to the truth as those of the best method in this respect, a classical one. They fitted the measured data less well than those of the fastest diffusion method, with a mean misfit of 183 [Shi et al. 2026, Table 1] against 19 [Shi et al. 2026, Table 1]. The misfit varied strongly from slice to slice, with a standard deviation of 104. No vessels were tested, and two views were not.
+
+> **Calculation.** Speed and fit of the fast method, 40 views, first data set: Time: 3.83 s ÷ 0.83 s = 4.6 times faster than the fastest diffusion method; PSNR: 31.94 − 31.52 = 0.42 dB below the best method; Mean misfit: 182.80 ÷ 19.09 = 9.6 times as large
 
 **Exercise (question 4 of “Check yourself”).** The table of the paper states that the number of network runs falls by 75% [Shi et al. 2026, Table 1] for the numbers above, 7 runs against 50. Which reduction do you calculate? *Answer:* 1 − 7 ÷ 50 = 86%. The printed percentage does not agree with the two numbers beside it, so recalculate a percentage before you quote it.
 
-Ask what a fast method gives up. If it takes fewer steps, compare its fit to the measured images with that of the slower methods, and not only the similarity to the truth.
+**To remember.** Ask what a fast method gives up. If it takes fewer steps, compare its fit to the measured images with that of the slower methods, and not only the similarity to the truth.
 
 ## 5. Results on simulated coronary trees
 
@@ -254,17 +269,21 @@ The start step was 20 for weakly and 10 for clearly visible vessels. For two vie
 
 The standard deviation of the Dice between the trees lies between 0.05 and 0.13. “Without” and “with” refer to the correction by the views.
 
-**Two views.** The complete method reached a Dice of 0.330 ± 0.085 [Wang et al. 2026, Table in IV-E Comparison with Measurement-Driven Reconstruction Methods] for weakly visible vessels and 0.379 ± 0.069 [Wang et al. 2026, Table in IV-E Comparison with Measurement-Driven Reconstruction Methods] for clearly visible ones. Without the correction the values were 0.289 and 0.367. The correction thus added 0.04 in the first case and only 0.01 in the second.Gain in Dice from the correction \| Two views: 0.330 − 0.289 = 0.041 at the lower contrast, 0.379 − 0.367 = 0.012 at the higher \| Eight views: 0.652 − 0.186 = 0.466 and 0.757 − 0.624 = 0.133 \| Four views: 0.578 − 0.278 = 0.300 and 0.680 − 0.612 = 0.068 The clDice also rose little, from 0.338 to 0.382 and from 0.517 to 0.534. The spread between the trees is much larger than these gains. The paper gives no interval for the difference within the same patients, so we cannot say how certain the smaller gain is. The authors themselves write that the limited performance with two views [Wang et al. 2026, V Discussion] shows how difficult this case remains.
+**Two views.** The complete method reached a Dice of 0.330 ± 0.085 [Wang et al. 2026, Table in IV-E Comparison with Measurement-Driven Reconstruction Methods] for weakly visible vessels and 0.379 ± 0.069 [Wang et al. 2026, Table in IV-E Comparison with Measurement-Driven Reconstruction Methods] for clearly visible ones. Without the correction the values were 0.289 and 0.367. The correction thus added 0.04 in the first case and only 0.01 in the second. The clDice also rose little, from 0.338 to 0.382 and from 0.517 to 0.534. The spread between the trees is much larger than these gains. The paper gives no interval for the difference within the same patients, so we cannot say how certain the smaller gain is. The authors themselves write that the limited performance with two views [Wang et al. 2026, V Discussion] shows how difficult this case remains.
+
+> **Calculation.** Gain in Dice from the correction: Two views: 0.330 − 0.289 = 0.041 at the lower contrast, 0.379 − 0.367 = 0.012 at the higher; Eight views: 0.652 − 0.186 = 0.466 and 0.757 − 0.624 = 0.133; Four views: 0.578 − 0.278 = 0.300 and 0.680 − 0.612 = 0.068
 
 **Eight views.** Here the correction raised the Dice to 0.652 [Wang et al. 2026, Table in IV-E Comparison with Measurement-Driven Reconstruction Methods] and 0.757 [Wang et al. 2026, Table in IV-E Comparison with Measurement-Driven Reconstruction Methods], by 0.47 and 0.13. Without it, the score for weakly visible vessels even fell as views were added, from 0.289 to 0.186. The authors suspect the hull as the cause: each further imperfect outline can remove a part of a real vessel [Wang et al. 2026, IV-E Comparison with Measurement-Driven Reconstruction Methods], and the prior alone does not bring these parts back. They add that the share of the hull in this decline was not measured directly [Wang et al. 2026, V Discussion].
 
 **The value of the correction.** The mean scores were higher with the correction in all six conditions [Wang et al. 2026, IV-E Comparison with Measurement-Driven Reconstruction Methods]. How much it matters depends on the condition. For weakly visible vessels and four or eight views, the hull and the prior alone were clearly not enough. For clearly visible vessels they came within 0.07 and 0.13 of the complete method. With two views the two versions differed little, and neither came close to the true tree.
 
-**More views.** Two further views raised the score much more than the correction did with two views, by 0.25 and 0.30.Gain in Dice from two further views \| Lower contrast: 0.578 − 0.330 = 0.25 \| Higher contrast: 0.680 − 0.379 = 0.30
+**More views.** Two further views raised the score much more than the correction did with two views, by 0.25 and 0.30.
+
+> **Calculation.** Gain in Dice from two further views: Lower contrast: 0.578 − 0.330 = 0.25; Higher contrast: 0.680 − 0.379 = 0.30
 
 The method was also compared with the hull, with a network fitted to the single patient, and with a neural field (see Lecture 5). For weakly visible vessels it had the highest mean scores at every number of views [Wang et al. 2026, IV-E Comparison with Measurement-Driven Reconstruction Methods]. For clearly visible vessels it had the highest mean Dice with two views [Wang et al. 2026, IV-E Comparison with Measurement-Driven Reconstruction Methods], and the neural field with eight [Wang et al. 2026, IV-E Comparison with Measurement-Driven Reconstruction Methods]. This agrees with the expectation that a prior helps most where the images say least, but one study does not prove it. In clDice it led with two and four views [Wang et al. 2026, IV-E Comparison with Measurement-Driven Reconstruction Methods]. Most of these values stand only in a figure. The abstract gives the gain for eight views and weakly visible vessels, compared with the best other method: about 0.13 in Dice and 0.22 in clDice [Wang et al. 2026, Abstract].
 
-With two views, ask first how much a further view would add. In this study two more views raised the Dice about six times as much as the correction did at low visibility.
+**To remember.** With two views, ask first how much a further view would add. In this study two more views raised the Dice about six times as much as the correction did at low visibility.
 
 ### Limits of the study
 
@@ -278,7 +297,7 @@ Five further points limit the result.
 - **A coarse grid.** The volumes have 128 voxels on each side [Wang et al. 2026, IV-B Implementation Details, ‘IV-B 1 Diffusion Prior Training’]. On such a grid a narrowing of 1.2 mm is only one or two voxels wide if the voxels measure 0.75 mm, as we assume.
 - **No narrowing.** The paper does not mention narrowings. Its scores do not show whether one would be preserved.
 
-Quote these results together with their conditions: 50 simulated trees without motion, tested by the authors. They compare methods with each other and do not state the accuracy to expect in a patient.
+**To remember.** Quote these results together with their conditions: 50 simulated trees without motion, tested by the authors. They compare methods with each other and do not state the accuracy to expect in a patient.
 
 ## 6. Disagreement between samples
 
@@ -299,9 +318,11 @@ The case with two pixels shows what such a comparison measures. For each frequen
 
 The disagreement falls while the error rises. It is largest when both types are equally frequent, and it vanishes when the training set contains only the wrong one. The comparison measures how undecided the *method* is. This doubt matches the error only if the frequencies in the training set suit the patient.
 
-The number of samples adds a second limitation. With ten samples and a frequency of 70%, all ten are of the front type in 3% of the cases.Ten samples of the same type \| All of the front type: 0.7¹⁰ = 2.8% \| All of the back type: 0.3¹⁰ = 0.0006% For rarer alternatives this becomes frequent, as §7 shows.
+The number of samples adds a second limitation. With ten samples and a frequency of 70%, all ten are of the front type in 3% of the cases. For rarer alternatives this becomes frequent, as §7 shows.
 
-Read disagreement as a warning. Do not read agreement as a confirmation, because samples from the same prior share its errors.
+> **Calculation.** Ten samples of the same type: All of the front type: 0.7¹⁰ = 2.8%; All of the back type: 0.3¹⁰ = 0.0006%
+
+**To remember.** Read disagreement as a warning. Do not read agreement as a confirmation, because samples from the same prior share its errors.
 
 ### Measurement in the coronary study
 
@@ -315,7 +336,7 @@ Such shared errors have several causes. All samples begin from the same hull, so
 
 At the narrowing of the example, ten samples might all show a healthy vessel. This has two possible reasons. Either the images show the healthy width clearly, or the images show nothing and the prior expects a healthy vessel. The samples look the same in both cases. A look at the views distinguishes them: it shows whether this place is visible without overlap.
 
-If the samples agree at a place that matters, look for the reason in the images. Agreement counts only where a view shows the place.
+**To remember.** If the samples agree at a place that matters, look for the reason in the images. Agreement counts only where a view shows the place.
 
 ## 7. Rare anatomy
 
@@ -329,11 +350,15 @@ The place of the narrowing can have only two diameters: 3.0 mm if the vessel is 
 
 The second part of the assumption is favourable. The simple method of §1 did not follow Bayes’ rule when two types fitted unequally, and such a method need not reach the shares below.
 
-**No information.** Suppose first that other vessels cover the place in both views and that the method uses outlines alone. The posterior is then equal to the prior, and 95% of the samples show a healthy vessel. The probability that ten samples all show a healthy vessel is 60%. The average of many samples has a diameter of 2.91 mm.Ten samples without a narrowing \| No sample with a narrowing: 0.95¹⁰ = 60% \| At least one: 100 − 60 = 40%, and exactly one: 10 × 0.05 × 0.95⁹ = 32% \| Standard deviation between samples: (3.0 − 1.2) × √(0.05 × 0.95) = 0.39 mm \| Mean diameter: 0.95 × 3.0 + 0.05 × 1.2 = 2.91 mm In the 60% of cases with ten healthy samples, the samples agree, and nothing suggests a narrowing. In the other 40%, at least one sample shows the narrowing, usually exactly one. The standard deviation between many samples is 0.39 mm, which is not small compared with the 0.15 mm that matter in the running example. In this example, the possible narrowing is therefore visible in the samples, but only if one draws enough of them and reads a single deviating sample as a sign that the place is undecided. The average hides it. A single sample of this kind is no proof either, since a patient with a healthy vessel at a covered place gives the same samples.
+**No information.** Suppose first that other vessels cover the place in both views and that the method uses outlines alone. The posterior is then equal to the prior, and 95% of the samples show a healthy vessel. The probability that ten samples all show a healthy vessel is 60%. The average of many samples has a diameter of 2.91 mm. In the 60% of cases with ten healthy samples, the samples agree, and nothing suggests a narrowing. In the other 40%, at least one sample shows the narrowing, usually exactly one. The standard deviation between many samples is 0.39 mm, which is not small compared with the 0.15 mm that matter in the running example. In this example, the possible narrowing is therefore visible in the samples, but only if one draws enough of them and reads a single deviating sample as a sign that the place is undecided. The average hides it. A single sample of this kind is no proof either, since a patient with a healthy vessel at a covered place gives the same samples.
+
+> **Calculation.** Ten samples without a narrowing: No sample with a narrowing: 0.95¹⁰ = 60%; At least one: 100 − 60 = 40%, and exactly one: 10 × 0.05 × 0.95⁹ = 32%; Standard deviation between samples: (3.0 − 1.2) × √(0.05 × 0.95) = 0.39 mm; Mean diameter: 0.95 × 3.0 + 0.05 × 1.2 = 2.91 mm
 
 **An image of limited quality.** Now one view shows the place, and a diameter of 1.2 mm is measured. The measurement has a random error, whose standard deviation we vary. For each error, Bayes’ rule compares how well the two diameters explain the measured value.
 
-With an error of 0.4 mm, a healthy vessel would hardly ever be measured as 1.2 mm. The image outweighs the prior, and by Bayes’ rule 99.9% of the samples show the narrowing. With an error of 0.8 mm, their share is 40%. With an error of 1.2 mm it is 14%, although the measured value is still exactly right.Share of samples with a narrowing after a measurement of 1.2 mm \| Error 0.4 mm: the narrowing fits exp((3.0 − 1.2)² ÷ (2 × 0.4²)) = 24,959 times as well, and 0.05 × 24,959 ÷ (0.05 × 24,959 + 0.95) = 99.9% \| Error 0.8 mm: exp(1.8² ÷ (2 × 0.8²)) = 12.6 times, and 0.05 × 12.6 ÷ (0.05 × 12.6 + 0.95) = 40% \| Error 1.2 mm: 3.1 times, and 0.05 × 3.1 ÷ (0.05 × 3.1 + 0.95) = 14% Figure 3 shows the transition.
+With an error of 0.4 mm, a healthy vessel would hardly ever be measured as 1.2 mm. The image outweighs the prior, and by Bayes’ rule 99.9% of the samples show the narrowing. With an error of 0.8 mm, their share is 40%. With an error of 1.2 mm it is 14%, although the measured value is still exactly right. Figure 3 shows the transition.
+
+> **Calculation.** Share of samples with a narrowing after a measurement of 1.2 mm: Error 0.4 mm: the narrowing fits exp((3.0 − 1.2)² ÷ (2 × 0.4²)) = 24,959 times as well, and 0.05 × 24,959 ÷ (0.05 × 24,959 + 0.95) = 99.9%; Error 0.8 mm: exp(1.8² ÷ (2 × 0.8²)) = 12.6 times, and 0.05 × 12.6 ÷ (0.05 × 12.6 + 0.95) = 40%; Error 1.2 mm: 3.1 times, and 0.05 × 3.1 ÷ (0.05 × 3.1 + 0.95) = 14%
 
 **Figure 3.** In this constructed example, a narrowing that is rare in the training set becomes rare among the samples when the image shows it poorly. The curve is calculated with Bayes’ rule and is not the result of a tested method. It gives the share of samples with the narrowing for a patient who has it, depending on the error of the measured diameter. The thin curve shows the same for a prior in which half of the trees are narrowed. *Try:* change the frequency in the training set, and compare the shares at an error of 0.8 mm. *Simplified:* only two diameters are possible, the measured value is exactly 1.2 mm, and the prior knows the frequencies without error.
 
@@ -343,19 +368,19 @@ Three assumptions determine these shares.
 
 - **The quality of the image** has the strongest effect within the ranges that we chose. An error of 0.15 mm, the one that matters for the pressure ratio of the running example (see Lecture 1 §1), would leave no room for the prior here. This holds for a place that is seen freely and measured well.
 - **The frequency** matters where the image is weak. At an error of 0.8 mm, the share is 11% if 1% of the training trees are narrowed, and 76% if 20% are.
-- **The severity** matters as well. A milder narrowing to 2.0 mm is closer to the healthy width. At an error of 0.4 mm it appears in 55% of the samples and not in 99.9%.The same measurement with other frequencies and a milder narrowing \| Frequency 1%, error 0.8 mm: 0.01 × 12.6 ÷ (0.01 × 12.6 + 0.99) = 11% \| Frequency 20%, error 0.8 mm: 0.2 × 12.6 ÷ (0.2 × 12.6 + 0.8) = 76% \| Narrowest diameter 2.0 mm, frequency 5%, error 0.4 mm: exp(1.0² ÷ (2 × 0.4²)) = 22.8 times, and 0.05 × 22.8 ÷ (0.05 × 22.8 + 0.95) = 55%
+- **The severity** matters as well. A milder narrowing to 2.0 mm is closer to the healthy width. At an error of 0.4 mm it appears in 55% of the samples and not in 99.9%. [Calculation: The same measurement with other frequencies and a milder narrowing: Frequency 1%, error 0.8 mm: 0.01 × 12.6 ÷ (0.01 × 12.6 + 0.99) = 11%; Frequency 20%, error 0.8 mm: 0.2 × 12.6 ÷ (0.2 × 12.6 + 0.8) = 76%; Narrowest diameter 2.0 mm, frequency 5%, error 0.4 mm: exp(1.0² ÷ (2 × 0.4²)) = 22.8 times, and 0.05 × 22.8 ÷ (0.05 × 22.8 + 0.95) = 55%]
 
 The example does not show that learned priors remove narrowings. It shows under which conditions a narrowing is at risk: it is rare in the training set, the images show it poorly, and few samples are drawn or only their average is used. A preference that rests on frequency is not a fault of the method either. For most patients with a blurred image and a healthy vessel, the same prior leads to the right answer.
 
 A real network can deviate from the example in both directions. It may not have learned rare shapes at all, so that their frequency is effectively zero. No image quality helps then, apart from a correction that is strong enough to override the guess. It may also produce narrowings where there are none. We found no paper among those read that tests how a learned prior treats coronary narrowings, neither for their preservation nor for their invention. The coronary study trained on 1,387 trees [Wang et al. 2026, IV-A Datasets and Preprocessing]. It does not report how many of them were narrowed or whether the samples preserved narrowings.
 
-Ask for a test on narrowed vessels alone, separated by how clearly the views show them. Our constructed example shows why both matter, and an average score over whole trees would hardly show a lost narrowing (see Lecture 3 §5).
+**To remember.** Ask for a test on narrowed vessels alone, separated by how clearly the views show them. Our constructed example shows why both matter, and an average score over whole trees would hardly show a lost narrowing (see Lecture 3 §5).
 
 ### An earlier image of the same patient
 
 A prior need not come from other people. If an earlier CT scan or a reconstruction of the same patient exists, it can serve as a preference (see Lecture 2 §7). It contains the individual course of the arteries, which no training set can supply. The same caution applies in another form: a narrowing that has developed since the earlier image is unknown to this prior, and a weak new image may not overcome it. Lecture 8 treats the alignment of an earlier CT scan with the angiogram.
 
-Compare the result with the prior at the place in question. If both agree and no view shows the place clearly, the finding comes from the prior.
+**To remember.** Compare the result with the prior at the place in question. If both agree and no view shows the place clearly, the finding comes from the prior.
 
 ## 8. A third view or a prior
 
@@ -391,7 +416,7 @@ On the other side stands what a third view gives. It is a measurement of this pa
 
 For the example, the decision is clear. The pressure ratio depends on a few tenths of a millimetre at one place. If the two views show the narrowing freely, a prior is hardly needed for its diameter. If they do not, a prior learned from other patients cannot supply the diameter of this one. Of the two options compared here, only a third view can.
 
-Ask for a third view if the statement concerns a place that the views do not show. Use a prior where an error would be harmless or would be noticed.
+**To remember.** Ask for a third view if the statement concerns a place that the views do not show. Use a prior where an error would be harmless or would be noticed.
 
 Contrast timing in the brain
 
@@ -410,7 +435,7 @@ In the hospitals of the training, the network was better with a single film. In 
 
 **Coronary arteries.** We expect little from this idea for two overlapping coronary branches. Both are filled from the same ostium, and the paths from there to their crossing are short, so they fill at nearly the same time. This is our inference, and we found no test among the papers read.
 
-Before you use timing, ask whether the overlapping structures fill at clearly different times. An aneurysm and the vessels that cross it in the image may. For two branches of the same coronary artery we do not expect it.
+**To remember.** Before you use timing, ask whether the overlapping structures fill at clearly different times. An aneurysm and the vessels that cross it in the image may. For two branches of the same coronary artery we do not expect it.
 
 ## 9. Summary
 
@@ -425,7 +450,7 @@ Before you use timing, ask whether the overlapping structures fill at clearly di
 - **Rare narrowings are at risk where the image is weak.** In the constructed example, with samples that follow Bayes’ rule, a narrowing with a frequency of 5% appeared in 99.9% of the samples with a good image and in 40% with a poor one. Without a usable image, at least one of ten samples showed it in 40% of the cases.
 - **A third view is needed** if the statement concerns a place that the two views do not show freely.
 
-When you receive a reconstruction from a learned prior, go back to the views before you compare samples. Only the views contain information about this patient.
+**To remember.** When you receive a reconstruction from a learned prior, go back to the views before you compare samples. Only the views contain information about this patient.
 
 ## 10. Open questions
 
@@ -441,7 +466,7 @@ When you receive a reconstruction from a learned prior, go back to the views bef
 
 **Choice of the third view.** The samples show which possibilities remain. In principle, one could compute the direction in which they differ most and propose it for the next film. This would use the disagreement for a measurement and not for a judgement. The proposal would still miss errors that all samples share.
 
-For a project of limited size, begin with the test of rare narrowings. It needs only simulated images, and its result can be compared with an exact calculation.
+**To remember.** For a project of limited size, begin with the test of rare narrowings. It needs only simulated images, and its result can be compared with an exact calculation.
 
 ## 11. Check yourself
 
@@ -491,9 +516,9 @@ The answers follow the order of the questions, with the section in which each is
 11. In the correction. It shifts every guess of the front type so far that it fits the ray, and it does not record how large the shift was. The size of this shift is what speaks against the type (§3, Research).
 12. The correction adds the same number to both pixels. The unseen part is the error minus its mean over both pixels, and adding a constant changes the error and its mean by the same amount. The difference stays the same (§2).
 
-If question 7 was difficult, return to §6. The confusion of agreement with evidence is the most likely mistake with methods that return samples.
+**To remember.** If question 7 was difficult, return to §6. The confusion of agreement with evidence is the most likely mistake with methods that return samples.
 
-Questions 5 and 7 can be adapted to any new method. Replace the frequencies with those of its training set, and ask how often ten samples would agree by chance.
+**To remember.** Questions 5 and 7 can be adapted to any new method. Replace the frequencies with those of its training set, and ask how often ten samples would agree by chance.
 
 ## 12. Limits of the evidence
 
@@ -519,9 +544,9 @@ The table lists the studies on which this lecture rests, with their data and the
 | X-Strata (Wen et al. 2026)                       | trained network with films, brain, preprint                              | 98 and 122 patients, real films                                               | 3D X-ray recording of the same session |
 | Commercial system (Akrawi et al. 2025 (VERMONT)) | coronary, cited in §8 only for the narrowings that could not be analysed | 209 patients with 225 narrowings, real films                                  | not used here                          |
 
-Only the first line concerns the reconstruction of coronary arteries from a learned prior, and none combines real coronary films with a true 3D shape. Use the other lines for the ideas and not for the numbers.
+**To remember.** Only the first line concerns the reconstruction of coronary arteries from a learned prior, and none combines real coronary films with a true 3D shape. Use the other lines for the ideas and not for the numbers.
 
-Expect the coronary numbers of this lecture to change with the next study. The argument of §1 for types that fit equally well and the argument of §2 do not depend on them, because they follow from the measurement alone.
+**To remember.** Expect the coronary numbers of this lecture to change with the next study. The argument of §1 for types that fit equally well and the argument of §2 do not depend on them, because they follow from the measurement alone.
 
 ## Further reading
 
@@ -545,9 +570,9 @@ The list names what was read beyond the works above and what it contributed.
 
 **A number that does not fit.** The paper on EFMCT prints a reduction of the network runs by 75%. From the numbers beside it, 7 and 50, we calculate 86%.
 
-Start with the coronary study and with the paper of Bhadra and co-authors. Together they show what such a method achieves and which of its errors no agreement with the images can exclude.
+**To remember.** Start with the coronary study and with the paper of Bhadra and co-authors. Together they show what such a method achieves and which of its errors no agreement with the images can exclude.
 
-When you read a new paper on a learned prior, look for three facts first: the results with the smallest number of views, the origin of the training trees, and a test on narrowed vessels.
+**To remember.** When you read a new paper on a learned prior, look for three facts first: the results with the smallest number of views, the origin of the training trees, and a test on narrowed vessels.
 
 ## References
 

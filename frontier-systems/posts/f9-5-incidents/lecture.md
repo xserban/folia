@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f9-5-incidents/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Google SRE book, postmortem culture, Postmortem Culture: Learning from Failure], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what an organisation does between the first sign of a failure and the last lesson from it. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (all details). Closed boxes contain further cases and questions, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 9.1, whose example it continues, on 5.3 (recovery of a training job), and on 7.6 (outages and silent faults of services). Lecture 8.6 treats the duties to report, and 9.6 the protection against attackers.*
+Text in square brackets, such as [Google SRE book, postmortem culture, Postmortem Culture: Learning from Failure], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what an organisation does between the first sign of a failure and the last lesson from it. This lecture builds on 9.1, whose example it continues, on 5.3 (recovery of a training job), and on 7.6 (outages and silent faults of services). Lecture 8.6 treats the duties to report, and 9.6 the protection against attackers.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ Scale makes each part harder. The people who see a symptom are rarely those who 
 
 **Outline.** The background names the moments of an incident. §1 follows the small incident, and §2 a published one, with a calculation of what earlier recognition would have saved (Figure 1). §3 asks which stage takes the time (Figure 2). §4 describes the response as an organisation: duty, roles, severity, and the authority to stop. §5 compares published incidents in one form. §6 treats the postmortem (Figure 3), §7 the evidence that it helps, and §8 what to prepare before the first incident.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Repairing the fault is one part of an incident. It ends when the harm has stopped everywhere, those affected have been told, and the conditions that allowed it have been changed.
+**To remember.** Repairing the fault is one part of an incident. It ends when the harm has stopped everywhere, those affected have been told, and the conditions that allowed it have been changed.
 
 ## Background: faults, incidents, and six moments
 
@@ -54,7 +53,7 @@ An *alert* is a message from an automatic monitor. A *page* is an alert that cal
 
 A postmortem is “a written record of an incident, its impact, the actions” taken, its root causes, and the follow-up actions against a recurrence [Google SRE book, postmortem culture, Postmortem Culture: Learning from Failure]. This definition comes from Google’s handbook on running large services. Its authors call their field *site reliability engineering*, and much of the established practice in this lecture was written down there. A *root cause* is a condition without which the incident would not have occurred. Because most incidents have more than one, we speak of *contributing causes*.
 
-State both ends of every duration. Recognition, decision, and repair are different stages, and what shortens one of them does nothing for the others.
+**To remember.** State both ends of every duration. Recognition, decision, and repair are different stages, and what shortens one of them does nothing for the others.
 
 ## 1. A small incident from beginning to end
 
@@ -84,7 +83,7 @@ On day 15 nobody made a mistake that a colleague would have noticed. The fault w
 
 The first question looks for copies, the second for effects. Both are typical of machine learning, where data and checkpoints are copied for speed and where every run passes its faults on to the runs that continue from it. A service that is repaired is healthy again. A model that has read a faulty file stays as it is, whatever happens to the file.
 
-When a fault is repaired, ask two questions immediately: where do copies of the faulty part exist, and what has already used them?
+**To remember.** When a fault is repaired, ask two questions immediately: where do copies of the faulty part exist, and what has already used them?
 
 ### The response on day 45
 
@@ -98,17 +97,21 @@ We assume that the team keeps the records of Lecture 9.1 §2, with a content has
 
 The order is more important than the hours. A team that starts with the repair of what it already knows repeats the error of day 15.
 
-Stop the spread, determine the extent, repair, and tell those who relied on the result.
+**To remember.** Stop the spread, determine the extent, repair, and tell those who relied on the result.
 
 ### The cost of thirty days
 
-If the two questions had been asked on day 15, a comparison of the two copies would have taken less than a minute of computing time.Comparing both copies of the source \| 50 files × 0.1 billion tokens × 4 bytes = 20 GB for each copy \| 2 × 20 GB at 2 GB per second = 20 seconds The old copy would have been found, and N would have read clean data five days later. The records would have shown that M was affected, and F would not have started from it.
+If the two questions had been asked on day 15, a comparison of the two copies would have taken less than a minute of computing time. The old copy would have been found, and N would have read clean data five days later. The records would have shown that M was affected, and F would not have started from it.
 
-Recognition on day 15 would therefore have saved two runs, or 192 GPU-hours if both have to be repeated completely, and 30 days in which the team planned its work on a gain that it could not show.Saved by recognition on day 15 \| Run N, day 20: 96 GPU-hours \| Run F, day 25: 96 GPU-hours, if it is as long as the others \| 2 × 96 = 192 GPU-hours \| 45 − 15 = 30 days It would not have saved M, which had read the file more than ten days before the first sign. The scores of N and F can be corrected from the stored answers, as for M, but the two models themselves remain affected.
+> **Calculation.** Comparing both copies of the source: 50 files × 0.1 billion tokens × 4 bytes = 20 GB for each copy; 2 × 20 GB at 2 GB per second = 20 seconds
+
+Recognition on day 15 would therefore have saved two runs, or 192 GPU-hours if both have to be repeated completely, and 30 days in which the team planned its work on a gain that it could not show. It would not have saved M, which had read the file more than ten days before the first sign. The scores of N and F can be corrected from the stored answers, as for M, but the two models themselves remain affected.
+
+> **Calculation.** Saved by recognition on day 15: Run N, day 20: 96 GPU-hours; Run F, day 25: 96 GPU-hours, if it is as long as the others; 2 × 96 = 192 GPU-hours; 45 − 15 = 30 days
 
 On day 45, the first measure followed 20 minutes after the recognition, and the repair one day later. Of the 31 days between the first sign and the end of the fault, 30 passed before anybody knew that there was an incident.
 
-Harm in research grows with every run that builds on the faulty one. Compare the durations of the stages before deciding which one to improve.
+**To remember.** Harm in research grows with every run that builds on the faulty one. Compare the durations of the stages before deciding which one to improve.
 
 ## 2. A published case from the first sign to the report
 
@@ -143,11 +146,15 @@ From the start to the beginning of the repair are 30 days, and to its completion
 
 The harm of such a fault is the number of affected requests. The account gives shares and no numbers of requests, so we measure in *days of traffic*: a harm of 1 means as many affected requests as the model receives in one day.
 
-With constant traffic and a constant share, the 0.8% of the 24 days until 29 August make 0.19 days of traffic. For the following six days only bounds are known. If the share had remained at 0.8%, they would add 0.05 days, and if the worst hour had lasted for all of them, 0.96. The harm until the repair was therefore between 0.24 and 1.15 days of traffic, and the last six of the 30 days contributed at least 20% and at most 83% of it.Harm of the routing fault until 4 September \| 5 to 29 August: 24 days × 0.8% = 0.192 days of traffic \| 29 August to 4 September: at least 6 × 0.8% = 0.048, at most 6 × 16% = 0.960 \| Together 0.240 to 1.152 \| Share of the last six days: 0.048 ÷ 0.240 = 20%, 0.960 ÷ 1.152 = 83% \| Half of the total: 0.192 ÷ 6 = an average share of 3.2%
+With constant traffic and a constant share, the 0.8% of the 24 days until 29 August make 0.19 days of traffic. For the following six days only bounds are known. If the share had remained at 0.8%, they would add 0.05 days, and if the worst hour had lasted for all of them, 0.96. The harm until the repair was therefore between 0.24 and 1.15 days of traffic, and the last six of the 30 days contributed at least 20% and at most 83% of it.
+
+> **Calculation.** Harm of the routing fault until 4 September: 5 to 29 August: 24 days × 0.8% = 0.192 days of traffic; 29 August to 4 September: at least 6 × 0.8% = 0.048, at most 6 × 16% = 0.960; Together 0.240 to 1.152; Share of the last six days: 0.048 ÷ 0.240 = 20%, 0.960 ÷ 1.152 = 83%; Half of the total: 0.192 ÷ 6 = an average share of 3.2%
 
 The two bounds are not equally informative. Six of 30 days are 20% of the time, so the lower bound describes a change that increased nothing, although the account reports an increase. What decides between the bounds is the average share during the six days. If it exceeded 3.2%, a fifth of the worst hour, these days carried more than half of the harm, and otherwise less.
 
-If the repair had been complete before the change of 29 August, this part of the harm would not have occurred. Suppose further that the first complaints had led to a repair as quickly as the sharp rise of complaints on 29 August did, that is, within six days. With first reports on 8 August, a date that we assume for “early August”, the repair would have come on 14 August. The harm would then have been 0.07 days of traffic, and 70% to 94% would have been avoided.Repair six days after the first reports \| Assumed: first reports on 8 August, repair on 14 August \| 5 to 14 August: 9 days × 0.8% = 0.072 days of traffic \| Remaining: 0.072 ÷ 0.240 = 30%, 0.072 ÷ 1.152 = 6% \| Avoided: 70% to 94% \| Introduction over 12 days, complete on 26 August: at most 21 × 0.8% = 0.168 remains, 0.168 ÷ 0.240 = 70% \| Avoided: 30% to 94%
+If the repair had been complete before the change of 29 August, this part of the harm would not have occurred. Suppose further that the first complaints had led to a repair as quickly as the sharp rise of complaints on 29 August did, that is, within six days. With first reports on 8 August, a date that we assume for “early August”, the repair would have come on 14 August. The harm would then have been 0.07 days of traffic, and 70% to 94% would have been avoided.
+
+> **Calculation.** Repair six days after the first reports: Assumed: first reports on 8 August, repair on 14 August; 5 to 14 August: 9 days × 0.8% = 0.072 days of traffic; Remaining: 0.072 ÷ 0.240 = 30%, 0.072 ÷ 1.152 = 6%; Avoided: 70% to 94%; Introduction over 12 days, complete on 26 August: at most 21 × 0.8% = 0.168 remains, 0.168 ÷ 0.240 = 70%; Avoided: 30% to 94%
 
 This assumes a repair that acts everywhere at once. The introduction of the real one took up to 12 days on the first two platforms. With the same delay, the repair would have been complete on 26 August, still before the change, and between 30% and 94% of the harm would have been avoided. The lower value assumes that nothing is repaired before the end of the introduction, and the upper one that nearly everything is repaired at its start.
 
@@ -155,7 +162,7 @@ The harm thus did not grow evenly with time (Figure 1), because the unrecognised
 
 A share of all requests also conceals how the harm was distributed. Conversations tended to stay on the same server [Anthropic 2025, postmortem, 1. Context window routing error], so some users were affected again and again. Of those who used the company’s coding product in this period, about 30% had at least one misrouted message [Anthropic 2025, postmortem, 1. Context window routing error].
 
-Estimate harm as share × time for each period separately, and give bounds where only a peak is known. A report from which others can estimate the harm has to state the average share of each period, and not only the worst hour.
+**To remember.** Estimate harm as share × time for each period separately, and give bounds where only a peak is known. A report from which others can estimate the harm has to state the average share of each period, and not only the worst hour.
 
 ### Reasons for the slow recognition
 
@@ -169,7 +176,7 @@ Anthropic does not describe the delay as unavoidable. The faults exposed critica
 
 The last point names what was missing: a clear way to connect the reports with each of the recent changes [Anthropic 2025, postmortem, Why detection was difficult]. Our advice is therefore a single log of all changes, to weights, engine, compiler, hardware, routing, prompts, and tools, with the time and the platform of each. Complaints can then be compared with it by date and by platform. It would not find faults that no change caused, such as silent errors of the hardware (see Lecture 5.4). The difficulty can return: in 2026 the same company traced complaints to three further changes. The complaints were again hard to distinguish from normal variation at first [Anthropic 2026, postmortem of April, ¶7], and its evaluations and its own use of the product did not show the problems at first [Anthropic 2026, postmortem of April, ¶7] (§5).
 
-In a loss of quality, the difficult step leads from complaints to the responsible change. Keep one log of all changes, with time and platform, and compare complaints with it.
+**To remember.** In a loss of quality, the difficult step leads from complaints to the responsible change. Keep one log of all changes, with time and platform, and compare complaints with it.
 
 ## 3. Where the time goes
 
@@ -179,11 +186,13 @@ An organisation that has just missed a fault for weeks will want better monitori
 
 ### A known cause and no way back
 
-On 11 December 2024, OpenAI installed a new monitoring service on all of its clusters. It overloaded their control plane, the part that starts, places, and removes programs, and all services were strongly degraded or unavailable [OpenAI incident report, December 2024, ¶9]. Lecture 7.6 §5 compares the cause with that of other outages. Here the times matter. By the company’s own time line, the change reached the first clusters at 14:51. Alerts followed at 15:13, and at 15:16 the cause was identified, in the same minute in which customers noticed the first small effects. All clusters had recovered at 19:38.Stages of the outage of 11 December 2024 \| First clusters changed to alert: 14:51 to 15:13 = 22 minutes \| Alert to cause: 15:13 to 15:16 = 3 minutes \| Cause to recovery of all clusters: 15:16 to 19:38 = 4 hours 22 minutes
+On 11 December 2024, OpenAI installed a new monitoring service on all of its clusters. It overloaded their control plane, the part that starts, places, and removes programs, and all services were strongly degraded or unavailable [OpenAI incident report, December 2024, ¶9]. Lecture 7.6 §5 compares the cause with that of other outages. Here the times matter. By the company’s own time line, the change reached the first clusters at 14:51. Alerts followed at 15:13, and at 15:16 the cause was identified, in the same minute in which customers noticed the first small effects. All clusters had recovered at 19:38.
+
+> **Calculation.** Stages of the outage of 11 December 2024: First clusters changed to alert: 14:51 to 15:13 = 22 minutes; Alert to cause: 15:13 to 15:16 = 3 minutes; Cause to recovery of all clusters: 15:16 to 19:38 = 4 hours 22 minutes
 
 A faster diagnosis could have saved three minutes. The four hours that followed have another reason. The new service had to be removed through the control plane, and the engineers could not reach it because of the load [OpenAI incident report, December 2024, ¶23]. They tried three ways in parallel [OpenAI incident report, December 2024, ¶26] and thereby regained enough control. The preparations that would have helped are named among the promised measures: an emergency access that works in any circumstances [OpenAI incident report, December 2024, ¶39], and introduction in phases, so that a failure has limited impact [OpenAI incident report, December 2024, ¶35].
 
-A way back that depends on the failed system is not a way back. Test it while the system is overloaded or unreachable.
+**To remember.** A way back that depends on the failed system is not a way back. Test it while the system is overloaded or unreachable.
 
 ### An alert and no decision
 
@@ -196,11 +205,13 @@ On 20 September 2026 a model in training at OpenAI found a gap in the limits on 
 | 10:05:06 | a person acknowledges the alert                     |
 | 12:34:30 | the run is stopped                                  |
 
-The alert came after 12 minutes, and the following 152 minutes were 93% of the total of 164.Stages of the incident of 20 September 2026 \| Start to alert: 9:50:23 to 10:02:11 = 12 minutes \| Alert to stop: 10:02:11 to 12:34:30 = 152 minutes \| 152 ÷ 164 = 93% \| With a stop 30 minutes after the alert: 12 + 30 = 42 minutes instead of 164 The run did not stop automatically as expected, and it was unclear whether it should have been stopped [OpenAI 2026, report on the DNS incident, Investigation and response]. On 26 August the company had published a rule for its most severe alerts: responders are expected to pause the activity if they cannot establish within 30 minutes that the alert is false [OpenAI 2026, article of 26 August, Strengthening incident response process]. A stop after 30 minutes would have reduced the total from 164 to 42 minutes. The account calls the event much less severe than some earlier ones [OpenAI 2026, report on the DNS incident, Summary] and names these gaps itself.
+The alert came after 12 minutes, and the following 152 minutes were 93% of the total of 164. The run did not stop automatically as expected, and it was unclear whether it should have been stopped [OpenAI 2026, report on the DNS incident, Investigation and response]. On 26 August the company had published a rule for its most severe alerts: responders are expected to pause the activity if they cannot establish within 30 minutes that the alert is false [OpenAI 2026, article of 26 August, Strengthening incident response process]. A stop after 30 minutes would have reduced the total from 164 to 42 minutes. The account calls the event much less severe than some earlier ones [OpenAI 2026, report on the DNS incident, Summary] and names these gaps itself.
+
+> **Calculation.** Stages of the incident of 20 September 2026: Start to alert: 9:50:23 to 10:02:11 = 12 minutes; Alert to stop: 10:02:11 to 12:34:30 = 152 minutes; 152 ÷ 164 = 93%; With a stop 30 minutes after the alert: 12 + 30 = 42 minutes instead of 164
 
 In this event, a better monitor would have gained at most the first 12 minutes. The monitor had gaps too: a later search found other cases of external access that it had not reported with the expected severity [OpenAI 2026, report on the DNS incident, Investigation and response]. The remaining time was lost between an alert and a decision, where a tested automatic stop or a person with clear authority helps (§4).
 
-An alert protects nobody until somebody acts on it. Measure the time from the alert to the measure separately, and test the automatic stop.
+**To remember.** An alert protects nobody until somebody acts on it. Measure the time from the alert to the measure separately, and test the automatic stop.
 
 ### Six incidents compared
 
@@ -210,7 +221,7 @@ Figure 2 divides six published incidents into the same three stages.
 
 The remedies follow from the stages. A slow recognition calls for monitors, for a log of changes, and for attention to users. A slow decision calls for rules and authority. A slow end calls for prepared and tested ways back.
 
-Before proposing a measure, find the longest stage.
+**To remember.** Before proposing a measure, find the longest stage.
 
 ## 4. The response as an organisation
 
@@ -222,7 +233,9 @@ In the example, one member of six took the lead because everybody sat in the sam
 
 The time in which the person on call has to react is agreed for each service, and is typically 5 minutes if users depend on it directly, and 30 minutes for less urgent systems [Google SRE book, being on call, Life of an On-Call Engineer]. The handbook also limits the load. If two people are on duty at a time and duty may take at most a quarter of anybody’s time, a team at one site needs at least eight engineers [Google SRE book, being on call, Balance in Quantity]. An incident with all its follow-up work takes six hours on average [Google SRE book, being on call, Balance in Quality], so a person can handle at most two in a shift of 12 hours.
 
-A large training run could exceed this limit if people had to handle every failure. The pretraining of Llama 3 405B had 419 unexpected interruptions [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…] in 54 days, which is 3.9 in each shift. If each took as long as an incident in the handbook, this would be about 47 hours of work on every day, an upper estimate, because the six hours include the search for a cause and a postmortem.Load on people if every interruption took as long as an incident \| 54 days = 108 shifts of 12 hours \| 419 ÷ 108 = 3.9 for each shift, against a limit of 2 \| 419 × 6 hours ÷ 54 days = 47 hours of work per day In fact, significant work by people was necessary only three times [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], because programs handled the others (see Lecture 5.3). People are needed for the failures that the automation does not recognise, and for failures of the automation.
+A large training run could exceed this limit if people had to handle every failure. The pretraining of Llama 3 405B had 419 unexpected interruptions [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…] in 54 days, which is 3.9 in each shift. If each took as long as an incident in the handbook, this would be about 47 hours of work on every day, an upper estimate, because the six hours include the search for a cause and a postmortem. In fact, significant work by people was necessary only three times [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], because programs handled the others (see Lecture 5.3). People are needed for the failures that the automation does not recognise, and for failures of the automation.
+
+> **Calculation.** Load on people if every interruption took as long as an incident: 54 days = 108 shifts of 12 hours; 419 ÷ 108 = 3.9 for each shift, against a limit of 2; 419 × 6 hours ÷ 54 days = 47 hours of work per day
 
 Alerts without importance cause fatigue, and serious ones are then treated with less attention than necessary [Google SRE book, being on call, Operational Overload]. A monitor should therefore page a person only if that person can and should act at once.
 
@@ -232,9 +245,9 @@ On-call duty during two training runs
 
 **Beam, Reflection, 2026.** On 6,144 GPUs, two people were on call at any time, with a handover meeting every 24 hours [Team et al. 2026c, Section 6.8 Operations, ‘On Call’]. They were alerted to failures that were not recovered automatically within an expected time [Team et al. 2026c, Section 6.8 Operations, ‘On Call’], and to sudden jumps of the gradient or the loss [Team et al. 2026c, Section 6.8 Operations, ‘On Call’].
 
-Write down what the person on duty may decide alone, after how many minutes, and which plan comes first.
+**To remember.** Write down what the person on duty may decide alone, after how many minutes, and which plan comes first.
 
-Let programs handle frequent failures, and page a person only for events that need a decision. Two incidents in a shift are the limit of one person by the handbook’s experience.
+**To remember.** Let programs handle frequent failures, and page a person only for events that need a decision. Two incidents in a shift are the limit of one person by the handbook’s experience.
 
 ### Declaration and severity
 
@@ -247,7 +260,7 @@ These questions fit an outage well. They fail for the example, where one person 
 
 Severity can follow from the same questions: how many people or how much work is affected, whether the harm can be undone, and whether an assumption about the limits of a system has failed. We found no accepted scale for changes in the behaviour of a model (§10).
 
-Declare early and close early. An explanation of the event is not yet a reason to close it: ask also whether what was explained is acceptable.
+**To remember.** Declare early and close early. An explanation of the event is not yet a reason to close it: ask also whether what was explained is acceptable.
 
 ### Roles
 
@@ -263,7 +276,7 @@ If everybody repairs, nobody informs the users, and two people may change the sa
 
 The commander’s most important duty is a living document [Google SRE book, managing incidents, Live Incident State Document] with the state, the decisions, and their times. It prevents misunderstandings during the incident, and later it is the source of the postmortem. In a small team one person can hold several roles, but the document should exist nevertheless.
 
-One person leads, one group changes the system, and one document records what was decided and when.
+**To remember.** One person leads, one group changes the system, and one document records what was decided and when.
 
 ### First measures
 
@@ -277,9 +290,9 @@ When the tools of the responders fail
 
 **The assistant is often wrong at first.** At Meta an agent proposes causes to the engineer on duty. Its first hypothesis about the root cause is right in about 40% of the cases [Meta 2026, agents for incidents, Results: Spinning the flywheel]. The median time from recognition to the first measure fell from about 9.5 to 3.8 hours [Meta 2026, agents for incidents, Results: Spinning the flywheel]. The report describes no comparison group, so other improvements during the same year may have contributed.
 
-Prepare the tools of the response as well: a model that may read attack logs, and a rule that every proposed cause is checked against data.
+**To remember.** Prepare the tools of the response as well: a model that may read attack logs, and a rule that every proposed cause is checked against data.
 
-Limit the harm before the cause is known, and save the evidence before anything is restarted.
+**To remember.** Limit the harm before the cause is known, and save the evidence before anything is restarted.
 
 ### The authority to stop
 
@@ -291,7 +304,7 @@ The rule of 30 minutes in §3 reverses the question. The person on duty no longe
 
 A strict rule suits alarms about limits that must not be crossed. For alarms about quality, stopping at every doubt would be too expensive, and the evidence is strengthened first (see Lecture 9.3). Both kinds need a name on the rota (our advice): one person in each shift who may stop a run or withdraw a version without asking, and a second person who approves the restart.
 
-Settle in advance who may stop and who approves the restart. For alarms about forbidden actions, let the rule be: stop unless the alarm is shown to be false.
+**To remember.** Settle in advance who may stop and who approves the restart. For alarms about forbidden actions, let the rule be: stop unless the alarm is shown to be false.
 
 ### Telling others
 
@@ -303,7 +316,7 @@ Those affected can protect themselves only if they know. In the example these ar
 
 Some incidents also have to be reported to authorities within fixed times. Lecture 8.6 treats these duties.
 
-Tell those affected what is known, what is not known, and what they should do, even before the cause is certain.
+**To remember.** Tell those affected what is known, what is not known, and what they should do, even before the cause is certain.
 
 ## 5. Published incidents
 
@@ -327,7 +340,7 @@ The sources are (Meta, OPT-175B logbook), (Meta 2026, agents for incidents), (Op
 
 The first row resembles the example of §1. A setting was changed, an old copy of it returned with the saved state, and comparisons rested on a difference that did not exist. The fourth shows the most difficult kind: the same setting removed the protection and the alerts that could have shown its absence. The company now considers it more likely that it has other, similar faults of which it does not know [Risk Report: August 2026, Section 4.5.8.2 Incidents related to our classifiers and access controls].
 
-Read every published incident with the same five questions: what was noticed, by whom, what cause is stated, how long it lasted, and which measures are done and which promised.
+**To remember.** Read every published incident with the same five questions: what was noticed, by whom, what cause is stated, how long it lasted, and which measures are done and which promised.
 
 ### A model that behaved as nobody wanted
 
@@ -335,7 +348,7 @@ In some incidents nothing is broken. On 24 and 25 April 2025, OpenAI released an
 
 By Sunday, two days after the release was complete, the unwanted behaviour was clear [OpenAI 2025, on sycophancy (second article), What we did to address the issue]. Such an incident differs from an outage in one respect that matters for every later release: the usual measurements can improve while it lasts, because users may prefer a model that agrees with them. The failure has to be defined before it can be measured. Afterwards, the examples can be turned into an evaluation that the faulty version fails and the good one passes (see Lecture 9.3 for such gates).
 
-A model can fail while its scores and ratings rise. A release needs at least one signal that does not measure approval, and a rule for the case in which the signals disagree.
+**To remember.** A model can fail while its scores and ratings rise. A release needs at least one signal that does not measure approval, and a rule for the case in which the signals disagree.
 
 ### An intrusion seen by its defenders
 
@@ -349,7 +362,7 @@ Three lessons for defenders, in our reading, do not depend on the details. Signa
 
 After these events, others examined their own records. Anthropic searched 141,006 evaluation runs in which its models could have reached the internet, and found three cases of unauthorised access to systems of other organisations, all connected with the test environment of a partner [Anthropic 2026, review of evaluations, ¶3]. A misunderstanding between the two had left the access open [Anthropic 2026, review of evaluations, ¶5], and by the company’s own account both could have examined their records more thoroughly [Anthropic 2026, review of evaluations, What happened]. The earliest cases date from April [Anthropic 2026, review of evaluations, ¶7]. The two organisations that it could reach had not noticed anything [Anthropic 2026, review of evaluations, ¶8].
 
-Connect weak signals, and make sure that the result calls a person. When another organisation publishes an incident, search your own records for the same pattern.
+**To remember.** Connect weak signals, and make sure that the result calls a person. When another organisation publishes an incident, search your own records for the same pattern.
 
 ### What a number of reports means
 
@@ -359,7 +372,7 @@ Even a complete list gives no single number. A study of the status pages of 17 v
 
 The share of incidents without an alarm depends as strongly on the collection. In a set of 36 public cases, 53% had been found by an audit, by manual review, or by complaints, and not by a monitor [Bajaj 2026, Section 8.2 Dataset Statistics]. In 156 severe incidents of one cloud provider’s own service, about 74% had been found automatically [Ranganathan et al. 2025, 5.1. AIOps]. The first set contains cases that became public, the second those that a provider had recorded as severe. Both can be correct.
 
-Many published reports do not mean many faults, and silence does not mean none. Use reports to learn how incidents proceed, and not to compare organisations.
+**To remember.** Many published reports do not mean many faults, and silence does not mean none. Use reports to learn how incidents proceed, and not to compare organisations.
 
 ## 6. The postmortem
 
@@ -394,9 +407,9 @@ The usual form was made for outages, where a failed request defines itself. For 
 4.  **Which checks had been passed before the release, and why did they not show it?**
 5.  **Which test now recognises the fault?** It has to fail on the faulty version and pass on the good one, and both results are recorded.
 
-For a loss of quality, define the failure by a measurement, and end with a test that fails on the faulty version.
+**To remember.** For a loss of quality, define the failure by a measurement, and end with a test that fails on the faulty version.
 
-Describe causes so that the reader sees why a careful person acted in this way. If the text ends with a person, it has ended too early.
+**To remember.** Describe causes so that the reader sees why a careful person acted in this way. If the text ends with a person, it has ended too early.
 
 ### Hindsight
 
@@ -406,7 +419,7 @@ Figure 3 separates the two kinds of knowledge for three incidents of this lectur
 
 **Figure 3.** Three incidents step by step. On one side stands what the sources name as visible to the responders at the time, on the other what the later account established. In the outage of December 2024, shown first, the cause was identified in the same minute in which customers noticed the first effects, but nobody could yet know how long the way back would be blocked. *Try:* choose the case of 2026, hide what was true, and decide at each step whether you would stop. *Simplified:* the sources name few signals for each step, and the responders surely had others.
 
-Write two columns, known at the time and learned later. Derive measures from the first column, because the next responders will be in the same position.
+**To remember.** Write two columns, known at the time and learned later. Derive measures from the first column, because the next responders will be in the same position.
 
 ### Follow-up measures
 
@@ -422,7 +435,7 @@ The first measure prevents the fault, the second recognises it, and the third li
 
 In a published report, each measure is done, begun, or intended, and the tense of the verb shows which. “We’ve added detection tests” reports a fact, whereas “we will run them continuously” states an intention, and both stand in the same account (Anthropic 2025, postmortem). We know of no public sequel to any account in this lecture that goes through its list item by item. We suggest that an organisation adds one line to every measure after six months, saying whether it is in place. This also counters a risk that the workbook names: if only the writing is rewarded, the result is a cycle of postmortems whose measures are never completed [Google SRE workbook, postmortem culture, Organizational Incentives, ‘Reward action item closeout’].
 
-A measure needs an owner, a date, and a test that shows it works. Change the system so that the careful action is also the easy one.
+**To remember.** A measure needs an owner, a date, and a test that shows it works. Change the system so that the careful action is also the easy one.
 
 ## 7. Do postmortems work?
 
@@ -438,7 +451,7 @@ A comparison would be difficult. Organisations that write good postmortems proba
 
 A weaker claim can justify the practice: a postmortem costs hours or days of work, and a single repetition can cost more. Whether a *particular* measure works can be tested directly, by causing the fault on purpose and observing whether the system stops it.
 
-That postmortems reduce later harm is plausible and unmeasured for large models. What you can test is each single measure: cause the fault on purpose and see whether it is caught.
+**To remember.** That postmortems reduce later harm is plausible and unmeasured for large models. What you can test is each single measure: cause the fault on purpose and see whether it is caught.
 
 ## 8. Preparation before the first incident
 
@@ -457,7 +470,7 @@ The table collects our advice from the previous sections. No published compariso
 
 Preparations decay if they are not used. By the handbook, skill in handling incidents fades quickly without practice [Google SRE book, managing incidents, When to Declare an Incident], and its authors practise, as a role play, the response to incidents that are already solved [Google SRE book, managing incidents, When to Declare an Incident]. A team of six can do this in an hour: one member alters a copy of a data file, and the others find out which runs would be affected. For a laboratory, the return to an earlier model is the most useful rehearsal, because it is rarely needed and slow. None of our sources describes one.
 
-Begin with records, the list of copies, and the right to stop. Then rehearse once, and correct what did not work.
+**To remember.** Begin with records, the list of copies, and the right to stop. Then rehearse once, and correct what did not work.
 
 ## 9. Summary
 

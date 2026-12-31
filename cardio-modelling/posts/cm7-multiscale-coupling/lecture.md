@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm7-multiscale-coupling/ · Version 0.15 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Shi et al. 2011, Multi-scale modelling], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture joins a model of the heart to a model of the circulation around it. It explains what the two exchange at their border, how short the time steps have to be, how much of the circulation a question needs, and how one sees that a calculation is finished. It then looks at published models of the whole heart, at a prediction in one patient, and at the nerves that regulate the pressure. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. Lecture 3 gives the lumped models and the smaller closed loop used here, and its §§2 and 4 are enough to follow this lecture. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Shi et al. 2011, Multi-scale modelling], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture joins a model of the heart to a model of the circulation around it. It explains what the two exchange at their border, how short the time steps have to be, how much of the circulation a question needs, and how one sees that a calculation is finished. It then looks at published models of the whole heart, at a prediction in one patient, and at the nerves that regulate the pressure. Lecture 3 gives the lumped models and the smaller closed loop used here, and its §§2 and 4 are enough to follow this lecture. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ A detailed model therefore needs surroundings: a simpler model of the rest of th
 
 **Outline.** §1 describes what two models tell each other at a border. §2 calculates how often they have to do so. §3 asks how much of the circulation a question needs. §4 closes the loop through both sides of the heart and shows when such a calculation is finished. §5 looks at published models of the whole heart, and at one patient in whom a prediction could be compared with a later measurement. §6 adds the nerves that regulate the pressure. How the heart and the vessels change over weeks and months is the subject of Lecture 9.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-The surroundings of a detailed model are part of the model. Whoever chooses them also chooses part of the answer.
+**To remember.** The surroundings of a detailed model are part of the model. Whoever chooses them also chooses part of the answer.
 
 ## Background
 
@@ -33,7 +32,7 @@ The surroundings of a detailed model are part of the model. Whoever chooses them
 
 **Blood that stretches.** Most of the blood fills the vessels without stretching their walls. It is called *unstressed*. Only the rest, the *stressed* volume, creates pressure. A model that knows only pressures and flows needs only the stressed part. This becomes important in §6, because nerves can move blood from one part to the other by tightening the veins.
 
-Filling and load are not properties of the heart alone. The heart and the circulation around it decide them together, so neither can be read from a model of the heart by itself.
+**To remember.** Filling and load are not properties of the heart alone. The heart and the circulation around it decide them together, so neither can be read from a model of the heart by itself.
 
 ## 1. What crosses the border
 
@@ -59,9 +58,13 @@ At the wall of a heart chamber the exchange has the same form. The lumped model 
 
 A pressure gauge that faces the stream shows more than one that lies along the wall, because it also stops the moving blood. The first shows the *total* pressure, the second the *static* pressure. When two models are joined, both have to mean the same one.
 
-In the wide aorta of our adult the choice hardly matters. At the peak of the flow the two pressures differ by 0.8 mmHg.Pressure that the motion stands for \| At the peak 367 mL/s through 8.04 cm² gives 0.456 m/s \| ½ × 1060 × 0.456² Pa = 110 Pa = 0.83 mmHg If the same flow has to pass an opening of half the diameter, the difference is 13 mmHg.The same flow at half the diameter \| A quarter of the area, four times the speed: 1.82 m/s \| 4² = 16 times the pressure: 16 × 0.83 = 13 mmHg A border should therefore not lie in a narrow place, such as a valve or a narrowed vessel.
+In the wide aorta of our adult the choice hardly matters. At the peak of the flow the two pressures differ by 0.8 mmHg. If the same flow has to pass an opening of half the diameter, the difference is 13 mmHg. A border should therefore not lie in a narrow place, such as a valve or a narrowed vessel.
 
-At each border one model gives the flow and the other the pressure. Everything else that a detailed model needs there is an assumption, so place the border away from narrow places and away from the region you ask about.
+> **Calculation.** Pressure that the motion stands for: At the peak 367 mL/s through 8.04 cm² gives 0.456 m/s; ½ × 1060 × 0.456² Pa = 110 Pa = 0.83 mmHg
+
+> **Calculation.** The same flow at half the diameter: A quarter of the area, four times the speed: 1.82 m/s; 4² = 16 times the pressure: 16 × 0.83 = 13 mmHg
+
+**To remember.** At each border one model gives the flow and the other the pressure. Everything else that a detailed model needs there is an assumption, so place the border away from narrow places and away from the region you ask about.
 
 ## 2. Exchange step by step
 
@@ -75,7 +78,9 @@ $$
 L\,\frac{\mathrm dQ}{\mathrm dt} + R\,Q = p_{\mathrm{in}} - p_{\mathrm{out}}, \qquad p_{\mathrm{out}} = Z_c\,Q + p_C .
 $$
 
-The second equation is the lumped model behind the cut, a Windkessel with the entrance resistance $Z_c = 0.05$ mmHg·s/mL and the pressure $p_C$ of its store (see Lecture 3 §2). The inertance of the segment is 0.0005 mmHg·s²/mL,Inertance of the segment \| Density × length ÷ cross-section: 1060 × 0.05 ÷ (8.04 × 10⁻⁴) Pa·s²/m³ \| = 0.0005 mmHg·s²/mL and for $R$ we take 0.001 mmHg·s/mL. The inlet pressure is given.
+The second equation is the lumped model behind the cut, a Windkessel with the entrance resistance $Z_c = 0.05$ mmHg·s/mL and the pressure $p_C$ of its store (see Lecture 3 §2). The inertance of the segment is 0.0005 mmHg·s²/mL, and for $R$ we take 0.001 mmHg·s/mL. The inlet pressure is given.
+
+> **Calculation.** Inertance of the segment: Density × length ÷ cross-section: 1060 × 0.05 ÷ (8.04 × 10⁻⁴) Pa·s²/m³; = 0.0005 mmHg·s²/mL
 
 Now two programs share the work. The first advances the segment by a time step $\Delta t$, always with the flow at the end of the step in its own equation. For $p_{\mathrm{out}}$ it uses what the second program reported last, a value from the step before. This is one exchange per step.
 
@@ -96,13 +101,21 @@ $$
 
 One exchange per step at the outlet of the rigid segment. Our calculation, without the store.
 
-At 5 ms the outlet pushes back gently.Factor per step at 5 ms \| Inertance ÷ step: 0.0005 ÷ 0.005 = 0.100 \| (0.100 − 0.050) ÷ (0.100 + 0.001) = 0.50 At 30 ms the late answer acts for so long that it turns the error around and makes it larger.Factor per step at 30 ms \| Inertance ÷ step: 0.0005 ÷ 0.030 = 0.0167 \| (0.0167 − 0.050) ÷ (0.0167 + 0.001) = −1.89 After ten such steps it is more than five hundred times as large.
+At 5 ms the outlet pushes back gently. At 30 ms the late answer acts for so long that it turns the error around and makes it larger. After ten such steps it is more than five hundred times as large.
+
+> **Calculation.** Factor per step at 5 ms: Inertance ÷ step: 0.0005 ÷ 0.005 = 0.100; (0.100 − 0.050) ÷ (0.100 + 0.001) = 0.50
+
+> **Calculation.** Factor per step at 30 ms: Inertance ÷ step: 0.0005 ÷ 0.030 = 0.0167; (0.0167 − 0.050) ÷ (0.0167 + 0.001) = −1.89
 
 ### Where the limit lies
 
-The error stops shrinking when the factor reaches −1. In our example this happens at a step of about 20 ms.Longest stable step \| The factor is −1 if 0.0005 ÷ step − 0.050 = −(0.0005 ÷ step + 0.001) \| 2 × 0.0005 ÷ (0.050 − 0.001) \| = 0.0204 s = 20.4 ms With the store included the limit is 18 ms.
+The error stops shrinking when the factor reaches −1. In our example this happens at a step of about 20 ms. With the store included the limit is 18 ms.
 
-The number can be remembered without the formula. It equals the time in which a pulse wave of 5 m/s would run through 5 cm of aorta and back.A pulse wave to the end and back \| 2 × 0.05 m ÷ 5 m/s = 0.02 s In our rigid segment no wave travels. The two times agree because the entrance resistance was chosen to fit an elastic aorta of the same width, as is usual. With inertance and entrance resistance written out, and the small $R$ left out,
+> **Calculation.** Longest stable step: The factor is −1 if 0.0005 ÷ step − 0.050 = −(0.0005 ÷ step + 0.001); 2 × 0.0005 ÷ (0.050 − 0.001); = 0.0204 s = 20.4 ms
+
+The number can be remembered without the formula. It equals the time in which a pulse wave of 5 m/s would run through 5 cm of aorta and back. In our rigid segment no wave travels. The two times agree because the entrance resistance was chosen to fit an elastic aorta of the same width, as is usual. With inertance and entrance resistance written out, and the small $R$ left out,
+
+> **Calculation.** A pulse wave to the end and back: 2 × 0.05 m ÷ 5 m/s = 0.02 s
 
 $$
 \frac{2L}{Z_c} = \frac{2\,\rho\,\ell/A}{\rho\,c/A} = \frac{2\,\ell}{c}\,,
@@ -111,7 +124,7 @@ $$
 with the density $\rho$, the length $\ell$, the cross-section $A$, and the wave speed $c$. Two things follow for this arrangement:
 
 - **A shorter segment needs shorter steps.** It holds less blood, so less inertia resists the late answer. With 1 cm the limit is about 4 ms.
-- **A higher resistance at the outlet needs shorter steps.** If the outlet had no store and carried the whole resistance of the circulation, 1.00 in place of 0.05, the limit would be 1 ms.The whole resistance at the outlet \| 2 × 0.0005 ÷ (1.00 − 0.001) = 0.001 s
+- **A higher resistance at the outlet needs shorter steps.** If the outlet had no store and carried the whole resistance of the circulation, 1.00 in place of 0.05, the limit would be 1 ms. [Calculation: The whole resistance at the outlet: 2 × 0.0005 ÷ (1.00 − 0.001) = 0.001 s]
 
 The rule belongs to a rigid segment with a given pressure at its inlet. If the flow at the inlet is given and there is only one outlet, the flow at the outlet is fixed as well, and this error cannot arise. With an elastic wall the limit depends on the grid of the detailed model and can be far shorter, as the box below shows.
 
@@ -119,7 +132,9 @@ Why does a shorter step help here at all? The late answer is the pressure at a r
 
 ### Repeating the exchange, or solving together
 
-It seems safer to repeat the exchange within each step until both programs agree. For long steps this is so only if the corrections are damped. A repetition starts from the pressure that the other program has just returned. In our example it multiplies the remaining error by $-Z_c/(L/\Delta t + R)$. This number has to stay above −1, and it does so only up to about 10 ms, half the limit of the single exchange.Longest step for the repeated exchange \| One repetition multiplies the error by −0.050 ÷ (0.0005 ÷ step + 0.001) \| Its size is 1 at 0.0005 ÷ (0.050 − 0.001) = 0.0102 s So at a step of 10 ms, with the store included, the single exchange is stable and the repeated one runs away. The usual remedy is to apply only a part of each correction.
+It seems safer to repeat the exchange within each step until both programs agree. For long steps this is so only if the corrections are damped. A repetition starts from the pressure that the other program has just returned. In our example it multiplies the remaining error by $-Z_c/(L/\Delta t + R)$. This number has to stay above −1, and it does so only up to about 10 ms, half the limit of the single exchange. So at a step of 10 ms, with the store included, the single exchange is stable and the repeated one runs away. The usual remedy is to apply only a part of each correction.
+
+> **Calculation.** Longest step for the repeated exchange: One repetition multiplies the error by −0.050 ÷ (0.0005 ÷ step + 0.001); Its size is 1 at 0.0005 ÷ (0.050 − 0.001) = 0.0102 s
 
 | Way                                        | What happens in one step                               | Longest step in our example |
 |:-------------------------------------------|:-------------------------------------------------------|:----------------------------|
@@ -169,9 +184,9 @@ Now a change at the outlet first moves only the blood in the last piece, and the
 
 **Chambers of the heart.** For these, a review warns that a loose exchange with the circulation can become unstable [Brown et al. 2025, Section 6.3 Circulatory dynamics].
 
-A limit for the time step belongs to one arrangement of the exchange. Before you carry it over, ask what is given at the inlet, which side returns which number, and whether the wall moves.
+**To remember.** A limit for the time step belongs to one arrangement of the exchange. Before you carry it over, ask what is given at the inlet, which side returns which number, and whether the wall moves.
 
-With one exchange per step, our rigid segment tolerates steps up to about the time in which a wave would run to its end and back. If the exchange is repeated without damping, it tolerates half of that. Neither limit tells you whether the result is accurate.
+**To remember.** With one exchange per step, our rigid segment tolerates steps up to about the time in which a wave would run to its end and back. If the exchange is repeated without damping, it tolerates half of that. Neither limit tells you whether the result is accurate.
 
 ## 3. Which surroundings
 
@@ -204,7 +219,7 @@ In one simulated heart with and without this support, the support lowered the hi
 
 There is one more hidden neighbour: the pressure at the moment of the image. A heart in a scanner is filled with blood and already stretched. No image of a living heart shows its shape without load directly [Brown et al. 2025, Section 2 Anatomical model construction]. A model that takes the imaged shape as unloaded, and then applies the pressure, stretches the wall twice. The unloaded shape has to be estimated from the image and the pressure. The result carries the uncertainty of both.
 
-For every quantity that you prescribe, ask whether it would stay the same after the change you study. If not, prescribe a value that was measured after the change, or put the part of the body that produces it into the model.
+**To remember.** For every quantity that you prescribe, ask whether it would stay the same after the change you study. If not, prescribe a value that was measured after the change, or put the part of the body that produces it into the model.
 
 ## 4. A loop that repeats
 
@@ -218,7 +233,9 @@ Lecture 3 §4 closed a loop with one ventricle, the arteries, and the veins. Now
 
 These numbers are the settled values of our adult because we chose them so. That they look normal is no success of the model.
 
-What if the total resistance rises from 1.00 to 1.50, as in Lecture 3? The larger loop answers with a stroke volume of 60 mL and a mean pressure of 112 mmHg.Mean pressure in the larger loop \| 59.6 mL × 1.2 per second = 71.5 mL/s \| Pressure of the veins 5.1 mmHg: 5.1 + 1.50 × 71.5 = 112 mmHg The loop with one ventricle gave 53 mL and 103 mmHg. The left ventricle now fills to 134.5 mL, almost as before, and only empties less, to 75 mL. The blood that the arteries hold back is this time missing in the veins of the body and in the right ventricle. It is not missing in the veins of the lungs, which feed the left ventricle.
+What if the total resistance rises from 1.00 to 1.50, as in Lecture 3? The larger loop answers with a stroke volume of 60 mL and a mean pressure of 112 mmHg. The loop with one ventricle gave 53 mL and 103 mmHg. The left ventricle now fills to 134.5 mL, almost as before, and only empties less, to 75 mL. The blood that the arteries hold back is this time missing in the veins of the body and in the right ventricle. It is not missing in the veins of the lungs, which feed the left ventricle.
+
+> **Calculation.** Mean pressure in the larger loop: 59.6 mL × 1.2 per second = 71.5 mL/s; Pressure of the veins 5.1 mmHg: 5.1 + 1.50 × 71.5 = 112 mmHg
 
 ### The first beats
 
@@ -250,7 +267,7 @@ A slow part also deceives the test for repetition, because it changes little fro
 
 Because every beat of a detailed heart is expensive (see Lecture 10 §6), it pays to begin near the end. A usual way is to let a small loop with similar numbers run first, and to start the large model from its volumes.
 
-Before you read a number from a closed loop, check that the stored volumes repeat over a time longer than its slowest part, and that both sides send the same net volume forward, unless there is a hole between them. Then ask where the amount of blood came from, because a loop without nerves never corrects it.
+**To remember.** Before you read a number from a closed loop, check that the stored volumes repeat over a time longer than its slowest part, and that both sides send the same net volume forward, unless there is a hole between them. Then ask where the amount of blood came from, because a loop without nerves never corrects it.
 
 ## 5. The whole heart
 
@@ -302,7 +319,7 @@ On the right side every listed quantity moved in the direction that was measured
 
 How much of the success belongs to the model? A useful habit is to compare it with a guess that needs no model, or only a very simple one.
 
-- **Closing the leak and changing nothing else.** Before the operation the right ventricle ejected 76 mL, and 43 mL of it ran back. If the forward part stayed as it was, the new stroke volume would be 33 mL.A leak closed, and nothing else \| Of 76.0 mL ejected, 43.1 mL ran back \| 76.0 − 43.1 = 32.9 mL So the fall of the stroke volume could be foretold without a model. What the model adds is the rise of the forward flow. On the right it goes from 33 to 47 mL, close to the measured 48 mL. On the left it goes from 39 to 46 mL, where 52 mL were measured, so the model finds half of the rise. The size of this rise is uncertain, because the flows measured before the operation do not agree: 33 mL per beat went forward on the right and 39 mL on the left [Inverse analysis of a 3D–0D closed-loop model, Clinical measurements of a repaired ToF patient, ‘Table 5’], although both should be equal in a steady state if no blood crosses between the two sides. The difference may come from errors in the measured flows, in the volumes, or in both.
+- **Closing the leak and changing nothing else.** Before the operation the right ventricle ejected 76 mL, and 43 mL of it ran back. If the forward part stayed as it was, the new stroke volume would be 33 mL. [Calculation: A leak closed, and nothing else: Of 76.0 mL ejected, 43.1 mL ran back; 76.0 − 43.1 = 32.9 mL] So the fall of the stroke volume could be foretold without a model. What the model adds is the rise of the forward flow. On the right it goes from 33 to 47 mL, close to the measured 48 mL. On the left it goes from 39 to 46 mL, where 52 mL were measured, so the model finds half of the rise. The size of this rise is uncertain, because the flows measured before the operation do not agree: 33 mL per beat went forward on the right and 39 mL on the left [Inverse analysis of a 3D–0D closed-loop model, Clinical measurements of a repaired ToF patient, ‘Table 5’], although both should be equal in a steady state if no blood crosses between the two sides. The difference may come from errors in the measured flows, in the volumes, or in both.
 - **Changing nothing at all.** For the filled and the emptied volume of the left ventricle, and for the ejection fraction on both sides, this guess would have come closer to the later measurement than the model did. For all three volumes on the right and for the left stroke volume the model was closer.
 - **Closing the leak in a small loop that was fitted to nobody.** We gave the loop of §4 a leaking pulmonary valve, varied its stores, elastances, main resistances, and amount of blood at random up to a factor of two, and closed the leak. Of 200 loops, 155 reached a leak of 57%. In all of these the filled volume and the stroke volume on the right fell, and all three volumes on the left rose. The emptied volume on the right fell in 130 of them. These are the six directions of the prediction in the table, with the wrong one for the left emptied volume included. The ejection fraction on the left rose in all 155 loops, as it did in the patient, while the published model lets it fall. So the directions of the volumes follow mostly from the closed leak, and they say little about how well the model fits this patient. Only the sizes can show that.
 
@@ -310,7 +327,7 @@ Two reasons keep this comparison from being a verdict. The second measurement ca
 
 Models of this kind have many inputs. How hundreds of simulations of one patient’s heart are used to explore them is told in the lecture on the pumping heart in another series (hc3 §4).
 
-Ask of every result of a whole-heart model whether it was fitted, compared with a range that guided the tuning, or predicted and measured later. For a prediction, also ask how close a guess without the model would have come.
+**To remember.** Ask of every result of a whole-heart model whether it was fitted, compared with a range that guided the tuning, or predicted and measured later. For a prediction, also ask how close a guess without the model would have come.
 
 ## 6. Reflexes
 
@@ -356,7 +373,9 @@ That the last loop but one gives 53 mL, as the small loop does, is a coincidence
 
 When a person stands up, blood sinks into the legs and the abdomen, and less of it returns to the heart. For the loop this looks like a loss of blood. Take 128 mL, a fifth, out of the stressed blood of our adult. The amount is our choice.
 
-Without nerves every pressure falls by a fifth, and the mean goes from 90 to 72 mmHg.A fifth less blood, without nerves \| Every pressure and every volume above the volume at zero pressure falls by the same share \| 0.8 × 89.9 = 72 mmHg With nerves the pressure falls for a moment to 77 mmHg and then returns to 87 mmHg. The heart beats 77 times per minute, and the veins have given back 80 mL. The stroke volume stays below its value at rest, 63 in place of 70 mL.
+Without nerves every pressure falls by a fifth, and the mean goes from 90 to 72 mmHg. With nerves the pressure falls for a moment to 77 mmHg and then returns to 87 mmHg. The heart beats 77 times per minute, and the veins have given back 80 mL. The stroke volume stays below its value at rest, 63 in place of 70 mL.
+
+> **Calculation.** A fifth less blood, without nerves: Every pressure and every volume above the volume at zero pressure falls by the same share; 0.8 × 89.9 = 72 mmHg
 
 So the model without nerves predicts a lasting fall of the pressure by a fifth, where the model with nerves keeps all but 3 mmHg. The first is not a rough version of the second. It answers a different question, namely what would happen if nothing in the body reacted. A study of this reflex states the point in general: there is no unregulated state in physiology [Tlałka et al. 2024, Introduction]. The numbers fitted to a person at rest already contain the work of the nerves at rest.
 
@@ -368,7 +387,7 @@ The model from which we took the strengths was compared more closely. It is pure
 
 The reflex covers seconds to minutes. The same authors limit their model to the first five minutes or so [Heldt et al. 2002, DISCUSSION], because hormones begin to act after that. Over weeks the heart and the vessels change themselves (see Lecture 9).
 
-Before a model may say how a person responds to a change, ask whether the nerves are in it, on which parts they act, and in which direction. A loop without them says only what the heart and the vessels would do if nothing regulated them.
+**To remember.** Before a model may say how a person responds to a change, ask whether the nerves are in it, on which parts they act, and in which direction. A loop without them says only what the heart and the vessels would do if nothing regulated them.
 
 ## 7. Summary
 
@@ -467,9 +486,9 @@ This table lists the main published results on which the lecture rests, with the
 | Time constants of the reflex                                                          | the study with several sets of chambers         | values of an earlier model, from dogs                                                                         | none                                                                    |
 | Numbers without a source in the text or in this table                                 | ours                                            | choices, and calculations with lumped models                                                                  | made-up adult                                                           |
 
-A simulation of one heart shows that something can happen. Whether it does happen in people needs more hearts, and measurements that were not used to build the model.
+**To remember.** A simulation of one heart shows that something can happen. Whether it does happen in people needs more hearts, and measurements that were not used to build the model.
 
-Trust our numbers for the order of effects inside these models. Do not carry them to a person, and least of all where the nerves decide.
+**To remember.** Trust our numbers for the order of effects inside these models. Do not carry them to a person, and least of all where the nerves decide.
 
 ## Further reading
 

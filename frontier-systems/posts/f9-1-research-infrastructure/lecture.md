@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f9-1-research-infrastructure/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Morrison et al. 2026, Section 4.3 Development costs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains why a result that cannot be traced to its code, data, and configuration is worth little, and what the least record is that keeps it traceable. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (adds models averaged from several checkpoints). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture opens Part 9 and builds on Lecture 0.2 (configuration, result, and origin) and Lecture 8.1 (comparing two models question by question).*
+Text in square brackets, such as [Morrison et al. 2026, Section 4.3 Development costs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains why a result that cannot be traced to its code, data, and configuration is worth little, and what the least record is that keeps it traceable. The lecture opens Part 9 and builds on Lecture 0.2 (configuration, result, and origin) and Lecture 8.1 (comparing two models question by question).*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ In a large stack the research control plane keeps these records (see Lecture 0.2
 
 **Outline.** The background defines runs, launches, records, and three ways to name data. §1 follows the experiment without any records, and §2 adds them (Figure 1). §3 follows a fault through several runs (Figure 2). §4 treats what changes with many runs: trackers, sweeps, and the number of attempts. §5 asks which checkpoints have to stay. §6 compares what published projects record, with four cases in the same form (Figure 3). §7 reports the studies of record keeping, and §8 proposes an order in which to build the machinery.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A score is worth what can still be said about its origin. Recording the origin when the run takes place costs little, whereas reconstructing it later costs compute or is impossible.
+**To remember.** A score is worth what can still be said about its origin. Recording the origin when the run takes place costs little, whereas reconstructing it later costs compute or is impossible.
 
 ## Background: runs, records, and names
 
@@ -45,7 +44,7 @@ A record must refer to data by some name, and the kind of name decides what the 
 - A dataset fingerprint is a short code computed from chosen properties, for example the name and the size of each file. It is cheap, because the data need not be read, but it changes only when one of these properties changes.
 - A content hash is a short code computed from every byte. If one byte changes, the hash changes. A Git commit is a hash of this kind for a version of the code (see Lecture 2.2 §2 for hashes used to find duplicates).
 
-A location says where to look, and a content hash says what was there. Only a content hash shows that the contents are still the same.
+**To remember.** A location says where to look, and a content hash says what was there. Only a content hash shows that the contents are still the same.
 
 ## 1. An experiment without records
 
@@ -55,17 +54,23 @@ The value of a record appears only when a question arrives that nobody expected.
 
 ### The experiment
 
-The team trains models of one billion parameters. A run reads 20 billion tokens in 10,000 steps of 2 million tokens and takes 12 hours on one server of 8 GPUs.One run of the example \| 20 billion tokens ÷ 2 million tokens per step = 10,000 steps \| 8 GPUs × 12 hours = 96 GPU-hours \| 12 hours ÷ 10,000 steps = 4.3 seconds per step The question is whether a new source of mathematical data, 50 files of 0.1 billion tokens each, improves the model’s mathematics. The criterion is fixed before the runs: the number of right answers on 1,000 questions of school mathematics.
+The team trains models of one billion parameters. A run reads 20 billion tokens in 10,000 steps of 2 million tokens and takes 12 hours on one server of 8 GPUs. The question is whether a new source of mathematical data, 50 files of 0.1 billion tokens each, improves the model’s mathematics. The criterion is fixed before the runs: the number of right answers on 1,000 questions of school mathematics.
 
-On day 1 a researcher trains run B, the baseline, on web data only. On day 3 the same researcher trains run M, in which a tenth of every batch comes from the new source. M reads 200,000 tokens of mathematics in each step, so it finishes one file every 500 steps and reads 20 of the 50 files in all, in an order drawn from its random seed.Files of mathematics that run M read \| 10% of 2 million tokens = 200,000 tokens of mathematics per step \| 0.1 billion tokens per file ÷ 200,000 = 500 steps per file \| 10,000 steps ÷ 500 = 20 of 50 files \| The fourteenth file: steps 6,500 to 7,000
+> **Calculation.** One run of the example: 20 billion tokens ÷ 2 million tokens per step = 10,000 steps; 8 GPUs × 12 hours = 96 GPU-hours; 12 hours ÷ 10,000 steps = 4.3 seconds per step
+
+On day 1 a researcher trains run B, the baseline, on web data only. On day 3 the same researcher trains run M, in which a tenth of every batch comes from the new source. M reads 200,000 tokens of mathematics in each step, so it finishes one file every 500 steps and reads 20 of the 50 files in all, in an order drawn from its random seed.
+
+> **Calculation.** Files of mathematics that run M read: 10% of 2 million tokens = 200,000 tokens of mathematics per step; 0.1 billion tokens per file ÷ 200,000 = 500 steps per file; 10,000 steps ÷ 500 = 20 of 50 files; The fourteenth file: steps 6,500 to 7,000
 
 Run M is interrupted at step 5,800, when a server fails. The next morning, on day 4, a colleague restarts it from the checkpoint at step 5,500. Before the restart the colleague updates the code to its newest version, which now contains a change made by somebody else in the meantime.
 
-B answers 312 questions correctly and M 358. Since both models answered the same questions, the team compares them question by question (see Lecture 8.1 §1): 103 questions are answered correctly only by M, and 57 only by B. The gain is 4.6 ± 2.5 points, and the interval lies above zero. It covers the choice of the questions only, not the variation between runs, since B and M are single runs. §2 returns to this limit.Gain of run M, question by question \| Only M correct: 103 questions, only B correct: 57 \| Mean: (103 − 57) ÷ 1,000 = 4.6 points \| Standard error: √((160 ÷ 1,000 − 0.046²) ÷ 1,000) = 1.26 points \| 4.6 ± 1.96 × 1.26 = 4.6 ± 2.5, or 2.1 to 7.1 The team adopts the source. On day 20 it trains run N with a fifth of mathematics, and on day 25 run F, which continues from the last checkpoint of M with additional code data.
+B answers 312 questions correctly and M 358. Since both models answered the same questions, the team compares them question by question (see Lecture 8.1 §1): 103 questions are answered correctly only by M, and 57 only by B. The gain is 4.6 ± 2.5 points, and the interval lies above zero. It covers the choice of the questions only, not the variation between runs, since B and M are single runs. §2 returns to this limit. The team adopts the source. On day 20 it trains run N with a fifth of mathematics, and on day 25 run F, which continues from the last checkpoint of M with additional code data.
+
+> **Calculation.** Gain of run M, question by question: Only M correct: 103 questions, only B correct: 57; Mean: (103 − 57) ÷ 1,000 = 4.6 points; Standard error: √((160 ÷ 1,000 − 0.046²) ÷ 1,000) = 1.26 points; 4.6 ± 1.96 × 1.26 = 4.6 ± 2.5, or 2.1 to 7.1
 
 The setting is what makes the example typical. Each run was started from a copy of a training script that the researcher edited by hand, the checkpoints lie in a folder named after the run, the data were read from copies on the local disks of the training servers, and the two scores were posted with a plot in the team’s chat.
 
-The comparison has one change, one baseline, and a criterion fixed in advance. That is not enough to keep its result usable later, and one run on each side leaves the variation between runs open.
+**To remember.** The comparison has one change, one baseline, and a criterion fixed in advance. That is not enough to keep its result usable later, and one run on each side leaves the variation between runs open.
 
 ### The question after six weeks
 
@@ -82,19 +87,19 @@ Figure 1 sets the 45 days on one time line and shows, for each of these question
 
 **Figure 1.** Forty-five days of the example. The two upper rows show the two copies of file 31, the rows below the runs. The repair on day 15 reached the central store but not the copy on the training servers, and run N read that copy five days later. *Try:* switch to “without records” and then to “with records”, and compare which of the four questions can be answered. Without records even run B counts as unknown, because nothing proves what it read. *Simplified:* invented example with one file only. The intervals cover the choice of the questions only, not the variation between runs.
 
-The questions that matter arrive after the run, and they ask about data, code, and single answers. A total score and an edited script answer none of them.
+**To remember.** The questions that matter arrive after the run, and they ask about data, code, and single answers. A total score and an edited script answer none of them.
 
 ### The value of a result that cannot be traced
 
 Without records, three outcomes are possible.
 
-- **The question is answered by repeating the work.** For the score without the 40 questions, a new evaluation of both checkpoints is sufficient, but it does not remove from M what the model may have learned from file 31. The questions about data and code are not answered by a repetition, but they no longer matter if B and M are trained again with clean data and one version of the code, 192 GPU-hours, and N and F as well if their results are still needed.Repetition of two runs \| 2 × 96 = 192 GPU-hours At this size a repetition is affordable. For the pretraining of Olmo 3 32B, a single repetition would cost about 1.05 million GPU-hours [Morrison et al. 2026, Section 4.1 Building our models].
+- **The question is answered by repeating the work.** For the score without the 40 questions, a new evaluation of both checkpoints is sufficient, but it does not remove from M what the model may have learned from file 31. The questions about data and code are not answered by a repetition, but they no longer matter if B and M are trained again with clean data and one version of the code, 192 GPU-hours, and N and F as well if their results are still needed. [Calculation: Repetition of two runs: 2 × 96 = 192 GPU-hours] At this size a repetition is affordable. For the pretraining of Olmo 3 32B, a single repetition would cost about 1.05 million GPU-hours [Morrison et al. 2026, Section 4.1 Building our models].
 - **The question cannot be answered.** If the source has changed and no copy of the old version is left, a repetition does not reproduce the original runs.
 - **The question is never asked.** Then the decision stands on a contaminated score, and the runs built on it inherit the doubt without anyone knowing.
 
 The third outcome is the most expensive, because nobody notices it. A record does not prevent faults such as file 31. It makes it possible to find out what they affected.
 
-A result whose origin is unknown has to be checked by a new evaluation or a new run before anyone can rely on it. At worst it supports a wrong decision that nobody questions.
+**To remember.** A result whose origin is unknown has to be checked by a new evaluation or a new run before anyone can rely on it. At worst it supports a wrong decision that nobody questions.
 
 ## 2. The least record
 
@@ -110,7 +115,7 @@ The configuration must also come from code under version control. An edited copy
 
 With such a record, the configurations of B and M are two files in the same commit. A comparison of the two shows one difference, the mixture of the data, and gives the seed of M.
 
-Record the configuration as the program resolved it, with all defaults, from a committed version of the code, so that two runs can be compared field by field.
+**To remember.** Record the configuration as the program resolved it, with all defaults, from a committed version of the code, so that two runs can be compared field by field.
 
 What defines an experiment, and what only says where it ran
 
@@ -118,7 +123,7 @@ A record has to separate two kinds of values. Some define the experiment: the mo
 
 The line is not sharp. Another number of ranks adds numbers in another order and changes the last bits of the weights (see Lecture 1.4 §6), and in Marin’s own 32B run a change of hardware was the reason for changing the global batch size [Marin 32B retrospective, Data Mix & Batch Schedule, ‘Batch schedule’]. In our view, execution choices may be left out of the *identity* of an experiment, but not out of its *record*.
 
-Keep the machines out of the identity of an experiment, so that results can be reused, but keep them in its record.
+**To remember.** Keep the machines out of the identity of an experiment, so that results can be reused, but keep them in its record.
 
 ### One record for each launch
 
@@ -128,13 +133,15 @@ Many observations about a failure still come from people. For the run of its mod
 
 With a record for each launch, run M has two: launch 1 from step 0 to the failure at step 5,800, at commit c1, and launch 2 from the checkpoint at step 5,500 to the end, at commit c2. The difference between c1 and c2 is visible in Git. In the example it changes only the code that writes the logs, so the comparison of B and M is still a comparison of one change.
 
-Let the program open a record at every start, also after an automatic restart, and let the job system close it with the reason for the end.
+**To remember.** Let the program open a record at every start, also after an automatic restart, and let the job system close it with the reason for the end.
 
 ### The data that were read
 
 The third part shows which data a checkpoint had read. Two things determine it. The *order* of the data follows from the seed, the algorithm of the loader, and the files. The *position* is the number of tokens or batches read so far (see Lecture 2.5 §3). OLMo-core stores both with each checkpoint: the state of its loader contains the fingerprint of the dataset, the batches and tokens processed, and the seed [OLMo-core, data loader code, ¶54]. On a restart the loader compares the fingerprints and stops if they differ, unless an option is set. If a newer library computes the fingerprint by another method, it only gives a warning. It adds that an ignored difference is likely to change the order of the data [OLMo-core, data loader code, ¶55].
 
-Seed and position say *which* files were read, but not *what* was in them. For that, each file needs a content hash, computed when the data are written and compared when they are read. The cost is small. Reading and hashing the data of run M takes well under a minute on one machine, and a corpus of 5.5 trillion tokens takes a few hours, which can be divided among machines.Time to compute content hashes \| Assumptions: 4 bytes per token, 2 GB per second on one machine \| Run M: 20 billion tokens × 4 bytes = 80 GB, or 40 seconds \| 5.5 trillion tokens × 4 bytes = 22 TB, or 3 hours
+Seed and position say *which* files were read, but not *what* was in them. For that, each file needs a content hash, computed when the data are written and compared when they are read. The cost is small. Reading and hashing the data of run M takes well under a minute on one machine, and a corpus of 5.5 trillion tokens takes a few hours, which can be divided among machines.
+
+> **Calculation.** Time to compute content hashes: Assumptions: 4 bytes per token, 2 GB per second on one machine; Run M: 20 billion tokens × 4 bytes = 80 GB, or 40 seconds; 5.5 trillion tokens × 4 bytes = 22 TB, or 3 hours
 
 With seed, position, and hashes, the questions about data have answers. Under the seed of M, file 31 was the fourteenth in the order and was read between steps 6,500 and 7,000, in launch 2 on day 4. The hash that M recorded for it is that of the old file, as expected, since the repair came on day 15. Run N recorded the same hash on day 20, although the central store already held the repaired file, so N read the old copy on the training servers. A record with names only would have suggested that N read the repaired file.
 
@@ -142,17 +149,23 @@ What a fingerprint misses
 
 A fingerprint is cheaper than a content hash, but it can miss a corrected file. Whether it does depends on the properties from which it is computed. The repair of file 31 removed a page, so the file became shorter, and a fingerprint from names and sizes would have changed as well. It would have missed the repair if the page had been replaced by another of the same number of tokens. OLMo-core computes the fingerprint of a dataset from a few settings and from the name, without its folder, and the size of each file [OLMo-core, dataset code, ¶37]. In arrays of token numbers every token takes the same space, so a file repaired without changing its number of tokens keeps its size and its fingerprint. The project’s release notes of October 2026 add content hashes of metadata files to the fingerprints of one kind of dataset, so that outdated boundaries become invalid even if a correction left the size unchanged [OLMo-core, release notes, Fixed ✅], and state that the local array-backed defaults are unchanged [OLMo-core, release notes, Fixed ✅]. We found no statement that a published model was affected.
 
-A fingerprint from names and sizes does not notice a change of equal length. Use a content hash for data whose contents can be corrected.
+**To remember.** A fingerprint from names and sizes does not notice a change of equal length. Use a content hash for data whose contents can be corrected.
 
-Store the seed and the position with each checkpoint, and a content hash for each data file, computed when the file is written.
+**To remember.** Store the seed and the position with each checkpoint, and a content hash for each data file, computed when the file is written.
 
 ### The result with its answers
 
 The fourth part concerns the gain without the 40 questions. A total cannot answer it. The record of an evaluation has to hold the answer and the grade for each question, together with the checkpoint that was evaluated, the version of the evaluation, and the baseline it is compared with. For the results of an experiment as a whole, Marin’s guide for contributors gives a short list, which does not mention the answers to single questions: “record the exact command, source revision, material configuration, hardware, baseline, result, and interpretation” [Marin, experiment records guide, Investigate].
 
-With the answers stored, the team removes the 40 questions from both runs. B had answered 10 of them correctly and M 38. On the remaining 960 questions, B answers 302 and M 320, and the comparison question by question gives 1.9 ± 2.3 points, an interval that contains zero.The gain without the 40 questions \| Run B: 312 − 10 = 302 of 960, or 31.5% \| Run M: 358 − 38 = 320 of 960, or 33.3% \| Only M correct: 103 − 30 = 73, only B correct: 57 − 2 = 55 \| Mean: (73 − 55) ÷ 960 = 1.9 points \| Standard error: √((128 ÷ 960 − 0.019²) ÷ 960) = 1.18 points \| 1.9 ± 1.96 × 1.18 = 1.9 ± 2.3, or −0.4 to 4.2 The gain is therefore not shown. It is not shown to be absent either: a true gain of 2 points remains possible, and an evaluation that detects it in 80% of cases would need about 2,600 questions.Questions for a gain of 2 points \| Share of questions with different results: 128 ÷ 960 = 0.133 \| 7.84 × 0.133 ÷ 0.02² = about 2,600 questions Two caveats remain. First, M was trained on the 40 questions, so a cleaner comparison needs a run without file 31. Second, the interval covers the choice of the questions only, not the variation between runs. B and M are single runs, and at one billion parameters the scores of runs that differ only in their seed can vary with a standard deviation of up to 2 points (see Lecture 3.0 §6). With this value, even the first gain would be 4.6 ± 6.1 points and not shown.Gain with the variation between runs \| Assumption: standard deviation of 2 points for each of the two runs \| √(1.26² + 2² + 2²) = 3.1 points \| 4.6 ± 1.96 × 3.1 = 4.6 ± 6.1 A decision of this kind needs several pairs of runs (see Lecture 1.4 §7). The records tell the team what has to change in these runs: M needs the repaired file 31.
+With the answers stored, the team removes the 40 questions from both runs. B had answered 10 of them correctly and M 38. On the remaining 960 questions, B answers 302 and M 320, and the comparison question by question gives 1.9 ± 2.3 points, an interval that contains zero. The gain is therefore not shown. It is not shown to be absent either: a true gain of 2 points remains possible, and an evaluation that detects it in 80% of cases would need about 2,600 questions. Two caveats remain. First, M was trained on the 40 questions, so a cleaner comparison needs a run without file 31. Second, the interval covers the choice of the questions only, not the variation between runs. B and M are single runs, and at one billion parameters the scores of runs that differ only in their seed can vary with a standard deviation of up to 2 points (see Lecture 3.0 §6). With this value, even the first gain would be 4.6 ± 6.1 points and not shown. A decision of this kind needs several pairs of runs (see Lecture 1.4 §7). The records tell the team what has to change in these runs: M needs the repaired file 31.
 
-Store the answer to every question with the score. A total cannot be corrected when some questions turn out to be faulty.
+> **Calculation.** The gain without the 40 questions: Run B: 312 − 10 = 302 of 960, or 31.5%; Run M: 358 − 38 = 320 of 960, or 33.3%; Only M correct: 103 − 30 = 73, only B correct: 57 − 2 = 55; Mean: (73 − 55) ÷ 960 = 1.9 points; Standard error: √((128 ÷ 960 − 0.019²) ÷ 960) = 1.18 points; 1.9 ± 1.96 × 1.18 = 1.9 ± 2.3, or −0.4 to 4.2
+
+> **Calculation.** Questions for a gain of 2 points: Share of questions with different results: 128 ÷ 960 = 0.133; 7.84 × 0.133 ÷ 0.02² = about 2,600 questions
+
+> **Calculation.** Gain with the variation between runs: Assumption: standard deviation of 2 points for each of the two runs; √(1.26² + 2² + 2²) = 3.1 points; 4.6 ± 1.96 × 3.1 = 4.6 ± 6.1
+
+**To remember.** Store the answer to every question with the score. A total cannot be corrected when some questions turn out to be faulty.
 
 ### What each part makes possible
 
@@ -168,7 +181,7 @@ The table collects the four parts and the questions of §1 that they answer. The
 
 None of these parts requires a special system. Each is a file written by a program that already runs, and the next three sections show what changes when there are many runs.
 
-Configuration, launch, data, answers, and decision: each part answers one question that would otherwise require a new evaluation, a new run, or a guess.
+**To remember.** Configuration, launch, data, answers, and decision: each part answers one question that would otherwise require a new evaluation, a new run, or a guess.
 
 ## 3. Lineage across runs
 
@@ -190,13 +203,13 @@ Figure 2 shows the graph of the example and what happens to the answers when one
 
 The figure separates two ways of failing. An empty field gives “unknown”, and somebody will investigate. A field that holds a value for another object gives a false answer, and nobody will. A single record for a run with several launches fails in the second way: it holds the commit of the first launch, and every question about the second launch receives a confident wrong answer.
 
-Prefer an empty field to a wrong one. A record written once for a run with several launches gives false answers about all but the first.
+**To remember.** Prefer an empty field to a wrong one. A record written once for a run with several launches gives false answers about all but the first.
 
 #### Several parents (research level)
 
 A checkpoint normally has one parent. A checkpoint whose weights are the average of several others, a model soup, has several, and its history is the union of theirs. Published models use such averages in the last stages of training. The final base model of Olmo 3 32B averages the checkpoints at steps 10,000, 11,000, and 11,921 of the run that extended the context, which are its last three [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Model souping’], whereas its model card speaks of 4 final checkpoints [allenai/Olmo-3-1125-32B, Model Details]. Poolside averages the 10 most recent checkpoints [Abadji et al. 2026, Section 3.1 Architecture & Training, ‘Long-Context Training’] of its last stage with decreasing weights. A record with one field for the parent cannot describe such a model. The program that averages has to write the list of parents, each with its step and weight.
 
-Record the parent of a checkpoint as a list with steps and weights, written by the program that creates the checkpoint.
+**To remember.** Record the parent of a checkpoint as a list with steps and weights, written by the program that creates the checkpoint.
 
 The graph as a cache, and what happens when a recipe changes
 
@@ -208,7 +221,7 @@ A graph of records can also decide what has to be computed. Marin’s experiment
 
 None of the three helps if the fingerprint does not notice the change, as with a correction of equal length (§2). The copy on the training servers of the example is such a cache: it was kept under the old name after the source had changed.
 
-A cache of data or results needs a check that its contents still belong to the current recipe. A warning that nobody reads is not such a check.
+**To remember.** A cache of data or results needs a check that its contents still belong to the current recipe. A warning that nobody reads is not such a check.
 
 ## 4. Many runs
 
@@ -220,35 +233,43 @@ The record of §2 belongs to one run. A team with many runs needs to see their c
 
 An experiment tracker is a service or library to which the training program sends its configuration and its measurements during the run, and in which people search and plot them. Each series of measurements has a name, the metric key, such as the loss or the gradient norm of one layer. Weights & Biases, MLflow, and Trackio are examples. A tracker is the natural place to compare curves. It is a weak place for the record of §2, for two reasons.
 
-The first reason is volume. If every rank sends its own values at every step, the number grows with the size of the job. With the speed of the longest launch of Olmo 3 32B, 4.4 seconds per step on 1,024 GPUs, and an assumed 20 values per rank, a tracker would receive about 280,000 values per minute.Values sent to a tracker \| 60 seconds × 1,024 processes × 20 values ÷ 4.4 seconds per step \| = about 280,000 values per minute \| Example: 60 × 8 × 20 ÷ 4.3 = about 2,200 per minute The documentation of Weights & Biases advises staying below 100,000 values per minute [W&B documentation, logging limits, Log frequency and throughput] in its hosted service, and adds that this is a guideline beyond which the pages may respond more slowly [W&B documentation, logging limits, Recommendations at scale]. The small team of the example stays far below this.
+The first reason is volume. If every rank sends its own values at every step, the number grows with the size of the job. With the speed of the longest launch of Olmo 3 32B, 4.4 seconds per step on 1,024 GPUs, and an assumed 20 values per rank, a tracker would receive about 280,000 values per minute. The documentation of Weights & Biases advises staying below 100,000 values per minute [W&B documentation, logging limits, Log frequency and throughput] in its hosted service, and adds that this is a guideline beyond which the pages may respond more slowly [W&B documentation, logging limits, Recommendations at scale]. The small team of the example stays far below this.
 
-Large runs therefore combine the values of all ranks before they are sent. In OLMo-core, rank 0 sends the values to Weights & Biases [OLMo-core, W&B callback, ¶7], so the values of the other ranks have to be combined first. With an assumed 200 combined values, the same run would send about 2,700 values per minute.Values after the reduction \| 60 × 200 ÷ 4.4 = about 2,700 values per minute An average over all ranks, however, hides a single slow or faulty rank (see Lecture 5.4 §6). In our view the combined values should include the minimum, the maximum, and the identity of the extreme rank.
+> **Calculation.** Values sent to a tracker: 60 seconds × 1,024 processes × 20 values ÷ 4.4 seconds per step; = about 280,000 values per minute; Example: 60 × 8 × 20 ÷ 4.3 = about 2,200 per minute
+
+Large runs therefore combine the values of all ranks before they are sent. In OLMo-core, rank 0 sends the values to Weights & Biases [OLMo-core, W&B callback, ¶7], so the values of the other ranks have to be combined first. With an assumed 200 combined values, the same run would send about 2,700 values per minute. An average over all ranks, however, hides a single slow or faulty rank (see Lecture 5.4 §6). In our view the combined values should include the minimum, the maximum, and the identity of the extreme rank.
+
+> **Calculation.** Values after the reduction: 60 × 200 ÷ 4.4 = about 2,700 values per minute
 
 The second reason is that a tracker may be built not to stop the training, at the price of gaps. Trackio’s documentation states that a fault of the tracker should not stop the experiment under any circumstances [Trackio README, Local logging] and that in normal use a problem leads to a warning and a local buffer, not to an exception [Trackio README, Local logging]. A run can then finish with gaps that nobody notices. A record that a decision depends on should be written as a file beside the checkpoint as well, as OLMo-core does with its configuration (§2).
 
-Combine measurements over ranks before sending them, and keep the minimum and maximum with the average. Keep the record of a run outside the tracker as well, since a tracker may lose data without stopping the run.
+**To remember.** Combine measurements over ranks before sending them, and keep the minimum and maximum with the average. Keep the record of a run outside the tracker as well, since a tracker may lose data without stopping the run.
 
 The cost of combining measurements in a large run
 
 Combining values is itself communication between all ranks, and it can slow the training. Reflection describes the conventional approach, one operation for each measurement at the end of a step. For its model Beam this meant a separate collective for every metric, each limited by latency [Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’], and on about 6,000 GPUs the metrics alone took about 15 seconds of each step [Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’]. A collective is an operation in which all ranks of a group take part. Collecting only every 100 steps lowered the average cost to about 150 ms per step, but lost most of the detail over time [Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’]. The team then packed the values into flat buffers and combined them with one fused all-reduce for each population [Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’], that is, for each set of ranks from which a measurement is collected, so that the extra time of a measured step fell from about 15 seconds to about one [Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’]. The full data went to the team’s own store, and only a small set of core metrics [Team et al. 2026c, Section 6.9 Observability, ‘6.9.2 Efficient Metric Collection and Storage’] to the external tracker. These are the developer’s figures for its own system.
 
-Send many measurements in one operation, not one operation for each measurement.
+**To remember.** Send many measurements in one operation, not one operation for each measurement.
 
 ### Sweeps and the number of attempts
 
 A hyperparameter sweep is a planned set of runs that differ in one or a few settings, so that a value can be chosen by comparison. Sweeps can be large. To choose the learning rate of one model, Poolside trained mixture-of-experts models of four sizes (2 to 16 billion parameters, of which 0.3 to 2.2 billion are active) at six learning rates and with five token budgets [Abadji et al. 2026, Section 3.1 Architecture & Training, ‘Peak Learning Rate from a WSD Scaling Law’], a grid of 120 combinations. A comparison within such a set differs from the single comparison of §1, because the winner is the best of many.
 
-Suppose that the team, after the success of run M, tries 20 further variants of the mixture, each run once and compared with the same run B. Suppose also that none of them has any effect, and that each comparison is a test that declares an improvement with a probability of 5% when there is none. If every variant had its own baseline run, at least one variant would appear better with a probability of 0.64. All 20 share one baseline run, so the tests are correlated, and the probability is about 0.34.Twenty variants without any effect \| Each with its own baseline run: 1 − 0.95²⁰ = 0.64 \| All against one shared baseline run, equal normal noise: 0.34 In a third of such sweeps, the team would adopt a variant that does nothing. With a stricter rule, a 95% interval above zero that also covers the variation between runs, the probability is still 0.21. The interval of §1 does not cover this variation, so its rule would err more often.The same with a 95% interval \| An interval above zero occurs by chance in 2.5% of comparisons \| Each with its own baseline run: 1 − 0.975²⁰ = 0.40 \| All against one shared baseline run: 0.21
+Suppose that the team, after the success of run M, tries 20 further variants of the mixture, each run once and compared with the same run B. Suppose also that none of them has any effect, and that each comparison is a test that declares an improvement with a probability of 5% when there is none. If every variant had its own baseline run, at least one variant would appear better with a probability of 0.64. All 20 share one baseline run, so the tests are correlated, and the probability is about 0.34. In a third of such sweeps, the team would adopt a variant that does nothing. With a stricter rule, a 95% interval above zero that also covers the variation between runs, the probability is still 0.21. The interval of §1 does not cover this variation, so its rule would err more often.
+
+> **Calculation.** Twenty variants without any effect: Each with its own baseline run: 1 − 0.95²⁰ = 0.64; All against one shared baseline run, equal normal noise: 0.34
+
+> **Calculation.** The same with a 95% interval: An interval above zero occurs by chance in 2.5% of comparisons; Each with its own baseline run: 1 − 0.975²⁰ = 0.40; All against one shared baseline run: 0.21
 
 The protection is the record of the set. It names the question, the baseline, the factors and their values, the rule for choosing the winner written before the start, and every run with the reason why it ended: finished, stopped by a rule, stopped by a person, or failed. A reader can then see how many attempts lie behind a winner and repeat it, together with a new baseline run, before it is adopted (see Lecture 8.1 §2 for the statistics of the first of many). The person who runs the twentieth variant may not know of the other nineteen, which is why the count has to come from the record and not from memory. MLflow offers runs with child runs to group the parts of a larger experiment, such as a sweep or a cross-validation [MLflow documentation, tracking API, Hierarchical Runs with Parent-Child Relationships], and Marin keeps one issue on GitHub for each experiment (§6).
 
-Record a sweep as a set, with every run and the rule for choosing, written before the start. A winner without the number of attempts behind it cannot be judged.
+**To remember.** Record a sweep as a set, with every run and the rule for choosing, written before the start. A winner without the number of attempts behind it cannot be judged.
 
 Runs that are stopped early
 
 Many sweeps stop weak runs before the end. In Weights & Biases a rule called Hyperband stops a run when its value at a fixed point is poor, judged against every value of the metric that has been reported before [W&B documentation, sweeps, Stopping algorithm]. Such a point is reached when a run has logged a given number of times [W&B documentation, sweeps, Stopping algorithm]. If one run logs every step and another every tenth, equal counts are different amounts of training. A stopped run also has a last value but no final one, so a table of last values compares runs of different length unless the reason for each end is recorded.
 
-Record why each run of a sweep ended, so that stopped runs are not compared with finished ones.
+**To remember.** Record why each run of a sweep ended, so that stopped runs are not compared with finished ones.
 
 ## 5. Checkpoints that stay
 
@@ -256,13 +277,17 @@ Record why each run of a sweep ended, so that stopped runs are not compared with
 
 Which checkpoints are needed for a restart after a failure is treated in Lecture 5.2 §7: the newest few, and a sparse series of older ones for errors that are found late. This section asks the same question from the side of the record. A late question about data, such as the one of §1, needs a checkpoint from before the fault, and the cost of its absence can be calculated.
 
-Run M writes a full checkpoint every 500 steps, 20 in all. A full checkpoint holds the weights and the state of the optimiser, about 12 bytes for each parameter if the copy of the weights in 16 bits is left out (see the Background of Lecture 5.2), so 12 GB here, and 240 GB for all 20.Storage of the checkpoints of one run \| Example: 1 billion parameters × 12 bytes = 12 GB \| 20 checkpoints × 12 GB = 240 GB, 4 checkpoints = 48 GB \| Olmo 3 32B: 32.23 billion × 12 bytes = 387 GB, × 680 = 263 TB To train M again without file 31, the team needs the checkpoint of step 6,500 or an earlier one. What a return costs depends on which checkpoints the team kept.
+Run M writes a full checkpoint every 500 steps, 20 in all. A full checkpoint holds the weights and the state of the optimiser, about 12 bytes for each parameter if the copy of the weights in 16 bits is left out (see the Background of Lecture 5.2), so 12 GB here, and 240 GB for all 20. To train M again without file 31, the team needs the checkpoint of step 6,500 or an earlier one. What a return costs depends on which checkpoints the team kept.
+
+> **Calculation.** Storage of the checkpoints of one run: Example: 1 billion parameters × 12 bytes = 12 GB; 20 checkpoints × 12 GB = 240 GB, 4 checkpoints = 48 GB; Olmo 3 32B: 32.23 billion × 12 bytes = 387 GB, × 680 = 263 TB
 
 - *All 20 kept:* the return starts at step 6,500 and repeats 3,500 steps, 34 GPU-hours.
 - *The last three, and one every 5,000 steps:* four checkpoints, 48 GB. The return starts at step 5,000 and costs 48 GPU-hours.
-- *Only the last three:* all of them were written after file 31 was read, and the run has to be repeated from the beginning, 96 GPU-hours.Work repeated from an earlier checkpoint \| 96 GPU-hours ÷ 10,000 steps, times the steps that remain \| From step 6,500: 34 GPU-hours \| From step 5,000: 48 GPU-hours \| From the beginning: 96 GPU-hours
+- *Only the last three:* all of them were written after file 31 was read, and the run has to be repeated from the beginning, 96 GPU-hours. [Calculation: Work repeated from an earlier checkpoint: 96 GPU-hours ÷ 10,000 steps, times the steps that remain; From step 6,500: 34 GPU-hours; From step 5,000: 48 GPU-hours; From the beginning: 96 GPU-hours]
 
-At this size all three choices are cheap. The same arithmetic for the 680 listed checkpoints of the main stage of Olmo 3 32B, one every 1,000 steps, gives the following sizes. A return to an arbitrary point costs about 1.5 GPU-hours for each step repeated, the average over the whole run with its interruptions, so at most about 15,000 GPU-hours if every tenth checkpoint is kept.Return to a point in the run of Olmo 3 32B \| 1.05 million GPU-hours ÷ 679,000 steps = 1.5 GPU-hours per step \| At most 10,000 steps: 15,464 GPU-hours, on average half
+At this size all three choices are cheap. The same arithmetic for the 680 listed checkpoints of the main stage of Olmo 3 32B, one every 1,000 steps, gives the following sizes. A return to an arbitrary point costs about 1.5 GPU-hours for each step repeated, the average over the whole run with its interruptions, so at most about 15,000 GPU-hours if every tenth checkpoint is kept.
+
+> **Calculation.** Return to a point in the run of Olmo 3 32B: 1.05 million GPU-hours ÷ 679,000 steps = 1.5 GPU-hours per step; At most 10,000 steps: 15,464 GPU-hours, on average half
 
 | Retention rule | Checkpoints kept | Storage | A late question can return to              |
 |:---------------|-----------------:|--------:|:-------------------------------------------|
@@ -274,7 +299,7 @@ Projects choose differently. The paper on the checkpointing system ByteCheckpoin
 
 In our view the rule should follow events: thin out the ordinary intervals, but keep every checkpoint that has children, and every checkpoint just before a change of data, code, or machines, or an anomaly of the loss. The rule belongs in the configuration, so that it is part of the record.
 
-A retention rule decides which questions can still be answered next year. Write it into the configuration, and keep the checkpoints before every change and every parent of another run.
+**To remember.** A retention rule decides which questions can still be answered next year. Write it into the configuration, and keep the checkpoints before every change and every parent of another run.
 
 Deleting without losing the record
 
@@ -282,7 +307,7 @@ Deletion has two risks: deleting something that is still needed, and losing the 
 
 Checkpoints are also lost without any rule. During the training of StarCoder-15B, Hugging Face found on the last day that a command `rm -rf $CHECKPOINT_PATH`, left over from earlier tests, had removed the whole folder of checkpoints [Hugging Face, Smol Training Playbook, Building Resilient Training Systems, ‘Checkpoint Management’] when the script reached its end. A checkpoint from the previous day had been saved elsewhere, and the loss was one day of retraining [Hugging Face, Smol Training Playbook, Building Resilient Training Systems, ‘Checkpoint Management’]. In our view a job that writes checkpoints should not be allowed to delete the archive (see Lecture 9.6).
 
-Keep the record when a checkpoint is deleted, and do not give the training job the right to delete the archive.
+**To remember.** Keep the record when a checkpoint is deleted, and do not give the training job the right to delete the archive.
 
 ## 6. Published systems
 
@@ -303,7 +328,7 @@ The small team of §1 and §2 needs a handful of files. Projects that train larg
 
 In the texts we read, we found no record of every launch with the reason why it ended, and no list of content hashes for all data files that a run read. “Not described” in the table refers to these texts. The record of results is in most cases a paper, so the answers to single questions, which §2 needed, are seldom public. The four cases below follow one form.
 
-Projects tie a published result to different things: checkpoints, an order of the data, issues, or a logbook. We found none that publishes all five parts of §2.
+**To remember.** Projects tie a published result to different things: checkpoints, an order of the data, issues, or a logbook. We found none that publishes all five parts of §2.
 
 ### Ai2: the launches of Olmo 3 32B
 
@@ -339,13 +364,13 @@ Projects tie a published result to different things: checkpoints, an order of th
 
 *Open.* The number of automatic restarts is an estimate from the hosts that were replaced, which suggests that they were not counted one by one (our inference). A logbook kept by people records what they noticed, which is the limit named in §2.
 
-The published records support questions about a run after its end: its launches, the influence of the order of the data, and its restarts. In Marin’s case an investigation found the cause, and the role of the record is not reported. Apart from our count of launches, all accounts come from the developers.
+**To remember.** The published records support questions about a run after its end: its launches, the influence of the order of the data, and its restarts. In Marin’s case an investigation found the cause, and the role of the record is not reported. Apart from our count of launches, all accounts come from the developers.
 
 Systems inside companies
 
 Some companies describe their systems for records in a few paragraphs. Poolside states that all inputs and configurations of a run are written as code and committed to one repository [Abadji et al. 2026, Section 2.1 Factory Principles, ‘2.1.1 Experiments as Code’], that every run has its own identifier [Abadji et al. 2026, Section 2.1 Factory Principles, ‘2.1.1 Experiments as Code’], and that every job starts from a registered configuration [Abadji et al. 2026, Section 2.1 Factory Principles, ‘Control Plane’]. A research control plane, a common system through which all jobs are started and recorded, can then trace every model or artefact completely, both backwards and forwards [Abadji et al. 2026, Section 2.1 Factory Principles, ‘End-to-end Lineage’]. Reflection’s logbook of Beam was described in §2. These are the companies’ own descriptions. In the texts we read, neither reports how often its records answered a question, or what the whole system cost.
 
-The two companies describe the design of their systems for records, and not what the systems achieved.
+**To remember.** The two companies describe the design of their systems for records, and not what the systems achieved.
 
 ## 7. Studies of record keeping
 
@@ -361,7 +386,7 @@ The cases of §6 come from the developers. Studies by others exist only for wide
 
 We found no study that counts how often a laboratory could not say what a checkpoint was trained on, or that compares research with and without a common system of records. The case for records in this lecture rests on the cost of the alternative (§1) and on practice reported by developers (§6).
 
-Independent studies found that lineage is often missing, and in one of them none of 18 published studies could be reproduced completely. The studies we found do not measure the benefit of records in a large laboratory.
+**To remember.** Independent studies found that lineage is often missing, and in one of them none of 18 published studies could be reproduced completely. The studies we found do not measure the benefit of records in a large laboratory.
 
 ## 8. Building it step by step
 
@@ -385,7 +410,7 @@ In our view the moment for step 7 has come when questions about runs are regular
 
 Records also need someone responsible for them. When a record is incomplete, the person who notices it should know whom to tell, a question of organisation treated in Lecture 9.8. Agents that start runs on their own, the subject of Lecture 9.9, make every part of the record more necessary, since nobody remembers what an agent did.
 
-Start with files written by programs that already run, and make them complete before making them central. Enforce them once other people depend on them.
+**To remember.** Start with files written by programs that already run, and make them complete before making them central. Enforce them once other people depend on them.
 
 ## 9. Summary
 
@@ -407,7 +432,7 @@ Start with files written by programs that already run, and make them complete be
 | What is the score without faulty questions? | answers to each question             | a new evaluation of every affected checkpoint  |
 | How many attempts lie behind a winner?      | note of the experiment or sweep      | the first of many is taken for the best        |
 
-Configuration, launch, data, answers, and decision. Write each down when it happens, by a program wherever possible.
+**To remember.** Configuration, launch, data, answers, and decision. Write each down when it happens, by a program wherever possible.
 
 ## 10. Open questions
 
@@ -467,7 +492,7 @@ Table of evidence
 | Lineage of public models is often missing (§7)                                                                                       | a large count of public models and a small survey           | not about laboratories that train large models                         |
 | A control plane gives lineage in both directions (§6)                                                                                | one company’s description                                   | no measurement                                                         |
 
-The lecture shows what records make possible, from an invented example and from developers’ accounts. How much they are worth in a large laboratory is not measured in any study we found.
+**To remember.** The lecture shows what records make possible, from an invented example and from developers’ accounts. How much they are worth in a large laboratory is not measured in any study we found.
 
 ## Further reading
 

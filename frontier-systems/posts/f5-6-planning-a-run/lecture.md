@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f5-6-planning-a-run/ · Version 0.12 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Grattafiori et al. 2024, Section 2 General Overview], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows one plan of a large training run, from the parameters and tokens to GPU-hours, days, power, contract, and cost, and states how uncertain each of them is. Choose a depth at the top of the page: Intuition (summaries, no equations), Mechanism (the default), or Research (adds images in the budget and the test of an external cost estimate). Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1, 1.4, and 5.1 to 5.3. It is optional, and it is not financial advice.*
+Text in square brackets, such as [Grattafiori et al. 2024, Section 2 General Overview], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture follows one plan of a large training run, from the parameters and tokens to GPU-hours, days, power, contract, and cost, and states how uncertain each of them is. This lecture builds on 1.1, 1.4, and 5.1 to 5.3. It is optional, and it is not financial advice.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ The calculation itself is a short sequence of multiplications and divisions. The
 
 **Outline.** The background explains what a reserved hour contains. §1 calculates the GPU-hours, §2 the days, and §3 the power. §4 treats the procurement of the servers and its cost, and §5 compares renting with owning. §6 combines all steps in one plan with its range. §7 examines published costs. The lecture does not explain how a single step is estimated (see Lecture 1.1 §5), how the size of the model is chosen (see Lecture 3.0), or how failures arise (see Lecture 5.1).
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A plan is a sequence of simple calculations. Its reliability depends on the assumptions, so state each of them with a value, a source, and a range.
+**To remember.** A plan is a sequence of simple calculations. Its reliability depends on the assumptions, so state each of them with a value, a source, and a range.
 
 ## Background: reserved hours and useful work
 
@@ -35,7 +34,7 @@ $$
 
 **A small example.** A GPU has a peak rate of 1,000 TFLOP/s. During training it reaches 400, a utilisation of 40%. The job makes progress in 90 of 100 hours. Over the 100 paid hours, the GPU therefore delivers 36% of its peak, or 360 TFLOP/s on average. A plan has to calculate with this value, and not with 1,000 or 400.
 
-Every reserved hour is paid for, whether or not it is used. A plan therefore divides the work by the delivered rate, and not by the peak rate.
+**To remember.** Every reserved hour is paid for, whether or not it is used. A plan therefore divides the work by the delivered rate, and not by the peak rate.
 
 ## 1. From tokens to GPU-hours
 
@@ -58,25 +57,33 @@ A plan begins with a list of its inputs, in which facts are kept apart from assu
 
 The model, the data, and the number of GPUs are taken from Meta’s report (Grattafiori et al. 2024). The last two rows are assumptions and are justified below.
 
-List all inputs before the calculation, and mark which of them are assumed. The assumed ones determine the range of the result.
+**To remember.** List all inputs before the calculation, and mark which of them are assumed. The assumed ones determine the range of the result.
 
 ### The calculation in three steps
 
-**1. Operations.** The training of a dense model requires about 6 operations for each parameter and token (see Lecture 1.1 §1). For the running example this is 3.79 × 10²⁵ operations.Operations of the pretraining \| 6 × 405 billion × 15.6 trillion = 3.79 × 10²⁵
+**1. Operations.** The training of a dense model requires about 6 operations for each parameter and token (see Lecture 1.1 §1). For the running example this is 3.79 × 10²⁵ operations.
 
-**2. GPU-hours of the pretraining.** At a delivered share of 0.30, each GPU performs 297 of its 989 TFLOP/s on average over the whole run. In one hour this is about 1.07 × 10¹⁸ operations. The pretraining therefore requires 35.5M GPU-hours.GPU-hours of the pretraining \| Delivered rate: 989 TFLOP/s × 0.30 = 297 TFLOP/s \| In one hour: × 3,600 s = 1.07 × 10¹⁸ operations \| 3.79 × 10²⁵ ÷ 1.07 × 10¹⁸ = 35.5M GPU-hours \| At the full peak rate: 10.6M GPU-hours
+> **Calculation.** Operations of the pretraining: 6 × 405 billion × 15.6 trillion = 3.79 × 10²⁵
 
-**3. GPU-hours of the final run.** The fine-tuning and the other later stages follow the pretraining. With the factor 1.1, the final run requires 39.0M GPU-hours.GPU-hours of the final run \| 35.5M × 1.1 = 39.0M GPU-hours \| Published: 30.84M, so the plan is 27% higher
+**2. GPU-hours of the pretraining.** At a delivered share of 0.30, each GPU performs 297 of its 989 TFLOP/s on average over the whole run. In one hour this is about 1.07 × 10¹⁸ operations. The pretraining therefore requires 35.5M GPU-hours.
+
+> **Calculation.** GPU-hours of the pretraining: Delivered rate: 989 TFLOP/s × 0.30 = 297 TFLOP/s; In one hour: × 3,600 s = 1.07 × 10¹⁸ operations; 3.79 × 10²⁵ ÷ 1.07 × 10¹⁸ = 35.5M GPU-hours; At the full peak rate: 10.6M GPU-hours
+
+**3. GPU-hours of the final run.** The fine-tuning and the other later stages follow the pretraining. With the factor 1.1, the final run requires 39.0M GPU-hours.
+
+> **Calculation.** GPU-hours of the final run: 35.5M × 1.1 = 39.0M GPU-hours; Published: 30.84M, so the plan is 27% higher
 
 The result can be compared with the real run. Meta’s model card gives 30.84M GPU-hours [Meta, Llama 3.1 model card, Hardware and Software] as “the total GPU time required for training each model” [Meta, Llama 3.1 model card, Hardware and Software]. The card does not name the stages, and we take the number as the hours of all of them. The plan is then 27% higher. If the card counted only the pretraining, the plan for this stage would be 15% higher.
 
-In both cases the difference results from the delivered share. The assumed 0.30 corresponds to a utilisation of 33% and an effective training time of 90%, whereas Meta reports a utilisation of 41% on 16,384 GPUs [Grattafiori et al. 2024, Table 4] and more than 90% [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…] effective training time (see Lecture 1.4 §3). With 41% and 90% the same calculation gives 31.7M GPU-hours, 3% above the published number.The plan with Meta’s utilisation \| Delivered share: 41% × 90% = 0.369 \| Pretraining: 10.6M ÷ 0.369 = 28.9M, × 1.1 = 31.7M GPU-hours \| 31.7M ÷ 30.84M = 1.03 \| If the card counts only the pretraining: 35.5M ÷ 30.84M = 1.15 \| From unrounded values
+In both cases the difference results from the delivered share. The assumed 0.30 corresponds to a utilisation of 33% and an effective training time of 90%, whereas Meta reports a utilisation of 41% on 16,384 GPUs [Grattafiori et al. 2024, Table 4] and more than 90% [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…] effective training time (see Lecture 1.4 §3). With 41% and 90% the same calculation gives 31.7M GPU-hours, 3% above the published number.
+
+> **Calculation.** The plan with Meta’s utilisation: Delivered share: 41% × 90% = 0.369; Pretraining: 10.6M ÷ 0.369 = 28.9M, × 1.1 = 31.7M GPU-hours; 31.7M ÷ 30.84M = 1.03; If the card counts only the pretraining: 35.5M ÷ 30.84M = 1.15; From unrounded values
 
 This agreement has a limited meaning. If the card covers all stages, it shows that the three steps can reproduce a finished run from its own measured values and our factor of 1.1. It does not show that a plan made beforehand would be equally accurate, because Meta’s 41% was measured on this software and these GPUs. The 0.30 is no blind prediction either. We chose it with knowledge of the result, as the rounded average of seven finished runs of which this is one. A team should therefore measure its own utilisation.
 
 For a mixture of experts, the same calculation uses only the *active* parameters, those that take part in the computation of one token.
 
-GPU-hours are 6 × parameters × tokens, divided by the delivered rate of one GPU in an hour. For a mixture of experts, count only the active parameters.
+**To remember.** GPU-hours are 6 × parameters × tokens, divided by the delivered rate of one GPU in an hour. For a mixture of experts, count only the active parameters.
 
 The calculation as a formula
 
@@ -90,11 +97,13 @@ At $\eta_{\mathrm d}=1$ the formula gives a lower bound at this number format. F
 
 The factor 6 leaves out the attention scores and counts only products with the weights. This is consistent as long as the share was calculated with the same factor, as in this section.
 
-A share has to be used with the count of operations, and with the peak rate, from which it was calculated.
+**To remember.** A share has to be used with the count of operations, and with the peak rate, from which it was calculated.
 
 ### Choosing the delivered share
 
-The best basis for the delivered share is a measurement of the team’s own software on the intended servers. If no such measurement exists, the published hours of finished runs provide an estimate. The calculation is then reversed: the operations of the run, divided by its hours and by the peak rate, give the share that it delivered. For Llama 3 405B this is 0.38.Delivered share of a finished run \| Llama 3 405B: 30.84M ÷ 1.1 = 28.0M GPU-hours of pretraining, by our factor for the later stages \| At the full peak rate: 10.6M \| 10.6M ÷ 28.0M = 0.38
+The best basis for the delivered share is a measurement of the team’s own software on the intended servers. If no such measurement exists, the published hours of finished runs provide an estimate. The calculation is then reversed: the operations of the run, divided by its hours and by the peak rate, give the share that it delivered. For Llama 3 405B this is 0.38.
+
+> **Calculation.** Delivered share of a finished run: Llama 3 405B: 30.84M ÷ 1.1 = 28.0M GPU-hours of pretraining, by our factor for the later stages; At the full peak rate: 10.6M; 10.6M ÷ 28.0M = 0.38
 
 | Run                                    | Kind of model and chip    |                                                            Pretraining, GPU-hours | Delivered share |
 |:---------------------------------------|:--------------------------|----------------------------------------------------------------------------------:|----------------:|
@@ -125,7 +134,7 @@ From these runs we derive the planning values of this lecture. They refer to at 
 
 These values summarise a few published runs and carry no probability. One dense run in the table, a continued pretraining in many short segments, lies below its range. For small dense models no value is given, because two published runs with 3 and 8 billion parameters reached only 0.20 and 0.15. In such cases, and for new chips or new software, a short measurement is required (see Lecture 1.6 §5).
 
-Use the measured share of your own software if you have one. Otherwise plan with the share of finished runs of the same kind, and never with the peak rate or with the best published run.
+**To remember.** Use the measured share of your own software if you have one. Otherwise plan with the share of finished runs of the same kind, and never with the peak rate or with the best published run.
 
 Ten further runs, and what the published hours contain
 
@@ -154,29 +163,35 @@ The sources are Meta’s model card and the reports on the other models (Meta, L
 
 **Number format.** All shares here refer to the 16-bit peak, but five of the mixtures of experts used 8-bit numbers for a part of their products: DeepSeek-V3, A.X K1 [Cheon et al. 2026 (A.X K1), Section 3.5 Memory Management and Training Efficiency], A.X K2 [Baek et al. 2026, Section 3.7 Parallelism and Training Efficiency], MAI-Base-2 [Frontier Pre-training at Microsoft AI, t2], and Mistral Large 4 [Mistral Large 4, Section 2.3 Training] (DeepSeek-AI et al. 2024b). In theory such products are twice as fast [DeepSeek-AI et al. 2024b, Section 3.3 FP8 Training, ‘3.3.1 Mixed Precision Framework’]. The two runs behind the upper end of 0.35, DeepSeek-V3 and Mistral Large 4, both belong to the five, so a plan with 16-bit numbers should not count on this value. The format is not the only reason for their high shares. MAI-Base-2 delivered 0.18 with it, and A.X K1 gained only about a tenth [Cheon et al. 2026 (A.X K1), Section 3.5 Memory Management and Training Efficiency].
 
-**The value for mixtures of experts on older chips.** The four runs have an average of 0.22.The four mixtures of experts on older chips \| Shares: 0.35, 0.20, 0.21, 0.16 \| Geometric mean: 0.22 It is rounded down, because two of them probably leave out lost time.
+**The value for mixtures of experts on older chips.** The four runs have an average of 0.22. It is rounded down, because two of them probably leave out lost time.
+
+> **Calculation.** The four mixtures of experts on older chips: Shares: 0.35, 0.20, 0.21, 0.16; Geometric mean: 0.22
 
 All averages are geometric means. The runs were not selected at random, and teams are more likely to publish a successful run.
 
-Two published numbers of GPU-hours are comparable only if both include lost time and cover the same stages.
+**To remember.** Two published numbers of GPU-hours are comparable only if both include lost time and cover the same stages.
 
 ### Stages after pretraining
 
 The pretraining is followed by further stages (see Lecture 0.1 §1), whose compute depends on the kind of model.
 
-**Limited reinforcement learning.** In DeepSeek-V3 the later stages added 5% to the GPU-hours of the pretraining, almost all of it for the extension of the context, and in Olmo 3 Think 32B 16% (see Lecture 0.1 §2).Hours after pretraining \| DeepSeek-V3: 2.788M ÷ 2.664M = 1.05 \| Olmo 3 Think 32B: 1.217M ÷ 1.050M = 1.16 For such models we multiply by 1.1, with a range from 1.05 to 1.25. The upper end is assumed.
+**Limited reinforcement learning.** In DeepSeek-V3 the later stages added 5% to the GPU-hours of the pretraining, almost all of it for the extension of the context, and in Olmo 3 Think 32B 16% (see Lecture 0.1 §2). For such models we multiply by 1.1, with a range from 1.05 to 1.25. The upper end is assumed.
 
-**Extensive reinforcement learning.** A model that is trained to solve long tasks in many steps can require a second run of its own size. Beam used up to 2.2 times as many GPU-hours for reinforcement learning as for pretraining.GPU time of Beam \| Pretraining: 6,144 GPUs × 21.9 days × 24 h = 3.2M GPU-hours \| Reinforcement learning, at most: 10,500 GPUs × 28 days × 24 h = 7.1M \| 7.1M ÷ 3.2M = 2.2 Its authors believe this to be one of the largest such runs by any open laboratory [Team et al. 2026c, Section 1 Introduction]. The number is therefore a high case and not a typical value.
+> **Calculation.** Hours after pretraining: DeepSeek-V3: 2.788M ÷ 2.664M = 1.05; Olmo 3 Think 32B: 1.217M ÷ 1.050M = 1.16
+
+**Extensive reinforcement learning.** A model that is trained to solve long tasks in many steps can require a second run of its own size. Beam used up to 2.2 times as many GPU-hours for reinforcement learning as for pretraining. Its authors believe this to be one of the largest such runs by any open laboratory [Team et al. 2026c, Section 1 Introduction]. The number is therefore a high case and not a typical value.
+
+> **Calculation.** GPU time of Beam: Pretraining: 6,144 GPUs × 21.9 days × 24 h = 3.2M GPU-hours; Reinforcement learning, at most: 10,500 GPUs × 28 days × 24 h = 7.1M; 7.1M ÷ 3.2M = 2.2
 
 A percentage is not a suitable estimate for the second kind. The hours follow from the number of responses, their length, and the measured speed of generation (see Lecture 6.5), and this run receives a line of its own in the plan. For Llama 3, Meta chose direct preference optimisation, which required less compute than an established method of reinforcement learning [Grattafiori et al. 2024, Section 4.1 Modeling, ‘4.1.4 Direct Preference Optimization’], so the running example keeps the factor 1.1.
 
-Add about a tenth for a short post-training. Calculate extensive reinforcement learning as a second run, because it can exceed the pretraining.
+**To remember.** Add about a tenth for a short post-training. Calculate extensive reinforcement learning as a second run, because it can exceed the pretraining.
 
 #### Images in the budget (research level)
 
 Three items change if the model is to accept images. Visual tokens are a part of the token budget and pass through the language model like text, so they are already contained in the hours if they are counted as tokens. The encoder, which converts images into vectors, adds work of its own. This work is small beside a large model, but the servers that are set aside for it may be more. The system Maestro gave the encoder 12.5% more GPUs [Yuan et al. 2026 (Maestro), Section 4.1 Vision-Language Model Training] to reach the speed of text-only training. Finally, the encoder is often trained first, in a run that a plan can easily omit. For Mistral Large 4 this was a model of 1.6 billion parameters, trained over 8 trillion tokens [Mistral Large 4, Section 2.3.2 Vision encoder]. By the rule of 6 operations its cost is of the order of one per cent of the main run, but it has its own data, schedule, and failures (see Lecture 3.5 §3).
 
-Include the encoder’s own training run in the schedule, even if its compute is small.
+**To remember.** Include the encoder’s own training run in the schedule, even if its compute is small.
 
 ## 2. From GPU-hours to days
 
@@ -186,7 +201,9 @@ The same number of GPU-hours can be spent on many GPUs in a short time or on few
 
 ### Number of GPUs and duration
 
-On 16,384 GPUs, one day contains about 393,000 GPU-hours. The final run with its 39.0M GPU-hours therefore takes 99 days. Over the range of the delivered share, from 0.40 to 0.20, it takes 74 to 149 days.Duration of the final run \| 16,384 GPUs × 24 h = 393,216 GPU-hours a day \| 39.0M ÷ 393,216 = 99 days \| With a share of 0.40: 74 days, and with 0.20: 149 days The hours that Meta published correspond to 78 days on as many GPUs. The real run probably took longer, because the report gives 16,000 GPUs only as a maximum.
+On 16,384 GPUs, one day contains about 393,000 GPU-hours. The final run with its 39.0M GPU-hours therefore takes 99 days. Over the range of the delivered share, from 0.40 to 0.20, it takes 74 to 149 days. The hours that Meta published correspond to 78 days on as many GPUs. The real run probably took longer, because the report gives 16,000 GPUs only as a maximum.
+
+> **Calculation.** Duration of the final run: 16,384 GPUs × 24 h = 393,216 GPU-hours a day; 39.0M ÷ 393,216 = 99 days; With a share of 0.40: 74 days, and with 0.20: 149 days
 
 If the run has to finish earlier, more GPUs can be used, up to a limit. In a larger job, failures are more frequent, so the effective training time decreases (see Lecture 1.4 §3). The table repeats the calculation for three sizes. It uses the rate of interruptions of Llama 3, a checkpoint every 15 minutes that stalls the job for half a minute, and a restart of 5 minutes (see Lecture 5.3 §1).
 
@@ -196,33 +213,39 @@ If the run has to finish earlier, more GPUs can be used, up to a limit. In a lar
 |  16,384 |                     90% |     39.0M |   99 |  \$78 million |
 | 131,072 |                     55% |     64.3M |   20 | \$129 million |
 
-With eight times the GPUs, the run is only 4.9 times as fast, and it costs two thirds more.The same work on fewer and on more GPUs \| Effective training time by the exact form of Lecture 1.4: 95%, 90%, and 55% \| 4,096 GPUs: 39.0M × 90% ÷ 95% = 37.1M GPU-hours, or 377 days \| 131,072 GPUs: 39.0M × 90% ÷ 55% = 64.3M, or 20 days \| 99 ÷ 20.4 = 4.9 times as fast \| From unrounded values The table assumes that the utilisation within a step remains the same, whereas a larger job usually communicates more, and the global batch size also cannot increase without limit. On the other hand, better recovery reduces the loss at large size (see Lecture 5.3 §5).
+With eight times the GPUs, the run is only 4.9 times as fast, and it costs two thirds more. The table assumes that the utilisation within a step remains the same, whereas a larger job usually communicates more, and the global batch size also cannot increase without limit. On the other hand, better recovery reduces the loss at large size (see Lecture 5.3 §5).
 
-More GPUs save time and cost additional GPU-hours. Calculate the hours again for each number of GPUs, because the delivered share changes with the size of the job.
+> **Calculation.** The same work on fewer and on more GPUs: Effective training time by the exact form of Lecture 1.4: 95%, 90%, and 55%; 4,096 GPUs: 39.0M × 90% ÷ 95% = 37.1M GPU-hours, or 377 days; 131,072 GPUs: 39.0M × 90% ÷ 55% = 64.3M, or 20 days; 99 ÷ 20.4 = 4.9 times as fast; From unrounded values
+
+**To remember.** More GPUs save time and cost additional GPU-hours. Calculate the hours again for each number of GPUs, because the delivered share changes with the size of the job.
 
 ### The effect of a slow restart
 
-The delivered share of 0.30 corresponds to a utilisation of 33% and an effective training time of 90%. The 90% presuppose a fast restart of 5 minutes. Lecture 5.3 §1 also calculates a slow one of 27 minutes, which leaves 80%. Both times are assumed. The slow one describes default settings and manual work, and not Meta’s run. With it, the plan changes as follows: the final run requires 44.0M GPU-hours in place of 39.0M, it takes 112 days in place of 99, and it costs about \$10 million more.The plan with a slow restart \| 39.0M × 90% ÷ 80% = 44.0M GPU-hours \| ÷ 393,216 a day = 112 days \| 4.9M more GPU-hours at \$2 = \$9.8 million \| From unrounded values
+The delivered share of 0.30 corresponds to a utilisation of 33% and an effective training time of 90%. The 90% presuppose a fast restart of 5 minutes. Lecture 5.3 §1 also calculates a slow one of 27 minutes, which leaves 80%. Both times are assumed. The slow one describes default settings and manual work, and not Meta’s run. With it, the plan changes as follows: the final run requires 44.0M GPU-hours in place of 39.0M, it takes 112 days in place of 99, and it costs about \$10 million more.
 
-Every per cent of the time that is lost to failures is added to the duration and to the cost. Take this share from a tested restart, and not from an assumption.
+> **Calculation.** The plan with a slow restart: 39.0M × 90% ÷ 80% = 44.0M GPU-hours; ÷ 393,216 a day = 112 days; 4.9M more GPU-hours at \$2 = \$9.8 million; From unrounded values
+
+**To remember.** Every per cent of the time that is lost to failures is added to the duration and to the cost. Take this share from a tested restart, and not from an assumption.
 
 ### The schedule around the run
 
 Three additions to the days of the run and to its servers are usually necessary.
 
-- **Spare servers.** Failed servers have to be replaced at once. For the running example, Lecture 5.3 §4 derives ten spare servers, or 0.5% of the 2,048, under the assumption that a failed server is replaced within a day. Over 99 days they cost about \$0.4 million.Cost of ten spare servers \| 80 GPUs × 24 h × 99 days × \$2 = \$0.38 million \| 80 ÷ 16,384 = 0.5%
+- **Spare servers.** Failed servers have to be replaced at once. For the running example, Lecture 5.3 §4 derives ten spare servers, or 0.5% of the 2,048, under the assumption that a failed server is replaced within a day. Over 99 days they cost about \$0.4 million. [Calculation: Cost of ten spare servers: 80 GPUs × 24 h × 99 days × \$2 = \$0.38 million; 80 ÷ 16,384 = 0.5%]
 - **Tests before the run.** A new cluster has to be tested and repaired before the run. In two published installations, about one new server in ten was faulty (see Lecture 5.5 §6).
 - **Work between and after the stages.** Evaluation, decisions, and safety work take time in which the large block may not be needed (see Lecture 0.1 §3).
 
 The plan should therefore contain two dates: the day on which the servers are available, and the day on which the run can really start. §4 uses the difference between them.
 
-Reserve more servers than the job uses and more days than the run takes, and state the reason for each addition.
+**To remember.** Reserve more servers than the job uses and more days than the run takes, and state the reason for each addition.
 
 ### From a fixed block to a model
 
-In many projects the servers are fixed and the model is not. The calculation can then be reversed. Suppose that a team has 2,048 H100 GPUs for 90 days, or 4.42M GPU-hours. About 4.0M of them remain for the pretraining. At a delivered share of 0.30 they perform 4.3 × 10²⁴ operations. If the team wants to train on 15 trillion tokens, the largest dense model has about 48 billion parameters.The largest model for a given block \| 2,048 GPUs × 90 days × 24 h = 4.42M GPU-hours, ÷ 1.1 = 4.02M for the pretraining \| × 3,600 s × 989 TFLOP/s × 0.30 = 4.3 × 10²⁴ operations \| ÷ (6 × 15 trillion tokens) = 48 billion parameters
+In many projects the servers are fixed and the model is not. The calculation can then be reversed. Suppose that a team has 2,048 H100 GPUs for 90 days, or 4.42M GPU-hours. About 4.0M of them remain for the pretraining. At a delivered share of 0.30 they perform 4.3 × 10²⁴ operations. If the team wants to train on 15 trillion tokens, the largest dense model has about 48 billion parameters.
 
-A fixed block and the tokens determine the largest possible model. Plan with less, to allow for a lower delivered share.
+> **Calculation.** The largest model for a given block: 2,048 GPUs × 90 days × 24 h = 4.42M GPU-hours, ÷ 1.1 = 4.02M for the pretraining; × 3,600 s × 989 TFLOP/s × 0.30 = 4.3 × 10²⁴ operations; ÷ (6 × 15 trillion tokens) = 48 billion parameters
+
+**To remember.** A fixed block and the tokens determine the largest possible model. Plan with less, to allow for a lower delivered share.
 
 A published plan and its outcome
 
@@ -230,7 +253,7 @@ The open project Marin described both the plan and the end of a run on a fixed b
 
 Counted from 15 July, the training would have ended on 28 October, and with the reserve on 12 November. It ended on 5 November, after 18 trillion tokens [Architecture Decisions for Marin 535B-A23B, ¶1]. The run therefore finished within its reserve, but with 10% fewer tokens than in the test. The texts that we read do not state the first day of the run or the time lost.
 
-A fixed block should also contain time for the preparation and a reserve. In this case the end of the run fell into the reserve.
+**To remember.** A fixed block should also contain time for the preparation and a reserve. In this case the end of the run fell into the reserve.
 
 ## 3. Power and energy
 
@@ -256,23 +279,31 @@ The calculation begins with the server. A report of the Lawrence Berkeley Nation
 | Facility at peak                       | × 1.4                                 |   33 MW |
 | Facility on average during pretraining | estimated from another run, see below |   22 MW |
 
-The site has to be designed for the peak of 33 MW, although the average is lower.Power of the running example \| Chips: 16,384 × 700 W = 11.5 MW \| Servers: 2,048 × 10.2 kW = 20.9 MW, where 10.2 kW ÷ (8 × 700 W) = 1.82 \| IT equipment: × 1.14 = 23.8 MW \| Facility at peak: × 1.4 = 33 MW, or 2.9 times the chips
+The site has to be designed for the peak of 33 MW, although the average is lower.
 
-At peak, a facility with H100 servers needs almost three times the rated power of its chips, by partly assumed factors. Before two values in megawatts are compared, establish whether they refer to chips, IT equipment, or the facility.
+> **Calculation.** Power of the running example: Chips: 16,384 × 700 W = 11.5 MW; Servers: 2,048 × 10.2 kW = 20.9 MW, where 10.2 kW ÷ (8 × 700 W) = 1.82; IT equipment: × 1.14 = 23.8 MW; Facility at peak: × 1.4 = 33 MW, or 2.9 times the chips
+
+**To remember.** At peak, a facility with H100 servers needs almost three times the rated power of its chips, by partly assumed factors. Before two values in megawatts are compared, establish whether they refer to chips, IT equipment, or the facility.
 
 ### Energy of the run and its cost
 
 The energy follows from the average power, and this has to be measured. The cost study of Olmo 3 reports 1.42 million kWh at the data centre for 1.05 million GPU-hours of pretraining [Morrison et al. 2026, Table 4] on H100 GPUs. This is 1.35 kWh for each GPU-hour. Only the power of the GPUs was measured, about 650 W. The factors for the other IT equipment, 1.74, and for the building, 1.2, are estimates.
 
-For 16,384 GPUs this rate gives the 22 MW of the table. An independent source supports the part of the servers. From measurements, the Lawrence Berkeley report estimates an average of 7.9 kW for a server with eight H100 GPUs in training at full computational load [LBNL 2024, US data center energy report, Accelerated Server Operational Parameters], which leads to 22 MW as well if the same assumptions are made for the network and the building.Two estimates of the average power \| Olmo 3: 1.35 kW for each GPU × 16,384 = 22 MW \| Lawrence Berkeley: 2,048 × 7.9 kW × 1.14 × 1.2 = 22 MW
+For 16,384 GPUs this rate gives the 22 MW of the table. An independent source supports the part of the servers. From measurements, the Lawrence Berkeley report estimates an average of 7.9 kW for a server with eight H100 GPUs in training at full computational load [LBNL 2024, US data center energy report, Accelerated Server Operational Parameters], which leads to 22 MW as well if the same assumptions are made for the network and the building.
 
-At the same rate, the final run of the running example consumes 53 GWh. With 8.34 cents for each kWh [Epoch AI, data centre cost, Learn more about this graph], an average of industrial prices in the United States in 2024, this energy costs \$4.4 million. This is about 6% of the rent assumed in §4, or 11 cents of each \$2.Energy of the final run \| Measured: 1,422,705 kWh ÷ 1,050,287 GPU-hours = 1.35 kWh for each GPU-hour \| Average power: 1.35 kW × 16,384 = 22 MW \| 39.0M GPU-hours × 1.35 kWh = 53 GWh \| × 8.34 cents = \$4.4 million, or 5.6% of \$78 million \| For one GPU-hour: 11 cents
+> **Calculation.** Two estimates of the average power: Olmo 3: 1.35 kW for each GPU × 16,384 = 22 MW; Lawrence Berkeley: 2,048 × 7.9 kW × 1.14 × 1.2 = 22 MW
 
-Energy is a small part of the cost of a run on current accelerators. The hardware is the larger part, so idle servers are expensive even when they draw little power.
+At the same rate, the final run of the running example consumes 53 GWh. With 8.34 cents for each kWh [Epoch AI, data centre cost, Learn more about this graph], an average of industrial prices in the United States in 2024, this energy costs \$4.4 million. This is about 6% of the rent assumed in §4, or 11 cents of each \$2.
+
+> **Calculation.** Energy of the final run: Measured: 1,422,705 kWh ÷ 1,050,287 GPU-hours = 1.35 kWh for each GPU-hour; Average power: 1.35 kW × 16,384 = 22 MW; 39.0M GPU-hours × 1.35 kWh = 53 GWh; × 8.34 cents = \$4.4 million, or 5.6% of \$78 million; For one GPU-hour: 11 cents
+
+**To remember.** Energy is a small part of the cost of a run on current accelerators. The hardware is the larger part, so idle servers are expensive even when they draw little power.
 
 ### Sites and lead times
 
-The largest known site in December 2026 has an estimated IT power of 1,246 MW [Epoch AI, data centre database, ¶7], about 50 times that of the running example.The run and the largest site \| 1,246 MW ÷ 24 MW = 52 For the time until a site is available, Epoch AI gives rough estimates by a laboratory’s investment in compute (Epoch AI, lead times).
+The largest known site in December 2026 has an estimated IT power of 1,246 MW [Epoch AI, data centre database, ¶7], about 50 times that of the running example. For the time until a site is available, Epoch AI gives rough estimates by a laboratory’s investment in compute (Epoch AI, lead times).
+
+> **Calculation.** The run and the largest site: 1,246 MW ÷ 24 MW = 52
 
 | What has to be done                             | Investment in compute                                                                                                                          |         Lead time |
 |:------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------|------------------:|
@@ -287,7 +318,7 @@ The connection to the electricity grid can take even longer. According to the In
 
 The operator of the site needs three values from the plan: the peak power, the energy, and the speed at which the load can change (see Lecture 5.1 §5).
 
-The larger the cluster, the earlier it has to be arranged. For the largest ones, the power connection and the building determine the schedule, and not the purchase of the chips.
+**To remember.** The larger the cluster, the earlier it has to be arranged. For the largest ones, the power connection and the building determine the schedule, and not the purchase of the chips.
 
 Average and peak values of the PUE
 
@@ -299,7 +330,7 @@ For GB200 systems, Epoch AI estimates that a server draws 1.53 times the power o
 
 The sudden change of the load has been observed directly. The International Energy Agency cites a block used for training whose load increased from 6 to 30 MW in 0.25 seconds [IEA 2026, Energy and AI, AI is changing data centre load profiles and making electricity storage an essential tool].
 
-Use a peak value for the design of a site, and an average value for its energy.
+**To remember.** Use a peak value for the design of a site, and an average value for its energy.
 
 ## 4. Procurement of compute
 
@@ -322,7 +353,7 @@ Accelerators can be rented by the hour, reserved for a period, or owned. These f
 
 In a synchronous training job all servers wait for one another at every step, so the job needs all of them at the same time. On-demand capacity cannot be relied on for this. SemiAnalysis, a firm that analyses the market and also arranges rentals, reported that in early 2026 on-demand capacity was sold out for all types of GPU [The Great GPU Shortage – Rental Capacity – Launching our H10, ¶5].
 
-A run on thousands of accelerators requires servers that are reserved, committed, or owned.
+**To remember.** A run on thousands of accelerators requires servers that are reserved, committed, or owned.
 
 ### Size and terms of public blocks
 
@@ -338,27 +369,35 @@ Some providers sell blocks from a public price list. A planner first establishes
 
 The terms are taken from the documentation of the two providers (Amazon, how Capacity Blocks work) (Amazon, Capacity Blocks guide) (Amazon, extending Capacity Blocks) (Google Cloud, calendar mode) (Google Cloud, future reservations). In both products the buyer bears the risk of a delay. The block does not wait for a late run, and a slow run may not receive an extension.
 
-In Amazon’s offer, 2,048 GPUs for 182 days are 8.9M GPU-hours.Largest public block of H100s \| 2,048 GPUs × 182 days × 24 h = 8.9M GPU-hours
+In Amazon’s offer, 2,048 GPUs for 182 days are 8.9M GPU-hours.
 
-**A run that is small enough.** DeepSeek-V3 has 37 billion active parameters and was trained on 14.8 trillion tokens [DeepSeek-AI et al. 2024b, Section 6 Conclusion, Limitations, and Future Directions]. With the planning value of 0.20 for a mixture of experts, the final run requires 5.08M GPU-hours, or 103 days on 2,048 GPUs. The real run used 2.788M GPU-hours [DeepSeek-AI et al. 2024b, Section 1 Introduction], or 57 days on as many GPUs.Hours and days of DeepSeek-V3 \| 6 × 37 billion active parameters × 14.8 trillion tokens = 3.29 × 10²⁴ operations \| ÷ (989 TFLOP/s × 0.20 × 3,600 s) = 4.61M GPU-hours \| × 1.1 for later stages = 5.08M \| ÷ (2,048 GPUs × 24 h) = 103 days \| Real run: 2.788M ÷ (2,048 × 24 h) = 57 days The plan is longer mainly because the share of 0.20 is cautious.
+> **Calculation.** Largest public block of H100s: 2,048 GPUs × 182 days × 24 h = 8.9M GPU-hours
+
+**A run that is small enough.** DeepSeek-V3 has 37 billion active parameters and was trained on 14.8 trillion tokens [DeepSeek-AI et al. 2024b, Section 6 Conclusion, Limitations, and Future Directions]. With the planning value of 0.20 for a mixture of experts, the final run requires 5.08M GPU-hours, or 103 days on 2,048 GPUs. The real run used 2.788M GPU-hours [DeepSeek-AI et al. 2024b, Section 1 Introduction], or 57 days on as many GPUs. The plan is longer mainly because the share of 0.20 is cautious.
+
+> **Calculation.** Hours and days of DeepSeek-V3: 6 × 37 billion active parameters × 14.8 trillion tokens = 3.29 × 10²⁴ operations; ÷ (989 TFLOP/s × 0.20 × 3,600 s) = 4.61M GPU-hours; × 1.1 for later stages = 5.08M; ÷ (2,048 GPUs × 24 h) = 103 days; Real run: 2.788M ÷ (2,048 × 24 h) = 57 days
 
 The run would need all four blocks on the same dates, in a region that offers this size, and one fast network between them. Amazon promises that servers stand close together [Amazon, Capacity Blocks guide, Capacity Blocks for ML] within a block, and its page does not state whether this holds between blocks.
 
 **A run that is too large.** The 39.0M GPU-hours of the running example are more than four times what the offer allows. This run requires a private contract or owned servers. According to SemiAnalysis, most of the rental market runs on contracts of six months or longer [The Great GPU Shortage – Rental Capacity – Launching our H10, Introducing the SemiAnalysis 1Y H100 contract price index], and in 2026 most large specialised GPU clouds prefer at least a year [The Great GPU Shortage – Rental Capacity – Launching our H10, Introducing the SemiAnalysis 1Y H100 contract price index]. Contracts from three months upward [The Great GPU Shortage – Rental Capacity – Launching our H10, GPU Rental Market Structure Today] also exist, but a block of 16,384 GPUs for so short a time may be hard to obtain.
 
-Compare the hours of the run with the largest public block. A run that exceeds it requires a private contract, which will probably last longer than the run.
+**To remember.** Compare the hours of the run with the largest public block. A run that exceeds it requires a private contract, which will probably last longer than the run.
 
 ### Price of an accelerator-hour
 
-The cost of a run is its hours multiplied by a price. **This lecture assumes \$2 for an hour of an H100-class GPU.** The value stands for a contract of about a year. It is supported by a survey of SemiAnalysis, in which such a contract cost \$1.70 per hour at the low point in October 2025 and \$2.35 in March 2026 [The Great GPU Shortage – Rental Capacity – Launching our H10, ¶4]. The firm is not a neutral source here, because it takes part in such deals [The Great GPU Shortage – Rental Capacity – Launching our H10, ¶8]. We found no survey after March 2026, and the price was rising at that time, so \$2 may be too low for a contract signed today. At \$2.35 the running example would cost \$92 million.The plan at the last surveyed price \| 39.0M GPU-hours × \$2.35 = \$92 million As a range we take the one that Epoch AI assumes for a similar chip in 2024 and 2025, \$1.50 to \$3.00 [Epoch AI, R&D and training compute, Breaking down MiniMax and Z.ai’s compute spending].
+The cost of a run is its hours multiplied by a price. **This lecture assumes \$2 for an hour of an H100-class GPU.** The value stands for a contract of about a year. It is supported by a survey of SemiAnalysis, in which such a contract cost \$1.70 per hour at the low point in October 2025 and \$2.35 in March 2026 [The Great GPU Shortage – Rental Capacity – Launching our H10, ¶4]. The firm is not a neutral source here, because it takes part in such deals [The Great GPU Shortage – Rental Capacity – Launching our H10, ¶8]. We found no survey after March 2026, and the price was rising at that time, so \$2 may be too low for a contract signed today. At \$2.35 the running example would cost \$92 million. As a range we take the one that Epoch AI assumes for a similar chip in 2024 and 2025, \$1.50 to \$3.00 [Epoch AI, R&D and training compute, Breaking down MiniMax and Z.ai’s compute spending].
+
+> **Calculation.** The plan at the last surveyed price: 39.0M GPU-hours × \$2.35 = \$92 million
 
 Public list prices can be much higher. Amazon listed the H100 in its blocks at \$5.970 per hour [Amazon, Capacity Blocks prices, P5 Pricing] on 23 December 2026, the same in every region of the list. Two reasons are likely: the price applies to short periods, and large customers negotiate. Cottier et al., in a study of the cost of training, asked cloud providers for a few offers and found that actual prices can be substantially lower than the listed ones [Cottier et al. 2024, A.5 Cloud price selection].
 
 We have no source for what a rent usually includes. To our knowledge, it covers the server, its network, the electricity, and the operation of the building. Storage for the data and the checkpoints, the transfer of data, and support can be charged separately. An offer has to state this, because two prices are comparable only if they include the same items.
 
-At \$2, the 39.0M GPU-hours of the running example cost \$78 million.Cost at the assumed price \| 39.0M GPU-hours × \$2 = \$78 million
+At \$2, the 39.0M GPU-hours of the running example cost \$78 million.
 
-Use \$2, with a range from \$1.50 to \$3.00, for a first estimate of a long contract for H100-class GPUs. Replace it by a written offer with a date and a list of what is included before you decide.
+> **Calculation.** Cost at the assumed price: 39.0M GPU-hours × \$2 = \$78 million
+
+**To remember.** Use \$2, with a range from \$1.50 to \$3.00, for a first estimate of a long contract for H100-class GPUs. Replace it by a written offer with a date and a list of what is included before you decide.
 
 Public prices in December 2026
 
@@ -375,17 +414,21 @@ The table lists the public prices that we hold with a date. All of them change, 
 
 The sources are the price lists of Amazon and Google, the post, and the survey (Amazon, Capacity Blocks prices) (Google Cloud, TPU prices) (torch.compile and CUDA Graphs for LLM Inference: Production) (The Great GPU Shortage – Rental Capacity – Launching our H10). The lowest on-demand price in the table is about a fifth above the highest contract price, and it says nothing about whether thousands of GPUs with a common network could be had at this price.
 
-Read a price together with its date, the duration of the contract, the number of servers on offer, and the items that it includes.
+**To remember.** Read a price together with its date, the duration of the contract, the number of servers on offer, and the items that it includes.
 
 Comparison of two chips by the price of the same work
 
 A newer chip costs more for each hour and performs more work in it, so hourly prices of different chips cannot be compared directly. The price of the same work can. It is proportional to the hourly price divided by the delivered rate, that is, by the peak rate multiplied by the delivered share.
 
-As an example, take the two list prices of one provider in the box above, \$5.970 for the H100 and \$10.582 for the GB200. The peak rates are 989 and 2,500 TFLOP/s, and for a mixture of experts §1 plans with a share of 0.20 on either chip. One delivered TFLOP/s for an hour then costs \$0.030 on the H100 and \$0.021 on the GB200, about 30% less.Price of the same work \| H100: \$5.970 ÷ (989 × 0.20) = \$0.0302 \| GB200: \$10.582 ÷ (2,500 × 0.20) = \$0.0212 \| 0.0212 ÷ 0.0302 = 0.70, so 30% less \| Equal at a GB200 share of 10.582 ÷ (2,500 × 0.0302) = 0.14
+As an example, take the two list prices of one provider in the box above, \$5.970 for the H100 and \$10.582 for the GB200. The peak rates are 989 and 2,500 TFLOP/s, and for a mixture of experts §1 plans with a share of 0.20 on either chip. One delivered TFLOP/s for an hour then costs \$0.030 on the H100 and \$0.021 on the GB200, about 30% less.
 
-The result depends on the two shares. If the H100 keeps its 0.20, the advantage disappears when the GB200 delivers only 0.14. In §1, two runs on chips of the GB200’s generation, Beam and LLaDA MoE v2, delivered 0.13. It also depends on the offer. In the same list the B200, a chip of the same generation with a peak of 2,250 TFLOP/s, costs \$14.208 [Amazon, Capacity Blocks prices, P6-B200 Pricing]. At a share of 0.20, its work is about 5% more expensive than that of the H100.The B200 in the same comparison \| \$14.208 ÷ (2,250 × 0.20) = \$0.0316 \| 0.0316 ÷ 0.0302 = 1.05 Lecture 1.6 §6 treats the same comparison with the cost of a port.
+> **Calculation.** Price of the same work: H100: \$5.970 ÷ (989 × 0.20) = \$0.0302; GB200: \$10.582 ÷ (2,500 × 0.20) = \$0.0212; 0.0212 ÷ 0.0302 = 0.70, so 30% less; Equal at a GB200 share of 10.582 ÷ (2,500 × 0.0302) = 0.14
 
-Compare chips by the price of the same work, and measure the delivered share of the team’s own model first.
+The result depends on the two shares. If the H100 keeps its 0.20, the advantage disappears when the GB200 delivers only 0.14. In §1, two runs on chips of the GB200’s generation, Beam and LLaDA MoE v2, delivered 0.13. It also depends on the offer. In the same list the B200, a chip of the same generation with a peak of 2,250 TFLOP/s, costs \$14.208 [Amazon, Capacity Blocks prices, P6-B200 Pricing]. At a share of 0.20, its work is about 5% more expensive than that of the H100. Lecture 1.6 §6 treats the same comparison with the cost of a port.
+
+> **Calculation.** The B200 in the same comparison: \$14.208 ÷ (2,250 × 0.20) = \$0.0316; 0.0316 ÷ 0.0302 = 1.05
+
+**To remember.** Compare chips by the price of the same work, and measure the delivered share of the team’s own model first.
 
 ### Commitment for a year or longer
 
@@ -395,15 +438,19 @@ $$
 \text{share of the term that is used} \;>\; \frac{\text{price of the commitment}}{\text{price of the alternative}} .
 $$
 
-If the 16,384 GPUs can be obtained only for a full year, the contract costs \$287 million at \$2 for an hour. The run uses 99 of the 365 days, or 27%. Without other work, each used hour would cost \$7.35 in place of \$2.A full year for one run \| 16,384 GPUs × 365 days × 24 h × \$2 = \$287 million \| 99 ÷ 365 days = 27% \| \$287 million ÷ 39.0M used GPU-hours = \$7.35
+If the 16,384 GPUs can be obtained only for a full year, the contract costs \$287 million at \$2 for an hour. The run uses 99 of the 365 days, or 27%. Without other work, each used hour would cost \$7.35 in place of \$2.
 
-Compare a commitment with the alternative that the team could really obtain. For a run of a few months, a contract of a year is reasonable only if further runs, experiments, or serving fill much of the remaining time.
+> **Calculation.** A full year for one run: 16,384 GPUs × 365 days × 24 h × \$2 = \$287 million; 99 ÷ 365 days = 27%; \$287 million ÷ 39.0M used GPU-hours = \$7.35
+
+**To remember.** Compare a commitment with the alternative that the team could really obtain. For a run of a few months, a contract of a year is reasonable only if further runs, experiments, or serving fill much of the remaining time.
 
 An example from a price list
 
-In December 2026, Google listed one of its TPUs, called Ironwood, in its Iowa region at \$12.00 per chip-hour on demand, \$8.40 in calendar mode, \$8.40 with a one-year commitment, and \$5.40 with a three-year commitment [Google Cloud, TPU prices, t1]. Against on-demand use, the one-year commitment requires a share of 0.70, and the three-year one 0.45. But on-demand servers may not be available for a large run. A series of blocks at \$8.40 is the more realistic alternative. Against these the one-year commitment saves nothing, and the three-year one requires 0.64 of its term, or about 23 of 36 months.Share of the term that must be used \| One year against on demand: 8.40 ÷ 12.00 = 0.70 \| Three years against on demand: 5.40 ÷ 12.00 = 0.45 \| Three years against blocks: 5.40 ÷ 8.40 = 0.64, × 36 months = 23 months
+In December 2026, Google listed one of its TPUs, called Ironwood, in its Iowa region at \$12.00 per chip-hour on demand, \$8.40 in calendar mode, \$8.40 with a one-year commitment, and \$5.40 with a three-year commitment [Google Cloud, TPU prices, t1]. Against on-demand use, the one-year commitment requires a share of 0.70, and the three-year one 0.45. But on-demand servers may not be available for a large run. A series of blocks at \$8.40 is the more realistic alternative. Against these the one-year commitment saves nothing, and the three-year one requires 0.64 of its term, or about 23 of 36 months.
 
-The same commitment can look cheap or expensive, depending on the alternative with which it is compared.
+> **Calculation.** Share of the term that must be used: One year against on demand: 8.40 ÷ 12.00 = 0.70; Three years against on demand: 5.40 ÷ 12.00 = 0.45; Three years against blocks: 5.40 ÷ 8.40 = 0.64, × 36 months = 23 months
+
+**To remember.** The same commitment can look cheap or expensive, depending on the alternative with which it is compared.
 
 ### Late start and length of the block
 
@@ -411,7 +458,9 @@ Where the dates can be chosen, as in a public block or a negotiated contract, tw
 
 **Late start.** Servers that wait for the run cost their full price. The direct loss is the number of GPUs × 24 hours × the price × the days of the delay.
 
-For the running example, one idle day costs \$0.79 million.One idle day \| 16,384 GPUs × 24 h × \$2 = \$0.79 million The loss is smaller if other work that was needed anyway can use the waiting servers (see Lecture 5.5 §4).
+For the running example, one idle day costs \$0.79 million. The loss is smaller if other work that was needed anyway can use the waiting servers (see Lecture 5.5 §4).
+
+> **Calculation.** One idle day: 16,384 GPUs × 24 h × \$2 = \$0.79 million
 
 **Length.** If the block ends too early, the remaining days have to be bought at the last moment, usually at a higher price. A longer block reduces this risk but costs more in any case. The best length follows from the question whether one more day should be added. The additional day always costs the reserved price. If the run is still going on that day, it saves the late price. Adding days is therefore worthwhile until the probability that the run is still going has fallen to the ratio of the two prices:
 
@@ -430,13 +479,17 @@ This is known as the *newsvendor rule*. The probability refers to the time from 
 | 147 days |              23% |                              \$119.4M |                                 **\$125.1M** |
 | 182 days |               0% |                              \$143.1M |                                     \$143.1M |
 
-If late days cost double, the ratio of the prices is 0.5, and the best block is the one whose probability is nearest to 50%, 126 days.One row of the table \| Block: 126 days × \$0.786 million = \$99.1 million \| Days beyond the block, on average: 10.2 \| At double price: 10.2 × 2 × \$0.786 million = \$16.0 million \| Together: \$115.1 million \| The other rows follow in the same way, for whole weeks and from unrounded durations If they cost five times as much, the ratio is 0.2, and the best block has 147 days. A block of 98 days, about the central estimate, is too short in both cases, because it leaves no time for a late start or for a run that is slower than planned.
+If late days cost double, the ratio of the prices is 0.5, and the best block is the one whose probability is nearest to 50%, 126 days. If they cost five times as much, the ratio is 0.2, and the best block has 147 days. A block of 98 days, about the central estimate, is too short in both cases, because it leaves no time for a late start or for a run that is slower than planned.
+
+> **Calculation.** One row of the table: Block: 126 days × \$0.786 million = \$99.1 million; Days beyond the block, on average: 10.2; At double price: 10.2 × 2 × \$0.786 million = \$16.0 million; Together: \$115.1 million; The other rows follow in the same way, for whole weeks and from unrounded durations
 
 **Figure 1.** The probability that the run is still going, for each day after the start of the block. It falls from 100% to zero between day 74 and day 179. If late days cost twice the reserved price, the best block ends where the probability has fallen to one half, after about 127 days, and not after the 99 days of the central estimate. *Try:* raise the price of late days to five times the reserved price, and the best length grows to about 149 days. *Simplified:* the durations are assumed, single days can be booked, and late servers are always available at the stated price.
 
-Figure 1 shows the rule for single days. The last row of the table stands for a contract of six months. If this is the shortest on offer, it covers even the longest case, and the rule is not needed. On average it costs \$28 million more than the block of 126 days. The servers are then free for about 55 days after the run, and other work in this time can recover the difference.Six months against 126 days \| \$143.1 − 115.1 million = \$28 million \| Average end of the run: day 127, from 112 days of work and 15 of delay \| 182 − 127 = 55 days The same length is right if late servers cannot be obtained at any price.
+Figure 1 shows the rule for single days. The last row of the table stands for a contract of six months. If this is the shortest on offer, it covers even the longest case, and the rule is not needed. On average it costs \$28 million more than the block of 126 days. The servers are then free for about 55 days after the run, and other work in this time can recover the difference. The same length is right if late servers cannot be obtained at any price.
 
-Where the length can be chosen, reserve more than the central estimate, and more if late capacity is expensive or uncertain.
+> **Calculation.** Six months against 126 days: \$143.1 − 115.1 million = \$28 million; Average end of the run: day 127, from 112 days of work and 15 of delay; 182 − 127 = 55 days
+
+**To remember.** Where the length can be chosen, reserve more than the central estimate, and more if late capacity is expensive or uncertain.
 
 Derivation of the rule, and its form when idle servers have other work
 
@@ -454,9 +507,11 @@ $$
 \Pr\big(X > B^\star\big) = \frac{p_{\mathrm h}-s}{p_{\mathrm e}-s} .
 $$
 
-This probability is lower than before, so the block is longer. With a reserved price of \$2, a late price of \$4, and a value of \$1 for an idle hour, the best length in the example increases from 127 to 139 days.Best length when idle hours have a value \| Without other work: chance 2 ÷ 4 = 0.50, reached at 127 days \| With other work: (2 − 1) ÷ (4 − 1) = 0.33, reached at 139 days In whole weeks, the first is the 126 of the table.
+This probability is lower than before, so the block is longer. With a reserved price of \$2, a late price of \$4, and a value of \$1 for an idle hour, the best length in the example increases from 127 to 139 days. In whole weeks, the first is the 126 of the table.
 
-Useful work for idle servers justifies a longer block.
+> **Calculation.** Best length when idle hours have a value: Without other work: chance 2 ÷ 4 = 0.50, reached at 127 days; With other work: (2 − 1) ÷ (4 − 1) = 0.33, reached at 139 days
+
+**To remember.** Useful work for idle servers justifies a longer block.
 
 ### Terms to settle in a contract
 
@@ -469,7 +524,7 @@ A private contract can distribute the risks differently from the public terms ab
 
 Before signing, the team should also measure the speed of its own software on a few servers of the same kind. This narrows the range of days, and with it the length that has to be paid for.
 
-Negotiate these terms together with the price, because each of them can change what the used hours really cost.
+**To remember.** Negotiate these terms together with the price, because each of them can change what the used hours really cost.
 
 ## 5. Owned hardware
 
@@ -483,11 +538,15 @@ The total cost of ownership includes the purchase price, the electricity, the bu
 
 Epoch AI modelled this cost for a data centre with an IT power of 1 GW, which is filled with GB200 systems and owned by a large American cloud company. The result is \$8.5 million for each MW and year [Epoch AI, data centre cost, Learn more about this graph]. The authors call it a stylised model, not an estimate for any specific facility [Epoch AI, data centre cost, Learn more about this graph].
 
-This value can be converted with the power of one GPU. A rack with 72 of them has a nominal power of 120 kW and is reported to draw 130 to 132 kW under full load [Spheron, GB200 NVL72 guide, GB200 NVL72 Power Consumption and Infrastructure Requirements], according to a marketplace for GPUs. With the other IT equipment this is between 1.9 and 2.1 kW for each GPU. One installed hour then costs between \$1.8 and \$2.0.Cost of an installed hour \| 120 kW × 1.14 ÷ 72 GPUs = 1.90 kW, × \$8,500 for each kW and year ÷ 8,760 h = \$1.84 \| 132 kW × 1.14 ÷ 72 GPUs = 2.09 kW, × \$8,500 ÷ 8,760 h = \$2.03
+This value can be converted with the power of one GPU. A rack with 72 of them has a nominal power of 120 kW and is reported to draw 130 to 132 kW under full load [Spheron, GB200 NVL72 guide, GB200 NVL72 Power Consumption and Infrastructure Requirements], according to a marketplace for GPUs. With the other IT equipment this is between 1.9 and 2.1 kW for each GPU. One installed hour then costs between \$1.8 and \$2.0.
 
-The lifetime of the servers has a large influence on this result. The same model gives \$13 billion a year for the whole site if the IT equipment is used for three years, and \$7 billion if it is used for seven [Epoch AI, data centre cost, Learn more about this graph]. For one GPU-hour this is about \$3.10 and \$1.70.Three and seven years of life, at the higher power \| \$13 billion for each GW and year: \$3.10 an hour \| \$7 billion for each GW and year: \$1.67 an hour
+> **Calculation.** Cost of an installed hour: 120 kW × 1.14 ÷ 72 GPUs = 1.90 kW, × \$8,500 for each kW and year ÷ 8,760 h = \$1.84; 132 kW × 1.14 ÷ 72 GPUs = 2.09 kW, × \$8,500 ÷ 8,760 h = \$2.03
 
-The cost of ownership depends mostly on the purchase price and the assumed lifetime. Ask for the lifetime first when you read such a cost.
+The lifetime of the servers has a large influence on this result. The same model gives \$13 billion a year for the whole site if the IT equipment is used for three years, and \$7 billion if it is used for seven [Epoch AI, data centre cost, Learn more about this graph]. For one GPU-hour this is about \$3.10 and \$1.70.
+
+> **Calculation.** Three and seven years of life, at the higher power: \$13 billion for each GW and year: \$3.10 an hour; \$7 billion for each GW and year: \$1.67 an hour
+
+**To remember.** The cost of ownership depends mostly on the purchase price and the assumed lifetime. Ask for the lifetime first when you read such a cost.
 
 ### When owning is cheaper
 
@@ -499,13 +558,17 @@ $$
 
 This is the same rule as for a commitment (§4), since a purchase is a commitment for the whole life of the server.
 
-With a cost of \$2.00, the threshold depends on the rent with which it is compared. Against Amazon’s list price of \$10.582 for a GB200 in December 2026, it is 19%. Against an assumed negotiated price of \$2.50, it is 80%.Share of hours above which owning is cheaper \| \$2.00 ÷ \$10.582 = 19% \| \$2.00 ÷ \$2.50 = 80% We found no negotiated price for a GB200, so the second threshold is only an illustration.
+With a cost of \$2.00, the threshold depends on the rent with which it is compared. Against Amazon’s list price of \$10.582 for a GB200 in December 2026, it is 19%. Against an assumed negotiated price of \$2.50, it is 80%. We found no negotiated price for a GB200, so the second threshold is only an illustration.
 
-For the H100 there is a rough estimate. The page of Epoch AI, read on 23 December 2026, compares its result with that of an earlier model, which assumed servers with H100 GPUs [Epoch AI, data centre cost, Learn more about this graph] in a site of 100 MW, and in part older costs. It gave \$10.8 million for each MW and year. With the IT power of §3, an installed hour of one H100 then costs about \$1.80, or 90% of the assumed rent of \$2.Cost of an installed hour of an H100 \| 10.2 kW ÷ 8 GPUs × 1.14 = 1.45 kW \| × \$10,800 for each kW and year ÷ 8,760 h = \$1.79 \| ÷ \$2.00 = 90% By this estimate, ownership is cheaper only if the GPUs are used for more than nine tenths of the time, or for about three quarters at the last surveyed rent of \$2.35.
+> **Calculation.** Share of hours above which owning is cheaper: \$2.00 ÷ \$10.582 = 19%; \$2.00 ÷ \$2.50 = 80%
+
+For the H100 there is a rough estimate. The page of Epoch AI, read on 23 December 2026, compares its result with that of an earlier model, which assumed servers with H100 GPUs [Epoch AI, data centre cost, Learn more about this graph] in a site of 100 MW, and in part older costs. It gave \$10.8 million for each MW and year. With the IT power of §3, an installed hour of one H100 then costs about \$1.80, or 90% of the assumed rent of \$2. By this estimate, ownership is cheaper only if the GPUs are used for more than nine tenths of the time, or for about three quarters at the last surveyed rent of \$2.35.
+
+> **Calculation.** Cost of an installed hour of an H100: 10.2 kW ÷ 8 GPUs × 1.14 = 1.45 kW; × \$10,800 for each kW and year ÷ 8,760 h = \$1.79; ÷ \$2.00 = 90%
 
 Three further considerations favour renting. The modelled owner is a very large company, and a small buyer probably pays more. An owner needs a site with sufficient power (§3), and bears the risk that the servers lose their value faster than expected. In favour of owning, the servers are available even in a period of shortage.
 
-Owning is reasonable for an organisation whose servers are busy most of the time for several years. Compare its cost with a rent that you could really obtain, and not with a list price.
+**To remember.** Owning is reasonable for an organisation whose servers are busy most of the time for several years. Compare its cost with a rent that you could really obtain, and not with a list price.
 
 From a purchase price to a yearly cost
 
@@ -515,13 +578,15 @@ $$
 \frac{r}{1-(1+r)^{-L}} .
 $$
 
-At 8%, an interest chosen as an example, the factor is 0.39 for three years, 0.25 for five, and 0.19 for seven.Yearly payment for each dollar of the price, at 8% interest \| Three years: 0.39 \| Five years: 0.25 \| Seven years: 0.19 \| Five years at 7%: 0.24 Without interest it would be one divided by the years. The model of Epoch AI uses 0.24 for servers and network and 0.13 for the building [Epoch AI, data centre cost, Learn more about this graph], so interest must not be added to its result again. A factor of 0.24 corresponds to about five years at 7%.
+At 8%, an interest chosen as an example, the factor is 0.39 for three years, 0.25 for five, and 0.19 for seven. Without interest it would be one divided by the years. The model of Epoch AI uses 0.24 for servers and network and 0.13 for the building [Epoch AI, data centre cost, Learn more about this graph], so interest must not be added to its result again. A factor of 0.24 corresponds to about five years at 7%.
+
+> **Calculation.** Yearly payment for each dollar of the price, at 8% interest: Three years: 0.39; Five years: 0.25; Seven years: 0.19; Five years at 7%: 0.24
 
 Some published costs leave the interest out. The study by Cottier et al. states that it does not account for financing [Cottier et al. 2024, A.1 Hardware acquisition cost].
 
 SemiAnalysis used \$2.21 for a GPU-hour of the same system [SemiAnalysis 2026, InferenceX GB200 NVL72 vs B200, The Numbers] in May 2026. This is only a weak confirmation, because Epoch AI takes its costs of servers and network from SemiAnalysis [Epoch AI, data centre cost, Learn more about this graph].
 
-Check whether a cost of ownership contains the interest and which lifetime it assumes.
+**To remember.** Check whether a cost of ownership contains the interest and which lifetime it assumes.
 
 ## 6. The whole plan and its range
 
@@ -544,15 +609,19 @@ The steps of the previous sections are now combined into a plan that also states
 
 Most of the rows depend on the delivered share, which should therefore be measured before a contract is signed.
 
-Write the plan as one table with a central value, a range, and the assumption behind each range.
+**To remember.** Write the plan as one table with a central value, a range, and the assumption behind each range.
 
 ### The range of the cost
 
 If the price is 50% higher than assumed, the cost is 50% higher as well. The question is what happens if several inputs deviate at the same time.
 
-**All inputs at one end.** With a delivered share of 0.20, a price of \$3.00, and a factor of 1.25 for the later stages, the cost is 2.6 times the central value, or \$200 million. With all three at their favourable ends, it is \$42 million.All inputs at one end \| Expensive: 1.5 × 1.5 × 1.14 = 2.6 times \$78 million = \$200 million \| Cheap: 0.75 × 0.75 × 0.95 = 0.54 times \$78 million = \$42 million
+**All inputs at one end.** With a delivered share of 0.20, a price of \$3.00, and a factor of 1.25 for the later stages, the cost is 2.6 times the central value, or \$200 million. With all three at their favourable ends, it is \$42 million.
 
-**Independent errors.** If the errors have nothing to do with one another, they partly cancel. A usual rule then applies: write each deviation as a factor, here 1.5, 1.5, and 1.14, add the squares of their logarithms, and take the root. The result corresponds to a factor of 1.8, larger than each single one but smaller than their product of 2.6. In this way the range extends from \$52 million to \$141 million.Range of the cost \| Upper end, independent: √(2 × ln² 1.5 + ln² 1.14) = 0.59, and e^0.59 = 1.8 \| Lower end, independent: e^−0.41 = 0.66 \| \$78 million × 0.66 = \$52 million, and × 1.80 = \$141 million
+> **Calculation.** All inputs at one end: Expensive: 1.5 × 1.5 × 1.14 = 2.6 times \$78 million = \$200 million; Cheap: 0.75 × 0.75 × 0.95 = 0.54 times \$78 million = \$42 million
+
+**Independent errors.** If the errors have nothing to do with one another, they partly cancel. A usual rule then applies: write each deviation as a factor, here 1.5, 1.5, and 1.14, add the squares of their logarithms, and take the root. The result corresponds to a factor of 1.8, larger than each single one but smaller than their product of 2.6. In this way the range extends from \$52 million to \$141 million.
+
+> **Calculation.** Range of the cost: Upper end, independent: √(2 × ln² 1.5 + ln² 1.14) = 0.59, and e^0.59 = 1.8; Lower end, independent: e^−0.41 = 0.66; \$78 million × 0.66 = \$52 million, and × 1.80 = \$141 million
 
 This lecture states the second range, but it rests on an optimistic assumption, and a cost outside it is possible. A shortage of GPUs, for example, can raise the price and at the same time force a team to use hardware that it does not know, which lowers the delivered share. The ranges also carry no probability, since they are derived from a few runs and from assumptions of others.
 
@@ -560,7 +629,7 @@ This lecture states the second range, but it rests on an optimistic assumption, 
 
 Figure 2 allows the same comparison for other runs. For DeepSeek-V3 the plan gives \$10.2 million, almost twice the \$5.576 million of its report. The published value lies within the range from \$5.4 to \$17.0 million. This is no independent test, because the run itself determines the upper end of the assumed share, and both calculations use the same assumed price.
 
-State the cost as a range. For the running example, the upper end is almost three times the lower one even if the errors are independent.
+**To remember.** State the cost as a range. For the running example, the upper end is almost three times the lower one even if the errors are independent.
 
 ### What comes on top of the final run
 
@@ -573,26 +642,34 @@ The range above concerns only one final run. Decisions about the scope can chang
 | Pretraining with reinforcement learning as extensive as Beam’s | \$227 million | up to 2.2 times the pretraining, one case (§1)             |
 | All development, at the ratio of Olmo 3                        | \$438 million | 5.6 times the final runs, one project (see Lecture 0.1 §2) |
 
-The three lower rows are not forecasts. Each transfers a single case to the running example.Extensive reinforcement learning \| 35.5M GPU-hours × (1 + 2.2) = 113.6M \| × \$2 = \$227 millionDevelopment at the ratio of Olmo 3 \| 8.34M ÷ 1.49M GPU-hours = 5.6 \| \$78 million × 5.6 = \$438 million \| Size of the final runs: 30.84M ÷ 1.217M GPU-hours = 25
+The three lower rows are not forecasts. Each transfers a single case to the running example.
+
+> **Calculation.** Extensive reinforcement learning: 35.5M GPU-hours × (1 + 2.2) = 113.6M; × \$2 = \$227 million
+
+> **Calculation.** Development at the ratio of Olmo 3: 8.34M ÷ 1.49M GPU-hours = 5.6; \$78 million × 5.6 = \$438 million; Size of the final runs: 30.84M ÷ 1.217M GPU-hours = 25
 
 The last ratio in particular is doubtful at this size, because Olmo 3 32B required about 25 times fewer GPU-hours than Llama 3 405B. For the smaller model SmolLM3 the ratio was only 1.6 (see Lecture 0.1 §2). A budget for experiments is better derived from a list of the planned runs, with a reserve for failures and repetitions (see Lecture 3.0 §7). Salaries, data, and serving are further items, which this lecture does not estimate.
 
-State what a plan includes. The scope can change the total by more than the delivered share or the price.
+**To remember.** State what a plan includes. The scope can change the total by more than the delivered share or the price.
 
 ### Following the plan during the run
 
 A plan is also the reference with which the run is compared. The GPU-hours pass in any case, whereas the number of trained tokens shows the progress.
 
-After four weeks, the 16,384 GPUs have used 11.0M GPU-hours, or 31% of the planned pretraining. At the planned share, the run would have processed 4.8 trillion tokens. Suppose that it has processed only 3.9 trillion. It has then delivered a share of 0.24 in place of 0.30, and at this rate the pretraining takes 112 days in place of 90.The plan after four weeks \| 16,384 GPUs × 28 days × 24 h = 11.0M GPU-hours \| 11.0M ÷ 35.5M = 31% of the pretraining \| 31% × 15.6 trillion = 4.8 trillion tokens \| Observed: 0.30 × 3.9 ÷ 4.84 = 0.24 \| Pretraining: 90 days × 0.30 ÷ 0.242 = 112 days With the later stages, the run then takes about 123 days, which almost exhausts a block of 126 days.
+After four weeks, the 16,384 GPUs have used 11.0M GPU-hours, or 31% of the planned pretraining. At the planned share, the run would have processed 4.8 trillion tokens. Suppose that it has processed only 3.9 trillion. It has then delivered a share of 0.24 in place of 0.30, and at this rate the pretraining takes 112 days in place of 90. With the later stages, the run then takes about 123 days, which almost exhausts a block of 126 days.
+
+> **Calculation.** The plan after four weeks: 16,384 GPUs × 28 days × 24 h = 11.0M GPU-hours; 11.0M ÷ 35.5M = 31% of the pretraining; 31% × 15.6 trillion = 4.8 trillion tokens; Observed: 0.30 × 3.9 ÷ 4.84 = 0.24; Pretraining: 90 days × 0.30 ÷ 0.242 = 112 days
 
 The next question is which of the two factors is too low (Background).
 
 - **The steps are slow.** The effective training time is 90% as planned, but the utilisation is 27% in place of 33%. The cause lies within the step, and a profile shows where (see Lecture 1.4 §4).
 - **Time is lost between the steps.** The utilisation is as planned, but the effective training time is only 73%. The interruptions and the restarts then have to be examined (see Lecture 5.3 §6).
 
-Both cases yield the same number of tokens, so the token count alone cannot separate them.Two explanations of the same share \| Slow steps: 0.242 ÷ 0.90 = 27% utilisation, where 0.30 ÷ 0.90 = 33% was planned \| Lost time: 0.242 ÷ 0.333 = 73% effective training time If the cause cannot be removed, four options remain: extend the reservation early, add GPUs, train on fewer tokens, with a learning-rate schedule that is adjusted in time, or shorten the later stages. Each of them is easier to arrange early, so the first comparison should take place after a few days.
+Both cases yield the same number of tokens, so the token count alone cannot separate them. If the cause cannot be removed, four options remain: extend the reservation early, add GPUs, train on fewer tokens, with a learning-rate schedule that is adjusted in time, or shorten the later stages. Each of them is easier to arrange early, so the first comparison should take place after a few days.
 
-Compare the trained tokens with the plan every week. If the run is late, separate slow steps from lost time before you decide on a remedy.
+> **Calculation.** Two explanations of the same share: Slow steps: 0.242 ÷ 0.90 = 27% utilisation, where 0.30 ÷ 0.90 = 33% was planned; Lost time: 0.242 ÷ 0.333 = 73% effective training time
+
+**To remember.** Compare the trained tokens with the plan every week. If the run is late, separate slow steps from lost time before you decide on a remedy.
 
 ## 7. Published costs and their scope
 
@@ -611,7 +688,7 @@ The word “cost” can refer to at least four quantities.
 
 Cottier et al. estimated for GPT-4 that its hardware cost \$800 million to acquire, whereas the final run used up \$40 million of hardware and energy [Cottier et al. 2024, Section 3.3 Hardware acquisition costs are one to two orders of magnitude higher than amo…]. The two differ by a factor of 20, and both describe the same training.
 
-Ask of every published cost: what is counted, at which price for an hour, was this price paid or assumed, and who made the estimate?
+**To remember.** Ask of every published cost: what is counted, at which price for an hour, was this price paid or assumed, and who made the estimate?
 
 ### Statements and estimates compared
 
@@ -629,11 +706,13 @@ The table contains seven statements with their scope. “Developer” means that
 
 The amounts come from the study by Cottier et al., the reports on the two models, Epoch AI, and SemiAnalysis (Cottier et al. 2024) (DeepSeek-AI et al. 2024b) (Olmo Team 2025 (Olmo 3)) (Epoch AI, R&D and training compute) (SemiAnalysis 2025, DeepSeek). The developer’s amount for BLOOM goes back to a public grant. All others are calculated with an assumed or estimated price. For the servers of DeepSeek, the open part of the article does not show how their number was found.
 
-Compare only amounts with the same scope and the same kind of price. Otherwise compare the GPU-hours, if they are published.
+**To remember.** Compare only amounts with the same scope and the same kind of price. Otherwise compare the GPU-hours, if they are published.
 
 ### Two statements by developers
 
-**DeepSeek-V3.** The report multiplies 2.788M GPU-hours by an assumed rent of \$2.DeepSeek’s cost statement \| 2.788M GPU-hours × \$2 = \$5.576 million \| At \$1.50 and \$3.00: \$4.2 and \$8.4 million These hours include the pretraining, the context extension, and the post-training. The next sentence of the report states that the amount excludes the costs of prior research and ablation experiments [DeepSeek-AI et al. 2024b, Section 1 Introduction]. The report does not say what the company paid for its servers, and it mentions neither staff nor the preparation of the data in this statement. The \$1.6 billion of SemiAnalysis do not contradict it, because they refer to all servers of the company.
+**DeepSeek-V3.** The report multiplies 2.788M GPU-hours by an assumed rent of \$2. These hours include the pretraining, the context extension, and the post-training. The next sentence of the report states that the amount excludes the costs of prior research and ablation experiments [DeepSeek-AI et al. 2024b, Section 1 Introduction]. The report does not say what the company paid for its servers, and it mentions neither staff nor the preparation of the data in this statement. The \$1.6 billion of SemiAnalysis do not contradict it, because they refer to all servers of the company.
+
+> **Calculation.** DeepSeek’s cost statement: 2.788M GPU-hours × \$2 = \$5.576 million; At \$1.50 and \$3.00: \$4.2 and \$8.4 million
 
 **Olmo 3.** The report gives the duration of a reserved cluster in place of the sum of its runs. It thus includes the time in which a part of the cluster was not needed, the evaluations, and the interruptions between the stages. The report adds that the recipe was developed on smaller models before [Olmo Team 2025 (Olmo 3), Section 2.4 Costs], and this development is not included. A later cost study of the same project contains the GPU-hours of all runs (Morrison et al. 2026). At the same price, three amounts result.
 
@@ -643,9 +722,11 @@ Compare only amounts with the same scope and the same kind of price. Otherwise c
 | 56 days of 1,024 reserved GPUs                 |                                                       1.4M | \$2.75 million |
 | All runs of the Olmo 3 family, two model sizes | 8.3M [Morrison et al. 2026, Section 4.3 Development costs] | \$16.7 million |
 
-Even the last amount leaves out about 4.9M GPU-hours on another type of GPU [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’] for synthetic data, which cannot be compared directly with H100 hours [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’], and all salaries.Three amounts for Olmo 3 at \$2 \| Final runs of Olmo 3 Think 32B: 1.217M GPU-hours × \$2 = \$2.4 million \| Reserved cluster: 1,024 GPUs × 56 days × 24 h × \$2 = \$2.75 million \| All runs of the family: 8.34M × \$2 = \$16.7 million
+Even the last amount leaves out about 4.9M GPU-hours on another type of GPU [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’] for synthetic data, which cannot be compared directly with H100 hours [Morrison et al. 2026, Section 4.1 Building our models, ‘Data generation’], and all salaries.
 
-Quote a developer’s amount together with its scope, the price for an hour, and what is left out.
+> **Calculation.** Three amounts for Olmo 3 at \$2: Final runs of Olmo 3 Think 32B: 1.217M GPU-hours × \$2 = \$2.4 million; Reserved cluster: 1,024 GPUs × 56 days × 24 h × \$2 = \$2.75 million; All runs of the family: 8.34M × \$2 = \$16.7 million
+
+**To remember.** Quote a developer’s amount together with its scope, the price for an hour, and what is left out.
 
 Further estimates, staff, and the spending of companies
 
@@ -658,7 +739,9 @@ Further amounts show the same differences in scope.
 | MiniMax, October 2024 to September 2025 | \$141 million [Epoch AI, R&D and training compute, Final training runs are a small fraction of R&D compute spending] | compute for all research                                                                   | documents of the listing, cited by Epoch AI  |
 | Z.ai, July 2024 to June 2025            |                                                                                                        \$216 million | the same, only fees paid to third parties [Epoch AI, R&D and training compute, Appendices] | the same                                     |
 
-The sources are the study by Cottier et al. and Epoch AI (Cottier et al. 2024) (Epoch AI, R&D and training compute).Figures behind two rows \| OPT-175B: 793.5 h × \$2,500 = \$1.98 million \| GPT-4: \$800 million ÷ \$40 million = 20 Lecture 0.1 §2 discusses the shares of final runs in the spending of three companies.
+The sources are the study by Cottier et al. and Epoch AI (Cottier et al. 2024) (Epoch AI, R&D and training compute). Lecture 0.1 §2 discusses the shares of final runs in the spending of three companies.
+
+> **Calculation.** Figures behind two rows: OPT-175B: 793.5 h × \$2,500 = \$1.98 million; GPT-4: \$800 million ÷ \$40 million = 20
 
 **Rent and amortised cost.** Over all models in the study by Cottier et al., the cost at cloud prices was twice as large on average [Cottier et al. 2024, Section 4.2 How to estimate training costs] as the amortised cost.
 
@@ -666,13 +749,13 @@ The sources are the study by Cottier et al. and Epoch AI (Cottier et al. 2024) (
 
 **Experiments.** The study multiplies the final run by a factor between 1.2 and 4 [Cottier et al. 2024, Section 2.5 Total amortized model development cost] for the whole development. This is a distribution that the authors chose from evidence on a few models up to 2022, and not a measured range. The ratio of 5.6 in Olmo 3 lies above it. In the project Apertus 1.5, 9 million GPU-hours were allocated [Apertus et al. 2026, Section 6.3 Energy Consumption] and about 2 million appear in the logged runs [Apertus et al. 2026, Section 6.3 Energy Consumption], a ratio of about 4.5. This is not the ratio of all development to the final run, because the logged runs leave out post-training and some other phases [Apertus et al. 2026, Section 6.3 Energy Consumption]. By the wording of the report, idle time and related projects are not contained in the 9 million.
 
-The spending of a company over a year and the cost of a run are different quantities. Neither can be derived from the other without knowing the share of the run.
+**To remember.** The spending of a company over a year and the cost of a run are different quantities. Neither can be derived from the other without knowing the share of the run.
 
 #### An external estimate tested (research level)
 
 An external method can be tested on a model whose cost is known at least approximately. Cottier et al. did this for two models. For BLOOM, the cost that they derived from the grant lay between their two estimates [Cottier et al. 2024, A.8 Ground truth cost comparison]. For OPT-175B the deviation was larger. Their estimate of the rent was 25% off, and that of the amortised cost 65% [Cottier et al. 2024, A.8 Ground truth cost comparison], both too low. The authors state a 90% interval from 0.3 to 4 times the estimate [Cottier et al. 2024, Table 5] for the amortised cost of a model trained on GPUs. For the \$40 million of GPT-4, this means between about \$12 million and \$160 million.
 
-External estimates of a single run can be wrong by a factor of three or four. Use them for orders of magnitude.
+**To remember.** External estimates of a single run can be wrong by a factor of three or four. Use them for orders of magnitude.
 
 ## 8. Summary
 
@@ -722,9 +805,9 @@ Answers
 
 1.  The time lost between the steps is missing: restarts, repeated work, and checkpoints. The delivered share is the utilisation multiplied by the effective training time, so it is lower than 40%, and the run requires more GPU-hours than planned (Background).
 2.  A larger job is interrupted more often, so its effective training time is lower. The same tokens then require more GPU-hours, and these determine the cost. In the example, the time falls to about a fifth and the cost increases by two thirds (§2).
-3.  The final run requires 6.5M GPU-hours, 33 days, and \$13 million. At a share of 0.20 it takes 49 days (§1, §2, §4).The run of question 3 \| 6 × 70 billion × 15 trillion = 6.3 × 10²⁴ operations \| ÷ (989 TFLOP/s × 0.30 × 3,600 s) = 5.9M, and × 1.1 = 6.5M GPU-hours \| ÷ (8,192 GPUs × 24 h) = 33 days, and × 0.30 ÷ 0.20 = 49 days \| × \$2 = \$13 million For comparison, Meta’s card gives 7.0M GPU-hours for Llama 3.1 70B with about as many tokens.
+3.  The final run requires 6.5M GPU-hours, 33 days, and \$13 million. At a share of 0.20 it takes 49 days (§1, §2, §4). [Calculation: The run of question 3: 6 × 70 billion × 15 trillion = 6.3 × 10²⁴ operations; ÷ (989 TFLOP/s × 0.30 × 3,600 s) = 5.9M, and × 1.1 = 6.5M GPU-hours; ÷ (8,192 GPUs × 24 h) = 33 days, and × 0.30 ÷ 0.20 = 49 days; × \$2 = \$13 million] For comparison, Meta’s card gives 7.0M GPU-hours for Llama 3.1 70B with about as many tokens.
 4.  The chips are rated at 8,192 × 700 W = 5.7 MW. The 1,024 servers are rated at 10.2 kW each, or 10.4 MW, and all IT equipment at 1.14 times that, or 12 MW. The facility at peak needs 1.4 times as much again, or 17 MW (§3). An idle day costs 8,192 × 24 × \$2, or about \$0.4 million (§4).
-5.  No. One third of the planned pretraining has passed, so 5.0 trillion tokens were expected. The delivered share is 0.24 in place of 0.30. With the planned utilisation, the effective training time is only 72%, so the interruptions and restarts have to be examined (§6).Ten days of the run \| 8,192 GPUs × 240 h = 1.97M GPU-hours, or 33% of 5.9M \| One third of 15 trillion = 5.0 trillion tokens \| 0.30 × 4.0 ÷ 5.0 = 0.24 \| ÷ 0.333 = 72% effective training time
+5.  No. One third of the planned pretraining has passed, so 5.0 trillion tokens were expected. The delivered share is 0.24 in place of 0.30. With the planned utilisation, the effective training time is only 72%, so the interruptions and restarts have to be examined (§6). [Calculation: Ten days of the run: 8,192 GPUs × 240 h = 1.97M GPU-hours, or 33% of 5.9M; One third of 15 trillion = 5.0 trillion tokens; 0.30 × 4.0 ÷ 5.0 = 0.24; ÷ 0.333 = 72% effective training time]
 6.  What is counted: the rent of a final run, amortised hardware, all experiments, or the purchase of servers? Which price for an hour was used, and was it paid or assumed? Who made the estimate, and for which stages (§7)?
 7.  The commitment is cheaper if more than 3.60 ÷ 6.00 = 60% of the year is used, or 7.2 months. For four months alone it is not. But first ask whether enough servers are available on demand at the same time, whether a block of four months is offered, and whether other work could fill the remaining months (§4).
 8.  The block should end where the probability that the run is still going has fallen to one third. The two weeks should not be added if the assumed durations already include a low share, since this would count the same risk twice. If they do not, the durations have to be corrected, and the rule applied again (§4).
@@ -742,7 +825,7 @@ Four limitations are most relevant to the conclusions.
 
 Statements without a coloured underline are common engineering knowledge or our own summary. This applies in particular to the contents of a rent, the terms of a contract, and the remedies for a late run.
 
-Trust the method more than the planning values, and the planning values more than the prices.
+**To remember.** Trust the method more than the planning values, and the planning values more than the prices.
 
 Table of evidence
 

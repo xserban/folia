@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f9-3-evaluation-infrastructure/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Chen et al. 2026 (OSDI), Section 3 Cross-DCCompanion Evaluation], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how the evaluation of a checkpoint becomes a decision, and how often such a decision is wrong by chance alone. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with worked numbers), or Research (the same text in this lecture). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on Lecture 9.1 (the team and its runs), Lecture 8.1 (comparing two models question by question), and Lecture 8.3 (harnesses and graders).*
+Text in square brackets, such as [Chen et al. 2026 (OSDI), Section 3 Cross-DCCompanion Evaluation], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how the evaluation of a checkpoint becomes a decision, and how often such a decision is wrong by chance alone. The lecture builds on Lecture 9.1 (the team and its runs), Lecture 8.1 (comparing two models question by question), and Lecture 8.3 (harnesses and graders).*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ At large scale two things change. An hour of delay costs far more, because thous
 
 **Outline.** §1 follows one checkpoint (Figure 1). §2 calculates both errors of its gate (Figure 2), and §3 extends the calculation to many evaluations. §4 separates the decision to stop from the decision to promote. §5 treats what no gate can see, including the contaminated score of run M. §6 estimates schedule and cost, §7 compares published systems, and §8 combines the parts into a policy.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Ask two questions of every rule that acts on a score: how often would it stop a checkpoint that is just as good, and which loss would it let through?
+**To remember.** Ask two questions of every rule that acts on a score: how often would it stop a checkpoint that is just as good, and which loss would it let through?
 
 ## Background: services, references, and gates
 
@@ -37,7 +36,7 @@ Ask two questions of every rule that acts on a score: how often would it stop a 
 
 **Two errors.** A *false alarm* stops a checkpoint whose true score is as high as that of the reference. A *missed regression* lets through a checkpoint that is worse. The probability of an alarm for a loss of a given size is the power of the gate.
 
-A lower score is an observation, and a regression is one of its possible explanations. A gate acts on the observation.
+**To remember.** A lower score is an observation, and a regression is one of its possible explanations. A gate acts on the observation.
 
 ## 1. One checkpoint through the service
 
@@ -55,7 +54,9 @@ The mark prevents a common fault. Without it, a service can read a checkpoint th
 
 ### Loaded and asked
 
-A program extracts the weights, 2 GB in a 16-bit format, and leaves the state of the optimiser behind. After three minutes in the queue a GPU is free. It loads the model and generates the answers to 1,000 questions of school mathematics in a little under two minutes.Time to answer the questions \| Assumptions: 500 tokens per answer, 5,000 tokens per second from one GPU \| 1,000 × 500 ÷ 5,000 = 100 seconds Prompt, template, temperature, and the largest length of an answer are those with which M was evaluated.
+A program extracts the weights, 2 GB in a 16-bit format, and leaves the state of the optimiser behind. After three minutes in the queue a GPU is free. It loads the model and generates the answers to 1,000 questions of school mathematics in a little under two minutes. Prompt, template, temperature, and the largest length of an answer are those with which M was evaluated.
+
+> **Calculation.** Time to answer the questions: Assumptions: 500 tokens per answer, 5,000 tokens per second from one GPU; 1,000 × 500 ÷ 5,000 = 100 seconds
 
 For a large model the same steps take longer and change their proportions, because the checkpoint consists of many parts that have to be read, merged, and divided anew for the machines of the evaluation. Lecture 0.2 §5 follows such a case at ByteDance, where one cycle took 4 hours and 16 minutes and more than half of this was data transfer.
 
@@ -71,11 +72,15 @@ Code that a model has written is executed in isolation (see Lecture 6.4 §4). Am
 
 Sandboxes also add chance. Poolside writes that agentic evaluations “contain significant noise due to infrastructure limitations” [Abadji et al. 2026, Section 6.2 Agentic Evaluations, ‘Settings’] and therefore runs each benchmark four times and reports the mean [Abadji et al. 2026, Section 6.2 Agentic Evaluations, ‘Settings’].
 
-Before a task counts, show in the configuration of the job that its known solution passes and an empty one fails.
+**To remember.** Before a task counts, show in the configuration of the job that its known solution passes and an empty one fails.
 
 ### Compared
 
-M had answered 358 questions correctly and F answers 335, a fall of 2.3 points. The service compares question by question (see Lecture 8.1 §1): 62 questions were answered correctly only by M, and 39 only by F. The standard error of the difference is 1.0 point.Checkpoint of F at step 4,000 against M \| Correct only for M: 62 questions, only for F: 39 \| Mean: (39 − 62) ÷ 1,000 = −2.3 points \| Standard error: √((101 ÷ 1,000 − 0.023²) ÷ 1,000) = 1.0 point The gate of the team was written before the run: *raise an alarm if the score is 2 points or more below that of the reference.* The fall reaches the threshold, and the checkpoint is stopped. Nine minutes have passed since it was saved, and training is about 125 steps further.From the checkpoint to the result \| Assumed minutes: 1 to find, 1 to extract the weights, 3 in the queue, 1 to load, 2 to answer, 1 to grade and compare \| Sum: 9 minutes \| Training time per step: 12 hours ÷ 10,000 = 4.3 seconds, so 9 minutes are 125 steps
+M had answered 358 questions correctly and F answers 335, a fall of 2.3 points. The service compares question by question (see Lecture 8.1 §1): 62 questions were answered correctly only by M, and 39 only by F. The standard error of the difference is 1.0 point. The gate of the team was written before the run: *raise an alarm if the score is 2 points or more below that of the reference.* The fall reaches the threshold, and the checkpoint is stopped. Nine minutes have passed since it was saved, and training is about 125 steps further.
+
+> **Calculation.** Checkpoint of F at step 4,000 against M: Correct only for M: 62 questions, only for F: 39; Mean: (39 − 62) ÷ 1,000 = −2.3 points; Standard error: √((101 ÷ 1,000 − 0.023²) ÷ 1,000) = 1.0 point
+
+> **Calculation.** From the checkpoint to the result: Assumed minutes: 1 to find, 1 to extract the weights, 3 in the queue, 1 to load, 2 to answer, 1 to grade and compare; Sum: 9 minutes; Training time per step: 12 hours ÷ 10,000 = 4.3 seconds, so 9 minutes are 125 steps
 
 ### After the alarm
 
@@ -83,16 +88,18 @@ An alarm starts an examination, and the order of its steps follows from what is 
 
 1.  **Status.** All 1,000 questions have an answer, and the number of answers without a result, 4, is as low as usual.
 2.  **Instrument.** The stored answers of an old checkpoint, graded again, receive their old score. The grader has not changed.
-3.  **Repeat.** The same checkpoint answers a second set of 4,000 questions from another source, for which the answers of M are already stored. F is 0.4 points lower than M, with a standard error of 0.5 points.The repeat with 4,000 other questions \| Correct only for M: 208 questions, only for F: 192 \| Mean: (192 − 208) ÷ 4,000 = −0.4 points \| Standard error: √((400 ÷ 4,000 − 0.004²) ÷ 4,000) = 0.5 points The loss of 2.3 points does not appear again, and the alarm is withdrawn. A loss of up to about 1.2 points (0.4 + 1.64 × 0.5) remains possible.
+3.  **Repeat.** The same checkpoint answers a second set of 4,000 questions from another source, for which the answers of M are already stored. F is 0.4 points lower than M, with a standard error of 0.5 points. [Calculation: The repeat with 4,000 other questions: Correct only for M: 208 questions, only for F: 192; Mean: (192 − 208) ÷ 4,000 = −0.4 points; Standard error: √((400 ÷ 4,000 − 0.004²) ÷ 4,000) = 0.5 points] The loss of 2.3 points does not appear again, and the alarm is withdrawn. A loss of up to about 1.2 points (0.4 + 1.64 × 0.5) remains possible.
 4.  **Reading.** A member of the team reads the 62 lost questions. Nineteen of them belong to the 40 questions that a colleague had found in file 31 on day 15. These 40 are 4% of the questions and 31% of the losses.
 
-The last step explains the alarm. M had read the solutions of the 40 questions in its training data and answered 38 of them correctly. F has trained for 4,000 steps on other data and answers 20 of them (19 lost and one gained), presumably because it has forgotten part of what M had memorised. These questions account for 18 of the 23 right answers that are missing. Without them the fall would have stayed far below the threshold. On the remaining 960 questions, F has 315 right answers and M 320, a difference of 0.5 points with a standard error of 0.9.The comparison without the 40 questions \| Correct only for M: 62 − 19 = 43, only for F: 39 − 1 = 38 \| Mean: (38 − 43) ÷ 960 = −0.5 points \| Standard error: √((81 ÷ 960 − 0.005²) ÷ 960) = 0.9 points The reference was inflated, and a loss of ability is not shown.
+The last step explains the alarm. M had read the solutions of the 40 questions in its training data and answered 38 of them correctly. F has trained for 4,000 steps on other data and answers 20 of them (19 lost and one gained), presumably because it has forgotten part of what M had memorised. These questions account for 18 of the 23 right answers that are missing. Without them the fall would have stayed far below the threshold. On the remaining 960 questions, F has 315 right answers and M 320, a difference of 0.5 points with a standard error of 0.9. The reference was inflated, and a loss of ability is not shown.
+
+> **Calculation.** The comparison without the 40 questions: Correct only for M: 62 − 19 = 43, only for F: 39 − 1 = 38; Mean: (38 − 43) ÷ 960 = −0.5 points; Standard error: √((81 ÷ 960 − 0.005²) ÷ 960) = 0.9 points
 
 How certain is it that the gate was wrong? The 960 questions alone cannot decide, because their 95% interval still contains a loss of 2 points. The repeat excludes a loss as large as the threshold, with an error rate of at most 5%, provided that M had not read its 4,000 questions either, which the team has to check in the training data. In this sense the alarm was false. That F has lost nothing at all is not shown.
 
 The case leads to the next sections. A gate can be wrong by chance alone (§2), and more often with more evaluations (§3). Here it raised an alarm for a reason that no calculation of chance includes (§5).
 
-An alarm is a reason to examine, not a verdict on the model. Check the status and the instrument, repeat with other questions, and read what was lost before anyone changes the training.
+**To remember.** An alarm is a reason to examine, not a verdict on the model. Check the status and the instrument, repeat with other questions, and read what was lost before anyone changes the training.
 
 ## 2. How often is the gate wrong?
 
@@ -104,7 +111,11 @@ Suppose now that F had been compared with a clean reference. Would the gate have
 
 Take a checkpoint whose true score is exactly that of the reference. Its answers are still not identical, since the training has changed the weights. As in §1, about 100 of the 1,000 questions have changed from right to wrong or from wrong to right. We assume this share of 10% throughout.
 
-If nothing has been lost, each of the 100 changes is equally likely to go in either direction. On average 50 are lost and 50 gained, but rarely exactly. The typical surplus on one side is √100, or 10 questions, which is a standard error of 1 point.Standard error of the comparison \| 100 of 1,000 questions changed: a share of 0.10 \| √(0.10 ÷ 1,000) = 0.010, or 1.0 point The gate raises an alarm at a surplus of 20 lost questions, twice the standard error. Chance produces this in 2.6% of cases.How often a good checkpoint is stopped \| Threshold: 20 questions, standard error: 10 questions \| The result can be 20 questions or worse, so the limit lies between 19 and 20: 19.5 ÷ 10 = 1.95 standard errors \| Normal distribution: 2.6%, exact sum: 2.6%
+If nothing has been lost, each of the 100 changes is equally likely to go in either direction. On average 50 are lost and 50 gained, but rarely exactly. The typical surplus on one side is √100, or 10 questions, which is a standard error of 1 point. The gate raises an alarm at a surplus of 20 lost questions, twice the standard error. Chance produces this in 2.6% of cases.
+
+> **Calculation.** Standard error of the comparison: 100 of 1,000 questions changed: a share of 0.10; √(0.10 ÷ 1,000) = 0.010, or 1.0 point
+
+> **Calculation.** How often a good checkpoint is stopped: Threshold: 20 questions, standard error: 10 questions; The result can be 20 questions or worse, so the limit lies between 19 and 20: 19.5 ÷ 10 = 1.95 standard errors; Normal distribution: 2.6%, exact sum: 2.6%
 
 The gate therefore stops about one good checkpoint in 39. We confirmed this number, and those that follow, by a simulation in which every question was drawn singly. For other distances, the normal distribution gives the probability that chance alone produces a fall of at least this size:
 
@@ -114,15 +125,17 @@ The gate therefore stops about one good checkpoint in 39. We confirmed this numb
 
 The 2.6% of the example are slightly more than 2.3%, because only whole questions can be lost. The gate reacts to 20 questions and not to 19, so the limit lies between the two, at 19.5 ÷ 10 = 1.95 standard errors.
 
-The standard error, in questions, is the square root of the number of changed questions. Divide the threshold, also in questions, by it. At two standard errors, a gate stops about one good checkpoint in 40.
+**To remember.** The standard error, in questions, is the square root of the number of changed questions. Divide the threshold, also in questions, by it. At two standard errors, a gate stops about one good checkpoint in 40.
 
 ### A loss is let through
 
-Now the checkpoint has truly lost 3 points. On average it has 30 right answers fewer, but chance adds its 10 questions in either direction. The gate stays silent if the measured fall is 19 questions or less. This happens in 15% of cases.A checkpoint that has lost 3 points \| Expected: 30 questions fewer, standard error 10 questions \| Not stopped with 19 or fewer: (30 − 19.5) ÷ 10 = 1.05 standard errors on the good side \| Normal distribution: 15%, exact sum: 15% A loss of 2 points, as large as the threshold, is let through in 48% of cases, and a loss of 1 point in 83%.
+Now the checkpoint has truly lost 3 points. On average it has 30 right answers fewer, but chance adds its 10 questions in either direction. The gate stays silent if the measured fall is 19 questions or less. This happens in 15% of cases. A loss of 2 points, as large as the threshold, is let through in 48% of cases, and a loss of 1 point in 83%.
+
+> **Calculation.** A checkpoint that has lost 3 points: Expected: 30 questions fewer, standard error 10 questions; Not stopped with 19 or fewer: (30 − 19.5) ÷ 10 = 1.05 standard errors on the good side; Normal distribution: 15%, exact sum: 15%
 
 A threshold of 2 points thus does not mean that losses of 2 points are found. For a loss of exactly this size, the measured fall reaches the threshold about as often as not, and this holds for any number of questions. The threshold has to lie clearly *below* the loss that is to be found.
 
-A gate finds a loss as large as its threshold only about half of the time. Set the threshold below the loss that matters.
+**To remember.** A gate finds a loss as large as its threshold only about half of the time. Set the threshold below the loss that matters.
 
 ### The choice of the threshold
 
@@ -148,7 +161,7 @@ No threshold is right in itself. The choice depends on what each error costs. A 
 
 The size of the loss that matters is not a statistical question. The people responsible for the model decide how many points on a benchmark are worth an intervention, and the calculation only says whether the evaluation is able to detect such a loss (see Lecture 1.6 §4 for the choice of a margin).
 
-First state which loss matters. Then choose a threshold below it, and state how many good checkpoints it will stop.
+**To remember.** First state which loss matters. Then choose a threshold below it, and state how many good checkpoints it will stop.
 
 ### More questions, and their limit
 
@@ -156,16 +169,20 @@ First state which loss matters. Then choose a threshold below it, and state how 
 
 Figure 2 shows why questions differ from thresholds. With 4,000 questions the standard error is half as large, 0.5 points. A threshold of 2 points is then four standard errors away from zero, and practically no good checkpoint is stopped by chance, while a loss of 3 points is let through in only 2% of cases. A loss of 2 points is still missed in half of the cases, because it is as large as the threshold. With 250 questions the standard error is 2 points, and the same gate stops 18% of the good checkpoints.
 
-More questions reduce the chance in the questions, but not the scatter of the model itself. The scores of successive checkpoints vary around the trend of a run even when nothing is wrong. For models of one billion parameters, the final 30 checkpoints spread over a range of 1.7 points on one benchmark [Heineman et al. 2025, Section 3.1 Measuring Noise]. For 30 independent, normally distributed scores, such a range corresponds to a standard deviation of about 0.4 points. Neighbouring checkpoints are not independent, however. In one study, the scores of adjacent checkpoints had correlations of about 0.22 to 0.39 for models with 60 to 150 million parameters [Tian 2026, B.4 Proof of Proposition 1, Corollary 1 Arithmetic, and Monte-Carlo Calibration, ‘Finite-…]. A correlation of this size hardly changes the converted value.From the range to the standard deviation \| 30 independent scores: the range is 4.09 standard deviations on average, 1.7 ÷ 4.09 = 0.42 points \| Correlation of 0.39 between neighbours, falling geometrically with distance: 3.96 (simulated), 1.7 ÷ 3.96 = 0.43 points This is one range from one benchmark, so the value is rough. It is probably also too high for our purpose, because the benchmark has a fixed set of questions: single answers that change by chance, which the standard error counts already, contribute to the range, and so does any trend of the run. We use 0.4 points as a cautious assumption for a scatter that would remain with unlimited questions. If the new checkpoint and the reference each scatter by this amount, the standard error cannot fall below 0.4 × √2 = 0.57 points, however many questions are asked.
+More questions reduce the chance in the questions, but not the scatter of the model itself. The scores of successive checkpoints vary around the trend of a run even when nothing is wrong. For models of one billion parameters, the final 30 checkpoints spread over a range of 1.7 points on one benchmark [Heineman et al. 2025, Section 3.1 Measuring Noise]. For 30 independent, normally distributed scores, such a range corresponds to a standard deviation of about 0.4 points. Neighbouring checkpoints are not independent, however. In one study, the scores of adjacent checkpoints had correlations of about 0.22 to 0.39 for models with 60 to 150 million parameters [Tian 2026, B.4 Proof of Proposition 1, Corollary 1 Arithmetic, and Monte-Carlo Calibration, ‘Finite-…]. A correlation of this size hardly changes the converted value. This is one range from one benchmark, so the value is rough. It is probably also too high for our purpose, because the benchmark has a fixed set of questions: single answers that change by chance, which the standard error counts already, contribute to the range, and so does any trend of the run. We use 0.4 points as a cautious assumption for a scatter that would remain with unlimited questions. If the new checkpoint and the reference each scatter by this amount, the standard error cannot fall below 0.4 × √2 = 0.57 points, however many questions are asked.
+
+> **Calculation.** From the range to the standard deviation: 30 independent scores: the range is 4.09 standard deviations on average, 1.7 ÷ 4.09 = 0.42 points; Correlation of 0.39 between neighbours, falling geometrically with distance: 3.96 (simulated), 1.7 ÷ 3.96 = 0.43 points
 
 | Questions                                        |  250 | 1,000 | 4,000 | 16,000 | no limit |
 |:-------------------------------------------------|-----:|------:|------:|-------:|---------:|
 | Standard error, chance in the questions only     | 2.00 |  1.00 |  0.50 |   0.25 |        0 |
 | With a scatter of 0.4 points for each checkpoint | 2.08 |  1.15 |  0.75 |   0.62 |     0.57 |
 
-With this assumed scatter, the gate of the example would stop 4.5% of the checkpoints of a healthy run instead of 2.6%. We found no value in points for a large model. A team can measure it on neighbouring checkpoints of its own run. Averaging the scores of several checkpoints reduces the scatter, but less than for independent scores: with four checkpoints, 66% of it remains at a correlation of 0.39, instead of 50%.Scatter of the mean of four checkpoints \| Independent: 1 ÷ √4 = 0.50 of the scatter of one \| Correlation of 0.39 between neighbours, 0.39² and 0.39³ at larger distances (assumed) \| √(4 + 2 × (3 × 0.39 + 2 × 0.39² + 0.39³)) ÷ 4 = 0.66
+With this assumed scatter, the gate of the example would stop 4.5% of the checkpoints of a healthy run instead of 2.6%. We found no value in points for a large model. A team can measure it on neighbouring checkpoints of its own run. Averaging the scores of several checkpoints reduces the scatter, but less than for independent scores: with four checkpoints, 66% of it remains at a correlation of 0.39, instead of 50%.
 
-More questions reduce both errors until the scatter between checkpoints dominates. With the assumed scatter of 0.4 points that happens beyond about 3,000 questions, and averaging the scores of several checkpoints then helps more, although less than if the checkpoints were independent.
+> **Calculation.** Scatter of the mean of four checkpoints: Independent: 1 ÷ √4 = 0.50 of the scatter of one; Correlation of 0.39 between neighbours, 0.39² and 0.39³ at larger distances (assumed); √(4 + 2 × (3 × 0.39 + 2 × 0.39² + 0.39³)) ÷ 4 = 0.66
+
+**To remember.** More questions reduce both errors until the scatter between checkpoints dominates. With the assumed scatter of 0.4 points that happens beyond about 3,000 questions, and averaging the scores of several checkpoints then helps more, although less than if the checkpoints were independent.
 
 ## 3. Many evaluations
 
@@ -175,15 +192,19 @@ A team rarely watches a single benchmark. If F is to keep its general ability wh
 
 ### Twenty evaluations at once
 
-The team adds nineteen further evaluations, each with 1,000 questions and the same threshold of 2 points. It keeps the rule that one alarm stops the checkpoint. A checkpoint that is as good as the reference in all twenty abilities now has to pass twenty times. If the evaluations err independently of each other, it does so with a probability of 0.60, so 40% of the good checkpoints are stopped.Twenty evaluations of a good checkpoint \| One evaluation passes with a probability of 1 − 0.0256 = 0.9744 \| All twenty pass: 0.9744²⁰ = 0.60 \| At least one stops: 1 − 0.60 = 0.40
+The team adds nineteen further evaluations, each with 1,000 questions and the same threshold of 2 points. It keeps the rule that one alarm stops the checkpoint. A checkpoint that is as good as the reference in all twenty abilities now has to pass twenty times. If the evaluations err independently of each other, it does so with a probability of 0.60, so 40% of the good checkpoints are stopped.
 
-Run F has 20 checkpoints. With 20 evaluations each, the service makes 400 comparisons in 12 hours, and about 10 of them raise a false alarm in a run without any regression.False alarms in one run \| 20 checkpoints × 20 evaluations = 400 comparisons \| 400 × 0.026 = 10
+> **Calculation.** Twenty evaluations of a good checkpoint: One evaluation passes with a probability of 1 − 0.0256 = 0.9744; All twenty pass: 0.9744²⁰ = 0.60; At least one stops: 1 − 0.60 = 0.40
+
+Run F has 20 checkpoints. With 20 evaluations each, the service makes 400 comparisons in 12 hours, and about 10 of them raise a false alarm in a run without any regression.
+
+> **Calculation.** False alarms in one run: 20 checkpoints × 20 evaluations = 400 comparisons; 400 × 0.026 = 10
 
 A team that receives ten false alarms a day may soon stop examining them, and then a true one is missed as well.
 
 Twenty evaluations of the same checkpoint are related: they examine the same weights, are compared with the same reference, and partly measure similar abilities. We therefore expect their errors to occur together more often than independent ones, which concentrates the false alarms on fewer checkpoints. If the errors are jointly normally distributed, which we assume here, the 40% are an upper value for such a positive relation. With an assumed correlation of 0.3 between the errors, about 28% of the good checkpoints are stopped, and with 0.5 about 21%. The *expected number* of false alarms does not depend on the correlation and remains 10 for each run.
 
-The chance that at least one of many evaluations raises a false alarm depends on how related they are, but the expected number does not. Multiply the comparisons in a run by the false-alarm rate of one comparison. If the result is larger than the number of alarms that somebody will examine, the gate has to change.
+**To remember.** The chance that at least one of many evaluations raises a false alarm depends on how related they are, but the expected number does not. Multiply the comparisons in a run by the false-alarm rate of one comparison. If the result is larger than the number of alarms that somebody will examine, the gate has to change.
 
 ### Three remedies
 
@@ -203,15 +224,17 @@ The repeat removes almost all false alarms and loses almost no power, because it
 
 The repeat must use *other* questions. The same questions would largely return the same answers, and a chance result would confirm itself.
 
-Let a cheap evaluation raise the alarm and a larger one with other questions confirm it. In this example, that removes nearly all chance alarms at a small loss of power.
+**To remember.** Let a cheap evaluation raise the alarm and a larger one with other questions confirm it. In this example, that removes nearly all chance alarms at a small loss of power.
 
 ### What an alarm means
 
 How likely is an alarm to be true? This depends on how common regressions are. In 30 days, ByteDance’s service executed 3,589 companion evaluations and identified 156 critical regressions [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks], one for every 23 evaluations. The paper does not define “critical” and does not count false alarms, so we use its rate only as an order of magnitude.
 
-Suppose that 43 of 1,000 checkpoints have lost 3 points and the others nothing. The gate of the example, with one evaluation, raises 37 true and 24 false alarms, so 60% of the alarms are true.How many alarms are real \| Of 1,000 checkpoints, 1,000 × 156 ÷ 3,589 = 43.47 have lost ability \| Assumed loss of 3 points: 85.46% of 43.47 = 37.1 raise an alarm \| Good checkpoints: 2.56% of 956.53 = 24.5 raise an alarm \| 37.1 ÷ (37.1 + 24.5) = 60% With twenty independent evaluations, of which a regression affects one, only about 9% of the checkpoints with an alarm have a regression, and about 13% if the errors have a correlation of 0.3. The gate is not defective in either case. This share is the precision of the alarms, which tends to be low in a search for rare events (see Lecture 8.5 §1).
+Suppose that 43 of 1,000 checkpoints have lost 3 points and the others nothing. The gate of the example, with one evaluation, raises 37 true and 24 false alarms, so 60% of the alarms are true. With twenty independent evaluations, of which a regression affects one, only about 9% of the checkpoints with an alarm have a regression, and about 13% if the errors have a correlation of 0.3. The gate is not defective in either case. This share is the precision of the alarms, which tends to be low in a search for rare events (see Lecture 8.5 §1).
 
-The rarer regressions are, the larger is the share of false alarms. A first alarm should therefore start a repeat, and not a return to an earlier checkpoint.
+> **Calculation.** How many alarms are real: Of 1,000 checkpoints, 1,000 × 156 ÷ 3,589 = 43.47 have lost ability; Assumed loss of 3 points: 85.46% of 43.47 = 37.1 raise an alarm; Good checkpoints: 2.56% of 956.53 = 24.5 raise an alarm; 37.1 ÷ (37.1 + 24.5) = 60%
+
+**To remember.** The rarer regressions are, the larger is the share of false alarms. A first alarm should therefore start a repeat, and not a return to an earlier checkpoint.
 
 ### The choice of the reference
 
@@ -227,7 +250,7 @@ The *previous checkpoint* hides a slow loss. After eight checkpoints 4 points ar
 
 In a run that improves, a fixed reference becomes outdated, because a loss can hide behind the progress made since. A team then renews it at points fixed in advance, and never because a score was good (our advice). The curve of an earlier run, compared at the same amount of training, also shows progress that is too slow. With such a curve, Hugging Face found a fault in the training of SmolLM3 while the benchmark scores were still improving [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’] (see Lecture 0.1 §4).
 
-Choose the reference by a rule and never by its score. Compare with a fixed earlier checkpoint, and not only with the previous one, since a slow loss is hard to see from one checkpoint to the next.
+**To remember.** Choose the reference by a rule and never by its score. Compare with a fixed earlier checkpoint, and not only with the previous one, since a slow loss is hard to see from one checkpoint to the next.
 
 ## 4. Stopping and promoting
 
@@ -249,11 +272,13 @@ The right rule reverses the burden of proof. A margin is fixed in advance, for e
 
 The last column shows the price. With 1,000 questions, more than a third of the good checkpoints are not promoted. This is the right incentive, because a team that wants a promotion now has a reason to ask more questions.
 
-Both rules judge *checkpoints* and not the method that produced them. Run M answered 358 questions correctly and the baseline B 312, a gain of 4.6 ± 2.5 points (see Lecture 9.1 §1). This interval covers only the choice of the questions. Each of the two is a single run, and another seed would have given other weights. If the differences between seeds are included, the interval is about ± 6.1 points (see Lecture 3.0 §6), so the gain could be chance.The gain of M with the chance between runs \| Standard deviation between seeds: 2 points for each run, as in Lecture 3.0 \| Standard error: √(2² + 2² + 1.26²) = 3.1 points \| 95% interval: 1.96 × 3.1 = ± 6.1 points A gate can therefore decide about this one checkpoint of M, if its score is valid (§5). Whether mathematical data improve such models in general is a question about the method, and it needs several runs. The same holds for F: its gate says nothing about whether additional code data harm mathematical ability in general.
+Both rules judge *checkpoints* and not the method that produced them. Run M answered 358 questions correctly and the baseline B 312, a gain of 4.6 ± 2.5 points (see Lecture 9.1 §1). This interval covers only the choice of the questions. Each of the two is a single run, and another seed would have given other weights. If the differences between seeds are included, the interval is about ± 6.1 points (see Lecture 3.0 §6), so the gain could be chance. A gate can therefore decide about this one checkpoint of M, if its score is valid (§5). Whether mathematical data improve such models in general is a question about the method, and it needs several runs. The same holds for F: its gate says nothing about whether additional code data harm mathematical ability in general.
+
+> **Calculation.** The gain of M with the chance between runs: Standard deviation between seeds: 2 points for each run, as in Lecture 3.0; Standard error: √(2² + 2² + 1.26²) = 3.1 points; 95% interval: 1.96 × 3.1 = ± 6.1 points
 
 If several abilities have to pass, the 5% need no correction. A checkpoint that has lost the margin in any one of them passes the whole gate in at most about 5% of cases. The opposite error does accumulate, since each further evaluation is another chance to hold back a good checkpoint.
 
-To stop, require evidence of a loss. To promote, require evidence that no important loss exists. Too few questions must never make a promotion easier.
+**To remember.** To stop, require evidence of a loss. To promote, require evidence that no important loss exists. Too few questions must never make a promotion easier.
 
 ## 5. What a gate cannot see
 
@@ -263,7 +288,9 @@ A gate compares two numbers. It has no information on how these numbers came abo
 
 ### A contaminated score
 
-Suppose that the service had already been in place when run M was compared with the baseline B. The gate for an improvement requires that the gain minus 1.64 standard errors lies above zero. M gained 4.6 points with a standard error of 1.26, so the lower bound is 2.5 points, and M passes clearly. Without the 40 questions that M had read, the gain is 1.9 points with a standard error of 1.18. The lower bound is then just below zero, and M does not pass. This does not show that M gained nothing, only that a gain is no longer shown.Run M at a gate for improvement \| All questions: 4.6 − 1.645 × 1.26 = 2.5 points, above zero \| Without the 40 questions: 1.875 − 1.645 × 1.18 = −0.07 points, not above zero
+Suppose that the service had already been in place when run M was compared with the baseline B. The gate for an improvement requires that the gain minus 1.64 standard errors lies above zero. M gained 4.6 points with a standard error of 1.26, so the lower bound is 2.5 points, and M passes clearly. Without the 40 questions that M had read, the gain is 1.9 points with a standard error of 1.18. The lower bound is then just below zero, and M does not pass. This does not show that M gained nothing, only that a gain is no longer shown.
+
+> **Calculation.** Run M at a gate for improvement: All questions: 4.6 − 1.645 × 1.26 = 2.5 points, above zero; Without the 40 questions: 1.875 − 1.645 × 1.18 = −0.07 points, not above zero
 
 The same score would have done harm a second time, as §1 has shown. As a reference it demands of F that it remember the solutions. With such a service, M would have passed because of the 40 questions, and F would have been stopped because it had forgotten some of them.
 
@@ -277,7 +304,7 @@ No statistical rule of this kind finds the fault, because the 40 answers were re
 
 Contamination does not always raise a score. The training data of a first version of Marin’s 32B model contained test questions of the benchmark GSM8K in another format than the standard prompt. With that prompt, the model was about 22 points worse than the weakest model compared [Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’], and the team names contamination as the root cause [Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’]. With prompts in the format of the training data, the score looked much more reasonable (see Lecture 9.1 §6). The 22 points need not all come from contamination, because the team adds that its weak results in mathematics may have other causes as well [Marin 32B retrospective, Phase 4: Midtraining Runs, ‘Contamination anomaly — GSM8k’].
 
-A gate believes the score that it receives. Check the questions against the training data, confirm with a set that nobody has optimised for, and be as suspicious of a large gain as of a loss. Contamination can cause either.
+**To remember.** A gate believes the score that it receives. Check the questions against the training data, confirm with a set that nobody has optimised for, and be as suspicious of a large gain as of a loss. Contamination can cause either.
 
 ### A changed instrument
 
@@ -291,7 +318,7 @@ The larger of these effects exceed the threshold of our example. Equal condition
 
 A *control checkpoint* separates a change of the instrument from a change of the model. The service keeps one old checkpoint with its stored answers. It grades these answers again on a schedule and after every change of the grader, and from time to time it also generates them again. Since this model cannot have changed, a different score points to the grader in the first case, and to the harness or the server in the second, apart from the chance in the answers. After a deliberate change of the instrument, the reference has to be evaluated again.
 
-Evaluate one old checkpoint regularly. If its score moves, the instrument has changed, and no decision about a new checkpoint should rest on it.
+**To remember.** Evaluate one old checkpoint regularly. If its score moves, the instrument has changed, and no decision about a new checkpoint should rest on it.
 
 ### Missing results, and abilities outside the suite
 
@@ -299,7 +326,7 @@ Evaluate one old checkpoint regularly. If its score moves, the instrument has ch
 
 **Abilities outside the suite.** A gate says nothing about what nobody asked. Hugging Face found a bug that had deleted all system messages [Hugging Face, Smol Training Playbook, First Things First: Evals Before Everything Else] by trying out intermediate checkpoints and not by a benchmark. Such trials have no known error rate and depend on the person, so they complement a gate and do not replace it.
 
-A missing result is never a pass. And a passed gate means only that no loss was found in the abilities that were asked about.
+**To remember.** A missing result is never a pass. And a passed gate means only that no loss was found in the abilities that were asked about.
 
 ## 6. Schedule and cost
 
@@ -311,21 +338,29 @@ Every evaluation uses accelerators that could train, and every hour without a re
 
 An evaluation inside the training job needs no copy of the checkpoint and no second cluster, but the job does not train meanwhile. The training script of Olmo 3 32B includes a set called “fast” [OLMo-core, Olmo 3 32B pretraining script, ¶10], executed every 1,000 steps [OLMo-core, Olmo 3 32B pretraining script, ¶11]. An evaluation beside the job leaves the training undisturbed and can use older, more cost-efficient hardware [Chen et al. 2026 (OSDI), Section 3 Cross-DCCompanion Evaluation], as ByteDance reports. It pays for this with the transfer of each checkpoint. The two can be combined: a small set inside, and the larger suites beside.
 
-Evaluate a small, fast set where the model already is, and move the checkpoint only for the larger suites.
+**To remember.** Evaluate a small, fast set where the model already is, and move the checkpoint only for the larger suites.
 
 ### The small team
 
-One evaluation occupies a GPU for almost 3 minutes. For the 20 checkpoints of a run this is 0.9 GPU-hours, about 1% of the 96 GPU-hours of training (8 GPUs for 12 hours). Twenty evaluations need 34 minutes for each checkpoint, or 12% of the run.Compute for the evaluations of one run \| One evaluation: 1 minute to load + 100 seconds to answer = 2.7 minutes on one GPU, × 20 checkpoints = 0.9 GPU-hours of 96 \| Twenty evaluations: 1 minute + 20 × 100 seconds = 34 minutes per checkpoint, × 20 = 11 GPU-hours, or 12% They also fill almost all of the 36 minutes until the next checkpoint. With a slightly longer suite, one GPU no longer keeps up, the queue grows, and each result is older than the one before.
+One evaluation occupies a GPU for almost 3 minutes. For the 20 checkpoints of a run this is 0.9 GPU-hours, about 1% of the 96 GPU-hours of training (8 GPUs for 12 hours). Twenty evaluations need 34 minutes for each checkpoint, or 12% of the run. They also fill almost all of the 36 minutes until the next checkpoint. With a slightly longer suite, one GPU no longer keeps up, the queue grows, and each result is older than the one before.
 
-If one checkpoint in 23 has a regression, as at ByteDance (§3), the twenty evaluations cost 13 GPU-hours until one is found. The delay until its alarm is confirmed, about 66 minutes, costs 9 on the 8 GPUs. With a single evaluation, the delay is the larger part.The delay for the small team \| Half an interval: 18 minutes. Cycle with twenty evaluations: 1 + 1 + 3 + 34 + 1 = 40. Repeat: 1 minute + 4 × 100 seconds = 8 \| 66 minutes × 8 GPUs = 8.8 GPU-hours \| Evaluations until one regression is found: 23 × 34.3 minutes = 13 GPU-hours \| With a single evaluation: 34 minutes of delay = 4.6 GPU-hours, against 23 × 2.7 minutes = 1.0
+> **Calculation.** Compute for the evaluations of one run: One evaluation: 1 minute to load + 100 seconds to answer = 2.7 minutes on one GPU, × 20 checkpoints = 0.9 GPU-hours of 96; Twenty evaluations: 1 minute + 20 × 100 seconds = 34 minutes per checkpoint, × 20 = 11 GPU-hours, or 12%
+
+If one checkpoint in 23 has a regression, as at ByteDance (§3), the twenty evaluations cost 13 GPU-hours until one is found. The delay until its alarm is confirmed, about 66 minutes, costs 9 on the 8 GPUs. With a single evaluation, the delay is the larger part.
+
+> **Calculation.** The delay for the small team: Half an interval: 18 minutes. Cycle with twenty evaluations: 1 + 1 + 3 + 34 + 1 = 40. Repeat: 1 minute + 4 × 100 seconds = 8; 66 minutes × 8 GPUs = 8.8 GPU-hours; Evaluations until one regression is found: 23 × 34.3 minutes = 13 GPU-hours; With a single evaluation: 34 minutes of delay = 4.6 GPU-hours, against 23 × 2.7 minutes = 1.0
 
 The remedies are a second GPU, a shorter suite, or a larger interval. The team can also ask the large suite only at every fourth checkpoint and the most important questions at every one.
 
-Compare the time that one checkpoint occupies the service with the interval between checkpoints. If it is longer, the queue grows without limit.
+**To remember.** Compare the time that one checkpoint occupies the service with the interval between checkpoints. If it is longer, the queue grows without limit.
 
 ### The large run
 
-Take a run on 10,000 GPUs that saves a checkpoint for evaluation every 1,000 steps, with the step time and the cycle that ByteDance reports for one large model before its improvements, 18 seconds and 4.3 hours. We assume that the first evaluation after a regression detects it. A regression begins at some point between two checkpoints, on average half an interval before the next one. The cycle follows, and then a repeat, for which we assume 2 hours. Together this is almost 9 hours, or 88,000 GPU-hours of training on a damaged state.Training on a damaged state, large run \| Interval: 1,000 steps × 18.17 seconds = 5.0 hours, half of it on average: 2.5 \| Cycle: 4.3 hours. Repeat: 2 hours (assumed) \| 2.5 + 4.3 + 2 = 8.8 hours × 10,000 GPUs = 88,000 GPU-hours One evaluation of a checkpoint costs about 180 GPU-hours under our assumptions.Compute for one evaluation, large run \| Assumptions: 4 evaluations of 4,000 questions, 40 GPU-seconds per answer \| 4 × 4,000 × 40 ÷ 3,600 = 178 GPU-hours
+Take a run on 10,000 GPUs that saves a checkpoint for evaluation every 1,000 steps, with the step time and the cycle that ByteDance reports for one large model before its improvements, 18 seconds and 4.3 hours. We assume that the first evaluation after a regression detects it. A regression begins at some point between two checkpoints, on average half an interval before the next one. The cycle follows, and then a repeat, for which we assume 2 hours. Together this is almost 9 hours, or 88,000 GPU-hours of training on a damaged state. One evaluation of a checkpoint costs about 180 GPU-hours under our assumptions.
+
+> **Calculation.** Training on a damaged state, large run: Interval: 1,000 steps × 18.17 seconds = 5.0 hours, half of it on average: 2.5; Cycle: 4.3 hours. Repeat: 2 hours (assumed); 2.5 + 4.3 + 2 = 8.8 hours × 10,000 GPUs = 88,000 GPU-hours
+
+> **Calculation.** Compute for one evaluation, large run: Assumptions: 4 evaluations of 4,000 questions, 40 GPU-seconds per answer; 4 × 4,000 × 40 ÷ 3,600 = 178 GPU-hours
 
 Most evaluations find nothing, so the fair comparison counts all of them. At ByteDance’s rate of one regression in 23 evaluations, 23 evaluations cost about 4,000 GPU-hours, still only about a twentieth of the delay. For such a run the number of questions is a minor expense, and the delay is the major one. ByteDance estimates that over its 156 regressions, delays from input and output wasted about 2.6 million GPU-hours, nearly half of the 5.5 million that the evaluations would otherwise have saved [Chen et al. 2026 (OSDI), Section 3.2 Checkpoint Merging Bottlenecks]. After changes to the transfer, the waste for each regression fell from 16,800 to 4,000 GPU-hours [Chen et al. 2026 (OSDI), Section 3.4 Evaluation]. The paper does not describe how the 5.5 million were estimated.
 
@@ -333,7 +368,7 @@ Not all evaluations are equally urgent. ByteDance names those that are “trigge
 
 The proportion changes again when answers are long. For the stage after pretraining, the Olmo 3 report states that evaluation takes a larger proportion of the compute, in part because of the long answers of reasoning models [Olmo Team 2025 (Olmo 3), Section 2.4 Costs].
 
-Estimate two numbers for each regression: the compute of all evaluations until one is found, and the training that passes until the result can change anything. Reduce the larger one first.
+**To remember.** Estimate two numbers for each regression: the compute of all evaluations until one is found, and the training that passes until the result can change anything. Reduce the larger one first.
 
 The interval that costs least
 
@@ -345,15 +380,17 @@ $$
 
 The rule has the same form as the one for saving checkpoints (see Lecture 5.2 §2). It assumes that every regression is found at the first evaluation. The cycle and the repeat do not appear, because they do not depend on the interval.
 
-We take ByteDance’s count of regressions and assume that its 19 jobs trained during all 30 days, which the paper does not state. The values of the large run then give an interval of about 1.8 hours.The best interval \| Rate: 156 regressions ÷ (19 jobs × 720 hours) = one in 88 hours \| √(2 × 178 × 88 ÷ 10,000) = 1.8 hours, or about 350 steps \| Cost per hour of training: 201 GPU-hours at the best interval, 323 at 5.0 hours, of 10,000 The minimum is flat. The published interval of about 5 hours costs only about 1% of the training more, whereas the cycle of 4.3 hours costs about 5%, whichever interval is chosen.
+We take ByteDance’s count of regressions and assume that its 19 jobs trained during all 30 days, which the paper does not state. The values of the large run then give an interval of about 1.8 hours. The minimum is flat. The published interval of about 5 hours costs only about 1% of the training more, whereas the cycle of 4.3 hours costs about 5%, whichever interval is chosen.
 
-The best interval grows with the square root of the cost of an evaluation, so cheap suites belong at every checkpoint and expensive ones at a few.
+> **Calculation.** The best interval: Rate: 156 regressions ÷ (19 jobs × 720 hours) = one in 88 hours; √(2 × 178 × 88 ÷ 10,000) = 1.8 hours, or about 350 steps; Cost per hour of training: 201 GPU-hours at the best interval, 323 at 5.0 hours, of 10,000
+
+**To remember.** The best interval grows with the square root of the cost of an evaluation, so cheap suites belong at every checkpoint and expensive ones at a few.
 
 Evaluation early in a run
 
 A suite that suits the finished model can be useless at the beginning. Models trained with little compute show the performance of chance on mathematics, code, and multiple-choice questions [Olmo Team 2025 (Olmo 3), Section 3.3 Experimental Design and Evaluation]. A gate on such a score sees only noise. For small models, Ai2 therefore uses a second suite that measures how probable the model finds the correct answer, in bits for each byte of text [Olmo Team 2025 (Olmo 3), Section 3.3 Experimental Design and Evaluation, ‘3.3.2 Scaling analysis’]. This number can improve before the model produces the answer itself. We expect the same to help at the early checkpoints of a large run, which have also received little compute.
 
-Early in a run, measure the probability of the right answer and not the share of right answers.
+**To remember.** Early in a run, measure the probability of the right answer and not the share of right answers.
 
 ## 7. Published systems
 
@@ -373,7 +410,7 @@ Three observations follow.
 
 **What we searched.** Our statement about missing error rates rests on the six accounts of the table and on the other texts read for this lecture. It is not a systematic search, and other accounts may exist. A neighbouring field shows that the numbers can be published. For updates of the rules of an input filter, Cho and colleagues report a gate that compares each new version with the current one on the same examples, with a significance level of 5% for each comparison, fixed in advance [Cho et al. 2026 (FinNLP), Section 2.3 Regression-Aware PolicyMaintenance], and at most 2 points more false positives [Cho et al. 2026 (FinNLP), Section 2.3 Regression-Aware PolicyMaintenance]. The 5% limit how often chance alone counts as an improvement, so they are not a rate of false alarms as in §2, and no checkpoint of a training run is judged there.
 
-When you read that a model “passed its evaluations”, ask for four things: the reference, the threshold, the number of questions, and how often the rule stops a good model. None of the six accounts states all four.
+**To remember.** When you read that a model “passed its evaluations”, ask for four things: the reference, the threshold, the number of questions, and how often the rule stops a good model. None of the six accounts states all four.
 
 Four open frameworks beside a training run
 
@@ -388,7 +425,7 @@ The entries are statements of the projects about themselves, read in December 20
 
 The frameworks build on one another, and none of the pages describes a gate as defined here.
 
-Choose a framework by what your checkpoints and your interruptions require, and plan to write the gate yourself.
+**To remember.** Choose a framework by what your checkpoints and your interruptions require, and plan to write the gate yourself.
 
 ## 8. From an alarm to a decision
 
@@ -412,7 +449,7 @@ The parts of the lecture can now be combined into a policy. It is our proposal f
 
 The policy states what it does *not* find reliably: losses of 2 points or less, abilities outside the four, and progress that is too slow. If the loss persists, the next checkpoint offers a second chance to detect it, although not an independent one, because the questions and the reference are the same.
 
-Write the policy before the run, together with the loss that it can miss.
+**To remember.** Write the policy before the run, together with the loss that it can miss.
 
 ### Who decides
 
@@ -420,7 +457,7 @@ The gate recommends, and a person decides. Three options exist after a confirmed
 
 Whoever overrules the gate writes down why. The frequency of such exceptions is informative. If most confirmed alarms are overruled, the threshold or the benchmark does not fit the decisions of the team, and it should be changed before the next run. How responsibility is divided in a larger organisation is the subject of Lecture 9.8, and the decision to release a model, which has further criteria, that of Lecture 9.4.
 
-Record each decision with the result, the rule, and the reason. The record of the exceptions shows whether the gate is useful.
+**To remember.** Record each decision with the result, the rule, and the reason. The record of the exceptions shows whether the gate is useful.
 
 Hold the run or continue during the repeat?
 
@@ -428,7 +465,7 @@ If training continues for t hours and the alarm is true, the work of these hours
 
 It can pay if the GPUs have other work. If this work is worth a share v of the training, holding loses 1 − v of each hour, and continuing loses the probability P that the alarm is true. Holding is better if P is larger than 1 − v. With P = 60%, as in §3, the other work has to be worth more than 40% of the training. This is our derivation, and it counts compute only. If the training itself could do harm, as in the safety case of §7, holding has another reason.
 
-Do not hold a run with idle GPUs to save compute. Hold it if they have other valuable work, or if continuing is dangerous.
+**To remember.** Do not hold a run with idle GPUs to save compute. Hold it if they have other valuable work, or if continuing is dangerous.
 
 ### An order of building
 
@@ -441,7 +478,7 @@ A team that begins with a script can proceed in four steps, each useful by itsel
 
 Hugging Face gives the first step the highest priority: if a team can automate only one thing in its training setup, it should automate evaluations [Hugging Face, Smol Training Playbook, Building Resilient Training Systems, ‘Automated Evaluations’].
 
-Automate first, measure the noise second, and set the threshold last. A gate whose errors nobody has calculated is a guess.
+**To remember.** Automate first, measure the noise second, and set the threshold last. A gate whose errors nobody has calculated is a guess.
 
 ## 9. Summary
 
@@ -464,7 +501,7 @@ Automate first, measure the noise second, and set the threshold last. A gate who
 | One score is far too low, but only with one form of the prompt | the prompt or the grading does not suit the model, or contamination in another format | the answers themselves, and a search in the training data |
 | No alarm, but progress is too slow                             | a fault that a comparison within the run cannot show                                  | the curve of an earlier run                               |
 
-Before you switch a gate on, write down how often it stops a good checkpoint, which loss it lets through, and what happens after an alarm.
+**To remember.** Before you switch a gate on, write down how often it stops a good checkpoint, which loss it lets through, and what happens after an alarm.
 
 ## 10. Open questions
 
@@ -523,7 +560,7 @@ Table of evidence
 | Few public harnesses alert to a fall (§7)                         | survey of 57 harnesses                                                   | internal systems are not covered                                                                                                                  |
 | The six accounts do not state the error rates of their gates (§7) | our reading of the accounts                                              | not a systematic search, other accounts may exist                                                                                                 |
 
-The chances in this lecture can be recalculated for any team. How often the gates of the six developers err is not stated in their accounts.
+**To remember.** The chances in this lecture can be recalculated for any team. How often the gates of the six developers err is not stated in their accounts.
 
 ## Further reading
 

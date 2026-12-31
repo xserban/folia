@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f9-7-data-governance/ · Version 0.17 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Dolma 3 pool data card, Dataset Sources], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what has to be known about a document before a model is trained on it, and why it cannot be added later. **It is not legal advice, and no lawyer has reviewed it.** It describes the sources as read up to 24 December 2026. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research. Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 9.1, whose example it continues, and on 2.1 and 2.2.*
+Text in square brackets, such as [Dolma 3 pool data card, Dataset Sources], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what has to be known about a document before a model is trained on it, and why it cannot be added later. **It is not legal advice, and no lawyer has reviewed it.** It describes the sources as read up to 24 December 2026. This lecture builds on 9.1, whose example it continues, and on 2.1 and 2.2.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ After preprocessing, none of this is visible any more. The document has become a
 
 **Outline.** The background explains the terms and the kinds of legal text. §1 follows the one page and shows which field of a record answers which question (Figure 1). §2 turns to a web corpus, in which terms and objections have to be judged by rules, and §3 to the detection of personal data and its errors (Figure 2). §4 compares a removal before and after training (Figure 3). §5 presents court decisions on training with copyrighted works, and §6 the duties to document training data in the European Union. §7 proposes a data policy. The licences of other companies’ models are treated in Lecture 7.7, and the reporting duties of a deployed service in Lecture 8.6.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Record the origin of a document, its terms, any objection, and the persons it concerns when it is collected. Afterwards the page, the site, and the model no longer show them.
+**To remember.** Record the origin of a document, its terms, any objection, and the persons it concerns when it is collected. Afterwards the page, the site, and the model no longer show them.
 
 ## Background: licences, objections, and legal texts
 
@@ -33,7 +32,7 @@ Two exceptions recur in this lecture. In the United States, fair use is a defenc
 
 *Consent* differs from both: a person who consents has been asked and has agreed.
 
-Keep three findings apart: a permission was given, no refusal was found, and nothing is known.
+**To remember.** Keep three findings apart: a permission was given, no refusal was found, and nothing is known.
 
 ### Personal data
 
@@ -56,7 +55,7 @@ A sentence about law is only as strong as the text behind it. The table orders t
 
 A ruling also contains remarks on which its result does not depend. The text says so where a quotation comes from such a remark. This classification is ours.
 
-Before citing a legal text, establish its kind, its jurisdiction, its date, and whether it is final.
+**To remember.** Before citing a legal text, establish its kind, its jurisdiction, its date, and whether it is final.
 
 ## 1. One document and its record
 
@@ -66,13 +65,15 @@ This section follows one page completely, notes the field of a record that answe
 
 ### Origin
 
-The mathematics source of the example was assembled by another group from a public crawl and consists of 50 files of 0.1 billion tokens each. At the average length of the web documents above, one file holds about 119,000 documents.Documents in one file \| 8.14 trillion tokens ÷ 9.67 billion documents = 842 tokens per document \| 0.1 billion tokens ÷ 842 = 119,000 documents One of them, in file 31, is a page with 40 exercises of school mathematics and their solutions, published on a site for teaching material. The crawler fetched it on 14 May 2023.
+The mathematics source of the example was assembled by another group from a public crawl and consists of 50 files of 0.1 billion tokens each. At the average length of the web documents above, one file holds about 119,000 documents. One of them, in file 31, is a page with 40 exercises of school mathematics and their solutions, published on a site for teaching material. The crawler fetched it on 14 May 2023.
+
+> **Calculation.** Documents in one file: 8.14 trillion tokens ÷ 9.67 billion documents = 842 tokens per document; 0.1 billion tokens ÷ 842 = 119,000 documents
 
 The *address* identifies the page and its site, and every later question about the document begins with it. The *date of the fetch* matters as much, because an address shows different contents, terms, and rules at different times. A third fact is easily lost: *how the copy was obtained*, whether by the team’s own crawler, through a public crawl, by purchase, under an agreement, or from a third party who had it from elsewhere.
 
 These facts form the provenance of the document. The lineage of a model (see Lecture 9.1 §3) leads back to file 31 and its content hash. Provenance continues the chain from the file to the page.
 
-Store the address, the date of the fetch, and the way in which the copy was obtained with every document, and not only for the source as a whole.
+**To remember.** Store the address, the date of the fetch, and the way in which the copy was obtained with every document, and not only for the source as a whole.
 
 ### Terms
 
@@ -82,7 +83,7 @@ There are thus two statements, about two different objects. The licence of the c
 
 A record therefore needs separate fields for the terms of the collection and for the terms of the document, and for the latter also the evidence: the words of the statement, where they stood, and when they were read. Whether the sentence on the page permits the training of a model is a legal question, for which the record preserves the words.
 
-The licence of a collection says nothing about the terms of a document in it. Keep the two apart, and store the words of any statement on the page.
+**To remember.** The licence of a collection says nothing about the terms of a document in it. Keep the two apart, and store the words of any statement on the page.
 
 ### Rules of the site for crawlers
 
@@ -92,7 +93,7 @@ On 14 May 2023 the file of the site contained no restriction. Since October 2024
 
 Whether the later refusal concerns the earlier copy is disputed (§2). In either case the team must know of it. The record needs the rules as they stood on the day of the fetch, the rules at the latest check, and both dates. A site can also state restrictions in its terms of service, as ordinary prose.
 
-Record what the site stated for crawlers together with the date, and state which signals were not examined.
+**To remember.** Record what the site stated for crawlers together with the date, and state which signals were not examined.
 
 ### Persons
 
@@ -100,7 +101,7 @@ The page shows an email address for corrections, and it names two pupils and the
 
 The names are personal data, although no secret is disclosed and the page was public. The pupils did not write the page, and an agreement with its author would not settle their interests. The record needs two entries: which detector ran, in which version, and what it did at this document. Without the second entry, a fault found in the detector later means that all documents have to be processed again.
 
-A person described on a page has an interest of their own. Record the detector and its version, and mark each document that it changed.
+**To remember.** A person described on a page has an interest of their own. Record the detector and its version, and mark each document that it changed.
 
 ### The record
 
@@ -110,7 +111,7 @@ Figure 1 shows the resulting record of the page with ten fields, as the source d
 
 An empty field can mean that nothing was found or that nobody looked. The entries “none found”, with the date and the method of the search, and “not examined” distinguish the two.
 
-Write “none found” or “not examined” in place of an empty field, so that a later reader can tell the result of a search from its absence.
+**To remember.** Write “none found” or “not examined” in place of an empty field, so that a later reader can tell the result of a search from its absence.
 
 ### An objection after the training
 
@@ -130,7 +131,7 @@ With the record, the team can act on the same day: take the page out of use in t
 
 Deduplication keeps one copy of a repeated text and drops the others (see Lecture 2.2 §4). If the objection comes from a site whose copy was dropped, a search for its address finds nothing, although the text is in the corpus under another address.
 
-An objection reaches every copy of the file, every copy of the text, and every model that read it. Each of the three is found only through a record.
+**To remember.** An objection reaches every copy of the file, every copy of the text, and every model that read it. Each of the three is found only through a record.
 
 ### What can be recovered later
 
@@ -146,9 +147,11 @@ On day 60 a team without records can reconstruct only a part of them.
 
 For an audit of 14,000 web domains, Longpre and co-authors collected earlier versions of robots.txt files from a public archive of the web. The archive has temporal gaps [Longpre et al. 2024a, Section 3.1 The Rise of Restrictions on Open Web Data], and domains that could not be retrieved [Longpre et al. 2024a, Section 3.1 The Rise of Restrictions on Open Web Data] had to be left out.
 
-With 300 bytes for each document, which is our assumption, the records of all 9.67 billion web documents would occupy about 2.9 TB, less than a tenth of the text.Size of the records \| 9.67 billion documents × 300 bytes = 2.9 TB \| Text: 8.14 trillion tokens × 4 bytes = 33 TB \| 2.9 ÷ 33 = 9%
+With 300 bytes for each document, which is our assumption, the records of all 9.67 billion web documents would occupy about 2.9 TB, less than a tenth of the text.
 
-A record describes a moment. Write it when the document is collected, because the page and the site will change, and preprocessing removes what the text still showed.
+> **Calculation.** Size of the records: 9.67 billion documents × 300 bytes = 2.9 TB; Text: 8.14 trillion tokens × 4 bytes = 33 TB; 2.9 ÷ 33 = 9%
+
+**To remember.** A record describes a moment. Write it when the document is collected, because the page and the site will change, and preprocessing removes what the text still showed.
 
 ## 2. Terms and objections by rule
 
@@ -158,7 +161,9 @@ For the web part of a corpus a program has to answer the questions of §1, and i
 
 ### From a reader to a rule
 
-At one second for each page, a single reader without a pause would need about 306 years for the 9.67 billion web documents of the introduction.Time to read the web documents once \| 9.67 billion documents × 1 second = 9.67 billion seconds \| One year: 365.25 days × 86,400 seconds = 31.6 million seconds \| 9.67 billion ÷ 31.6 million = 306 years At this scale every decision about a document is made by a *rule*, a program that sorts documents by features that it can compute.
+At one second for each page, a single reader without a pause would need about 306 years for the 9.67 billion web documents of the introduction. At this scale every decision about a document is made by a *rule*, a program that sorts documents by features that it can compute.
+
+> **Calculation.** Time to read the web documents once: 9.67 billion documents × 1 second = 9.67 billion seconds; One year: 365.25 days × 86,400 seconds = 31.6 million seconds; 9.67 billion ÷ 31.6 million = 306 years
 
 | What has to be known | A rule that a program can apply                                            | What the rule misses                                                 |
 |:---------------------|:---------------------------------------------------------------------------|:---------------------------------------------------------------------|
@@ -169,7 +174,7 @@ At one second for each page, a single reader without a pause would need about 30
 
 The last column decides what a developer can truthfully say. “We removed the pages whose robots.txt file of January 2025 refused one of these crawlers” is a statement that somebody else can check.
 
-State a decision about data as a rule with its version, its date, and the cases that it does not detect.
+**To remember.** State a decision about data as a rule with its version, its date, and the cases that it does not detect.
 
 ### Licences
 
@@ -187,15 +192,17 @@ NEXUS, a system of LG AI Research, follows these links automatically. Of 2,852 d
 
 These are collections made for training. The percentages do not describe web crawls.
 
-Follow the terms of a data set back to its sources, because restrictions can be lost at each step.
+**To remember.** Follow the terms of a data set back to its sources, because restrictions can be lost at each step.
 
-Decide first what happens to a document whose terms are unknown. In a web corpus this rule applies to most documents.
+**To remember.** Decide first what happens to a document whose terms are unknown. In a web corpus this rule applies to most documents.
 
 ### Objections in robots.txt
 
 The file robots.txt is the one objection that a pipeline can read at scale. It has three limits. It *names crawlers*, so a site has to list every program that it wants to refuse, or refuse all of them, including search engines. It *speaks of fetching*, and only indirectly of the use of the data. And it *belongs to the operator of the site*, who is often not the author: the US Copyright Office observes that owners of copyright in many cases do not control the platforms that show their works [US Copyright Office 2025, Part 3 (pre-publication), C. Analysis and Recommendations].
 
-In the audit of 14,000 domains, about 1% of the tokens of three corpora were restricted in mid 2023, and 5% to 7% in April 2024 [Longpre et al. 2024a, Section 3.1 The Rise of Restrictions on Open Web Data]. A token counts as restricted if the file closed the entire site to at least one of the AI developers examined. Among the largest and most important domains the share was 20% to 33% [Longpre et al. 2024a, Section 3.1 The Rise of Restrictions on Open Web Data]. If the rate for all domains also held for the 8.14 trillion web tokens of Olmo 3, it would concern 0.41 to 0.57 trillion tokens.Tokens concerned at the rate of the audit \| 5% of 8.14 trillion = 0.41 trillion \| 7% of 8.14 trillion = 0.57 trillion
+In the audit of 14,000 domains, about 1% of the tokens of three corpora were restricted in mid 2023, and 5% to 7% in April 2024 [Longpre et al. 2024a, Section 3.1 The Rise of Restrictions on Open Web Data]. A token counts as restricted if the file closed the entire site to at least one of the AI developers examined. Among the largest and most important domains the share was 20% to 33% [Longpre et al. 2024a, Section 3.1 The Rise of Restrictions on Open Web Data]. If the rate for all domains also held for the 8.14 trillion web tokens of Olmo 3, it would concern 0.41 to 0.57 trillion tokens.
+
+> **Calculation.** Tokens concerned at the rate of the audit: 5% of 8.14 trillion = 0.41 trillion; 7% of 8.14 trillion = 0.57 trillion
 
 The file does not contain every objection. In the same audit, 45% to 55% of the tokens came from sites whose terms of service restricted the use of the data in some form [Longpre et al. 2024a, Section 3.1 The Rise of Restrictions on Open Web Data]. This count is wider, since it includes restrictions on commercial use and on redistribution. A recital of Directive (EU) 2019/790 names “metadata and terms and conditions of a website or a service” [Directive (EU) 2019/790, t19] among the machine-readable means of a reservation. A pipeline that reads only robots.txt leaves open whether it has missed such reservations.
 
@@ -226,9 +233,9 @@ Sources: the crawlers [Liu et al. 2024e, 5.2. Results, ‘5.2.1. Passive Measure
 
 The two tests of 2026 disagree on Google’s assistant. They used different products and models, and whether this explains the difference is not established. The authors of the first test add that such access “does not, by itself, establish that the access was unauthorized or unlawful” [Lopez-Fonseca et al. 2026, Section 2.5 The Robots Exclusion Protocol and the Governance of Crawling].
 
-The result of such a test holds for one product at one time. Test your own crawler and the suppliers of your data.
+**To remember.** The result of such a test holds for one product at one time. Test your own crawler and the suppliers of your data.
 
-A rule on robots.txt shows that no refusal stated there was ignored. It does not show that anyone agreed, or that no objection was stated elsewhere.
+**To remember.** A rule on robots.txt shows that no refusal stated there was ignored. It does not show that anyone agreed, or that no objection was stated elsewhere.
 
 ### The date of an objection
 
@@ -239,13 +246,13 @@ Corpora combine the crawls of many years, so many copies are older than the obje
 
 Directive (EU) 2019/790 makes its exception depend on a reservation. The passages held here do not say what a reservation made after a copy means for that copy.
 
-Store the signal of the day of the fetch and that of the latest check, each with its date, and state which of them the corpus follows.
+**To remember.** Store the signal of the day of the fetch and that of the latest check, each with its date, and state which of them the corpus follows.
 
 ### Copies at other addresses
 
 An objection by address removes addresses and not texts. In their corpus, already filtered by robots.txt, Fan and co-authors simulated the case in which every news publisher objects. Removing the remaining articles of 1,158 publishers took away about 4% of the tokens [Fan et al. 2025, Section 5.2 Compliance Gap Measured from Training from Scratch, ‘What If All News Publish…]. Removing the passages that other sites had copied from news articles took away a further 14% [Fan et al. 2025, Section 5.2 Compliance Gap Measured from Training from Scratch, ‘What If All News Publish…]. The paper does not report how much of the 14% was matched wrongly or was only a short quotation, so the search for copies is itself a rule with unknown errors.
 
-When an author objects, search for the text and not only for the address, and report how much was removed by each step.
+**To remember.** When an author objects, search for the text and not only for the address, and report how much was removed by each step.
 
 Newer signals, and pictures
 
@@ -253,7 +260,7 @@ Several proposals state a preference about *use* and not about fetching. TDMRep,
 
 A picture has two addresses, that of the page on which it appears and that of the server that stores it. The objection of a site is stated for the first, whereas image data sets often record only the second. The developers of Apertus 1.5 report that in this case objections stated for a domain cannot be applied for technical reasons [Apertus et al. 2026, Section 3.1 Pretraining Data, ‘3.1.1 Compliance and Provenance’]. Where the page is recorded, the rule for unknown domains decides nearly everything: admitting only domains in the list of robots.txt files that the developers had collected for the text corpus FineWeb would discard about 96% of one collection, while excluding only known refusals removes about 2% [Apertus et al. 2026, Section 3.1 Pretraining Data, ‘3.1.1 Compliance and Provenance’]. They used the second rule.
 
-For a picture, store the address of the page as well as that of the file, since an objection is stated for the page.
+**To remember.** For a picture, store the address of the page as well as that of the file, since an objection is stated for the page.
 
 ## 3. Personal data by rule
 
@@ -273,9 +280,11 @@ The precision can be estimated by drawing a sample of flagged strings and readin
 | IP address                                 |  7.8 million |    4.4 million |       57% |
 | Telephone number, United States and Canada |  1.3 million |   0.28 million |       22% |
 
-The counts are from the paper [Subramani et al. 2026, Table 1], and the precision is their ratio.Precision of the three patterns \| Email: 12,623,478 ÷ 16,389,977 = 77% \| IP address: 4,411,309 ÷ 7,801,628 = 57% \| Telephone: 278,332 ÷ 1,275,862 = 22% Ten digits can also be a part number or a measurement, whereas a string with the form of an email address is rarely anything else (our explanation). An earlier study of web pages found 67.5% for telephone numbers and 74.5% for email addresses [Subramani et al. 2023, Section 4.3 Evaluating a Large Random Sample of PI Detections] with other patterns.
+The counts are from the paper [Subramani et al. 2026, Table 1], and the precision is their ratio. Ten digits can also be a part number or a measurement, whereas a string with the form of an email address is rarely anything else (our explanation). An earlier study of web pages found 67.5% for telephone numbers and 74.5% for email addresses [Subramani et al. 2023, Section 4.3 Evaluating a Large Random Sample of PI Detections] with other patterns.
 
-A precision belongs to one set of patterns on one corpus. Draw a new sample before applying it to another.
+> **Calculation.** Precision of the three patterns: Email: 12,623,478 ÷ 16,389,977 = 77%; IP address: 4,411,309 ÷ 7,801,628 = 57%; Telephone: 278,332 ÷ 1,275,862 = 22%
+
+**To remember.** A precision belongs to one set of patterns on one corpus. Draw a new sample before applying it to another.
 
 ### Errors in a trillion tokens
 
@@ -283,7 +292,7 @@ The calculation takes three steps, here for email addresses in one trillion toke
 
 - **Flagged.** 16.4 million strings in 383 billion tokens correspond to 42.8 million in a trillion.
 - **Flagged wrongly.** Of these, 77% or 33.0 million are real. The other 9.8 million are harmless strings that are replaced nevertheless.
-- **Missed.** This number requires the recall. If the pattern finds 90% of the real addresses, the 33.0 million are 90% of all, and 3.7 million remain in the corpus. If it finds half, 33.0 million remain.Email addresses in one trillion tokens \| Flagged: 16,389,977 ÷ 0.383 = 42.8 million \| Real: 12,623,478 ÷ 0.383 = 33.0 million \| Wrong: 42.8 − 33.0 = 9.8 million \| Missed at a recall of 90%: 33.0 × 0.10 ÷ 0.90 = 3.7 million \| Missed at a recall of 50%: 33.0 × 0.50 ÷ 0.50 = 33.0 million
+- **Missed.** This number requires the recall. If the pattern finds 90% of the real addresses, the 33.0 million are 90% of all, and 3.7 million remain in the corpus. If it finds half, 33.0 million remain. [Calculation: Email addresses in one trillion tokens: Flagged: 16,389,977 ÷ 0.383 = 42.8 million; Real: 12,623,478 ÷ 0.383 = 33.0 million; Wrong: 42.8 − 33.0 = 9.8 million; Missed at a recall of 90%: 33.0 × 0.10 ÷ 0.90 = 3.7 million; Missed at a recall of 50%: 33.0 × 0.50 ÷ 0.50 = 33.0 million]
 
 **Figure 2.** A detector that is right three times in four alters millions of harmless strings in a trillion tokens, and the number it leaves behind depends on a recall that was not measured. The first state shows email addresses at an assumed recall of 50%. *Try:* raise the recall to 90%. The bar of the missed items shrinks, while the other two do not change, so a study of precision alone cannot show the difference. Then switch to telephone numbers, where most flagged strings are something else. *Simplified:* one detector on one corpus, scaled in proportion to the tokens.
 
@@ -300,15 +309,15 @@ For the training data of StarCoder, 1,399 paid workers marked personal data in 1
 
 The values are from Table 8 of the report [Li et al. 2023a, Table 8]. Two facts favour the patterns. The email pattern was revised during the evaluation on this benchmark [Li et al. 2023a, Section 4.3 PII detection model, ‘Comparison against regex baseline’], and 7,100 of the 12,000 files had been selected with such patterns. The values hold for source code and not for prose.
 
-A measured recall requires completely annotated files, and it holds for the kind of data that was annotated.
+**To remember.** A measured recall requires completely annotated files, and it holds for the kind of data that was annotated.
 
-Report a detector with its version, the number of flagged items, the precision with the size of its sample, and the recall or the words “not measured”.
+**To remember.** Report a detector with its version, the number of flagged items, the precision with the size of its sample, and the recall or the words “not measured”.
 
 ### Persons without an identifier
 
 A page can name an illness, an employer, and a town without containing anything that a pattern would match. The Olmo 3 team therefore classified its PDFs by the type of document (see Lecture 2.1 §4). The report gives no precision or recall for this step, and it covered the PDFs and not the web pages. For web pages, names and descriptions remain in most corpora. The card of the web corpus FineWeb says so openly: the corpus very probably contains some personally identifiable information [FineWeb data card, Personal and Sensitive Information].
 
-“Personal data removed” should read “these formats replaced”. Say which kinds were not searched for.
+**To remember.** “Personal data removed” should read “these formats replaced”. Say which kinds were not searched for.
 
 ## 4. After the training
 
@@ -320,7 +329,7 @@ The team of §1 can remove the exercise page from its files on day 60. The autho
 
 Cooper and co-authors state the difference: an entry can be deleted from a database, whereas the parameters of a model offer no clean way to find, target, and remove one piece of information. [Cooper et al. 2024, Section 1 Introduction] Every training step changes all weights a little, and later steps build on the change. What remains is to train a new model [Cooper et al. 2024, Section 1 Introduction] on data without the document. Even this guarantees nothing about the outputs of the model [Cooper et al. 2024, Section 1 Introduction], because the same content may stand in other documents. Methods called *unlearning* adjust existing weights instead. How well they work is outside this lecture.
 
-A document can be removed from a corpus, but not from a model that has read it. The reliable remedy is a new training run.
+**To remember.** A document can be removed from a corpus, but not from a model that has read it. The reliable remedy is a new training run.
 
 ### The cost by day
 
@@ -328,13 +337,17 @@ Figure 3 shows for the example what a removal requires, depending on the day on 
 
 **Figure 3.** The later an objection arrives, the more models have read the page. On day 60 the page has to be removed from one remaining copy, and three models are concerned. *Try:* move the objection to day 0 and to day 10. The work on the files hardly changes, while the number of models to be trained again falls to none and to one. *Simplified:* invented example. The figure counts what a removal from the models would require and does not say whether it is owed.
 
-Before day 1, the file is rewritten in both copies, which takes minutes. On day 60 runs M and N would have to be repeated, 192 GPU-hours or three hours of the whole cluster, and run F as well, because it continues from M. The saved checkpoints can be evaluated again without the 40 questions, which corrects the scores but not the weights.Repetition of runs M and N \| 2 runs × 96 GPU-hours = 192 GPU-hours \| 192 ÷ 64 GPUs = 3 hours of the whole cluster
+Before day 1, the file is rewritten in both copies, which takes minutes. On day 60 runs M and N would have to be repeated, 192 GPU-hours or three hours of the whole cluster, and run F as well, because it continues from M. The saved checkpoints can be evaluated again without the 40 questions, which corrects the scores but not the weights.
 
-The training of the shared base of Olmo 3 32B, from pretraining to a first stage of fine-tuning, took 1,120,912 GPU-hours [Morrison et al. 2026, Table 2]. The most expensive filter in this lecture, StarCoder’s trained tagger, needed 800 GPU-hours for 815 GB [Li et al. 2023a, Section 4.3 PII detection model, ‘Compute resources’]. For the about six trillion pretraining tokens [Olmo Team 2025 (Olmo 3), Section 2.1 Base Model Training] of the Olmo model this would be about 24,000 GPU-hours, so training again costs nearly 50 times as much as the most expensive filter.A filter against a new training run \| 6 trillion tokens × 4 bytes = 24 TB \| 24 TB ÷ 815 GB × 800 GPU-hours = 23,558 GPU-hours \| 1,120,912 ÷ 23,558 = 48 \| The training includes the stages up to a first fine-tuning and ran on H100 GPUs, the filter on A100, so the ratio is a rough one
+> **Calculation.** Repetition of runs M and N: 2 runs × 96 GPU-hours = 192 GPU-hours; 192 ÷ 64 GPUs = 3 hours of the whole cluster
+
+The training of the shared base of Olmo 3 32B, from pretraining to a first stage of fine-tuning, took 1,120,912 GPU-hours [Morrison et al. 2026, Table 2]. The most expensive filter in this lecture, StarCoder’s trained tagger, needed 800 GPU-hours for 815 GB [Li et al. 2023a, Section 4.3 PII detection model, ‘Compute resources’]. For the about six trillion pretraining tokens [Olmo Team 2025 (Olmo 3), Section 2.1 Base Model Training] of the Olmo model this would be about 24,000 GPU-hours, so training again costs nearly 50 times as much as the most expensive filter.
+
+> **Calculation.** A filter against a new training run: 6 trillion tokens × 4 bytes = 24 TB; 24 TB ÷ 815 GB × 800 GPU-hours = 23,558 GPU-hours; 1,120,912 ÷ 23,558 = 48; The training includes the stages up to a first fine-tuning and ran on H100 GPUs, the filter on A100, so the ratio is a rough one
 
 The cost of the new run does not depend on how much is removed. Two rules follow (our view). *Collect objections and apply them together* before the next model that is trained from scratch, with a last check immediately before the start, unless an authority or a court orders otherwise. And *keep the version of the corpus for every model*, including the model from which it was continued, so that it can be stated which models an objection concerns.
 
-Check the final list of documents against all objections immediately before a long run. The check costs little then, whereas an objection that is overlooked can later be honoured in the weights only by a new run.
+**To remember.** Check the final list of documents against all objections immediately before a long run. The check costs little then, whereas an objection that is overlooked can later be honoured in the weights only by a new run.
 
 ### What a data protection authority can order
 
@@ -349,7 +362,7 @@ The opinion also names a precaution. Among the measures that can count in a deve
 
 Whether the right to erasure in Article 17 GDPR extends to the weights of a trained model is, in the words of Cooper and co-authors, still very much up for debate [Cooper et al. 2024, Section 2 Background and motivations for machine unlearning]. The texts held here do not settle it.
 
-A developer who can show which documents are affected and which models read them can answer a request precisely. Without a record, neither can be stated.
+**To remember.** A developer who can show which documents are affected and which models read them can answer a request precisely. Without a record, neither can be stated.
 
 ## 5. Copyright in court
 
@@ -388,7 +401,7 @@ The two judges differ on the downloads. In *Bartz* the library of pirated copies
 
 *Not decided.* The opinion does not concern generative models: the system of ROSS was not generative AI, and so would produce no new expression [Thomson Reuters v. ROSS, 3d Cir., 29 September 2026, I. FACTS &amp; PROCEDURAL HISTORY]. A decision of a court of appeals binds the lower courts of its own circuit [US Courts, About the Courts of Appeals, What are Courts of Appeals?]. California and New York belong to other circuits [28 U.S.C. § 41, circuits, t1].
 
-In the United States, two rulings of first instance favoured the developers on training, on different grounds, and one appellate ruling went against the developer of a competing product.
+**To remember.** In the United States, two rulings of first instance favoured the developers on training, on different grounds, and one appellate ruling went against the developer of a competing product.
 
 ### Cases in Europe
 
@@ -410,7 +423,7 @@ In the United States, two rulings of first instance favoured the developers on t
 
 *Not decided.* All questions referred to the Court.
 
-In Munich the court found that the works had been memorised, whereas in London it was accepted that the model contained no copy.
+**To remember.** In Munich the court found that the works had been memorised, whereas in London it was accepted that the model contained no copy.
 
 Details of two cases, further proceedings, comments, and a measurement
 
@@ -428,7 +441,7 @@ Details of two cases, further proceedings, comments, and a measurement
 
 **A measurement of memorised books.** In August and September 2025 Ahmed and co-authors tried to extract thirteen books from four production models. Most of the books were chosen because an earlier study had found them strongly memorised by Meta’s Llama 3.1 70B [Ahmed et al. 2026, Section 4.1 Setup]. The shares count long passages that agree nearly word for word. For the protected books, most experiments recovered at most 10% [Ahmed et al. 2026, Section 1 Introduction], but two were recovered almost completely from Anthropic’s Claude 3.7 Sonnet [Ahmed et al. 2026, Section 1 Introduction]. The following shares are the best results for one of these two, a novel. They recovered 76.8% from Google’s Gemini 2.5 Pro and 70.3% from xAI’s Grok 3 without circumventing safeguards [Ahmed et al. 2026, Abstract]. With circumvention they recovered 95.8% from Anthropic’s Claude 3.7 Sonnet [Ahmed et al. 2026, Abstract] and 4.0% from OpenAI’s GPT-4.1, which then refused [Ahmed et al. 2026, Abstract], after about twenty times as many attempts [Ahmed et al. 2026, Abstract] as for Claude. The settings differed, and the authors make no comparison of the overall risk [Ahmed et al. 2026, Section 1 Introduction].
 
-A claim, an agreed order, and a comment by an authority are not rulings. Say which of them a sentence rests on.
+**To remember.** A claim, an agreed order, and a comment by an authority are not rulings. Say which of them a sentence rests on.
 
 ### Facts that mattered
 
@@ -442,7 +455,7 @@ No rule for a corpus follows from these decisions, but they show which facts wer
 | Where the copying took place                | *Getty*: the claimant acknowledged that it had no evidence for the United Kingdom                                                              | place of the storage and of the training     |
 | Purpose of the use and effect on the market | *ROSS*: ruling on appeal. *Kadrey*: evidence missing, the general view is a remark                                                             | purpose of the model                         |
 
-Record how a copy was obtained, what it was kept for, and where it was used. These facts cannot be read from the text later.
+**To remember.** Record how a copy was obtained, what it was kept for, and where it was used. These facts cannot be read from the text later.
 
 ## 6. Documentation duties for data
 
@@ -461,7 +474,7 @@ Models under a free and open-source licence are exempt from points (a) and (b) o
 
 The duties apply from 2 August 2025 [AI Act, consolidated text of 27 July 2026, ¶2021]. Models placed on the market before that day have until 2 August 2027 [AI Act, consolidated text of 27 July 2026, ¶1975]. By the Commission’s notice, supervision by the AI Office starts as of 2 August 2026 [European Commission 2025, notice and template for the training summary, 8. Entry into application of the obligation and special rules for models placed on the ma…], and a deficient summary may be sanctioned with a fine of at most EUR 15 million or, if higher, 3% of the previous financial year’s worldwide turnover [European Commission 2025, notice and template for the training summary, 5. Simple, uniform and effective reporting]. The dates of the articles were read in the consolidated text of 27 July 2026, which is a documentation tool without legal effect and contains the amendment (EU) 2026/1744. We do not hold another regulation of the same year, (EU) 2026/1755, and do not know whether it affects these duties or dates.
 
-The AI Act, as read on 24 December 2026, requires a copyright policy and a public summary for general-purpose models on the market of the Union, also for open ones.
+**To remember.** The AI Act, as read on 24 December 2026, requires a copyright policy and a public summary for general-purpose models on the market of the Union, also for open ones.
 
 ### Contents and limits of the summary
 
@@ -471,7 +484,7 @@ Two consequences matter for a record. First, the list of domains concerns only c
 
 Whether the small model of the example is a general-purpose model is open. A public summary for it would name the mathematics source and describe which objections the team and the publisher of the source honoured. For the second part the team has no information (Figure 1).
 
-The summary reports sources and measures, not works. Ask suppliers of data for their dates and signals when the data are received, since the template also covers the measures of third parties.
+**To remember.** The summary reports sources and measures, not works. Ask suppliers of data for their dates and signals when the data are received, since the template also covers the measures of third parties.
 
 A recital, the first summaries, and the voluntary code of practice
 
@@ -483,7 +496,7 @@ The General-Purpose AI Code of Practice of July 2025 has a chapter on copyright.
 
 Under the AI Act, providers may rely on such codes to demonstrate compliance [AI Act, consolidated text of 27 July 2026, ¶1030] until a harmonised standard is published. Those who follow neither have to show the Commission “alternative adequate means of compliance”, which it assesses [AI Act, consolidated text of 27 July 2026, ¶1030]. The code states its own limits. Adherence “does not constitute conclusive evidence of compliance” [Code of Practice 2025, Copyright chapter, Objectives] with the AI Act, and it “does not constitute compliance with Union law on copyright and related rights” [Code of Practice 2025, Copyright chapter, Recitals]. For the documentation given to authorities, a form of the code also asks in which way the provider acquired the rights to data that came from third parties [Code of Practice 2025, Model Documentation Form, ¶5].
 
-A signature under the code is a commitment about conduct. It proves neither compliance with the AI Act nor that a use was lawful.
+**To remember.** A signature under the code is a commitment about conduct. It proves neither compliance with the AI Act nor that a use was lawful.
 
 ### Data sheets and data cards
 
@@ -504,9 +517,9 @@ For FineWeb, Dolma 3, and the Common Pile we also read small samples of entries 
 
 In a study of 7,433 cards on one platform, 86.0% of the 100 most downloaded cards filled out all suggested sections, against 7.9% of the cards without downloads [Yang et al. 2024c, Abstract]. Whether the entries were true was not examined.
 
-Compare corpora by what is recorded for each document, not by the length of their documentation.
+**To remember.** Compare corpora by what is recorded for each document, not by the length of their documentation.
 
-A data card describes the data as their makers saw them. Check a sample of the entries before relying on it.
+**To remember.** A data card describes the data as their makers saw them. Check a sample of the entries before relying on it.
 
 ## 7. A data policy
 
@@ -529,7 +542,7 @@ The defaults below are our proposals.
 
 Under this policy the team’s mathematics source would have been accepted with five open entries, among them the terms of its pages, the rules for crawlers, and the list of dropped copies.
 
-Decide before a source is accepted who may accept it, which fields must be filled, and what happens to a document with an unknown answer.
+**To remember.** Decide before a source is accepted who may accept it, which fields must be filled, and what happens to a document with an unknown answer.
 
 ## 8. Summary
 
@@ -540,7 +553,7 @@ Decide before a source is accepted who may accept it, which fields must be fille
 - **Courts.** Each decision concerns certain copies and one system. How a copy was obtained and whether the model contains the work were each examined in two of them. No general answer on training exists in the texts held (§5).
 - **Duties.** For general-purpose models on the market of the European Union, the AI Act requires a copyright policy and a public summary, much of which can be taken from records (§6).
 
-For the next source that is offered to you, ask before accepting it: where from, when, on which terms, with which objection, and about whom? Write down also what nobody examined.
+**To remember.** For the next source that is offered to you, ask before accepting it: where from, when, on which terms, with which objection, and about whom? Write down also what nobody examined.
 
 ## 9. Open questions
 
@@ -594,7 +607,7 @@ Answers
 
 General statements without a coloured underline are common engineering knowledge or our own conclusions.
 
-Check the date and the state of every legal statement in this lecture before you rely on it.
+**To remember.** Check the date and the state of every legal statement in this lecture before you rely on it.
 
 Table of evidence
 

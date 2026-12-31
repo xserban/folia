@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f2-5-batches/ · Version 0.5 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Section 2.4 Costs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows tokenised documents through the preparation of sequences and the data loader, and shows how their order is stored, how documents are packed into sequences, how the same batches can be read again on another number of GPUs, and what limits the speed of loading at scale. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (the same text, since the harder material stands in the closed boxes). Closed boxes hold tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on the count of training operations in 1.1 and on tokenisation in 2.4.*
+Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Section 2.4 Costs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture follows tokenised documents through the preparation of sequences and the data loader, and shows how their order is stored, how documents are packed into sequences, how the same batches can be read again on another number of GPUs, and what limits the speed of loading at scale. This lecture builds on the count of training operations in 1.1 and on tokenisation in 2.4.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ Scale makes each of these tasks harder. Trillions of tokens cannot be shuffled i
 
 **Outline.** The background section recalls tokens, defines sequences and batches, and calculates one step of the running example. §1 begins with the simplest possible loader and then covers the storage and the order of the prepared data. §2 treats the packing of documents into sequences, and what the model receives when two documents share one. §3 asks how a loader can deliver the same batches after a restart on a different number of accelerators, and §4 what limits the speed of loading at scale.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Decide on the order of the data and on the loader before the main run, because they determine whether its results can be compared with those of other runs and reproduced.
+**To remember.** Decide on the order of the data and on the loader before the main run, because they determine whether its results can be compared with those of other runs and reproduced.
 
 ## Background: sequences and batches
 
@@ -37,9 +36,11 @@ Training reads *sequences* of a fixed length $s$, gathered into a global batch: 
 
 The *data loader* is the program, normally running on the processors of the servers that hold the accelerators, that reads the prepared data, forms the batches, and hands each rank its share ahead of time (prefetching), so that loading overlaps with computation.
 
-Olmo 3 32B was pretrained with sequences of 8,192 tokens and batches of 1,024 sequences [Olmo Team 2025 (Olmo 3), Table 35] on 5.5 trillion tokens. One step therefore reads about 8.4 million tokens. At the published speed of 1,960 tokens per second on each GPU [Olmo Team 2025 (Olmo 3), Section 3.2 Modeling and Architecture, ‘Training’], a step takes about four seconds on 1,024 GPUs. The report gives this speed for the end of the phase [Olmo Team 2025 (Olmo 3), Table 34], thus for 1,024 GPUs. At the same speed per GPU, a step on 512 GPUs would have taken about eight seconds. The run consists of about 656,000 steps.One step of Olmo 3 32B \| 1,024 sequences × 8,192 tokens = 8,388,608 tokens \| On 1,024 GPUs: 8,388,608 ÷ (1,024 × 1,960 tokens a second) = 4.2 s \| On 512 GPUs, if each is as fast (assumed): 8.4 s \| Steps of the run: 5.5 trillion ÷ 8,388,608 = about 656,000
+Olmo 3 32B was pretrained with sequences of 8,192 tokens and batches of 1,024 sequences [Olmo Team 2025 (Olmo 3), Table 35] on 5.5 trillion tokens. One step therefore reads about 8.4 million tokens. At the published speed of 1,960 tokens per second on each GPU [Olmo Team 2025 (Olmo 3), Section 3.2 Modeling and Architecture, ‘Training’], a step takes about four seconds on 1,024 GPUs. The report gives this speed for the end of the phase [Olmo Team 2025 (Olmo 3), Table 34], thus for 1,024 GPUs. At the same speed per GPU, a step on 512 GPUs would have taken about eight seconds. The run consists of about 656,000 steps.
 
-Before examining a loader, calculate the tokens of one batch and the duration of one step. The loader must deliver the one within the other, on every rank and at every step.
+> **Calculation.** One step of Olmo 3 32B: 1,024 sequences × 8,192 tokens = 8,388,608 tokens; On 1,024 GPUs: 8,388,608 ÷ (1,024 × 1,960 tokens a second) = 4.2 s; On 512 GPUs, if each is as fast (assumed): 8.4 s; Steps of the run: 5.5 trillion ÷ 8,388,608 = about 656,000
+
+**To remember.** Before examining a loader, calculate the tokens of one batch and the duration of one step. The loader must deliver the one within the other, on every rank and at every step.
 
 ## 1. Preparing and storing sequences
 
@@ -66,11 +67,13 @@ $$
 \left(1 - \frac{s}{D}\right)^{D/s} \;\approx\; e^{-1} \;\approx\; 0.37.
 $$
 
-About 37% of the corpus has then not been read at all, and about 26% has been read at least twice.Random windows after one corpus length \| Number of windows: D ÷ s. Each contains a given token with probability s ÷ D \| Never read: e⁻¹ = 36.8% \| Read exactly once: also e⁻¹ = 36.8% \| Read twice or more: 100% − 36.8% − 36.8% = 26.4% \| Assumed: windows much shorter than the corpus \| For 5.5 trillion tokens: 0.368 × 5.5 trillion = 2.0 trillion never read The estimate is ours and holds when a window is much shorter than the corpus. For an experiment that reads a small corpus many times, the share that is never read soon becomes negligible. For a corpus of 5.5 trillion tokens that is to be read about once, 2.0 trillion tokens would have been collected and filtered without being used.
+About 37% of the corpus has then not been read at all, and about 26% has been read at least twice. The estimate is ours and holds when a window is much shorter than the corpus. For an experiment that reads a small corpus many times, the share that is never read soon becomes negligible. For a corpus of 5.5 trillion tokens that is to be read about once, 2.0 trillion tokens would have been collected and filtered without being used.
+
+> **Calculation.** Random windows after one corpus length: Number of windows: D ÷ s. Each contains a given token with probability s ÷ D; Never read: e⁻¹ = 36.8%; Read exactly once: also e⁻¹ = 36.8%; Read twice or more: 100% − 36.8% − 36.8% = 26.4%; Assumed: windows much shorter than the corpus; For 5.5 trillion tokens: 0.368 × 5.5 trillion = 2.0 trillion never read
 
 The second weakness is that the loader keeps no record. nanoGPT saves the weights, the state of the optimiser, and the number of the step [karpathy/nanoGPT: train.py, training loop] in a checkpoint, but, by our reading of the program, neither the windows drawn so far nor the state of the random numbers. On every start, each process begins its random numbers with a fixed seed that differs only by the number of the process [karpathy/nanoGPT: train.py, various inits, derived attributes, I/O setup]. A run that is stopped and resumed on the same number of processes therefore draws the windows of its beginning a second time, and a run on another number of processes also repeats windows of its beginning, but combines them into other batches and, with more processes, adds those of the new processes (our conclusion) (karpathy/nanoGPT: train.py).
 
-Use random windows from one file for a first experiment, because this needs hardly any preparation. For a corpus that is to be read about once, use a loader that knows its position, since random windows leave more than a third of it unread, and nothing records which part.
+**To remember.** Use random windows from one file for a first experiment, because this needs hardly any preparation. For a corpus that is to be read about once, use a loader that knows its position, since random windows leave more than a third of it unread, and nothing records which part.
 
 ### In advance or during training
 
@@ -86,9 +89,11 @@ The alternative stores the documents once and transforms them during training, o
 | Size, text                                         | about that of the uncompressed text | the original                             |
 | Size, decoded video                                | more than 40 times the original     | the original                             |
 
-For text the prepared copy is small. A token identifier of a vocabulary of 100,000 entries needs more than 16 bits, since $2^{16} = 65{,}536$, so it is stored in 4 bytes. The 5.5 trillion pretraining tokens of Olmo 3 32B then take about 22 TB, and Beam’s 23.8 trillion, if stored in the same way, about 95 TB.Size of prepared data \| Olmo 3 32B: 5.5 trillion tokens × 4 bytes = 22 TB \| Beam: 23.8 trillion × 4 bytes = 95 TB Olmo 3 follows the first arrangement in part: its pretraining script reads token arrays prepared for its tokeniser [OLMo-core, Olmo 3 32B pretraining script, ¶7] and leaves the cutting into sequences of fixed length and the shuffle to the training job (our reading of the script).
+For text the prepared copy is small. A token identifier of a vocabulary of 100,000 entries needs more than 16 bits, since $2^{16} = 65{,}536$, so it is stored in 4 bytes. The 5.5 trillion pretraining tokens of Olmo 3 32B then take about 22 TB, and Beam’s 23.8 trillion, if stored in the same way, about 95 TB. Olmo 3 follows the first arrangement in part: its pretraining script reads token arrays prepared for its tokeniser [OLMo-core, Olmo 3 32B pretraining script, ¶7] and leaves the cutting into sequences of fixed length and the shuffle to the training job (our reading of the script).
 
-Prepare text in advance when the tokeniser, mixture, and sequence length are fixed, because the copy is small and every restart reads the same data. Transform during training when these settings change between many experiments, or when decoded media would multiply the storage.
+> **Calculation.** Size of prepared data: Olmo 3 32B: 5.5 trillion tokens × 4 bytes = 22 TB; Beam: 23.8 trillion × 4 bytes = 95 TB
+
+**To remember.** Prepare text in advance when the tokeniser, mixture, and sequence length are fixed, because the copy is small and every restart reads the same data. Transform during training when these settings change between many experiments, or when decoded media would multiply the storage.
 
 ### The order of the data
 
@@ -106,11 +111,15 @@ A small constructed example shows how they work together. Three documents A, B, 
 - **The list of samples** states where each sequence begins in this stream, as a document and a position within it. Sequence 0 begins with B at position 0, sequence 1 with C at 1, sequence 2 with C at 5, and sequence 3 with A at 3.
 - **The list of the order** is a random permutation of the sequences, for example 2, 0, 3, 1.
 
-The first sequence of the run is thus number 2. It begins with the last token of C and ends before position 3 of A, so it holds one token of C and three of A.The sequences of the small example \| Lengths: A 7, B 3, C 6, together 16 tokens, or 4 sequences of 4 \| Sequence 0: B 0 to 2, C 0 \| Sequence 1: C 1 to 4 \| Sequence 2: C 5, A 0 to 2 \| Sequence 3: A 3 to 6 No token has been copied for this order.
+The first sequence of the run is thus number 2. It begins with the last token of C and ends before position 3 of A, so it holds one token of C and three of A. No token has been copied for this order.
 
-The lists are small beside the data. For the 5.5 trillion tokens of the running example in sequences of 8,192, the list of the order has 671 million entries. At 4 bytes each it takes about 2.7 GB, against 22 TB for the tokens.Size of the list of the order \| 5.5 trillion ÷ 8,192 = 671 million sequences \| × 4 bytes = 2.7 GB \| Tokens: 5.5 trillion × 4 bytes = 22 TB Building the lists still takes time. The library’s documentation offers a program that prepares them before the job starts, because for large mixtures the work can take several minutes, in which one process computes and all GPUs are idle [NVIDIA/Megatron-LM: megatron/core/datasets/readme.md, Offline cache preparation].
+> **Calculation.** The sequences of the small example: Lengths: A 7, B 3, C 6, together 16 tokens, or 4 sequences of 4; Sequence 0: B 0 to 2, C 0; Sequence 1: C 1 to 4; Sequence 2: C 5, A 0 to 2; Sequence 3: A 3 to 6
 
-Store the tokens once and keep the order in lists. Another seed, another number of epochs, or another sequence length then requires new lists, and not a new copy of the data, as it would if finished sequences were stored.
+The lists are small beside the data. For the 5.5 trillion tokens of the running example in sequences of 8,192, the list of the order has 671 million entries. At 4 bytes each it takes about 2.7 GB, against 22 TB for the tokens. Building the lists still takes time. The library’s documentation offers a program that prepares them before the job starts, because for large mixtures the work can take several minutes, in which one process computes and all GPUs are idle [NVIDIA/Megatron-LM: megatron/core/datasets/readme.md, Offline cache preparation].
+
+> **Calculation.** Size of the list of the order: 5.5 trillion ÷ 8,192 = 671 million sequences; × 4 bytes = 2.7 GB; Tokens: 5.5 trillion × 4 bytes = 22 TB
+
+**To remember.** Store the tokens once and keep the order in lists. Another seed, another number of epochs, or another sequence length then requires new lists, and not a new copy of the data, as it would if finished sequences were stored.
 
 A store that separates order and data
 
@@ -124,7 +133,7 @@ Data in another region
 
 Prepared data must also be close to the accelerators. When GPUs stand in several regions, a job at Meta used to begin with a copy of its data set to the chosen region, and the researcher waited, for hours if the set was large [Meta 2026, AI storage blueprint, Maximizing Research Velocity]. Meta still regards such a copy as right for runs of weeks or months. For shorter jobs it fetches the data when needed, through a hierarchy of caches in which memory and flash of the GPU host are the first and second level [Meta 2026, AI storage blueprint, Maximizing Research Velocity], and the loader announces the data of the next few minutes [Meta 2026, AI storage blueprint, Maximizing Research Velocity] so that they can be brought closer in advance. Such announcements require that the loader know its order in advance, which is a further reason to fix the order separately from the bytes. The storage system itself is described in Lecture 5.5.
 
-Shuffle at the level of the sequences that enter a batch, with a pseudo-random permutation of an index, and draw a new permutation for each epoch. Suspect the order of the data when the training loss changes while the validation loss does not.
+**To remember.** Shuffle at the level of the sequences that enter a batch, with a pseudo-random permutation of an index, and draw a new permutation for each epoch. Suspect the order of the data when the training loss changes while the validation loss does not.
 
 ## 2. Packing documents into sequences
 
@@ -148,9 +157,9 @@ How much padding arises when every example has its own sequence depends on the l
 
 These shares do not carry over to the pretraining of the models of this lecture. In a model whose tokens attend only to earlier ones, a sequence can be cut at any token without an effect on the tokens before the cut. The authors remark that this makes the packing problem trivial [Krell et al. 2021, Appendix C Related work] as far as padding is concerned, and that is why concatenate and split could become the usual method (our inference). What remains is the harm to the document that was cut.
 
-Do not transfer a published share of padding to another model. Calculate it from the lengths of your own documents, the sequence length, and the packing method.
+**To remember.** Do not transfer a published share of padding to another model. Calculate it from the lengths of your own documents, the sequence length, and the packing method.
 
-Report padding and the share of cut documents together, because each method reduces one at the expense of the other. Concatenate and split minimises padding, and best-fit packing cuts only documents longer than a sequence.
+**To remember.** Report padding and the share of cut documents together, because each method reduces one at the expense of the other. Concatenate and split minimises padding, and best-fit packing cuts only documents longer than a sequence.
 
 ### When cut documents matter
 
@@ -162,7 +171,7 @@ Long documents and periodic dips in the loss
 
 Concatenate and split has two further hazards with long documents. A document much longer than $s$ fills several neighbouring sequences, and may dominate a number of successive batches, which shows in large runs as regular dips of the loss and peaks of the gradient norm [Team et al. 2026c, Section 2.2 Data, ‘Packing’]. When data are read more than once, fixed cuts also show the model the same windows in every epoch. Beam’s team therefore cuts long documents at boundaries that are drawn anew, but repeatably, for each epoch [Team et al. 2026c, Section 2.2 Data, ‘Packing’] and disperses the pieces by a global shuffle before packing. In matched comparisons on smaller models it saw smoother curves of the gradient norm, a loss that varied less, and a slight gain in compute efficiency [Team et al. 2026c, Section 2.2 Data, ‘Packing’], without figures. JetBrains reports periodic dips in the loss of Mellum 2 from a related cause: identical pieces of long documents, sorted by a hash, landed at the same offset in each of 16 shards, so that the loss dipped slightly at 16 regular points in each phase [Kojic et al. 2026 (Mellum2), Section 3.6 Training Stability], which the team judged harmless.
 
-Keep long documents whole, or cut them at new places in each epoch and shuffle the pieces, when long context or multi-step tasks matter. Expect the gain to be largest for documents whose beginning defines what follows.
+**To remember.** Keep long documents whole, or cut them at new places in each epoch and shuffle the pieces, when long context or multi-step tasks matter. Expect the gain to be largest for documents whose beginning defines what follows.
 
 ### Inputs, targets, and masks
 
@@ -175,13 +184,13 @@ A model does not receive documents, whatever the packing method. For text, it re
 - **Target.** The output at each position is trained to predict the token at the next position. At the end token of the first document, the next token is the first token of the second. The first document contains no information about it, because the two were joined by chance.
 - **Loss.** If the first token of a new document counts as a target, the model has to predict at the end of one document how the next begins [Ma and Zhang 2026, Section 7 Packing and Document Boundaries, ‘Loss in packed mode’]. For this reason the authors of a method for very long sequences leave this target out of the loss (Ma and Zhang 2026). The team of Beam follows the same rule without stating a reason: it excludes the first token of each new document from the loss [Team et al. 2026c, Section 2.2 Data, ‘Packing’]. In the example, neither of the two end tokens then has a target that counts, and 8 of the 10 positions are trained. Under this rule the end tokens themselves remain targets, so the model is taught where a document ends. The rule is not a general one. The simple loader of §1 trains on every position, whereas the team of Apertus, a family of open models, leaves the end tokens out of the loss [Apertus team 2025, Section 2.1 Model Architecture]. Its report does not say whether this means the end token as a target or the position at which it is the input, which would be Beam’s rule. The loss mask of a conversation, which separates questions from answers, follows other rules (see Lecture 6.0 §1).
 - **Position.** The position number tells the model where a token stands. If the count begins again with every document, the first has the positions 0 to 6 and the second 0 to 2. If it does not, the second document begins at position 7, although nothing of its own precedes it.
-- **Attention.** If every token attends to itself and to all earlier tokens, a sequence of $n$ tokens has $n(n+1)/2$ pairs of positions, here 55. If the attention stays within each document, 28 pairs remain in the first and 6 in the second, together 34, or 62%.Pairs of positions in the small example \| One sequence of 10 tokens: 10 × 11 ÷ 2 = 55 \| Documents of 7 and 3 tokens: 7 × 8 ÷ 2 + 3 × 4 ÷ 2 = 28 + 6 = 34 \| 34 ÷ 55 = 62% \| Positions that count in the loss, without the last one of each document: 10 − 2 = 8
+- **Attention.** If every token attends to itself and to all earlier tokens, a sequence of $n$ tokens has $n(n+1)/2$ pairs of positions, here 55. If the attention stays within each document, 28 pairs remain in the first and 6 in the second, together 34, or 62%. [Calculation: Pairs of positions in the small example: One sequence of 10 tokens: 10 × 11 ÷ 2 = 55; Documents of 7 and 3 tokens: 7 × 8 ÷ 2 + 3 × 4 ÷ 2 = 28 + 6 = 34; 34 ÷ 55 = 62%; Positions that count in the loss, without the last one of each document: 10 − 2 = 8]
 
 The four decisions are connected. If the positions begin again but the attention is not restricted, two tokens that see each other can have the same position number. If the attention is restricted and the model encodes positions by rotation, only the distance between two tokens matters (see Lecture 3.1 §4), so counting on across the border makes no difference to the result (our inference).
 
 A fault in any of these rows usually raises no error message. The model trains, and the loss decreases. The rows of a real packed sequence should therefore be printed once for a border between two documents, and compared with the intended rule.
 
-Check the positions at the border between two documents in one real batch before a run. No target, position number, or attention may cross the border unless that is intended.
+**To remember.** Check the positions at the border between two documents in one real batch before a run. No target, position number, or attention may cross the border unless that is intended.
 
 ### Attention across documents
 
@@ -200,19 +209,23 @@ Recent reports differ in when they use it. DeepSeek-V4 states that it masks atte
 
 These teams measured other quantities than Zhao et al., so the results cannot be compared number by number. In particular, equal losses in training, as at Apertus, do not show equal quality, because the model without the mask may use the earlier documents to lower its loss (our remark).
 
-**A model of 8 billion parameters, trained further on long sequences.** The authors of ProLong made a single comparison. They continued the training of Llama 3 8B for 5 billion tokens in sequences of 64K tokens [Gao et al. 2024a, A.4 The ablation setting], with and without the mask. The mask raised the average on six tasks with long texts from 53.6 to 54.6, and the average on tasks with short texts from 64.9 to 65.5 [Gao et al. 2024a, Table 20], although three of the six long tasks became worse. The higher average on long texts comes from one task, the re-ranking of documents, which rose from 20.4 to 29.4. The average of the other five fell slightly, from 60.2 to 59.7.Long tasks of ProLong without re-ranking \| Without the mask: (97.4 + 53.6 + 76.6 + 37.2 + 36.3) ÷ 5 = 60.2 \| With the mask: (96.0 + 54.9 + 73.9 + 35.7 + 37.9) ÷ 5 = 59.7 The scores on long texts were taken after a fine-tuning on instructions [Gao et al. 2024a, Section 2.2 Evaluating after supervised fine-tuning], those on short texts before it [Gao et al. 2024a, Section 2.3 Checking that short-context performance is preserved].
+**A model of 8 billion parameters, trained further on long sequences.** The authors of ProLong made a single comparison. They continued the training of Llama 3 8B for 5 billion tokens in sequences of 64K tokens [Gao et al. 2024a, A.4 The ablation setting], with and without the mask. The mask raised the average on six tasks with long texts from 53.6 to 54.6, and the average on tasks with short texts from 64.9 to 65.5 [Gao et al. 2024a, Table 20], although three of the six long tasks became worse. The higher average on long texts comes from one task, the re-ranking of documents, which rose from 20.4 to 29.4. The average of the other five fell slightly, from 60.2 to 59.7. The scores on long texts were taken after a fine-tuning on instructions [Gao et al. 2024a, Section 2.2 Evaluating after supervised fine-tuning], those on short texts before it [Gao et al. 2024a, Section 2.3 Checking that short-context performance is preserved].
+
+> **Calculation.** Long tasks of ProLong without re-ranking: Without the mask: (97.4 + 53.6 + 76.6 + 37.2 + 36.3) ÷ 5 = 60.2; With the mask: (96.0 + 54.9 + 73.9 + 35.7 + 37.9) ÷ 5 = 59.7
 
 **Llama 3.** The team of Llama 3, whose largest models are far larger, found that the mask made little difference in ordinary pretraining but is important when pretraining is continued on very long sequences [Grattafiori et al. 2024, Section 3.2 Model Architecture], without giving numbers or the size of the model on which this was observed. Lecture 6.1 §2 treats the training on long documents.
 
 These results do not have to contradict each other, since the models, the corpora, and the tests differ. The size of the model alone does not explain them, because models of 1 to 1.5 billion parameters stand on both sides. Zhao et al. themselves point out that the result may be another for larger models [Zhao et al. 2024, Limitations, ‘Scaling The Size of Language Models’]. Taken together, the evidence does not support a rule for ordinary pretraining. For training on very long sequences it speaks for the mask, but it rests on one statement without numbers and on one comparison in which the higher average on long texts comes from a single task.
 
-**The cost in time.** The work of attention grows with the square of the length attended over. In the best-fit sequence of the first worked example, the mask allows attention within the block of 5,000 tokens and within the block of 3,000, and nowhere between them. The number of pairs falls to about half of that in an unmasked sequence.Attention work with a mask \| Pairs of positions: 5,000 × 5,001 ÷ 2 + 3,000 × 3,001 ÷ 2 = 17 million \| Without a mask, padding left out: 8,000 × 8,001 ÷ 2 = 32 million \| 17 ÷ 32 = 53% This need not save time. In the implementation of Zhao et al., the speed of training was 4% lower with the mask [Zhao et al. 2024, Appendix A Implementation of Intra-Document Masking], on 128 A100 GPUs. If the mask is instead given as a matrix of permitted pairs, the efficiency falls by 32% in the library xFormers and by 52% in standard PyTorch [Zhao et al. 2024, Appendix A Implementation of Intra-Document Masking], compared with training without the mask in FlashAttention2 [Zhao et al. 2024, Appendix A Implementation of Intra-Document Masking]. These two figures therefore contain the change of program as well as the mask (our reading). The authors of ProLong computed the attention for each document separately, which requires fewer operations. On eight GPUs, however, this raised the throughput by only 0.4% [Gao et al. 2024a, Table 15]: the gain was negligible, because GPUs with short documents had to wait for those with long ones [Gao et al. 2024a, A.3 Implementation details, ‘Attention and batching’]. When the sequences were distributed so that the GPUs had similar work, the gain rose to 11.7% [Gao et al. 2024a, Table 15], but it became smaller on more GPUs [Gao et al. 2024a, A.3 Implementation details, ‘Attention and batching’]. The team of SmolLM3 nevertheless adopted the mask for its whole run, because it speeds up the training on long sequences [Hugging Face, Smol Training Playbook, Architecture Choices, ‘Attention’].
+**The cost in time.** The work of attention grows with the square of the length attended over. In the best-fit sequence of the first worked example, the mask allows attention within the block of 5,000 tokens and within the block of 3,000, and nowhere between them. The number of pairs falls to about half of that in an unmasked sequence. This need not save time. In the implementation of Zhao et al., the speed of training was 4% lower with the mask [Zhao et al. 2024, Appendix A Implementation of Intra-Document Masking], on 128 A100 GPUs. If the mask is instead given as a matrix of permitted pairs, the efficiency falls by 32% in the library xFormers and by 52% in standard PyTorch [Zhao et al. 2024, Appendix A Implementation of Intra-Document Masking], compared with training without the mask in FlashAttention2 [Zhao et al. 2024, Appendix A Implementation of Intra-Document Masking]. These two figures therefore contain the change of program as well as the mask (our reading). The authors of ProLong computed the attention for each document separately, which requires fewer operations. On eight GPUs, however, this raised the throughput by only 0.4% [Gao et al. 2024a, Table 15]: the gain was negligible, because GPUs with short documents had to wait for those with long ones [Gao et al. 2024a, A.3 Implementation details, ‘Attention and batching’]. When the sequences were distributed so that the GPUs had similar work, the gain rose to 11.7% [Gao et al. 2024a, Table 15], but it became smaller on more GPUs [Gao et al. 2024a, A.3 Implementation details, ‘Attention and batching’]. The team of SmolLM3 nevertheless adopted the mask for its whole run, because it speeds up the training on long sequences [Hugging Face, Smol Training Playbook, Architecture Choices, ‘Attention’].
+
+> **Calculation.** Attention work with a mask: Pairs of positions: 5,000 × 5,001 ÷ 2 + 3,000 × 3,001 ÷ 2 = 17 million; Without a mask, padding left out: 8,000 × 8,001 ÷ 2 = 32 million; 17 ÷ 32 = 53%
 
 Related files side by side
 
 Packing usually treats documents as independent. For code this discards information, because a file uses functions that other files define. For Beam 2.0, Reflection placed the code files of one project next to each other in training, in an order that follows their dependencies [Reflection 2026, Beam 2.0 post, Improving coding and multilingual data], so that a definition can be read before its use, provided that the mask permits attention across the files, on which the post is silent (our reading). The post reports better results on internal tests without numbers and without separating this ordering from other changes (Reflection 2026, Beam 2.0 post).
 
-State whether a run masks attention between documents. Do not assume a gain in ordinary pretraining, because tests on small models disagree. Test the mask above all when training continues on very long sequences, and measure its effect on the speed of the run as well.
+**To remember.** State whether a run masks attention between documents. Do not assume a gain in ordinary pretraining, because tests on small models disagree. Test the mask above all when training continues on very long sequences, and measure its effect on the speed of the run as well.
 
 ## 3. Repeatable batches
 
@@ -226,7 +239,7 @@ Three tasks depend on reproducing the sequence of batches. Experiments must be c
 
 How much the property matters was measured on a model small enough to train repeatedly. The authors trained a model of 1B parameters on 20B tokens [Böther et al. 2026, 8.3. Elastic determinism] on 8, 16, 32, and 64 GPUs, with two seeds, and evaluated each on two suites of tasks: Core v1, the average of the DCLM study (see Lecture 2.1), and the suite of the FineWeb study. The spread is the largest difference in score between the four sizes, averaged over the two seeds. It is compared with a reference level, the size of difference that such studies of data curation regard as small. For Core v1, differences within 0.2 points count as comparable [Böther et al. 2026, 8.3. Elastic determinism], and for FineWeb the level is about 0.15, the smallest gain of a selected filter that the authors could reconstruct from published results [Böther et al. 2026, 8.3. Elastic determinism]. When elastic determinism is missing, the spread is 0.922 percentage points on Core v1 and 0.555 on FineWeb, roughly four times the reference level [Böther et al. 2026, 8.3. Elastic determinism]. With elastic determinism the spreads fell to 0.061 and 0.007 percentage points (Böther et al. 2026).
 
-Require repeatable batches for every run that will be compared with another, because without them a difference may come from the number of GPUs rather than from the change under test.
+**To remember.** Require repeatable batches for every run that will be compared with another, because without them a difference may come from the number of GPUs rather than from the change under test.
 
 ### Position and state
 
@@ -240,7 +253,7 @@ Evidence for identical batches on 512 and 1,024 GPUs
 
 Two kinds of published record indicate that the change of size left the batches of Olmo 3 32B unchanged. The first is the configuration saved with the checkpoints. At step 1,000 it names 64 servers of eight GPUs [Ai2, Olmo 3 32B, configuration at step 1,000, ¶2], at step 656,000 128 servers [Ai2, Olmo 3 32B, configuration at step 656,000, ¶2], and both give a batch of 8,388,608 tokens and the same seed [Ai2, Olmo 3 32B, configuration at step 1,000, ¶5]. The second is the code of the loader. It shuffles all sequences from the seed and the epoch [OLMo-core, data loader code, ¶78], divides this order into global batches, and only then distributes each batch among the ranks [OLMo-core, data loader code, ¶92]. The number of GPUs therefore does not affect which sequences form a batch. This is our reading of the code.
 
-Ask whether a loader can compute the batch of step $n$ without the steps before it. If it can, a restart on another number of GPUs is safe. If it cannot, the loader needs a further mechanism, such as lanes.
+**To remember.** Ask whether a loader can compute the batch of step $n$ without the steps before it. If it can, a restart on another number of GPUs is safe. If it cannot, the loader needs a further mechanism, such as lanes.
 
 ### Lanes
 
@@ -248,7 +261,9 @@ Zephon, a loader that packs during training, fixes the unit of repetition indepe
 
 The guarantee has two conditions: every rank must own the same number of lanes, so $p$ divides $n_{\mathrm{lane}}$, and every lane must contribute whole micro-batches, so the micro-batch $b$ divides $q$. Only the data-parallel ranks count, since tensor, pipeline, and context parallelism don’t [DatologyAI 2026, Zephon README, Checkpointing and Elastic Resume].
 
-Suppose the run of Olmo 3 32B had used a loader with 1,024 lanes. Each lane would then contribute one sequence to each step. On 512 GPUs each GPU would own two lanes, on 1,024 GPUs one, and both runs would read the same batches. A restart on 768 GPUs would not be covered, because 768 does not divide 1,024.Lanes for the two sizes of the run \| 1,024 sequences ÷ 1,024 lanes = 1 sequence from each lane in each step \| On 512 GPUs: 1,024 ÷ 512 = 2 lanes for each GPU, processed one after the other \| On 1,024 GPUs: 1 lane for each GPU \| On 768 GPUs: 1,024 ÷ 768 = 1.33, not a whole number Figure 3 shows the principle with eight lanes.
+Suppose the run of Olmo 3 32B had used a loader with 1,024 lanes. Each lane would then contribute one sequence to each step. On 512 GPUs each GPU would own two lanes, on 1,024 GPUs one, and both runs would read the same batches. A restart on 768 GPUs would not be covered, because 768 does not divide 1,024. Figure 3 shows the principle with eight lanes.
+
+> **Calculation.** Lanes for the two sizes of the run: 1,024 sequences ÷ 1,024 lanes = 1 sequence from each lane in each step; On 512 GPUs: 1,024 ÷ 512 = 2 lanes for each GPU, processed one after the other; On 1,024 GPUs: 1 lane for each GPU; On 768 GPUs: 1,024 ÷ 768 = 1.33, not a whole number
 
 **Figure 3.** Eight lanes on a varying number of GPUs, with a global batch of 16 sequences, two from each lane, packed from synthetic documents into sequences of 8,192 tokens. Top: the lanes that each GPU owns. Middle: the global batch of step $n$, two sequences from each lane in the order of the lanes. Bottom: whether the batch equals that of the original run on 8 GPUs, for the loader with lanes and for a loader in which each GPU packs its own documents. On 4 GPUs the loader with lanes delivers the same batch as on 8, whereas the other delivers a different one, because which documents share a sequence depends on the number of GPUs. *Try:* 3 GPUs, which do not divide 8 lanes.
 
@@ -258,13 +273,13 @@ Restarting a lane from a checkpoint raises a difficulty. A packer’s output dep
 
 The guarantees reduce throughput. Against a pipeline that can neither order its output nor checkpoint, the guarantees thus cost 16%/22% [Böther et al. 2026, 8.1. Throughput, ‘8.1.1. Fetch-and-batch’] of throughput for text and for a vision-language model. The flushes added little padding in a test on data for a vision-language model: even when the packer was emptied after every chunk of 1,024 records, the most frequent setting tested, the share of wasted tokens rose by less than 0.37 percentage points [Böther et al. 2026, 8.2. Checkpointing analysis]. All these figures come from the authors of the loader.
 
-Choose the number of lanes as a common multiple of every number of data-parallel ranks at which the run may continue, and keep data, tokeniser, seed, mixture, sequence length, and batch size fixed, because any of them changes the batches.
+**To remember.** Choose the number of lanes as a common multiple of every number of data-parallel ranks at which the run may continue, and keep data, tokeniser, seed, mixture, sequence length, and batch size fixed, because any of them changes the batches.
 
 ### What the guarantee does not cover
 
 The guarantee ends at the batch. Two runs with the same global batches can still differ in the exact bits of their losses and weights [Böther et al. 2026, 6.2. Elastic determinism], because a different number of ranks adds the gradients in a different order, and floating-point addition depends on the order. Identical bits additionally require kernels whose results do not depend on the size of the batch, which Lecture 1.4 discusses together with their cost.
 
-Expect small differences in the loss even with identical batches, and attribute them to the order of additions before suspecting the data.
+**To remember.** Expect small differences in the loss even with identical batches, and attribute them to the order of additions before suspecting the data.
 
 ## 4. Loading at scale
 
@@ -276,11 +291,13 @@ Whether a loader delivers its batches in time is a question of throughput, which
 
 The required throughput follows from the speed of training. A job that trains on $r$ tokens a second needs $r$ token identifiers a second, of 4 bytes each when they are prepared in advance (§1), or about $r \cdot c$ bytes of raw text when it tokenises during training.
 
-Olmo 3 32B trains on about two million tokens a second on 1,024 GPUs. Its loaders must therefore deliver about 8 MB of token identifiers a second in total, or about 63 KB a second for each server of eight GPUs: in one step of four seconds, about 260 KB per server.What the loaders of Olmo 3 32B must deliver \| All GPUs: 1,024 × 1,960 = 2.0 million tokens a second, × 4 bytes = 8 MB a second \| One server with 8 GPUs: 8 × 1,960 × 4 bytes = 63 KB a second \| In one step: 8 × 8,192 × 4 bytes = 262 KB \| As raw text at 4.4 bytes for each token: 8 × 1,960 × 4.4 = 69 KB a second Reading this from local disks or from a shared store, and tokenising it if needed, occupies a small part of a server’s processors.
+Olmo 3 32B trains on about two million tokens a second on 1,024 GPUs. Its loaders must therefore deliver about 8 MB of token identifiers a second in total, or about 63 KB a second for each server of eight GPUs: in one step of four seconds, about 260 KB per server. Reading this from local disks or from a shared store, and tokenising it if needed, occupies a small part of a server’s processors.
+
+> **Calculation.** What the loaders of Olmo 3 32B must deliver: All GPUs: 1,024 × 1,960 = 2.0 million tokens a second, × 4 bytes = 8 MB a second; One server with 8 GPUs: 8 × 1,960 × 4 bytes = 63 KB a second; In one step: 8 × 8,192 × 4 bytes = 262 KB; As raw text at 4.4 bytes for each token: 8 × 1,960 × 4.4 = 69 KB a second
 
 ByteDance’s production study confirms this: with text alone, reading and light tokenisation are done well before each step begins, so that the computation on the GPUs hides them [Chen et al. 2026 (OSDI), Section 5 MM-L TransformationWall]. A loader for text fails less often by being too slow on average than by faults that appear only at full scale. The throughput of SmolLM3, for example, dropped soon after its launch, first because a shared store moved training data to a slower tier and then because the loader built one index for all steps, whose size grew with the planned length of the run (Hugging Face, Smol Training Playbook). Lecture 1.5 §5 describes how these causes were identified.
 
-Estimate the loader’s required throughput as tokens a second times bytes per token, for each server. For text it is small, so a slow text loader points to a fault, such as an oversized index or a store that moves data, rather than to insufficient processors.
+**To remember.** Estimate the loader’s required throughput as tokens a second times bytes per token, for each server. For text it is small, so a slow text loader points to a fault, such as an oversized index or a store that moves data, rather than to insufficient processors.
 
 ### Images and video
 
@@ -290,9 +307,11 @@ When reading pictures becomes the limit
 
 The report on DeepSeek-V4.1-Flash states a condition for reading alone. If a token of the training data stands for $\rho$ raw bytes and costs $C$ operations, and $B_{\mathrm{IO}}$ and $B_{\mathrm{GPU}}$ are the rates of the file system and of the GPUs, then, if each image is read only once, loading stays hidden behind computing as long as [DeepSeek-AI et al. 2026b, Section 3.1 Training Infrastructure, ‘Long-Sequence Multimodal Training Optimization’] $\rho / B_{\mathrm{IO}} < C / B_{\mathrm{GPU}}$, a condition that depends neither on the length of the sequence nor on the size of the cluster [DeepSeek-AI et al. 2026b, Section 3.1 Training Infrastructure, ‘Long-Sequence Multimodal Training Optimization’]. Its independence of the cluster requires a file system whose speed grows with the number of GPUs (our reading).
 
-For an example, take the screenshot of Lecture 3.5 §2, 1,920 × 1,080 pixels that become 2,691 tokens in Qwen2.5-VL 72B, stored as a file of 1 MB (an assumed size), and suppose that all training tokens come from such pictures, so that $\rho$ is about 370 bytes per token against about 4 for text. With a language model of 70.2 billion parameters, an image encoder of 0.634 billion that processes four patches for each token, and a GPU that sustains 400 TFLOP/s (an assumed rate), one GPU reads about 0.34 MB a second. With a language model of one billion parameters behind the same encoder it reads about 7 MB a second, and 1,000 such GPUs read 7 GB a second.Bytes for pictures \| 1 MB ÷ 2,691 tokens = 372 bytes for each token \| Operations for each token: 6 × (70.2 + 4 × 0.634) billion = 436 billion \| 400 TFLOP/s ÷ 436 billion = 917 tokens a second, × 372 bytes = 0.34 MB a second for each GPU \| With 1 billion parameters: 6 × (1 + 4 × 0.634) billion = 21.2 billion, or 19,000 tokens and 7 MB a second \| On 1,000 GPUs: 7 GB a second This agrees with the report’s remark that storage limits only small models that need few operations for each token, such as those of ablations [DeepSeek-AI et al. 2026b, Section 3.1 Training Infrastructure, ‘Long-Sequence Multimodal Training Optimization’]: the small experiments that prepare a run can be the ones that wait for data.
+For an example, take the screenshot of Lecture 3.5 §2, 1,920 × 1,080 pixels that become 2,691 tokens in Qwen2.5-VL 72B, stored as a file of 1 MB (an assumed size), and suppose that all training tokens come from such pictures, so that $\rho$ is about 370 bytes per token against about 4 for text. With a language model of 70.2 billion parameters, an image encoder of 0.634 billion that processes four patches for each token, and a GPU that sustains 400 TFLOP/s (an assumed rate), one GPU reads about 0.34 MB a second. With a language model of one billion parameters behind the same encoder it reads about 7 MB a second, and 1,000 such GPUs read 7 GB a second. This agrees with the report’s remark that storage limits only small models that need few operations for each token, such as those of ablations [DeepSeek-AI et al. 2026b, Section 3.1 Training Infrastructure, ‘Long-Sequence Multimodal Training Optimization’]: the small experiments that prepare a run can be the ones that wait for data.
 
-For media, measure the time of decoding and resizing on the training servers, not only the time of reading, and check whether it fits within a step.
+> **Calculation.** Bytes for pictures: 1 MB ÷ 2,691 tokens = 372 bytes for each token; Operations for each token: 6 × (70.2 + 4 × 0.634) billion = 436 billion; 400 TFLOP/s ÷ 436 billion = 917 tokens a second, × 372 bytes = 0.34 MB a second for each GPU; With 1 billion parameters: 6 × (1 + 4 × 0.634) billion = 21.2 billion, or 19,000 tokens and 7 MB a second; On 1,000 GPUs: 7 GB a second
+
+**To remember.** For media, measure the time of decoding and resizing on the training servers, not only the time of reading, and check whether it fits within a step.
 
 ### The slowest server
 
@@ -304,11 +323,13 @@ $$
 \Pr[\text{wait}] \;=\; 1 - (1 - \pi)^{n_{\mathrm{host}}}.
 $$
 
-With $\pi = 0.001$, one batch in a thousand (an assumed value), 128 servers, the size of the running example, wait in about 12% of steps, and 2,000 servers in 86%.Steps that wait for a slow server \| 128 servers: 1 − 0.999¹²⁸ = 12% \| 2,000 servers: 1 − 0.999²⁰⁰⁰ = 86% \| Mean delay at 2,000 servers, if a slow batch costs 5 s: 0.86 × 5 s = 4.3 s for each step Figure 4 plots the relation. The formula ignores the loader’s queue of prepared batches, which hides short delays, so it gives an upper bound.
+With $\pi = 0.001$, one batch in a thousand (an assumed value), 128 servers, the size of the running example, wait in about 12% of steps, and 2,000 servers in 86%. Figure 4 plots the relation. The formula ignores the loader’s queue of prepared batches, which hides short delays, so it gives an upper bound.
+
+> **Calculation.** Steps that wait for a slow server: 128 servers: 1 − 0.999¹²⁸ = 12%; 2,000 servers: 1 − 0.999²⁰⁰⁰ = 86%; Mean delay at 2,000 servers, if a slow batch costs 5 s: 0.86 × 5 s = 4.3 s for each step
 
 **Figure 4.** The share of training steps that wait for at least one slow server, against the number of servers, when each server draws a slow batch with a probability of one in a thousand in each step. At 128 servers about 12% of steps wait, at 2,000 servers 86%. A probability ten times smaller moves the curve ten times further to the right. *Try:* change the probability of a slow batch. *Simplified:* servers are assumed independent, and the queue of prepared batches, which hides short delays, is ignored.
 
-Size the loader for the slowest server, not for the average. A delay that strikes one server in a thousand in a step strikes most steps of a job on a few thousand servers.
+**To remember.** Size the loader for the slowest server, not for the average. A delay that strikes one server in a thousand in a step strikes most steps of a job on a few thousand servers.
 
 ### Finding and removing a loading bottleneck
 
@@ -324,7 +345,7 @@ A cache of decoded samples helps little in large-scale pretraining, because once
 
 A loader that decodes, mixes, and packs also holds a large state, which every checkpoint must contain (§3). In ByteDance’s MegaScale-Omni, with sequences of 512,000 tokens, the time needed to save the state of the loaders varied at random between 6 and 20 minutes [Xue et al. 2026 (MegaScale-Omni), Section 7.4 Hyper-Scale Training Experience, ‘Data Loader Problems’], and preparing the state in advance and writing it in the background reduced this to about 800 ms [Xue et al. 2026 (MegaScale-Omni), Section 7.4 Hyper-Scale Training Experience, ‘Data Loader Problems’].
 
-Locate a loading bottleneck by measuring the wait for each batch and by replacing the loader with data in memory, then change one thing at a time: the number of loader processes, the depth of the queue, the place where decoding runs, or the composition of batches.
+**To remember.** Locate a loading bottleneck by measuring the wait for each batch and by replacing the loader with data in memory, then change one thing at a time: the number of loader processes, the depth of the queue, the place where decoding runs, or the composition of batches.
 
 ## 5. Summary
 
@@ -400,7 +421,7 @@ The conclusions of this lecture rest on three kinds of evidence, each with its o
 
 The descriptions of targets, positions, packing, storage formats, and synchronous training, where no source is marked, are common knowledge of the field. The share that random windows leave unread, the pairs of positions, the required throughput of a loader, and the probability of a waiting step are our own estimates from published figures and stated assumptions.
 
-Treat a difference between packing methods or masks from a single run or from small models as a hint, and repeat the comparison on your own data before changing a large run.
+**To remember.** Treat a difference between packing methods or masks from a single run or from small models as a hint, and repeat the comparison on your own data before changing a large run.
 
 Table of evidence
 

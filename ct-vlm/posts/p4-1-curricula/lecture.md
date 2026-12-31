@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/ct-vlm/posts/p4-1-curricula/ · Version 0.27 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 3 Phase 3: Generative Fine-Tuning’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains why systems for CT reports are trained in stages, how often each example is seen when data are mixed, and what a later stage can destroy. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation of the repetitions and the studies on CT), or Research (opens the part on the penalty as a formula). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.3 on the scores, Lecture 2.1 on the projector, and Lecture 3.2 on the fine-tuning of the language model.*
+Text in square brackets, such as [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 3 Phase 3: Generative Fine-Tuning’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains why systems for CT reports are trained in stages, how often each example is seen when data are mixed, and what a later stage can destroy. The lecture assumes Lecture 1.3 on the scores, Lecture 2.1 on the projector, and Lecture 3.2 on the fine-tuning of the language model.*
 
 ## Introduction
 
@@ -21,9 +22,7 @@ A fourth question follows from these. If a training in stages gives better repor
 
 **Outline.** The background shows what the examples of different stages look like and explains how a training is counted. §1 describes a stage as a choice of parts, data, and steps, and compares five systems. §2 contains the main calculation, the number of times each example is seen in a mixture. §3 collects what was measured about forgetting between stages, and §4 the remedies. §5 asks what the studies show about the order. §6 puts together a plan for the hospital. How much of the language model to train, and what this costs in memory, is the subject of Lecture 3.2 and is not repeated here.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-When you read a recipe with stages, write down for each stage the trained parts, the data, and the number of times each example is seen. The third entry is usually missing and has to be calculated.
+**To remember.** When you read a recipe with stages, write down for each stage the trained parts, the data, and the number of times each example is seen. The third entry is usually missing and has to be calculated.
 
 ## Background
 
@@ -44,7 +43,7 @@ A CT system of the usual design has three parts (see Lectures 2.1 and 3.1). The 
 
 The kinds differ in two respects that matter later. A report has some hundreds of tokens, and the other answers have a few. A report also has a fixed style. It is commonly divided into the *findings*, which describe what is seen, and the *impression*, a short conclusion. Most of its sentences may state that something is normal. For the reports of CT-RATE, one group of authors estimates that about 90% of the tokens describe normal anatomy [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 3 Phase 3: Generative Fine-Tuning’]. Lecture 3.3 (background) counts statements instead of tokens in another collection and finds that 71% are negative.
 
-Look at some examples of every collection before you mix them. The length of the answers and the share of normal sentences decide what the model practises.
+**To remember.** Look at some examples of every collection before you mix them. The length of the answers and the share of normal sentences decide what the model practises.
 
 ### Draws, passes, and steps
 
@@ -52,7 +51,7 @@ A training takes examples from a collection, a few at a time. Each example taken
 
 As long as there is only one collection, passes and steps lead to the same statement. With several collections they do not. “Two passes” then refers to the mixture as a whole, and a small collection inside it may have been used six times. §2 shows how.
 
-Convert every training into draws first. The draws from one collection, divided by its size, show how often each of its examples was seen on average. Compare the number of steps as well, because the same draws in larger batches change the weights less often.
+**To remember.** Convert every training into draws first. The draws from one collection, divided by its size, show how often each of its examples was seen on average. Compare the number of steps as well, because the same draws in larger batches change the weights less often.
 
 ### Scores in this lecture
 
@@ -60,7 +59,7 @@ The F1 is calculated for each finding from the reports, by a program that reads 
 
 None of these scores covers all abilities of a system. A model can gain in macro F1 and at the same time stop answering questions. Nearly all results below come from single trainings by the authors of the tested system, and a difference of 0.01 between two of them cannot be told from chance (see Lecture 3.2, background).
 
-Choose one score for each ability that the system must keep. The score of the last stage says nothing about the abilities of the earlier ones.
+**To remember.** Choose one score for each ability that the system must keep. The score of the last stage says nothing about the abilities of the earlier ones.
 
 ## 1. What a stage is
 
@@ -76,7 +75,7 @@ The simplest common recipe has two stages and comes from LLaVA, a model for phot
 
 Figure 1 compares five systems. RadSight trains the encoders and projectors first, with a fixed language model [Liu et al. 2026a, Section 4.2 Progressive Perception-Driven Learning], and from the second stage on everything together [Liu et al. 2026a, Section 4.3 Training Objectives]. U-VLM moves in the opposite direction. Its encoder learns to outline organs, then to name diseases, and then serves for reports [Shi et al. 2026, Abstract], and in one comparison the reports were better when it stayed fixed in the last stage (see Lecture 3.2 §5). NV-Reason-CT has only one stage of this kind, in which encoder, projector, and language model are trained together [Myronenko et al. 2026, Figure 4] on all tasks, followed by a training with rewards (see Lecture 4.2). Ker-VLJEPA has four stages, of which the last changes only LoRA. It is the main case of §3.
 
-Plan the stages from the end. Put last what the finished system must do best, because everything that was taught earlier has to survive the later stages.
+**To remember.** Plan the stages from the end. Put last what the finished system must do best, because everything that was taught earlier has to survive the later stages.
 
 ### Reasons for stages
 
@@ -89,7 +88,7 @@ Papers give four kinds of reasons. They are worth separating, since each can be 
 
 The first and the last reason concern the training itself. The second is an argument for more data and not for an order, because the additional data could also be mixed in. Only the third claims that the order itself teaches something. §5 returns to this distinction.
 
-Ask which of the four reasons a stage serves. If it only brings in more data, compare it with a mixture before you accept the additional work.
+**To remember.** Ask which of the four reasons a stage serves. If it only brings in more data, compare it with a mixture before you accept the additional work.
 
 ### The end of a stage
 
@@ -97,7 +96,7 @@ A stage can last a fixed number of passes, or it can end when a score on validat
 
 The choice uses up the validation cases. A state that was selected as the best of many on the same cases on which it is reported looks better than it is. In Ker-VLJEPA the selection and the published result both rest on the validation set of CT-RATE, and no separate test set is mentioned.
 
-End a stage with the scores of all abilities that must survive, and save its last state. Report the final result on patients who were not used for any of these choices.
+**To remember.** End a stage with the scores of all abilities that must survive, and save its last state. Report the final result on patients who were not used for any of these choices.
 
 A dispute among general models on the first stage
 
@@ -108,7 +107,7 @@ Whether the projector should be trained alone at first is disputed even for phot
 
 The studies differ in the encoders and in the data of the first stage, and Cambrian-1 also varied how many examples were seen in all. A longer training is thus a possible part of its gain. For a CT encoder with a small data set neither result can be taken over.
 
-Treat the first stage as a cheap precaution. If it takes a large part of your computing time, test the training without it.
+**To remember.** Treat the first stage as a cheap precaution. If it takes a large part of your computing time, test the training without it.
 
 ## 2. Mixtures
 
@@ -124,11 +123,21 @@ $$
 
 times on average. The share alone says nothing about repetitions. A share of 10% can mean that an example is seen a hundred times or almost never.
 
-The last stage of RadSight is a good example, because its paper gives nearly all numbers (Liu et al. 2026a). The new data are about 363,000 scans or X-ray images with reports [Liu et al. 2026a, Section 4.2 Progressive Perception-Driven Learning]. Old examples are added to prevent forgetting: 10% of the perception stage and 20% of the diagnosis stage [Liu et al. 2026a, C.4 Training Details]. Those stages had 4.56 million [Liu et al. 2026a, Section 4.2 Progressive Perception-Driven Learning] and 3.00 million [Liu et al. 2026a, Section 4.2 Progressive Perception-Driven Learning] new examples. This gives 1.06 million old examples, almost three times as many as there are reports Old examples in RadSight’s last stage \| Perception: 10% of 4.56 million = 0.456 million \| Diagnosis: 20% of 3.00 million = 0.600 million \| Together 1.056 million.
+The last stage of RadSight is a good example, because its paper gives nearly all numbers (Liu et al. 2026a). The new data are about 363,000 scans or X-ray images with reports [Liu et al. 2026a, Section 4.2 Progressive Perception-Driven Learning]. Old examples are added to prevent forgetting: 10% of the perception stage and 20% of the diagnosis stage [Liu et al. 2026a, C.4 Training Details]. Those stages had 4.56 million [Liu et al. 2026a, Section 4.2 Progressive Perception-Driven Learning] and 3.00 million [Liu et al. 2026a, Section 4.2 Progressive Perception-Driven Learning] new examples. This gives 1.06 million old examples, almost three times as many as there are reports .
 
-The authors did not want the reports to be a minority. If the new data are fewer than the old ones, they are repeated until both are equal in number [Liu et al. 2026a, C.4 Training Details]. We read this as 1.06 million old examples and as many reports in each pass. The size of the stage in the table of the paper, 2.12 million examples and 2 passes [Liu et al. 2026a, Table 9], agrees with this reading Size of the last stage \| 1.056 million old + 1.056 million reports = 2.11 million \| The table of the paper gives 2.12 million, so our reading of the rule fits.
+> **Calculation.** Old examples in RadSight’s last stage: Perception: 10% of 4.56 million = 0.456 million; Diagnosis: 20% of 3.00 million = 0.600 million; Together 1.056 million
 
-The number we look for follows. In two passes 4.22 million examples are drawn, half of them reports, from a set of 363,000. In the last stage, each report is seen about 5.8 times How often each report is seen \| Two passes: 2 × 2.112 = 4.224 million draws \| Half of them are reports: 2.112 million \| 2.112 ÷ 0.363 = 5.8. An example of the perception stage is drawn 0.2 times on average in the same stage How often an example of the perception stage is seen in the last stage \| Two passes × 0.456 million = 0.912 million draws \| 0.912 ÷ 4.56 = 0.2 on average. For the model with 4 billion parameters, the stage has about 4,100 steps Steps of the last stage \| 4.224 million ÷ 1,024 examples in a step = 4,125. The paper speaks of two passes, and this is right for the mixture. It holds for neither of its parts.
+The authors did not want the reports to be a minority. If the new data are fewer than the old ones, they are repeated until both are equal in number [Liu et al. 2026a, C.4 Training Details]. We read this as 1.06 million old examples and as many reports in each pass. The size of the stage in the table of the paper, 2.12 million examples and 2 passes [Liu et al. 2026a, Table 9], agrees with this reading .
+
+> **Calculation.** Size of the last stage: 1.056 million old + 1.056 million reports = 2.11 million; The table of the paper gives 2.12 million, so our reading of the rule fits
+
+The number we look for follows. In two passes 4.22 million examples are drawn, half of them reports, from a set of 363,000. In the last stage, each report is seen about 5.8 times . An example of the perception stage is drawn 0.2 times on average in the same stage . For the model with 4 billion parameters, the stage has about 4,100 steps . The paper speaks of two passes, and this is right for the mixture. It holds for neither of its parts.
+
+> **Calculation.** How often each report is seen: Two passes: 2 × 2.112 = 4.224 million draws; Half of them are reports: 2.112 million; 2.112 ÷ 0.363 = 5.8
+
+> **Calculation.** How often an example of the perception stage is seen in the last stage: Two passes × 0.456 million = 0.912 million draws; 0.912 ÷ 4.56 = 0.2 on average
+
+> **Calculation.** Steps of the last stage: 4.224 million ÷ 1,024 examples in a step = 4,125
 
 The calculation rests on four assumptions.
 
@@ -141,11 +150,15 @@ The calculation rests on four assumptions.
 
 Figure 2 shows a side effect of the rule. More old data lead to more repetitions of the new data, because the shares are kept equal. The protection of the old abilities and the length of the training on reports change together. A comparison with and without old data would thus measure both.
 
-Calculate for every collection its share times the number of draws, divided by its size. High values are a reason to look for learning by heart, also if they equal the number of passes, and values far below one mean that most of the collection was never used.
+**To remember.** Calculate for every collection its share times the number of draws, divided by its size. High values are a reason to look for learning by heart, also if they equal the number of passes, and values far below one mean that most of the collection was never used.
 
 ### Another share, or another length
 
-What happens if one of the numbers is changed? With the number of draws fixed at 4.22 million, a share of 25% for the reports lets each be seen 2.9 times, and a share of 75% 8.7 times Reports with other shares, 4.224 million draws \| Share 25%: 0.25 × 4.224 ÷ 0.363 = 2.9 \| Share 50%: 0.5 × 4.224 ÷ 0.363 = 5.8 \| Share 75%: 0.75 × 4.224 ÷ 0.363 = 8.7. With the share fixed at one half and only half as many draws, it is again 2.9 times Half the steps at a share of one half \| 0.5 × 2.112 ÷ 0.363 = 2.9. Two trainings can therefore agree in the repetitions and differ in everything else.
+What happens if one of the numbers is changed? With the number of draws fixed at 4.22 million, a share of 25% for the reports lets each be seen 2.9 times, and a share of 75% 8.7 times . With the share fixed at one half and only half as many draws, it is again 2.9 times . Two trainings can therefore agree in the repetitions and differ in everything else.
+
+> **Calculation.** Reports with other shares, 4.224 million draws: Share 25%: 0.25 × 4.224 ÷ 0.363 = 2.9; Share 50%: 0.5 × 4.224 ÷ 0.363 = 5.8; Share 75%: 0.75 × 4.224 ÷ 0.363 = 8.7
+
+> **Calculation.** Half the steps at a share of one half: 0.5 × 2.112 ÷ 0.363 = 2.9
 
 The table adds two cases without the rule: reports and old data simply put together, and reports alone.
 
@@ -156,19 +169,23 @@ The table adds two cases without the rule: reports and old data simply put toget
 | Reports and old data put together without repetition, two passes |                  26% |           2.0 times |
 | No old data, two passes                                          |                 100% |           2.0 times |
 
-In the last two rows the reports are seen equally often. The old data then cost additional steps and take nothing from the reports The last stage without repetition of the reports \| Share: 0.363 ÷ (0.363 + 1.056) = 26% \| Two passes: each report is seen 2 times. In the first row they multiply the repetitions. Which of the three is meant by “we add replay” has to be read from the numbers of a paper.
+In the last two rows the reports are seen equally often. The old data then cost additional steps and take nothing from the reports . In the first row they multiply the repetitions. Which of the three is meant by “we add replay” has to be read from the numbers of a paper.
+
+> **Calculation.** The last stage without repetition of the reports: Share: 0.363 ÷ (0.363 + 1.056) = 26%; Two passes: each report is seen 2 times
 
 Is a report that is seen 5.8 times seen too often? In the held papers, which are the publications collected for this series, we found no study that answers this for CT reports. Every such statement in this lecture rests on a search of these papers. DeepTumorVQA, a study with questions on CT slices, mostly on organs and tumours of the abdomen, tried one to four passes with all other settings unchanged. The accuracy was 61.2, 64.8, 66.3, and 65.9% [Chen et al. 2026a, e.3 2D LoRA Finetuning Details, ‘Hyperparameter sensitivity’]. Three passes were better than one, and the small step down at the fourth may be chance (see Lecture 3.2 §5). Overfitting depends on what is trained, on the learning rate, and on the number of different scans. It is found with validation cases and not with this calculation (see Lecture 3.2, background). The calculation only says where to look first.
 
-Fix the number of draws of the new data first and add the old data on top. Then the length of the training on reports stays the same, and you can see what the old data do.
+**To remember.** Fix the number of draws of the new data first and add the old data on top. Then the length of the training on reports stays the same, and you can see what the old data do.
 
 ### Share of the examples and share of the loss
 
-The training follows the loss, the number that is to become small. In the usual form every token of an answer counts equally. A report with 250 tokens then weighs as much as fifty answers with 5 tokens. If half of the examples are reports and half are short answers, the short answers supply only about 2% of the loss, if every token has about the same loss Share of the short answers in the loss \| Two reports and two short answers: 2 × 5 ÷ (2 × 5 + 2 × 250) = 2%. On paper the mixture is balanced, and in effect the model practises reports.
+The training follows the loss, the number that is to become small. In the usual form every token of an answer counts equally. A report with 250 tokens then weighs as much as fifty answers with 5 tokens. If half of the examples are reports and half are short answers, the short answers supply only about 2% of the loss, if every token has about the same loss . On paper the mixture is balanced, and in effect the model practises reports.
+
+> **Calculation.** Share of the short answers in the loss: Two reports and two short answers: 2 × 5 ÷ (2 × 5 + 2 × 250) = 2%
 
 RadSight avoids this. Its loss is averaged within each answer [Liu et al. 2026a, Section 4.3 Training Objectives] before the examples are added, so that a short answer counts as much as a report. The share of the examples is then also their weight in the loss. This has its own price, since each single word of a report counts less. The paper does not compare the two forms. NV-Reason-CT adds up all tokens of an answer [Myronenko et al. 2026, Section 3.6 Supervised fine-tuning], so that a long report weighs more than a short answer. For most of the other systems in this lecture we found no statement on which form was used.
 
-Find out whether your program averages the loss over tokens or over examples. If it averages over tokens, count the shares of a mixture in tokens of the answers.
+**To remember.** Find out whether your program averages the loss over tokens or over examples. If it averages over tokens, count the shares of a mixture in tokens of the answers.
 
 ### The content of the answers
 
@@ -187,17 +204,19 @@ Astra, a model for chest and abdomen, had a second reason. Its data come from se
 
 The table gives the micro F1. All four collections were also used for the training. The gain is clear on CT-RATE and small elsewhere. For two other scores with the same pattern, the authors explain the difference by the smaller number of standard negative sentences in INSPECT and BIMCV [Wang et al. 2026b, Section 2.2 CTRgDB lays the foundation for generalizable CT report generation]. The rewriting changed the order, the comparisons with earlier scans [Wang et al. 2026b, Section 2.1 Overview of Astra framework], and the negative statements together. What the removal of the negative statements contributed was not measured. It also has a price in use. A report without negative statements does not tell the physician whether an organ was examined.
 
-If the reports of a model become uniform and normal, look at the share of normal sentences in the training text before you change the model. Decide how the missing negative statements return in the final report.
+**To remember.** If the reports of a model become uniform and normal, look at the share of normal sentences in the training text before you change the model. Decide how the missing negative statements return in the final report.
 
 ### Choosing a share
 
-How large should the share of general or of old data be? In the held papers we found no rule that rests on a test, and no test of a share for CT reports. The language part of MedGemma was trained with medical images at a weight of 10%, for about five passes over them [Sellergren et al. 2025, Section 2.2 Modeling Methodology, ‘Multimodal Decoder Pretraining’]. If the weight counts examples, 50 examples were drawn for each medical image, and 45 of them were general Examples in the training of MedGemma’s language model \| 5 passes over the medical set of size n, at a share of 10% \| 5 × n ÷ 0.1 = 50 × n examples in all \| If the weight counts examples, as we assume. Hulu-Med, a general medical model, compared mixtures and found the best results at three medical examples to one general one, and as many examples without images as with them [Jiang et al. 2025, Analysis of Model Design and Data Curation]. The two recipes lie far apart. They began with different models and had different aims, and neither paper reports a test of the share on CT reports.
+How large should the share of general or of old data be? In the held papers we found no rule that rests on a test, and no test of a share for CT reports. The language part of MedGemma was trained with medical images at a weight of 10%, for about five passes over them [Sellergren et al. 2025, Section 2.2 Modeling Methodology, ‘Multimodal Decoder Pretraining’]. If the weight counts examples, 50 examples were drawn for each medical image, and 45 of them were general . Hulu-Med, a general medical model, compared mixtures and found the best results at three medical examples to one general one, and as many examples without images as with them [Jiang et al. 2025, Analysis of Model Design and Data Curation]. The two recipes lie far apart. They began with different models and had different aims, and neither paper reports a test of the share on CT reports.
+
+> **Calculation.** Examples in the training of MedGemma’s language model: 5 passes over the medical set of size n, at a share of 10%; 5 × n ÷ 0.1 = 50 × n examples in all; If the weight counts examples, as we assume
 
 For an encoder there is a test on CT. CT-CLIP was trained on CT-RATE together with a quarter, a half, three quarters, or all [Wang et al. 2026b, Section 4.4 Scaling CT vision–language pretraining with Astra-generated reports] of 84,839 further scans, for which Astra had written the reports. According to the authors of Astra, the naming of findings improved with the added pairs [Wang et al. 2026b, Section 3 Discussion]. The amount of data grew with the share, so this is no test of the share alone either.
 
 Methods exist that find the shares automatically during the training of large language models. We found none in use for a CT model.
 
-Do not copy a share from a paper with other sizes. Copy the number of times each example was seen, calculate the share from it, and test one smaller and one larger value.
+**To remember.** Do not copy a share from a paper with other sizes. Copy the number of times each example was seen, calculate the share from it, and test one smaller and one larger value.
 
 ## 3. Forgetting between stages
 
@@ -219,9 +238,11 @@ The authors needed five attempts [Bumgardner et al. 2026, III-C Four-Phase Curri
 
 The authors conclude that the visual connection decides what the model looks at, and LoRA how it writes [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 4 Phase 4: Raw Narrative Fine-Tuning’]. They state that training on the original reports, with their many normal sentences, damages the visual connection and with it the detection of findings [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 4 Phase 4: Raw Narrative Fine-Tuning’].
 
-The table fits this explanation and does not prove it. From the first to the fifth attempt two measures were added, the penalty and the fixed connection. The penalty alone, in the fourth attempt, gained 0.007. Adding the fixed connection to it gained 0.114 What the two measures added in Table III \| Penalty alone: 0.304 − 0.297 = 0.007 \| Fixed connection, with penalty: 0.418 − 0.304 = 0.114. The table thus shows that fixing the connection went with a large gain when a penalty was present. No attempt fixed the connection alone, so it remains open whether the penalty is needed beside it. For the final version the paper states that the penalty applies to LoRA. For the third and fourth attempts it does not say which weights were held. The paper calls the table a history of the experiments [Bumgardner et al. 2026, Table in III-C Four-Phase Curriculum Learning, ‘III-C 4 Phase 4: Raw Narrative Fine-Tunin…], and it does not say whether other settings changed on the way. The final version, for example, used a learning rate 40 times lower than in the third stage [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 4 Phase 4: Raw Narrative Fine-Tuning’]. Whether the first four used it too is not stated. Each attempt was made once.
+The table fits this explanation and does not prove it. From the first to the fifth attempt two measures were added, the penalty and the fixed connection. The penalty alone, in the fourth attempt, gained 0.007. Adding the fixed connection to it gained 0.114 . The table thus shows that fixing the connection went with a large gain when a penalty was present. No attempt fixed the connection alone, so it remains open whether the penalty is needed beside it. For the final version the paper states that the penalty applies to LoRA. For the third and fourth attempts it does not say which weights were held. The paper calls the table a history of the experiments [Bumgardner et al. 2026, Table in III-C Four-Phase Curriculum Learning, ‘III-C 4 Phase 4: Raw Narrative Fine-Tunin…], and it does not say whether other settings changed on the way. The final version, for example, used a learning rate 40 times lower than in the third stage [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 4 Phase 4: Raw Narrative Fine-Tuning’]. Whether the first four used it too is not stated. Each attempt was made once.
 
-Hold one thing fixed at a time. If two measures are added together and the score recovers, repeat the training with each of them alone.
+> **Calculation.** What the two measures added in Table III: Penalty alone: 0.304 − 0.297 = 0.007; Fixed connection, with penalty: 0.418 − 0.304 = 0.114
+
+**To remember.** Hold one thing fixed at a time. If two measures are added together and the score recovers, repeat the training with each of them alone.
 
 ### Four statements about one stage
 
@@ -229,13 +250,15 @@ The same paper describes the effect of the last stage in further places, and the
 
 **Figure 3.** One paper reports the last stage as a loss and as a gain. Each line leads from the macro F1 before the last stage to that after it. *Try:* change to the five attempts. *Simplified:* the paper itself gives the values of the first and the third line as a pair. The two lines marked “our pair” were put together by us from Tables II and III.
 
-Figure 3 shows four pairs of values. Two of them stand in the paper as pairs. For a version called V1, in which the visual connection was not fixed, the text says that the F1 fell from 0.423 to 0.399 [Bumgardner et al. 2026, IV-C Main Results, ‘IV-C 2 Per-Phase Progression’], a loss of 0.024. For the final version, the table for the full validation set [Bumgardner et al. 2026, Table in IV-C Main Results, ‘IV-C 2 Per-Phase Progression’] shows a small gain, from 0.422 [Bumgardner et al. 2026, Table in IV-C Main Results, ‘IV-C 2 Per-Phase Progression’] to 0.429 [Bumgardner et al. 2026, Table in IV-C Main Results, ‘IV-C 2 Per-Phase Progression’]. We formed the other two pairs from the best values in the histories of the two stages. The third stage reached 0.446. Compared with this, the final version lost 0.028 and the first attempt 0.149 Changes of the macro F1 in the last stage of Ker-VLJEPA \| Text, without protection: 0.399 − 0.423 = −0.024 \| Table V, final setting: 0.429 − 0.422 = +0.007 \| Tables II and III, final setting: 0.418 − 0.446 = −0.028 \| Tables II and III, without protection: 0.297 − 0.446 = −0.149.
+Figure 3 shows four pairs of values. Two of them stand in the paper as pairs. For a version called V1, in which the visual connection was not fixed, the text says that the F1 fell from 0.423 to 0.399 [Bumgardner et al. 2026, IV-C Main Results, ‘IV-C 2 Per-Phase Progression’], a loss of 0.024. For the final version, the table for the full validation set [Bumgardner et al. 2026, Table in IV-C Main Results, ‘IV-C 2 Per-Phase Progression’] shows a small gain, from 0.422 [Bumgardner et al. 2026, Table in IV-C Main Results, ‘IV-C 2 Per-Phase Progression’] to 0.429 [Bumgardner et al. 2026, Table in IV-C Main Results, ‘IV-C 2 Per-Phase Progression’]. We formed the other two pairs from the best values in the histories of the two stages. The third stage reached 0.446. Compared with this, the final version lost 0.028 and the first attempt 0.149 .
+
+> **Calculation.** Changes of the macro F1 in the last stage of Ker-VLJEPA: Text, without protection: 0.399 − 0.423 = −0.024; Table V, final setting: 0.429 − 0.422 = +0.007; Tables II and III, final setting: 0.418 − 0.446 = −0.028; Tables II and III, without protection: 0.297 − 0.446 = −0.149
 
 The paper does not say that the attempts began from the state with 0.446, so the loss of 0.149 is our combination and not a result of the paper. We also take V1 for the first attempt, for which the table gives 0.297. This is not certain, because the discussion uses the same name for an earlier state of the system [Bumgardner et al. 2026, VI-A Recall-Precision Trade-off].
 
 The paper does not explain the differences. The values in the histories may come from a part of the validation set, or from another way of generating the text. This is a guess. What can be said is limited. The text reports a lower F1 after the unprotected stage, and the table shows its best value far below that of the final version. The size of the loss is unknown. Whether the protected stage loses or gains a little cannot be decided.
 
-Before you quote a loss, check that both values come from the same cases, the same number of cases, and the same way of generating the reports.
+**To remember.** Before you quote a loss, check that both values come from the same cases, the same number of cases, and the same way of generating the reports.
 
 ### Loss or changed task
 
@@ -251,7 +274,7 @@ Lecture 3.2 §3 adds MedGemma 1.5, which lost general knowledge, medical models 
 
 **The question about the pericardium.** After three passes over its 2,200 reports, the hospital asks its system: “Is there a pericardial effusion?”. The system answers with a complete report, which mentions the effusion in the sixth sentence. The program that scores the answers searches for “yes” or “no” and counts a mistake. Has the system forgotten the finding, or only the form? The report shows that the finding is still there. The hospital should therefore count two numbers: how many answers have the requested form, and how many have the right content, whatever their form.
 
-Test the old task and the new one before and after each stage, with unchanged questions. Count separately whether the form was kept and whether the content is right, since the two call for different remedies.
+**To remember.** Test the old task and the new one before and after each stage, with unchanged questions. Count separately whether the form was kept and whether the content is right, since the two call for different remedies.
 
 ## 4. Remedies
 
@@ -268,7 +291,7 @@ Test the old task and the new one before and after each stage, with unchanged qu
 
 A fifth measure limits how far the probabilities of the next word may move from those of the old model. It is used in training with rewards and is treated in Lecture 4.2.
 
-Choose the measure by what you have. With access to the old data, begin with replay. With only the old weights, fix parts of the model or use a penalty.
+**To remember.** Choose the measure by what you have. With access to the old data, begin with replay. With only the old weights, fix parts of the model or use a penalty.
 
 ### Old data
 
@@ -285,7 +308,7 @@ Which old examples should be kept? We found no test of this for CT. A sensible r
 
 The systems for CT use replay without having tested it. The authors of RadSight name the prevention of forgetting [Liu et al. 2026a, C.4 Training Details] as their aim and report no training without old data. A related measure changes the requests and not the images. For ClinFusion, a general medical model that also reads CT, 21,000 forms of requests were applied to the existing examples [Yuan et al. 2026b, Section 4.3 Data Curation], so that the model would go on following instructions.
 
-State whether a percentage of old data refers to the old collection or to the new mixture. Begin with a small share, and raise it only if the test of the old abilities shows a loss.
+**To remember.** State whether a percentage of old data refers to the old collection or to the new mixture. Begin with a small share, and raise it only if the test of the old abilities shows a loss.
 
 ### Fixed parts and penalties
 
@@ -293,7 +316,7 @@ A part that is not trained cannot change. LoRA uses this idea by design. The pro
 
 A penalty is weaker. It adds a term to the loss that grows as the weights move away from their old values. The term acts like a spring [Kirkpatrick et al. 2016, Section 2 Elastic weight consolidation] that pulls each weight back. In the original method, called elastic weight consolidation (EWC), the spring is stiffer for weights that matter for the old task [Kirkpatrick et al. 2016, Section 2 Elastic weight consolidation]. Ker-VLJEPA uses the name EWC, but its formula pulls all weights of LoRA with the same strength [Bumgardner et al. 2026, III-C Four-Phase Curriculum Learning, ‘III-C 4 Phase 4: Raw Narrative Fine-Tuning’]. It is therefore a simpler method than the original one. Its result says little about what the original method would do for CT.
 
-Fixing a part protects its weights completely, but not every ability of the system. Test the old abilities all the same, because the inputs of the part can change.
+**To remember.** Fixing a part protects its weights completely, but not every ability of the system. Test the old abilities all the same, because the inputs of the part can change.
 
 ### Averages of two models
 
@@ -301,7 +324,7 @@ If a model was trained further, its weights and those of its predecessor can be 
 
 For CT reports we found no test. The further training of CT-CLIP in §3 is described as a modification of this method [Hamamci et al. 2024b, Finetuning CT-CLIP for multi-abnormality detection]. Its description speaks of the prompts and the loss, and an average of weights is not mentioned.
 
-Keep the weights from before every stage. An average of old and new weights then needs no further training, only the scoring of a few mixtures on validation cases. For CT reports it is an attempt, since the evidence comes from photographs.
+**To remember.** Keep the weights from before every stage. An average of old and new weights then needs no further training, only the scoring of a few mixtures on validation cases. For CT reports it is an attempt, since the evidence comes from photographs.
 
 #### The penalty as a formula (research level)
 
@@ -315,7 +338,7 @@ The number $\lambda$ sets the strength of the penalty, and $F_i$ the stiffness o
 
 If $\lambda$ is zero, the stage is unprotected. If it is very large, nothing is learned. Its value has no meaning by itself, since it depends on the sizes of the loss and of the weights. A penalty can also be circumvented. Many small changes, each almost free, can together change the output. The penalty measures the path of the weights and not the behaviour of the model, which is what one wants to preserve.
 
-Report the scores of the old and of the new task for at least three strengths of a penalty. The strongest one keeps the old task best and may learn nothing. A single value of $\lambda$ cannot be transferred to another model.
+**To remember.** Report the scores of the old and of the new task for at least three strengths of a penalty. The strongest one keeps the old task best and may learn nothing. A single value of $\lambda$ cannot be transferred to another model.
 
 ## 5. The effect of the order
 
@@ -332,25 +355,33 @@ Suppose a model trained in stages scores higher than another. Four explanations 
 
 A study that leaves out one stage cannot decide between them, since the model without the stage has lost its data and its steps as well. A joint training on the same data removes the second explanation. To remove the third, the number of steps has to be equal. We add a condition that is easily overlooked: the number of draws from each collection has to be equal too. The fourth is the hardest to remove, because a joint training has only one set of trained parts at a time. In RadSight’s first stage, the language model was fixed and the projector had a learning rate of 0.001 [Liu et al. 2026a, Table 9], a hundred times its rate in the later stages.
 
-Ask four questions of every statement that a curriculum helps. Was there a joint training? Did it have the same data? Did it draw as many examples from each collection? Did the stages differ in trained parts or learning rates?
+**To remember.** Ask four questions of every statement that a curriculum helps. Was there a joint training? Did it have the same data? Did it draw as many examples from each collection? Did the stages differ in trained parts or learning rates?
 
 ### RadSight
 
 RadSight offers the most detailed results. Its authors trained the model without the perception stage, without the diagnosis stage, and without both (Liu et al. 2026a). The macro F1 on CT-RATE was 0.159 without both [Liu et al. 2026a, Table 5], 0.262 with perception only [Liu et al. 2026a, Table 5], 0.324 with diagnosis only [Liu et al. 2026a, Table 5], and 0.365 with both [Liu et al. 2026a, Table 5]. On chest X-rays the order of the four variants was the same, with 0.276 [Liu et al. 2026a, E.1 Ablation Studies], 0.293, 0.346 [Liu et al. 2026a, E.1 Ablation Studies], and 0.360 [Liu et al. 2026a, E.1 Ablation Studies] for an F1 that is averaged over the images. The diagnosis stage contributed more than the perception stage in both.
 
-The gain is large and appears in both kinds of images. What caused it? The removed stages took their data and many of the steps with them. They probably took something else too. If the rule of §2 was applied in the shortened trainings as in the full one, fewer old data meant fewer repetitions of the reports. In the last stage, each report would have been seen 2.0 times without both stages, 2.5 times with perception, 3.3 times with diagnosis, and 5.8 times with both Times each report is seen, if the rule was used unchanged \| Neither stage: no old data, two passes, 2.0 \| Perception only: 0.456 million old, 2 × 0.456 ÷ 0.363 = 2.5 \| Diagnosis only: 0.600 million old, 2 × 0.600 ÷ 0.363 = 3.3 \| Both: 5.8. This is our calculation and not a finding. It assumes that the rule and the shares of old data were left unchanged, and that the stage of reports followed in all four trainings. The paper states neither. For the second, its appendix gives a hint, since it speaks of a direct step to the reports from the first stage [Liu et al. 2026a, E.1 Ablation Studies].
+The gain is large and appears in both kinds of images. What caused it? The removed stages took their data and many of the steps with them. They probably took something else too. If the rule of §2 was applied in the shortened trainings as in the full one, fewer old data meant fewer repetitions of the reports. In the last stage, each report would have been seen 2.0 times without both stages, 2.5 times with perception, 3.3 times with diagnosis, and 5.8 times with both . This is our calculation and not a finding. It assumes that the rule and the shares of old data were left unchanged, and that the stage of reports followed in all four trainings. The paper states neither. For the second, its appendix gives a hint, since it speaks of a direct step to the reports from the first stage [Liu et al. 2026a, E.1 Ablation Studies].
+
+> **Calculation.** Times each report is seen, if the rule was used unchanged: Neither stage: no old data, two passes, 2.0; Perception only: 0.456 million old, 2 × 0.456 ÷ 0.363 = 2.5; Diagnosis only: 0.600 million old, 2 × 0.600 ÷ 0.363 = 3.3; Both: 5.8
 
 **Figure 4.** The variants with a higher F1 would also have seen the reports more often in the last stage. The four trainings of RadSight and its joint training, with the macro F1 on CT-RATE. *Try:* change to the number of times each report is seen in the last stage. The joint training has no last stage and therefore no such value. *Simplified:* the repetitions are our calculation. The F1 of the joint training is not given in the text and was calculated from the stated difference.
 
 The two orders in Figure 4 agree. This does not show that the repetitions caused the gain. It shows that the experiment cannot exclude it.
 
-The authors also trained on all tasks at once [Liu et al. 2026a, E.1 Ablation Studies]. The training in stages was better in all ten scores, and by 20.8 for the F1 on CT-RATE [Liu et al. 2026a, E.1 Ablation Studies]. We read this as percentage points, that is as 0.208. The reason is that the same appendix writes a rise from 27.60 to 29.30 as +1.70 [Liu et al. 2026a, E.1 Ablation Studies]. If both comparisons used the same model, the joint training reached about 0.157 F1 of the joint run, if the difference means points \| 36.5 − 20.8 = 15.7, or 0.157. This is no more than the model without perception and diagnosis had reached. The number of steps, the learning rate, and the shares in the joint training are not stated.
+The authors also trained on all tasks at once [Liu et al. 2026a, E.1 Ablation Studies]. The training in stages was better in all ten scores, and by 20.8 for the F1 on CT-RATE [Liu et al. 2026a, E.1 Ablation Studies]. We read this as percentage points, that is as 0.208. The reason is that the same appendix writes a rise from 27.60 to 29.30 as +1.70 [Liu et al. 2026a, E.1 Ablation Studies]. If both comparisons used the same model, the joint training reached about 0.157 . This is no more than the model without perception and diagnosis had reached. The number of steps, the learning rate, and the shares in the joint training are not stated.
 
-The low value has a possible explanation that has nothing to do with order. The first and the last stage had two passes, and the two between them one. The reports of the last stage are about 4% of the examples in the four collections, and their draws in this stage are 16% of all draws. Suppose that the joint training drew from the plain pool for as long as the four stages together. It would have had equal data and equal steps. By our calculation it would nevertheless have seen each of these reports less than half as often as the stages did Reports of the last stage in a joint run of equal length \| Draws of the four stages: 0.846 + 4.560 + 3.912 + 4.224 = 13.54 million \| Examples in the four collections: 0.423 + 4.560 + 3.000 + 0.363 = 8.35 million \| Joint run: each is drawn 13.54 ÷ 8.35 = 1.6 times \| If the first stage had other reports: 1.6 times against 5.8, or 28% \| If it had the same, and both copies are kept: 2 × 1.6 = 3.2 times against 2 + 5.8 = 7.8, or 42% \| If only one copy is kept: 13.54 ÷ 7.98 = 1.7 times against 7.8, or 22%.
+> **Calculation.** F1 of the joint run, if the difference means points: 36.5 − 20.8 = 15.7, or 0.157
 
-How large the difference is depends on whether the reports of the last stage had already been used in the first. The paper does not say this, but its numbers suggest it for CT. Of the 423,000 examples of the first stage, 21.3% are CT scans [Liu et al. 2026a, B.4 Training Data Distribution Details], and of the 363,000 of the last stage 24.9% [Liu et al. 2026a, B.4 Training Data Distribution Details]. Both are about 90,000 scans CT scans with reports in the first and the last stage \| First: 21.3% of 423,000 = 90,099 \| Last: 24.9% of 363,000 = 90,387, probably the same ones. The conclusion holds in either case. A fair joint training would have to draw the reports as often as the stages do.
+The low value has a possible explanation that has nothing to do with order. The first and the last stage had two passes, and the two between them one. The reports of the last stage are about 4% of the examples in the four collections, and their draws in this stage are 16% of all draws. Suppose that the joint training drew from the plain pool for as long as the four stages together. It would have had equal data and equal steps. By our calculation it would nevertheless have seen each of these reports less than half as often as the stages did .
 
-A joint training on the plain pool puts small collections at a disadvantage. Give it the same number of draws from each collection as the stages had, or a gain by stages may be nothing but more practice on the reports.
+> **Calculation.** Reports of the last stage in a joint run of equal length: Draws of the four stages: 0.846 + 4.560 + 3.912 + 4.224 = 13.54 million; Examples in the four collections: 0.423 + 4.560 + 3.000 + 0.363 = 8.35 million; Joint run: each is drawn 13.54 ÷ 8.35 = 1.6 times; If the first stage had other reports: 1.6 times against 5.8, or 28%; If it had the same, and both copies are kept: 2 × 1.6 = 3.2 times against 2 + 5.8 = 7.8, or 42%; If only one copy is kept: 13.54 ÷ 7.98 = 1.7 times against 7.8, or 22%
+
+How large the difference is depends on whether the reports of the last stage had already been used in the first. The paper does not say this, but its numbers suggest it for CT. Of the 423,000 examples of the first stage, 21.3% are CT scans [Liu et al. 2026a, B.4 Training Data Distribution Details], and of the 363,000 of the last stage 24.9% [Liu et al. 2026a, B.4 Training Data Distribution Details]. Both are about 90,000 scans , probably the same ones. The conclusion holds in either case. A fair joint training would have to draw the reports as often as the stages do.
+
+> **Calculation.** CT scans with reports in the first and the last stage: First: 21.3% of 423,000 = 90,099; Last: 24.9% of 363,000 = 90,387
+
+**To remember.** A joint training on the plain pool puts small collections at a disadvantage. Give it the same number of draws from each collection as the stages had, or a gain by stages may be nothing but more practice on the reports.
 
 ### Other studies
 
@@ -371,11 +402,13 @@ The two studies on CT reports with a joint training favour the stages, and neith
 
 That data and length of training change together is sometimes said openly. The authors of VoxForge, an encoder trained on MRI and then on CT, write that both effects are mixed [Anirudh and Thiagarajan 2026, A.4 Pretraining-stage ablation] in the comparison of their stages.
 
-The last two rows ask a different question: do slices or other two-dimensional images help a model that has to read volumes? OmniCT gained little or nothing on volumes when all data were used. With a quarter of the data, one of its three tests rose from 65.8% [Lin et al. 2026a, Table 15] to 69.9% [Lin et al. 2026a, Table 15]. UniReason-Med gained 9 percentage points on average over five kinds of question. Most of this came from one kind, the phase of the contrast agent, with 60.2 instead of 31.6% [Chen et al. 2026b, Table 1]. For abnormalities the values were almost equal, 63.6 and 63.5%. This study is the most careful about steps. All mixtures were trained with the same number of updates [Chen et al. 2026b, Section 4.2 Training Setup, ‘Stage 1: Supervised Fine-Tuning (SFT)’]. The training on volumes alone repeated its 50,000 examples [Chen et al. 2026b, Section 4.2 Training Setup, ‘Stage 1: Supervised Fine-Tuning (SFT)’] 4.4 times as often as the mixture did, if the mixture was drawn in proportion to the sizes Repetitions of the 3D examples in UniReason-Med \| Joint, if drawn in proportion: 50 of 220 draws \| 3D only: all draws. 220 ÷ 50 = 4.4 times as many. Here the model with fewer repetitions was better. More repetitions are therefore no safe explanation of a gain either. Different examples can be worth more than repeated ones.
+The last two rows ask a different question: do slices or other two-dimensional images help a model that has to read volumes? OmniCT gained little or nothing on volumes when all data were used. With a quarter of the data, one of its three tests rose from 65.8% [Lin et al. 2026a, Table 15] to 69.9% [Lin et al. 2026a, Table 15]. UniReason-Med gained 9 percentage points on average over five kinds of question. Most of this came from one kind, the phase of the contrast agent, with 60.2 instead of 31.6% [Chen et al. 2026b, Table 1]. For abnormalities the values were almost equal, 63.6 and 63.5%. This study is the most careful about steps. All mixtures were trained with the same number of updates [Chen et al. 2026b, Section 4.2 Training Setup, ‘Stage 1: Supervised Fine-Tuning (SFT)’]. The training on volumes alone repeated its 50,000 examples [Chen et al. 2026b, Section 4.2 Training Setup, ‘Stage 1: Supervised Fine-Tuning (SFT)’] 4.4 times as often as the mixture did, if the mixture was drawn in proportion to the sizes . Here the model with fewer repetitions was better. More repetitions are therefore no safe explanation of a gain either. Different examples can be worth more than repeated ones.
+
+> **Calculation.** Repetitions of the 3D examples in UniReason-Med: Joint, if drawn in proportion: 50 of 220 draws; 3D only: all draws. 220 ÷ 50 = 4.4 times as many
 
 In Ker-VLJEPA, the length of the training may also be mixed with another effect. In its third stage, the best F1 was 0.446 with a “warm” start, against 0.427 with new weights [Bumgardner et al. 2026, Table in IV-C Main Results, ‘IV-C 3 Warm Bridge Effectiveness’]. The warm start took its weights, including those of LoRA, from an earlier run of the same stage [Bumgardner et al. 2026, Figure 2]. These weights had therefore passed through the stage once before. The authors see the advantage in the trained start. In our reading, it may be the longer training itself. The paper does not state the length of the earlier run, and it shows no training with new weights that lasted as long as both runs together. A better second stage with new weights in the third gained nothing, with 0.424.
 
-Read “stages helped” as a statement about a whole recipe. Before you copy the order, look for a comparison in which only the order was changed. We found none on CT.
+**To remember.** Read “stages helped” as a statement about a whole recipe. Before you copy the order, look for a comparison in which only the order was changed. We found none on CT.
 
 ### A fair test
 
@@ -387,9 +420,11 @@ What would a test look like that isolates the order? It needs three variants, ea
 
 If the joint training is as good as the stages, the order is not needed. If the exchanged order is as good, “from easy to hard” is not the reason. Each variant needs its own search for the learning rate, and at least three repetitions. What counts as equally good has to be set beforehand. With three repetitions and a spread of 0.015, a true difference of 0.03 is found in only about half of such tests by our calculation. One difficulty remains. In stages, the reports come last, and the final state is fitted to them. A joint training can be given a short last part on reports alone, and this is again a stage. The question is then no longer whether stages are needed, but how many.
 
-We found no such test for CT reports. What would it cost? With three learning rates for each variant, and two further repetitions with the best one, 15 trainings are needed. If each is as long as a training of the hospital in §6, which we estimate at 12 hours, they occupy one GPU with 48 GB for about 8 days Trainings of a fair test \| Three variants, three rates each: 9 \| The best rate of each with two further seeds: 6 \| 15 × 12.3 hours = 184 hours, or 7.7 days. The time for the encoder and for reading the scans comes in addition.
+We found no such test for CT reports. What would it cost? With three learning rates for each variant, and two further repetitions with the best one, 15 trainings are needed. If each is as long as a training of the hospital in §6, which we estimate at 12 hours, they occupy one GPU with 48 GB for about 8 days . The time for the encoder and for reading the scans comes in addition.
 
-Before you add a third or fourth stage, compare it with a mixture that has the same draws. The mixture is simpler, and every task is practised until the last step.
+> **Calculation.** Trainings of a fair test: Three variants, three rates each: 9; The best rate of each with two further seeds: 6; 15 × 12.3 hours = 184 hours, or 7.7 days
+
+**To remember.** Before you add a third or fourth stage, compare it with a mixture that has the same draws. The mixture is simpler, and every task is practised until the last step.
 
 ## 6. A recipe for a small group
 
@@ -403,17 +438,27 @@ Before you add a third or fourth stage, compare it with a mixture that has the s
 
 *The data of both trainings.* The training of the projector alone and the later one with LoRA use the same mixture of reports and questions. In LLaVA-Med, a first stage on captions alone was enough to lose the answers to other requests, although only the projector was trained (§3).
 
-*The mixture.* For each training it plans three passes over its own reports, which are 6,600 draws. To these it adds old examples, questions on public chest CTs, until they make up 20% of all draws. This gives 1,650 old examples and 8,250 draws in all The hospital’s mixture \| Own reports: 3 passes × 2,200 = 6,600 draws, 80% of all \| All draws: 6,600 ÷ 0.8 = 8,250. Old examples: 1,650. The old examples come on top, so each own report is still seen three times in a training. After both trainings it has been seen six times. If the hospital kept 8,250 draws and gave half of them to old examples, each own report would be seen 1.9 times The same number of draws with half old data \| 0.5 × 8,250 ÷ 2,200 = 1.9 times.
+*The mixture.* For each training it plans three passes over its own reports, which are 6,600 draws. To these it adds old examples, questions on public chest CTs, until they make up 20% of all draws. This gives 1,650 old examples and 8,250 draws in all . The old examples come on top, so each own report is still seen three times in a training. After both trainings it has been seen six times. If the hospital kept 8,250 draws and gave half of them to old examples, each own report would be seen 1.9 times .
 
-*The loss.* The 1,650 old answers have about 5 tokens each, and the 6,600 reports about 250. Averaged over tokens, the old examples supply 0.5% of the loss Loss of the old examples in the hospital’s mixture \| 1,650 short answers × 5 tokens = 8,250 \| 6,600 reports × 250 tokens = 1,650,000 \| 8,250 ÷ 1,658,250 = 0.5%. The hospital therefore lets its program average within each answer. The old examples then have the weight of 20% that was planned.
+> **Calculation.** The hospital’s mixture: Own reports: 3 passes × 2,200 = 6,600 draws, 80% of all; All draws: 6,600 ÷ 0.8 = 8,250. Old examples: 1,650
 
-*The time.* Each old example brings a whole scan, so every training takes a quarter longer than with the reports alone. The language model of the example has 8 billion parameters. It needs 244 trillion operations to read one scan with all 13,824 visual tokens (see Lecture 2.4 §2). By our count, a step of training with recomputation needs about three times as many, because the forward pass is calculated twice and the backward pass is added. This holds while the original weights of the language model are fixed, as in both trainings here. The part of the attention needs four times as many. For the L40S with 48 GB, the data sheet gives 733 trillion operations per second [NVIDIA L40S GPU, NVIDIA L40S GPU] for models with many zero weights, and half of this for others. If 40% of the half is reached, as Lecture 2.4 assumes for reading a scan, one draw takes about 5 seconds and one training 12 hours Time of one training of the hospital, language model only \| For one scan, trillion operations: weights 3 × 193.9, attention 4 × 50.6, together 784 \| Speed: 40% of 366.5 trillion per second = 147 \| 784 ÷ 147 = 5.3 seconds for each draw \| 8,250 draws: 12 hours. The whole plan of Lecture 3.2 §6 consists of 11 trainings if only the best learning rate of each system is repeated with further seeds, and then takes about 6 days Trainings of the whole plan \| Projector alone: 1 \| LoRA and the frozen system, three rates each: 6 \| The best rate of each with two further seeds: 4 \| 11 × 12.3 hours = 135 hours, or 5.6 days. If only 24% is reached in place of 40%, the share that Lecture 2.4 §3 derives from a measurement, one training takes about 20 hours. The encoder, the reading of the files, and the scoring after each pass are not included. With compressed visual tokens the time would be shorter.
+> **Calculation.** The same number of draws with half old data: 0.5 × 8,250 ÷ 2,200 = 1.9 times
+
+*The loss.* The 1,650 old answers have about 5 tokens each, and the 6,600 reports about 250. Averaged over tokens, the old examples supply 0.5% of the loss . The hospital therefore lets its program average within each answer. The old examples then have the weight of 20% that was planned.
+
+> **Calculation.** Loss of the old examples in the hospital’s mixture: 1,650 short answers × 5 tokens = 8,250; 6,600 reports × 250 tokens = 1,650,000; 8,250 ÷ 1,658,250 = 0.5%
+
+*The time.* Each old example brings a whole scan, so every training takes a quarter longer than with the reports alone. The language model of the example has 8 billion parameters. It needs 244 trillion operations to read one scan with all 13,824 visual tokens (see Lecture 2.4 §2). By our count, a step of training with recomputation needs about three times as many, because the forward pass is calculated twice and the backward pass is added. This holds while the original weights of the language model are fixed, as in both trainings here. The part of the attention needs four times as many. For the L40S with 48 GB, the data sheet gives 733 trillion operations per second [NVIDIA L40S GPU, NVIDIA L40S GPU] for models with many zero weights, and half of this for others. If 40% of the half is reached, as Lecture 2.4 assumes for reading a scan, one draw takes about 5 seconds and one training 12 hours . The whole plan of Lecture 3.2 §6 consists of 11 trainings if only the best learning rate of each system is repeated with further seeds, and then takes about 6 days . If only 24% is reached in place of 40%, the share that Lecture 2.4 §3 derives from a measurement, one training takes about 20 hours. The encoder, the reading of the files, and the scoring after each pass are not included. With compressed visual tokens the time would be shorter.
+
+> **Calculation.** Time of one training of the hospital, language model only: For one scan, trillion operations: weights 3 × 193.9, attention 4 × 50.6, together 784; Speed: 40% of 366.5 trillion per second = 147; 784 ÷ 147 = 5.3 seconds for each draw; 8,250 draws: 12 hours
+
+> **Calculation.** Trainings of the whole plan: Projector alone: 1; LoRA and the frozen system, three rates each: 6; The best rate of each with two further seeds: 4; 11 × 12.3 hours = 135 hours, or 5.6 days
 
 *After each pass.* It scores reports and questions on the validation scans. The state for the final test has to be good in both.
 
 The numbers in this plan are of different kinds. The draws and the shares of the loss are calculated, and the time is estimated. The three passes and the 20% are starting values of ours. We found no study on CT reports that tested them. Three passes were best in the small search on questions about CT slices (§2). The test after each pass shows whether fewer are enough. The 20% are more than the studies on text needed. In one of the two, however, the old text replaced new text (§4), and here it is added. We choose more because 10% of the draws would be only about 730 old examples for all kinds of questions.
 
-Count all trainings of a plan before you begin, with the search for the learning rate and the repetitions. A single training may take half a day and the plan a week.
+**To remember.** Count all trainings of a plan before you begin, with the search for the learning rate and the repetitions. A single training may take half a day and the plan a week.
 
 ### Advice and its basis
 
@@ -430,7 +475,7 @@ If the old data cannot be obtained, because the maker of the system does not pub
 
 What would change this advice? With several collections of a million examples, as in RadSight, more stages may be practical, if only because each needs other settings. If the hospital needs only reports, the old questions can be left out, and the plan becomes that of Lecture 3.2.
 
-Begin with one mixture and few stages. Add a stage or a penalty only when a test has shown what the simple plan loses.
+**To remember.** Begin with one mixture and few stages. Add a stage or a penalty only when a test has shown what the simple plan loses.
 
 ### What to look for when an ability is lost
 
@@ -444,7 +489,7 @@ Begin with one mixture and few stages. Add a stage or a penalty only when a test
 
 The first two rows are supported by the cases of §2 and §3. The others are general experience with training.
 
-Look at twenty answers before you change the training. The form of the errors usually tells which row applies.
+**To remember.** Look at twenty answers before you change the training. The form of the errors usually tells which row applies.
 
 ## 7. Summary
 
@@ -458,7 +503,7 @@ In the four studies on CT reports in §5, the full training in stages did better
 
 For a small group, we recommend few stages, a mixture that keeps an example of every ability, and a test of each ability after each stage.
 
-Decide what a training must not destroy before you decide how many stages it has. The first decision determines the tests and the old data, and both have to be ready before the first step.
+**To remember.** Decide what a training must not destroy before you decide how many stages it has. The first decision determines the tests and the old data, and both have to be ready before the first step.
 
 ## 8. Open questions
 
@@ -471,7 +516,7 @@ We searched the held papers. The following questions remained open. Other public
 - **Would fixing the visual connection have been enough in Ker-VLJEPA?** One further training would answer this.
 - **How should a model in use be trained further when a hospital buys a new scanner?** This is also a new stage, with its own danger of forgetting the old scanners. We found no study on it for CT reports.
 
-If you look for a project, begin with the third question. The reports of CT-RATE are public, and one training that is scored after each pass already gives a first curve. The question about the order needs 15 trainings (§5).
+**To remember.** If you look for a project, begin with the third question. The reports of CT-RATE are public, and one training that is scored after each pass already gives a first curve. The question about the order needs 15 trainings (§5).
 
 ## 9. Check yourself
 
@@ -554,7 +599,7 @@ Table of evidence
 | MMLU 46.0, 28.8, 40.7, and 51.4%                                                                                | (Lin et al. 2023b)                              | general model                                        | questions without images, 7 billion parameters                                                            |
 | Old data of 0.25 to 1% suffice                                                                                  | (Scialom et al. 2022) and (Ibrahim et al. 2024) | text                                                 | two meanings of the percentage, see §4                                                                    |
 
-If you cite a gain by stages, name what the comparison was and whether its steps are known. Without this, a reader cannot know whether the order, the data, or the longer training is meant.
+**To remember.** If you cite a gain by stages, name what the comparison was and whether its steps are known. Without this, a reader cannot know whether the order, the data, or the longer training is meant.
 
 ## Further reading
 

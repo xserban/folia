@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/pinn-cardio/posts/hc8-imaging/ · Version 0.10 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Bennett et al. 2021, Study selection and description of included studies], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains which part of a medical image of the heart was recorded and which part was calculated. It follows a made-up patient with a weak heart whose MRI scan was shortened and completed by a network, and calculates what happens to a small spot that the network has left out. Shorter parts treat MRI of the blood flow, the blood supply of the heart muscle, ultrasound, and computed tomography. In each, methods with physical laws are compared with a classical method and with networks without these laws. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. It helps to have read Lecture 1, which introduces the levels of evidence and the limits of agreement. Other medical knowledge is not needed. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Bennett et al. 2021, Study selection and description of included studies], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains which part of a medical image of the heart was recorded and which part was calculated. It follows a made-up patient with a weak heart whose MRI scan was shortened and completed by a network, and calculates what happens to a small spot that the network has left out. Shorter parts treat MRI of the blood flow, the blood supply of the heart muscle, ultrasound, and computed tomography. In each, methods with physical laws are compared with a classical method and with networks without these laws. It helps to have read Lecture 1, which introduces the levels of evidence and the limits of agreement. Other medical knowledge is not needed. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -27,9 +28,7 @@ One question returns in every section: how far would one get without the learned
 
 **Outline.** §1 separates what is recorded, assumed, and computed in an image, and names four kinds of reference. §2 treats shortened MRI scans of the beating heart and contains the main calculation. §3 turns to MRI that measures the velocity of the blood, §4 to the blood supply of the heart muscle, §5 to ultrasound, and §6 to computed tomography. The levels of evidence are defined in Lecture 1 §4.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-For every medical image, ask what the scanner recorded and what was calculated. A number read from the image rests on both, and the image does not show how much on each.
+**To remember.** For every medical image, ask what the scanner recorded and what was calculated. A number read from the image rests on both, and the image does not show how much on each.
 
 ## 1. Recorded, assumed, inferred
 
@@ -49,7 +48,7 @@ The content of a completed image therefore has three sources.
 
 The first source is a measurement, the other two are assumptions about the patient. They can be very good assumptions. They are nevertheless not observations of him, and the finished image does not show which part comes from where.
 
-A completed image mixes data of the patient with knowledge about other people. Ask for the share of the recorded values, and who the other people were.
+**To remember.** A completed image mixes data of the patient with knowledge about other people. Ask for the share of the recorded values, and who the other people were.
 
 ### Three uses of physics
 
@@ -65,7 +64,7 @@ The first use concerns the scanner and holds for every patient. The other two co
 
 The description of the measurement can be incomplete too. A review of 2024 names motion during the recording [Review: deep learning for accelerated MRI reconstruction, Image formation and forward model] as a case in which the relation between image and signal is only partly known. For a heart this is the normal case.
 
-Ask which law was used, the law of the scanner or a law of the body, and whether it holds as a wish or exactly. Neither answer tells you whether the image is correct.
+**To remember.** Ask which law was used, the law of the scanner or a law of the body, and whether it holds as a wish or exactly. Neither answer tells you whether the image is correct.
 
 ### Four kinds of reference
 
@@ -80,7 +79,7 @@ If a network completes images, they have to be compared with something. Papers u
 
 The second reference is the most common one for shortened MRI scans. Somebody is scanned completely, a computer deletes most of the data, and the network has to restore the image. The patient held his breath for the full time, and the heartbeats were the same in both images. In the levels of Lecture 1 §4 this is a technical reference, one level below a separate examination that doctors use for the same purpose.
 
-“Compared with the complete scan” usually means that nobody was scanned faster. Look for studies in which the short and the long examination were both really carried out.
+**To remember.** “Compared with the complete scan” usually means that nobody was scanned faster. Look for studies in which the short and the long examination were both really carried out.
 
 ### Better image, better measurement, better decision
 
@@ -94,7 +93,7 @@ The first does not imply the second. In a competition for heart MRI, a better si
 
 The studies of this lecture reach the first or the second result. In the material that we hold (December 2026), we found none that tested the third for an image completed by a network.
 
-Sort every claim about a new imaging method into one of three groups: image, measurement, or decision. Evidence for one of them does not count for the next.
+**To remember.** Sort every claim about a new imaging method into one of three groups: image, measurement, or decision. Evidence for one of them does not count for the next.
 
 ## 2. Faster heart MRI
 
@@ -116,29 +115,39 @@ There are better solutions, and each uses another kind of knowledge.
 
 We first ask what the step of putting back the recorded lines achieves, because it is often presented as the protection against invented content.
 
-A shortened scan has gaps in its data. Coils can fill small ones. Large ones need an additional assumption, which a trained network takes from other people.
+**To remember.** A shortened scan has gaps in its data. Coils can fill small ones. Large ones need an additional assumption, which a trained network takes from other people.
 
 ### What the recorded lines cannot correct
 
 Suppose the network has never seen a patient with a certain small structure. It returns a clean image of a heart in which the structure is missing. Then the recorded lines are put back. Does the structure reappear?
 
-A small example can be calculated by hand. An image consists of eight points in a row, and one of them is bright, with the height 1. The table of its wave patterns has eight entries, and for a single bright point all of them have the same size. The scanner records every second entry. The network returns an empty image. If the four recorded entries are put back, the point returns with half of its height, and a second point of the same height appears four places further, where nothing was. One spike and eight points \| The spike of height 1 has eight coefficients of size 1, and its height is their sum divided by 8 \| Recorded: every second one, four of eight \| Returned at the right place: 4 ÷ 8 = 0.5 \| Four points further: +4 ÷ 8 = 0.5, the false copy The image now agrees with every recorded value. It is nevertheless wrong in two places.
+A small example can be calculated by hand. An image consists of eight points in a row, and one of them is bright, with the height 1. The table of its wave patterns has eight entries, and for a single bright point all of them have the same size. The scanner records every second entry. The network returns an empty image. If the four recorded entries are put back, the point returns with half of its height, and a second point of the same height appears four places further, where nothing was. The image now agrees with every recorded value. It is nevertheless wrong in two places.
 
-The same calculation can be done for a line through our patient’s heart. It has 128 points, with the blood in the middle and the muscle on both sides. In the muscle there is a small bright spot, about 3 points wide, which stands for a small lesion. The scanner records every eighth line and additionally the nine lines in the middle of the table, which carry the coarse shapes. These are 24 of 128 lines. Net acceleration of the example \| Every 8th line of 128 gives 16, and the 9 in the middle add 8 new ones: 24 lines \| 128 ÷ 24 = 5.3
+> **Calculation.** One spike and eight points: The spike of height 1 has eight coefficients of size 1, and its height is their sum divided by 8; Recorded: every second one, four of eight; Returned at the right place: 4 ÷ 8 = 0.5; Four points further: +4 ÷ 8 = 0.5, the false copy
 
-The network has learned hearts without such spots and returns a perfect image of this heart without the spot. After the recorded lines are put back, 36% of the height of the spot is visible again. How strongly the erased spot returns \| Profile of 128 points, 24 of 128 lines recorded, one coil, no noise \| The network returns the profile without the spot, height 0.4 above the muscle \| After the recorded lines are put back, 0.14 of 0.4 is there: 36% \| The spot in the image filled with zeros: 36%
+The same calculation can be done for a line through our patient’s heart. It has 128 points, with the blood in the middle and the muscle on both sides. In the muscle there is a small bright spot, about 3 points wide, which stands for a small lesion. The scanner records every eighth line and additionally the nine lines in the middle of the table, which carry the coarse shapes. These are 24 of 128 lines.
+
+> **Calculation.** Net acceleration of the example: Every 8th line of 128 gives 16, and the 9 in the middle add 8 new ones: 24 lines; 128 ÷ 24 = 5.3
+
+The network has learned hearts without such spots and returns a perfect image of this heart without the spot. After the recorded lines are put back, 36% of the height of the spot is visible again.
+
+> **Calculation.** How strongly the erased spot returns: Profile of 128 points, 24 of 128 lines recorded, one coil, no noise; The network returns the profile without the spot, height 0.4 above the muscle; After the recorded lines are put back, 0.14 of 0.4 is there: 36%; The spot in the image filled with zeros: 36%
 
 The image filled with zeros, which needs no network, shows the spot with exactly the same strength. This is no coincidence. Putting back the recorded lines adds that part of the spot which the recorded lines contain, and this is the part that the image filled with zeros contains as well.
 
 **Figure 2.** Putting back the recorded lines returns only a part of a structure that the network has erased. Above are the lines of the table, with the recorded ones coloured. Below is the profile through the heart: the truth, the image of the network without the spot, and the image after the recorded lines were put back. *Try:* set the spacing to 2. Even with 68 of 128 lines, only 62% of the spot returns, and a false spot appears at another place. *Simplified:* one line through the heart, one receiver coil, a single replacement of the lines, no noise, and a network that is perfect except for the spot.
 
-The network’s own contribution must be stated with equal weight. In the image filled with zeros, false copies of the heart disturb the whole line, and the largest disturbance is as strong as what is left of the spot. Disturbances in the image filled with zeros \| Heart without the spot, 24 of 128 lines, zeros elsewhere \| Largest deviation from the truth: 0.14 \| What is visible of the spot: 0.36 × 0.4 = 0.14 The network removes them. A radiologist could hardly recognise the spot among the disturbances, and might recognise the remaining 36% in the clean image. The danger is that the remainder now looks like a harmless irregularity.
+The network’s own contribution must be stated with equal weight. In the image filled with zeros, false copies of the heart disturb the whole line, and the largest disturbance is as strong as what is left of the spot. The network removes them. A radiologist could hardly recognise the spot among the disturbances, and might recognise the remaining 36% in the clean image. The danger is that the remainder now looks like a harmless irregularity.
 
-The 36% belong to this example and are no property of such networks. They depend above all on the size of the spot. A single bright point returns with 19% of its height, and a spot about 7 points wide with 56%, because the lines in the middle of the table carry the coarse shapes. Spots of other sizes, same scan \| A single point: 19% of the height returns \| About 3 points wide: 36% \| About 7 points wide: 56% The box describes the influence of several coils.
+> **Calculation.** Disturbances in the image filled with zeros: Heart without the spot, 24 of 128 lines, zeros elsewhere; Largest deviation from the truth: 0.14; What is visible of the spot: 0.36 × 0.4 = 0.14
+
+The 36% belong to this example and are no property of such networks. They depend above all on the size of the spot. A single bright point returns with 19% of its height, and a spot about 7 points wide with 56%, because the lines in the middle of the table carry the coarse shapes. The box describes the influence of several coils.
+
+> **Calculation.** Spots of other sizes, same scan: A single point: 19% of the height returns; About 3 points wide: 36%; About 7 points wide: 56%
 
 The opposite error is just as possible. A network can add a structure that does not exist. If the addition consists of wave patterns that the data leave open, the comparison with the recorded lines does not notice it at all. In both directions, therefore, a good fit to the recorded data is necessary and does not suffice.
 
-Agreement with the recorded lines proves that the image does not contradict the measurement. Whatever the data of all coils together leave open comes from the network, and there no comparison with the data can find an error.
+**To remember.** Agreement with the recorded lines proves that the image does not contradict the measurement. Whatever the data of all coils together leave open comes from the network, and there no comparison with the data can find an error.
 
 What changes with several coils, a softer correction, and a real network
 
@@ -148,7 +157,7 @@ What changes with several coils, a softer correction, and a real network
 
 **The network.** We assumed that it erases the spot completely. A real network may keep a part of it. The example shows what the correction can achieve and not how often such errors occur.
 
-More independent data leave less room for the network. Ask how many coils were used and at which acceleration, and not only whether the image was corrected by the data.
+**To remember.** More independent data leave less room for the network. Ask how many coils were used and at which acceleration, and not only whether the image was corrected by the data.
 
 ### What comes from other patients
 
@@ -156,11 +165,13 @@ Do such errors occur in practice? A first answer comes from a competition for fa
 
 The reason lies in the training. A network fills the gaps with what was usual among its training persons. For a patient with a usual heart this is close to the truth. For a patient with an unusual one, the filled part can tend towards a heart that he does not have. The organisers of the competition for heart MRI name the same danger: if the training does not contain a disease, the performance can fall considerably [Lyu et al. 2024, Section 1.2 Challenges of Cardiac MRI Reconstruction]. Their own data came from 300 healthy volunteers [Lyu et al. 2024, Section 3.1 Dataset, ‘3.1.1 Dataset Information’].
 
-For a rare disease one can estimate how many patients a network has seen. The largest study trained with 789 persons. Suppose that a condition occurs in one of 1,000 examined persons. Then 0.8 patients are to be expected among them, and with a probability of 45% there is none at all. Patients with a rare condition in the training \| Condition in 1 of 1,000 examined persons, 789 persons in the training \| Expected: 789 ÷ 1,000 = 0.8 persons \| Chance of none at all: 0.999⁷⁸⁹ = 45% A test group of this size has the same problem, and its average will not reveal the gap. The authors write themselves that further tests are needed for rare diseases, children, and patients with implants [Wang et al. 2025c, Discussion and conclusion].
+For a rare disease one can estimate how many patients a network has seen. The largest study trained with 789 persons. Suppose that a condition occurs in one of 1,000 examined persons. Then 0.8 patients are to be expected among them, and with a probability of 45% there is none at all. A test group of this size has the same problem, and its average will not reveal the gap. The authors write themselves that further tests are needed for rare diseases, children, and patients with implants [Wang et al. 2025c, Discussion and conclusion].
+
+> **Calculation.** Patients with a rare condition in the training: Condition in 1 of 1,000 examined persons, 789 persons in the training; Expected: 789 ÷ 1,000 = 0.8 persons; Chance of none at all: 0.999⁷⁸⁹ = 45%
 
 A classical program has no training patients and therefore no preference for their hearts. If it only combines the coils, its errors are mainly noise and false copies, which usually look like errors. A program that assumes smooth or simple images can also remove a small, faint lesion without a visible trace. An image full of disturbances warns the reader, and a clean image with a missing lesion does not.
 
-For a rare disease, ask how many patients with it were in the test. If the answer is none or unknown, the method has not been tested for them, however many were in the training. A few cases without a fault are weak evidence.
+**To remember.** For a rare disease, ask how many patients with it were in the test. If the answer is none or unknown, the method has not been tested for them, however many were in the training. A few cases without a fault are weak evidence.
 
 ### A large test with shortened recordings
 
@@ -176,11 +187,15 @@ All networks of the study contain the correction by the recorded data [Wang et a
 
 Three further limits matter for a patient. Recordings with obvious motion were excluded [Wang et al. 2025c, Database preparation] at the hospitals of the authors. The paper does not say whether the 355 persons were all separate from the training. Five radiologists gave the images between good and excellent marks [Wang et al. 2025c, Reader study for qualitative assessment], but they judged the quality of the images and not whether a lesion was missing.
 
-What does this mean for the 37% of our patient? The study excluded recordings with obvious motion and gives no limits of agreement for weak hearts alone, so its numbers can only be tried out. If they applied, the complete scan would lie between about 29 and 43% in 95 of 100 such patients, or between 31 and 45%, since the paper does not say which value was subtracted from which. Range for the complete scan of the patient \| Difference between the two values: −6.46 to +7.62 points in 95% of the persons \| 37 − 7.62 = 29%, 37 + 6.46 = 43% \| With the opposite order of subtraction: 37 − 6.46 = 31%, 37 + 7.62 = 45%
+What does this mean for the 37% of our patient? The study excluded recordings with obvious motion and gives no limits of agreement for weak hearts alone, so its numbers can only be tried out. If they applied, the complete scan would lie between about 29 and 43% in 95 of 100 such patients, or between 31 and 45%, since the paper does not say which value was subtracted from which.
 
-Under these assumptions, the complete scan would give 35% or less, on the other side of the limit, in about a quarter to one half of the cases. The published average difference gives 24 or 35%, again depending on the order of subtraction. The upper end rests on our example of a network that adds 2 points on average in weak hearts, because it makes them look more usual. Chance that the complete scan gives 35% or less \| Differences follow a bell curve with mean 0.58 and standard deviation 3.6 points \| At least 2 points lower: 35%, or 24% with the opposite order of subtraction \| If the network adds 2 points on average in weak hearts: 50% \| Assumed: the spread of the whole group also in weak hearts, and every complete value near 37% equally likely The paper does not report the differences for weak hearts alone. Lecture 1 §5 derives the standard deviation of 3.6 points used here. Since a second complete scan would differ from the first as well (§10), his doctors would consider the other findings, or measure the ejection fraction with a second method.
+> **Calculation.** Range for the complete scan of the patient: Difference between the two values: −6.46 to +7.62 points in 95% of the persons; 37 − 7.62 = 29%, 37 + 6.46 = 43%; With the opposite order of subtraction: 37 − 6.46 = 31%, 37 + 7.62 = 45%
 
-A shortened scan can be good enough for a patient far from a limit and not for one close to it. Compare the distance to the limit with the limits of agreement, and ask whether they were also measured in patients with weak hearts. A program that always shows an average heart can agree well in a mostly healthy group. It fails as soon as it has to separate patients with heart failure from healthy persons, so look for such a test too.
+Under these assumptions, the complete scan would give 35% or less, on the other side of the limit, in about a quarter to one half of the cases. The published average difference gives 24 or 35%, again depending on the order of subtraction. The upper end rests on our example of a network that adds 2 points on average in weak hearts, because it makes them look more usual. The paper does not report the differences for weak hearts alone. Lecture 1 §5 derives the standard deviation of 3.6 points used here. Since a second complete scan would differ from the first as well (§10), his doctors would consider the other findings, or measure the ejection fraction with a second method.
+
+> **Calculation.** Chance that the complete scan gives 35% or less: Differences follow a bell curve with mean 0.58 and standard deviation 3.6 points; At least 2 points lower: 35%, or 24% with the opposite order of subtraction; If the network adds 2 points on average in weak hearts: 50%; Assumed: the spread of the whole group also in weak hearts, and every complete value near 37% equally likely
+
+**To remember.** A shortened scan can be good enough for a patient far from a limit and not for one close to it. Compare the distance to the limit with the limits of agreement, and ask whether they were also measured in patients with weak hearts. A program that always shows an average heart can agree well in a mostly healthy group. It fails as soon as it has to separate patients with heart failure from healthy persons, so look for such a test too.
 
 The size of scars, and the test at other hospitals
 
@@ -190,7 +205,7 @@ The network was trained with 789 persons of the internal centres [Wang et al. 20
 
 The small network had been trained with the same persons [Wang et al. 2025c, Universal reconstruction across internal scenarios], so a large and mixed training alone does not protect against such a failure. The authors attribute it to the size of the network. One condition weakens both results. The European centre supplied only finished images, and its raw data were calculated from them [Wang et al. 2025c, Database preparation], with artificial coils and noise. The other three centres supplied real recordings.
 
-A test at other hospitals is worth more than one at home, provided that these hospitals supplied real recordings. Ask for this, and for the measured values as well as the similarity of the images.
+**To remember.** A test at other hospitals is worth more than one at home, provided that these hospitals supplied real recordings. Ask for this, and for the measured values as well as the similarity of the images.
 
 ### Scans that were really faster
 
@@ -203,17 +218,21 @@ Newer studies scan the same person twice, once in the usual way and once with th
 
 Kochav and colleagues examined patients with a program that is sold with scanners [Kochav et al. 2026, Cardiovascular magnetic resonance imaging protocol], in a study that was funded by the manufacturer [Kochav et al. 2026, Funding] and had four of its employees among the authors.
 
-*The gain.* At acceleration factor 6, the median time for these images, which are one part of the examination, fell from 8 minutes 30 seconds to 2 minutes 54 seconds [Kochav et al. 2026, Image acquisition time], by a factor of 2.9. At factor 12 with free breathing it was 54 seconds, 9.4 times less. Time in the study of children and adolescents \| 8 min 30 s = 510 s, 2 min 54 s = 174 s, 54 s \| 510 ÷ 174 = 2.9, 510 ÷ 54 = 9.4 At sixfold acceleration, two readers gave the images about the same marks as the usual ones [Kochav et al. 2026, Image quality], 4.0 against 4.25 of 5.
+*The gain.* At acceleration factor 6, the median time for these images, which are one part of the examination, fell from 8 minutes 30 seconds to 2 minutes 54 seconds [Kochav et al. 2026, Image acquisition time], by a factor of 2.9. At factor 12 with free breathing it was 54 seconds, 9.4 times less. At sixfold acceleration, two readers gave the images about the same marks as the usual ones [Kochav et al. 2026, Image quality], 4.0 against 4.25 of 5.
+
+> **Calculation.** Time in the study of children and adolescents: 8 min 30 s = 510 s, 2 min 54 s = 174 s, 54 s; 510 ÷ 174 = 2.9, 510 ÷ 54 = 9.4
 
 *The price.* At twelvefold acceleration the marks fell to 3.5 and 3.25, and six of 50 examinations were not usable for a diagnosis [Kochav et al. 2026, Image quality], compared with two of 50 for the usual scan and for sixfold acceleration. The mean ejection fractions differed by at most 2 points [Kochav et al. 2026, Comparison of ventricular volumetric measurements] from the usual scan, and all three differences were statistically significant.
 
 *Who took part.* Apart from those named in the introduction, patients who had an irregular heartbeat at the start [Kochav et al. 2026, Study population] were left out, because the usual scan would have failed in them. The network had learned from 156 recordings of healthy adults [Kochav et al. 2026, Cardiovascular magnetic resonance imaging protocol].
 
-A scan that was really faster is a stronger test than a thinned one. Read at the same time who could not take part, because these are often the patients for whom the fast scan is intended.
+**To remember.** A scan that was really faster is a stronger test than a thinned one. Read at the same time who could not take part, because these are often the patients for whom the fast scan is intended.
 
 The spread of single patients behind a p-value, and patients with an inborn heart disease
 
-The text of Kochav and colleagues gives the limits of agreement only in a picture. They can be estimated from the numbers. At sixfold acceleration the mean ejection fractions were 57.0 and 57.8%, with p = 0.02 [Kochav et al. 2026, Comparison of ventricular volumetric measurements]. In the test that the authors used, the p-value depends on the mean difference, on the number of patients, and on the spread of the single differences. The first two are known, so the third can be calculated. The standard deviation is about 2.3 points, and the limits of agreement are about −4 and +5 points. Spread of the single differences behind a p-value \| Paired t-test in 49 patients: p = 0.02 belongs to t = 2.4 \| Standard deviation: 0.8 × √49 ÷ 2.4 = 2.3 points \| Limits of agreement: 0.8 ± 1.96 × 2.3 = −4 to +5 points \| With the rounding of 0.8 and 0.02: standard deviation 1.9 to 2.7 points We assume that the test includes the 49 patients whose fast images could be outlined.
+The text of Kochav and colleagues gives the limits of agreement only in a picture. They can be estimated from the numbers. At sixfold acceleration the mean ejection fractions were 57.0 and 57.8%, with p = 0.02 [Kochav et al. 2026, Comparison of ventricular volumetric measurements]. In the test that the authors used, the p-value depends on the mean difference, on the number of patients, and on the spread of the single differences. The first two are known, so the third can be calculated. The standard deviation is about 2.3 points, and the limits of agreement are about −4 and +5 points. We assume that the test includes the 49 patients whose fast images could be outlined.
+
+> **Calculation.** Spread of the single differences behind a p-value: Paired t-test in 49 patients: p = 0.02 belongs to t = 2.4; Standard deviation: 0.8 × √49 ÷ 2.4 = 2.3 points; Limits of agreement: 0.8 ± 1.96 × 2.3 = −4 to +5 points; With the rounding of 0.8 and 0.02: standard deviation 1.9 to 2.7 points
 
 The limits are about a third narrower than those of CardioMM. The groups differ, however, and so do the acceleration and the analysis, which was done here by a person and there by a program. The comparison does not rank the two networks.
 
@@ -221,13 +240,13 @@ In seven of the 50 the heartbeat was irregular during the examination [Kochav et
 
 In patients with an inborn heart disease, the ejection fraction of the right ventricle was at sixfold acceleration overestimated by 2.4 points more [Kochav et al. 2026, Bland-Altman and subgroup analyses] than in the others. With another way of outlining the ventricle, the difference was 2 points and not significant [Kochav et al. 2026, Bland-Altman and subgroup analyses].
 
-A mean difference of less than one point can go together with differences of several points in single patients. Calculate the spread if a paper gives only the p-value.
+**To remember.** A mean difference of less than one point can go together with differences of several points in single patients. Calculate the spread if a paper gives only the p-value.
 
 The same product with thinned recordings
 
 Ma and colleagues tested the same product in 2025 with 18 healthy volunteers [Ma et al. 2025, 2.3. Evaluation with Healthy Volunteers], and measured the function of the heart in 6 of them. Nobody was scanned faster. The complete recordings were thinned afterwards, at acceleration 4, 8, and 12. Up to 8, no significant differences were found, and at 12 three of the values differ [Ma et al. 2025, 3. Results]. The study contains no patients, and all its authors are employees of the manufacturer [Ma et al. 2025, Conflicts of Interest].
 
-Without a significant difference in six volunteers, a method can still err in patients. Ask for the limits of agreement and for the persons.
+**To remember.** Without a significant difference in six volunteers, a method can still err in patients. Ask for the limits of agreement and for the persons.
 
 ### Patients who cannot hold their breath
 
@@ -237,7 +256,7 @@ The images of M-DIP received good marks from two readers, but neither a true ima
 
 For our patient both ways have a gap. The trained networks have no published test of the ejection fraction in people who cannot hold their breath, as far as we hold them. The network without training was tested on patients who breathed freely, but only by the impression of the readers. A sensible study would scan such patients with the fast method and measure the ejection fraction with a second method that does not need a breath-hold.
 
-A network without training patients cannot prefer the hearts of others. It has other assumptions, and without a second examination its images can be judged only by their appearance.
+**To remember.** A network without training patients cannot prefer the hearts of others. It has other assumptions, and without a second examination its images can be judged only by their appearance.
 
 The test of M-DIP
 
@@ -245,7 +264,7 @@ Two readers gave marks for the sharpness of the moving images. M-DIP received 4.
 
 A true image did not exist for these patients [Vornehm et al. 2024, Section 4 Discussion], so the readers could judge the appearance and not the correctness. Volumes and ejection fractions are not reported. The calculation takes about 30 minutes for one series of moving images [Vornehm et al. 2024, Section 3.2 In-vivo study]. One author works for a manufacturer of scanners [Vornehm et al. 2024, Conflict of interest statement], and another receives research money from it.
 
-Marks for sharpness compare impressions. Ask whether the rival was trained for the same kind of recording, and whether a value was measured.
+**To remember.** Marks for sharpness compare impressions. Ask whether the rival was trained for the same kind of recording, and whether a value was measured.
 
 ## 3. Flow MRI
 
@@ -259,7 +278,7 @@ The velocity is thus close to a direct measurement. Two weaknesses remain. The i
 
 Methods to sharpen and clean such data fall into the same classes as in §2. The simple rival is interpolation, which calculates values between the measured points without any knowledge of blood. Networks can be trained on simulated flows of other vessels. Or a network is fitted to one scan alone, with the equations of the flow as a penalty or without them. The last pair answers the question of this lecture directly, because both see the same data.
 
-Flow MRI records velocities, coarsely and with noise. Pressure and wall friction are calculated from them and are less certain than the picture of the flow suggests.
+**To remember.** Flow MRI records velocities, coarsely and with noise. Pressure and wall friction are calculated from them and are less certain than the picture of the flow suggests.
 
 ### What the conservation of mass can remove
 
@@ -267,13 +286,15 @@ Blood is practically incompressible. What flows into a small volume has to flow 
 
 How much noise disappears in this way? Any noise can be written as a sum of waves. In each wave, the velocity can point in any direction, in space three independent ones. The law forbids the direction in which the wave runs, because only there does blood pile up. One of three directions is removed, and two remain. The remaining noise obeys the law and cannot be distinguished from real flow by it.
 
-The error therefore falls to 82% in space, and to 71% in a flow in the plane, where one of two directions is removed. Noise removed by the conservation of mass \| Each wave of the noise has 2 directions in the plane and 3 in space, and the law forbids 1 of them \| Plane: ½ of the energy remains, the error falls to √½ = 0.71 \| Space: ⅔ remain, the error falls to √⅔ = 0.82 This is the largest possible gain from this law alone for noise that is equally strong in all directions and independent from point to point. A network that uses the law only as a penalty removes less.
+The error therefore falls to 82% in space, and to 71% in a flow in the plane, where one of two directions is removed. This is the largest possible gain from this law alone for noise that is equally strong in all directions and independent from point to point. A network that uses the law only as a penalty removes less.
+
+> **Calculation.** Noise removed by the conservation of mass: Each wave of the noise has 2 directions in the plane and 3 in space, and the law forbids 1 of them; Plane: ½ of the energy remains, the error falls to √½ = 0.71; Space: ⅔ remain, the error falls to √⅔ = 0.82
 
 **Figure 3.** The conservation of mass removes a part of the noise, and what remains looks like flow. The three pictures show the true flow, the same flow with noise, and the result after everything that violates the law was removed. *Try:* increase the noise to 0.6. The third picture no longer contains any violation of the law, and it is still visibly wrong. *Simplified:* a flow in the plane without walls, independent noise at each point. In the plane half of the noise energy disappears, in space only a third.
 
 If a network with the conservation of mass cleans a flow field much better than this, the additional gain comes from elsewhere. It can come from the assumption that the flow is smooth, from the equations of motion, or from its training examples. These assumptions are sensible, but they are also the ones that can erase a small jet.
 
-In space, the conservation of mass alone lowers the error due to independent random noise by about 18%. A field that satisfies the law can still be wrong.
+**To remember.** In space, the conservation of mass alone lowers the error due to independent random noise by about 18%. A field that satisfies the law can still be wrong.
 
 A penalty instead of an exact law
 
@@ -281,7 +302,7 @@ With a penalty, the program looks for a field that is close to the measured one 
 
 The same reasoning shows a limit of both. They change only the part of the field that violates the law. An error that obeys it, for example a flow that is too slow everywhere by 10%, is left untouched.
 
-A penalty for the conservation of mass corrects fine noise more than coarse errors. It never corrects an error that conserves the mass.
+**To remember.** A penalty for the conservation of mass corrects fine noise more than coarse errors. It never corrects an error that conserves the mass.
 
 ### With and without the equations of motion
 
@@ -295,9 +316,15 @@ The closest comparison that we hold was published as a preprint in 2026 by Odeba
 | Network fitted to one scan                     | no                     | no                       | 0.100                                                                                                                   |
 | Network fitted to one scan, with the equations | yes                    | no                       | 0.098 [Odeback et al. 2026, Table 4]                                                                                    |
 
-The value in the last row is our mean of the three groups in the paper. Mean error of the network with equations \| 0.104, 0.079, and 0.111 m/s in the three groups of three persons \| (0.104 + 0.079 + 0.111) ÷ 3 = 0.098 m/s The network fitted to one scan was thus, without any equation, better than interpolation and than both networks trained on other vessels. The two trained networks were used as published. They had been trained for somewhat different recordings, which puts them at a disadvantage. The network fitted to one scan had an advantage, since its settings were chosen with the reference [Odeback et al. 2026, Section 2.11 Spectral bias selection, robustness analyses, and in-vivo fitting] of the same nine vessels. A classical smoothing with settings chosen in the same way was not compared.
+The value in the last row is our mean of the three groups in the paper. The network fitted to one scan was thus, without any equation, better than interpolation and than both networks trained on other vessels. The two trained networks were used as published. They had been trained for somewhat different recordings, which puts them at a disadvantage. The network fitted to one scan had an advantage, since its settings were chosen with the reference [Odeback et al. 2026, Section 2.11 Spectral bias selection, robustness analyses, and in-vivo fitting] of the same nine vessels. A classical smoothing with settings chosen in the same way was not compared.
 
-What did the equations add? The relative error of the velocity fell from 33.5 to 32.6%, and the error of the direction from 5.3 to 3.9% [Odeback et al. 2026, Section 3.2 Implicit neural representations recover cerebrovascular flow structure across…]. The two measures have different scales. The error of the direction is calculated from the cosine of the angle between the two velocities without its sign, so that an exactly reversed velocity would count as correct. Its values correspond to angles of about 19 and 16°, a reduction by about 14%. These angles only translate the two average errors and are not averages of the angles themselves. Angles behind the error of the direction \| The error is 1 minus the cosine of the angle between the two velocities, taken without its sign \| 1 − 0.053 = 0.947: 19°, 1 − 0.039 = 0.961: 16° \| Smaller by 14% The error of the velocity describes the whole difference between two velocities, so it contains errors of size and of direction. It became smaller by 3% of its value. The price was a calculation of 125 to 182 minutes instead of about two [Odeback et al. 2026, Section 3.2 Implicit neural representations recover cerebrovascular flow structure across…], about 80 times as long on the same kind of graphics processor [Odeback et al. 2026, Section 2.8 Training and optimization]. Cost and gain of the equation \| Error of the direction: 5.3 → 3.9%, smaller by 26% \| Relative error of the velocity: 33.5 → 32.6%, smaller by 3% \| Time, from the means of the three groups in minutes: 129 ÷ 1.6 = 81, 134 ÷ 1.8 = 74, and 147 ÷ 1.8 = 82 times as long
+> **Calculation.** Mean error of the network with equations: 0.104, 0.079, and 0.111 m/s in the three groups of three persons; (0.104 + 0.079 + 0.111) ÷ 3 = 0.098 m/s
+
+What did the equations add? The relative error of the velocity fell from 33.5 to 32.6%, and the error of the direction from 5.3 to 3.9% [Odeback et al. 2026, Section 3.2 Implicit neural representations recover cerebrovascular flow structure across…]. The two measures have different scales. The error of the direction is calculated from the cosine of the angle between the two velocities without its sign, so that an exactly reversed velocity would count as correct. Its values correspond to angles of about 19 and 16°, a reduction by about 14%. These angles only translate the two average errors and are not averages of the angles themselves. The error of the velocity describes the whole difference between two velocities, so it contains errors of size and of direction. It became smaller by 3% of its value. The price was a calculation of 125 to 182 minutes instead of about two [Odeback et al. 2026, Section 3.2 Implicit neural representations recover cerebrovascular flow structure across…], about 80 times as long on the same kind of graphics processor [Odeback et al. 2026, Section 2.8 Training and optimization].
+
+> **Calculation.** Angles behind the error of the direction: The error is 1 minus the cosine of the angle between the two velocities, taken without its sign; 1 − 0.053 = 0.947: 19°, 1 − 0.039 = 0.961: 16°; Smaller by 14%
+
+> **Calculation.** Cost and gain of the equation: Error of the direction: 5.3 → 3.9%, smaller by 26%; Relative error of the velocity: 33.5 → 32.6%, smaller by 3%; Time, from the means of the three groups in minutes: 129 ÷ 1.6 = 81, 134 ÷ 1.8 = 74, and 147 ÷ 1.8 = 82 times as long
 
 The two networks also differed in their settings and in the last stage of the training, so not every difference is due to the equations.
 
@@ -305,13 +332,13 @@ Two features of the design favoured the equations. The reference was a simulatio
 
 In the real scans of the nine persons, the authors could compare only by eye, because no reference exists [Odeback et al. 2026, Section 3.5 Implicit neural representations enable direct in-vivo cerebrovascular reconst…]. In the three persons whom the paper itself shows, both networks produced smoother fields. In the severe narrowing, where the velocity matters most, the recovery remained limited [Odeback et al. 2026, Section 3.5 Implicit neural representations enable direct in-vivo cerebrovascular reconst…], because the scan contained too few points there. This is the finding of §2 again: where nothing was recorded, the law does not replace the measurement.
 
-In this comparison, a network without equations already reached most of the gain over interpolation. Ask every study with a physics-informed method for the same network without the physics, with equally careful settings.
+**To remember.** In this comparison, a network without equations already reached most of the gain over interpolation. Ask every study with a physics-informed method for the same network without the physics, with equally careful settings.
 
 Strong noise and short calculations
 
 With strong noise, tested in three of the nine persons, the network with the equations was further ahead: the relative error was 36.0% with them and 38.4% without [Odeback et al. 2026, Section 3.3 Implicit neural representations improve robustness to noise and VENC-dependen…]. If the calculation has to end after a few minutes, the order is reversed. With a good starting point from other patients and 500 steps, the network without the equations was more accurate in all three test persons [Odeback et al. 2026, Table 5] by the relative error. The direction was still more accurate with the equations [Odeback et al. 2026, Table 5] in the two persons with a narrowing.
 
-Which network is ahead can depend on the noise and on the time of the calculation. These results rest on three persons each.
+**To remember.** Which network is ahead can depend on the noise and on the time of the calculation. These results rest on three persons each.
 
 ## 4. Blood supply of the heart muscle
 
@@ -325,7 +352,7 @@ A number for the blood flow, in millilitres per minute and gram of muscle, would
 
 One curve does not determine four unknowns well. A higher flow and a faster leakage, for example, can both make the curve rise earlier. The authors of the study described below give two reasons, this one and a search that stops at a wrong solution, why the fitted values can be far from the true ones although the curve fits [van Herten et al. 2022, Introduction]. According to them, reliable values were so far obtained only with simpler models [van Herten et al. 2022, Introduction]. The same difficulty appears wherever a hidden quantity is estimated from its effects (see pn5 §2).
 
-A model with many unknowns can fit a curve well and still give a wrong blood flow. The quality of the fit is no test of the quantity.
+**To remember.** A model with many unknowns can fit a curve well and still give a wrong blood flow. The quality of the fit is no test of the quantity.
 
 ### A network against the classical fit
 
@@ -336,23 +363,27 @@ Van Herten and colleagues tested in 2022 whether a physics-informed network find
 | Classical fit                 | 0.17                                                 | 0.03 [van Herten et al. 2022, Digital phantom study] |
 | Best physics-informed network | 0.11 [van Herten et al. 2022, Digital phantom study] | 0.12                                                 |
 
-On average the network was better, mainly because of the speed of leakage, with 0.26 against 0.55. For the plasma flow, from which the blood flow is calculated, the classical fit was better. The squared error of the network was four times as large, which means an error about twice as large. From the squared error to the error \| 0.12 ÷ 0.03 = 4, and √4 = 2 The simulated curves were arranged as a test pattern of squares, not as a heart. In this pattern, the map of the plasma flow was, however, more similar to the true one with the network, 0.80 against 0.62 [van Herten et al. 2022, Digital phantom study] on a scale up to 1. Which method is better therefore depends on the question. For the blood supply of the muscle, the average of the four values is the wrong summary.
+On average the network was better, mainly because of the speed of leakage, with 0.26 against 0.55. For the plasma flow, from which the blood flow is calculated, the classical fit was better. The squared error of the network was four times as large, which means an error about twice as large. The simulated curves were arranged as a test pattern of squares, not as a heart. In this pattern, the map of the plasma flow was, however, more similar to the true one with the network, 0.80 against 0.62 [van Herten et al. 2022, Digital phantom study] on a scale up to 1. Which method is better therefore depends on the question. For the blood supply of the muscle, the average of the four values is the wrong summary.
+
+> **Calculation.** From the squared error to the error: 0.12 ÷ 0.03 = 4, and √4 = 2
 
 A newer network, which Tsepas and colleagues proposed and tested in a preprint of 2026, also uses the fact that neighbouring points of the muscle have similar values. In the same kind of simulation its squared error for the plasma flow was 0.01, with an average of 0.09 [Tsepas et al. 2026, Table 1]. The classical fit had 0.03 and 0.17. For the volume of the plasma it was worse than the others, with 0.26. In a second simulation, a beating heart with disturbances of the recording, its median squared error over the four values was 0.21, against 0.88 for the classical fit [Tsepas et al. 2026, Section 3.2 CMRsim]. There is no test in patients. A classical fit with the same smoothing across neighbours would be the obvious rival, and it was not tested.
 
 In patients, the study of 2022 calculated the blood flow of eight persons [van Herten et al. 2022, Patient data study] during stress produced by a drug. In regions that a cardiologist had marked as poorly supplied, the median was 1.11 mL per minute and gram, in the others 1.60 [van Herten et al. 2022, Patient data study]. The direction is right. The middle halves of the two groups overlap, however, between 1.29 and 1.45, and the comparison was made with the judgement by eye that the number is meant to improve. The classical fit was not evaluated in the patients. The network needed about an hour for each slice on a graphics processor, the classical fit three minutes [van Herten et al. 2022, Discussion] on a computer that the paper does not name.
 
-Look at the error of the quantity that the doctor uses and not at an average over all calculated values. The two can rank the methods in opposite order.
+**To remember.** Look at the error of the quantity that the doctor uses and not at an average over all calculated values. The two can rank the methods in opposite order.
 
 A convention that changes the blood flow by a factor of 1.82
 
 The contrast agent stays in the liquid part of the blood, the plasma, and does not enter the red cells. If the cells occupy 45% of the volume, the plasma contains the agent in a concentration that is higher by the factor 1 ÷ 0.55 = 1.82 than the average of the blood. The model needs the concentration in the plasma. The image of the blood in the ventricle shows the average.
 
-Suppose that someone forgets this conversion but converts the plasma flow into a blood flow at the end. (If both conversions are left out, the two errors cancel.) The arriving curve is then too small by this factor. To explain the same brightening of the muscle, the model must assume a flow that is 1.82 times too large. Factor for a curve that was not converted \| The contrast agent stays in the plasma, a share of 1 − 0.45 = 0.55 of the blood \| Plasma concentration ÷ blood concentration = 1 ÷ 0.55 = 1.82 \| The fit keeps inflow × concentration, so an input that is 1.82 times too small gives a flow 1.82 times too large A region with a true flow of 1.1 would then show 2.0 and look healthy.
+Suppose that someone forgets this conversion but converts the plasma flow into a blood flow at the end. (If both conversions are left out, the two errors cancel.) The arriving curve is then too small by this factor. To explain the same brightening of the muscle, the model must assume a flow that is 1.82 times too large. A region with a true flow of 1.1 would then show 2.0 and look healthy.
+
+> **Calculation.** Factor for a curve that was not converted: The contrast agent stays in the plasma, a share of 1 − 0.45 = 0.55 of the blood; Plasma concentration ÷ blood concentration = 1 ÷ 0.55 = 1.82; The fit keeps inflow × concentration, so an input that is 1.82 times too small gives a flow 1.82 times too large
 
 The fit is equally good in both cases, so neither a classical program nor a network notices the error. The share of the cells is moreover often assumed and not measured. The study of 2022 assumed 45% for all patients [van Herten et al. 2022, Patient data study].
 
-Before blood flows from two programs are compared, ask whether both treat the arriving curve in the same way and with which share of red cells.
+**To remember.** Before blood flows from two programs are compared, ask whether both treat the arriving curve in the same way and with which share of red cells.
 
 ## 5. Ultrasound of the ventricle
 
@@ -360,13 +391,15 @@ Before blood flows from two programs are compared, ask whether both treat the ar
 
 ### One recorded direction
 
-An ultrasound probe sends short pulses along a beam. Blood that moves towards the probe or away from it changes the returning echoes, and the scanner calculates a velocity from the change. Blood that crosses the beam at a right angle changes nothing. If blood flows at 0.6 m/s, the scanner records 0.3 m/s at an angle of 60° to the beam, and only 0.1 m/s at 80°. Velocity seen along the beam \| 60°: 0.6 m/s × 0.5 = 0.30 m/s \| 80°: 0.6 m/s × 0.17 = 0.10 m/s \| 90°: 0
+An ultrasound probe sends short pulses along a beam. Blood that moves towards the probe or away from it changes the returning echoes, and the scanner calculates a velocity from the change. Blood that crosses the beam at a right angle changes nothing. If blood flows at 0.6 m/s, the scanner records 0.3 m/s at an angle of 60° to the beam, and only 0.1 m/s at 80°.
+
+> **Calculation.** Velocity seen along the beam: 60°: 0.6 m/s × 0.5 = 0.30 m/s; 80°: 0.6 m/s × 0.17 = 0.10 m/s; 90°: 0
 
 In the filling ventricle the blood forms a large vortex, and in many places it crosses the beam. The coloured picture shows only a part of the movement. To see the vortex, the missing direction has to be calculated.
 
 The conservation of mass helps here in another way than in §3. If the blood slows down along the beam and nothing disappears, it must move sideways. Thus the missing direction follows from the recorded one, provided that one knows it at one end of each line, for example at the wall of the ventricle, which can be seen in the ordinary ultrasound image. Two assumptions enter. The flow is treated as if it stayed in the plane of the image [Ling et al. 2024, A. Intraventricular Vector Flow Mapping], and no blood crosses the wall [Ling et al. 2024, A. Intraventricular Vector Flow Mapping]. A real ventricle is three-dimensional, and blood leaves the plane. The classical method built on this is called iVFM, for *intraventricular vector flow mapping* (Ling et al. 2024).
 
-In a flow map from colour Doppler, the velocity along the beam is recorded and the velocity across it is calculated. The calculated part rests on the wall and on the assumption of a flow in one plane.
+**To remember.** In a flow map from colour Doppler, the velocity along the beam is recorded and the velocity across it is calculated. The calculated part rests on the wall and on the assumption of a flow in one plane.
 
 ### Classical method, physics-informed network, trained network
 
@@ -380,9 +413,11 @@ Ling and colleagues proposed two kinds of networks in 2024 and compared them wit
 
 The physics-informed networks solve the same task as the classical method, with the same laws. They reach about the same result 500 times more slowly. Here the simple rival wins. For the direction along the beam, which was recorded, all networks had larger errors than the classical method [Ling et al. 2024, 2) NN-Based Approaches Aligned With the Original iVFM].
 
-The trained network was the most accurate one across the beam. Its training contained a penalty for violations of the conservation of mass [Ling et al. 2024, F. Physics-Guided nnU-Net] too, so it is no rival without physics. The authors explain its accuracy in part themselves: the training contained simulations with exactly the same shape of the heart [Ling et al. 2024, A. PINNs Versus Physics-Guided nnU-Net] and other settings of the valve. The test therefore does not show what the network does in another heart. Its speed alone is no reason to use it either. Compared with the classical method, the training would pay only after 288,000 images, or about 10,000 recordings of the size in this study, although the times come from different computers. Images after which the trained network pays \| Training: 12 h = 43,200 s. Saved for each image: 0.2 − 0.05 = 0.15 s \| 43,200 ÷ 0.15 = 288,000 images \| The study has 2,668 images from 92 recordings, 29 each: about 10,000 recordings
+The trained network was the most accurate one across the beam. Its training contained a penalty for violations of the conservation of mass [Ling et al. 2024, F. Physics-Guided nnU-Net] too, so it is no rival without physics. The authors explain its accuracy in part themselves: the training contained simulations with exactly the same shape of the heart [Ling et al. 2024, A. PINNs Versus Physics-Guided nnU-Net] and other settings of the valve. The test therefore does not show what the network does in another heart. Its speed alone is no reason to use it either. Compared with the classical method, the training would pay only after 288,000 images, or about 10,000 recordings of the size in this study, although the times come from different computers.
 
-If a network and a classical program use the same equations and the same data, the network has no additional information. Their results can still differ, as in §4, so compare the errors first and the time second. In this study the errors were similar, and the classical program was far faster.
+> **Calculation.** Images after which the trained network pays: Training: 12 h = 43,200 s. Saved for each image: 0.2 − 0.05 = 0.15 s; 43,200 ÷ 0.15 = 288,000 images; The study has 2,668 images from 92 recordings, 29 each: about 10,000 recordings
+
+**To remember.** If a network and a classical program use the same equations and the same data, the network has no additional information. Their results can still differ, as in §4, so compare the errors first and the time second. In this study the errors were similar, and the classical program was far faster.
 
 ### Where the wall is not visible
 
@@ -390,13 +425,13 @@ The advantage of the trained network lies elsewhere. Most recordings in practice
 
 This is a real advantage and at the same time the situation of §2. What the network adds at the hidden wall comes from its training. The training rested on simulations of one heart with three forms of an artificial valve [Ling et al. 2024, IV. EXPERIMENTAL SETUP AND RESULTS A. Dataset] and on most of the recordings of 37 patients [Ling et al. 2024, IV. EXPERIMENTAL SETUP AND RESULTS A. Dataset], whose “correct” flow had been calculated by the classical method. With simulations alone, it had difficulties in real recordings [Ling et al. 2024, A. PINNs Versus Physics-Guided nnU-Net]. In patients, the network was also tested against the classical method, on eight recordings [Ling et al. 2024, IV. EXPERIMENTAL SETUP AND RESULTS A. Dataset]. Such a test shows that it imitates the method, including its errors.
 
-A network that works without a visible wall replaces the missing measurement with its training. Ask for a test in patients in whom another method has recorded the hidden part.
+**To remember.** A network that works without a visible wall replaces the missing measurement with its training. Ask for a test in patients in whom another method has recorded the hidden part.
 
 Pressure from the same images
 
 If the velocity is known at each moment, the equations of motion give differences of the pressure between two places in the ventricle. A physics-informed network for this exists. As a preprint of 2026 reports, the pressure fluctuations at the peak come out too small [Guglietta et al. 2026, I Introduction], because the network smooths the flow. We know this work only from such reports. Lecture 5 §1 explains why images give differences and no level of the pressure.
 
-Pressure from ultrasound images inherits the smoothing of the calculated flow. Ask how peaks were tested.
+**To remember.** Pressure from ultrasound images inherits the smoothing of the calculated flow. Ask how peaks were tested.
 
 ## 6. Computed tomography
 
@@ -406,11 +441,13 @@ Pressure from ultrasound images inherits the smoothing of the calculated flow. A
 
 In CT, an X-ray tube turns around the patient. Each position gives a *projection*, a shadow picture that shows how much the body absorbs along each ray. An image is calculated from the projections of one turn, on the assumption that nothing changes during the turn.
 
-Blood with contrast agent does change. At an assumed velocity of 0.1 m/s, it moves 50 mm during half a second. With a turn of a quarter of a second it is still 25 mm. The two scanners of a study of 2026 needed 275 and 250 milliseconds [Peters et al. 2026, Invasive coronary angiography assessments] for a turn. Way of the blood during one turn \| 2 turns per second: 0.5 s × 0.1 m/s = 50 mm \| 4 turns per second: 0.25 s × 0.1 m/s = 25 mm The front of the contrast agent is thus at different places in the first and in the last projection. How much this harms depends on how gradually the brightness changes along the vessel.
+Blood with contrast agent does change. At an assumed velocity of 0.1 m/s, it moves 50 mm during half a second. With a turn of a quarter of a second it is still 25 mm. The two scanners of a study of 2026 needed 275 and 250 milliseconds [Peters et al. 2026, Invasive coronary angiography assessments] for a turn. The front of the contrast agent is thus at different places in the first and in the last projection. How much this harms depends on how gradually the brightness changes along the vessel.
+
+> **Calculation.** Way of the blood during one turn: 2 turns per second: 0.5 s × 0.1 m/s = 50 mm; 4 turns per second: 0.25 s × 0.1 m/s = 25 mm
 
 This matters for the attempt to calculate the blood flow from the moving contrast agent. The equation for this, which links the change of the brightness to the velocity, is treated in the lectures on physics-informed networks (see pn1 §3). It says something about the velocity only where the brightness changes from place to place. In a vessel that is evenly filled, the blood can move at any speed without a trace.
 
-A CT image of moving contrast agent is made of shadows from different moments. Quick turns and a gradual front of the agent keep the error small.
+**To remember.** A CT image of moving contrast agent is made of shadows from different moments. Quick turns and a gradual front of the agent keep the error small.
 
 ### Fitting the shadows instead of the image
 
@@ -419,13 +456,13 @@ Guo and colleagues compared in a preprint of 2025 two networks with the same equ
 The test vessel divides into two branches, and one of them is narrowed outside of the image [Guo et al. 2025, III . A . Generation of Flow Fields]. Slightly more blood therefore flows into the other, in the ratio 1.086 to 1. Nobody can see the reason in the shape of the vessel, so only the movement of the contrast agent can reveal it.
 
 - From the shadows, the network found a ratio of 1.092 [Guo et al. 2025, IV . A . Impact of GRS on flow estimation], with much less variation between the speeds of rotation than from the images.
-- From the images, it found 1.036 with four or more turns per second [Guo et al. 2025, IV . A . Impact of GRS on flow estimation], less than half of the true imbalance, and nothing usable with slower turns. Share of the imbalance that was found \| Truth 1.086, so 0.086 above equal flow \| From the images: 0.036 ÷ 0.086 = 42% \| From the projections: 0.092 ÷ 0.086 = 107%
+- From the images, it found 1.036 with four or more turns per second [Guo et al. 2025, IV . A . Impact of GRS on flow estimation], less than half of the true imbalance, and nothing usable with slower turns. [Calculation: Share of the imbalance that was found: Truth 1.086, so 0.086 above equal flow; From the images: 0.036 ÷ 0.086 = 42%; From the projections: 0.092 ÷ 0.086 = 107%]
 
 The second half of the result is less favourable. In very noisy recordings, as they arise with a low dose of radiation, all methods had about the same error in the contrast agent [Guo et al. 2025, IV . B . Impact of imaging noise on flow estimation]. Slow flow was found more accurately from the images at every noise level [Guo et al. 2025, IV . B . Impact of imaging noise on flow estimation]. In the other measures of the velocity, the network fitted to the shadows remained ahead [Guo et al. 2025, IV . B . Impact of imaging noise on flow estimation].
 
 The study is a calculation with one simple vessel in the plane of the image [Guo et al. 2025, V . Discussion]. The agent was injected in pulses, so that the brightness varied strongly along the vessel. The authors write that this may be difficult to achieve in practice [Guo et al. 2025, V . Discussion]. Data and network used the same equations, as in §3. A rival without equations of flow, for example the time at which the agent arrives in the two branches, was not among the methods.
 
-A model that is fitted to what the scanner recorded avoids the errors of an image calculated before. In this one simulated vessel it helped for most values and not for slow flow. Noise remains, and in a real scanner also errors in the description of the recording.
+**To remember.** A model that is fitted to what the scanner recorded avoids the errors of an image calculated before. In this one simulated vessel it helped for most values and not for slow flow. Noise remains, and in a real scanner also errors in the description of the recording.
 
 ### Slow blood in the left atrium
 
@@ -442,7 +479,7 @@ For the question of slow blood, the dilution method was thus better and far fast
 
 A true test will be difficult, because no clinical method measures the residence time [Maidu et al. 2026 (preprint), Section 4 Discussion]. An earlier form of the dilution method has already been applied to real CT scans [Maidu et al. 2026 (preprint), Section 4 Discussion] in another work.
 
-If only one quantity is needed, include a method that calculates only this one in the comparison. In these six simulated cases it was faster than the network with all equations, and closer to the reference.
+**To remember.** If only one quantity is needed, include a method that calculates only this one in the comparison. In these six simulated cases it was faster than the network with all equations, and closer to the reference.
 
 ## 7. Summary
 
@@ -527,7 +564,7 @@ Answers
 - **Medical limits.** We do not hold the guidelines for the pacemaker. The limit of 35% is quoted from a review of 2021. All nine studies in its table selected their patients by it. The newer guidelines ask for a longer activation in the ECG and may contain further conditions.
 - **Not treated.** Nuclear imaging, the dose of radiation in CT, networks that measure volumes automatically, and the stiffness of tissue from ultrasound are missing here. For the official clearance of programs for faster MRI we hold no source. We know only that one of them is sold.
 
-The numbers of this lecture describe single programs in single groups. For another program, another scanner, or another disease, the questions carry over and the numbers do not.
+**To remember.** The numbers of this lecture describe single programs in single groups. For another program, another scanner, or another disease, the questions carry over and the numbers do not.
 
 Table of evidence
 
@@ -550,7 +587,7 @@ Table of evidence
 | Flow from CT                                        | Guo et al. 2025, preprint     | two networks against a simulation                                                              | 1 simple vessel                                                                                             |
 | Residence time in the left atrium                   | Maidu et al. 2026, preprint   | network and classical method against a simulation                                              | shapes of 6 patients                                                                                        |
 
-Two rows contain a scan that was really faster and compared with a separate examination. All rows about flow rest on simulations or on another calculation.
+**To remember.** Two rows contain a scan that was really faster and compared with a separate examination. All rows about flow rest on simulations or on another calculation.
 
 ## Further reading
 

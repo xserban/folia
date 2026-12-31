@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f7-7-distillation/ · Version 0.17 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Hinton et al. 2015, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what a small model learns from the probabilities of a large one, and when making a small model repays its cost. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research. Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 7.1, whose prices of a request it uses, and on 6.0 and 6.2, which introduce learning from a teacher’s answers and the KL divergence.*
+Text in square brackets, such as [Hinton et al. 2015, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what a small model learns from the probabilities of a large one, and when making a small model repays its cost. This lecture builds on 7.1, whose prices of a request it uses, and on 6.0 and 6.2, which introduce learning from a teacher’s answers and the KL divergence.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ Two questions follow, and they are the subject of this lecture. What does a smal
 
 **Outline.** The background separates four methods that are often reported under one name. §1 follows the training at a single token, with small numbers. §2 compares the texts from which a student can learn, including its own. §3 estimates the cost of the teacher’s work, and §4 treats students that are cut out of their teacher. §5 examines published small models and asks with what they were compared. §6 calculates when a small model has repaid its cost. A summary, open questions, and exercises follow (§7 to §9), and §10 discusses the limits of the evidence.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A teacher can make a small model better. Whether the small model pays depends on the cost of making it, the saving for each request, and the number of requests before it is replaced.
+**To remember.** A teacher can make a small model better. Whether the small model pays depends on the cost of making it, the saving for each request, and the number of requests before it is replaced.
 
 ## Background: four ways to a small model
 
@@ -34,7 +33,7 @@ At each position of a text, a language model computes one score for every token 
 
 A released model may combine all four. If it scores seven points more than its predecessor, the word “distilled” in its description does not show where the points come from. A gain is always a difference from a *baseline*, another model with which it is compared. The most informative baseline is the same small model, trained in the same way but without the teacher. It can receive the same number of tokens, which ignores the work of the teacher, or the same computation, in which case it receives more tokens. A comparison with a model of another developer changes data, design, and length of training at the same time.
 
-When a report states that a small model was distilled, ask what the same model would have scored without the teacher, and whether both had the same tokens or the same computation.
+**To remember.** When a report states that a small model was distilled, ask what the same model would have scored without the teacher, and whether both had the same tokens or the same computation.
 
 ## 1. What the student learns at one token
 
@@ -57,13 +56,17 @@ The student already gives “glass” the same probability as the teacher. It ha
 
 **Learning from the text.** The ordinary loss is the cross-entropy, minus the logarithm of the probability of the word that came next. Here it is −ln 0.60 = 0.51. It contains only the number for “glass”. Training raises the score of this word and lowers the score of every other word in proportion to the probability that the student gives it. “Cup” is lowered exactly as much as “bowl”, because the text does not say that they differ from each other or from “hat”. It only says that they did not occur this time.
 
-**Learning from the teacher.** The loss is now the KL divergence from the teacher to the student. Lecture 6.2 introduced it as a measure of how far one distribution is from another, and averaged there with the probabilities of the model in training. Here the order is the opposite one. For each word, the logarithm of the ratio of the two probabilities is taken, and these logarithms are averaged with the teacher’s probabilities as weights. The result is 0.56, and almost all of it comes from “cup”. The two losses at this position \| Text: −ln 0.60 = 0.51 nats \| Teacher, cup: 0.30 × ln(0.30 ÷ 0.05) = 0.54 \| Bowl: 0.09 × ln(0.09 ÷ 0.05) = 0.05, hat: 0.01 × ln(0.01 ÷ 0.30) = −0.03, glass: 0 \| Sum, the forward KL divergence: 0.56 nats In general, with $p$ for the probabilities of the teacher and $q$ for those of the student,
+**Learning from the teacher.** The loss is now the KL divergence from the teacher to the student. Lecture 6.2 introduced it as a measure of how far one distribution is from another, and averaged there with the probabilities of the model in training. Here the order is the opposite one. For each word, the logarithm of the ratio of the two probabilities is taken, and these logarithms are averaged with the teacher’s probabilities as weights. The result is 0.56, and almost all of it comes from “cup”. In general, with $p$ for the probabilities of the teacher and $q$ for those of the student,
+
+> **Calculation.** The two losses at this position: Text: −ln 0.60 = 0.51 nats; Teacher, cup: 0.30 × ln(0.30 ÷ 0.05) = 0.54; Bowl: 0.09 × ln(0.09 ÷ 0.05) = 0.05, hat: 0.01 × ln(0.01 ÷ 0.30) = −0.03, glass: 0; Sum, the forward KL divergence: 0.56 nats
 
 $$
 \text{loss from the teacher} = \sum_{\text{words}} p \,\log\frac{p}{q}.
 $$
 
-With both losses, training changes the score of a word in proportion to a simple difference: the target minus the probability of the student. With the text, the target is 1 for the word that occurred and 0 for all others. With the teacher, it is the teacher’s probability. A box below derives this. Push on each score: target minus student \| From the text (target 1, 0, 0, 0): +0.40, −0.05, −0.05, −0.30 \| From the teacher (target 0.60, 0.30, 0.09, 0.01): 0, +0.25, +0.04, −0.29
+With both losses, training changes the score of a word in proportion to a simple difference: the target minus the probability of the student. With the text, the target is 1 for the word that occurred and 0 for all others. With the teacher, it is the teacher’s probability. A box below derives this.
+
+> **Calculation.** Push on each score: target minus student: From the text (target 1, 0, 0, 0): +0.40, −0.05, −0.05, −0.30; From the teacher (target 0.60, 0.30, 0.09, 0.01): 0, +0.25, +0.04, −0.29
 
 | Next word | Push from the text | Push from the teacher |
 |:----------|-------------------:|----------------------:|
@@ -80,7 +83,7 @@ The information in the teacher’s numbers is not beyond the reach of ordinary t
 
 Hinton and his co-authors expressed the idea in one sentence: “the relative probabilities of incorrect answers tell us a lot about how the cumbersome model tends to generalize” [Hinton et al. 2015, Section 1 Introduction]. The “cumbersome model” is the teacher.
 
-The text says which word came. The teacher also says which other words would have been good, and how good. A student needs many sentences to learn from text what the teacher shows at one position.
+**To remember.** The text says which word came. The teacher also says which other words would have been good, and how good. A student needs many sentences to learn from text what the teacher shows at one position.
 
 Why the push is target minus student
 
@@ -100,19 +103,21 @@ $$
 
 The factor $q_v$ in front means that a word which the student never proposes receives almost no push, however much the teacher likes it. In the example the pushes are +0.54, +0.13, +0.07, and −0.75. “Cup” is raised about half as much as in the forward direction, and “hat” is lowered 2.6 times as much.
 
-In the forward direction, a word is pushed by the difference of the probabilities. In the reverse direction, the push is multiplied by the student’s own probability, so words that the student never proposes are neglected.
+**To remember.** In the forward direction, a word is pushed by the difference of the probabilities. In the reverse direction, the push is multiplied by the student’s own probability, so words that the student never proposes are neglected.
 
 ### Softened probabilities
 
 A good teacher is often very certain. If it gave “glass” 0.98 and “cup” 0.015, the information about the cup would have hardly any weight in the loss. The temperature changes this weight. All scores of teacher and student are divided by the same number before the softmax. A number above 1 makes both distributions flatter, or *softened*. The student is used at temperature 1 after the training.
 
-In the example, a temperature of 2 changes the teacher’s probabilities from 0.60, 0.30, 0.09, and 0.01 to 0.45, 0.32, 0.17, and 0.06. Temperature 2: square root of each probability, then divided by the sum \| Teacher: 0.775, 0.548, 0.300, 0.100, sum 1.722 \| Divided: 0.45, 0.32, 0.17, 0.06 \| Student in the same way: 0.44, 0.13, 0.13, 0.31 \| Divergence 0.26 nats, and times 2² = 1.06 The order of the words stays, but the small probabilities have grown. The push on a score is now the difference of the softened probabilities, divided once more by the temperature: +0.10 for “cup”, +0.02 for “bowl”, and −0.13 for “hat”. All three are smaller than before, but “bowl” has kept the largest part of its push. At a high temperature, the student is asked to copy the teacher’s scores for all words almost equally, including those for words that would never be used.
+In the example, a temperature of 2 changes the teacher’s probabilities from 0.60, 0.30, 0.09, and 0.01 to 0.45, 0.32, 0.17, and 0.06. The order of the words stays, but the small probabilities have grown. The push on a score is now the difference of the softened probabilities, divided once more by the temperature: +0.10 for “cup”, +0.02 for “bowl”, and −0.13 for “hat”. All three are smaller than before, but “bowl” has kept the largest part of its push. At a high temperature, the student is asked to copy the teacher’s scores for all words almost equally, including those for words that would never be used.
+
+> **Calculation.** Temperature 2: square root of each probability, then divided by the sum: Teacher: 0.775, 0.548, 0.300, 0.100, sum 1.722; Divided: 0.45, 0.32, 0.17, 0.06; Student in the same way: 0.44, 0.13, 0.13, 0.31; Divergence 0.26 nats, and times 2² = 1.06
 
 Softened losses are multiplied by the square of the temperature, because the magnitudes of the gradients scale as 1/T² [Hinton et al. 2015, Section 2 Distillation]. Without this factor, the push from the teacher would fade beside a push from the text, if both are used together. One factor of 1/T arises because every score is divided by T before the softmax. The other one is approximate and holds at high temperatures, where the softened probabilities of teacher and student approach each other. In the example, multiplication by 2² = 4 gives +0.38, +0.10, and −0.50, the values that Figure 1 shows.
 
 In the pretraining of language models, softening has brought little in the studies that we read. Busbridge et al. tried temperatures between 0.5 and 10 with students of up to 1.8 billion parameters and found the best performance at 1 across all model scales [Busbridge et al. 2025, G.2 Temperature ( τ tau ) sensitivity analysis]. Peng et al. found similar improvements up to 2, and limited ones from 5 on [Peng et al. 2024b, Section 3.2 Design Dimension \#1: Logits Processing, ‘Temperature τ tau’], and used 2 in their final setup [Peng et al. 2024b, A.6 A Better Configuration for PD]. For their optimum at 1, Busbridge et al. suggest a reason: unlike a classification with one true label, language modelling is ambiguous in itself, with many valid continuations [Busbridge et al. 2025, G.2 Temperature ( τ tau ) sensitivity analysis].
 
-A temperature above 1 gives the teacher’s unlikely words more weight. In the pretraining of language models, one of the two studies cited here found 1 to be best, and the other found little difference up to 2. In both, high temperatures were worse.
+**To remember.** A temperature above 1 gives the teacher’s unlikely words more weight. In the pretraining of language models, one of the two studies cited here found 1 to be best, and the other found little difference up to 2. In both, high temperatures were worse.
 
 ### The other direction
 
@@ -122,12 +127,14 @@ $$
 \text{reverse divergence} = \sum_{\text{words}} q \,\log\frac{q}{p}.
 $$
 
-The same four words now give another number, 0.90, and another reason for it. Almost all of it comes from “hat”, which the student proposes in three of ten cases and the teacher in one of a hundred. The reverse KL divergence at this position \| Hat: 0.30 × ln(0.30 ÷ 0.01) = 1.02 \| Cup: 0.05 × ln(0.05 ÷ 0.30) = −0.09, bowl: 0.05 × ln(0.05 ÷ 0.09) = −0.03, glass: 0 \| Sum: 0.90 nats The missing “cup” hardly matters, because the student rarely proposes it, and the average is taken over the student’s own proposals.
+The same four words now give another number, 0.90, and another reason for it. Almost all of it comes from “hat”, which the student proposes in three of ten cases and the teacher in one of a hundred. The missing “cup” hardly matters, because the student rarely proposes it, and the average is taken over the student’s own proposals.
+
+> **Calculation.** The reverse KL divergence at this position: Hat: 0.30 × ln(0.30 ÷ 0.01) = 1.02; Cup: 0.05 × ln(0.05 ÷ 0.30) = −0.09, bowl: 0.05 × ln(0.05 ÷ 0.09) = −0.03, glass: 0; Sum: 0.90 nats
 
 - The **forward** direction asks: does the student give enough probability to everything that the teacher would say? It punishes what is missing.
 - The **reverse** direction asks: would the teacher have said what the student says? It punishes what should not be there.
 
-Forward punishes good words that the student leaves out. Reverse punishes bad words that the student proposes.
+**To remember.** Forward punishes good words that the student leaves out. Reverse punishes bad words that the student proposes.
 
 ### A student that is too small
 
@@ -145,7 +152,7 @@ The forward loss prefers the broad student. It knows all good words, but it writ
 
 Which result is better depends on the use. In a translation or a program, one correct answer is sufficient, and an answer between two correct ones is wrong. In pretraining, the student is supposed to know everything that can follow. The literature calls the forward direction *mode covering* and the reverse one *mode seeking*, where a mode is a peak of the distribution. The studies do not agree on one best direction for all tasks (box).
 
-A student that cannot copy its teacher spreads over everything under the forward loss, gaps included, and concentrates on a part under the reverse loss.
+**To remember.** A student that cannot copy its teacher spreads over everything under the forward loss, gaps included, and concentrates on a part under the reverse loss.
 
 Which direction has been used, and with what result
 
@@ -155,7 +162,7 @@ Which direction has been used, and with what result
 
 **The price of the reverse direction is variety.** After reverse distillation on mathematics from a model of 8 billion parameters into one of 1.7 billion, 6.8% of the student’s tokens were chosen under high uncertainty, against 18.5% of the teacher’s [Jin et al. 2026b, Section 3.1 Token-Level Entropy Analysis]. The authors attribute this to the reverse direction. The two percentages compare a student with its teacher and not the two directions.
 
-Forward is the usual choice for base models. After instruction tuning, test both on your own task, and check whether the answers have lost variety.
+**To remember.** Forward is the usual choice for base models. After instruction tuning, test both on your own task, and check whether the answers have lost variety.
 
 ### When the probabilities add little
 
@@ -165,7 +172,7 @@ One can also draw a single word from the teacher’s probabilities and train on 
 
 This explains why both forms are in use. The full list gives more information for each token. The text of the teacher needs no access to its logits, works between models with different vocabularies, and can be read and filtered.
 
-The full list of probabilities is worth most where the teacher considers several words possible. Where it is certain, one word says almost the same.
+**To remember.** The full list of probabilities is worth most where the teacher considers several words possible. Where it is certain, one word says almost the same.
 
 One sampled token or the whole vocabulary
 
@@ -176,7 +183,7 @@ The same question arises when the student writes the text and the teacher judges
 
 None of the three reports publishes its comparison in full. A controlled benchmark by Zhong et al. merged six specialists into students of 2, 4, and 9 billion parameters. The sampled form and a comparison of the 32 tokens that the *student* finds most likely differed by 0.07 points on average [Zhong et al. 2026, Section 4 Final Consolidation Near the Teacher Composite Reference]. With the 32 tokens that the *teacher* finds most likely, the smallest student fell below its starting model on a search task [Zhong et al. 2026, Section 6 Single-Turn Consistency vs. Multi-Turn Agentic Divergence]. The authors suggest that this explains a part of the disagreement. The whole vocabulary was not tested. All of this concerns the merging of specialists and not the training of a small student.
 
-The full vocabulary reduces noise, but whether this improves the result is disputed between developers. If only a part of the list is compared, test whether the tokens that the student itself finds likely have to be included. In one benchmark, a small student became worse on one task without them.
+**To remember.** The full vocabulary reduces noise, but whether this improves the result is disputed between developers. If only a part of the list is compared, test whether the tokens that the student itself finds likely have to be included. In one benchmark, a small student became worse on one task without them.
 
 ## 2. Whose text the student learns from
 
@@ -200,13 +207,15 @@ In both cases, the student reads good text. In service, it will read its own.
 
 ### The student’s own text
 
-Assume that the student chooses an unsuitable word once in a hundred tokens. An answer of a hundred tokens then contains at least one such word in 63% of the cases. At least one slip in 100 tokens \| No slip: 0.99^100 = 0.37 \| At least one: 1 − 0.37 = 0.63 After “She poured the milk into a hat”, the student has to continue a text that no author and no teacher would have written. Its training contained no such position.
+Assume that the student chooses an unsuitable word once in a hundred tokens. An answer of a hundred tokens then contains at least one such word in 63% of the cases. After “She poured the milk into a hat”, the student has to continue a text that no author and no teacher would have written. Its training contained no such position.
+
+> **Calculation.** At least one slip in 100 tokens: No slip: 0.99^100 = 0.37; At least one: 1 − 0.37 = 0.63
 
 The remedy is to let the student write and the teacher judge. The student receives a prompt and writes an answer. The teacher reads the answer and gives its probabilities at every position, including those after a mistake. The student is then trained as in §1. The method is called on-policy distillation, because the text comes from the policy that is being trained (see Lecture 6.2, background). Agarwal et al. describe its purpose: the student receives feedback from the teacher on the erroneous tokens in its own output [Agarwal et al. 2023, Section 3.1 Generalized Knowledge Distillation (GKD)].
 
 The student must already write reasonably well, since the comments on a meaningless text teach little. On-policy distillation therefore usually follows a phase with the teacher’s text.
 
-A student trained only on good text has never seen how to continue after its own mistake. On-policy distillation shows this, but only to a student that can already write acceptable answers.
+**To remember.** A student trained only on good text has never seen how to continue after its own mistake. On-policy distillation shows this, but only to a student that can already write acceptable answers.
 
 ### How the texts compare
 
@@ -224,7 +233,7 @@ The numbers are from the report’s Table 21 [Yang et al. 2025a, Table 21]. Dist
 
 **A small student against one of equal size.** The same study contains a result that matters more for this lecture. Teachers with 30 billion parameters, of which about 3 billion are active for a token [Adhikari et al. 2026, 3.3. Models and data], had gained skills by reinforcement learning. Students of the same size recovered 97% of this gain [Adhikari et al. 2026, 1. Introduction]. A student with 4 billion parameters recovered 39% [Adhikari et al. 2026, 8. Conclusion], which the authors attribute to its reduced capacity [Adhikari et al. 2026, 7.3. The findings hold when distilling across model sizes]. The two percentages are not shares of the same quantity. Both measure the distance from the student before the distillation to the level of the teacher. For the smaller student, this distance contains the difference in size as well as the acquired skill. Results on merging models of equal size therefore do not predict what a small model can learn.
 
-On-policy distillation did as well as training on the teacher’s text or better in these studies. Part of this may be due to the teacher’s probabilities. The size of the student limits what passes on. In one study, students closed 97% of the distance to a teacher of equal size, and a student with 4 billion parameters 39% of the distance to one with 30 billion.
+**To remember.** On-policy distillation did as well as training on the teacher’s text or better in these studies. Part of this may be due to the teacher’s probabilities. The size of the student limits what passes on. In one study, students closed 97% of the distance to a teacher of equal size, and a student with 4 billion parameters 39% of the distance to one with 30 billion.
 
 Is a larger teacher always better?
 
@@ -232,7 +241,7 @@ One would expect the best teacher to be the largest one. Several studies found o
 
 The length of the training also matters. The report on Gemma 3 states that for short training the smaller teacher is better, and for longer training the larger one [Gemma Team 2025, Section 5.4 Small versus large teacher]. Mistral obtained better results in pretraining from its smaller teacher [Liu et al. 2026i, Figure 3]. This is not a clean test, because the student had been cut out of this same smaller teacher (§4). In post-training, the same developers preferred the more capable teacher [Liu et al. 2026i, Section 5.1 Choice of Teacher Model for Distillation, ‘Stronger teacher does not lead to…].
 
-Try two teachers of different size at the planned number of tokens before one of them reads the whole corpus.
+**To remember.** Try two teachers of different size at the planned number of tokens before one of them reads the whole corpus.
 
 Reasoning passed on as text: the models distilled from DeepSeek-R1
 
@@ -242,7 +251,7 @@ The report contains one comparison with the same starting model. Qwen2.5-32B was
 
 A test for traces of benchmark questions is advisable. A teacher that has seen them may write them into the training text of the student (see Lecture 2.2 §7).
 
-The teacher’s written reasoning was a better training text than the student’s own reinforcement learning, in one comparison by the developer at 32 billion parameters.
+**To remember.** The teacher’s written reasoning was a better training text than the student’s own reinforcement learning, in one comparison by the developer at 32 billion parameters.
 
 ## 3. The cost of the teacher’s work
 
@@ -254,22 +263,28 @@ A gain from distillation at equal numbers of tokens is not free, because a secon
 
 Training a dense model on one token needs about six operations for each parameter, and reading a token needs two (see Lecture 1.1 §1).
 
-For each token, the student of the example needs 48 billion operations of training. The teacher needs 140 billion to read the same token. The student’s token therefore costs 3.9 times as much as it would without a teacher. Operations for each token of training \| Teacher reads the token: 2 × 70 billion = 140 billion \| Student trains on it: 6 × 8 billion = 48 billion \| 140 ÷ 48 = 2.9, so a token costs 3.9 times as much as without the teacher To save computation in training, distillation would have to reach the same quality with about a quarter of the tokens.
+For each token, the student of the example needs 48 billion operations of training. The teacher needs 140 billion to read the same token. The student’s token therefore costs 3.9 times as much as it would without a teacher. To save computation in training, distillation would have to reach the same quality with about a quarter of the tokens.
+
+> **Calculation.** Operations for each token of training: Teacher reads the token: 2 × 70 billion = 140 billion; Student trains on it: 6 × 8 billion = 48 billion; 140 ÷ 48 = 2.9, so a token costs 3.9 times as much as without the teacher
 
 The general rule is short: *the teacher adds its own size divided by three times the size of all students that use its outputs.* For a mixture of experts, only the active parameters count. Two consequences follow.
 
-- **Several students share the teacher.** The project Apertus v1.1 trained three students, with 0.5, 1.5, and 4 billion parameters, on the stored outputs of a teacher with 8 billion. The teacher’s reading took 1.4 × 10²² operations, and the training of the students 0.2, 0.8, and 2.0 × 10²² [Panferov et al. 2026b, Table 2]. The teacher added 47% to the training of the family. For the smallest student alone, it would have added seven times the student’s own training. The operations stated in the paper are roughly half of our count, and it does not explain its method. The ratios change less, to 44% and 5.3 times. The teacher’s added work in the family of Apertus v1.1, in 10²² operations \| Three students: 0.2 + 0.8 + 2.0 = 3.0 \| Teacher once: 1.4 ÷ 3.0 = 47% of their training \| For the smallest student alone: 1.4 ÷ 0.2 = 7 times its training \| By our count, teacher: 2 × 8 billion × 1.7 trillion = 2.7, students: 6 × 6 billion × 1.7 trillion = 6.1 \| 2.7 ÷ 6.1 = 44%, and for the smallest student alone 8 ÷ (3 × 0.5) = 5.3 times
+- **Several students share the teacher.** The project Apertus v1.1 trained three students, with 0.5, 1.5, and 4 billion parameters, on the stored outputs of a teacher with 8 billion. The teacher’s reading took 1.4 × 10²² operations, and the training of the students 0.2, 0.8, and 2.0 × 10²² [Panferov et al. 2026b, Table 2]. The teacher added 47% to the training of the family. For the smallest student alone, it would have added seven times the student’s own training. The operations stated in the paper are roughly half of our count, and it does not explain its method. The ratios change less, to 44% and 5.3 times. [Calculation: The teacher’s added work in the family of Apertus v1.1, in 10²² operations: Three students: 0.2 + 0.8 + 2.0 = 3.0; Teacher once: 1.4 ÷ 3.0 = 47% of their training; For the smallest student alone: 1.4 ÷ 0.2 = 7 times its training; By our count, teacher: 2 × 8 billion × 1.7 trillion = 2.7, students: 6 × 6 billion × 1.7 trillion = 6.1; 2.7 ÷ 6.1 = 44%, and for the smallest student alone 8 ÷ (3 × 0.5) = 5.3 times]
 - **Text that a model writes costs more than text that it reads.** Reading processes many tokens at once and uses the arithmetic of the accelerators. Writing is limited by the bandwidth of the memory (see Lecture 7.1 §1). This concerns the teacher’s text and the student’s own text in §2.
 
-The teacher’s work, relative to the training of the students = its size ÷ (3 × the size of all students that use its outputs). A large teacher for one small student can cost more than the training of the student.
+**To remember.** The teacher’s work, relative to the training of the students = its size ÷ (3 × the size of all students that use its outputs). A large teacher for one small student can cost more than the training of the student.
 
 ### From operations to GPU-hours
 
-Assume that the student starts from random weights and learns from 1.7 trillion tokens, the number that Apertus v1.1 used. We also assume that the accelerators reach 40% of their peak. Teacher and student then need about 224,000 GPU-hours together. Without the teacher it would be about 57,000. GPU-hours for 1.7 trillion tokens \| 188 billion operations × 1.7 trillion = 3.2 × 10²³ \| One H100 at 40% of its peak: 396 TFLOP/s, or 1.42 × 10¹⁸ an hour \| Together 224,413 GPU-hours \| Without the teacher: 48 in place of 188, 57,297 GPU-hours
+Assume that the student starts from random weights and learns from 1.7 trillion tokens, the number that Apertus v1.1 used. We also assume that the accelerators reach 40% of their peak. Teacher and student then need about 224,000 GPU-hours together. Without the teacher it would be about 57,000.
 
-One published run allows a comparison with this kind of estimate. NVIDIA describes the distillation of a student with 7 billion parameters by a teacher with 9 billion, on 768 H100s, and states about 600 GPU-hours for 6.3 billion tokens [NVIDIA/Model-Optimizer: examples/pruning/minitron/NVIDIA-Nem, 3. Distillation]. Our method gives less than half of this. The estimate against a published run \| Teacher 9 billion and student 7 billion parameters: 2 × 9 + 6 × 7 = 60 billion operations a token \| At 40% of the peak: 42 GPU-hours for a billion tokens \| Stated: 600 GPU-hours for about 6.3 billion tokens, or 95 for a billion \| 95 ÷ 42 = 2.3 The run thus corresponds to about 18% of the peak. Its models are hybrids that also contain recurrent layers, for which our count of operations is less exact. In contrast, Llama 3 405B, a dense model on the same chip, reached 41 to 43% (see Lecture 1.1 §6). We keep the assumption for the example and return to its effect in §6.
+> **Calculation.** GPU-hours for 1.7 trillion tokens: 188 billion operations × 1.7 trillion = 3.2 × 10²³; One H100 at 40% of its peak: 396 TFLOP/s, or 1.42 × 10¹⁸ an hour; Together 224,413 GPU-hours; Without the teacher: 48 in place of 188, 57,297 GPU-hours
 
-Our estimate of the cost of making can be too low by a factor of two. One large dense model was trained at just over 40% of the peak, but the one published distillation that we could compare cost 2.3 times our estimate.
+One published run allows a comparison with this kind of estimate. NVIDIA describes the distillation of a student with 7 billion parameters by a teacher with 9 billion, on 768 H100s, and states about 600 GPU-hours for 6.3 billion tokens [NVIDIA/Model-Optimizer: examples/pruning/minitron/NVIDIA-Nem, 3. Distillation]. Our method gives less than half of this. The run thus corresponds to about 18% of the peak. Its models are hybrids that also contain recurrent layers, for which our count of operations is less exact. In contrast, Llama 3 405B, a dense model on the same chip, reached 41 to 43% (see Lecture 1.1 §6). We keep the assumption for the example and return to its effect in §6.
+
+> **Calculation.** The estimate against a published run: Teacher 9 billion and student 7 billion parameters: 2 × 9 + 6 × 7 = 60 billion operations a token; At 40% of the peak: 42 GPU-hours for a billion tokens; Stated: 600 GPU-hours for about 6.3 billion tokens, or 95 for a billion; 95 ÷ 42 = 2.3
+
+**To remember.** Our estimate of the cost of making can be too low by a factor of two. One large dense model was trained at just over 40% of the peak, but the one published distillation that we could compare cost 2.3 times our estimate.
 
 ### Storage
 
@@ -286,7 +301,7 @@ The first row is out of reach. The second one loses almost nothing. The internal
 
 A shortened list has a disadvantage: the student learns that all omitted words are impossible. Busbridge et al. found that shortening reduces the quality of the student [Busbridge et al. 2025, G.4 Distribution truncation methods: Top- k k and Top- p p sensitivity]. With the 128 largest probabilities and an additional loss on the word in the text, the validation loss no longer differed significantly from that with the complete list [Busbridge et al. 2025, G.4 Distribution truncation methods: Top- k k and Top- p p sensitivity]. The alternative to storage is to run the teacher beside the student during the training. It is necessary for on-policy distillation, and the teacher is then paid for in every run.
 
-Store the few hundred largest probabilities if several students will use them, and keep the word in the text as a second target. Otherwise run the teacher during the training.
+**To remember.** Store the few hundred largest probabilities if several students will use them, and keep the word in the text as a second target. Otherwise run the teacher during the training.
 
 If the teacher has to be trained as well
 
@@ -294,7 +309,7 @@ Everything above assumes that the teacher exists. Busbridge et al. fitted laws t
 
 The laws were fitted to the loss on English web text, for students of up to 12.6 billion parameters. They say nothing about conversations or tools.
 
-Do not train a teacher for a single small student. A teacher that exists anyway, or that serves several students, is another matter.
+**To remember.** Do not train a teacher for a single small student. A teacher that exists anyway, or that serves several students, is another matter.
 
 ## 4. Students cut out of their teacher
 
@@ -318,11 +333,13 @@ The authors of Minitron trained models of 4 billion parameters in several ways. 
 | cut from the 15B model | text only                     | 150 billion |      50.9 | 24.6 |
 | cut from the 15B model | with the 15B model as teacher | 100 billion |      51.0 | 37.8 |
 
-The numbers are from their Table 11 [Muralidharan et al. 2024, Table 11]. On HellaSwag, almost the whole gain comes from the start. On MMLU, it comes from the teacher, and the two models without a teacher are at the level of guessing. The authors gave the first two models more tokens to balance the teacher’s work. By the operations that they state themselves, 100 billion tokens with this teacher cost as much as 222 billion without, so the balance is incomplete. A token with a teacher, in the paper’s own operations \| Training steps of the 15B and the 4B model: 4.4 and 1.2 (× 10¹⁷) \| Reading is a third of training: 4.4 ÷ 3 = 1.5 \| (1.2 + 1.5) ÷ 1.2 = 2.2, so 100 billion tokens count as 222 billion
+The numbers are from their Table 11 [Muralidharan et al. 2024, Table 11]. On HellaSwag, almost the whole gain comes from the start. On MMLU, it comes from the teacher, and the two models without a teacher are at the level of guessing. The authors gave the first two models more tokens to balance the teacher’s work. By the operations that they state themselves, 100 billion tokens with this teacher cost as much as 222 billion without, so the balance is incomplete.
+
+> **Calculation.** A token with a teacher, in the paper’s own operations: Training steps of the 15B and the 4B model: 4.4 and 1.2 (× 10¹⁷); Reading is a third of training: 4.4 ÷ 3 = 1.5; (1.2 + 1.5) ÷ 1.2 = 2.2, so 100 billion tokens count as 222 billion
 
 A second study cut a mixture of experts, Qwen3-Next with 80 billion parameters, to 23 billion [Tang et al. 2026, Section 1 Introduction] and trained every version on 120 billion tokens [Tang et al. 2026, Section 4.2 Results]. The averages over eight benchmarks were 61.66 for random weights with a teacher, 69.96 for the cut model without one, and 73.45 for the cut model with one [Tang et al. 2026, Table 1]. Here the start was worth about 12 points, and the teacher 3.5.
 
-The inherited weights and the teacher contribute separately, and their shares depend on the test. A report that gives only the final score of a pruned and distilled model does not show either share.
+**To remember.** The inherited weights and the teacher contribute separately, and their shares depend on the test. A report that gives only the final score of a pruned and distilled model does not show either share.
 
 ### Fewer layers or narrower layers
 
@@ -340,7 +357,7 @@ The cache offers an explanation, which is our own. The narrower model kept all i
 
 The faster model lost almost two thirds of its score on arithmetic. The authors note that the gap became smaller after instruction tuning [Sreenivas et al. 2024, Section 6 Insights, ‘Llama 3.1 8B to Llama 3.1-Minitron-4B’].
 
-The number of parameters does not determine the speed of a large batch. Compare the cache for each token, and test the small model on tasks with several steps, where its losses can be largest.
+**To remember.** The number of parameters does not determine the speed of a large batch. Compare the cache for each token, and test the small model on tasks with several steps, where its losses can be largest.
 
 Removing experts from a mixture of experts
 
@@ -348,7 +365,7 @@ A mixture of experts stores many experts and uses a few for each token. Removing
 
 The authors describe the result as near-lossless on code [Lasby et al. 2025, Abstract]. Their own table shows the limits. With half the experts removed, Kimi-K2 solved about as many programming tasks as before. On conversations with tools in several turns, its score fell from 0.355 to 0.164 [Lasby et al. 2025, Table 3]. For Qwen3-Coder, the same cut lowered this score only from 0.380 to 0.371 [Lasby et al. 2025, Table 3]. At a given size, the authors found fewer bits for each weight better than fewer experts, down to 4 bits [Lasby et al. 2025, Appendix E Quantization and expert pruning] (see Lecture 7.5).
 
-A cut model can be almost unchanged on the tasks for which its parts were selected and much worse on others. Test the others as well.
+**To remember.** A cut model can be almost unchanged on the tasks for which its parts were selected and much worse on others. Test the others as well.
 
 ## 5. Published small models, and what they were compared with
 
@@ -365,11 +382,13 @@ A cut model can be almost unchanged on the tasks for which its parts were select
 | DeepSeek-R1: 32B on the teacher’s text                     | the same base model with reinforcement learning         | 72.6% against 47.0% on AIME 2024 (§2)                             |
 | Apertus v1.1: 1.5B from an 8B teacher, 1.7 trillion tokens | models of other developers with 4 to 36 trillion tokens | similar on base benchmarks, higher or lower on multilingual tests |
 
-The Gemma 2 study gave the student without a teacher 10 times the compute-optimal number of tokens [Team et al. 2024a, Section 5 Ablations], and the distilled student scored 67.7 against 60.3 [Team et al. 2024a, Table 6]. The teacher’s reading is not counted. With it, the same computation would have bought the student without a teacher more than twice as many tokens. Gemma’s test with the teacher counted \| For each token, in billions of operations: teacher reads 2 × 7 = 14, student trains 6 × 2 = 12 \| 14 ÷ 12 = 1.17 times the student’s own training \| Equal computation: 500 × (1 + 1.17) = 1,083 billion tokens In a preliminary experiment [Peng et al. 2024b, Section 3.1 Preliminary Experiment], Peng et al. trained a 1.9B student with GLM-4-9B as teacher [Peng et al. 2024b, Section 3.1 Preliminary Experiment] on 100 billion tokens [Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Setup’], and the student was generally better, though the improvement was marginal [Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Results’]. The authors add that the settings of the distillation may not have been the best ones [Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Results’].
+The Gemma 2 study gave the student without a teacher 10 times the compute-optimal number of tokens [Team et al. 2024a, Section 5 Ablations], and the distilled student scored 67.7 against 60.3 [Team et al. 2024a, Table 6]. The teacher’s reading is not counted. With it, the same computation would have bought the student without a teacher more than twice as many tokens. In a preliminary experiment [Peng et al. 2024b, Section 3.1 Preliminary Experiment], Peng et al. trained a 1.9B student with GLM-4-9B as teacher [Peng et al. 2024b, Section 3.1 Preliminary Experiment] on 100 billion tokens [Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Setup’], and the student was generally better, though the improvement was marginal [Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Results’]. The authors add that the settings of the distillation may not have been the best ones [Peng et al. 2024b, Section 3.1 Preliminary Experiment, ‘Experimental Results’].
+
+> **Calculation.** Gemma’s test with the teacher counted: For each token, in billions of operations: teacher reads 2 × 7 = 14, student trains 6 × 2 = 12; 14 ÷ 12 = 1.17 times the student’s own training; Equal computation: 500 × (1 + 1.17) = 1,083 billion tokens
 
 The last row is the usual form of a release, and it shows less. The student of Apertus v1.1 with 1.5 billion parameters scored 56.66 [Panferov et al. 2026b, Table 3] on the average of six base benchmarks, Qwen3 1.7B 57.51 [Panferov et al. 2026b, Table 3], and SmolLM2 1.7B 58.00 [Panferov et al. 2026b, Table 3]. The student saw 1.7 trillion tokens, the others 36 and 11 trillion [Panferov et al. 2026b, Table 2]. The paper lists the 36 trillion for the smaller Qwen3 0.6B, and the report on Qwen3 states them for all its models [Yang et al. 2025a, Section 3.1 Pre-training Data]. On multilingual tests after instruction tuning, it scored 0.382 [Panferov et al. 2026b, Table 4] and Qwen3 1.7B 0.457 [Panferov et al. 2026b, Table 4], but SmolLM2 1.7B only 0.348 [Panferov et al. 2026b, Table 4]. The student was also trained on the documents with the highest level of quality filtering [Panferov et al. 2026b, Section 2.1 Recipe, ‘Data’], which would help a model without a teacher as well. The comparison therefore shows that the result is competitive at fewer tokens. It does not show how much of it is due to the teacher.
 
-Only a comparison with the same student without the teacher measures the teacher. Ask in addition whether the comparison was at equal tokens or at equal computation, with the teacher’s work counted.
+**To remember.** Only a comparison with the same student without the teacher measures the teacher. Ask in addition whether the comparison was at equal tokens or at equal computation, with the teacher’s work counted.
 
 Released families: teacher, tokens, and baseline
 
@@ -382,7 +401,7 @@ The developers’ own documents state the following. None compares the released 
 - **Nemotron 3.5** (NVIDIA, 2026). Two existing base models were distilled further for 1 trillion tokens each [NVIDIA et al. 2026c, Section 2.2 Distillation], the smaller one from the 128 largest logits of the larger one [NVIDIA et al. 2026c, Section 2.2 Distillation].
 - **Inkling 2 Mini** (Thinking Machines, 2026). Two thirds of the experts were removed during training, and the model was then trained on 1 trillion tokens distilled from a larger internal model [Introducing Inkling 2 Mini, Pruning and healing], which recovered the performance it had before the pruning [Introducing Inkling 2 Mini, Pruning and healing], by the developers’ statement without numbers.
 
-Release documents give the teacher and the number of tokens more often than the score of the same model without the teacher.
+**To remember.** Release documents give the teacher and the number of tokens more often than the score of the same model without the teacher.
 
 Small models offered as a service
 
@@ -396,7 +415,7 @@ The documents of five providers that we hold say the following about their small
 
 A system card does not have to describe how a model was made, so the absence of the word proves nothing. We neither call the small models of OpenAI and Anthropic distilled nor claim that they are not.
 
-Three of five providers report distillation for their small models: two without naming the teacher, and DeepSeek in post-training from specialists of the same base model. None gives the gain in numbers.
+**To remember.** Three of five providers report distillation for their small models: two without naming the teacher, and DeepSeek in post-training from specialists of the same base model. None gives the gain in numbers.
 
 ### Learning from another company’s model
 
@@ -408,7 +427,7 @@ A teacher need not belong to the developer of the student. Text written by model
 
 **Protective measures.** OpenAI and Anthropic both describe measures against the extraction of hidden reasoning. OpenAI writes that it trains its models not to disclose hidden reasoning [GPT-6.3 Astra System Card, Section 2.2.5 Distillation Mitigations], uses classifiers that look for attempts at extraction [GPT-6.3 Astra System Card, Section 2.2.5 Distillation Mitigations], and may restrict or ban accounts [GPT-6.3 Astra System Card, Section 2.2.5 Distillation Mitigations]. Anthropic writes that summarising the reasoning made the transcripts much less informative for distillers [Strengthening our defenses against distillation attacks, Simple defenses are not enough]: in its own test, a model trained on full transcripts reached 80.4% on SWE-bench Verified, and on summarised ones 71.8% [Strengthening our defenses against distillation attacks, Simple defenses are not enough]. The model trained in this test was itself a pretrained Claude model, and its score without the transcripts is not given. By the company’s own account, the measure did not end the extraction, which continued by other methods [Strengthening our defenses against distillation attacks, Simple defenses are not enough]. On its most capable generally available models, it writes, later classifiers recognise every technique that its report of September 2026 had described [Strengthening our defenses against distillation attacks, How well our new methods work]. Anthropic bans accounts after repeated and persistent attempts [Strengthening our defenses against distillation attacks, Our new methods]. It also states that some developers had to adapt their software [Strengthening our defenses against distillation attacks, How well our new methods work], that the classifiers wrongly flag or block harmless requests in fewer than 0.1% of cases [Strengthening our defenses against distillation attacks, How well our new methods work], and that users pay for these blocked requests [Strengthening our defenses against distillation attacks, How well our new methods work]. OpenAI reports that such attacks had low average success rates [GPT-6.3 Astra System Card, Table 13: We report attack success rates for one attacker model on GPT-6.3 Astra and aver…] in its own tests, but that a strong internal attacker model still had some successes [GPT-6.3 Astra System Card, Table 13: We report attack success rates for one attacker model on GPT-6.3 Astra and aver…] against its protection. Both providers give as a reason that a model trained in this way may lack the safeguards of the original. Anthropic’s risk report adds that such measures are also in its interest as a company [Risk Report: August 2026, Section 5.1 Acceleration dynamics], though less so for distillation [Risk Report: August 2026, Section 5.1.1.1 Introduction]. Both describe campaigns of extraction, and Anthropic names the companies that it accuses. We hold only the accounts of the two providers and therefore do not repeat the names. This lecture was drafted with a model of Anthropic.
 
-Before a student is trained on the outputs of another provider’s model, read that provider’s terms, and record where the training text came from. Text from the web may already contain such outputs.
+**To remember.** Before a student is trained on the outputs of another provider’s model, read that provider’s terms, and record where the training text came from. Text from the web may already contain such outputs.
 
 ## 6. When a small model pays
 
@@ -420,17 +439,23 @@ The question of this section is an investment calculation. Making a small model 
 
 Lecture 7.1 §2 calculated the price of the example request on the large model: in a full replica, it costs about 0.9 GPU-seconds, of which 60% is due to the prompt. The same method applies to the small model.
 
-We give the small model the layers and heads of Llama 3 8B: 32 layers [Grattafiori et al. 2024, Table 3] with 8 heads for keys and values [Grattafiori et al. 2024, Table 3]. Its cache needs 131,072 bytes for each token, two fifths of the large model’s. On one H100, the request costs about 0.17 GPU-seconds. One request on the 8B model, one H100 \| Prompt: 3,840 × 16 GFLOP ÷ 989 TFLOP/s = 62 ms \| Cache of a context: 4,096 × 131,072 bytes = 0.54 GB, so (80 − 16) ÷ 0.537 = 119 requests fit \| Step: weights 4.8 ms + caches 19.1 ms = 23.8 ms \| Answer: 511 × 23.8 ms ÷ 119 = 102 ms \| Together 0.165 GPU-seconds This is about a fifth of the price on the large model. Saving for each request \| Large model: 4 × 227 ms = 0.908 GPU-seconds, small: 0.165 \| Ratio 5.5, saving 0.743 \| With mixed steps: 0.82 and 0.15, ratio 5.4
+We give the small model the layers and heads of Llama 3 8B: 32 layers [Grattafiori et al. 2024, Table 3] with 8 heads for keys and values [Grattafiori et al. 2024, Table 3]. Its cache needs 131,072 bytes for each token, two fifths of the large model’s. On one H100, the request costs about 0.17 GPU-seconds. This is about a fifth of the price on the large model.
+
+> **Calculation.** One request on the 8B model, one H100: Prompt: 3,840 × 16 GFLOP ÷ 989 TFLOP/s = 62 ms; Cache of a context: 4,096 × 131,072 bytes = 0.54 GB, so (80 − 16) ÷ 0.537 = 119 requests fit; Step: weights 4.8 ms + caches 19.1 ms = 23.8 ms; Answer: 511 × 23.8 ms ÷ 119 = 102 ms; Together 0.165 GPU-seconds
+
+> **Calculation.** Saving for each request: Large model: 4 × 227 ms = 0.908 GPU-seconds, small: 0.165; Ratio 5.5, saving 0.743; With mixed steps: 0.82 and 0.15, ratio 5.4
 
 The ratio of the prices, 5.5, is smaller than the ratio of the parameters, 8.75. The prompt is cheaper by the full factor of 8.75, because its price is proportional to the number of parameters. The answer is only 3.6 times cheaper. More than half of each step is spent reading caches, and the cache for each token shrinks only by a factor of 2.5. The prices are lower bounds. Lecture 7.1 §2 reports two published cases in which measured steps for few requests took about five times the bound, and the box at the end of this section shows how a fixed additional time changes the comparison.
 
-The small model of the example answers a request at about a fifth of the price. The saving is smaller than the ratio of parameters because the cache shrinks less than the weights.
+**To remember.** The small model of the example answers a request at about a fifth of the price. The saving is smaller than the ratio of parameters because the cache shrinks less than the weights.
 
 ### The cost of making it, and the repayment
 
 The saving for each request is about 0.74 GPU-seconds. Making the small model costs the GPU-hours of §3 or §4, depending on the way.
 
-With the student from random weights, the teacher, and 1.7 trillion tokens, the making is repaid after about 1.1 billion requests. Requests until the making is repaid \| 224,413 GPU-hours × 3,600 = 808 million GPU-seconds \| ÷ 0.743 = 1.09 billion requests At 100 requests a second, on fully used GPUs, this is about four months.
+With the student from random weights, the teacher, and 1.7 trillion tokens, the making is repaid after about 1.1 billion requests. At 100 requests a second, on fully used GPUs, this is about four months.
+
+> **Calculation.** Requests until the making is repaid: 224,413 GPU-hours × 3,600 = 808 million GPU-seconds; ÷ 0.743 = 1.09 billion requests
 
 The ways of making differ by a factor of more than a hundred:
 
@@ -442,31 +467,39 @@ The ways of making differ by a factor of more than a hundred:
 | an existing small model, continued as in Qwen3’s report        |              1,800 |             9 million |                    1 day |
 | an existing small model, used as it is                         |                  0 |                     0 |                        0 |
 
-The third row uses the 1 to 3 trillion tokens of the models that Mistral cut from 24 to between 14 and 3 billion parameters (§4). The report does not divide these tokens by size, and our estimate leaves out the larger intermediate models of a cut in stages. No other source that we read has a cut nearly as large as the one from 70 to 8 billion. A cut model on 1 to 3 trillion tokens \| 188 billion operations × 1 trillion ÷ (1.42 × 10¹⁸ an hour) = 132,000 GPU-hours, and three times as much for 3 trillion \| 132,000 × 3,600 ÷ 0.743 = 0.64 billion requests \| For 3 trillion tokens: 1.9 billion With so many tokens, the cut model is not clearly cheaper to make than one from random weights, though it may be better after the same number of tokens (§4). If 94 billion tokens were enough, as for the cut from 8 to 4.5 billion parameters in §4, the making would cost 12,000 GPU-hours and be repaid after 60 million requests. No source shows this for a cut to a ninth. The fourth uses the GPU-hours of the on-policy step in §2. The report names neither the type of the GPUs nor whether the teacher’s reading is included.
+The third row uses the 1 to 3 trillion tokens of the models that Mistral cut from 24 to between 14 and 3 billion parameters (§4). The report does not divide these tokens by size, and our estimate leaves out the larger intermediate models of a cut in stages. No other source that we read has a cut nearly as large as the one from 70 to 8 billion. With so many tokens, the cut model is not clearly cheaper to make than one from random weights, though it may be better after the same number of tokens (§4). If 94 billion tokens were enough, as for the cut from 8 to 4.5 billion parameters in §4, the making would cost 12,000 GPU-hours and be repaid after 60 million requests. No source shows this for a cut to a ninth. The fourth uses the GPU-hours of the on-policy step in §2. The report names neither the type of the GPUs nor whether the teacher’s reading is included.
+
+> **Calculation.** A cut model on 1 to 3 trillion tokens: 188 billion operations × 1 trillion ÷ (1.42 × 10¹⁸ an hour) = 132,000 GPU-hours, and three times as much for 3 trillion; 132,000 × 3,600 ÷ 0.743 = 0.64 billion requests; For 3 trillion tokens: 1.9 billion
 
 The rows are not equivalent, because the models would not answer equally well. The second row is the comparison that §5 found missing from the reports: whether the teacher, at four times the cost, gives a small model that is enough better.
 
-Requests until repaid = GPU-hours of making × 3,600 ÷ saving per request. An existing small model is the cheapest start. A cut from the large model saves much only if it needs far fewer tokens than a new model, which has not been shown for a cut to a ninth.
+**To remember.** Requests until repaid = GPU-hours of making × 3,600 ÷ saving per request. An existing small model is the cheapest start. A cut from the large model saves much only if it needs far fewer tokens than a new model, which has not been shown for a cut to a ninth.
 
 ### Requests that the small model cannot answer
 
 A small model rarely answers every request well. Many deployments let it try first and send a request on to the large model if the answer seems unreliable, a cascade. The requests that go on are paid twice.
 
-If one request in five goes on, repayment takes about 1.4 billion requests in place of 1.1 billion. One request in five goes to both models \| Pair: 0.165 + 0.2 × 0.908 = 0.346 GPU-seconds \| Saving: 0.908 − 0.346 = 0.562 \| 808 million ÷ 0.562 = 1.44 billion requests \| No saving is left at 1 − 0.165 ÷ 0.908 = 82% At half, it takes about 2.8 billion. If more than 82% go on, the pair is more expensive than the large model alone. This share and the numbers of requests follow from the prices and are estimates as well.
+If one request in five goes on, repayment takes about 1.4 billion requests in place of 1.1 billion. At half, it takes about 2.8 billion. If more than 82% go on, the pair is more expensive than the large model alone. This share and the numbers of requests follow from the prices and are estimates as well.
 
-This is where the teacher can pay for itself. A better student sends fewer requests on. Against the student without a teacher, the teacher’s 167,000 GPU-hours have to save ten requests in a hundred from going on, over about 6.6 billion requests. What the teacher has to achieve \| Its cost: 224,413 − 57,297 = 167,116 GPU-hours \| Ten requests in a hundred fewer on the large model: 0.1 × 0.908 = 0.091 GPU-seconds for each request \| 602 million ÷ 0.091 = 6.6 billion requests Whether a teacher achieves this on a given task is an empirical question, and none of the reports that we read measured it.
+> **Calculation.** One request in five goes to both models: Pair: 0.165 + 0.2 × 0.908 = 0.346 GPU-seconds; Saving: 0.908 − 0.346 = 0.562; 808 million ÷ 0.562 = 1.44 billion requests; No saving is left at 1 − 0.165 ÷ 0.908 = 82%
+
+This is where the teacher can pay for itself. A better student sends fewer requests on. Against the student without a teacher, the teacher’s 167,000 GPU-hours have to save ten requests in a hundred from going on, over about 6.6 billion requests. Whether a teacher achieves this on a given task is an empirical question, and none of the reports that we read measured it.
+
+> **Calculation.** What the teacher has to achieve: Its cost: 224,413 − 57,297 = 167,116 GPU-hours; Ten requests in a hundred fewer on the large model: 0.1 × 0.908 = 0.091 GPU-seconds for each request; 602 million ÷ 0.091 = 6.6 billion requests
 
 Figure 3 shows the cost over the requests answered for the large model alone and for the pair.
 
 **Figure 3.** GPU-hours over requests answered, for the large model alone (grey) and for the small model with the large one behind it (green). The pair starts with the cost of making and grows more slowly. Where the lines cross, the making is repaid (ochre). *Try:* raise the share of requests that go on to the large model, and choose another way of making the small model. *Simplified:* fully used GPUs, the prices of a request from the model of a step, which are lower bounds, and the making at 40% of the peak. The point of repayment is therefore an estimate.
 
-Every request that goes on to the large model costs both prices. If more than about 80% of requests go on in the example, the pair never pays.
+**To remember.** Every request that goes on to the large model costs both prices. If more than about 80% of requests go on in the example, the pair never pays.
 
 ### Whole GPUs and low traffic
 
 The calculation so far assumes that every GPU is fully used, by these requests or by other work. A service with its own GPUs pays for whole GPUs, and the large model needs four at a time. The saving is then the number of GPUs that need not be reserved.
 
-At 100 requests a second, the large model needs 92 GPUs and the small one 17, and the making is repaid after about four months. Whole GPUs at 100 requests a second \| Large: 100 ÷ 4.41 a second = 23 replicas, or 92 GPUs \| Small: 100 ÷ 6.08 = 17 GPUs \| Saved 75, so 224,413 ÷ 75 ÷ 24 = 125 days
+At 100 requests a second, the large model needs 92 GPUs and the small one 17, and the making is repaid after about four months.
+
+> **Calculation.** Whole GPUs at 100 requests a second: Large: 100 ÷ 4.41 a second = 23 replicas, or 92 GPUs; Small: 100 ÷ 6.08 = 17 GPUs; Saved 75, so 224,413 ÷ 75 ÷ 24 = 125 days
 
 | Requests a second | GPUs, large alone | GPUs, small alone | Days until repaid | Days, one in five goes on |
 |------------------:|------------------:|------------------:|------------------:|--------------------------:|
@@ -477,7 +510,7 @@ At 100 requests a second, the large model needs 92 GPUs and the small one 17, an
 
 At one request a second, three GPUs of the four are saved, and the making takes more than eight years to repay. If one request in five must still reach the large model, a full replica is still needed and nothing is saved. A small model made from random weights with a teacher therefore pays only for large and steady traffic. An existing small model needs much less: with the 1,800 GPU-hours of the fourth row, repayment at one request a second would take about 25 days, if these hours are counted as hours of an H100 and the small model answers every request alone.
 
-With reserved GPUs, the saving is counted in whole GPUs. In the example, a small model made from random weights with a teacher needs more than eight years to repay at one request a second, and never repays if one request in five goes on.
+**To remember.** With reserved GPUs, the saving is counted in whole GPUs. In the example, a small model made from random weights with a teacher needs more than eight years to repay at one request a second, and never repays if one request in five goes on.
 
 ### The assumptions, and what they do
 
@@ -491,19 +524,23 @@ The repayment above rests on the following assumptions. Each is named with the d
 6.  **The teacher exists.** Its own training is not charged to the student (box in §3).
 7.  **The small model lives long enough.** If it is replaced after six months, only the requests of six months count.
 
-Before deciding, recompute the repayment with your own prices, your own share of requests that go on, and the expected life of the model. In the example, 25 ms more for each step reduce the number of requests by a quarter, and half of the requests going on multiplies it by 2.6.
+**To remember.** Before deciding, recompute the repayment with your own prices, your own share of requests that go on, and the expected life of the model. In the example, 25 ms more for each step reduce the number of requests by a quarter, and half of the requests going on multiplies it by 2.6.
 
 With an additional time for each step
 
-Lecture 7.1 §2 compares the bound with measured steps, which take longer. Some of the additional time does not depend on the size of the model, such as launching operations and scheduling. If 25 ms are added to each step of both models, both prices rise. The same with 25 ms more for each step \| Large: 0.544 + 4 × 511 × 48.9 ms ÷ 134 = 1.29 GPU-seconds \| Small: 0.062 + 511 × 48.8 ms ÷ 119 = 0.27 GPU-seconds \| Additional time in one step: 4 GPUs × 25 ms = 100 GPU-milliseconds for 134 requests, and 25 for 119 \| Ratio 4.7, repaid after 0.79 billion requests \| No saving is left at 1 − 0.272 ÷ 1.289 = 79% The large model loses more, because its 134 requests share 100 GPU-milliseconds of additional time in each step (four GPUs × 25 ms), against 25 for the 119 requests of the small one. The ratio becomes 4.7, and the saving grows from 0.74 to about 1 GPU-second. The making is then repaid after about 0.79 billion requests in place of 1.1 billion, and no saving is left if more than 79% of the requests go on. The assumption of the same 25 ms for both models is ours, and no source shows it. It illustrates the direction, not the size, of the effect.
+Lecture 7.1 §2 compares the bound with measured steps, which take longer. Some of the additional time does not depend on the size of the model, such as launching operations and scheduling. If 25 ms are added to each step of both models, both prices rise. The large model loses more, because its 134 requests share 100 GPU-milliseconds of additional time in each step (four GPUs × 25 ms), against 25 for the 119 requests of the small one. The ratio becomes 4.7, and the saving grows from 0.74 to about 1 GPU-second. The making is then repaid after about 0.79 billion requests in place of 1.1 billion, and no saving is left if more than 79% of the requests go on. The assumption of the same 25 ms for both models is ours, and no source shows it. It illustrates the direction, not the size, of the effect.
 
-If both models need the same additional time for each step, the saving rises, because the large model pays for this time on four GPUs.
+> **Calculation.** The same with 25 ms more for each step: Large: 0.544 + 4 × 511 × 48.9 ms ÷ 134 = 1.29 GPU-seconds; Small: 0.062 + 511 × 48.8 ms ÷ 119 = 0.27 GPU-seconds; Additional time in one step: 4 GPUs × 25 ms = 100 GPU-milliseconds for 134 requests, and 25 for 119; Ratio 4.7, repaid after 0.79 billion requests; No saving is left at 1 − 0.272 ÷ 1.289 = 79%
+
+**To remember.** If both models need the same additional time for each step, the saving rises, because the large model pays for this time on four GPUs.
 
 A cheaper token and a dearer task
 
-A small model offered as a service is cheaper per token. It may need more tokens for the same task. A study by Microsoft on routing between commercial models measured the cost of solving software issues of SWE-bench Verified. Claude Haiku 4.5 solved 69.4% at a saving of 11.7% of the total cost against Claude Sonnet 4.6, with a 95% interval from −6.3% to 26.5% [HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.1 Statistical Significance on SWE-Bench Verified], although its price per output token is a third of Sonnet’s. GPT-5.4-mini, at a similar price per output token, solved the same share at a saving of 78.6% (74.3% to 82.1%) [HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.1 Statistical Significance on SWE-Bench Verified]. Both small models solved fewer issues than Sonnet, which solved 74.2%. For each solved issue, the saving is therefore smaller: 6% with Haiku and 77% with GPT-5.4-mini. Saving for each solved issue \| Issues solved, relative to Sonnet: 69.4 ÷ 74.2 = 0.935 \| Haiku: 1 − (1 − 0.117) ÷ 0.935 = 6% \| GPT-5.4-mini: 1 − (1 − 0.786) ÷ 0.935 = 77% The study does not say how the small models were made. On two other tests of programming, Haiku saved 73% and 63% [HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.2 Generalization Across Coding Benchmarks], and GPT-5.4-mini 86% on both [HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.2 Generalization Across Coding Benchmarks]. These, too, are savings of the total cost, and not for each solved task. Both small models also solved fewer tasks than Sonnet there, and on one of the two tests Haiku solved the fewest [HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.2 Generalization Across Coding Benchmarks]. The results also depend on one harness and on prices at one date, and they show nothing about which provider’s small models are generally cheaper.
+A small model offered as a service is cheaper per token. It may need more tokens for the same task. A study by Microsoft on routing between commercial models measured the cost of solving software issues of SWE-bench Verified. Claude Haiku 4.5 solved 69.4% at a saving of 11.7% of the total cost against Claude Sonnet 4.6, with a 95% interval from −6.3% to 26.5% [HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.1 Statistical Significance on SWE-Bench Verified], although its price per output token is a third of Sonnet’s. GPT-5.4-mini, at a similar price per output token, solved the same share at a saving of 78.6% (74.3% to 82.1%) [HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.1 Statistical Significance on SWE-Bench Verified]. Both small models solved fewer issues than Sonnet, which solved 74.2%. For each solved issue, the saving is therefore smaller: 6% with Haiku and 77% with GPT-5.4-mini. The study does not say how the small models were made. On two other tests of programming, Haiku saved 73% and 63% [HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.2 Generalization Across Coding Benchmarks], and GPT-5.4-mini 86% on both [HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.2 Generalization Across Coding Benchmarks]. These, too, are savings of the total cost, and not for each solved task. Both small models also solved fewer tasks than Sonnet there, and on one of the two tests Haiku solved the fewest [HyDRA: Hybrid Dynamic Routing Architecture for Heterogeneous, G.2 Generalization Across Coding Benchmarks]. The results also depend on one harness and on prices at one date, and they show nothing about which provider’s small models are generally cheaper.
 
-Compare small models by the price of a solved task. The price per token omits the number of tokens.
+> **Calculation.** Saving for each solved issue: Issues solved, relative to Sonnet: 69.4 ÷ 74.2 = 0.935; Haiku: 1 − (1 − 0.117) ÷ 0.935 = 6%; GPT-5.4-mini: 1 − (1 − 0.786) ÷ 0.935 = 77%
+
+**To remember.** Compare small models by the price of a solved task. The price per token omits the number of tokens.
 
 ## 7. Summary
 
@@ -579,7 +616,7 @@ Evidence for the main claims
 | Distilled 2B better at equal tokens                               | Gemma 2 report                | developer                          | same student without teacher                                          |
 | Repayment after 0.3 to 1.9 billion requests for a new small model | our estimate                  | not measured                       | the large model alone                                                 |
 
-The mechanism of §1 is general. The size of the gains, and whether they repay their cost, rest on few comparisons, mostly by developers, and on our own estimates with lower bounds.
+**To remember.** The mechanism of §1 is general. The size of the gains, and whether they repay their cost, rest on few comparisons, mostly by developers, and on our own estimates with lower bounds.
 
 ## Further reading
 

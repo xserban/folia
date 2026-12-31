@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f2-3-token-budget/ · Version 0.23 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a pretraining run allocates its training tokens to sources of data: how often each is repeated, in which proportions they are mixed, whether generated data are added, and in which order they are read, and what changes when runs grow longer. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds further methods of mixing and adversarial data). Closed boxes hold formulas, tables, and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and on Lectures 2.1 and 2.2. Lectures 2.4 and 2.5 continue with tokens and batches.*
+Text in square brackets, such as [Olmo Team 2025 (Olmo 3), Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a pretraining run allocates its training tokens to sources of data: how often each is repeated, in which proportions they are mixed, whether generated data are added, and in which order they are read, and what changes when runs grow longer. This lecture builds on 1.1 and on Lectures 2.1 and 2.2. Lectures 2.4 and 2.5 continue with tokens and batches.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ The four decisions interact through one constraint, the supply of good data. A l
 
 **Outline.** The background section defines weights and epochs and explains how a decision about data is evaluated before the large run. §1 sets out the arithmetic of the budget for each source. §2 asks what a repeated token is worth, §3 how the proportions of the sources are chosen, and §4 what generated data add and when they harm. §5 treats the order of the data and the stages of a run. §6 plans the budget of a run of 30 trillion tokens with all four decisions.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Treat the training tokens as a budget that is allocated to sources. Every decision about weights, repeats, generated data, and stages draws on the same limited supply of good data.
+**To remember.** Treat the training tokens as a budget that is allocated to sources. Every decision about weights, repeats, generated data, and stages draws on the same limited supply of good data.
 
 ## Background: weights, epochs, and the evaluation of data
 
@@ -41,7 +40,7 @@ times. Lecture 2.1 introduced this ratio for the web as the number of epochs. Fo
 
 The ratio makes the interaction of the decisions explicit. A weight is a statement about proportions, whereas the number of epochs is a statement about repetition, and the same weight gives very different epochs for a large and a small source.
 
-Specify a mixture by its weights and by the epochs of each source, because equal weights can imply very different repetition.
+**To remember.** Specify a mixture by its weights and by the epochs of each source, because equal weights can imply very different repetition.
 
 ### Evaluating a decision about data
 
@@ -49,7 +48,7 @@ No team can afford to train a full model for every candidate mixture. Decisions 
 
 A difference in loss is hard to judge directly, because loss falls slowly with compute. Several studies of this lecture therefore convert it into compute. A *scaling law* fitted to clean runs gives the loss that a given compute reaches. For a run that ends at a higher loss, the law is inverted to find the compute with which a clean run would have reached the same loss. The ratio of the two computes is the *compute-equivalent gain*, and one minus it the *compute-equivalent loss*. A run with a compute-equivalent gain of 0.67 has wasted a third of its compute. §2 shows that a loss only 2.6% higher can mean exactly this.
 
-Convert a difference in loss into compute before calling it small. Near the end of a scaling curve, a few per cent of loss correspond to a large share of the compute.
+**To remember.** Convert a difference in loss into compute before calling it small. Near the end of a scaling curve, a few per cent of loss correspond to a large share of the compute.
 
 ## 1. The token budget
 
@@ -63,15 +62,19 @@ A dense model with $N$ parameters that reads $D$ tokens needs about $6ND$ operat
 
 Models that will answer many requests are trained far beyond it, because each generated token costs about $2N$ operations, and a smaller model trained longer is cheaper to serve. The total compute of training and serving is then lower, although training alone is less efficient.
 
-Olmo 3 7B read 5.93 trillion tokens, about 850 for each parameter, roughly forty times the compute-optimal ratio. Its report gives a throughput of 7.7K tokens per device-second [Olmo Team 2025 (Olmo 3), Table 34] on 512 H100 GPUs at the end of pretraining. Since the throughput was in some cases raised during a stage, the run probably took at least about 214,000 GPU-hours.Size of the run of Olmo 3 7B \| Tokens per parameter: 5.93 trillion ÷ 7 billion = 847 \| Operations: 6 × 7 billion × 5.93 trillion = 2.5 × 10²³ \| Time: 5.93 trillion ÷ (7,700 tokens a second × 3,600 s) = 214,000 GPU-hours, or 17 days on 512 GPUs
+Olmo 3 7B read 5.93 trillion tokens, about 850 for each parameter, roughly forty times the compute-optimal ratio. Its report gives a throughput of 7.7K tokens per device-second [Olmo Team 2025 (Olmo 3), Table 34] on 512 H100 GPUs at the end of pretraining. Since the throughput was in some cases raised during a stage, the run probably took at least about 214,000 GPU-hours.
 
-Divide the planned tokens by the parameters. Far above twenty, the supply of good data rather than compute becomes the limit.
+> **Calculation.** Size of the run of Olmo 3 7B: Tokens per parameter: 5.93 trillion ÷ 7 billion = 847; Operations: 6 × 7 billion × 5.93 trillion = 2.5 × 10²³; Time: 5.93 trillion ÷ (7,700 tokens a second × 3,600 s) = 214,000 GPU-hours, or 17 days on 512 GPUs
+
+**To remember.** Divide the planned tokens by the parameters. Far above twenty, the supply of good data rather than compute becomes the limit.
 
 ### Epochs of each source
 
 The pool of Olmo 3 held 9.31 trillion tokens, more than the run read. On average each token was read 0.64 times, which suggests that supply was no constraint. The average, however, combines a very large source that is read in part with small sources that are read several times.
 
-The report lists, for each source, the tokens in the pool and the tokens in the mixture (Olmo Team 2025 (Olmo 3)). For code, for example, it gives 137B tokens in the pool and 409B (6.89%) in the mix [Olmo Team 2025 (Olmo 3), Table 4], so each token of code was read about three times.Epochs of the code in Olmo 3 \| 409 billion ÷ 137 billion = 2.99 \| All sources together: 5,930 billion ÷ 9,310 billion = 0.64 The same division for every source gives the following table.
+The report lists, for each source, the tokens in the pool and the tokens in the mixture (Olmo Team 2025 (Olmo 3)). For code, for example, it gives 137B tokens in the pool and 409B (6.89%) in the mix [Olmo Team 2025 (Olmo 3), Table 4], so each token of code was read about three times. The same division for every source gives the following table.
+
+> **Calculation.** Epochs of the code in Olmo 3: 409 billion ÷ 137 billion = 2.99; All sources together: 5,930 billion ÷ 9,310 billion = 0.64
 
 | Source                            |  Pool | Read in pretraining | Weight | Epochs |
 |:----------------------------------|------:|--------------------:|-------:|-------:|
@@ -88,7 +91,7 @@ Figure 1 shows how these epochs change with the length of the run if the weights
 
 **Figure 1.** Epochs of each source of Olmo 3 when the weights are kept and the length of the run changes. At 5.93 trillion tokens, the run of Olmo 3, mathematics is read 4.5 times, code 3.0 times, and arXiv 2.4 times, while the web is read in part. *Try:* lengthen the run to 15 trillion tokens and see which sources pass four epochs and Olmo 3’s limit of about seven. *Simplified:* a real team lowers the weights of small sources as the run grows, so the figure shows what would happen without that adjustment.
 
-Calculate the epochs of each source, not of the pool. The average hides the scarce sources, and these determine whether the mixture is feasible.
+**To remember.** Calculate the epochs of each source, not of the pool. The average hides the scarce sources, and these determine whether the mixture is feasible.
 
 ### Two larger runs
 
@@ -103,15 +106,17 @@ Olmo 3 is open, so its pool can be inspected. Two reports of 2026 publish the sa
 
 Among the sources in the table, the pattern is that of Olmo 3: the web is read least, code and science about twice, and mathematics most. The pools are larger, however: MAI-Base-1 had about 7.4 trillion unique tokens of code and Beam 3.6 trillion, against 137 billion in Olmo 3. A run of 30 trillion tokens with Olmo 3’s pool would have read its code fifteen times (§6). MAI-Base-1’s search for a mixture caps the repetitions of any dataset at 8 [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.5.3 Final Mix Selection], close to Olmo 3’s upper value of seven.
 
-Expect a longer run to need a larger pool of its scarce sources. Collecting or creating unique data, and not only raising the epochs, is how large runs keep repetition within limits.
+**To remember.** Expect a longer run to need a larger pool of its scarce sources. Collecting or creating unique data, and not only raising the epochs, is how large runs keep repetition within limits.
 
 Budgets of further runs of 2026
 
 The totals in the reports of 2026 read for this lecture lie between about 16 and 50 trillion tokens. Nex N3 was trained on 15.8T tokens [Bao et al. 2026b, Section 4.1 Training Recipe, ‘Multi-stage schedule’], DeepSeek-V4-Pro on 33T [DeepSeek-AI et al. 2026a, Section 1 Introduction], and Microsoft’s MAI-Base-2 on 50T [Frontier Pre-training at Microsoft AI, t2]. A total need not consist of text alone: of the 48T tokens of MiMo-V2.6-Flash, 26T belong to a text stage and 22T to a stage that adds images, video, and audio [MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Impro, Section 3 Pre-Training]. Most of these reports give no epochs by source, so their budgets cannot be compared with their supply.
 
-The same team extended Beam to Beam 2.0 with 30.7 trillion tokens, 29% more. Reflection added about 4T unique tokens to the 13.7T of Beam [Reflection 2026, Beam 2.0 post, Improving coding and multilingual data], and the ratio of all training tokens to all unique tokens stayed at about 1.73, while the team reports that the repetition weighted by source fell.Tokens and unique tokens of two runs by one team \| Beam: 23.804 ÷ 13.726 = 1.73 \| Beam 2.0: 30.7 ÷ (13.7 + 4) = 1.73 A longer run was thus matched by a proportionally larger pool.
+The same team extended Beam to Beam 2.0 with 30.7 trillion tokens, 29% more. Reflection added about 4T unique tokens to the 13.7T of Beam [Reflection 2026, Beam 2.0 post, Improving coding and multilingual data], and the ratio of all training tokens to all unique tokens stayed at about 1.73, while the team reports that the repetition weighted by source fell. A longer run was thus matched by a proportionally larger pool.
 
-Compare budgets only together with the pools behind them. The total alone does not show how often the scarce sources were read.
+> **Calculation.** Tokens and unique tokens of two runs by one team: Beam: 23.804 ÷ 13.726 = 1.73; Beam 2.0: 30.7 ÷ (13.7 + 4) = 1.73
+
+**To remember.** Compare budgets only together with the pools behind them. The total alone does not show how often the scarce sources were read.
 
 ## 2. Repetition
 
@@ -134,13 +139,13 @@ Only a second epoch comes close to new data at every budget, with a value of 0.8
 
 The two studies agree on the loss and differ on the measure. At about twenty tokens per parameter, four epochs end only about 0.01 bits per byte above the loss of new data [Chai and Xiong 2026, How z z scales with size explains the opposing trends], which is consistent with the older rule. At four epochs, however, the repeated tokens are worth on average only 0.5 to 0.6 of a new token at budgets up to twenty tokens per parameter, so the rule of four epochs is a limit on the loss and not a statement that repeats are free.
 
-Count a second epoch as nearly new data, and discount later ones steeply, more steeply in short runs. The rule of four epochs is a working limit, not a law.
+**To remember.** Count a second epoch as nearly new data, and discount later ones steeply, more steeply in short runs. The rule of four epochs is a working limit, not a law.
 
 ### How many epochs a run tolerates
 
 The critical epoch count barely depends on model size when the unique data grow with the model. On a fixed corpus, the picture changes. With 1 billion unique tokens, the loss was lowest at 15.3, 7.9, 5.8, 4.1, and 3.6 epochs for five sizes from 127M to 2B parameters [Chai and Xiong 2026, Fixed unique data: larger models reach the minimum sooner]. The two results are consistent, because in both the cost of repetition grows with the ratio of the extra epochs to the unique tokens available for each parameter [Chai and Xiong 2026, Excess loss tracks extra epochs per unique token per parameter]. A larger model on the same corpus has fewer unique tokens for each parameter, so each repeat costs it more. The authors conclude that an epoch count carries over to a larger model if the unique data are enlarged along with the model [Chai and Xiong 2026, Discussion, ‘Implications for pretraining on finite data’].
 
-Scale the unique data of a source with the model before carrying an epoch count to a larger run. On a fixed corpus, a larger model tolerates fewer epochs.
+**To remember.** Scale the unique data of a source with the model before carrying an epoch count to a larger run. On a fixed corpus, a larger model tolerates fewer epochs.
 
 The fitted formula, and two studies that disagree
 
@@ -152,13 +157,15 @@ $$
 
 which gives about 10.6 at 300 tokens per parameter (Chai and Xiong 2026).
 
-For Olmo 3 7B, with about 850 tokens per parameter, the fitted critical epoch count would be about 14.Fit of the critical epoch count \| At 300 tokens per parameter: 2.7 × 300^0.24 = 10.6 \| At 850: 2.7 × 850^0.24 = 13.6 This is an extrapolation far beyond the measured models and budgets, and the measured runs used no weight decay or dropout [Chai and Xiong 2026, Discussion, ‘Limitations and future work’], two common forms of *regularisation*, which limit how closely a model fits its training data. Olmo 3’s limit of four to seven epochs is well below this value, so the extrapolation gives no reason to doubt it, but it cannot confirm it either.
+For Olmo 3 7B, with about 850 tokens per parameter, the fitted critical epoch count would be about 14. This is an extrapolation far beyond the measured models and budgets, and the measured runs used no weight decay or dropout [Chai and Xiong 2026, Discussion, ‘Limitations and future work’], two common forms of *regularisation*, which limit how closely a model fits its training data. Olmo 3’s limit of four to seven epochs is well below this value, so the extrapolation gives no reason to doubt it, but it cannot confirm it either.
+
+> **Calculation.** Fit of the critical epoch count: At 300 tokens per parameter: 2.7 × 300^0.24 = 10.6; At 850: 2.7 × 850^0.24 = 13.6
 
 The direction of this trend is disputed. Qin et al. fitted a law for the value of repeated tokens to models of 14M to 600M parameters and extrapolated that the four-epoch rule holds only for models of about 3B near $1\times$ Chinchilla, with fewer epochs for larger models and larger budgets per parameter [Qin et al. 2026d, Section 1 Introduction]. Chai and Xiong, who read the values from measured curves, confirm the conflict and name two differences, the method and the weight decay, tuned per run up to 1.6 in one study and absent in the other [Chai and Xiong 2026, Appendix C The D / N × R D/Ntimes R Grid, ‘Inverting a joint fit’].
 
 The rule was measured on text. In mixture-of-experts models trained on three modalities, repeating vision or audio data more than twice gave negligible benefit [Khandelwal et al. 2026, Abstract], and the authors add that this may partly come from the sparsity of the models and not from the modality [Khandelwal et al. 2026, Section 5 Modality Data Mixing: Transfer, Interference, and Repetition].
 
-Use the fitted formula only within its range, and expect it to shift with the weight decay. Two studies extrapolating in opposite directions are a reason to test at your own size.
+**To remember.** Use the fitted formula only within its range, and expect it to shift with the weight decay. Two studies extrapolating in opposite directions are a reason to test at your own size.
 
 ### Repeated good data or new weaker data
 
@@ -168,7 +175,7 @@ The adaptation is a higher weight decay, the shrinking of all weights by a small
 
 Olmo 3 combines the two options. Within each topic of the web, it ranks documents by a quality classifier and reads the better documents more often, up to seven times, a limit determined by experiment [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Quality-aware upsampling’], the quality-aware upsampling of Lecture 2.1 §6. In the example curve of its report, the bottom 40% of data [Olmo Team 2025 (Olmo 3), Figure 10] is discarded, and the best 5% is read seven times. In a simulated run with too little data, 1B models trained in this way reached a loss of 1.000, 0.740, and 0.719 [Olmo Team 2025 (Olmo 3), Table 38] bits per byte on questions, mathematics, and code, against 1.041, 0.858, and 0.939 [Olmo Team 2025 (Olmo 3), Table 38] when only the best 10% was kept and read 5.6 times. The report states that upsampling by quality was consistently better than a uniform cut, whatever the repetition factor [Olmo Team 2025 (Olmo 3), A.2 Base Model Additional Data Details: Pretraining, ‘Quality-aware upsampling’].
 
-Repeat the best data more often and keep some of the rest, instead of cutting at one threshold. Raise the weight decay with the number of epochs.
+**To remember.** Repeat the best data more often and keep some of the rest, instead of cutting at one threshold. Raise the weight decay with the number of epochs.
 
 How much the weight decay recovers at ten epochs
 
@@ -181,9 +188,11 @@ Fang et al.’s table shows how much the weight decay matters for models of 12.6
 | 2                       |           0.541 | 0.546 | 0.545 |
 | 1                       |           0.550 | 0.547 | 0.546 |
 
-All models in the table have 12.6B parameters and are trained on 252B tokens; the default weight decay is 0.0316 [Fang et al. 2025, Table 1]. Ten epochs at the default weight decay lose 0.061 against one epoch of the same data, and twice the weight decay recovers more than half of the gap.Effect of a higher weight decay at ten epochs \| Loss of score against one epoch: 0.550 − 0.489 = 0.061 \| Recovered with twice the weight decay: 0.523 − 0.489 = 0.034, or 56%
+All models in the table have 12.6B parameters and are trained on 252B tokens; the default weight decay is 0.0316 [Fang et al. 2025, Table 1]. Ten epochs at the default weight decay lose 0.061 against one epoch of the same data, and twice the weight decay recovers more than half of the gap.
 
-Raise the weight decay when a strictly filtered set is read many times, by about the square root of the number of repeats as Fang et al. suggest. In their test at 12.6 billion parameters, doubling it recovered about half of the loss of score at ten epochs.
+> **Calculation.** Effect of a higher weight decay at ten epochs: Loss of score against one epoch: 0.550 − 0.489 = 0.061; Recovered with twice the weight decay: 0.523 − 0.489 = 0.034, or 56%
+
+**To remember.** Raise the weight decay when a strictly filtered set is read many times, by about the square root of the number of repeats as Fang et al. suggest. In their test at 12.6 billion parameters, doubling it recovered about half of the loss of score at ten epochs.
 
 ### Uneven repetition
 
@@ -193,13 +202,15 @@ The damage is largest between the extremes: the loss generally rises less when a
 
 These losses seem small until they are converted into compute. The authors fitted the loss of clean runs as a function of compute, $L(C)=2.365+6.647\times 10^{5}C^{-0.317}$ [Chudnovsky et al. 2026, Section 4.3 Repetition can cause an 𝒪 ⁡ ( 1 ) mathcalO(1) Compute-Equivalent Loss]. For the largest model, the most damaging number of repeats led to the loss that a clean run reaches with 67% of the compute, although exact copies of documents took only 10% of the operations [Chudnovsky et al. 2026, Abstract]. This was measured on FineWeb-Edu-Dedup at a budget of twenty tokens per parameter, which the authors denote $\mathrm{OT}=1$.
 
-Figure 2 shows this reading of a loss as compute. The conversion is steep for two reasons, which the following steps show. The fitted loss of the clean run is 2.929. A clean run with 67% of the compute reaches 3.005, only 2.6% higher. Most of the loss, however, is the constant 2.365 that no amount of compute removes, so the part that compute can reduce rises by 13.5%, from 0.564 to 0.640. Because loss falls with compute only as the power 0.317, this rise corresponds to a ratio of compute of 0.67.From loss to compute \| Compute of the run: 6 × 344 million parameters × 20 × 344 million tokens = 1.42 × 10¹⁹ operations \| Fitted loss without repeats: 2.929. With 67% of the compute: 3.005, or 2.6% more \| Distance to the floor of 2.365: 0.564 and 0.640, a ratio of 1.135 \| 1.135^(−1 ÷ 0.317) = 0.67 The compute-equivalent loss was $0.19,0.19,0.21,0.21,0.26,0.33$ [Chudnovsky et al. 2026, Section 4.3 Repetition can cause an 𝒪 ⁡ ( 1 ) mathcalO(1) Compute-Equivalent Loss] for six sizes from 34M to 344M: within this range, larger models lost more.
+Figure 2 shows this reading of a loss as compute. The conversion is steep for two reasons, which the following steps show. The fitted loss of the clean run is 2.929. A clean run with 67% of the compute reaches 3.005, only 2.6% higher. Most of the loss, however, is the constant 2.365 that no amount of compute removes, so the part that compute can reduce rises by 13.5%, from 0.564 to 0.640. Because loss falls with compute only as the power 0.317, this rise corresponds to a ratio of compute of 0.67. The compute-equivalent loss was $0.19,0.19,0.21,0.21,0.26,0.33$ [Chudnovsky et al. 2026, Section 4.3 Repetition can cause an 𝒪 ⁡ ( 1 ) mathcalO(1) Compute-Equivalent Loss] for six sizes from 34M to 344M: within this range, larger models lost more.
+
+> **Calculation.** From loss to compute: Compute of the run: 6 × 344 million parameters × 20 × 344 million tokens = 1.42 × 10¹⁹ operations; Fitted loss without repeats: 2.929. With 67% of the compute: 3.005, or 2.6% more; Distance to the floor of 2.365: 0.564 and 0.640, a ratio of 1.135; 1.135^(−1 ÷ 0.317) = 0.67
 
 **Figure 2.** The cost of repetition read as compute. The curve is the fitted loss of clean runs of Chudnovsky et al. A run with repeats ends above the curve at its own compute, and the dashed line reads back the compute with which a clean run reaches the same loss. For 344M parameters and a loss 2.6% above that of the clean run, this is 67% of the compute. *Try:* set the excess loss to 1%, and then choose the 34M model. *Simplified:* the curve is fitted to six small runs on one corpus, and the excess loss is set by hand.
 
 Olmo 3 repeats in this way. Its code is 6.9% of the run and its mathematics 2.6%, read about three and four and a half times, inside a web corpus whose documents are themselves read between zero and seven times. This is uneven repetition in the sense of the study, but at 7 billion parameters and with sources of tens of billions of tokens, far outside the measured range.
 
-Record the number of repeats of each document and not only the share of repeated tokens, because the same share can be harmless or costly depending on how it is spread.
+**To remember.** Record the number of repeats of each document and not only the share of repeated tokens, because the same share can be harmless or costly depending on how it is spread.
 
 Why the middle is worst, and how far the result extends
 
@@ -207,7 +218,7 @@ The authors explain the peak with a linear regression trained on unique examples
 
 The evidence is small. No model exceeds 344M parameters, and the architecture (of the Qwen3 type), the tokeniser, the corpus, and the share of repeated tokens, $f=0.1$, were the same in every run [Chudnovsky et al. 2026, Appendix H Limitations], with one run for each setting. The authors regard their values of the compute-equivalent gain and loss as point estimates, and only the rise and fall of the harm with the number of repeats as robust [Chudnovsky et al. 2026, Section 4.3 Repetition can cause an 𝒪 ⁡ ( 1 ) mathcalO(1) Compute-Equivalent Loss, ‘Sensi…]. Fang et al. reached 12.6B parameters but caution that frontier models are larger than any they trained, and that their findings apply there only if the trends persist with scale [Fang et al. 2025, Section 5 How to Use Better Datasets, ‘Limitations’]. Repetition also affects what a model retains: in language models, duplicates in the training data speed up the forgetting [Chang et al. 2024b, Abstract] of facts seen in pretraining.
 
-Rely on the shape of the result, a peak at moderate repetition, and not on its exact values, which come from single runs of small models.
+**To remember.** Rely on the shape of the result, a peak at moderate repetition, and not on its exact values, which come from single runs of small models.
 
 ## 3. Mixing domains
 
@@ -231,27 +242,31 @@ Olmo 3 measured this trade-off directly in its later stage of 100 billion tokens
 
 Omitting mathematics and code halved the score in mathematics and cut that in code by more than half, while the other scores barely changed. Omitting questions and instructions raised mathematics by 3.5 points and code by 4.4, but cost about four points in multiple choice and seven in free answers. The final mixture lies between the two.
 
-Expect each weight to buy one ability at the cost of another, and measure the abilities separately, because an average score hides the exchange.
+**To remember.** Expect each weight to buy one ability at the cost of another, and measure the abilities separately, because an average score hides the exchange.
 
 Mixing topics and formats within the web
 
 Mixing also matters within the web. Wettig et al. sorted web pages by topic and by format into 24 categories per taxonomy [Wettig et al. 2025, Section 2.1 Human-in-the-loop design of domain taxonomies]. Training 1B models on 29 billion tokens, the best mixture of topics gave an accuracy 2.1 percentage points above that of a randomly sampled baseline [Wettig et al. 2025, Section 4.4 Results, ‘Domain mixing is broadly effective’] on nine tasks, and mixing topics and formats together a gain of 3.0 points, slightly more than the FineWeb-Edu classifier of quality achieves [Wettig et al. 2025, Section 4.4 Results, ‘Topic and format mixtures can be combined’]. A mixture over topics and formats together thus achieved about as much as a quality classifier, for models of 1 billion parameters.
 
-Sort web pages by topic and format before mixing them, since the two together can achieve as much as a quality classifier.
+**To remember.** Sort web pages by topic and format before mixing them, since the two together can achieve as much as a quality classifier.
 
 ### Searching with small models
 
 The space of mixtures is too large to try candidates by hand. The procedure in common use, described by the authors of Olmix, the method behind Olmo 3, has three steps: train a *swarm* of small models on random mixtures, fit a regression that predicts their scores from the weights of the mixture, and choose the mixture with the best prediction [Olmix: A Framework for Data Mixing Throughout LM Development, 1. Introduction]. The regression is usually a *log-linear* law: the loss on each task is modelled as a constant plus the exponential of a weighted sum of the domain weights.
 
-Olmo 3 trained small models of 30M parameters with its own architecture on 3B tokens each, five times the compute-optimal number, and drew their mixtures from a Dirichlet distribution centred on the unmixed pool [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’], that is, random mixtures scattered around the natural shares of the pool. The swarm had five models for each domain, by a rule of thumb [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’], and the team fitted a generalised linear model to each task separately [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’]. For the 24 topics of the web this means 120 small models, together about 0.03% of the compute of the 7B pretraining run.Compute of a swarm \| One small model: 6 × 30 million × 3 billion = 5.4 × 10¹⁷ operations \| 5 × 24 topics = 120 models: 6.5 × 10¹⁹ \| Against the pretraining of Olmo 3 7B: 6.5 × 10¹⁹ ÷ 2.5 × 10²³ = 0.03%
+Olmo 3 trained small models of 30M parameters with its own architecture on 3B tokens each, five times the compute-optimal number, and drew their mixtures from a Dirichlet distribution centred on the unmixed pool [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’], that is, random mixtures scattered around the natural shares of the pool. The swarm had five models for each domain, by a rule of thumb [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’], and the team fitted a generalised linear model to each task separately [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’]. For the 24 topics of the web this means 120 small models, together about 0.03% of the compute of the 7B pretraining run.
 
-The search was constrained by supply. With at most four epochs, code could have taken at most 9.2% of the run, and with seven epochs 16.2%.Largest share of code in Olmo 3 \| At four epochs: 4 × 137 ÷ 5,930 = 9.2% \| At seven epochs: 7 × 137 ÷ 5,930 = 16.2% Within this range, the fitted law decided. For the web, the optimised mixture raised the weight of the STEM domains strongly [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’], that is, of the pages on science, mathematics, technology, and software.
+> **Calculation.** Compute of a swarm: One small model: 6 × 30 million × 3 billion = 5.4 × 10¹⁷ operations; 5 × 24 topics = 120 models: 6.5 × 10¹⁹; Against the pretraining of Olmo 3 7B: 6.5 × 10¹⁹ ÷ 2.5 × 10²³ = 0.03%
+
+The search was constrained by supply. With at most four epochs, code could have taken at most 9.2% of the run, and with seven epochs 16.2%. Within this range, the fitted law decided. For the web, the optimised mixture raised the weight of the STEM domains strongly [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’], that is, of the pages on science, mathematics, technology, and software.
+
+> **Calculation.** Largest share of code in Olmo 3: At four epochs: 4 × 137 ÷ 5,930 = 9.2%; At seven epochs: 7 × 137 ÷ 5,930 = 16.2%
 
 Figure 3 shows the procedure on an invented example with two domains, web pages and code. The noise of the small models moves the chosen share of code by a few points, which costs little loss because the optimum is flat. A limit of four epochs on Olmo 3’s code moves it much further. In this example the supply, not the regression, determines the weight.
 
 **Figure 3.** A mixture search in miniature. Each dot is a small model trained with one share of code, and its loss contains noise. The solid curve is the law fitted to the dots, the dotted curve the true law of this invented example. With 12 models and a noise of 0.01, the fit chooses 29.0% code against a true optimum of 26.8%, at a cost of 0.0006 in loss. *Try:* raise the noise, or reduce the swarm to six models, and then set a limit of four epochs, which allows only 9.2% code. *Simplified:* the two laws are invented. Only their form and the supply of code come from the papers.
 
-Fit a law to many small runs, but impose the supply of each source as a limit on its weight. For small sources, the limit often decides more than the fit.
+**To remember.** Fit a law to many small runs, but impose the supply of each source as a limit on its weight. For small sources, the limit often decides more than the fit.
 
 The optimisation as a formula, and the size of the swarm
 
@@ -263,13 +278,13 @@ $$
 
 where $\pi_i$ weights the tasks and the upper bound is Olmix’s constraint $p_j \le kN_j/R$ [Olmix: A Framework for Data Mixing Throughout LM Development, 3.2.5. RQ4: DATA-CONSTRAINED SETTINGS], with $k$ the largest number of repeats, $N_j$ the tokens of the domain, and $R$ those of the run. For the size of the swarm, Olmix recommends at least $3(m+1)$ small runs when the log-linear law is fitted [Olmix: A Framework for Data Mixing Throughout LM Development, 3.2.3. RQ2: SWARM SIZE], for $m$ domains, three runs for each parameter of the law of one task. Olmo 3’s rule of five per domain is more generous.
 
-Plan at least three small runs for each domain, and check that the limits of supply leave a feasible mixture before fitting.
+**To remember.** Plan at least three small runs for each domain, and check that the limits of supply leave a feasible mixture before fitting.
 
 Updating a mixture when the data change
 
 The data of Olmo 3 changed while the mixture was being searched: filters were refined and the PDFs arrived late. Instead of starting again, the team used *conditional mixing*: the mixture found so far is frozen and enters a new search as one virtual domain, beside the domains that are new or have changed [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’]. It ran this procedure in three rounds [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining, ‘Constrained data mixing’]: the topics of the web, then the programming languages of code, then the topics of the PDFs. In a test with five updates, reusing the frozen mixture gave 95% of the improvement of a complete new search (11.6% against 12.2%) with 216 instead of 832 small runs, 74% fewer [Olmix: A Framework for Data Mixing Throughout LM Development, 4.5.2. RESULTS].
 
-When a source changes, freeze the rest of the mixture and search only over what changed, at a quarter of the cost.
+**To remember.** When a source changes, freeze the rest of the mixture and search only over what changed, at a quarter of the cost.
 
 ### When small models mislead
 
@@ -279,19 +294,19 @@ At a larger scale, the ranking can reverse. In a model generation before MAI-Bas
 
 One cause of such reversals is systematic. A small model reads few tokens and therefore almost never repeats its data, whereas the large run repeats its scarce sources several times. The small models can thus favour the sources that become harmful when repeated. Several teams therefore reduce the data of each small model in proportion to its budget, a procedure also called simulated epoching. If the large run reads $D$ tokens and a small one $D'$, the small one receives only the fraction $D'/D$ of each source, so that its epochs equal those of the large run. Beam’s ladder of models was built in this way, which held the passes through each source at about the number of the final run [Team et al. 2026c, Section 2.1 Recipe, ‘Data-Limited Subsampling’]. Microsoft calls it source scaling: a dataset repeated 8 times in the 50T-token run is looped 8 times over 1/10 of its data in a 5T-token run [Frontier Pre-training at Microsoft AI, ¶16]. For mixtures, one direct test exists with two sources, web text and code, scored by the loss on code: proxies that read their data once chose 100% code, and proxies with reduced data 53% on average, a choice that removes 75% of the distance to the lowest target loss among the mixtures tested [Xu et al. 2026 (MARINER), Figure 1].
 
-Reduce each source in proportion to the budget of the small model, so that it repeats its data as the large run will, and compare candidate mixtures at several sizes before trusting a ranking.
+**To remember.** Reduce each source in proportion to the budget of the small model, so that it repeats its data as the large run will, and compare candidate mixtures at several sizes before trusting a ranking.
 
 A law in which repetition can do harm
 
 A log-linear law can only express that more of a domain helps less and less. It cannot express that too many epochs harm, so the limit on epochs has to be imposed from outside. Xu et al. point out that such laws apply to runs without repetition, in which the loss keeps falling [Xu et al. 2026 (MARINER), Section 4.1 Monotone regressions cannot represent a loss that falls and then rises] as a domain is upweighted. Their method, MARINER, models each domain’s contribution as a gain that saturates and a damage that increases with repetition [Xu et al. 2026 (MARINER), Abstract], both as functions of its epochs, and fits it to small models whose data were reduced as above. On 39 domains of Olmo 3’s data, and for the loss that MARINER reaches with $10^{21}$ operations, proportional mixing requires more compute than MARINER, 3.2 times as much on Uncheatable Eval and, on OlmoBaseEval Easy, 5.9 times [Xu et al. 2026 (MARINER), Section 5.1 MARINER’s mixtures have the lowest loss at every compute scale], and Olmix 1.6 and 1.3 times. These factors are extrapolated from fitted laws and leave out what the training of the small models cost [Xu et al. 2026 (MARINER), Section 5.1 MARINER’s mixtures have the lowest loss at every compute scale], which proportional mixing does not need. The numbers of epochs with a loss within 1% of the lowest differed by domain and task, with 1.4 to 2.9 for FLAN on SciQ at one end and 9.6 to 12.1 for FineMath on GSM8K at the other [Xu et al. 2026 (MARINER), Section 6.2 Optimal epoch counts differ across bucket-task pairs], so one limit for all domains cannot suit all of them.
 
-Prefer a law that lets repetition do harm, or set a separate limit for each domain, because the tolerable epochs differ several-fold between sources.
+**To remember.** Prefer a law that lets repetition do harm, or set a separate limit for each domain, because the tolerable epochs differ several-fold between sources.
 
 ### Image data in the mixture
 
 For a model that is pretrained on images as well as text, image data are one more domain with a weight. MAI-Base-2 drew 18%, from 4.5T unique tokens [Frontier Pre-training at Microsoft AI, ¶57] of its 50 trillion tokens from such data, so these were read about twice. Two questions are new. The first is what a token is: an image becomes many visual tokens that fill the context and cost compute, although the model is usually not trained to predict them. The report on Youtu-VL 2.0 therefore separates four quantities: examples, packed samples, tokens that carry loss, and tokens by modality [Zhang et al. 2026 (Youtu-VL 2.0), Section 4.1 Data composition and accounting]. The second is whether image data degrade the model’s performance on text. Mistral reports for Mistral Large 4 no loss in text perplexity at an equal number of text tokens, and a modest one at an equal total [Mistral Large 4, Section 2.2 Data]: the cost lies mainly in the text that the images displaced from the budget. Lecture 3.5 treats the design of such models.
 
-State the denominator of every share of image data, and whether the images were added to the budget of text or taken from it.
+**To remember.** State the denominator of every share of image data, and whether the images were added to the budget of text or taken from it.
 
 Shares of image data and their effect on text
 
@@ -305,7 +320,7 @@ The shares in reports of 2026 are hard to compare. DeepSeek-V4.1-Flash used one 
 
 A run on text alone scored 50.1% on text [Brown et al. 2026, Table 10 (Appendix 1)]. More image data than 30% gained nothing on questions about images and cost a little on text. Liew et al. found that for documents that contain images, a token of plain text counts 1.34, so the two are nearly interchangeable, and for the loss on captions it counts 0.013 [Liew et al. 2026, Section 4.1 Base Decomposition and Exchange Rates, ‘Formulation’], fitted mainly on a model of 300M parameters [Liew et al. 2026, Section 3 Preliminaries, ‘Experimental Setup’].
 
-Treat documents with embedded images and captioned images as separate domains, since text substitutes for the first and hardly for the second.
+**To remember.** Treat documents with embedded images and captioned images as separate domains, since text substitutes for the first and hardly for the second.
 
 #### Further methods of mixing (research level)
 
@@ -329,7 +344,7 @@ The authors state clearly what rewriting does not do: “synthetic data can not 
 
 Rewriting therefore competes with repetition. Nemotron-CC, a web corpus of 4.4T original tokens after global deduplication and 1.9T generated ones [Su et al. 2024, Section 1 Introduction], tested whether rewrites can make up for part of the value that data lose when they are repeated [Su et al. 2024, Section 3.3 Ablation Study, ‘Evaluating Synthetic Data’]. For models of 8 billion parameters trained on 1 trillion tokens, the accuracy on most benchmarks rises when a mixture of synthetic datasets replaces four of the eight epochs of high-quality data [Su et al. 2024, Section 3.3 Ablation Study, ‘Evaluating Synthetic Data’]: the average over the paper’s tasks goes from 55.8 to 56.7 [Su et al. 2024, Table 10].
 
-Use rewrites to replace later epochs of scarce, good data, because they add new forms of known content. Keep the originals in the mixture.
+**To remember.** Use rewrites to replace later epochs of scarce, good data, because they add new forms of known content. Keep the originals in the mixture.
 
 ### Cost and share of rewrites
 
@@ -339,11 +354,13 @@ $$
 C_{\mathrm{total}} = 6ND + 4N_{\mathrm{r}} f_{\mathrm{rw}} D .
 $$
 
-The second term is small when the generator is small compared with the model. A generator of 1.7 billion parameters that writes a third of the data for a model of 22 billion adds only 1.7% to the compute, whereas a generator of 1 billion that writes 60% of the data for a model of 1.2 billion adds a third.Compute of the rewrites against that of the training \| 4 × 1.7 billion × 0.32 ÷ (6 × 21.9 billion) = 1.7% \| 4 × 1 billion × 0.60 ÷ (6 × 1.2 billion) = 33% Small generators suffice: in a study by Niklaus et al., generators of more than 1B parameters gave no better results than one of 1B [Niklaus et al. 2026, Abstract].
+The second term is small when the generator is small compared with the model. A generator of 1.7 billion parameters that writes a third of the data for a model of 22 billion adds only 1.7% to the compute, whereas a generator of 1 billion that writes 60% of the data for a model of 1.2 billion adds a third. Small generators suffice: in a study by Niklaus et al., generators of more than 1B parameters gave no better results than one of 1B [Niklaus et al. 2026, Abstract].
+
+> **Calculation.** Compute of the rewrites against that of the training: 4 × 1.7 billion × 0.32 ÷ (6 × 21.9 billion) = 1.7%; 4 × 1 billion × 0.60 ÷ (6 × 1.2 billion) = 33%
 
 With this cost included, Roberts et al. fitted the best share of rewrites. When real data are plentiful, it rises with compute, starting below 10% at $3\times 10^{18}$ operations and reaching 32% at $10^{22}$ [Roberts et al. 2026, Abstract], and a test with four models of 22 billion parameters and equally many training tokens confirmed that 0.32 gave the lowest loss [Roberts et al. 2026, Section 3.2 Compute-Limited Experiments, ‘The estimated optimal rewrite fraction extrapol…]. When real data are scarce, rewrites replace repeats, and the best share for a model of 3 billion parameters rose from 0.13 at a budget of 3 epochs to 0.71 at 24 [Roberts et al. 2026, Section 3.3 Data-Limited Experiments, ‘The best observed rewrite fraction increases in ep…]. The results have limits: the fractions were all determined on one seed corpus, FineWeb-Edu [Roberts et al. 2026, Section 5 Conclusion and Limitations, ‘Limitations’], and on a second corpus the gain from rewrites was smaller, which suggests that rewriting adds less where the natural seed data are already strong [Roberts et al. 2026, Section 5 Conclusion and Limitations, ‘Limitations’].
 
-Estimate the cost of rewrites as $4N_{\mathrm{r}}$ operations per token, and expect their best share to grow with the length of the run and the scarcity of real data. Test the share on your own data.
+**To remember.** Estimate the cost of rewrites as $4N_{\mathrm{r}}$ operations per token, and expect their best share to grow with the length of the run and the scarcity of real data. Test the share on your own data.
 
 Design choices, and a disputed extrapolation
 
@@ -351,13 +368,13 @@ Niklaus et al. trained models of 1.2 billion parameters on about 21 billion toke
 
 Qin et al. extrapolated from models of at most 600M parameters that paraphrasing is ineffective for $N\geq 7$B [Qin et al. 2026d, Section 1 Introduction]. Roberts et al. answer with their direct test, in which a 22B model reached 0.983 bits per byte with rewrites and 1.061 when it read only natural data [Roberts et al. 2026, Section 4 Related Work, ‘Scaling laws for synthetic pretraining data’]. The test thus contradicts the extrapolation at this size. It read only about 3.5 tokens per parameter, however, and Qin et al. expect paraphrasing to help small models at budgets below the compute-optimal one [Qin et al. 2026d, Section 1 Introduction] and to be ineffective at large budgets for models of any size. Whether rewrites help a large model at such a budget therefore remains open. The accuracy on questions hardly changed, at 0.622 with rewrites and 0.619 without [Roberts et al. 2026, Table 11].
 
-Read a gain of rewrites together with the tokens per parameter of the test, because short runs favour them.
+**To remember.** Read a gain of rewrites together with the tokens per parameter of the test, because short runs favour them.
 
 Opposite policies in reports of 2026
 
 The reports of 2026 do not agree. Microsoft’s MAI-Base-1 uses no generated pretraining data: “We choose not to use language-model-generated synthetic data for pre-training” [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.4 Pre-training Data]. GLM-5’s filters for mathematics and science strictly avoid synthetic, AI-generated, or template-based data [GLM-5 Team 2026, Section 2.2 Pre-training Data, ‘Math & Science’], and DeepSeek-V4.1 removes generated content with little new information, which it regards as a hidden form of duplication that can become harmful in long runs [DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 4.1. Data Construction]. On the other side, for Trinity Large over 8T tokens of web, code, and science text were generated [Singh et al. 2026, Section 3.1 Data], K2-Horizon’s corpora contain about 10T synthetic tokens [Team et al. 2026g, Section 1 Introduction], most of them not verified [Team et al. 2026g, Section 4 Pre-Training Data, ‘No verification in synthetic pre-training data’], and Solar Open 2 uses a real-to-synthetic ratio of 4:6 [Park et al. 2026b, Section 3.2 Pre-training Data Curation]. Kimi K3 rewrites knowledge and mathematics with a check of fidelity against the source documents [Team et al. 2026b, Section 3.1 Pre-Training Data, ‘Text data’]. None of these reports compares the two policies in one setting. Part of the conflict is one of definition, since a faithful rewrite of a chosen document and unlabelled model output on the web are different data.
 
-Distinguish rewrites of chosen documents from model output of unknown origin before comparing policies.
+**To remember.** Distinguish rewrites of chosen documents from model output of unknown origin before comparing policies.
 
 ### Generated text in the crawl
 
@@ -365,7 +382,7 @@ A crawl now contains model output, whatever the policy of a team. Russell et al.
 
 These results concern losses on human text, small models, and a study funded by the vendor of the detector. They are no verdict on rewriting, whose output is derived from chosen sources. They do show that unlabelled generated text is not new data in the sense of §2.
 
-Measure the share of generated text in a crawl and evaluate on human text, because generated text is easy to predict and can hide its own harm in a mixed validation set.
+**To remember.** Measure the share of generated text in a crawl and evaluate on human text, because generated text is easy to predict and can hide its own harm in a mixed validation set.
 
 ### Training on model output in a loop
 
@@ -377,13 +394,13 @@ For language models of 9 million parameters, replacing the data raised the loss 
 
 The bound does not make accumulation harmless in every model. In the paper’s own experiments with image models, the error on test data also rises with the iterations when data accumulate, although far more slowly than when they are replaced [Gerstgrasser et al. 2024, Section 2.3 Variational Autoencoders on Image Data, ‘Results’].
 
-Add generated data to the real data and never let them replace the real data. In the linear model the error then stays bounded, whereas replacement lets it grow with every generation. In the paper’s experiments with image models it still rose, but far more slowly than with replacement.
+**To remember.** Add generated data to the real data and never let them replace the real data. In the linear model the error then stays bounded, whereas replacement lets it grow with every generation. In the paper’s experiments with image models it still rose, but far more slowly than with replacement.
 
 Filtering generated data with a verifier
 
 A filter adds information from outside the loop. Yi et al. analysed a verifier that accepts a generated sample only if it agrees with its own estimate (Yi et al. 2025). Their main finding is that retraining on synthetic data does not lead to collapse if a verifier outside the loop, which can be a person or a stronger model, adds information [Yi et al. 2025, Abstract]. The process then converges, but to what the verifier knows rather than to the truth: the early gains level off and may turn into losses, except with a perfectly reliable verifier [Yi et al. 2025, Abstract]. On images, the quality that can be reached in the long run depends on the verifier and not on the amount of synthetic data [Yi et al. 2025, Appendix C Additional Details on CVAE Experiments, ‘Supplementary Results on ELBO’]. Lecture 6.3 treats verifiers for reasoning data, where the verifier is a test suite or a proof checker.
 
-Expect a verifier to stop the decline but to set the ceiling, since the loop cannot learn more than the verifier knows.
+**To remember.** Expect a verifier to stop the decline but to set the ceiling, since the loop cannot learn more than the verifier knows.
 
 #### Adversarial text in the crawl (research level)
 
@@ -405,7 +422,7 @@ It is established that the loss falls quickly while the learning rate decays. It
 
 Olmo 3 states a related principle, which rests on the size of a source rather than on the schedule: a valuable source that is small may have little effect in pretraining and is better kept for mid-training [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining]. Structured task data were held back for two reasons: they are too few to matter in pretraining and, as the report adds, they tend to influence evaluation results out of proportion, which can distort the data ablations for other sources [Olmo Team 2025 (Olmo 3), Section 3.4 Stage 1: Pretraining].
 
-Reserve small, valuable sources for the phase in which the learning rate falls, where they become a substantial share of the mixture and, by the evidence of MiniCPM, have more effect than in fine-tuning. Measure the gain against a decay on the usual data.
+**To remember.** Reserve small, valuable sources for the phase in which the learning rate falls, where they become a substantial share of the mixture and, by the evidence of MiniCPM, have more effect than in fine-tuning. Measure the gain against a decay on the usual data.
 
 ### Stages of a run
 
@@ -420,31 +437,39 @@ Large runs now describe a common sequence. Llama 3 405B names it most plainly, w
 
 *Sources: Olmo 3 develops its base model through pretraining on up to 5.9T tokens (§3.4 of its report), mid-training on 100 billion (§3.5), and a long-context extension, which is new [Olmo Team 2025 (Olmo 3), Section 2.1 Base Model Training]. Beam continues with 850B tokens at 32K, then 100B at 512K [Team et al. 2026c, Section 3 Midtraining], MAI-Base-1 with 30T tokens at a context of 16,384, 3.4T at 65,536, and 150B at 262,144 [MAI-Thinking-1: Building a Hill-Climbing Machine, Section 2.6.1 Training Phases]. Llama 3 lowered the learning rate linearly to zero at a context of 128K tokens [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.3 Annealing’] in its last 40M tokens.*
 
-The stages after pretraining take 2.5% of the tokens of Olmo 3 7B, 3.8% of Beam, and 10.6% of MAI-Base-1.Share of the tokens after pretraining \| Olmo 3 7B: 150 ÷ (5,930 + 150) billion = 2.5% \| Beam: 0.95 ÷ (23.8 + 0.95) trillion = 3.8% \| MAI-Base-1: 3.55 ÷ (30 + 3.55) trillion = 10.6% Lecture 6.1 treats these stages in depth.
+The stages after pretraining take 2.5% of the tokens of Olmo 3 7B, 3.8% of Beam, and 10.6% of MAI-Base-1. Lecture 6.1 treats these stages in depth.
 
-The stage of Olmo 3 draws 100B high-quality tokens from a newly built pool [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining]. Its five sources of mathematics contribute about 19 billion tokens to the stage. In the stage, they make up 19% of the mixture, whereas in pretraining the same tokens would be 0.3%.The same 19 billion tokens in two stages \| Five sources of mathematics: 0.90 + 0.24 + 5.62 + 1.73 + 10.7 = 19.2 billion \| In mid-training: 19.2 ÷ 100 = 19% \| In pretraining: 19.2 ÷ 5,930 = 0.3% The stage keeps part of the earlier data as well, for continuity with pretraining [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘3.5.2 Capability Improvements for Final Data Mix’], and Beam’s first stage similarly consisted of 90% new data and 10% pretraining data kept for recall [Team et al. 2026c, Section 3.5 Stage 1 Data].
+> **Calculation.** Share of the tokens after pretraining: Olmo 3 7B: 150 ÷ (5,930 + 150) billion = 2.5%; Beam: 0.95 ÷ (23.8 + 0.95) trillion = 3.8%; MAI-Base-1: 3.55 ÷ (30 + 3.55) trillion = 10.6%
 
-Allocate small, valuable sources to a short last stage, where they become a substantial share, and keep some pretraining data in it so that the distribution does not shift abruptly.
+The stage of Olmo 3 draws 100B high-quality tokens from a newly built pool [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining]. Its five sources of mathematics contribute about 19 billion tokens to the stage. In the stage, they make up 19% of the mixture, whereas in pretraining the same tokens would be 0.3%. The stage keeps part of the earlier data as well, for continuity with pretraining [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘3.5.2 Capability Improvements for Final Data Mix’], and Beam’s first stage similarly consisted of 90% new data and 10% pretraining data kept for recall [Team et al. 2026c, Section 3.5 Stage 1 Data].
+
+> **Calculation.** The same 19 billion tokens in two stages: Five sources of mathematics: 0.90 + 0.24 + 5.62 + 1.73 + 10.7 = 19.2 billion; In mid-training: 19.2 ÷ 100 = 19%; In pretraining: 19.2 ÷ 5,930 = 0.3%
+
+**To remember.** Allocate small, valuable sources to a short last stage, where they become a substantial share, and keep some pretraining data in it so that the distribution does not shift abruptly.
 
 ### Evaluating a dataset with a short annealing run
 
 The same mechanism yields a cheap test. Instead of training small models from the beginning (§3), a team takes a checkpoint of the main run, lowers the learning rate on a mixture that contains the candidate dataset, and compares the result with a decay on the usual mixture. The test measures the value of the data where they will be used, at the end of training of the actual model.
 
-Olmo 3 calls such runs microanneals: 5B tokens of the dataset under test are combined with as many web tokens, and the model is annealed on these 10B [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Targeted capability boosts’], and the standard form compares the result with a decay on 10 billion tokens of web data alone. One run of the standard form reads about 0.17% of the tokens of pretraining. Many runs are needed, however: for mathematics alone, 25 sources of data were evaluated in 80 such runs [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Math capabilities’]. If each of the 80 runs read 10 billion tokens, together they read about 13% as many tokens as pretraining.Tokens of the short annealing runs \| One run: 10 billion ÷ 5,930 billion = 0.17% \| 80 runs: 800 billion ÷ 5,930 billion = 13% This is an upper estimate, since the report notes microanneals of only 5B tokens, used where a dataset could supply no more than 2.5B [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Targeted capability boosts’], and it leaves out the baseline decays on web data.
+Olmo 3 calls such runs microanneals: 5B tokens of the dataset under test are combined with as many web tokens, and the model is annealed on these 10B [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Targeted capability boosts’], and the standard form compares the result with a decay on 10 billion tokens of web data alone. One run of the standard form reads about 0.17% of the tokens of pretraining. Many runs are needed, however: for mathematics alone, 25 sources of data were evaluated in 80 such runs [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Math capabilities’]. If each of the 80 runs read 10 billion tokens, together they read about 13% as many tokens as pretraining. This is an upper estimate, since the report notes microanneals of only 5B tokens, used where a dataset could supply no more than 2.5B [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Targeted capability boosts’], and it leaves out the baseline decays on web data.
 
-Evaluate candidate datasets with short decays from a checkpoint, and count all such runs together, because many cheap runs add up to a sizeable share of the budget.
+> **Calculation.** Tokens of the short annealing runs: One run: 10 billion ÷ 5,930 billion = 0.17%; 80 runs: 800 billion ÷ 5,930 billion = 13%
+
+**To remember.** Evaluate candidate datasets with short decays from a checkpoint, and count all such runs together, because many cheap runs add up to a sizeable share of the budget.
 
 The stage with long documents
 
-The last stage trains on long documents with a longer context. Its mixture keeps short documents: Olmo 3 uses 34% long-context data and 66% short-context data of high quality, the latter drawn from the mixture of its mid-training stage [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Olmo 3 long-context recipe’], because the reverse shares, 66% long and 34% short, lower the score on part of OlmoBaseEval by 2.5 points [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Interleaving long- and short-context data’] against 0.8 for the mixture chosen. Shares of tokens are not shares of compute here, since attention over long sequences costs more per token. Olmo 3’s throughput fell from 7.7K tokens per device-second in pretraining to 4.0K in long-context extension [Olmo Team 2025 (Olmo 3), Table 34], so the stage took about twice the share of GPU time that its share of tokens suggests.Time of the long-context stage of Olmo 3 7B \| Tokens: 50 ÷ 5,930 = 0.84% of pretraining \| GPU time: (50 ÷ 4,000) ÷ (5,930 ÷ 7,700) = 1.6% of pretraining Lecture 6.1 treats the stage, and Lecture 3.1 the encodings of position that it requires.
+The last stage trains on long documents with a longer context. Its mixture keeps short documents: Olmo 3 uses 34% long-context data and 66% short-context data of high quality, the latter drawn from the mixture of its mid-training stage [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Olmo 3 long-context recipe’], because the reverse shares, 66% long and 34% short, lower the score on part of OlmoBaseEval by 2.5 points [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Interleaving long- and short-context data’] against 0.8 for the mixture chosen. Shares of tokens are not shares of compute here, since attention over long sequences costs more per token. Olmo 3’s throughput fell from 7.7K tokens per device-second in pretraining to 4.0K in long-context extension [Olmo Team 2025 (Olmo 3), Table 34], so the stage took about twice the share of GPU time that its share of tokens suggests. Lecture 6.1 treats the stage, and Lecture 3.1 the encodings of position that it requires.
 
-Keep most of the tokens of a long-context stage short, and budget it by GPU time, not by tokens.
+> **Calculation.** Time of the long-context stage of Olmo 3 7B: Tokens: 50 ÷ 5,930 = 0.84% of pretraining; GPU time: (50 ÷ 4,000) ÷ (5,930 ÷ 7,700) = 1.6% of pretraining
+
+**To remember.** Keep most of the tokens of a long-context stage short, and budget it by GPU time, not by tokens.
 
 Scores by stage in a small model
 
 SmolLM2, a model of 1.7 billion parameters, reports scores after each of its four stages (Allal et al. 2025). In the final decay, mathematics made up 14% of the mixture [Allal et al. 2025, Section 4.5 Decay phase: stage 4, ‘Data mixture’] and code was given a share of 24% [Allal et al. 2025, Section 4.5 Decay phase: stage 4, ‘Data mixture’]. The average score in mathematics rose from 7.3 after stage 3 to 22.1 after stage 4, and code from 16.8 to 23.2 [Allal et al. 2025, Table 3]. Part of the jump is due to the decay itself, which lowers the loss whatever the data, and the table does not separate the two effects.
 
-Compare a decay with new data against a decay with the old data, since the decay alone can also raise scores.
+**To remember.** Compare a decay with new data against a decay with the old data, since the decay alone can also raise scores.
 
 ## 6. Planning the budget of a longer run
 
@@ -456,17 +481,27 @@ The previous sections treated the four decisions one at a time. A team planning 
 
 Suppose a team that trained Olmo 3 7B on 5.93 trillion tokens now plans a run of 30 trillion tokens, the budget of MAI-Base-1, for a mixture-of-experts model, in which each token passes through only a few of many parallel subnetworks (see Lecture 1.1 §1). Its compute is set by the parameters that a token actually uses, the active parameters, and we assume 23 billion of them, about as many as Beam has. The plan rests on assumptions of ours, which a real team would replace with its own figures: Olmo 3’s pool does not grow, Olmo 3’s weights are the starting point, code may be read at most four times, the web is filtered as in the example curve of Olmo 3’s report, which discards the lowest 40% of each topic, and rewrites come from a generator of 1.7 billion parameters and are read once each. The calculation follows five steps, in this order.
 
-*Step 1: the epochs at the new length.* The run is about five times as long, so every source is read five times as often if the weights stay the same: code 15 times, mathematics 23 times, arXiv 12 times, PDFs 4.2 times, and web pages 2.8 times on average.Olmo 3’s weights in a run of 30 trillion tokens \| 30 ÷ 5.93 = 5.06 times the tokens \| Code: 2.99 × 5.06 = 15.1 epochs \| Mathematics: 4.46 × 5.06 = 22.6 \| arXiv: 2.37 × 5.06 = 12.0 \| PDFs: 0.83 × 5.06 = 4.2 \| Web: 0.55 × 5.06 = 2.8 All three small sources exceed Olmo 3’s limit of four to seven epochs and MAI-Base-1’s cap of eight, and the PDFs exceed four.
+*Step 1: the epochs at the new length.* The run is about five times as long, so every source is read five times as often if the weights stay the same: code 15 times, mathematics 23 times, arXiv 12 times, PDFs 4.2 times, and web pages 2.8 times on average. All three small sources exceed Olmo 3’s limit of four to seven epochs and MAI-Base-1’s cap of eight, and the PDFs exceed four.
 
-*Step 2: the size of each gap.* At a weight of 6.9%, code would contribute 2.07 trillion tokens. Four epochs of the 137 billion unique tokens provide only 0.55 trillion, so 1.5 trillion tokens are missing. To read code four times at its old weight, the pool would have to grow to 0.52 trillion unique tokens, 3.8 times its present size.Code in the longer run \| Wanted: 6.9% of 30 trillion = 2.07 trillion tokens \| Four epochs of the pool: 4 × 137 billion = 0.55 trillion, or 1.8% of the run \| Missing: 1.5 trillion tokens \| Unique tokens for four epochs: 2.07 ÷ 4 = 0.52 trillion, 3.8 times the pool The same calculation is made for each source in deficit.
+> **Calculation.** Olmo 3’s weights in a run of 30 trillion tokens: 30 ÷ 5.93 = 5.06 times the tokens; Code: 2.99 × 5.06 = 15.1 epochs; Mathematics: 4.46 × 5.06 = 22.6; arXiv: 2.37 × 5.06 = 12.0; PDFs: 0.83 × 5.06 = 4.2; Web: 0.55 × 5.06 = 2.8
 
-*Step 3: the web.* The web is no longer read in part. Its average of 2.8 epochs is acceptable in itself. With the lowest 40% of each topic discarded, however, the rest is read 4.7 times on average and the best documents far more often, so that the limit of seven epochs on the best quality tiers would probably bind.Web pages in the longer run \| Average: 0.55 × 5.06 = 2.8 epochs \| Without the lowest 40%: 2.8 ÷ 0.6 = 4.7 epochs on average for the rest The filter then has to retain more quality tiers, as Lecture 2.1 §6 showed for Beam.
+*Step 2: the size of each gap.* At a weight of 6.9%, code would contribute 2.07 trillion tokens. Four epochs of the 137 billion unique tokens provide only 0.55 trillion, so 1.5 trillion tokens are missing. To read code four times at its old weight, the pool would have to grow to 0.52 trillion unique tokens, 3.8 times its present size. The same calculation is made for each source in deficit.
 
-*Step 4: the choice for each gap.* Four responses are available, and they differ in cost. Collecting more code is what the larger runs did: MAI-Base-1 had 7.4 trillion and Beam 3.6 trillion unique tokens of code (§1). Rewriting the existing code with a generator of 1.7 billion parameters would supply the missing 1.5 trillion tokens for about 0.2% of the training compute, but it would require about eleven rewrites of every document.Rewrites for the missing code \| 4 × 1.7 billion × 1.5 trillion = 1.0 × 10²² operations \| Training: 6 × 23 billion × 30 trillion = 4.1 × 10²⁴ \| Share: 0.2% \| Rewrites of each document: 1.5 trillion ÷ 137 billion = 11 Roberts et al. read about as many in their most data-limited setting, where the pool was built by rewriting the same seed documents again and again, each time anew [Roberts et al. 2026, Appendix J Generating Rewrites, ‘Data-limited generation’].Rewrites of each seed token in Roberts et al. \| Seed of 5 billion tokens, budget of 24 epochs of compute, best rewrite fraction 0.71, rewriter of the target’s size \| Training tokens: 6 × 5 billion × 24 ÷ (6 + 4 × 0.71) = 81 billion \| Rewrites: 0.71 × 81 billion = 58 billion, or 11.6 for each seed token That setting, however, concerned web text and a model of 3 billion parameters, and no study read here has tested so many rewrites of code or at the scale of this run. Lowering the weight to what four epochs allow, 1.8%, would weaken code (§3). Moving part of the code to the last stage uses fewer tokens, in the phase where, by the evidence of §5, they may have more effect. A plausible plan combines them: collect as much as possible, rewrite each document a few times, and reduce the weight for the rest.
+> **Calculation.** Code in the longer run: Wanted: 6.9% of 30 trillion = 2.07 trillion tokens; Four epochs of the pool: 4 × 137 billion = 0.55 trillion, or 1.8% of the run; Missing: 1.5 trillion tokens; Unique tokens for four epochs: 2.07 ÷ 4 = 0.52 trillion, 3.8 times the pool
+
+*Step 3: the web.* The web is no longer read in part. Its average of 2.8 epochs is acceptable in itself. With the lowest 40% of each topic discarded, however, the rest is read 4.7 times on average and the best documents far more often, so that the limit of seven epochs on the best quality tiers would probably bind. The filter then has to retain more quality tiers, as Lecture 2.1 §6 showed for Beam.
+
+> **Calculation.** Web pages in the longer run: Average: 0.55 × 5.06 = 2.8 epochs; Without the lowest 40%: 2.8 ÷ 0.6 = 4.7 epochs on average for the rest
+
+*Step 4: the choice for each gap.* Four responses are available, and they differ in cost. Collecting more code is what the larger runs did: MAI-Base-1 had 7.4 trillion and Beam 3.6 trillion unique tokens of code (§1). Rewriting the existing code with a generator of 1.7 billion parameters would supply the missing 1.5 trillion tokens for about 0.2% of the training compute, but it would require about eleven rewrites of every document. Roberts et al. read about as many in their most data-limited setting, where the pool was built by rewriting the same seed documents again and again, each time anew [Roberts et al. 2026, Appendix J Generating Rewrites, ‘Data-limited generation’]. That setting, however, concerned web text and a model of 3 billion parameters, and no study read here has tested so many rewrites of code or at the scale of this run. Lowering the weight to what four epochs allow, 1.8%, would weaken code (§3). Moving part of the code to the last stage uses fewer tokens, in the phase where, by the evidence of §5, they may have more effect. A plausible plan combines them: collect as much as possible, rewrite each document a few times, and reduce the weight for the rest.
+
+> **Calculation.** Rewrites for the missing code: 4 × 1.7 billion × 1.5 trillion = 1.0 × 10²² operations; Training: 6 × 23 billion × 30 trillion = 4.1 × 10²⁴; Share: 0.2%; Rewrites of each document: 1.5 trillion ÷ 137 billion = 11
+
+> **Calculation.** Rewrites of each seed token in Roberts et al: Seed of 5 billion tokens, budget of 24 epochs of compute, best rewrite fraction 0.71, rewriter of the target’s size; Training tokens: 6 × 5 billion × 24 ÷ (6 + 4 × 0.71) = 81 billion; Rewrites: 0.71 × 81 billion = 58 billion, or 11.6 for each seed token
 
 *Step 5: the test.* The new mixture is searched with small models whose data are reduced in proportion to their budgets, so that they repeat each source as often as the large run will, and the ranking of candidates is compared at several sizes (§3).
 
-Before a longer run, recompute the epochs of every source at the new length, size each gap in tokens, and choose for each gap between collecting, rewriting, lowering the weight, and moving the source to the last stage.
+**To remember.** Before a longer run, recompute the epochs of every source at the new length, size each gap in tokens, and choose for each gap between collecting, rewriting, lowering the weight, and moving the source to the last stage.
 
 ### Diagnosing a faulty allocation
 
@@ -482,7 +517,7 @@ Observations, likely causes, and checks
 | A new dataset seems to help after a decay                                         | the decay itself lowers the loss (§5)           | a decay of the same length on the old data                |
 | The loss on a mixed validation set improves, but not on human text                | generated text is easier to predict (§4)        | evaluate on human text alone                              |
 
-Look first at the source that is repeated most, and compare every gain with a control that differs only in the data, because the same scores can arise from several causes.
+**To remember.** Look first at the source that is repeated most, and compare every gain with a control that differs only in the data, because the same scores can arise from several causes.
 
 ## 7. Summary
 
@@ -554,7 +589,7 @@ Three limits apply to the findings of this lecture.
 
 The definitions of the background section, the arithmetic of §1, the plan of §6, and the table of signs are our own summary or calculation, and they are not marked with a source.
 
-Treat a decision about data that was tested only with small models as a hypothesis for the large run, and plan a check at an intermediate size.
+**To remember.** Treat a decision about data that was tested only with small models as a hypothesis for the large run, and plan a check at an intermediate size.
 
 Table of evidence
 

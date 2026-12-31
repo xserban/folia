@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/pinn-cardio/posts/hc10-evidence-outlook/ · Version 0.13 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Itu et al. 2016 (abstract), ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture describes what lies between a published model and its use for patients, and it closes the series. It follows a made-up hospital that is offered a learned copy of its flow solver, calculates in how many vessels the decision would change, and reads the documents and trials on which the use of such programs rests. It then puts the ten decisions of the series side by side and asks what makes a strong test. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. It helps to have read Lecture 1, which introduces the pressure ratio and the levels of evidence. Other medical knowledge is not needed. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Itu et al. 2016 (abstract), ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture describes what lies between a published model and its use for patients, and it closes the series. It follows a made-up hospital that is offered a learned copy of its flow solver, calculates in how many vessels the decision would change, and reads the documents and trials on which the use of such programs rests. It then puts the ten decisions of the series side by side and asks what makes a strong test. It helps to have read Lecture 1, which introduces the pressure ratio and the levels of evidence. Other medical knowledge is not needed. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -25,9 +26,7 @@ The question of the series applies here as well: what would one know without the
 
 **Outline.** §1 calculates what a close copy changes in the decision, and what a small constant offset changes. §2 reads the documents with which such programs were admitted in the United States. §3 compares trials by what the other group received. §4 describes what is special about learned models once they are in use. §5 puts the decisions of all ten lectures side by side. §6 derives from them what makes a strong test. The levels of evidence are defined in Lecture 1 §4 and are used here only as numbers.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A program that is offered to a hospital raises three questions: with what was it compared, in whom, and which version was it?
+**To remember.** A program that is offered to a hospital raises three questions: with what was it compared, in whom, and which version was it?
 
 ## 1. Solver, copy, and wire
 
@@ -45,41 +44,65 @@ Itu and colleagues published the network in 2016 (Itu et al. 2016 (abstract)). I
 
 The levels are those of Lecture 1 §4.
 
-The wire found 38 significant narrowings among the 125 [Itu et al. 2016 (abstract), ¶4]. A rule that calls none of them significant is therefore right in the other 87. The study of 2016 in numbers of narrowings \| Significant on the wire: 38 of 125, of which 81.6% = 31 were recognised \| Not significant: 87 of 125, of which 83.9% = 73 were recognised \| Right: 31 + 73 = 104 of 125 = 83%, wrong: 21 \| The rule “never significant”: 87 of 125 = 70% The rule is useless, since it finds nobody who needs help. It shows how high a share of right answers is without any information about the single vessel, and that the copy adds something to it. With 125 narrowings, both shares are uncertain by about 7 to 8 points, and probably by somewhat more, because several narrowings can belong to one patient. Uncertainty of the two shares in 125 narrowings \| Calculated as if the narrowings were independent of each other \| 104 of 125: 95% interval 76% to 89% \| 87 of 125: 95% interval 61% to 77% In the larger registry of Lecture 4 §3, the learned ratio was right in 78% of 525 vessels, and “never significant” would have been right in 60%.
+The wire found 38 significant narrowings among the 125 [Itu et al. 2016 (abstract), ¶4]. A rule that calls none of them significant is therefore right in the other 87. The rule is useless, since it finds nobody who needs help. It shows how high a share of right answers is without any information about the single vessel, and that the copy adds something to it. With 125 narrowings, both shares are uncertain by about 7 to 8 points, and probably by somewhat more, because several narrowings can belong to one patient. In the larger registry of Lecture 4 §3, the learned ratio was right in 78% of 525 vessels, and “never significant” would have been right in 60%.
+
+> **Calculation.** The study of 2016 in numbers of narrowings: Significant on the wire: 38 of 125, of which 81.6% = 31 were recognised; Not significant: 87 of 125, of which 83.9% = 73 were recognised; Right: 31 + 73 = 104 of 125 = 83%, wrong: 21; The rule “never significant”: 87 of 125 = 70%
+
+> **Calculation.** Uncertainty of the two shares in 125 narrowings: Calculated as if the narrowings were independent of each other; 104 of 125: 95% interval 76% to 89%; 87 of 125: 95% interval 61% to 77%
 
 The gain from the copy was time, and little of it. On the same workstation with eight processor cores, the solver needed on average 196 seconds and the network 2.4 [Itu et al. 2016 (abstract), ¶4]. The abstract does not give the accuracy of the solver against the wire. Both times are short compared with the preparation of the scan (see Lecture 1 §6). Lecture 4 §2 describes the network.
 
-The agreement with the solver says that the copy was made well. The agreement with the wire says how close the number comes to the measurement, and it is the one to compare with a rule that needs no program. Whether patients benefit is a third question (§3).
+**To remember.** The agreement with the solver says that the copy was made well. The agreement with the wire says how close the number comes to the measurement, and it is the one to compare with a rule that needs no program. Whether patients benefit is a third question (§3).
 
 ### What the copying error changes
 
 A correlation cannot be translated directly into decisions. The question for the hospital is how many vessels receive another class, because the copy lies on the other side of 0.80. Only vessels close to the limit can do so. Two quantities are therefore enough: how many vessels lie close to the limit, and how large the copying error is.
 
-For the first we need an assumption. We take ratios that follow a bell curve with mean 0.85 and standard deviation 0.10. About 31% of the vessels then lie below 0.80, as in the study, where the wire found 30%. Near the limit there are 3.5% of the vessels for each 0.01 of the ratio. Vessels close to the limit \| Assumed: bell curve with mean 0.85 and standard deviation 0.10 \| Below 0.80 lie 31% of the vessels \| Height of the curve at 0.80: 3.5% of the vessels for each 0.01 of the ratio
+For the first we need an assumption. We take ratios that follow a bell curve with mean 0.85 and standard deviation 0.10. About 31% of the vessels then lie below 0.80, as in the study, where the wire found 30%. Near the limit there are 3.5% of the vessels for each 0.01 of the ratio.
 
-The copying error had a standard deviation of 0.0039, so an average size of 0.003. We assume that it is as large near the limit as elsewhere. A vessel changes sides if its error points towards the limit and is larger than its distance from the limit. The share of such vessels is the density at the limit multiplied by the average size of the error, and this is 1.1%. Vessels that change sides because of the copying error \| Average size of an error with standard deviation 0.0039: 0.8 × 0.0039 = 0.0031 \| Share of the vessels: 3.5% × 0.0031 ÷ 0.01 = 1.1% \| The exact sum over all ratios gives the same 1.1%
+> **Calculation.** Vessels close to the limit: Assumed: bell curve with mean 0.85 and standard deviation 0.10; Below 0.80 lie 31% of the vessels; Height of the curve at 0.80: 3.5% of the vessels for each 0.01 of the ratio
 
-In the 125 narrowings, this is one or two. Compared with the wire, 21 were wrong. Copying error beside all wrong classes \| Moved by the copying error: 1.1% of 125 = 1.4 narrowings \| Wrong compared with the wire: 21 narrowings By this estimate, nearly all of these errors were already present in the solver. They can come from the tracing of the artery, from the assumed flow, and from the wire itself, which does not give exactly the same value twice. A better copy would not remove them. For the one or two narrowings, however, the copy does change the advice.
+The copying error had a standard deviation of 0.0039, so an average size of 0.003. We assume that it is as large near the limit as elsewhere. A vessel changes sides if its error points towards the limit and is larger than its distance from the limit. The share of such vessels is the density at the limit multiplied by the average size of the error, and this is 1.1%.
 
-The study of 2016 came from the makers of the network. In the later registry with 525 vessels, four of whose 17 authors also came from the maker, the correlation between the learned and the computed ratio was 0.997 [Coenen et al. 2018 (abstract), ¶4]. With the same assumed spread, this belongs to a copying error twice as large, and about 2% of the vessels change sides. The copying error in the registry \| Correlation 0.997 and spread 0.10: error = 0.10 × √(1 ÷ 0.997² − 1) = 0.0078 \| Share of the vessels: 3.5% × 0.8 × 0.0078 ÷ 0.01 = 2.2%, or 2.0 to 2.4% with the rounding of the correlation
+> **Calculation.** Vessels that change sides because of the copying error: Average size of an error with standard deviation 0.0039: 0.8 × 0.0039 = 0.0031; Share of the vessels: 3.5% × 0.0031 ÷ 0.01 = 1.1%; The exact sum over all ratios gives the same 1.1%
 
-To judge a copying error, multiply its average size by the density of vessels at the limit. The result is the share of vessels with another class, and it says more than the correlation. An error that all solutions of the solver share remains in the copy.
+In the 125 narrowings, this is one or two. Compared with the wire, 21 were wrong. By this estimate, nearly all of these errors were already present in the solver. They can come from the tracing of the artery, from the assumed flow, and from the wire itself, which does not give exactly the same value twice. A better copy would not remove them. For the one or two narrowings, however, the copy does change the advice.
+
+> **Calculation.** Copying error beside all wrong classes: Moved by the copying error: 1.1% of 125 = 1.4 narrowings; Wrong compared with the wire: 21 narrowings
+
+The study of 2016 came from the makers of the network. In the later registry with 525 vessels, four of whose 17 authors also came from the maker, the correlation between the learned and the computed ratio was 0.997 [Coenen et al. 2018 (abstract), ¶4]. With the same assumed spread, this belongs to a copying error twice as large, and about 2% of the vessels change sides.
+
+> **Calculation.** The copying error in the registry: Correlation 0.997 and spread 0.10: error = 0.10 × √(1 ÷ 0.997² − 1) = 0.0078; Share of the vessels: 3.5% × 0.8 × 0.0078 ÷ 0.01 = 2.2%, or 2.0 to 2.4% with the rounding of the correlation
+
+**To remember.** To judge a copying error, multiply its average size by the density of vessels at the limit. The result is the share of vessels with another class, and it says more than the correlation. An error that all solutions of the solver share remains in the copy.
 
 ### What a constant offset changes
 
-Now let the copy be shifted, so that all its values are 0.02 too high. Such a shift can arise if the copy meets vessels or images that differ from those of its training, and reacts to the difference where the solver does not. The vessels between 0.78 and 0.80 then move to the other side, and these are about 7%. Vessels that change sides because of a constant offset \| Two steps of 0.01: 2 × 3.5% = 7% \| Exact: 6.7% if all values are 0.02 too high, 7.4% if they are 0.02 too low
+Now let the copy be shifted, so that all its values are 0.02 too high. Such a shift can arise if the copy meets vessels or images that differ from those of its training, and reacts to the difference where the solver does not. The vessels between 0.78 and 0.80 then move to the other side, and these are about 7%.
 
-The correlation with the solver remains exactly the same, because it ignores a number that is added to all values. Correlation with the solver \| Copying error only: 0.10 ÷ √(0.10² + 0.0039²) = 0.9992 \| With an offset in addition: the same value, because a correlation ignores what is added to all values A brochure that states only the correlation would not reveal the shift. The study of 2016 also stated the mean difference, which would.
+> **Calculation.** Vessels that change sides because of a constant offset: Two steps of 0.01: 2 × 3.5% = 7%; Exact: 6.7% if all values are 0.02 too high, 7.4% if they are 0.02 too low
+
+The correlation with the solver remains exactly the same, because it ignores a number that is added to all values. A brochure that states only the correlation would not reveal the shift. The study of 2016 also stated the mean difference, which would.
+
+> **Calculation.** Correlation with the solver: Copying error only: 0.10 ÷ √(0.10² + 0.0039²) = 0.9992; With an offset in addition: the same value, because a correlation ignores what is added to all values
 
 **Figure 1.** A shift that is easily overlooked in the cloud of points moves about 7% of the vessels to the other class, and the correlation stays at 0.999. Each point is one vessel, with the ratio of the solver on the horizontal axis and that of the copy on the vertical one. Highlighted points have changed sides. *Try:* set the offset to zero and increase the scatter, until as many vessels change sides as with an offset of 0.02. *Simplified:* 300 invented vessels with a bell curve around 0.85, an error of the same size everywhere, and no wire. The shares in the text below the drawing are calculated for the whole curve and not counted from the points.
 
-A scatter that moves as many vessels as the offset of 0.02 would have to be about six times as large as the published one. The correlation would then fall to 0.97. The scatter that moves as many vessels as the offset \| Scatter of 0.024: 6.6% of the vessels change sides \| Correlation: 0.10 ÷ √(0.10² + 0.024²) = 0.97 A correlation thus warns of scatter and not of a shift. The size of 0.02 is our choice. At equal size the two errors hardly differ: an offset of 0.0039 moves 1.4% of the vessels, and the scatter of 0.0039 moves 1.1%. Offset and scatter of the same size \| Offset of 0.0039 upwards: 3.5% × 0.0039 ÷ 0.01 = 1.4% \| Scatter with standard deviation 0.0039: 1.1% The danger of the offset is that it can grow without being seen in the correlation. The two errors also differ in their direction. In Figure 1 the scatter moves vessels both ways, so that improvements and mistakes partly balance. The shift moves all of them the same way, here from “refer” to “do not refer”.
+A scatter that moves as many vessels as the offset of 0.02 would have to be about six times as large as the published one. The correlation would then fall to 0.97. A correlation thus warns of scatter and not of a shift. The size of 0.02 is our choice. At equal size the two errors hardly differ: an offset of 0.0039 moves 1.4% of the vessels, and the scatter of 0.0039 moves 1.1%. The danger of the offset is that it can grow without being seen in the correlation. The two errors also differ in their direction. In Figure 1 the scatter moves vessels both ways, so that improvements and mistakes partly balance. The shift moves all of them the same way, here from “refer” to “do not refer”.
 
-With 1,000 vessels a year, the copying error of the brochure would change the class of about 11 vessels in the hospital. An unnoticed shift of 0.02 upwards would change about 67, all of them from “refer” to “do not refer”. The number of patients differs from the number of vessels: a patient with a second significant narrowing is still referred. A year with 1,000 vessels \| Copying error: 1.1% of 1,000 = 11 \| Offset of 0.02 upwards: 6.7% of 1,000 = 67, all from “refer” to “do not refer” The brochure rules out neither, because its value comes from other patients and other scanners.
+> **Calculation.** The scatter that moves as many vessels as the offset: Scatter of 0.024: 6.6% of the vessels change sides; Correlation: 0.10 ÷ √(0.10² + 0.024²) = 0.97
+
+> **Calculation.** Offset and scatter of the same size: Offset of 0.0039 upwards: 3.5% × 0.0039 ÷ 0.01 = 1.4%; Scatter with standard deviation 0.0039: 1.1%
+
+With 1,000 vessels a year, the copying error of the brochure would change the class of about 11 vessels in the hospital. An unnoticed shift of 0.02 upwards would change about 67, all of them from “refer” to “do not refer”. The number of patients differs from the number of vessels: a patient with a second significant narrowing is still referred. The brochure rules out neither, because its value comes from other patients and other scanners.
+
+> **Calculation.** A year with 1,000 vessels: Copying error: 1.1% of 1,000 = 11; Offset of 0.02 upwards: 6.7% of 1,000 = 67, all from “refer” to “do not refer”
 
 How the result depends on our assumption
 
-The spread of 0.10 is assumed, since the abstract does not give it. Three things speak for its size. If the copying error does not depend on the ratio, the published correlation and the published scatter together imply a spread of about 0.11. The spread that belongs to the published values \| If the copying error does not depend on the ratio, correlation = spread ÷ √(spread² + error²) \| 0.9994 and 0.0039 give a spread of 0.11, or 0.11 to 0.12 with the rounding of the correlation Two commercial programs applied to 216 vessels gave spreads on both sides of it, 0.08 and 0.17 [Li et al. 2024, Paired sample t-test]. And with 0.10 the share below the limit agrees with the study.
+The spread of 0.10 is assumed, since the abstract does not give it. Three things speak for its size. If the copying error does not depend on the ratio, the published correlation and the published scatter together imply a spread of about 0.11. Two commercial programs applied to 216 vessels gave spreads on both sides of it, 0.08 and 0.17 [Li et al. 2024, Paired sample t-test]. And with 0.10 the share below the limit agrees with the study.
+
+> **Calculation.** The spread that belongs to the published values: If the copying error does not depend on the ratio, correlation = spread ÷ √(spread² + error²); 0.9994 and 0.0039 give a spread of 0.11, or 0.11 to 0.12 with the rounding of the correlation
 
 With another spread, and always 31% of the vessels below the limit, the shares change as follows.
 
@@ -92,9 +115,9 @@ With another spread, and always 31% of the vessels below the limit, the shares c
 
 A bell curve also contains a few ratios above 1, which do not occur in reality. This does not matter here, because only the vessels near 0.80 count.
 
-The size of the shares depends on the assumed spread. That an offset of 0.02 moves about six times as many vessels as a copying error of 0.0039 holds for all spreads in the table.
+**To remember.** The size of the shares depends on the assumed spread. That an offset of 0.02 moves about six times as many vessels as a copying error of 0.0039 holds for all spreads in the table.
 
-Ask for the number of vessels whose class changes, and in which direction. The correlation does not show a shift. Even a mean difference of zero does not exclude one near the limit, for example if the copy draws all values towards their mean.
+**To remember.** Ask for the number of vessels whose class changes, and in which direction. The correlation does not show a shift. Even a mean difference of zero does not exclude one near the limit, for example if the copy draws all values towards their mean.
 
 ### A test that needs no wire
 
@@ -102,7 +125,9 @@ The hospital can learn a great deal without a new catheter examination. Suppose 
 
 This upper bound holds for every program and every group of patients, if both programs give a class for every vessel. Scans without a result have to be counted separately.
 
-The bound concerns all right answers together, and it can hide a serious loss. Suppose that 10 of 1,000 vessels change, and that all 10 are significant narrowings that the copy misses. The share of right classes falls by only 1 point. If 50 of the 1,000 vessels are significant, the share of recognised narrowings falls by 20 points, and with 310 by 3 points. One per cent of changed classes, all of them missed narrowings \| Changed: 10 of 1,000 vessels \| 50 significant narrowings: 10 ÷ 50 = 20% \| 310 significant narrowings: 10 ÷ 310 = 3% The hospital therefore has to count both directions separately, and to look at how close to 0.80 the changed vessels lie. Changes far from the limit cannot come from a small copying error.
+The bound concerns all right answers together, and it can hide a serious loss. Suppose that 10 of 1,000 vessels change, and that all 10 are significant narrowings that the copy misses. The share of right classes falls by only 1 point. If 50 of the 1,000 vessels are significant, the share of recognised narrowings falls by 20 points, and with 310 by 3 points. The hospital therefore has to count both directions separately, and to look at how close to 0.80 the changed vessels lie. Changes far from the limit cannot come from a small copying error.
+
+> **Calculation.** One per cent of changed classes, all of them missed narrowings: Changed: 10 of 1,000 vessels; 50 significant narrowings: 10 ÷ 50 = 20%; 310 significant narrowings: 10 ÷ 310 = 3%
 
 If the classes differ in 10% of the vessels, the copy may be much worse, much better, or equally good. Then the wire is needed in the vessels in which the two programs disagree, since the others contribute equally to both.
 
@@ -115,17 +140,19 @@ If the copying error has no bias and is not correlated with the error of the sol
 For other measures there is no such limit.
 
 - **Class.** The wire shows 0.79, the solver 0.805, and the copy 0.799. The copy is on the right side by luck.
-- **Correlation.** A copy that enlarges the true differences between the patients a little can correlate better with the wire than its solver, although its mean squared difference is larger. A copy that agrees better with the wire than its solver \| Wire values with standard deviation 1, solver = wire + independent error with standard deviation 1 \| Copy = solver + 0.1 × (wire − its mean): the copying error is zero on average and not correlated with the error of the solver \| Correlation with the wire: solver 1 ÷ √2 = 0.71, copy 1.1 ÷ √(1.1² + 1) = 0.74 \| Mean squared difference from the wire: solver 1, copy 1 + 0.1² = 1.01 Training on a solver alone gives a network no reason to do this.
+- **Correlation.** A copy that enlarges the true differences between the patients a little can correlate better with the wire than its solver, although its mean squared difference is larger. [Calculation: A copy that agrees better with the wire than its solver: Wire values with standard deviation 1, solver = wire + independent error with standard deviation 1; Copy = solver + 0.1 × (wire − its mean): the copying error is zero on average and not correlated with the error of the solver; Correlation with the wire: solver 1 ÷ √2 = 0.71, copy 1.1 ÷ √(1.1² + 1) = 0.74; Mean squared difference from the wire: solver 1, copy 1 + 0.1² = 1.01] Training on a solver alone gives a network no reason to do this.
 
 A network can become better than the solver in all three measures if measurements enter its training. Then it is no longer a pure copy, and the bound above on the difference between the two still holds.
 
 Random errors of the solver are a special case. A network trained on many solutions learns their average and leaves the random part out. Its copying error is then correlated with the error of the solver, so that the rule above does not apply, and the copy can come closer to the wire.
 
-A small advantage of a copy over its solver in one study can be chance. Without measured data in the training, a copy can remove random errors of its solver, but it keeps the errors that all solutions share.
+**To remember.** A small advantage of a copy over its solver in one study can be chance. Without measured data in the training, a copy can remove random errors of its solver, but it keeps the errors that all solutions share.
 
-The hospital asks the manufacturer for a trial period in which both programs run on the same scans. If only about 1 to 2% of the vessels change, as we calculated for the two published studies, in both directions and all close to 0.80, the copy is about as useful as the solver was, and the gain is about three minutes of computing for each patient. A few hundred vessels are the least that is needed: with 3 changed classes in 300, the true share can lie between 0.3 and 3%. How precise the trial period is \| 3 changed classes in 300 vessels = 1% \| 95% interval: 0.3% to 2.9% So few changes do not show the direction either, because three of them all point the same way by chance in one case of four. The scans of a whole year are better.
+The hospital asks the manufacturer for a trial period in which both programs run on the same scans. If only about 1 to 2% of the vessels change, as we calculated for the two published studies, in both directions and all close to 0.80, the copy is about as useful as the solver was, and the gain is about three minutes of computing for each patient. A few hundred vessels are the least that is needed: with 3 changed classes in 300, the true share can lie between 0.3 and 3%. So few changes do not show the direction either, because three of them all point the same way by chance in one case of four. The scans of a whole year are better.
 
-If a new program is to replace an old one, first count in how many of your own patients the decision changes. This share limits how much the share of right answers can fall or rise. Count the two directions separately, because a missed narrowing and a false alarm have different consequences.
+> **Calculation.** How precise the trial period is: 3 changed classes in 300 vessels = 1%; 95% interval: 0.3% to 2.9%
+
+**To remember.** If a new program is to replace an old one, first count in how many of your own patients the decision changes. This share limits how much the share of right answers can fall or rise. Count the two directions separately, because a missed narrowing and a false alarm have different consequences.
 
 ## 2. What the regulator saw
 
@@ -152,7 +179,7 @@ Which parts of the first program are learned?
 
 The first program consists of a solver as far as the document of 2014 describes it. The document of 2025 calls the device AI-based [FDA 510(k) K250902 (Heartflow Analysis, 2025), 5. Indications for Use] and says that its core technology has been trained with deep learning since 2015 [FDA 510(k) K250902 (Heartflow Analysis, 2025), 6. Technological Characteristics of Device]. The ratio itself is still described as the result of a simulation [FDA 510(k) K250902 (Heartflow Analysis, 2025), 5. Indications for Use]. Apart from the analysis of the deposits, the summary does not name which steps are learned. The division into “a solver” and “a learned program” is therefore less sharp in products than in this lecture.
 
-Read a clearance as a date, a version, and a stated use. The evidence behind it is described in the summary, and it can be older than the version.
+**To remember.** Read a clearance as a date, a version, and a stated use. The evidence behind it is described in the summary, and it can be older than the version.
 
 ### The numbers behind the clearances
 
@@ -166,15 +193,19 @@ A comparison with simple rules says more than the targets. For whole patients th
 | “Never significant” (ours)                            | 69%                                                                                         |
 | Computed ratio, version 1.4                           | 81% [FDA 510(k) K152733 (FFRCT v2.0, 2016), Section 5.10.2.1.1 HeartFlow NXT study results] |
 
-The computed ratio was better than both. The study of 254 patients, in numbers of patients \| The published shares fit only one division: 80 patients with a significant narrowing, 174 without \| Recognised: 69 of 80 = 86.3%, cleared: 137 of 174 = 78.7% \| Right: 206 of 254 = 81% \| The rule “never significant”: 174 of 254 = 69% The low share for the reading by eye has an explanation, too. It recognised 94% of the patients with a significant narrowing [FDA 510(k) K152733 (FFRCT v2.0, 2016), Section 5.10.2.1.1 HeartFlow NXT study results] and paid for this with many false alarms. The share of right answers does not say which kind of error a method makes.
+The computed ratio was better than both. The low share for the reading by eye has an explanation, too. It recognised 94% of the patients with a significant narrowing [FDA 510(k) K152733 (FFRCT v2.0, 2016), Section 5.10.2.1.1 HeartFlow NXT study results] and paid for this with many false alarms. The share of right answers does not say which kind of error a method makes.
 
-The learned program of 2022 was right in 85% of its 244 patients [FDA 510(k) K213657 (DEEPVESSEL FFR, 2022), Performance Data], where “never significant” would have been right in 58%. The study of 244 patients, in numbers of patients \| The published shares fit only one division: 103 patients with a significant narrowing, 141 without \| Recognised: 90 of 103 = 87.4%, cleared: 118 of 141 = 83.7% \| Right: 208 of 244 = 85% \| The rule “never significant”: 141 of 244 = 58% The 85% must not be compared with the 81% above. The patients were different, and the share of significant narrowings was larger.
+> **Calculation.** The study of 254 patients, in numbers of patients: The published shares fit only one division: 80 patients with a significant narrowing, 174 without; Recognised: 69 of 80 = 86.3%, cleared: 137 of 174 = 78.7%; Right: 206 of 254 = 81%; The rule “never significant”: 174 of 254 = 69%
+
+The learned program of 2022 was right in 85% of its 244 patients [FDA 510(k) K213657 (DEEPVESSEL FFR, 2022), Performance Data], where “never significant” would have been right in 58%. The 85% must not be compared with the 81% above. The patients were different, and the share of significant narrowings was larger.
+
+> **Calculation.** The study of 244 patients, in numbers of patients: The published shares fit only one division: 103 patients with a significant narrowing, 141 without; Recognised: 90 of 103 = 87.4%, cleared: 118 of 141 = 83.7%; Right: 208 of 244 = 85%; The rule “never significant”: 141 of 244 = 58%
 
 The predicate of the learned program was version 2.0 of the first one [FDA 510(k) K213657 (DEEPVESSEL FFR, 2022), Submitter]. According to the summary, the two differ only in the algorithms [FDA 510(k) K213657 (DEEPVESSEL FFR, 2022), Conclusions]. They were not applied to the same patients, as far as the summary shows. The summary says that the study met criteria fixed in advance [FDA 510(k) K213657 (DEEPVESSEL FFR, 2022), Performance Data], with targets of 75 and 70% [FDA 510(k) K213657 (DEEPVESSEL FFR, 2022), Performance Data] for the vessels. It does not state what the networks had learned from, whether their computed flow was tested, or whether the patients were examined for this study or earlier. An authority may have seen more than it publishes. The reader of the summary has not.
 
 For the hospital, a clearance of the copy would show that an authority accepted it for a stated use. Whether this version was compared with the wire, and in whom, has to be read in the summary. The clearance would not show in how many vessels the copy and the present solver decide differently. That is the test at the end of §1.
 
-A clearance through an equivalent predecessor does not mean that the two programs were tested against each other. Look for the accuracy against the measurement, for the simplest rule in the same patients, and for what the summary leaves open.
+**To remember.** A clearance through an equivalent predecessor does not mean that the two programs were tested against each other. Look for the accuracy against the measurement, for the simplest rule in the same patients, and for what the summary leaves open.
 
 ### What the regulator wrote about the limits
 
@@ -184,7 +215,7 @@ The FDA then set conditions for all devices of this kind. The computed value has
 
 In November 2023 [Credibility of Computational Models Program: Medical Devices, Credibility of Computational Models Program: Research on Computational Models and Simulat…], the FDA published guidance on how the credibility of a computational model can be shown. It is written for models built on physics or on mechanisms [FDA, credibility of computational modelling, Assessing the Credibility of Computational Modeling and Simulation in Medical Device Subm…] and does not apply to learned models that stand alone [Credibility of Computational Models Program: Medical Devices, Credibility of Computational Models Program: Research on Computational Models and Simulat…]. For devices with artificial intelligence, the FDA announced a separate guidance on 7 January 2025, as a draft that is not yet to be applied [FDA, notice of 7 January 2025, ¶1]. By our reading, a learned copy of a solver has something of both: it learned from a model built on physics, and it runs as a learned model. We hold neither guidance in full, only the pages and the notice that announce them, and these do not say how such a copy is treated. In the European Union, software of this kind falls under the regulation of medical devices of 2017 [Lwele and Chikweto 2026, Section 10 Ethical, Regulatory, and Deployment Considerations]. In December 2026 we hold no published European summary that could be set beside the four American ones.
 
-The most useful sentences of such a document are those on patients who were missing and on claims that could not be confirmed. Compare them with your own patients.
+**To remember.** The most useful sentences of such a document are those on patients who were missing and on claims that could not be confirmed. Compare them with your own patients.
 
 ## 3. Trials and their comparators
 
@@ -196,7 +227,7 @@ A program that calculates the pressure ratio from X-ray films, without a wire, w
 
 The two results do not contradict each other. A program can be better than the eye and worse than the wire. The trials also differed in the patients, the hospitals, and the years, so the comparator need not explain the whole difference. It does decide what sentence each trial can support.
 
-“Better in a trial” is an incomplete sentence. It needs the ending “than”, followed by what the other group received.
+**To remember.** “Better in a trial” is an incomplete sentence. It needs the ending “than”, followed by what the other group received.
 
 ### What each comparator allows
 
@@ -216,7 +247,7 @@ Coronary trials: see Lecture 4 §4, with intervals and the other results. Ablati
 
 Two rows contain a learned program. In ALL-RISE, artificial intelligence only reduces the manual steps (see Lecture 4 §4). The program for ablation learned from electrograms that experts had marked [Deisenhofer et al. 2025 (TAILORED-AF), Machine-learning algorithm], and the paper describes no equation of the electrical wave in it. What the program of TARGET learned from is described in two ways in its published design (see Lecture 4 §4). Neither trial was made to show what physics adds to a learned model. Both rows also have two halves. In TARGET, fewer examinations were without consequence, partly because more patients were treated, and symptoms improved to a similar degree in both groups. In TAILORED-AF, atrial fibrillation returned less frequently after one procedure, while other fast rhythms made up for it, and the procedure took almost twice as long.
 
-First cover the result and read only what each group received and which event was counted. Then write down the strongest sentence that the trial could support, and compare it with the headline.
+**To remember.** First cover the result and read only what each group received and which event was counted. Then write down the strongest sentence that the trial could support, and compare it with the headline.
 
 ### A trial that a poor program could win
 
@@ -226,7 +257,7 @@ A trial against the wire has the opposite weakness. If the patients have few eve
 
 None of the trials in the table compared a learned with a calculated ratio, and for the hospital such a trial would hardly be sensible. If the two programs decide differently in 1% of the vessels, the patients receive nearly the same treatment, and no trial of realistic size would find a difference. If they decide differently in 10%, the first question is which of them agrees better with the wire in these vessels.
 
-A trial is worth its effort where a program changes many decisions. Count the changed decisions first.
+**To remember.** A trial is worth its effort where a program changes many decisions. Count the changed decisions first.
 
 ## 4. Training data as part of the model
 
@@ -249,7 +280,7 @@ Solver and learned model, side by side
 
 Neither column is the better one in general. The equations of a solver do not help if the assumed flow is wrong, and a network that learned from measurements can correct such an error.
 
-Ask of a learned model for whom it was trained and for whom it was tested. These two groups belong to the description of the model, like the equations of a solver.
+**To remember.** Ask of a learned model for whom it was trained and for whom it was tested. These two groups belong to the description of the model, like the equations of a solver.
 
 ### Other patients, other scanners
 
@@ -263,7 +294,7 @@ Classical programs are affected as well. Of the first program for the pressure r
 
 In its second year, the hospital buys a new CT scanner. Nobody changes the copy, and yet its results can shift. The solver receives the same new images and reacts as well, but not necessarily in the same way. The hospital repeats the test of §1 with scans from the new scanner. If the classes now differ in 7% of the vessels instead of 1%, and all in the same direction, it has found a shift without a single wire. Which of the two programs is closer to the truth, it does not know yet. The test also has a blind spot: if the arteries appear wider on the new images, both programs shift together, and their classes still agree. Only a measurement would show this.
 
-Whether a program works elsewhere is shown by results from elsewhere, if they include enough patients who were not selected in the same way as before. After a change of the scanner or of the kind of patients, the comparison has to be repeated.
+**To remember.** Whether a program works elsewhere is shown by results from elsewhere, if they include enough patients who were not selected in the same way as before. After a change of the scanner or of the kind of patients, the comparison has to be repeated.
 
 ### A new version
 
@@ -271,19 +302,23 @@ Programs in hospitals do not normally learn on their own. The usual case is a lo
 
 The documents of §2 show two kinds of evidence for a new version.
 
-**The same targets again.** In 2016 the new version was applied to the data of the earlier study and passed the same targets as the old one. That both versions pass does not show that they agree. Two programs that are right in 87% of the vessels, as the learned one of 2022 was, can disagree in none of them or in up to 26%. How far two programs of equal accuracy can disagree \| Right in 86.8% of 311 vessels, so wrong in 41 \| Wrong in the same 41 vessels: no disagreement \| Wrong in different vessels: 41 + 41 = 82 of 311 = 26% For a patient who receives another answer after an update, this is the difference that counts. The summary of 2016 does not report in how many vessels the two versions differed.
+**The same targets again.** In 2016 the new version was applied to the data of the earlier study and passed the same targets as the old one. That both versions pass does not show that they agree. Two programs that are right in 87% of the vessels, as the learned one of 2022 was, can disagree in none of them or in up to 26%. For a patient who receives another answer after an update, this is the difference that counts. The summary of 2016 does not report in how many vessels the two versions differed.
+
+> **Calculation.** How far two programs of equal accuracy can disagree: Right in 86.8% of 311 vessels, so wrong in 41; Wrong in the same 41 vessels: no disagreement; Wrong in different vessels: 41 + 41 = 82 of 311 = 26%
 
 **A plan for changes.** Since the changes of a learned program can be foreseen, they can be approved in advance. A change control plan states what will be changed, how the change will be tested, and which limits must be kept. The authorities of the United States, Canada, and the United Kingdom have written common principles for such plans, according to which the changes must stay within the original purpose of the device [Predetermined Change Control Plans: Guiding Principles, Guiding Principles]. The FDA announced its final guidance on them [FDA, notice of 4 December 2024, ¶1] on 4 December 2024. The clearance of July 2025 contains such a plan, with three planned changes to the recognition of deposits [FDA 510(k) K250902 (Heartflow Analysis, 2025), 10. Summary of Predetermined Change Control Plan (PCCP)] in the vessel wall. Each new version must be not inferior to the original one [FDA 510(k) K250902 (Heartflow Analysis, 2025), 10. Summary of Predetermined Change Control Plan (PCCP)] within limits that the summary does not give in numbers. Only for the overlap of the marked areas does it name one, a Dice score of 0.7. The plan does not cover the pressure ratio.
 
 Two ways in which evidence wears out
 
-**Small losses.** If each version were compared only with the one before it, small accepted losses could add up. A comparison with the original version, as in the plan above, prevents this. Small losses that add up \| Accepted loss for each new version: 2 percentage points \| Five new versions, each compared with the one before: 5 × 2 = 10 percentage points \| Five new versions, each compared with the original one: 2 percentage points
+**Small losses.** If each version were compared only with the one before it, small accepted losses could add up. A comparison with the original version, as in the plan above, prevents this.
+
+> **Calculation.** Small losses that add up: Accepted loss for each new version: 2 percentage points; Five new versions, each compared with the one before: 5 × 2 = 10 percentage points; Five new versions, each compared with the original one: 2 percentage points
 
 **The test data.** If the same patients are used to choose between many versions, the chosen one fits these patients a little too well, and the next test in new patients is disappointing. The manufacturer of the first program keeps the cases for its tests in a separate library [FDA 510(k) K250902 (Heartflow Analysis, 2025), 7. Summary of Performance Data], so that they do not enter the training.
 
-A series of small, accepted steps needs one fixed starting point, and from time to time new patients.
+**To remember.** A series of small, accepted steps needs one fixed starting point, and from time to time new patients.
 
-For an update, ask three things: with which version was it compared, in which patients, and in how many of them does the answer change?
+**To remember.** For an update, ask three things: with which version was it compared, in which patients, and in how many of them does the answer change?
 
 ## 5. The series in one table
 
@@ -312,7 +347,7 @@ The middle column has a pattern. The flow or the resistance in Lectures 1 and 4,
 
 The last column needs care. That a rival comes close in ten patients does not show that the model is worthless. It shows that these patients cannot tell the two apart. And a small mean error of the answer “20 mmHg” helps nobody, because it gives every patient the same advice.
 
-Before asking for a better model, look for the quantity that decides the answer and was not measured. In Lectures 1, 3, 4, and 7 there was one.
+**To remember.** Before asking for a better model, look for the quantity that decides the answer and was not measured. In Lectures 1, 3, 4, and 7 there was one.
 
 ### Learned models, and the next study
 
@@ -340,7 +375,7 @@ Three things can be read from this part.
 
 **A second contribution is knowledge from other people.** A network can recognise a narrowed valve without a measurement of the speed, or fill gaps in an image. This is information that no equation contains. It is only as good as the resemblance between the patient and the people from whom it comes.
 
-A level says with what a result was compared, and it is no mark for quality. Whether a copy can replace its solver is tested first on level 1. The next useful study is often not a larger one of the same kind, but one in which the missing quantity is measured.
+**To remember.** A level says with what a result was compared, and it is no mark for quality. Whether a copy can replace its solver is tested first on level 1. The next useful study is often not a larger one of the same kind, but one in which the missing quantity is measured.
 
 ## 6. What makes a strong test
 
@@ -359,7 +394,7 @@ The first question remains what the result was compared with. A copy can be test
 
 The first demand is about the patients, the second about the comparison, the third about the consequence, and the fourth about the criterion itself. A study can meet three of them and fail at the fourth. It can also meet all four in so few patients that the gain may be chance. None is special to learned models: the flow model of Lecture 5 is a classical one, and in ten patients it was not shown to be better than two cuffs.
 
-Go through the four demands one after the other, and name for each what the study did. An unmet demand is a gap in the evidence and not a proof that the program fails.
+**To remember.** Go through the four demands one after the other, and name for each what the study did. An unmet demand is a gap in the evidence and not a proof that the program fails.
 
 ### Empty programs
 
@@ -370,9 +405,11 @@ The fourth demand is the least familiar, and it can be tested at a desk. Imagine
 - For the correlation over many people, it is a value that was once set for each person. In Lecture 9 §1 it reached 0.94, with the spreads assumed there.
 - For the number of needless examinations, it is a program that refers nobody.
 
-Each criterion has its own empty program, so a good result needs a criterion for which no empty program does well. For yes-or-no answers there is a simple one. Add the share of ill people who are recognised and the share of the others who are cleared. A program that does not look at the patient reaches 100% on average, whether it says the same to everybody or tosses a coin. In a small group, chance alone moves the sum by several points. The copy of 2016 reached 166%, and the reading of the CT scan by eye 128%, although it had fewer right answers than “never significant”. Recognised and cleared together \| Program that says “significant” in a share s of the patients without looking at them: recognised s, cleared 1 − s, together 100% \| Copy of 2016: 81.6% + 83.9% = 165.5% \| Reading the CT scan by eye, 254 patients: 93.8% + 33.9% = 127.7% \| Computed ratio in the same patients: 86.3% + 78.7% = 165.0% The sum shows whether a program uses information about the patient. Whether it uses enough for a decision depends on how frequent the disease is and what each error costs (see Lecture 1 §7).
+Each criterion has its own empty program, so a good result needs a criterion for which no empty program does well. For yes-or-no answers there is a simple one. Add the share of ill people who are recognised and the share of the others who are cleared. A program that does not look at the patient reaches 100% on average, whether it says the same to everybody or tosses a coin. In a small group, chance alone moves the sum by several points. The copy of 2016 reached 166%, and the reading of the CT scan by eye 128%, although it had fewer right answers than “never significant”. The sum shows whether a program uses information about the patient. Whether it uses enough for a decision depends on how frequent the disease is and what each error costs (see Lecture 1 §7).
 
-Before you are impressed by a result, calculate what a program would reach that has never seen the patient.
+> **Calculation.** Recognised and cleared together: Program that says “significant” in a share s of the patients without looking at them: recognised s, cleared 1 − s, together 100%; Copy of 2016: 81.6% + 83.9% = 165.5%; Reading the CT scan by eye, 254 patients: 93.8% + 33.9% = 127.7%; Computed ratio in the same patients: 86.3% + 78.7% = 165.0%
+
+**To remember.** Before you are impressed by a result, calculate what a program would reach that has never seen the patient.
 
 The demands applied to one study
 
@@ -385,13 +422,13 @@ An example from outside the ten decisions shows how the demands are used. CARDIA
 
 This is a strong test of a modest gain, although its precision is not stated. It is stronger than many tests with more impressive numbers, because it shows what the network adds to a score that already exists.
 
-If network and score are tested together, compare them with the score alone.
+**To remember.** If network and score are tested together, compare them with the score alone.
 
 The four demands and the plan of the hospital
 
 For the hospital, the four demands lead to a short plan. It asks only about the replacement, so the solver is the reference, and the plan says nothing about the agreement with the wire. Its own patients take the place of the patients from elsewhere. No other rival is needed. The decision is counted in vessels that change sides, separately for each direction. And the empty program is a copy that always shows the same ratio. It would be exposed at once, because it would decide differently from the solver in at least 31% of the vessels.
 
-A small gain over a good rival in new patients, if it is larger than chance, is better evidence than an impressive result without a rival in patients of the training hospital.
+**To remember.** A small gain over a good rival in new patients, if it is larger than chance, is better evidence than an impressive result without a rival in patients of the training hospital.
 
 ## 7. Summary
 
@@ -416,7 +453,7 @@ Where a solver exists and is trusted, a learned model can give nearly the same a
 
 Readers who have come this far can take a paper on such a model and do the following: fill in the five lines of Lecture 1, find the assumption that decides the result, name the level of the comparison, calculate what the simplest rival would have reached if the paper gives the numbers for it, and say which study should come next. None of these steps requires training a network. They show what a result supports and what it leaves open. To apply it to a single patient, one also needs the difference to expect in one person, the consequences of both kinds of error, and a group that resembles this patient (see Lecture 1 §5 and Lecture 1 §7).
 
-For each new result ask three questions. What was measured in this patient, what came from elsewhere, and what would one have decided without the model?
+**To remember.** For each new result ask three questions. What was measured in this patient, what came from elsewhere, and what would one have decided without the model?
 
 ## 8. Open questions
 
@@ -481,7 +518,7 @@ Answers
 - **Numbers of patients.** The divisions into 80 and 174 and into 103 and 141 patients are calculated from the published shares.
 - **Interests.** The studies behind the clearances were presented by the manufacturers. The trial TAILORED-AF was paid for by the manufacturer of the program [Deisenhofer et al. 2025 (TAILORED-AF), Trial design]. Lecture 4 §10 names the interests in the coronary studies.
 
-The clearances and trials in this lecture are a state of the end of 2026. The bound of §1 and the empty programs of §6 are arithmetic and stay valid.
+**To remember.** The clearances and trials in this lecture are a state of the end of 2026. The bound of §1 and the empty programs of §6 are arithmetic and stay valid.
 
 Table of evidence
 
@@ -500,7 +537,7 @@ Table of evidence
 | Risk of heart failure and atrial fibrillation | CARDIAC-FM 2026, preprint                        | authors’ own test, learned without equations, people divided, two outside groups                           | trained on about 34,600 of 57,609 examinations                                   |
 | The ten decisions                             | Lectures 1 to 9                                  | see the tables of evidence there                                                                           |                                                                                  |
 
-The rows with patients show how accurate programs were. The rows with our own calculations show what such an accuracy means for a decision.
+**To remember.** The rows with patients show how accurate programs were. The rows with our own calculations show what such an accuracy means for a decision.
 
 ## Further reading
 

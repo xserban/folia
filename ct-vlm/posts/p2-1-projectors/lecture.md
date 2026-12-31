@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/ct-vlm/posts/p2-1-projectors/ · Version 0.27 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Hamamci et al. 2024b, Developing the CT-CHAT model], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains the module that connects the encoder of a CT scan with a language model, and what is lost when it passes on fewer tokens than it receives. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation on a nodule of 6 mm in averages and under attention), or Research (opens the parts on correlated noise, on scattered scores, and on the limits of the central study). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.1 on the scan and its tokens, and experience with transformers.*
+Text in square brackets, such as [Hamamci et al. 2024b, Developing the CT-CHAT model], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains the module that connects the encoder of a CT scan with a language model, and what is lost when it passes on fewer tokens than it receives. The lecture assumes Lecture 1.1 on the scan and its tokens, and experience with transformers.*
 
 ## Introduction
 
@@ -21,9 +22,7 @@ Two real systems show the choice in practice. CT-CHAT summarises the output of i
 
 **Outline.** The background describes what both sides of the projector expect, and how projectors are compared. §1 explains where the number of tokens comes from. §2 and §3 contain the main calculation. It shows what is left of the nodule after averaging, and what a trained query needs in order to find it. §4 treats methods that look at the content of the scan before they merge or discard. §5 examines the largest controlled comparison on 3D CT, and §6 puts the results together into an order of decisions.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-What the projector removes, the language model cannot describe. Judge a projector by the smallest finding that the reports have to contain.
+**To remember.** What the projector removes, the language model cannot describe. Judge a projector by the smallest finding that the reports have to contain.
 
 ## Background
 
@@ -37,7 +36,7 @@ The language model reads a sequence of vectors of its own width $d_{\text{model}
 
 The projector is trained together with the rest, or at least with a part of it. The model predicts each word of the reference report, and the error flows back through the language model into the projector. No other signal tells the projector which tokens matter. If the reports of the training data rarely mention a small nodule, there is little reason for it to preserve one.
 
-A projector learns to keep what helps to predict the words of the training reports.
+**To remember.** A projector learns to keep what helps to predict the words of the training reports.
 
 ### Comparisons of projectors
 
@@ -49,13 +48,13 @@ Three habits of the literature are needed to read the results below.
 
 Selection adds one more condition. During training a model is scored repeatedly on the *validation set*, and the best state is kept. Scores on this set are therefore a little too high. This affects all projectors of a study in a similar way, and a comparison between them remains useful, but the numbers are not estimates for new patients.
 
-A comparison of projectors holds for the encoder, the data, and the language model with which it was made.
+**To remember.** A comparison of projectors holds for the encoder, the data, and the language model with which it was made.
 
 ### Crops and outlines of organs
 
 Some systems cut the scan before the encoder sees it, for example to a box around the lungs. We call this a *crop*. The literature also speaks of a region of interest. To place the box, a program has to find the lungs. A widely used one is TotalSegmentator. On the test set of its developers, its outlines reached a mean Dice score of 0.943 [Wasserthal et al. 2022, Results], taken over 104 structures of the whole body [Wasserthal et al. 2022, 2.2. Data Annotation] and not for the lungs alone. The Dice score measures the overlap of two outlines and is 1 when they are identical. Such an average does not exclude failures in single patients (see §6 and Lecture 2.3, background).
 
-A crop depends on the program that places the box. Ask how often this program fails, because what lies outside the box never reaches the encoder.
+**To remember.** A crop depends on the program that places the box. Ask how often this program fails, because what lies outside the box never reaches the encoder.
 
 ## 1. Tokens and their number
 
@@ -75,13 +74,17 @@ $$
 
 where $r$ is the *compression factor*. With $r = 1$ all tokens are kept.
 
-**Three factors.** If 2 × 2 × 2 neighbouring tokens become one, 1,728 of the 13,824 tokens remain, and each covers a cube of 32 mm. With $r = 27$ there are 512 tokens of 48 mm, and with $r = 64$ there are 216 tokens of 64 mm Output tokens and their width \| r = 8: 13,824 ÷ 8 = 1,728 tokens of 2 × 16 = 32 mm \| r = 27: 13,824 ÷ 27 = 512 tokens of 48 mm \| r = 64: 13,824 ÷ 64 = 216 tokens of 64 mm. A cube of 64 mm contains a good part of a lobe of the lung.
+**Three factors.** If 2 × 2 × 2 neighbouring tokens become one, 1,728 of the 13,824 tokens remain, and each covers a cube of 32 mm. With $r = 27$ there are 512 tokens of 48 mm, and with $r = 64$ there are 216 tokens of 64 mm . A cube of 64 mm contains a good part of a lobe of the lung.
 
-Before you choose a projector, calculate the number of tokens from extent, spacing, and patch. Then calculate how wide a cube each remaining token covers after compression.
+> **Calculation.** Output tokens and their width: r = 8: 13,824 ÷ 8 = 1,728 tokens of 2 × 16 = 32 mm; r = 27: 13,824 ÷ 27 = 512 tokens of 48 mm; r = 64: 13,824 ÷ 64 = 216 tokens of 64 mm
+
+**To remember.** Before you choose a projector, calculate the number of tokens from extent, spacing, and patch. Then calculate how wide a cube each remaining token covers after compression.
 
 ### The gain from fewer tokens
 
-A long sequence costs memory and time. In one measurement with a language model of 8 billion parameters, 216 tokens in place of 13,824 reduced the time to read the input from 371.5 to 11.8 ms [Liang et al. 2026c, Table 8], by 97%, but the time for a whole report only from 1.84 to 1.43 s [Liang et al. 2026c, Table 8], by 22% Savings with 216 in place of 13,824 tokens \| Reading the input: 1 − 11.8 ÷ 371.5 = 97% \| Whole report: 1 − 1.43 ÷ 1.84 = 22%, and Lecture 2.4 explains why.
+A long sequence costs memory and time. In one measurement with a language model of 8 billion parameters, 216 tokens in place of 13,824 reduced the time to read the input from 371.5 to 11.8 ms [Liang et al. 2026c, Table 8], by 97%, but the time for a whole report only from 1.84 to 1.43 s [Liang et al. 2026c, Table 8], by 22% , and Lecture 2.4 explains why.
+
+> **Calculation.** Savings with 216 in place of 13,824 tokens: Reading the input: 1 − 11.8 ÷ 371.5 = 97%; Whole report: 1 − 1.43 ÷ 1.84 = 22%
 
 On a small GPU with 24 GB, the full sequence did not fit at all [Liang et al. 2026c, Efficiency]. Whether compression is necessary is therefore first a question of the available machine. It is worth asking what is lost only after it is clear what is gained.
 
@@ -102,9 +105,9 @@ The first number is the output of the encoder, and the second is what the langua
 
 The numbers range from 32 to more than 20,000. The systems also differ in data, encoder, and language model, so the table does not show which number is better.
 
-Do not take the number of visual tokens from another system as a target. Published systems for 3D CT differ by a factor of several hundred, and the table does not show which number is better.
+**To remember.** Do not take the number of visual tokens from another system as a target. Published systems for 3D CT differ by a factor of several hundred, and the table does not show which number is better.
 
-Compression saves memory and the time before the first word. Find out whether you need this saving before you accept a loss.
+**To remember.** Compression saves memory and the time before the first word. Find out whether you need this saving before you accept a loss.
 
 ## 2. Projectors that keep the grid
 
@@ -114,7 +117,7 @@ Compression saves memory and the time before the first word. Find out whether yo
 
 The projector of LLaVA-1.5 is a network of two layers [Liu et al. 2023b, Section 3.3 Scaling the Data and Model, ‘MLP vision-language connector’] that is applied to each token separately. We call it the *uncompressed projector*. It changes the width of the vectors and nothing else. The number of tokens, their order, and the content of each remain separate, and a nodule in one token is still a nodule in one token. All other projectors are best compared with this one, because the difference shows what compression costs.
 
-The uncompressed projector changes only the width of the tokens. If all else is equal, what another projector loses in comparison with it is the cost of compression.
+**To remember.** The uncompressed projector changes only the width of the tokens. If all else is equal, what another projector loses in comparison with it is the cost of compression.
 
 ### Averages over neighbours
 
@@ -122,21 +125,29 @@ Compression can use the fact that neighbouring tokens often show the same tissue
 
 **Figure 1.** One layer of 16 × 16 visual tokens with a single marked token, and the output of four kinds of projector. The average weakens the token, joining keeps it in a longer vector, and a query finds it only if it has learned to score it far above the others. *Try:* choose the projector, then change the size of the block or the score of the marked token. *Simplified:* each token is a single number, chosen by us, and blocks are flat, so that a block of 2 × 2 tokens stands for 2 × 2 × 2 in a scan.
 
-Mean pooling has no parameters of its own, and its output is still a grid. Look for its cost in findings that occupy a single token.
+**To remember.** Mean pooling has no parameters of its own, and its output is still a grid. Look for its cost in findings that occupy a single token.
 
 ### The nodule and the effusion in an average
 
 Suppose that the encoder has recognised the nodule. It has written the value 1 into some direction of the one token that contains it, and 0 into the same direction of all other tokens. The language model would have to read this value.
 
-**The nodule.** After an average over 8 tokens the value is 1/8, and after an average over 64 tokens it is 1/64 One marked token in an average \| 8 tokens: (1 + 7 × 0) ÷ 8 = 1/8 \| 64 tokens: 1/64, or 1.6%. The volumes tell the same story. The nodule fills 2.8% of a token of 16 mm, 0.35% of a block of 32 mm, and 0.043% of a block of 64 mm Share of the volume that the nodule fills \| 16 mm: 113 ÷ 4,096 = 2.8% \| 32 mm: 113 ÷ 32,768 = 0.35% \| 64 mm: 113 ÷ 262,144 = 0.043%.
+**The nodule.** After an average over 8 tokens the value is 1/8, and after an average over 64 tokens it is 1/64 . The volumes tell the same story. The nodule fills 2.8% of a token of 16 mm, 0.35% of a block of 32 mm, and 0.043% of a block of 64 mm .
 
-**The effusion.** The layer of fluid is about one token thick, and it extends over many centimetres in the two other directions. A block of 2 × 2 × 2 tokens at the back of the left lung contains four marked tokens, and its average is 1/2. In a block of 4 × 4 × 4 tokens it is 1/4 A layer of marked tokens in an average \| The layer is one token thick and fills the block in the two other directions \| Block of 2 × 2 × 2: 4 of 8 tokens = 1/2 \| Block of 4 × 4 × 4: 16 of 64 tokens = 1/4. In addition, many neighbouring blocks show the same.
+> **Calculation.** One marked token in an average: 8 tokens: (1 + 7 × 0) ÷ 8 = 1/8; 64 tokens: 1/64, or 1.6%
+
+> **Calculation.** Share of the volume that the nodule fills: 16 mm: 113 ÷ 4,096 = 2.8%; 32 mm: 113 ÷ 32,768 = 0.35%; 64 mm: 113 ÷ 262,144 = 0.043%
+
+**The effusion.** The layer of fluid is about one token thick, and it extends over many centimetres in the two other directions. A block of 2 × 2 × 2 tokens at the back of the left lung contains four marked tokens, and its average is 1/2. In a block of 4 × 4 × 4 tokens it is 1/4 . In addition, many neighbouring blocks show the same.
+
+> **Calculation.** A layer of marked tokens in an average: The layer is one token thick and fills the block in the two other directions; Block of 2 × 2 × 2: 4 of 8 tokens = 1/2; Block of 4 × 4 × 4: 16 of 64 tokens = 1/4
 
 An average thus divides a finding by the number of tokens in the block, and multiplies it by the number of tokens that the finding occupies. A nodule has only one. For a finding that fills the whole block, such as a lung filled with fluid, nothing is lost.
 
-A small value is not necessarily an unreadable one. If all other tokens carried exactly 0, the language model could multiply 1/64 by 64. The limit is set by the variation of the other tokens, which we call *noise* here. It includes vessels, small scars, and everything else that moves the same direction a little. An average reduces independent noise as well, by the factor $1/\sqrt{r}$. The ratio of signal to noise therefore falls by $\sqrt{r}$ and not by $r$: to 1/2.8 for 8 tokens, and to 1/8 for 64 Nodule against noise in an average \| Signal: 1/r. Noise of r independent values: 1/√r. Ratio: 1/√r of the original ratio \| r = 8: 1/2.8. r = 64: 1/8. For a block of 8, the value of the finding thus falls to 1/8 and its ratio to the noise only to 1/2.8, because the noise falls as well. The first number matters if the network behind the projector cannot amplify a small value, and the second if noise is the only limit.
+A small value is not necessarily an unreadable one. If all other tokens carried exactly 0, the language model could multiply 1/64 by 64. The limit is set by the variation of the other tokens, which we call *noise* here. It includes vessels, small scars, and everything else that moves the same direction a little. An average reduces independent noise as well, by the factor $1/\sqrt{r}$. The ratio of signal to noise therefore falls by $\sqrt{r}$ and not by $r$: to 1/2.8 for 8 tokens, and to 1/8 for 64 . For a block of 8, the value of the finding thus falls to 1/8 and its ratio to the noise only to 1/2.8, because the noise falls as well. The first number matters if the network behind the projector cannot amplify a small value, and the second if noise is the only limit.
 
-An average over $r$ tokens leaves $1/r$ of a finding that occupies one of them. It is safe for findings that fill whole blocks. For all others, calculate what remains.
+> **Calculation.** Nodule against noise in an average: Signal: 1/r. Noise of r independent values: 1/√r. Ratio: 1/√r of the original ratio; r = 8: 1/2.8. r = 64: 1/8
+
+**To remember.** An average over $r$ tokens leaves $1/r$ of a finding that occupies one of them. It is safe for findings that fill whole blocks. For all others, calculate what remains.
 
 ### Neighbours joined into one vector
 
@@ -146,11 +157,13 @@ A third variant, TokenPacker, starts from a coarse grid and lets each coarse tok
 
 The parameters of joined tokens
 
-The first layer after joining has an input that is $r$ times as long as a token. In the comparison of §5, this projector had, with the encoder Primus, 39.4 million parameters at $r = 8$ and 369.2 million at $r = 64$ [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression], 9.4 times as many Growth of the parameters \| 369.2 ÷ 39.4 = 9.4, and its results fell more than those of the others. The authors suspected the size. They also tried to train the projector alone for a longer time at the beginning, and this did not help [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression]. That the reports are too few for so many parameters is a plausible explanation, but it was not tested.
+The first layer after joining has an input that is $r$ times as long as a token. In the comparison of §5, this projector had, with the encoder Primus, 39.4 million parameters at $r = 8$ and 369.2 million at $r = 64$ [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression], 9.4 times as many , and its results fell more than those of the others. The authors suspected the size. They also tried to train the projector alone for a longer time at the beginning, and this did not help [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression]. That the reports are too few for so many parameters is a plausible explanation, but it was not tested.
 
-If you join tokens, keep the blocks small, because the first layer grows with the size of the block. In the one study described here, joining also lost more than the other projectors.
+> **Calculation.** Growth of the parameters: 369.2 ÷ 39.4 = 9.4
 
-A projector that keeps the grid keeps the place of every output token. To judge what it does to a small finding, ask whether the tokens of a block are averaged, joined, or weighted.
+**To remember.** If you join tokens, keep the blocks small, because the first layer grows with the size of the block. In the one study described here, joining also lost more than the other projectors.
+
+**To remember.** A projector that keeps the grid keeps the place of every output token. To judge what it does to a small finding, ask whether the tokens of a block are averaged, joined, or weighted.
 
 #### Signal and noise in an average (research level)
 
@@ -160,11 +173,13 @@ $$
 \operatorname{Var} = \sigma^2\,\frac{1 + (r-1)\rho}{r}.
 $$
 
-Neighbouring tokens of a scan are correlated, because they show the same tissue and because self-attention has mixed them. With $r = 8$ and $\rho = 0.5$, the noise falls only to 0.75 of its value, and the ratio of signal to noise to 1/6 Correlated noise \| Variance of the mean of r values with correlation ρ: (1 + (r − 1)ρ) ÷ r \| r = 8, ρ = 0.5: 4.5 ÷ 8 = 0.56, so the noise falls to 0.75 \| Ratio of signal to noise: (1/8) ÷ 0.75 = 1/6. In this model the ratio falls to a value between $1/\sqrt{r}$ and $1/r$ of the original one. The correlation of 0.5 is our choice, and we know of no published value for an encoder of CT.
+Neighbouring tokens of a scan are correlated, because they show the same tissue and because self-attention has mixed them. With $r = 8$ and $\rho = 0.5$, the noise falls only to 0.75 of its value, and the ratio of signal to noise to 1/6 . In this model the ratio falls to a value between $1/\sqrt{r}$ and $1/r$ of the original one. The correlation of 0.5 is our choice, and we know of no published value for an encoder of CT.
+
+> **Calculation.** Correlated noise: Variance of the mean of r values with correlation ρ: (1 + (r − 1)ρ) ÷ r; r = 8, ρ = 0.5: 4.5 ÷ 8 = 0.56, so the noise falls to 0.75; Ratio of signal to noise: (1/8) ÷ 0.75 = 1/6
 
 Two effects are missing from the calculation. First, the encoder may have spread the information on the nodule to its neighbours, so that more than one token of the block carries it. This makes the average less harmful. Second, a token has many directions, and the network after the average can suppress those that carry mainly noise. A test with a real encoder would be simple, and §8 describes it.
 
-For correlated tokens the loss is larger than $1/\sqrt{r}$. Take $1/r$ as the careful estimate.
+**To remember.** For correlated tokens the loss is larger than $1/\sqrt{r}$. Take $1/r$ as the careful estimate.
 
 ## 3. Projectors with queries
 
@@ -176,7 +191,7 @@ A learned query is a vector that is trained like a weight and is the same for ev
 
 The number of output tokens is now independent of the grid. Where the average has weights fixed in advance, the query has weights that depend on the content of the scan.
 
-The weights of an average are fixed in advance, and those of a query depend on the content of the scan. Ask of every projector with queries what its attention has learned to select.
+**To remember.** The weights of an average are fixed in advance, and those of a query depend on the content of the scan. Ask of every projector with queries what its attention has learned to select.
 
 ### The margin for one token
 
@@ -188,37 +203,49 @@ $$
 
 With $\Delta = 0$ the query is an average, and $a = 1/n$. To reach half of the weight, $e^{\Delta}$ has to equal the number of the other tokens.
 
-**The nodule among all tokens.** Half of the weight needs a margin of 4.1 among 64 tokens, of 7.1 among the 1,221 tokens that lungs of 5 litres fill (see Lecture 1.2 §3), and of 9.5 among all 13,824 Margin for half of the weight \| exp(Δ) = number of the other tokens, so Δ = ln(n − 1) \| 64 tokens: ln 63 = 4.1 \| 1,221 tokens: ln 1,220 = 7.1 \| 13,824 tokens: ln 13,823 = 9.5. A margin of 5 looks large and gives the nodule 70% of the weight among 64 tokens. Among all tokens it gives 1.1% Weight at a margin of 5 \| exp(5) = 148 \| 64 tokens: 148 ÷ (148 + 63) = 70% \| 13,824 tokens: 148 ÷ (148 + 13,823) = 1.1%. This is still 150 times the share of 0.007% in an average over the whole scan. As in §2, the ratio to independent noise falls less than the value. At a margin of 5, the query keeps 78% of it over the whole grid, more than an average over 8 tokens Nodule against noise for a query \| Weight a on the nodule, the rest spread evenly over n − 1 tokens. Ratio: a ÷ √(a² + (1 − a)² ÷ (n − 1)) of the original \| 13,824 tokens, margin 5, a = 0.0106: 0.78. Average over 8 tokens: 1/√8 = 0.35 \| Margin with the same ratio as this average: ln √(13,823 ÷ 7) = 3.8. Half of the weight is thus a strict condition.
+**The nodule among all tokens.** Half of the weight needs a margin of 4.1 among 64 tokens, of 7.1 among the 1,221 tokens that lungs of 5 litres fill (see Lecture 1.2 §3), and of 9.5 among all 13,824 . A margin of 5 looks large and gives the nodule 70% of the weight among 64 tokens. Among all tokens it gives 1.1% . This is still 150 times the share of 0.007% in an average over the whole scan. As in §2, the ratio to independent noise falls less than the value. At a margin of 5, the query keeps 78% of it over the whole grid, more than an average over 8 tokens . Half of the weight is thus a strict condition.
 
-The margin grows only with the logarithm of the number of tokens. A tenfold sequence costs 2.3 more, which a trained network can provide What the margins mean \| Tenfold number of tokens: ln 10 = 2.3 more \| Margin 9.5: exp(9.5) = 13,400, about the number of tokens. The difficulty is rather that it has to *learn* the margin. A query that is to find nodules needs many reports in which a nodule changes the words, and it learns nothing about a rare finding that hardly occurs. An average needs no learning, and it treats a finding that nobody mentioned like any other.
+> **Calculation.** Margin for half of the weight: exp(Δ) = number of the other tokens, so Δ = ln(n − 1); 64 tokens: ln 63 = 4.1; 1,221 tokens: ln 1,220 = 7.1; 13,824 tokens: ln 13,823 = 9.5
+
+> **Calculation.** Weight at a margin of 5: exp(5) = 148; 64 tokens: 148 ÷ (148 + 63) = 70%; 13,824 tokens: 148 ÷ (148 + 13,823) = 1.1%
+
+> **Calculation.** Nodule against noise for a query: Weight a on the nodule, the rest spread evenly over n − 1 tokens. Ratio: a ÷ √(a² + (1 − a)² ÷ (n − 1)) of the original; 13,824 tokens, margin 5, a = 0.0106: 0.78. Average over 8 tokens: 1/√8 = 0.35; Margin with the same ratio as this average: ln √(13,823 ÷ 7) = 3.8
+
+The margin grows only with the logarithm of the number of tokens. A tenfold sequence costs 2.3 more, which a trained network can provide . The difficulty is rather that it has to *learn* the margin. A query that is to find nodules needs many reports in which a nodule changes the words, and it learns nothing about a rare finding that hardly occurs. An average needs no learning, and it treats a finding that nobody mentioned like any other.
+
+> **Calculation.** What the margins mean: Tenfold number of tokens: ln 10 = 2.3 more; Margin 9.5: exp(9.5) = 13,400, about the number of tokens
 
 Figure 2 shows both kinds of projector for any number of tokens.
 
 **Figure 2.** What is left of one marked token, for blocks of 8 tokens up to the whole grid of 13,824. The average loses it in proportion to the number of tokens. The query keeps it up to a number that depends on its margin, and then loses it as well. The thin line shows the ratio of signal to noise after an average, which falls more slowly. *Try:* raise the margin until the query keeps half of the token over the whole grid, or let the finding occupy more tokens. *Simplified:* all other tokens have the same score, the noise is independent, and no information has been spread between tokens.
 
-A query can find one token among many, if training has given it a sufficient margin. An average cannot, but it does not depend on what the training reports mentioned.
+**To remember.** A query can find one token among many, if training has given it a sufficient margin. An average cannot, but it does not depend on what the training reports mentioned.
 
 ### The place of a finding after the queries
 
 The $L$ output vectors come in the order of the queries and not of the body. Query 17 may have looked at the right lung in one patient and at the heart in another. Whether “right” can still be read depends on what the tokens carried. If the encoder wrote the position into the token of the nodule, the query passes it on with the same weight as the rest. If the position was only implied by the place in the sequence, it is gone. Lecture 2.2 treats this in detail, and also what the language model can do with a grid that keeps its order.
 
-Queries give up the order of the grid. The place of a finding survives only if the token itself contains it.
+**To remember.** Queries give up the order of the grid. The place of a finding survives only if the token itself contains it.
 
 ### Two systems with opposite answers
 
 CT-CHAT and NV-Reason-CT read chest CT with encoders that return the same number of tokens, and they made opposite choices.
 
-CT-CHAT has 256 learned queries in one attention layer, followed by a network of two layers [Hamamci et al. 2024b, Developing the CT-CHAT model]. It reduces 13,824 tokens by a factor of 54 Reduction in CT-CHAT \| 13,824 ÷ 256 = 54. Its authors give two reasons. The sequence stays within what the language model can read [Hamamci et al. 2024b, Developing the CT-CHAT model], and attention directs the model to the important features [Hamamci et al. 2024b, Developing the CT-CHAT model]. The first is a property of the design. The second is an expectation, and the calculation above states its condition.
+CT-CHAT has 256 learned queries in one attention layer, followed by a network of two layers [Hamamci et al. 2024b, Developing the CT-CHAT model]. It reduces 13,824 tokens by a factor of 54 . Its authors give two reasons. The sequence stays within what the language model can read [Hamamci et al. 2024b, Developing the CT-CHAT model], and attention directs the model to the important features [Hamamci et al. 2024b, Developing the CT-CHAT model]. The first is a property of the design. The second is an expectation, and the calculation above states its condition.
+
+> **Calculation.** Reduction in CT-CHAT: 13,824 ÷ 256 = 54
 
 NV-Reason-CT maps every token by itself and keeps the whole grid [Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface]. Its authors argue that pooling can reduce the spatial detail [Myronenko et al. 2026, Section 1 Introduction], and they give the language model the three coordinates of each token. The price is a long sequence in every training step.
 
 NV-Reason-CT reaches the higher scores for its reports (see Lecture 4.4 §3), but this does not decide the question. The two systems have different encoders. CT-CHAT keeps its encoder fixed [Hamamci et al. 2024b, Developing the CT-CHAT model], while NV-Reason-CT trains encoder, projector, and language model together [Myronenko et al. 2026, Section 3.6 Supervised fine-tuning]. Training data and language model differ as well. The authors of NV-Reason-CT say themselves that separate experiments are needed to isolate the contribution of the spatial interface [Myronenko et al. 2026, Section 6 Limitations]. §5 looks at a study that changed the projector alone.
 
-Queries make the number of tokens independent of the size of the scan and rely on trained attention, as in CT-CHAT. Keeping all tokens, as in NV-Reason-CT, costs a long sequence. The published comparison of the two systems does not tell which decision was better.
+**To remember.** Queries make the number of tokens independent of the size of the scan and rely on trained attention, as in CT-CHAT. Keeping all tokens, as in NV-Reason-CT, costs a long sequence. The published comparison of the two systems does not tell which decision was better.
 
 #### Margins for scattered scores and larger findings (research level)
 
-Two assumptions of the calculation can be relaxed. First, the scores of the other tokens scatter. If they are normally distributed with standard deviation $\sigma$, the mean of $e^{s}$ is larger by the factor $e^{\sigma^2/2}$, and the necessary margin, measured from the mean score, rises by $\sigma^2/2$. For $\sigma = 2$ it is 11.5 over the whole grid Margin with scattered scores \| Mean of exp(s) for normally distributed s with standard deviation σ: exp(σ²/2) \| σ = 2: the margin rises by 2² ÷ 2 = 2.0, from 9.5 to 11.5. Vessels, scars, and other structures that resemble a nodule are what makes the scores scatter.
+Two assumptions of the calculation can be relaxed. First, the scores of the other tokens scatter. If they are normally distributed with standard deviation $\sigma$, the mean of $e^{s}$ is larger by the factor $e^{\sigma^2/2}$, and the necessary margin, measured from the mean score, rises by $\sigma^2/2$. For $\sigma = 2$ it is 11.5 over the whole grid . Vessels, scars, and other structures that resemble a nodule are what makes the scores scatter.
+
+> **Calculation.** Margin with scattered scores: Mean of exp(s) for normally distributed s with standard deviation σ: exp(σ²/2); σ = 2: the margin rises by 2² ÷ 2 = 2.0, from 9.5 to 11.5
 
 Second, a finding can occupy $k$ tokens. It then receives half of the weight at
 
@@ -226,11 +253,13 @@ $$
 \Delta = \ln\frac{n-k}{k}.
 $$
 
-With 8 tokens the margin over the whole grid is 7.5, and with 100 tokens, as for a small effusion, it is 4.9 Several marked tokens \| Δ = ln((n − k) ÷ k) \| k = 8 of 13,824: ln 1,727 = 7.5 \| k = 100 of 13,824: ln 137 = 4.9. The number of 100 is our choice. Large findings are thus easier for queries as well as for averages.
+With 8 tokens the margin over the whole grid is 7.5, and with 100 tokens, as for a small effusion, it is 4.9 . The number of 100 is our choice. Large findings are thus easier for queries as well as for averages.
+
+> **Calculation.** Several marked tokens: Δ = ln((n − k) ÷ k); k = 8 of 13,824: ln 1,727 = 7.5; k = 100 of 13,824: ln 137 = 4.9
 
 The calculation describes one query with one attention head. A projector with 256 queries and several heads has many attempts, and one successful query is enough. It also contains value matrices that can enlarge the direction of the nodule after the attention. The margin is therefore a condition for a *selective* query, and not a limit for what a projector can achieve.
 
-The margin grows with the scatter of the other scores and shrinks with the size of the finding. It is an estimate of the difficulty, not a proof of failure.
+**To remember.** The margin grows with the scatter of the other scores and shrinks with the size of the finding. It is an estimate of the difficulty, not a proof of failure.
 
 ## 4. Merging and pruning by content
 
@@ -242,7 +271,7 @@ A block of the grid at the border of the lung contains lung, chest wall, and per
 
 The regions no longer form a grid, and their order says little about the place. ORCA therefore calculates the centre of each region and appends its coordinates to the token [Liang et al. 2026c, ORCA: ORgan-Centroid Aggregation, ‘Centroid position encoding’]. This second step is independent of the first, and it could be added to any other method. The two should therefore be judged separately. The first also needs an outline of the organs, which can be wrong for the patient at hand (see §6).
 
-When a method merges by content and also writes a coordinate, ask which of the two steps brings its gain. Ask also what happens if the outline of the organs is wrong.
+**To remember.** When a method merges by content and also writes a coordinate, ask which of the two steps brings its gain. Ask also what happens if the outline of the organs is wrong.
 
 ### What the features still contain
 
@@ -259,13 +288,15 @@ The table separates the two steps of ORCA.
 
 **Merging and density.** With COLIPRI, ORCA keeps the density better than an average that has the same coordinate, 0.913 against 0.876. With CT-CLIP it does not. The average is ahead by 0.015, which is within the variation between trainings. The study contains three more encoders, one for the chest (BTB3D) and two for the abdomen. With each of them ORCA kept more density than the average with a coordinate, for example 0.436 [Liang et al. 2026c, Table 7] against 0.369 [Liang et al. 2026c, Table 7] with BTB3D and 512 tokens. Merging by content is thus often better for contrast, and one of the five encoders shows that it need not be.
 
-**The coordinate and location.** With both encoders of the table the coordinate makes the difference. With COLIPRI it raises $R^2$ by 0.42, and the merging adds 0.01 Location with COLIPRI, R² with 216 tokens \| Average 0.247, with coordinate 0.668: gain 0.42 \| ORCA 0.677: further gain 0.01. This holds for 216 tokens. With only 27 tokens of COLIPRI, the coordinate alone is not sufficient, and ORCA reached 0.622, against 0.489 for the average with a coordinate [Liang et al. 2026c, Table 10]. Each block of the average is then so large that its centre says little about the organs in it. This reason is ours. With the weak encoder BTB3D, the average with a coordinate stayed behind ORCA at every number of tokens tested, and most clearly at 27. There it reached about 0.18, and ORCA 0.564 [Liang et al. 2026c, B.2 Centroid encoding].
+**The coordinate and location.** With both encoders of the table the coordinate makes the difference. With COLIPRI it raises $R^2$ by 0.42, and the merging adds 0.01 . This holds for 216 tokens. With only 27 tokens of COLIPRI, the coordinate alone is not sufficient, and ORCA reached 0.622, against 0.489 for the average with a coordinate [Liang et al. 2026c, Table 10]. Each block of the average is then so large that its centre says little about the organs in it. This reason is ours. With the weak encoder BTB3D, the average with a coordinate stayed behind ORCA at every number of tokens tested, and most clearly at 27. There it reached about 0.18, and ORCA 0.564 [Liang et al. 2026c, B.2 Centroid encoding].
+
+> **Calculation.** Location with COLIPRI, R² with 216 tokens: Average 0.247, with coordinate 0.668: gain 0.42; ORCA 0.677: further gain 0.01
 
 The low value of 0.247 is not caused by compression, because all 13,824 tokens without a coordinate give only 0.252 [Liang et al. 2026c, Table 3]. The small network does not know the order of the tokens, and COLIPRI does not write the place clearly into them, whereas CT-CLIP does so to a larger degree. The last row of the table shows what all tokens give with a coordinate. For COLIPRI the location is then read with 0.773, better than after any compression. This row alone was read by a larger network, but that probably explains little of the lead, because the authors describe COLIPRI as insensitive to the size of this network [Liang et al. 2026c, B.2 Centroid encoding].
 
 For the 18 findings of CT-RATE the probes show no difference with COLIPRI. The AUROC was 0.848 with all tokens [Liang et al. 2026c, Table 3] and 0.850 to 0.852 with 27 or 216, whether averaged or merged. Whether a finding is present somewhere can be read from few tokens. This includes the label for lung nodules, but it does not say how large the nodules were. With BTB3D, in contrast, ORCA raised the AUROC by 0.097 over the plain average [Liang et al. 2026c, Ablation study, ‘Disease saturation’] with 512 tokens. The authors explain this by the training of BTB3D, which used no reports.
 
-Writing the coordinate into a plain average is simple, and with 216 tokens it brought almost all of the gain in location with two of three chest encoders. Test regions that follow the content if you keep only a few dozen tokens or if your encoder is weak. Whether they also keep more contrast depends on the encoder.
+**To remember.** Writing the coordinate into a plain average is simple, and with 216 tokens it brought almost all of the gain in location with two of three chest encoders. Test regions that follow the content if you keep only a few dozen tokens or if your encoder is weak. Whether they also keep more contrast depends on the encoder.
 
 ### The effect on reports
 
@@ -291,13 +322,15 @@ A second study by the same group repeated the comparison with 216 tokens, three 
 
 The first study also tested an average *with* a coordinate. With 216 tokens the coordinate raised it from 64.9% to 70.1% [Liang et al. 2026c, Table 11], close to the 72.1% of ORCA. With 27 tokens it raised it only from 60.1% to 61.5% [Liang et al. 2026c, Table 11], against 67.5% for ORCA. This agrees with the probes.
 
-**GREEN.** In the first study, the clearest difference is the one at 27 tokens, 0.054. Random numbers in place of the tokens gave 0.226 [Liang et al. 2026c, Text generation results] in the same study. The differences at 216 tokens are at most 0.05 in the table, and they need a scale. When the language model received the scan of another patient, GREEN fell only to 0.29 [Liang et al. 2026b, Table 2], from 0.31 with the right scan GREEN with the right scan, second study, Llama-3.1-8B \| Mean of nine variants: (0.25 + 0.30 + 0.33 + 0.35 + 0.31 + 0.30 + 0.32 + 0.31 + 0.32) ÷ 9 = 0.31. In this study, GREEN thus depended only a little on whose scan the model received. Because each setting was trained only once, a difference of 0.01 or 0.02 cannot be told apart from the variation between trainings. The study used two more language models for reports. With Llama-3.3-70B, ORCA was ahead by up to 0.03. With Gemma-3-27B the difference ran from −0.06 with CT-CLIP to +0.06 with COLIPRI [Liang et al. 2026b, Table 10], but the authors state that GREEN scores the reports of this model unstably [Liang et al. 2026b, D.3 Downstream scores per backbone]. These values already come from reports that were generated again with an instruction on style [Liang et al. 2026b, D.3 Downstream scores per backbone], and the authors rely on the F1 for this model.
+**GREEN.** In the first study, the clearest difference is the one at 27 tokens, 0.054. Random numbers in place of the tokens gave 0.226 [Liang et al. 2026c, Text generation results] in the same study. The differences at 216 tokens are at most 0.05 in the table, and they need a scale. When the language model received the scan of another patient, GREEN fell only to 0.29 [Liang et al. 2026b, Table 2], from 0.31 with the right scan . In this study, GREEN thus depended only a little on whose scan the model received. Because each setting was trained only once, a difference of 0.01 or 0.02 cannot be told apart from the variation between trainings. The study used two more language models for reports. With Llama-3.3-70B, ORCA was ahead by up to 0.03. With Gemma-3-27B the difference ran from −0.06 with CT-CLIP to +0.06 with COLIPRI [Liang et al. 2026b, Table 10], but the authors state that GREEN scores the reports of this model unstably [Liang et al. 2026b, D.3 Downstream scores per backbone]. These values already come from reports that were generated again with an instruction on style [Liang et al. 2026b, D.3 Downstream scores per backbone], and the authors rely on the F1 for this model.
+
+> **Calculation.** GREEN with the right scan, second study, Llama-3.1-8B: Mean of nine variants: (0.25 + 0.30 + 0.33 + 0.35 + 0.31 + 0.30 + 0.32 + 0.31 + 0.32) ÷ 9 = 0.31
 
 **F1.** The F1 of the findings hardly separates the methods. In the first study all lay within 0.02, and at times in another order [Liang et al. 2026c, Text generation results]. With 216 tokens the average had 0.475 and ORCA 0.470. In the second study the difference was at most 0.03.
 
 All of these results come from the authors of the method, on CT-RATE, with one training for each setting, and in both studies the best state of each training was chosen on the data on which it was scored, in the first [Liang et al. 2026c, A.3 Implementation details, ‘Text generation’] as in the second [Liang et al. 2026b, C.2 Implementation details]. No row shows reports written from all 13,824 tokens. The questions asked for the position of whole organs. Whether a written report names the right place of a *finding* was not measured in either study.
 
-In its authors’ tests, ORCA had its clearest lead in GREEN with only 27 tokens, and in the questions on location with the weakest encoder. With 216 tokens, the better method changed with the encoder, the language model, and the measure.
+**To remember.** In its authors’ tests, ORCA had its clearest lead in GREEN with only 27 tokens, and in the questions on location with the weakest encoder. With 216 tokens, the better method changed with the encoder, the language model, and the measure.
 
 ### Pruning
 
@@ -311,11 +344,13 @@ ORCA’s authors tested the second step of MedPruner on CT-RATE, without the fil
 
 The second reason follows from the rule itself.
 
-**The nodule and the slice filter.** MedPruner removes a slice if its mean absolute difference from the last kept slice [Liu et al. 2026c, Section 2.2 Inter-slice Anchor-based Filtering] is below a limit, set to 0.05 [Liu et al. 2026c, Section 3.1 Experiment Setting]. In the constructed scan the nodule covers at most 28 mm² of a slice of 384 × 384 mm, 0.02% of its area. With a window from −1,000 to 1,000 HU, its contrast to the lung of 890 HU is 0.445 of the range. Its appearance then changes the mean difference by less than 0.0001 on a scale from 0 to 1 The nodule in the slice filter \| Area: π × 3² = 28 mm² of 384 × 384 = 147,456 mm², or 0.019% \| Contrast: 890 of 2,000 HU = 0.445 \| Change of the mean difference: 0.00019 × 0.445 = 0.00009 \| On a scale from 0 to 255: 0.00009 × 255 = 0.02. The filter cannot react to it. The slices with the nodule are kept only if something larger changes at the same level. The window and the scale from 0 to 1 are our assumptions, because the paper does not state them. The conclusion does not depend on the scale. Even from 0 to 255 the change would be 0.02 and stay below the limit.
+**The nodule and the slice filter.** MedPruner removes a slice if its mean absolute difference from the last kept slice [Liu et al. 2026c, Section 2.2 Inter-slice Anchor-based Filtering] is below a limit, set to 0.05 [Liu et al. 2026c, Section 3.1 Experiment Setting]. In the constructed scan the nodule covers at most 28 mm² of a slice of 384 × 384 mm, 0.02% of its area. With a window from −1,000 to 1,000 HU, its contrast to the lung of 890 HU is 0.445 of the range. Its appearance then changes the mean difference by less than 0.0001 on a scale from 0 to 1 . The filter cannot react to it. The slices with the nodule are kept only if something larger changes at the same level. The window and the scale from 0 to 1 are our assumptions, because the paper does not state them. The conclusion does not depend on the scale. Even from 0 to 255 the change would be 0.02 and stay below the limit.
+
+> **Calculation.** The nodule in the slice filter: Area: π × 3² = 28 mm² of 384 × 384 = 147,456 mm², or 0.019%; Contrast: 890 of 2,000 HU = 0.445; Change of the mean difference: 0.00019 × 0.445 = 0.00009; On a scale from 0 to 255: 0.00009 × 255 = 0.02
 
 Rules that look at the question can do better for questions. Photon selects tokens according to the instruction [Fang et al. 2026, Section 1 Introduction]. A report has no such question. Every region of the scan is asked for, and a rule cannot know in advance which one contains the surprise. What happens to the positions of the tokens that remain is a subject of Lecture 2.2.
 
-Pruning keeps the selected tokens separate and removes or merges the others, by a rule that can be wrong for the patient at hand. Before using it for reports, test it on small findings and not on the overlap of words.
+**To remember.** Pruning keeps the selected tokens separate and removes or merges the others, by a rule that can be wrong for the patient at hand. Before using it for reports, test it on small findings and not on the overlap of words.
 
 ## 5. A controlled comparison
 
@@ -335,19 +370,25 @@ The conditions decide how the numbers may be used.
 
 The compressing projectors are those of §2 and §3: the average, joining, TokenPacker, a single layer of queries (attention pool), and the Perceiver resampler with several layers.
 
-The scores of this study hold for fixed encoders, mostly cropped scans, and mostly one small language model, on validation data. Use them to compare projectors with each other, and not as estimates for new patients.
+**To remember.** The scores of this study hold for fixed encoders, mostly cropped scans, and mostly one small language model, on validation data. Use them to compare projectors with each other, and not as estimates for new patients.
 
 ### Encoder, projector, and language model
 
 The main message of the study is that the encoder matters most. Averaged over projectors and compression factors, the best and the weakest encoder differ by 0.150 on CT-RATE and 0.161 on the abdominal data [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion]. The most and the least effective projector differ by 0.024 and 0.045 [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion], and the language models by 0.022 to 0.053 [Suprijadi et al. 2026, Section 4.3 Impact of Large-Language Model Choice], not counting one setting that failed repeatedly.
 
-This comparison has a second side. The large difference lies between two groups. Primus, a transformer for volumes, and Curia, a transformer for slices, are good, and the two convolutional networks are weak. Between Primus and Curia the difference on CT-RATE is 0.012 on average over the compressing projectors, and 0.004 without compression Mean of the compressed projectors for each encoder \| CT-RATE: Primus 0.453, Curia 0.465, CT-FM 0.345, Merlin model 0.314 \| Best against weakest: 0.15. Curia against Primus: 0.012 \| At r = 64 alone: Primus 0.445, Curia 0.449 \| Without compression: Primus 0.489, Curia 0.485. The average favours Curia slightly, because its factors were 4, 16, and 64, and those of Primus 8, 27, and 64. At the common factor of 64 the difference is 0.004. On the abdominal data the uncompressed values differ by 0.029. With the usual input of the study and similar compression, these two good encoders thus differ no more than two language models or two projectors may. The large effect belongs to the step from a weak encoder to a good one.
+This comparison has a second side. The large difference lies between two groups. Primus, a transformer for volumes, and Curia, a transformer for slices, are good, and the two convolutional networks are weak. Between Primus and Curia the difference on CT-RATE is 0.012 on average over the compressing projectors, and 0.004 without compression . The average favours Curia slightly, because its factors were 4, 16, and 64, and those of Primus 8, 27, and 64. At the common factor of 64 the difference is 0.004. On the abdominal data the uncompressed values differ by 0.029. With the usual input of the study and similar compression, these two good encoders thus differ no more than two language models or two projectors may. The large effect belongs to the step from a weak encoder to a good one.
 
-A larger difference appears if each encoder is taken with the compressing projector and input that suited it best. On CT-RATE, Curia was then ahead of Primus with each of five language models [Suprijadi et al. 2026, Table 6], by 0.025 to 0.051 Curia against Primus with each of five language models, CT-RATE \| 0.492 − 0.465 = 0.027 \| 0.498 − 0.473 = 0.025 \| 0.479 − 0.438 = 0.041 \| 0.501 − 0.451 = 0.050 \| 0.492 − 0.441 = 0.051. This does not compare the encoders alone. On CT-RATE, Curia had the finer input and the Perceiver resampler, with 65,536 tokens reduced by 32, and Primus had the usual input and an average, with 13,824 tokens reduced by 8. On the abdominal data the lead was not consistent. With three of the language models Curia was ahead by 0.007 to 0.023, with one Primus was ahead by 0.014, and with another one the training of Primus failed Curia against Primus, abdominal data \| 0.465 − 0.442 = 0.023 \| 0.490 − 0.483 = 0.007 \| 0.466 − 0.458 = 0.008 \| 0.481 − 0.495 = −0.014 \| Failed training of Primus: 0.205. Primus without compression was not part of this comparison. On CT-RATE it reached 0.489 with the small language model of 2 billion parameters, with which Curia had 0.498.
+> **Calculation.** Mean of the compressed projectors for each encoder: CT-RATE: Primus 0.453, Curia 0.465, CT-FM 0.345, Merlin model 0.314; Best against weakest: 0.15. Curia against Primus: 0.012; At r = 64 alone: Primus 0.445, Curia 0.449; Without compression: Primus 0.489, Curia 0.485
+
+A larger difference appears if each encoder is taken with the compressing projector and input that suited it best. On CT-RATE, Curia was then ahead of Primus with each of five language models [Suprijadi et al. 2026, Table 6], by 0.025 to 0.051 . This does not compare the encoders alone. On CT-RATE, Curia had the finer input and the Perceiver resampler, with 65,536 tokens reduced by 32, and Primus had the usual input and an average, with 13,824 tokens reduced by 8. On the abdominal data the lead was not consistent. With three of the language models Curia was ahead by 0.007 to 0.023, with one Primus was ahead by 0.014, and with another one the training of Primus failed . Primus without compression was not part of this comparison. On CT-RATE it reached 0.489 with the small language model of 2 billion parameters, with which Curia had 0.498.
+
+> **Calculation.** Curia against Primus with each of five language models, CT-RATE: 0.492 − 0.465 = 0.027; 0.498 − 0.473 = 0.025; 0.479 − 0.438 = 0.041; 0.501 − 0.451 = 0.050; 0.492 − 0.441 = 0.051
+
+> **Calculation.** Curia against Primus, abdominal data: 0.465 − 0.442 = 0.023; 0.490 − 0.483 = 0.007; 0.466 − 0.458 = 0.008; 0.481 − 0.495 = −0.014; Failed training of Primus: 0.205
 
 It is also open why the weak encoders are weak. Architecture, training objective, amount of training data, and number of tokens all differ at once [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion]. The convolutional networks return at most 1,728 tokens, and the transformers at least 8,192.
 
-On the evidence of this study, replace a weak encoder before working on the projector. With the usual input and similar compression, the difference between the two good encoders of this study was no larger than that between projectors or between language models.
+**To remember.** On the evidence of this study, replace a weak encoder before working on the projector. With the usual input and similar compression, the difference between the two good encoders of this study was no larger than that between projectors or between language models.
 
 ### The price of compression
 
@@ -355,9 +396,13 @@ Figure 3 shows the F1 for all compressing projectors against the uncompressed on
 
 **Figure 3.** Macro F1 of generated reports against the compression factor, on the validation sets, as the mean of three trainings. All scans were cropped, to the lungs or to the body, and all reports were written by the same language model of 2 billion parameters. The dashed line is the projector without compression, and the shaded band and the vertical lines show one standard deviation of the three trainings. For Primus, every compressed value lies below the dashed line. *Try:* change to Curia, for which some values on CT-RATE lie above it, and to the abdominal data, on which joining and averaging lose most. *Simplified:* the vertical axis does not start at 0, and three trainings give only a rough estimate of the variation.
 
-For Primus on CT-RATE the uncompressed projector reaches 0.489 [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression]. The best compressed ones, the average and joining at $r = 8$, reach 0.473. The mean of the five falls slowly, from 0.461 at $r = 8$ to 0.445 at $r = 64$ Primus on CT-RATE, mean of five projectors \| 0.489 without compression \| r = 8: 0.461, r = 27: 0.453, r = 64: 0.445. The single difference of 0.016 is not much larger than the variation between trainings, which is 0.011 for the uncompressed projector. The evidence lies in the repetition. All 15 compressed settings stay below the uncompressed one, and on the abdominal data all 15 do so again. They share the same reference value, however, and are not 15 independent tests.
+For Primus on CT-RATE the uncompressed projector reaches 0.489 [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression]. The best compressed ones, the average and joining at $r = 8$, reach 0.473. The mean of the five falls slowly, from 0.461 at $r = 8$ to 0.445 at $r = 64$ . The single difference of 0.016 is not much larger than the variation between trainings, which is 0.011 for the uncompressed projector. The evidence lies in the repetition. All 15 compressed settings stay below the uncompressed one, and on the abdominal data all 15 do so again. They share the same reference value, however, and are not 15 independent tests.
 
-For Curia the picture differs. On CT-RATE, 4 of 15 compressed settings lie slightly above the uncompressed projector, among them the Perceiver resampler at $r = 64$ with 0.492 against 0.485 [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression]. These differences are within the variation. On the abdominal data all 15 lie below. Why the two encoders differ was not examined. Their references are not alike, however. The features of the 192 slices that Curia reads were averaged to 8 layers before any projector [Suprijadi et al. 2026, Section 2.3 Vision Encoders and Input Preprocessing, ‘2.3.2 Vision Encoders’], and the projectors compressed only within these layers. “Uncompressed” thus means 13,824 separate tokens for Primus. For Curia it means 8,192 tokens, each of them an average over 24 slices Tokens of Curia before the projector \| 8 layers × 32 × 32 = 8,192 \| 192 slices ÷ 8 layers = 24 slices for each token.
+> **Calculation.** Primus on CT-RATE, mean of five projectors: 0.489 without compression; r = 8: 0.461, r = 27: 0.453, r = 64: 0.445
+
+For Curia the picture differs. On CT-RATE, 4 of 15 compressed settings lie slightly above the uncompressed projector, among them the Perceiver resampler at $r = 64$ with 0.492 against 0.485 [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression]. These differences are within the variation. On the abdominal data all 15 lie below. Why the two encoders differ was not examined. Their references are not alike, however. The features of the 192 slices that Curia reads were averaged to 8 layers before any projector [Suprijadi et al. 2026, Section 2.3 Vision Encoders and Input Preprocessing, ‘2.3.2 Vision Encoders’], and the projectors compressed only within these layers. “Uncompressed” thus means 13,824 separate tokens for Primus. For Curia it means 8,192 tokens, each of them an average over 24 slices .
+
+> **Calculation.** Tokens of Curia before the projector: 8 layers × 32 × 32 = 8,192; 192 slices ÷ 8 layers = 24 slices for each token
 
 For the two weak encoders, compression by 8 made little difference with most projectors, and three single values lay above the uncompressed projector by 0.01 or less. The clearest exception is the single layer of queries, with which one of them, CT-FM, fell from 0.282 to 0.212 on the abdominal data. A short sequence of weak features seems to leave little to lose. The authors point in the same direction and suggest that the network has already reduced the detail [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression].
 
@@ -365,7 +410,7 @@ The projectors also fail in different ways. On CT-RATE, the average and joining 
 
 The projectors with queries change little with the factor [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression]. This agrees with §2 and §3, where an average weakens a finding in proportion to the block and a query need not. The single layer of queries, the kind that CT-CHAT uses, is stable but low, and the Perceiver resampler with several layers is better [Suprijadi et al. 2026, Section 4.2 Impact of Token Compression].
 
-Behind Primus, every compression lowered the F1. Plan for such a loss with a good 3D transformer, and use the uncompressed projector as the reference. At factors around 8 a plain average is hard to beat. At 64, start with the Perceiver resampler, and compare it with TokenPacker, which led in one of four settings.
+**To remember.** Behind Primus, every compression lowered the F1. Plan for such a loss with a good 3D transformer, and use the uncompressed projector as the reference. At factors around 8 a plain average is hard to beat. At 64, start with the Perceiver resampler, and compare it with TokenPacker, which led in one of four settings.
 
 ### Other comparisons on CT
 
@@ -375,7 +420,7 @@ Other studies are smaller, and they do not all agree.
 - **An average ahead of the uncompressed projector.** On the AMOS-MM data, averaging over the grid reached a GREEN of 0.366 [Baharoon et al. 2025, t1], the uncompressed projector 0.346, and TokenPacker 0.343. The first value is the mean over chest, abdomen, and pelvis. We infer the same for the other two, because they stand in the same table. For the average over the grid, the chest alone had 0.243 [Baharoon et al. 2025, t4], and the paper does not give the other projectors by region. These are 400 cases, mostly of abdomen and pelvis, from the validation set, which served as the test set [Baharoon et al. 2025, ¶21], with chest findings in 30.3% [Baharoon et al. 2025, ¶21], and 1,287 cases for training [Baharoon et al. 2025, ¶21]. The language model was fixed. The authors suppose that averaging over the grid preserves the spatial information better [Baharoon et al. 2025, ¶28]. This does not explain the lead over a projector that keeps every token in its place. With so little data a shorter sequence may simply be easier to learn, which is our reading.
 - **The grid matters for an average.** The authors of M3D compared averages over neighbours in the grid with averages over the plain sequence in their own model. It answered 75.0% instead of 72.9% of the questions [Bai et al. 2024, Table 7] correctly, with four possible answers for each [Bai et al. 2024, Section 5.3 Evaluation on VQA]. The scans came from many body regions, and no repeated training is reported.
 
-More tokens are not better under all conditions. With little training data or a very small language model, the additional tokens may remain unused.
+**To remember.** More tokens are not better under all conditions. With little training data or a very small language model, the additional tokens may remain unused.
 
 Projectors for photographs
 
@@ -383,7 +428,7 @@ Most projectors were developed for photographs, and there the results contradict
 
 These results should not be transferred to CT without a test. A photograph with a question usually has one large subject. A chest CT has thousands of tokens of normal tissue, and the finding may be in one of them.
 
-Results on photographs suggest candidates for a projector, and they do not decide between them for CT.
+**To remember.** Results on photographs suggest candidates for a projector, and they do not decide between them for CT.
 
 #### Limits of the comparison (research level)
 
@@ -397,7 +442,7 @@ Four points deserve attention when these results are used for a decision.
 
 **The test set.** Only two selected systems were scored on the 1,564 reports of the test set. Curia with a Perceiver resampler and $r = 32$ reached 0.495 [Suprijadi et al. 2026, Table 7], and Primus without compression 0.490 [Suprijadi et al. 2026, Table 7]. The two differ in encoder, input, projector, and language model, so this comparison does not isolate the projector.
 
-The comparison ranks projectors by how well the mentioned findings agree with the reference. It does not measure what happens to the smallest ones.
+**To remember.** The comparison ranks projectors by how well the mentioned findings agree with the reference. It does not measure what happens to the smallest ones.
 
 ## 6. How to spend a token budget
 
@@ -405,7 +450,9 @@ The comparison ranks projectors by how well the mentioned findings agree with th
 
 ### Three ways for the constructed scan
 
-**The nodule in five settings.** The table compares ways to spend tokens on the constructed scan Five ways to spend tokens \| Whole scan: tokens of 16 mm, 24³ = 13,824. At 1 mm: tokens of 8 mm, 48³ = 110,592 \| Lung crop of 192 mm at 1 mm: tokens of 8 mm, 24³ = 13,824 \| The nodule fills 22% of 8 mm, 2.8% of 16 mm, and 0.35% of 32 mm. The last column assumes that compression averages over blocks and that the nodule lies inside one block.
+**The nodule in five settings.** The table compares ways to spend tokens on the constructed scan . The last column assumes that compression averages over blocks and that the nodule lies inside one block.
+
+> **Calculation.** Five ways to spend tokens: Whole scan: tokens of 16 mm, 24³ = 13,824. At 1 mm: tokens of 8 mm, 48³ = 110,592; Lung crop of 192 mm at 1 mm: tokens of 8 mm, 24³ = 13,824; The nodule fills 22% of 8 mm, 2.8% of 16 mm, and 0.35% of 32 mm
 
 | Input            | Compression | Tokens for the language model | One of them covers | Share of the nodule |
 |:-----------------|:------------|:------------------------------|:-------------------|:--------------------|
@@ -423,27 +470,33 @@ Figure 4 shows the same settings as grids.
 
 **Figure 4.** A layer of the constructed scan with the area that one token of the language model covers, and the nodule drawn to scale. A crop makes the squares smaller, and compression makes them larger. *Try:* choose the input and the compression, and look for two settings with squares of the same size and a different number of tokens. *Simplified:* the crop is a cube of 192 mm around the nodule. It holds the larger part of one lung and not both.
 
-At a fixed number of output tokens, a smaller region makes each token more specific. A finer input alone does not.
+**To remember.** At a fixed number of output tokens, a smaller region makes each token more specific. A finer input alone does not.
 
 ### Evidence for the crop
 
-The study of §5 compared whole scans with scans that were cut to a box around the lobes of the lungs, for CT-RATE, and to the body, for the abdominal data. The number of tokens stayed the same. For Primus this means that the smaller region was enlarged to fill the input. The F1 rose in 19 of 20 combinations of encoder, projector, and data set [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion], again on the validation sets and with three trainings each. The twentieth was a tie. For lungs alone it is 9 of 10. The mean gain on CT-RATE was 0.028 for Primus and 0.009 for Curia, and on the abdominal data 0.046 [Suprijadi et al. 2026, Section 4.1 Impact of Resolution and ROI Cropping] and 0.013 Mean change of F1 by the crop \| CT-RATE: Primus 0.028, Curia 0.009 \| Merlin data: Primus 0.047 from the rounded table, 0.046 in the text of the paper, Curia 0.013. The authors suppose that Curia gains less because it already sees each slice at nearly its original resolution [Suprijadi et al. 2026, Section 4.1 Impact of Resolution and ROI Cropping].
+The study of §5 compared whole scans with scans that were cut to a box around the lobes of the lungs, for CT-RATE, and to the body, for the abdominal data. The number of tokens stayed the same. For Primus this means that the smaller region was enlarged to fill the input. The F1 rose in 19 of 20 combinations of encoder, projector, and data set [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion], again on the validation sets and with three trainings each. The twentieth was a tie. For lungs alone it is 9 of 10. The mean gain on CT-RATE was 0.028 for Primus and 0.009 for Curia, and on the abdominal data 0.046 [Suprijadi et al. 2026, Section 4.1 Impact of Resolution and ROI Cropping] and 0.013 . The authors suppose that Curia gains less because it already sees each slice at nearly its original resolution [Suprijadi et al. 2026, Section 4.1 Impact of Resolution and ROI Cropping].
+
+> **Calculation.** Mean change of F1 by the crop: CT-RATE: Primus 0.028, Curia 0.009; Merlin data: Primus 0.047 from the rounded table, 0.046 in the text of the paper, Curia 0.013
 
 For the abdominal data, the box contained the whole body [Suprijadi et al. 2026, Section 3.1 Datasets], and so the crop probably removed little more than the air and the table. Primus nevertheless gained more there than from the crop to the lungs. The gain therefore does not depend on a small organ as the target.
 
-A budget often requires fewer tokens, however. The authors compared the crop with the whole scan only at the same number of tokens, but their tables allow one more comparison, which is ours. For Primus on CT-RATE, a crop compressed by 27 gave a higher F1 than the whole scan compressed by 8, 0.453 against 0.433 on average over the five projectors, although it left only 512 tokens instead of 1,728. For Curia the order was reversed, though by only 0.01, with 0.463 for the crop compressed by 16 and 0.472 for the whole scan compressed by 4 Crop with fewer tokens against the whole scan, mean of five projectors, CT-RATE \| Primus: crop at r = 27 0.453, whole scan at r = 8 0.433 \| Curia: crop at r = 16 0.463, whole scan at r = 4 0.472. Region, spacing, and number of tokens change together in this comparison. A crop with finer spacing can thus be worth more than additional tokens, depending on the encoder.
+A budget often requires fewer tokens, however. The authors compared the crop with the whole scan only at the same number of tokens, but their tables allow one more comparison, which is ours. For Primus on CT-RATE, a crop compressed by 27 gave a higher F1 than the whole scan compressed by 8, 0.453 against 0.433 on average over the five projectors, although it left only 512 tokens instead of 1,728. For Curia the order was reversed, though by only 0.01, with 0.463 for the crop compressed by 16 and 0.472 for the whole scan compressed by 4 . Region, spacing, and number of tokens change together in this comparison. A crop with finer spacing can thus be worth more than additional tokens, depending on the encoder.
+
+> **Calculation.** Crop with fewer tokens against the whole scan, mean of five projectors, CT-RATE: Primus: crop at r = 27 0.453, whole scan at r = 8 0.433; Curia: crop at r = 16 0.463, whole scan at r = 4 0.472
 
 The crop does two things at once. It raises the resolution, and it removes tissue that could distract the model. The study does not separate them. A crop at an unchanged voxel spacing would show the second effect alone, and it would save tokens instead of refining them.
 
-With the number of tokens held equal, a crop was the most reliable improvement in this study, measured by findings that lie mostly inside the box. The gain was small for an encoder that already saw fine detail.
+**To remember.** With the number of tokens held equal, a crop was the most reliable improvement in this study, measured by findings that lie mostly inside the box. The gain was small for an encoder that already saw fine detail.
 
 ### Finer input at a fixed number of tokens
 
-The authors then passed finer features to the projector and compressed them more strongly, by a factor of 32, so that the language model still received the same number of tokens. For Primus the input was enlarged to four blocks. For Curia the input remained the same, and fewer slices were averaged before the projector [Suprijadi et al. 2026, Section 2.4 Higher-Resolution Visual Representations, ‘2.4.2 Curia-64S: Denser Axial Feat…]. On average the F1 fell by 0.012 on CT-RATE and by 0.011 on the abdominal data [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion]. The means hide a pattern. For Primus the change was −0.020 and −0.033, and for Curia −0.004 and +0.010 Mean change of F1 by finer input \| CT-RATE: Primus −0.020, Curia −0.004, mean −0.012 \| Merlin data: Primus −0.033, Curia +0.010, mean −0.011. Two of the five projectors gained, TokenPacker and the Perceiver resampler [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion], though not in every setting. On CT-RATE no projector gained with Primus. With Curia, the Perceiver resampler reached the best value of this comparison on CT-RATE, 0.498 [Suprijadi et al. 2026, Section 4.1 Impact of Resolution and ROI Cropping].
+The authors then passed finer features to the projector and compressed them more strongly, by a factor of 32, so that the language model still received the same number of tokens. For Primus the input was enlarged to four blocks. For Curia the input remained the same, and fewer slices were averaged before the projector [Suprijadi et al. 2026, Section 2.4 Higher-Resolution Visual Representations, ‘2.4.2 Curia-64S: Denser Axial Feat…]. On average the F1 fell by 0.012 on CT-RATE and by 0.011 on the abdominal data [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion]. The means hide a pattern. For Primus the change was −0.020 and −0.033, and for Curia −0.004 and +0.010 . Two of the five projectors gained, TokenPacker and the Perceiver resampler [Suprijadi et al. 2026, Section 5 Discussion, Limitations & Conclusion], though not in every setting. On CT-RATE no projector gained with Primus. With Curia, the Perceiver resampler reached the best value of this comparison on CT-RATE, 0.498 [Suprijadi et al. 2026, Section 4.1 Impact of Resolution and ROI Cropping].
+
+> **Calculation.** Mean change of F1 by finer input: CT-RATE: Primus −0.020, Curia −0.004, mean −0.012; Merlin data: Primus −0.033, Curia +0.010, mean −0.011
 
 This fits the table above. The two projectors that gained can weight the tokens inside a block. The average cannot, and for it the finer input is averaged away again. The ability to select is not sufficient, however. The single layer of queries can weight tokens too, and its F1 fell in all four settings. On the abdominal data the gain appeared for some small findings, such as cysts of the kidney and gallstones [Suprijadi et al. 2026, Section 4.1 Impact of Resolution and ROI Cropping]. The first are sacs filled with fluid, which have to be told apart from tumours, and the second are solid deposits in the gallbladder, which can block the flow of bile. In the figure that shows this, the projector was changed together with the input, so the gain cannot be assigned to one of them.
 
-At a fixed number of tokens, consider finer input only with the Perceiver resampler or TokenPacker, and test it, because even these did not gain with every encoder. With an average or with joining, it is better to keep the input.
+**To remember.** At a fixed number of tokens, consider finer input only with the Perceiver resampler or TokenPacker, and test it, because even these did not gain with every encoder. With an average or with joining, it is better to keep the input.
 
 ### The price of a crop
 
@@ -455,9 +508,11 @@ A crop is not free. Its costs are of three kinds.
 
 NV-Reason-CT avoids the outline. It finds the upper and lower ends of the lungs by simple rules [Myronenko et al. 2026, Section 3.4 Anatomy-aware cropping: chest and abdomen], because a second model would need to be integrated, computed, and validated [Myronenko et al. 2026, Section 3.4 Anatomy-aware cropping: chest and abdomen]. If the rules fail, a fallback [Myronenko et al. 2026, Section 3.4 Anatomy-aware cropping: chest and abdomen] places the box at the edge of the scan. The authors state that the rules may choose an unsuitable region [Myronenko et al. 2026, Section 6 Limitations]. The box of 384 mm is large, however, and contains most of the chest.
 
-**The crop for four findings.** A box around the lungs contains the nodule and most probably the effusion, although the outline of the lung itself leaves the fluid out. The heart lies between the lungs, so that the calcium in the coronary artery and the fluid around the heart are inside as well. A nodule in the lower part of the thyroid or a fracture at the edge of the spine might not be. A box around both lungs of an adult is larger than the cube of 192 mm in the table. If it measured 320 mm in each direction, a round value that we chose, tokens of 8 mm would number 64,000, almost five times the budget of the whole scan at 2 mm Tokens of a larger crop at 1 mm \| 320 ÷ 8 = 40, so 40³ = 64,000 \| 64,000 ÷ 13,824 = 4.6. In practice the crop therefore raises the resolution by less than the factor of two in the table.
+**The crop for four findings.** A box around the lungs contains the nodule and most probably the effusion, although the outline of the lung itself leaves the fluid out. The heart lies between the lungs, so that the calcium in the coronary artery and the fluid around the heart are inside as well. A nodule in the lower part of the thyroid or a fracture at the edge of the spine might not be. A box around both lungs of an adult is larger than the cube of 192 mm in the table. If it measured 320 mm in each direction, a round value that we chose, tokens of 8 mm would number 64,000, almost five times the budget of the whole scan at 2 mm . In practice the crop therefore raises the resolution by less than the factor of two in the table.
 
-A crop needs a program that finds the organ, a rule for scans in which it fails, and reports that are limited to what the box contains.
+> **Calculation.** Tokens of a larger crop at 1 mm: 320 ÷ 8 = 40, so 40³ = 64,000; 64,000 ÷ 13,824 = 4.6
+
+**To remember.** A crop needs a program that finds the organ, a rule for scans in which it fails, and reports that are limited to what the box contains.
 
 ### An order of decisions
 
@@ -472,7 +527,7 @@ We propose the following order. It is our own and rests mainly on one study. The
 
 CT-CHAT and NV-Reason-CT stand at the two ends of this list. CT-CHAT compresses by 54 with a single layer of queries. In the study of §5, this type stayed behind the Perceiver resampler with several layers in every setting with a transformer as the encoder. NV-Reason-CT stops at the first step. Both also changed much else, and for a new system the comparison has to be made again.
 
-Keep all tokens if you can. If not, we suggest a crop to the region of the reports first, moderate compression second, and strong compression with a projector that selects last. The best order may differ for your encoder.
+**To remember.** Keep all tokens if you can. If not, we suggest a crop to the region of the reports first, moderate compression second, and strong compression with a projector that selects last. The best order may differ for your encoder.
 
 ## 7. Summary
 
@@ -483,7 +538,7 @@ Keep all tokens if you can. If not, we suggest a crop to the region of the repor
 - **In the largest controlled comparison, no compressed projector reached the uncompressed one for a 3D transformer.** The scans were cropped, and one small language model wrote the reports. For a 2D encoder on chest CT some did, within the variation between trainings. Good and weak encoders differed by 0.15, and two good ones, with the usual input and similar compression, by 0.004 to 0.029 (§5).
 - **A crop was the most reliable gain at a fixed number of tokens, and it is not free.** It needs a program that finds the organ in every scan, and it removes everything else. Finer input helped only the Perceiver resampler and TokenPacker, and not with every encoder (§6).
 
-Before you compress, calculate what remains of the smallest finding that the reports must contain. Then compare with the uncompressed projector on the same encoder.
+**To remember.** Before you compress, calculate what remains of the smallest finding that the reports must contain. Then compare with the uncompressed projector on the same encoder.
 
 ## 8. Open questions
 
@@ -495,7 +550,7 @@ We searched the held papers for studies on projectors, compression, and pruning.
 - **Would the encoder adapt?** In the study of §5 the encoders were fixed. An encoder that is trained together with a strong compression could learn to spread the information on a small finding over the block.
 - **Do the results hold in other hospitals?** The comparisons of projectors were scored on data from the same source as the training data.
 
-The effect of compression on small findings follows from calculation and has not been measured directly. If you develop such a system, this is the first experiment to make.
+**To remember.** The effect of compression on small findings follows from calculation and has not been measured directly. If you develop such a system, this is the first experiment to make.
 
 ## 9. Check yourself
 
@@ -569,9 +624,9 @@ Table of evidence
 | Average ahead of the uncompressed projector                                          | (Baharoon et al. 2025)  | conference paper, no repeated training reported     | AMOS-MM, 400 cases, 30.3% with chest                                                                                                                                                                                                                                                                                                        |
 | Average over the grid ahead of an average over the sequence                          | (Bai et al. 2024)       | preprint, own system, no repeated training reported | questions on scans of many body regions                                                                                                                                                                                                                                                                                                     |
 
-The arguments on small findings are calculations, and the measurements concern averages over findings. Do not cite one as proof of the other.
+**To remember.** The arguments on small findings are calculations, and the measurements concern averages over findings. Do not cite one as proof of the other.
 
-One study with fixed encoders carries most of the comparison. Repeat its uncompressed reference on your own encoder before you rely on its order.
+**To remember.** One study with fixed encoders carries most of the comparison. Repeat its uncompressed reference on your own encoder before you rely on its order.
 
 ## Further reading
 

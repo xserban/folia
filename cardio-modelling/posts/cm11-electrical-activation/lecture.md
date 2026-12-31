@@ -2,24 +2,27 @@
 
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm11-electrical-activation/ · Version 0.18 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Liu and Cherry 2015, 1. Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture describes the electrical wave that starts each heartbeat. It explains how one cell responds to a stimulus, why the wave has a constant speed, where it starts, which model is sufficient for which question, and how a wave can circle. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. Lecture 1 is enough to follow this lecture. The pull of the muscle that follows the wave is the subject of Lecture 7, and the mesh and time step for the wave that of Lecture 10. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Liu and Cherry 2015, 1. Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture describes the electrical wave that starts each heartbeat. It explains how one cell responds to a stimulus, why the wave has a constant speed, where it starts, which model is sufficient for which question, and how a wave can circle. Lecture 1 is enough to follow this lecture. The pull of the muscle that follows the wave is the subject of Lecture 7, and the mesh and time step for the wave that of Lecture 10. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
-Before the heart contracts, an electrical wave runs through its muscle. It has to reach every part of the two ventricles within a fraction of a second, because the parts should pull together. The muscle alone would be slow. In the left ventricle of our adult, a wave that starts at one tip of the chamber and moves with 0.6 m/s needs at least 166 ms to reach the opposite end of the inner surface. From one tip of the full chamber to the other \| Half of a circle with the inner radius of 31.7 mm: π × 31.7 = 99.6 mm \| At 0.6 m/s, which is 0.6 mm per ms: 99.6 ÷ 0.6 = 166 ms The heart is much faster than its muscle alone could be [Liu and Cherry 2015, 1. Introduction], because a network of special fibres distributes the wave first.
+Before the heart contracts, an electrical wave runs through its muscle. It has to reach every part of the two ventricles within a fraction of a second, because the parts should pull together. The muscle alone would be slow. In the left ventricle of our adult, a wave that starts at one tip of the chamber and moves with 0.6 m/s needs at least 166 ms to reach the opposite end of the inner surface. The heart is much faster than its muscle alone could be [Liu and Cherry 2015, 1. Introduction], because a network of special fibres distributes the wave first.
+
+> **Calculation.** From one tip of the full chamber to the other: Half of a circle with the inner radius of 31.7 mm: π × 31.7 = 99.6 mm; At 0.6 m/s, which is 0.6 mm per ms: 99.6 ÷ 0.6 = 166 ms
 
 This lecture follows the wave from one cell to the whole ventricle. It asks how a cell answers a stimulus, what sets the speed of the wave, where the wave starts, which model of it is sufficient for which question, and how a wave can come back and excite the same muscle again. The result needed most often is a map of *arrival times*: the time at which the wave reaches each place. In Lecture 7 this time starts the pull of the muscle fibres.
 
-**Running example.** The left ventricle of our made-up adult holds 134 mL when it is full, as calculated in Lecture 3 §4. Its wall contains 140 mL of muscle, a value of our choice. For estimates by hand it is a sphere with an inner radius of 31.7 mm and a wall of 8.5 mm. Sphere of our adult when full \| Inner radius: (3 × 134 ÷ 4π)^(1/3) = 3.17 cm \| Outer radius with 134 + 140 = 274 mL: 4.03 cm, so the wall is 8.5 mm, with unrounded radii The electrical values are assumed for this lecture: the wave runs with 0.6 m/s along the muscle fibres and with 3 m/s in the network, and tissue that has just been excited needs 250 ms before it can carry a new wave.
+**Running example.** The left ventricle of our made-up adult holds 134 mL when it is full, as calculated in Lecture 3 §4. Its wall contains 140 mL of muscle, a value of our choice. For estimates by hand it is a sphere with an inner radius of 31.7 mm and a wall of 8.5 mm. The electrical values are assumed for this lecture: the wave runs with 0.6 m/s along the muscle fibres and with 3 m/s in the network, and tissue that has just been excited needs 250 ms before it can carry a new wave.
+
+> **Calculation.** Sphere of our adult when full: Inner radius: (3 × 134 ÷ 4π)^(1/3) = 3.17 cm; Outer radius with 134 + 140 = 274 mL: 4.03 cm, so the wall is 8.5 mm, with unrounded radii
 
 A convenient unit is used throughout: 1 m/s is 1 mm per ms.
 
 **Outline.** §1 describes one cell, with its threshold and its slow recovery. §2 connects cells and derives the speed of the front. §3 turns to the network that starts the wave. §4 goes from the full equations to a map of arrival times and asks what is lost at each step. §5 examines a wave that circles, and tests with a small model of our own when a simple rule for it holds.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-The mechanical question of the next lectures needs one result from this one: the time at which each part of the muscle starts to contract. The speed of the wave and the places where it starts decide this.
+**To remember.** The mechanical question of the next lectures needs one result from this one: the time at which each part of the muscle starts to contract. The speed of the wave and the places where it starts decide this.
 
 ## Background
 
@@ -37,7 +40,7 @@ The mechanical question of the next lectures needs one result from this one: the
 
 **Signals from outside.** The *electrocardiogram*, or ECG, records small voltages on the skin. The sharp deflection that belongs to the excitation of the ventricles is the *QRS complex*. In a hospital, a thin wire inside the heart can record where and when the wave passes. The result is an *electroanatomical map*.
 
-A wave in the heart transports a state and not a substance. Each cell passes the excitation on and supplies the energy for it anew.
+**To remember.** A wave in the heart transports a state and not a substance. Each cell passes the excitation on and supplies the energy for it anew.
 
 ## 1. One cell
 
@@ -65,7 +68,7 @@ A push to 0.09 fades. A push to 0.15 and one to 0.30 both lead to a signal that 
 
 A second push of 0.30 after 440 ms starts a signal of only 193 ms, 55% of the first (Figure 1). The voltage had returned to rest about 90 ms before, but the recovery had not. A cell that is excited at short intervals therefore answers with shorter signals. Whether it answers at all also depends on the strength of the push: 380 ms after the first one, a push of 0.30 starts a new signal, whereas one of 0.20 fades. The shorter signals become important in §5. All numbers of this paragraph and the previous one come from our own calculation with the two equations.
 
-The state of a cell is not given by its voltage alone. Two cells with the same resting voltage can answer the same push differently, because one of them was excited a short time ago.
+**To remember.** The state of a cell is not given by its voltage alone. Two cells with the same resting voltage can answer the same push differently, because one of them was excited a short time ago.
 
 ### Models with many currents
 
@@ -82,7 +85,7 @@ More detail does not mean that two models agree. One group compared two ionic mo
 
 Choice of the cell model (our summary).
 
-Choose the model of the cell by the question. If the form of the recovery decides the answer, repeat the simulation with a second model before trusting it.
+**To remember.** Choose the model of the cell by the question. If the form of the recovery decides the answer, repeat the simulation with a second model before trusting it.
 
 The recovery equation and its constants
 
@@ -96,7 +99,7 @@ For a constant voltage $v$ between 0 and 1, the bracket drives $w$ towards the p
 
 The constants are $v_\text{th} = 0.1$, $k\tau = 8$, $\varepsilon_0 = 0.01$, $\mu_1 = 0.2$, $\mu_2 = 0.3$, and $\tau = 12.9$ ms [Syomin et al. 2021, Electrophysiology and mechano-electrical feedback, ‘The list of the model parameters’]. Hence $k = 8 \div 12.9 = 0.62$ per ms. The model goes back to Aliev and Panfilov, whose paper we could not read. A later paper calls it a model of the ventricle of dogs [Herrero Martin et al. 2022, 2.1. Biophysical Models of Cardiac Electrophysiology].
 
-The constant $\tau$ sets the time scale of the whole signal. With $k\tau$ fixed, a change of $\tau$ makes the rise and the recovery faster or slower together.
+**To remember.** The constant $\tau$ sets the time scale of the whole signal. With $k\tau$ fixed, a change of $\tau$ makes the rise and the recovery faster or slower together.
 
 ## 2. A front that travels
 
@@ -124,9 +127,15 @@ The second box below derives it. Three statements can be read from the formula.
 
 ### Along and across the fibres
 
-The conductivity of the tissue says how easily a current flows through it. A comparison of eleven programs, which Lecture 10 §4 uses for the mesh, gives conductivities inside and outside the cells [Niederer et al. 2011, Table 3]. From them follow $D = 0.095$ mm²/ms along the fibres and 0.0126 mm²/ms across them. Diffusion coefficients \| Along: 0.17 × 0.62 ÷ (0.17 + 0.62) = 0.1334 S/m, divided by 140 per mm × 0.01 µF/mm² = 0.095 mm²/ms \| Across: 0.019 × 0.24 ÷ (0.019 + 0.24) = 0.0176 S/m, in the same way 0.0126 mm²/ms The rate $k$ is chosen so that the front moves with 0.6 m/s along the fibres. This requires 11.8 per ms. The same equation then gives 0.22 m/s across the fibres. Speed of the front \| Along: √(11.8 × 0.095 ÷ 2) × (1 − 2 × 0.1) = 0.60 mm/ms = 0.60 m/s \| Across: √(11.8 × 0.0126 ÷ 2) × 0.8 = 0.22 m/s \| Ratio: √(0.0953 ÷ 0.0126) = 2.75
+The conductivity of the tissue says how easily a current flows through it. A comparison of eleven programs, which Lecture 10 §4 uses for the mesh, gives conductivities inside and outside the cells [Niederer et al. 2011, Table 3]. From them follow $D = 0.095$ mm²/ms along the fibres and 0.0126 mm²/ms across them. The rate $k$ is chosen so that the front moves with 0.6 m/s along the fibres. This requires 11.8 per ms. The same equation then gives 0.22 m/s across the fibres.
 
-In our adult the wave crosses the 8.5 mm of the full wall in 39 ms, because the fibres lie parallel to the surface and the way through the wall is a way across them. Along the fibres it covers the same distance in 14 ms. Time through 8.5 mm of wall \| Across the fibres: 8.5 ÷ 0.218 = 39 ms \| The same distance along the fibres: 8.5 ÷ 0.6 = 14 ms
+> **Calculation.** Diffusion coefficients: Along: 0.17 × 0.62 ÷ (0.17 + 0.62) = 0.1334 S/m, divided by 140 per mm × 0.01 µF/mm² = 0.095 mm²/ms; Across: 0.019 × 0.24 ÷ (0.019 + 0.24) = 0.0176 S/m, in the same way 0.0126 mm²/ms
+
+> **Calculation.** Speed of the front: Along: √(11.8 × 0.095 ÷ 2) × (1 − 2 × 0.1) = 0.60 mm/ms = 0.60 m/s; Across: √(11.8 × 0.0126 ÷ 2) × 0.8 = 0.22 m/s; Ratio: √(0.0953 ÷ 0.0126) = 2.75
+
+In our adult the wave crosses the 8.5 mm of the full wall in 39 ms, because the fibres lie parallel to the surface and the way through the wall is a way across them. Along the fibres it covers the same distance in 14 ms.
+
+> **Calculation.** Time through 8.5 mm of wall: Across the fibres: 8.5 ÷ 0.218 = 39 ms; The same distance along the fibres: 8.5 ÷ 0.6 = 14 ms
 
 The front also has a thickness. In this example the voltage rises from 10 to 90% over 0.56 mm along the fibres and over only 0.20 mm across them. A simulation needs a mesh that is clearly finer than this, or its front runs with a wrong speed. The direction across the fibres is affected first.
 
@@ -147,11 +156,13 @@ Speeds from maps in patients. The patients without a scar were treated for a dis
 
 In the patients with a scar, the speed fell from 0.5 to 0.3 m/s [Aronis et al. 2020, CV slowing is proportional to LGE intensity on CMR in patients with ICM] from the quarter of the points with the least to the quarter with the most scar in the image. Muscle without a visible scar had similar speeds in both groups [Aronis et al. 2020, CV of non-fibrotic myocardium is similar between patients with ICM and controls]. The lower median of the second row therefore probably comes from the scar and not from all muscle of these patients.
 
-These values support the size of the assumed 0.6 m/s, but they do not confirm it. The method compares arrival times at the corners of triangles with a typical edge of 10.6 mm [Aronis et al. 2020, Patient Characteristics]. At the median speed the wave needs only 16 ms for this distance, so that small errors in the times change the result noticeably. Time between two corners of a triangle \| 10.6 mm ÷ 0.65 mm/ms = 16 ms \| An error of 2 ms in one of the two times is 12% of it The direction of the fibres was not separated, and beneath the inner surface lies the fast network of §3, which can raise the apparent speed. A value of 2 m/s in this table is therefore no proof that muscle conducts so fast.
+These values support the size of the assumed 0.6 m/s, but they do not confirm it. The method compares arrival times at the corners of triangles with a typical edge of 10.6 mm [Aronis et al. 2020, Patient Characteristics]. At the median speed the wave needs only 16 ms for this distance, so that small errors in the times change the result noticeably. The direction of the fibres was not separated, and beneath the inner surface lies the fast network of §3, which can raise the apparent speed. A value of 2 m/s in this table is therefore no proof that muscle conducts so fast.
+
+> **Calculation.** Time between two corners of a triangle: 10.6 mm ÷ 0.65 mm/ms = 16 ms; An error of 2 ms in one of the two times is 12% of it
 
 Models are no independent confirmation either. In the ionic model built on human data, the wave runs with 0.45 m/s at one beat per second and with 0.70 m/s after a rest [O’Hara et al. 2011, ¶42]. But its fast current was adjusted with the help of the speed [O’Hara et al. 2011, ¶42]. The authors find the higher value consistent with measurements in human hearts without heart failure [O’Hara et al. 2011, ¶42], which we could not read. The speed is thus partly an input of this model.
 
-A conduction speed belongs to a direction, to a state of the tissue, and to a method of measurement. If a simulation reports a realistic speed, ask whether the conductivity or a channel was adjusted to reach it.
+**To remember.** A conduction speed belongs to a direction, to a state of the tissue, and to a method of measurement. If a simulation reports a realistic speed, ask whether the conductivity or a channel was adjusted to reach it.
 
 Two ways to reach the measured speed, and why the figures use the wrong one
 
@@ -169,7 +180,7 @@ In tissue, the front is thin. A thesis gives a size in the order of millimetres 
 
 The figures of this lecture include the recovery and use the second row. The speed and the recovery of the wave are then those of the model of §1 with a speed of 0.6 m/s. Its front is about twenty times wider than in the third row, which matters near a small stimulus and wherever the front is strongly curved.
 
-The right speed can be reached with a wrong front. A model with a front that is too wide is suitable for arrival times only where the front is nearly straight. It is unsuitable near a small stimulus, where it delays the wave (most of the 17 ms in Figure 2), and at a narrow gap in a scar.
+**To remember.** The right speed can be reached with a wrong front. A model with a front that is too wide is suitable for arrival times only where the front is nearly straight. It is unsuitable near a small stimulus, where it delays the wave (most of the 17 ms in Figure 2), and at a narrow gap in a scar.
 
 Derivation of the speed
 
@@ -183,7 +194,7 @@ This must hold for every $U$. The terms with $U$ give $2Db^2 = k$, that is $b = 
 
 The form of the front is $U = 1/(1 + e^{b z})$. It rises from 10 to 90% over the length $2\ln 9 / b = 4.4\sqrt{2D/k}$. A direction with a smaller $D$ thus has a slower and also a thinner front.
 
-Speed and thickness both grow with $\sqrt D$, and they react in opposite ways to the rate $k$.
+**To remember.** Speed and thickness both grow with $\sqrt D$, and they react in opposite ways to the rate $k$.
 
 ## 3. Where the wave starts
 
@@ -195,9 +206,13 @@ In a normal beat the wave enters the ventricles at one place only. The *atrioven
 
 The network passes the wave to the muscle at its ends, called *junctions*. From each junction a wave spreads into the wall, and neighbouring waves meet and merge. The activation thus runs mainly from the inner to the outer surface.
 
-In our adult, the network needs 33 ms to carry the wave from one tip of the chamber to the other at an assumed 3 m/s. The way through the wall takes 39 ms. If the junctions lie close together, the whole ventricle is active after about 72 ms. Activation with the network \| Over the inner surface: 99.6 mm ÷ 3 mm/ms = 33 ms \| Through the wall, across the fibres: 39 ms \| Together 72 ms Without the network, the same muscle needs at least 166 ms, even if the wave could run along fibres all the way.
+In our adult, the network needs 33 ms to carry the wave from one tip of the chamber to the other at an assumed 3 m/s. The way through the wall takes 39 ms. If the junctions lie close together, the whole ventricle is active after about 72 ms. Without the network, the same muscle needs at least 166 ms, even if the wave could run along fibres all the way.
 
-The estimate leaves out the delay at the junctions and the winding course of the fibres. It also shows which value matters. At 1.5 to 4 m/s the way over the inner surface takes 66 to 25 ms. Over the inner surface at the two ends of the range \| 99.6 ÷ 1.5 = 66 ms and 99.6 ÷ 4 = 25 ms The 39 ms through the wall come from the muscle and remain the same.
+> **Calculation.** Activation with the network: Over the inner surface: 99.6 mm ÷ 3 mm/ms = 33 ms; Through the wall, across the fibres: 39 ms; Together 72 ms
+
+The estimate leaves out the delay at the junctions and the winding course of the fibres. It also shows which value matters. At 1.5 to 4 m/s the way over the inner surface takes 66 to 25 ms. The 39 ms through the wall come from the muscle and remain the same.
+
+> **Calculation.** Over the inner surface at the two ends of the range: 99.6 ÷ 1.5 = 66 ms and 99.6 ÷ 4 = 25 ms
 
 For comparison, one study constructed a single simulated case with a last activation at 161 ms [Naghavi et al. 2026, Application case: CRT patient simulation], to represent a heart in which the left branch of the network is blocked. The heart shape and the values differ from ours, so that this supports only the size of our number.
 
@@ -216,13 +231,13 @@ For the normal direction of the wave, the fine connections of an invented networ
 
 In the same simulation, the fine connections also changed how long a circling wave lasted (box below). Such waves are the subject of §5.
 
-For arrival times in a normal beat, the places and times at which the wave enters the muscle matter more than the fine branches. If the wave runs backwards into the network or circles, the branches become part of the path and may no longer be invented freely.
+**To remember.** For arrival times in a normal beat, the places and times at which the wave enters the muscle matter more than the fine branches. If the wave runs backwards into the network or circles, the branches become part of the path and may no longer be invented freely.
 
 The network and circling waves in one simulated heart
 
 Whether a circling wave could be started by a single early stimulus hardly depended on the fine connections [Bayer et al. 2025, Results]. How long such a wave lasted did depend on them. After a start by a series of fast stimuli, the wave lasted for all 20 s that were observed with the connections [Bayer et al. 2025, Arrhythmia maintenance], less than 9 s without them, and less than 4 s without any network [Bayer et al. 2025, Arrhythmia maintenance]. The authors had made the network prone to such waves on purpose [Bayer et al. 2025, Limitations]. The result is one simulated heart, and it says nothing about a treatment.
 
-Whether a circling wave starts and how long it lasts are two questions. In this simulation the fine connections mattered for the second and hardly for the first.
+**To remember.** Whether a circling wave starts and how long it lasts are two questions. In this simulation the fine connections mattered for the second and hardly for the first.
 
 ## 4. From two voltages to arrival times
 
@@ -230,7 +245,9 @@ Whether a circling wave starts and how long it lasts are two questions. In this 
 
 ### Three models of the same wave
 
-**Two voltages.** The tissue is described as two spaces that both fill the whole volume [Sali 2016, thesis, Section 2.1 The Monodomain Model], the inside of all cells and the outside. Each has its own voltage and its own conductivities along and across the fibres. Current that leaves one space through the membranes enters the other. In a normal beat it runs forward inside the cells and returns outside them. A current from an electrode or an electric shock is different, because it enters the outside space only. This description with two spaces is the bidomain model. Its second equation contains no rate of change and has to be solved for the whole tissue at each time step. One estimate for a heartbeat is a million core-seconds [Pezzuto et al. 2017, 1. Introduction], or 280 core-hours, hours of work of one processor core Computing time of one heartbeat \| 1,000,000 core-seconds ÷ 3,600 = 278 core-hours.
+**Two voltages.** The tissue is described as two spaces that both fill the whole volume [Sali 2016, thesis, Section 2.1 The Monodomain Model], the inside of all cells and the outside. Each has its own voltage and its own conductivities along and across the fibres. Current that leaves one space through the membranes enters the other. In a normal beat it runs forward inside the cells and returns outside them. A current from an electrode or an electric shock is different, because it enters the outside space only. This description with two spaces is the bidomain model. Its second equation contains no rate of change and has to be solved for the whole tissue at each time step. One estimate for a heartbeat is a million core-seconds [Pezzuto et al. 2017, 1. Introduction], or 280 core-hours, hours of work of one processor core .
+
+> **Calculation.** Computing time of one heartbeat: 1,000,000 core-seconds ÷ 3,600 = 278 core-hours
 
 **One voltage.** If the voltage outside always follows the voltage across the membrane in a fixed proportion, only the latter remains. The result is the monodomain model, the equation of §2 with the recovery of §1:
 
@@ -250,7 +267,9 @@ With fibres, $\vartheta$ depends on the direction of the front (first box below)
 
 ### From two voltages to one
 
-The step is exact under two conditions. The conductivities inside and outside have the same ratio of along to across [Pezzuto et al. 2017, 2.1. Reference model], and no current is applied outside the cells or leaves the tissue at its edges. The first condition is not fulfilled in heart muscle. In the test case of §2 the ratio is 8.9 inside and 2.6 outside. Ratio along to across \| Inside: 0.17 ÷ 0.019 = 8.9 \| Outside: 0.62 ÷ 0.24 = 2.6
+The step is exact under two conditions. The conductivities inside and outside have the same ratio of along to across [Pezzuto et al. 2017, 2.1. Reference model], and no current is applied outside the cells or leaves the tissue at its edges. The first condition is not fulfilled in heart muscle. In the test case of §2 the ratio is 8.9 inside and 2.6 outside.
+
+> **Calculation.** Ratio along to across: Inside: 0.17 ÷ 0.019 = 8.9; Outside: 0.62 ÷ 0.24 = 2.6
 
 The step is nevertheless a good approximation. The monodomain model is described as a very good approximation even then [Pezzuto et al. 2017, 2.1. Reference model]. For a straight front in uniform tissue we can check this. The speed is right along and across the fibres. In between it is too low, with the conductivities of the test case by 2.2% at most, for a front that moves at 65° to the fibres (our calculation). With other conductivities the error can be larger. It reaches 11% in a constructed example with 0.2 S/m along and 0.02 S/m across the fibres inside, and 0.2 S/m in all directions outside.
 
@@ -266,7 +285,9 @@ $$
 t_a = \sqrt{\Big(\frac{18.5}{0.61}\Big)^2 + \Big(\frac{5.5}{0.22}\Big)^2 + \Big(\frac{1.5}{0.22}\Big)^2}\ \text{ms} = 40\ \text{ms} .
 $$
 
-Three of the eleven programs were also run on a finer mesh of 0.05 mm, and they point to a value between 42.5 and 43 ms [Niederer et al. 2011, (a). Converging simulations]. The simple calculation is 6 to 7% early. Arrival at the far corner \| Remaining distances: 20 − 1.5, 7 − 1.5, and 3 − 1.5 mm. Speeds: 19.61 × √(0.1334 ÷ 140) = 0.605 and 19.61 × √(0.0176 ÷ 140) = 0.220 mm/ms \| √((18.5 ÷ 0.605)² + (5.5 ÷ 0.220)² + (1.5 ÷ 0.220)²) = 40 ms \| Against 42.5 and 43 ms: 6 and 7% early It leaves out the start of the wave and the curvature of its front, and its constant was found with another model of the cell.
+Three of the eleven programs were also run on a finer mesh of 0.05 mm, and they point to a value between 42.5 and 43 ms [Niederer et al. 2011, (a). Converging simulations]. The simple calculation is 6 to 7% early. It leaves out the start of the wave and the curvature of its front, and its constant was found with another model of the cell.
+
+> **Calculation.** Arrival at the far corner: Remaining distances: 20 − 1.5, 7 − 1.5, and 3 − 1.5 mm. Speeds: 19.61 × √(0.1334 ÷ 140) = 0.605 and 19.61 × √(0.0176 ÷ 140) = 0.220 mm/ms; √((18.5 ÷ 0.605)² + (5.5 ÷ 0.220)² + (1.5 ÷ 0.220)²) = 40 ms; Against 42.5 and 43 ms: 6 and 7% early
 
 The group that proposed this constant compared both models in more detail, with its own method. In a slab of tissue, the arrival times differed by less than 2 ms at 95% of the points [Pezzuto et al. 2017, 3.2. Comparison to bidomain with a tissue slab]. The other comparison concerns the hearts of six patients [Pezzuto et al. 2017, 3.3. Comparison to bidomain with patient-tailored anatomy]. All of them were ill and candidates for a pacemaker treatment that makes the ventricles contract together [Pezzuto et al. 2017, 3.3. Comparison to bidomain with patient-tailored anatomy], and in all six models the left branch of the network was assumed to be blocked [Pezzuto et al. 2017, 3.3. Comparison to bidomain with patient-tailored anatomy]. The difference was below 10 ms at 90% of the points [Pezzuto et al. 2017, 3.3. Comparison to bidomain with patient-tailored anatomy], on average. In one of the six hearts, the mesh of 1 mm reproduced a thin bundle of muscle poorly, so that the activation ended earlier than in the monodomain model [Pezzuto et al. 2017, 3.3. Comparison to bidomain with patient-tailored anatomy]. The authors attribute most of the difference between the two models to numerical errors [Pezzuto et al. 2017, 4.2. Sources of differences between models] in both calculations, and they add that the causes are hard to separate [Pezzuto et al. 2017, 4.2. Sources of differences between models].
 
@@ -276,7 +297,7 @@ These are comparisons of a model with a model. For one of the six patients the s
 
 This does not show that the models predict the activation of a patient to within 11 or 14 ms. The conductivities of each patient had been adjusted to the measured ECG and to the recorded sequence of activation [Pezzuto et al. 2017, 3.3. Comparison to bidomain with patient-tailored anatomy]. The adjustment was made with the monodomain model [Pezzuto et al. 2017, 3.3. Comparison to bidomain with patient-tailored anatomy], which may explain a part of its smaller difference. The eikonal model has two further values that had to be adjusted, the start times and the constant of the speed. The start times were shifted to imitate the delay in the monodomain model [Pezzuto et al. 2017, 3.3. Comparison to bidomain with patient-tailored anatomy]. In the slab of tissue the constant came from the monodomain model as well. To what it was adjusted for the patients is not stated. The two numbers describe how well adjusted models reproduce a map, in one patient and not in a healthy heart. One adjusted case does not show which of the two models is closer to a map in general.
 
-Before a difference between a model and a measured map is read as an error of prediction, ask whether the map was used to adjust the model. A test needs a second map, for example one with the heart stimulated at another place.
+**To remember.** Before a difference between a model and a measured map is read as an error of prediction, ask whether the map was used to adjust the model. A test needs a second map, for example one with the heart stimulated at another place.
 
 ### What arrival times leave out
 
@@ -292,7 +313,7 @@ The eikonal model gives no form of the front [Sali 2016, thesis, Section 4.1 The
 
 Choice of the tissue model (our summary of the sources in this section).
 
-Choose the simplest model that contains the reason for the event in question. For the time at which a healthy heart contracts, arrival times are enough. As soon as the wave can meet tissue that has not recovered, the voltage and the recovery are needed.
+**To remember.** Choose the simplest model that contains the reason for the event in question. For the time at which a healthy heart contracts, arrival times are enough. As soon as the wave can meet tissue that has not recovered, the voltage and the recovery are needed.
 
 The equations of the reduction
 
@@ -318,17 +339,19 @@ This is the rule for two resistors in series. The current flows forward in one s
 
 **One warning about $\chi$.** The test case uses 140 per mm, and the study with the constant $\alpha$ 100 per mm [Pezzuto et al. 2017, 3.2. Comparison to bidomain with a tissue slab]. Conductivity and $\chi$ belong together, because only their ratio determines the speed. A value of $\chi$ from one paper must not be combined with the conductivities of another without a new check of the speed.
 
-Each step removes a quantity and adds a condition: first the voltage outside, then the voltage itself.
+**To remember.** Each step removes a quantity and adds a condition: first the voltage outside, then the voltage itself.
 
 Curved fronts
 
 At a front that bulges forward, each excited cell has to supply more resting neighbours than at a straight one. The front is slower there. For a front with the radius $\varrho$ the speed falls by about $D/\varrho$ in a flat sheet and by $2D/\varrho$ for a sphere, if $D$ is the same in all directions and the front is thin compared with $\varrho$. This is standard knowledge, for which we cite no source.
 
-The length $D/\vartheta$ measures the effect. With the conductivities of the test case it is 0.16 mm, much smaller than most distances in the heart. In Figure 2 it is 3.0 mm, because the diffusion coefficient was raised. Length that measures the effect of curvature \| Conductivities of the block: 0.095 ÷ 0.6 = 0.16 mm \| Raised for the figures: 1.81 ÷ 0.6 = 3.0 mm The point that lies 60 mm along the fibres is reached there after 104 ms, against 87 ms in the eikonal model. Most of this delay comes from the curvature near the start, and in tissue it would be much smaller.
+The length $D/\vartheta$ measures the effect. With the conductivities of the test case it is 0.16 mm, much smaller than most distances in the heart. In Figure 2 it is 3.0 mm, because the diffusion coefficient was raised. The point that lies 60 mm along the fibres is reached there after 104 ms, against 87 ms in the eikonal model. Most of this delay comes from the curvature near the start, and in tissue it would be much smaller.
+
+> **Calculation.** Length that measures the effect of curvature: Conductivities of the block: 0.095 ÷ 0.6 = 0.16 mm; Raised for the figures: 1.81 ÷ 0.6 = 3.0 mm
 
 If the radius falls to about $D/\vartheta$, the speed falls to zero. A stimulated region that is too small therefore starts no wave.
 
-Curvature matters at the start of a wave, at the exit of a narrow channel, and around the tip of a turning wave. Elsewhere in a large heart it can usually be left out.
+**To remember.** Curvature matters at the start of a wave, at the exit of a narrow channel, and around the tip of a turning wave. Elsewhere in a large heart it can usually be left out.
 
 ## 5. A wave that circles
 
@@ -346,7 +369,11 @@ $$
 
 The product $\vartheta T_r$ is the length of the tissue behind the front that has not yet recovered. It is often called the *wavelength*. It is not the wavelength of the pressure pulse in Lecture 1 §5.
 
-In our adult this length is 0.6 m/s × 250 ms = 150 mm along the fibres and 54 mm across them. Length of tissue that is still recovering \| Along the fibres: 0.6 mm/ms × 250 ms = 150 mm \| Across: 0.218 × 250 = 54 mm, with the unrounded speed The way around the inner surface of the full chamber is 199 mm. Around the inner surface of the full chamber \| 2 × 3.14 × 31.7 mm = 199 mm Even for a wave that follows the fibres all the way, where the recovering piece is longest, this path would be long enough by the rule. A normal beat nevertheless does not circle, because the network starts the wave in many places at once and no direction is blocked. The length of the path is only one of the two conditions.
+In our adult this length is 0.6 m/s × 250 ms = 150 mm along the fibres and 54 mm across them. The way around the inner surface of the full chamber is 199 mm. Even for a wave that follows the fibres all the way, where the recovering piece is longest, this path would be long enough by the rule. A normal beat nevertheless does not circle, because the network starts the wave in many places at once and no direction is blocked. The length of the path is only one of the two conditions.
+
+> **Calculation.** Length of tissue that is still recovering: Along the fibres: 0.6 mm/ms × 250 ms = 150 mm; Across: 0.218 × 250 = 54 mm, with the unrounded speed
+
+> **Calculation.** Around the inner surface of the full chamber: 2 × 3.14 × 31.7 mm = 199 mm
 
 The rule also shows why slow conduction favours circling waves. A lower speed shortens $\vartheta T_r$, so that the wave fits on a shorter path. If a path consists of two parts with different speeds, the times add up, and the condition becomes $L_1/\vartheta_1 + L_2/\vartheta_2 > T_r$. The lecture “Electrical activation and arrhythmia” of the series on physics-informed learning applies this to a channel in a scar.
 
@@ -354,7 +381,9 @@ The rule also shows why slow conduction favours circling waves. A lower speed sh
 
 We test the rule with the two equations of §1 on a closed ring. The diffusion coefficient is raised so that a single wave moves with 0.6 m/s (first box of §2).
 
-First, speed and recovery were calculated on a straight strip and without a ring. The front moves with 0.591 m/s on the mesh used. A second strong stimulus sends a wave along the strip if it comes at least 387 ms after the first. Because the tissue was at rest before the first stimulus, we call this value the recovery time after a rest. By the rule, the shortest ring has 229 mm. Shortest ring by the rule \| 0.591 mm/ms × 387 ms = 229 mm A single wave was then started in one direction on rings of different length.
+First, speed and recovery were calculated on a straight strip and without a ring. The front moves with 0.591 m/s on the mesh used. A second strong stimulus sends a wave along the strip if it comes at least 387 ms after the first. Because the tissue was at rest before the first stimulus, we call this value the recovery time after a rest. By the rule, the shortest ring has 229 mm. A single wave was then started in one direction on rings of different length.
+
+> **Calculation.** Shortest ring by the rule: 0.591 mm/ms × 387 ms = 229 mm
 
 | Test                                                            | Shortest ring in the simulation       | Prediction by the rule, with the recovery time after a rest |
 |:----------------------------------------------------------------|:--------------------------------------|:------------------------------------------------------------|
@@ -365,17 +394,21 @@ First, speed and recovery were calculated on a straight strip and without a ring
 
 Our simulations with one simple model of the cell. The ratios of the lengths do not depend on the assumed speed, if everything is scaled with it (last box).
 
-**The rule holds for the start.** The first row agrees almost exactly, but this is partly chance. The simulation excites 20 mm of the ring at once. If it excites 10 to 40 mm, the shortest ring has 219 to 256 mm, so the rule is right to about 12% in this range. With 60 mm the shortest ring has 277 mm, 21% more than the rule asks for. With the slow strip, the rule asks for about 4 mm too much. Rule with a slow strip \| 30 mm at 0.148 mm/ms: 203 ms. The rest needs 387 − 203 = 184 ms \| At 0.591 mm/ms this is 109 mm, so the ring has 139 mm
+**The rule holds for the start.** The first row agrees almost exactly, but this is partly chance. The simulation excites 20 mm of the ring at once. If it excites 10 to 40 mm, the shortest ring has 219 to 256 mm, so the rule is right to about 12% in this range. With 60 mm the shortest ring has 277 mm, 21% more than the rule asks for. With the slow strip, the rule asks for about 4 mm too much.
+
+> **Calculation.** Rule with a slow strip: 30 mm at 0.148 mm/ms: 203 ms. The rest needs 387 − 203 = 184 ms; At 0.591 mm/ms this is 109 mm, so the ring has 139 mm
 
 **The recovery time has to belong to the rhythm.** If the tissue was excited eight times at intervals of 600 or 400 ms before the new wave is started, the shortest ring has only 186 or 158 mm. On the strip, the recovery time falls to 314 or 270 ms after such a series. With these values the rule gives 186 or 160 mm and holds again, whereas the 387 ms after a rest would ask for 229 mm.
 
-**With the recovery time after a rest, the rule fails for a wave that is already circling.** We let a wave circle on a ring of 240 mm and then removed 10 mm of the ring at a time. The wave survived down to 130 mm, 57% of the length that a new wave needs. One turn then took about 270 ms, clearly less than the 387 ms of the measured recovery. Shortened ring against the rule \| 130 ÷ 230 = 0.57 \| One turn: 130 mm ÷ 0.48 mm/ms = 271 ms, against 387 ms The reason was visible in Figure 1. A cell that is excited at short intervals gives shorter signals and recovers earlier. At the same time the front runs into tissue that is only partly recovered, and its speed fell from 0.59 to 0.48 m/s. Both changes shorten the product $\vartheta T_r$.
+**With the recovery time after a rest, the rule fails for a wave that is already circling.** We let a wave circle on a ring of 240 mm and then removed 10 mm of the ring at a time. The wave survived down to 130 mm, 57% of the length that a new wave needs. One turn then took about 270 ms, clearly less than the 387 ms of the measured recovery. The reason was visible in Figure 1. A cell that is excited at short intervals gives shorter signals and recovers earlier. At the same time the front runs into tissue that is only partly recovered, and its speed fell from 0.59 to 0.48 m/s. Both changes shorten the product $\vartheta T_r$.
+
+> **Calculation.** Shortened ring against the rule: 130 ÷ 230 = 0.57; One turn: 130 mm ÷ 0.48 mm/ms = 271 ms, against 387 ms
 
 **Figure 3.** **In our model, a wave started in tissue at rest needs a ring of 230 mm, but a wave that is already circling survives on much shorter rings.** Left: the voltage along the ring, cut open and laid flat, with time running downwards. A wave that keeps circling draws slanted bands without end. Right: the ring at the time of the magenta line. *Try:* shorten the ring to 220 mm, where the new wave ends. Then choose the wave that was circling before, and shorten the ring until this one ends as well. The picture covers 1.5 seconds, and at 120 mm the wave ends shortly after them. *Simplified:* uniform tissue, one simple model of the cell, a new wave that is always started by exciting 20 mm, and a front that is much wider than in the heart.
 
 **In a sheet no path is given.** We stimulated a square sheet at its left edge and, 400 ms later, a quarter of it once more. The second wave could not enter the part that had not yet recovered. It broke, and its free end curled into a *spiral wave*. This wave turned around its own end for the 4 seconds of the simulation, with one turn in about 335 ms. There was no scar and no hole, and the time of one turn was shorter than the recovery time after a rest. The rule for the ring cannot be applied, because the wave itself chooses the path. In a sheet that was too small, the wave ended (last box).
 
-Path length against speed times recovery time is a rule for starting a wave on a given path in uniform tissue. Use it with the recovery time at the rate at which the tissue was excited before. A value measured after a rest does not exclude a circling wave. In our model, a path that was too short by this value still carried a wave after a fast rhythm, and also one that circled already.
+**To remember.** Path length against speed times recovery time is a rule for starting a wave on a given path in uniform tissue. Use it with the recovery time at the rate at which the tissue was excited before. A value measured after a rest does not exclude a circling wave. In our model, a path that was too short by this value still carried a wave after a fast rhythm, and also one that circled already.
 
 ### What other simulations and patients show
 
@@ -391,7 +424,7 @@ A model of a patient’s circling wave should therefore be checked in three resp
 2.  Its result remains when the model of the cell or the time step is changed. §1 gave an example in which it did not.
 3.  The path is known in all three dimensions.
 
-A simulation in which a wave circles shows that this is possible with the chosen tissue and cells. A simulation in which none circles does not show the opposite. It depends on the stimuli that were tried and on the state from which they started.
+**To remember.** A simulation in which a wave circles shows that this is possible with the chosen tissue and cells. A simulation in which none circles does not show the opposite. It depends on the stimuli that were tried and on the state from which they started.
 
 How the ring was calculated
 
@@ -407,7 +440,7 @@ The ring has cells of 1 mm, a time step of 0.1 ms, and the constants of §1 with
 
 The numbers belong to this model of the cell. Another one shortens its recovery by a different amount at a fast rate, and the second limit shifts accordingly.
 
-The size of the gap between the two limits, 230 and 130 mm, belongs to our model. That there is a gap follows from the shorter recovery and the slower front at a fast rate.
+**To remember.** The size of the gap between the two limits, 230 and 130 mm, belongs to our model. That there is a gap follows from the shorter recovery and the slower front at a fast rate.
 
 ## 6. Summary
 
@@ -510,9 +543,9 @@ The table lists the main published results on which the lecture rests, with the 
 | Up to 90% of runs in the middle state                                                                  | Alonso et al. 2016                                      | simulation, simple cell                          | thin slab                                                 |
 | Numbers for our adult, the single cell, the straight front, the block by hand, the ring, and the sheet | ours                                                    | calculation                                      | made-up adult and simple models                           |
 
-Three of these rows contain maps recorded in the hearts of living people. All of these people were patients.
+**To remember.** Three of these rows contain maps recorded in the hearts of living people. All of these people were patients.
 
-Models of the electrical wave were often compared with other models and seldom with a map that had not been used before. Read an agreement in milliseconds together with the answer to the question which data were used to reach it.
+**To remember.** Models of the electrical wave were often compared with other models and seldom with a map that had not been used before. Read an agreement in milliseconds together with the answer to the question which data were used to reach it.
 
 ## Further reading
 

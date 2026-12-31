@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f6-4-agentic-rl/ · Version 0.26 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Jin et al. 2025 (Search-R1), Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a model learns to work with tools over many steps. It follows one small repair of a program from the first message to the update, describes how tasks and their tests are made and examined, what isolation has to prevent, and what a task costs. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (opens all details). Closed boxes hold formulas and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 6.0 (template and loss mask), 6.3 (groups, advantage, and reward hacking), and 1.1 §1 (operations).*
+Text in square brackets, such as [Jin et al. 2025 (Search-R1), Table 4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a model learns to work with tools over many steps. It follows one small repair of a program from the first message to the update, describes how tasks and their tests are made and examined, what isolation has to prevent, and what a task costs. The lecture builds on 6.0 (template and loss mask), 6.3 (groups, advantage, and reward hacking), and 1.1 §1 (operations).*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ The training principle remains the same. Several attempts are made at each task,
 
 **Outline.** The background explains the terms with a calculator as the only tool. §1 follows one attempt from the first message to the update. §2 describes how tasks are made, §3 how their tests are examined, and §4 how the environment is isolated. §5 returns to the reward and asks which step deserves it. §6 calculates the cost, and §7 considers several agents that share a task. §8 explains how published results can be read. A summary, open questions, exercises, and the limits of the evidence follow (§9 to §12).
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running examples.
-
-Learning from attempts with tools uses the update of Lecture 6.3. What is new is the environment, its isolation, and the division of one reward among many steps.
+**To remember.** Learning from attempts with tools uses the update of Lecture 6.3. What is new is the environment, its isolation, and the division of one reward among many steps.
 
 ## Background: agents, turns, and environments
 
@@ -38,7 +37,7 @@ assistant:  It is 84.
 
 **State and context.** The state is what the files contain now. The *context* is everything that the model has read and written so far. Two attempts can reach the same state on different paths, with different contexts. The distinction becomes important in §5.
 
-An attempt is a conversation between the model and an environment. The state is what the tools have changed, and the context is what the model has seen.
+**To remember.** An attempt is a conversation between the model and an environment. The state is what the tools have changed, and the context is what the model has seen.
 
 ## 1. One task from start to reward
 
@@ -67,7 +66,7 @@ In turn 1 the model makes a mistake: it writes the expected number into the prog
 
 Two properties of this sequence do not occur in a single answer. The model could not know the message “expected 15, got 84” in advance, since it depends on the state of the files. And turn 3 is sensible only because of this message. The model thus learns to act on information that it obtains by its own actions.
 
-In an attempt with tools, what the model writes and what it reads alternate, and each turn depends on the outputs before it.
+**To remember.** In an attempt with tools, what the model writes and what it reads alternate, and each turn depends on the outputs before it.
 
 ### The tokens that count
 
@@ -75,11 +74,15 @@ For the training program the attempt is one sequence. The loss mask of Lecture 6
 
 **Figure 1.** The first attempt as a sequence of tokens. Filled tokens were written by the model and count in the loss: 43 of 105. The outputs of the tools, the task, and the markers of the roles are context. *Try:* select the attempt that submits after its first change, and predict its reward. *Simplified:* one word, name, number, sign, or line end is one token.
 
-The first message of the model consists of twelve words, numbers, and signs, and an end token. The four messages have 13, 4, 22, and 4 tokens, 43 of 105 in total, or 41%.Tokens of the attempt \| Written by the model: 13 + 4 + 22 + 4 = 43 \| All tokens, with the task, the outputs of the tools, and the markers: 105 \| 43 ÷ 105 = 41% The message “expected 15, got 84” is read, and turn 3 depends on it, but the model is not trained to produce it.
+The first message of the model consists of twelve words, numbers, and signs, and an end token. The four messages have 13, 4, 22, and 4 tokens, 43 of 105 in total, or 41%. The message “expected 15, got 84” is read, and turn 3 depends on it, but the model is not trained to produce it.
 
-What would happen without the mask? The update raises the probability of the tokens in a successful attempt. If the outputs of the tools counted, the model would also be trained to *predict* what a tool will say, and in failed attempts to avoid it. These tokens were not its decision. In the experiment of Search-R1, in which a model of 2025 answers questions with a search engine, the share of exact answers averaged over seven sets was 0.431 with the mask and 0.343 without it [Jin et al. 2025 (Search-R1), Table 4] for a model of 7 billion parameters. This is a decrease of 20%.Effect of the mask in Search-R1 \| 7B model: (0.431 − 0.343) ÷ 0.431 = 20% lower \| 3B model: (0.303 − 0.262) ÷ 0.303 = 14% lower With 3 billion parameters it was 14%. We know of no such experiment on a large model.
+> **Calculation.** Tokens of the attempt: Written by the model: 13 + 4 + 22 + 4 = 43; All tokens, with the task, the outputs of the tools, and the markers: 105; 43 ÷ 105 = 41%
 
-Only tokens that the model wrote count in the loss. The outputs of tools are read, and they are never a target.
+What would happen without the mask? The update raises the probability of the tokens in a successful attempt. If the outputs of the tools counted, the model would also be trained to *predict* what a tool will say, and in failed attempts to avoid it. These tokens were not its decision. In the experiment of Search-R1, in which a model of 2025 answers questions with a search engine, the share of exact answers averaged over seven sets was 0.431 with the mask and 0.343 without it [Jin et al. 2025 (Search-R1), Table 4] for a model of 7 billion parameters. This is a decrease of 20%. With 3 billion parameters it was 14%. We know of no such experiment on a large model.
+
+> **Calculation.** Effect of the mask in Search-R1: 7B model: (0.431 − 0.343) ÷ 0.431 = 20% lower; 3B model: (0.303 − 0.262) ÷ 0.303 = 14% lower
+
+**To remember.** Only tokens that the model wrote count in the loss. The outputs of tools are read, and they are never a target.
 
 ### The reward and the group
 
@@ -96,11 +99,13 @@ Four attempts are made at the task. The second changes only the documentation, a
 | 3       | write w \* h, submit                      |      1 |      +0.5 | all its tokens             |
 | 4       | write 84, submit                          |      0 |      −0.5 | all its tokens             |
 
-The mean reward is 0.5, so the advantages are +0.5 and −0.5.Advantages in the group of four \| Mean reward: (1 + 0 + 1 + 0) ÷ 4 = 0.5 \| Successful attempt: 1 − 0.5 = +0.5 \| Failed attempt: 0 − 0.5 = −0.5 In attempt 1 the wrong change of turn 1 receives +0.5, exactly as the correction in turn 3 does. In attempt 4 the same wrong change receives −0.5.
+The mean reward is 0.5, so the advantages are +0.5 and −0.5. In attempt 1 the wrong change of turn 1 receives +0.5, exactly as the correction in turn 3 does. In attempt 4 the same wrong change receives −0.5.
+
+> **Calculation.** Advantages in the group of four: Mean reward: (1 + 0 + 1 + 0) ÷ 4 = 0.5; Successful attempt: 1 − 0.5 = +0.5; Failed attempt: 0 − 0.5 = −0.5
 
 This is the main weakness of a reward at the end. Over many attempts the errors average out, provided that “write 84” leads to success less often than the direct repair does. In this group it succeeds in one of two cases, and the direct repair in its only one. But the more turns an attempt has, the more accidental steps share its reward. §5 describes how the share can be corrected.
 
-In the simplest method every turn of an attempt receives the same advantage. Wrong turns in a successful attempt are reinforced, and good turns in a failed one are discouraged.
+**To remember.** In the simplest method every turn of an attempt receives the same advantage. Wrong turns in a successful attempt are reinforced, and good turns in a failed one are discouraged.
 
 ### Agent programs from outside
 
@@ -114,9 +119,9 @@ An attempt is one sequence only as long as every request contains the whole conv
 
 The attempt is then a tree. The common beginning is the trunk, and each rewriting starts a branch. There are two ways to train on it. INTELLECT-4 made each branch a sequence of its own [Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Domains’] in the data for its supervised stage. This is simple, but the common beginning is processed once for every branch. MiniMax merges all branches into one prefix tree [MiniMax 2026, Forge V2.0, Tree-MSA], in which each token may attend only to its own ancestors. On one benchmark with many turns, the company reports training steps up to 1.77 times as fast [MiniMax 2026, Forge V2.0, Tree-MSA] late in the run, against a version that already merged common beginnings.
 
-Record the tokens at the moment when the model writes them, and compare each request with the previous one. If the beginning has changed, a new branch starts.
+**To remember.** Record the tokens at the moment when the model writes them, and compare each request with the previous one. If the beginning has changed, a new branch starts.
 
-If an outside program runs the agent, record tokens where the model is called, and decide by rule which calls are trained on.
+**To remember.** If an outside program runs the agent, record tokens where the model is called, and decide by rule which calls are trained on.
 
 ## 2. Making tasks
 
@@ -132,7 +137,7 @@ For a real project the second component is the difficult one. A program from a p
 
 The test program usually runs two kinds of tests. A fail-to-pass test fails at the start and has to pass at the end. It shows that the error has been repaired. The *pass-to-pass* tests succeed at the start and have to succeed at the end, which shows that nothing else was broken. DeepSeek accepts an environment only if the reference solution makes at least one failing test pass and no passing test fail [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘Code Agent’].
 
-An environment is ready when its starting state runs, its test fails on this state, and its test passes on a known solution.
+**To remember.** An environment is ready when its starting state runs, its test fails on this state, and its test passes on a known solution.
 
 ### Four sources of programming tasks
 
@@ -145,13 +150,15 @@ Public projects contain millions of recorded repairs, but few of them can be exe
 | Recorded changes, with descriptions and missing tests written by a model | R2E-Gym, 8,135 tasks            | no description by a person needed         | descriptions and some tests are generated and have to be examined |
 | Recorded repairs without execution                                       | SWE-RL, 273,000 starting points | no installation at all                    | the reward measures similarity to one solution                    |
 
-**Planted errors.** SWE-smith reverses the usual order: first the installation, then the tasks [Yang et al. 2025 (SWE-smith), Section 2 SWE-smith: Software Task Generation at Scale]. A model changes a function of a working project, and the existing tests decide whether the change is an error. Only changes that make a passing test fail [Yang et al. 2025 (SWE-smith), Section 2.1 Collection] are kept. Our small example could have been made in this way, by replacing the sign of multiplication. All errors of one version of a project share an image, so a task needs about 6 MB of storage, against 2.5 GB in SWE-Gym.Storage for each task \| SWE-Gym: 6 TB ÷ 2,438 = 2.5 GB \| SWE-smith: 295 GB ÷ 50,137 = 5.9 MB
+**Planted errors.** SWE-smith reverses the usual order: first the installation, then the tasks [Yang et al. 2025 (SWE-smith), Section 2 SWE-smith: Software Task Generation at Scale]. A model changes a function of a working project, and the existing tests decide whether the change is an error. Only changes that make a passing test fail [Yang et al. 2025 (SWE-smith), Section 2.1 Collection] are kept. Our small example could have been made in this way, by replacing the sign of multiplication. All errors of one version of a project share an image, so a task needs about 6 MB of storage, against 2.5 GB in SWE-Gym.
+
+> **Calculation.** Storage for each task: SWE-Gym: 6 TB ÷ 2,438 = 2.5 GB; SWE-smith: 295 GB ÷ 50,137 = 5.9 MB
 
 **Similarity as a reward.** SWE-RL avoids execution. Its reward is the similarity of the proposed change to the recorded one [Wei et al. 2025 (SWE-RL), Section 2.1 Reward modeling], measured on the text. This is inexpensive, but it rewards something else. A correct repair written differently receives a low reward, and a wrong one that resembles the original a high one. In our example, `w + h` differs from the correct `w * h` by one sign.
 
 **Agents as builders.** Models can also perform the installation. In 2025, DeepSeek reported tens of thousands of environments built by an agent [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘Code Agent’].
 
-The more a source is automated, the more its tests have to be examined. The number of tasks says nothing about whether their rewards are right.
+**To remember.** The more a source is automated, the more its tests have to be examined. The number of tasks says nothing about whether their rewards are right.
 
 ### Tasks outside programming
 
@@ -165,9 +172,9 @@ Tools played by a model, and faults added on purpose
 
 **Faults on purpose.** Real tools fail, answer late, or return incomplete data. Meituan added such faults to the environments of its LongCat model, beginning with mild ones [Meituan LongCat Team 2026 (Flash-Thinking-2601), Section 3.3 RL Training Strategy, ‘Robust RL’]. On a test with faults, the score rose from 13.3 to 20.5 [Meituan LongCat Team 2026 (Flash-Thinking-2601), Table 1] compared with training without them, and on the same test without faults it changed little, from 28.6 to 29.3 [Meituan LongCat Team 2026 (Flash-Thinking-2601), Table 1]. The faulty tests were made with the team’s own program, so they may resemble the training.
 
-A simulated tool widens the range of tasks, and a real one shows whether the behaviour holds. Faults belong in the training if the agent will meet them in service.
+**To remember.** A simulated tool widens the range of tasks, and a real one shows whether the behaviour holds. Faults belong in the training if the agent will meet them in service.
 
-Prefer tasks that are hard to solve and easy to check. If only a judge can assess the result, examine the judge as carefully as the tasks.
+**To remember.** Prefer tasks that are hard to solve and easy to check. If only a judge can assess the result, examine the judge as carefully as the tasks.
 
 ### Difficulty
 
@@ -177,7 +184,7 @@ Developers measure it by trying. For INTELLECT-4, a reference model made eight a
 
 As the model improves, tasks move from hard to easy, and groups without a signal become more frequent. The developers of INTELLECT-4 removed solved easy tasks late in the run [Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Difficulty calibration’].
 
-A task teaches something only if the attempts of its group end differently. Measure the success rate before the run, and again during it.
+**To remember.** A task teaches something only if the attempts of its group end differently. Measure the success rate before the run, and again during it.
 
 ## 3. Testing the tests
 
@@ -195,13 +202,15 @@ Consider three versions of the test program for the repair of `area`:
 | calls it with three pairs of numbers                | reward 1       | reward 0                | to repair the function                     |
 | also requires that a new function `multiply` exists | reward 0       | reward 0                | nothing, all attempts fail                 |
 
-The first test is too weak. With it, attempt 4 would have received a reward of 1. The mean of the group would be 0.75, and attempts 1, 3, and 4 would each have the advantage +0.25.The group with the weak test \| Mean reward: (1 + 0 + 1 + 1) ÷ 4 = 0.75 \| Attempts 1, 3, and 4: 1 − 0.75 = +0.25 \| Attempt 2: 0 − 0.75 = −0.75 The program that returns 84 would be reinforced as strongly as the correct repair. The third test is too strict, since it demands something that the task does not mention.
+The first test is too weak. With it, attempt 4 would have received a reward of 1. The mean of the group would be 0.75, and attempts 1, 3, and 4 would each have the advantage +0.25. The program that returns 84 would be reinforced as strongly as the correct repair. The third test is too strict, since it demands something that the task does not mention.
+
+> **Calculation.** The group with the weak test: Mean reward: (1 + 0 + 1 + 1) ÷ 4 = 0.75; Attempts 1, 3, and 4: 1 − 0.75 = +0.25; Attempt 2: 0 − 0.75 = −0.75
 
 Both errors occur in carefully made collections. SWE-bench Verified is a set of 500 programming tasks that experts had reviewed in 2024. In 2026, OpenAI, which had organised the review, examined 138 of its tasks on which one of its models often failed. 59.4% of them had serious faults in the tests or the description [Why we no longer evaluate SWE-bench Verified, Too narrow and too wide tests]. In 35.5%, the tests required details of the implementation and rejected many correct solutions [Why we no longer evaluate SWE-bench Verified, Too narrow and too wide tests]. This sample was chosen for its difficulty, so the share does not hold for the whole set.
 
 A preprint of the same year measured the opposite error. A model received the tests and the beginning of the reference solution, and was asked to write wrong solutions that pass. For 57.8% of 49 tasks of the same set [Rajan 2026, Introduction] it found one that passes and behaves differently from the reference. For 21.8%, the difference concerned a case that the task describes [Rajan 2026, Table 1]. Without the reference solution, the same model succeeded for 32.0% [Rajan 2026, Table 1], and a weaker model with it for 22.4%. How weak a test appears thus depends on who examines it, and with what help. The 49 tasks come from only two projects. In the data on which an open programming agent had been trained, 873 rewarded attempts were examined whose change was not identical to the reference. Of these, 19.4% gave a different result on a case that the task describes [Rajan 2026, Abstract]. A review by a model classified 6.9% as wrong, since a different result can also be acceptable.
 
-A strict test wastes attempts, and a weak one teaches a wrong solution. The second error is harder to notice, because the reward curve rises.
+**To remember.** A strict test wastes attempts, and a weak one teaches a wrong solution. The second error is harder to notice, because the reward curve rises.
 
 ### Finding the errors
 
@@ -217,7 +226,7 @@ The report on INTELLECT-4 names four of them. For the third it states only the r
 
 **Repairing a test needs the same care.** In the preprint above, 61.9% of the additional tests written by a model failed on the correct solution [Rajan 2026, Abstract]. A new test therefore passes through the same list.
 
-Execute every test on solutions known to be right, wrong, and deceptive before it is used as a reward.
+**To remember.** Execute every test on solutions known to be right, wrong, and deceptive before it is used as a reward.
 
 ### Answers within reach
 
@@ -225,7 +234,7 @@ A test can be right and still be passed without work, if the solution is somewhe
 
 The remedy is to remove what the task does not need, and to keep the test out of the agent’s sandbox. For its tasks at the command line, INTELLECT-4 runs hidden tests in a separate container, or with higher rights than the agent’s program has [Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘3.2.4 Terminal Tasks’]. In the small example, the agent should see the test with 3 and 5, which helps it to work, and not the test program that decides about the reward.
 
-List everything that the agent can read, and ask of each item whether it contains the solution or the test.
+**To remember.** List everything that the agent can read, and ask of each item whether it contains the solution or the test.
 
 ### Watching during training
 
@@ -235,7 +244,7 @@ This fault makes the reward rise, so developers examine the attempts themselves.
 
 Even a small rate matters, because a successful reward hack receives a positive advantage whenever another attempt of its group fails, and then becomes more frequent. Practical signs are a task whose success rate rises suddenly, successful attempts that are much shorter than the others, and changes in files that the task does not concern.
 
-Read a sample of the *rewarded* attempts throughout the run. An attempt that is successful and unusually short deserves attention first.
+**To remember.** Read a sample of the *rewarded* attempts throughout the run. An attempt that is successful and unusually short deserves attention first.
 
 ## 4. Isolation
 
@@ -255,7 +264,7 @@ Five kinds of damage have to be distinguished, because different measures preven
 
 The first three are questions of security. The last two spoil the model without damaging any machine, and are noticed later.
 
-Isolation protects in both directions: the world from the agent, and the reward from influence by the agent.
+**To remember.** Isolation protects in both directions: the world from the agent, and the reward from influence by the agent.
 
 ### Three boundaries
 
@@ -277,15 +286,19 @@ MicroVMs can fail too. In OpenAI’s own tests, agents that were asked to find g
 
 How tens of thousands of sandboxes are started and kept
 
-**Density.** Most sandboxes wait for the model most of the time. In DeepSeek’s system DSec, about 90% of them use no more than 5% of the processor capacity they requested [Huang et al. 2026j, Section 4.3 Sparse Utilization and High-Density Execution]. Many can therefore share one machine, at least 3,200 containers or 800 microVMs [Huang et al. 2026j, Section 4.3 Sparse Utilization and High-Density Execution] in this system. One unit of nearly 160 machines with 30,000 cores and 250 TB of memory [Huang et al. 2026j, Section 2.4 Deployment Scale] held up to 380,000 sandboxes [Huang et al. 2026j, Section 2.4 Deployment Scale], or 0.08 cores and 0.66 GB for each.Resources behind each DSec sandbox at the peak \| 30,000 cores ÷ 380,000 = 0.08 cores \| 250 TB ÷ 380,000 = 0.66 GB of memory The limit is then often memory, since a waiting sandbox keeps what it has loaded.
+**Density.** Most sandboxes wait for the model most of the time. In DeepSeek’s system DSec, about 90% of them use no more than 5% of the processor capacity they requested [Huang et al. 2026j, Section 4.3 Sparse Utilization and High-Density Execution]. Many can therefore share one machine, at least 3,200 containers or 800 microVMs [Huang et al. 2026j, Section 4.3 Sparse Utilization and High-Density Execution] in this system. One unit of nearly 160 machines with 30,000 cores and 250 TB of memory [Huang et al. 2026j, Section 2.4 Deployment Scale] held up to 380,000 sandboxes [Huang et al. 2026j, Section 2.4 Deployment Scale], or 0.08 cores and 0.66 GB for each. The limit is then often memory, since a waiting sandbox keeps what it has loaded.
+
+> **Calculation.** Resources behind each DSec sandbox at the peak: 30,000 cores ÷ 380,000 = 0.08 cores; 250 TB ÷ 380,000 = 0.66 GB of memory
 
 **Start.** An image of several gigabytes would take minutes to copy, although a sandbox reads only 4.2% to 13.3% of it [Huang et al. 2026j, Section 4.4 Large Image Working Sets and Low Fanout]. The remainder is loaded when it is requested. In addition, a started machine can be stored as a *snapshot* and restored for each attempt. In INTELLECT-4’s run, 95% of the starts used a snapshot [Intellect et al. 2026, Section 2.3 CPU Infrastructure (Prime Sandboxes), ‘Fast starts at scale’].
 
-**Overhead for each action.** In long attempts the start matters less than the delay of every action. One second at the start adds 278 machine-hours to a million attempts, while 0.1 seconds for each of 150 actions adds about 4,200.Overhead over a million attempts of 150 actions \| One second at the start: 1,000,000 s = 278 hours \| 0.1 s for each action: 15,000,000 s = 4,167 hours The comparison follows an example in a preprint [Graviet et al. 2026, Table 1].
+**Overhead for each action.** In long attempts the start matters less than the delay of every action. One second at the start adds 278 machine-hours to a million attempts, while 0.1 seconds for each of 150 actions adds about 4,200. The comparison follows an example in a preprint [Graviet et al. 2026, Table 1].
 
-The number of sandboxes on a machine is often limited by memory before it is limited by processors. For long attempts, measure the delay of each action and not only the start.
+> **Calculation.** Overhead over a million attempts of 150 actions: One second at the start: 1,000,000 s = 278 hours; 0.1 s for each action: 15,000,000 s = 4,167 hours
 
-A container relies on the kernel of the host. A microVM has its own kernel, so an error of the agent or an escape from the container stays inside the virtual machine at first.
+**To remember.** The number of sandboxes on a machine is often limited by memory before it is limited by processors. For long attempts, measure the delay of each action and not only the start.
+
+**To remember.** A container relies on the kernel of the host. A microVM has its own kernel, so an error of the agent or an escape from the container stays inside the virtual machine at first.
 
 ### Network, credentials, and monitoring
 
@@ -312,7 +325,7 @@ From these reports we derive five rules:
 
 A blocked attempt raises a further question: should it count as a failure in training? A penalty teaches the model to avoid the action, but possibly also to avoid being noticed. Thinking Machines ends the attempt and removes its whole group from training [Taming Reward Seeking in Inkling 2 Small and Mini, Implementing control measures], so that nothing is learned about the monitor.
 
-Close the network by default, keep credentials outside, enforce the limits where the agent cannot reach them, and assume that each layer can fail.
+**To remember.** Close the network by default, keep credentials outside, enforce the limits where the agent cannot reach them, and assume that each layer can fail.
 
 ### When the environment fails
 
@@ -322,7 +335,7 @@ Developers have solved this differently. INTELLECT-4 leaves such attempts withou
 
 Limits of time and memory belong to the task as well. In attempt 1, a limit of three turns would have turned the successful repair into a failure. A tight limit on memory can stop a correct program that needs a little more for a moment. Many simultaneous failures at the same minute point to the infrastructure, whereas failures spread over time and concentrated on one task point to the task or the model.
 
-Decide before the run which failures count against the agent, record the cause of each, and observe their share. If it rises, stop trusting the reward curve.
+**To remember.** Decide before the run which failures count against the agent, record the cause of each, and observe their share. If it rises, stop trusting the reward curve.
 
 ## 5. Credit over many turns
 
@@ -336,9 +349,13 @@ The four attempts contain more information than their rewards. Attempts 1 and 4 
 
 Each turn is first given a *return*: the final reward, reduced by a factor of 0.95 for every turn that still follows. An early turn thus receives a little less than a late one, and a short way to success a little more than a long one. The advantage of a turn at a state is its return minus the mean return of all turns taken from this state.
 
-All four attempts begin at the state “as given”. Their returns are 0.86, 0, 0.95, and 0, with a mean of 0.45. The immediate repair therefore receives +0.50, and the wrong change of attempt 1, which was corrected later, +0.41.Four turns at the state “as given” \| Returns: 0.95³ = 0.86, 0, 0.95, and 0 \| Mean: 0.45 \| “Write w \* h”: 0.95 − 0.45 = +0.50 \| “Write 84”, corrected later: 0.86 − 0.45 = +0.41 \| The two others: 0 − 0.45 = −0.45
+All four attempts begin at the state “as given”. Their returns are 0.86, 0, 0.95, and 0, with a mean of 0.45. The immediate repair therefore receives +0.50, and the wrong change of attempt 1, which was corrected later, +0.41.
 
-At the state “returns 84”, three turns can be compared: run the tests (return 0.90), write `w * h` (0.95), and submit (0). The mean is 0.62, so the two sensible steps receive +0.28 and +0.33, and the submission −0.62.Three turns at the state “returns 84” \| Returns: run the tests 0.95² = 0.90, write w \* h 0.95, submit 0 \| Mean: 0.62 \| Run the tests: 0.90 − 0.62 = +0.28 \| Write w \* h: 0.95 − 0.62 = +0.33 \| Submit: 0 − 0.62 = −0.62
+> **Calculation.** Four turns at the state “as given”: Returns: 0.95³ = 0.86, 0, 0.95, and 0; Mean: 0.45; “Write w \* h”: 0.95 − 0.45 = +0.50; “Write 84”, corrected later: 0.86 − 0.45 = +0.41; The two others: 0 − 0.45 = −0.45
+
+At the state “returns 84”, three turns can be compared: run the tests (return 0.90), write `w * h` (0.95), and submit (0). The mean is 0.62, so the two sensible steps receive +0.28 and +0.33, and the submission −0.62.
+
+> **Calculation.** Three turns at the state “returns 84”: Returns: run the tests 0.95² = 0.90, write w \* h 0.95, submit 0; Mean: 0.62; Run the tests: 0.90 − 0.62 = +0.28; Write w \* h: 0.95 − 0.62 = +0.33; Submit: 0 − 0.62 = −0.62
 
 The two comparisons are added. Figure 2 shows the sum for each turn: submitting the program that returns 84 receives −1.12 and becomes the most discouraged step of the group. Turns whose results at a state are all equal, such as the submissions of the correct program, keep the advantage of the whole attempt.
 
@@ -351,7 +368,9 @@ The two comparisons are added. Figure 2 shows the sum for each turn: submitting 
 
 The method judges what followed a turn, relative to the other turns at the same state. It does not judge whether the turn caused the success, and values from different states do not show which turn was better.
 
-The mistake becomes visible only in the average over attempts. “Write 84” occurs twice, with +0.91 and −0.95, on average −0.02. The immediate repair has +1.00. With one share for each attempt, the averages are 0 and +0.5.Averages over the group \| “Write 84”: (0.91 − 0.95) ÷ 2 = −0.02 \| “Write w \* h” at the state “as given”: +1.00 \| With one share for each attempt: (0.5 − 0.5) ÷ 2 = 0, and +0.50 The comparison thus increases the contrast between actions that start from the same state, but in a single attempt it can still reward a mistake.
+The mistake becomes visible only in the average over attempts. “Write 84” occurs twice, with +0.91 and −0.95, on average −0.02. The immediate repair has +1.00. With one share for each attempt, the averages are 0 and +0.5. The comparison thus increases the contrast between actions that start from the same state, but in a single attempt it can still reward a mistake.
+
+> **Calculation.** Averages over the group: “Write 84”: (0.91 − 0.95) ÷ 2 = −0.02; “Write w \* h” at the state “as given”: +1.00; With one share for each attempt: (0.5 − 0.5) ÷ 2 = 0, and +0.50
 
 In the authors’ experiments the method increased the success rate. On ALFWorld, a simulated household in text, it reached 90.2% [Feng et al. 2025 (GiGPO), Table 1] against 77.6% with GRPO [Feng et al. 2025 (GiGPO), Table 1] for a model of 7 billion parameters, over three runs. Such worlds have few places, and states return often. In a real project, we expect almost every change to create a state that no other attempt has seen. Then the comparison is empty, and the method is the same as GRPO [Feng et al. 2025 (GiGPO), Section 6 Conclusions and Limitations]. How often states return in programming tasks is not reported in the papers read here.
 
@@ -365,9 +384,9 @@ $$
 
 Every token that the model wrote in turn $j$ receives $A_{i,j}$ in place of the advantage of the attempt. The first bracket compares attempts, the second turns at the same state, and $\omega$ is the weight of the second. The authors use $\omega = 1$ [Feng et al. 2025 (GiGPO), Section 5.1 Experiment Setup] and also describe a version in which both brackets are divided by their standard deviations. If a state occurs once, the second bracket is zero.
 
-Both parts have the same form, a result minus the mean of comparable results. They differ in what counts as comparable.
+**To remember.** Both parts have the same form, a result minus the mean of comparable results. They differ in what counts as comparable.
 
-A comparison at the same state judges what followed a step, and not the step itself. It helps on average over many attempts, can reward a mistake in a single one, and gives nothing where every state is new.
+**To remember.** A comparison at the same state judges what followed a step, and not the step itself. It helps on average over many attempts, can reward a mistake in a single one, and gives nothing where every state is new.
 
 ### Other ways to correct the credit
 
@@ -381,9 +400,9 @@ A warning sign from small games: the attempts of a group become alike
 
 RAGEN (2025) trained a model of 0.5 billion parameters on small games of several turns and observed how training collapsed. In the game Frozen Lake, the spread of the rewards within a group fell sharply at step 40, while the mean reward collapsed only at step 90 [Wang et al. 2025 (RAGEN), Section 4.1 Multi-turn Agent RL Training Introduces New Instability Pattern]. At step 40 the results were close to their optimum, so the attempts were probably alike because nearly all succeeded. This run used a learned estimate in place of the group mean (see above), and the authors do not derive the collapse from the small spread. With the group mean of §1, the consequence would be direct: if all attempts of a group end alike, the advantages are zero. In another game, Sokoban, both fell together, so the warning does not always come early. Whether long programming tasks behave in this way is not shown.
 
-Plot the share of groups with mixed results beside the mean reward. When it approaches zero, training continues to cost and no longer teaches.
+**To remember.** Plot the share of groups with mixed results beside the mean reward. When it approaches zero, training continues to cost and no longer teaches.
 
-Mark errors that a rule can recognise, and count turns as well as tokens. A penalty for effort must never make a quick failure better than an attempt that works.
+**To remember.** Mark errors that a rule can recognise, and count turns as well as tokens. A penalty for effort must never make a quick failure better than an attempt that works.
 
 ## 6. The cost of a task
 
@@ -393,17 +412,23 @@ We calculate one group of the large example. We found no developer that has publ
 
 ### Tokens
 
-The 70B model makes eight attempts at one programming task. We assume 50 turns for each attempt, 4,000 tokens for the task and the descriptions of the tools, 300 tokens written by the model in each turn, and 1,000 tokens returned by the tools. At the end the context contains 69,000 tokens, of which the model has written 15,000, or 22%.Tokens of one attempt \| Written by the model: 50 × 300 = 15,000 \| Outputs of the tools: 50 × 1,000 = 50,000 \| With the task: 4,000 + 15,000 + 50,000 = 69,000 \| Share of the model: 15,000 ÷ 69,000 = 22%
+The 70B model makes eight attempts at one programming task. We assume 50 turns for each attempt, 4,000 tokens for the task and the descriptions of the tools, 300 tokens written by the model in each turn, and 1,000 tokens returned by the tools. At the end the context contains 69,000 tokens, of which the model has written 15,000, or 22%.
 
-In each turn, the model needs the whole conversation so far. If it read everything again each time, the 50 turns would process 1.8 million tokens in place of 69,000, 26 times as many.The same attempt without a cache \| Turn 1 reads 4,000 tokens, turn 2 reads 5,300, turn 50 reads 67,700 \| All turns: 50 × 4,000 + 1,300 × (0 + 1 + … + 49) = 1,792,500 \| With the 15,000 written tokens: 1,807,500 \| 1,807,500 ÷ 69,000 = 26 \| Time to read them for eight attempts, at 40% of the peak: about 120 minutes The KV cache prevents this. It keeps the intermediate results of the earlier tokens, so that only the new ones are computed (see Lecture 7.1).
+> **Calculation.** Tokens of one attempt: Written by the model: 50 × 300 = 15,000; Outputs of the tools: 50 × 1,000 = 50,000; With the task: 4,000 + 15,000 + 50,000 = 69,000; Share of the model: 15,000 ÷ 69,000 = 22%
+
+In each turn, the model needs the whole conversation so far. If it read everything again each time, the 50 turns would process 1.8 million tokens in place of 69,000, 26 times as many. The KV cache prevents this. It keeps the intermediate results of the earlier tokens, so that only the new ones are computed (see Lecture 7.1).
+
+> **Calculation.** The same attempt without a cache: Turn 1 reads 4,000 tokens, turn 2 reads 5,300, turn 50 reads 67,700; All turns: 50 × 4,000 + 1,300 × (0 + 1 + … + 49) = 1,792,500; With the 15,000 written tokens: 1,807,500; 1,807,500 ÷ 69,000 = 26; Time to read them for eight attempts, at 40% of the peak: about 120 minutes
 
 The saving depends on three conditions. The next request has to begin with exactly the same tokens, it has to reach the machine that holds the cache, and the cache has to survive while the tool works. A scaffold that changes one early line, such as a clock in the system message, invalidates everything after it. The same change also creates a branch in the training data (§1).
 
-Agents mostly read. Keep the beginning of the conversation unchanged from turn to turn, or the reading grows with the square of the number of turns.
+**To remember.** Agents mostly read. Keep the beginning of the conversation unchanged from turn to turn, or the reading grows with the square of the number of turns.
 
 ### Time and machines
 
-**Time of an attempt.** One sequence is written at an assumed 30 tokens per second, so 300 tokens take 10 seconds. The tool is assumed to need 5 seconds. A turn then takes 15 seconds, and an attempt 12.5 minutes. The eight attempts occupy sandboxes for 100 minutes in total, of which two thirds are spent waiting for the model.Sandboxes of the group \| One turn: 300 ÷ 30 + 5 = 15 s \| One attempt: 50 × 15 s = 12.5 minutes \| Eight attempts: 100 minutes \| Waiting for the model: 10 ÷ 15 = 67%
+**Time of an attempt.** One sequence is written at an assumed 30 tokens per second, so 300 tokens take 10 seconds. The tool is assumed to need 5 seconds. A turn then takes 15 seconds, and an attempt 12.5 minutes. The eight attempts occupy sandboxes for 100 minutes in total, of which two thirds are spent waiting for the model.
+
+> **Calculation.** Sandboxes of the group: One turn: 300 ÷ 30 + 5 = 15 s; One attempt: 50 × 15 s = 12.5 minutes; Eight attempts: 100 minutes; Waiting for the model: 10 ÷ 15 = 67%
 
 **Time of the accelerators.** We assume 40% of the peak rate of an H100 for training and for reading, and a writing rate of 100 tokens per second for each accelerator, over all sequences that it serves together. Each attempt is trained on once, and every request finds its cache.
 
@@ -414,17 +439,23 @@ Agents mostly read. Keep the beginning of the conversation unchanged from turn t
 | Training on the attempt                       |                  69,000 |                    16 minutes |
 | Together                                      |                         |                    40 minutes |
 
-Training processes the complete sequence, including the tokens that do not count in the loss, since the model needs them as context. It requires six operations for each parameter and token (see Lecture 1.1 §1) and a factor of 1.65 for attention at this length (see Lecture 6.0 §6).Accelerator time of the group \| Attention: 1 + 69,000 ÷ 106,800 = 1.65 \| Training: 8 × 6 × 70 billion × 69,000 × 1.65 = 3.8 × 10¹⁷ operations \| At 40% of 989 × 10¹² per second: 16 minutes \| Reading: 8 × 2 × 70 billion × 54,000 × 1.65, at the same rate: 4 minutes \| Writing: 8 × 15,000 ÷ 100 per second: 20 minutes \| Together: 40 minutes
+Training processes the complete sequence, including the tokens that do not count in the loss, since the model needs them as context. It requires six operations for each parameter and token (see Lecture 1.1 §1) and a factor of 1.65 for attention at this length (see Lecture 6.0 §6).
 
-**The writing rate** is limited by memory. Each attempt keeps its cache while it writes and while it waits for a tool. With 327,680 bytes for each token (see Lecture 1.1 §2), this is about 12 GB on average. Eight accelerators with 640 GB hold the weights (140 GB) and about 41 such caches, of which two thirds write at any time. This gives about 100 tokens per second for each accelerator.Writing rate of eight H100s \| Average context: (4,000 + 69,000) ÷ 2 = 36,500 tokens \| Its cache: 36,500 × 327,680 bytes = 12 GB \| Memory for caches: 640 − 140 = 500 GB, or 41 attempts \| Two thirds of them write: 27 × 30 ÷ 8 = 101 tokens per second for each With smaller caches a rate of 300 may be possible, and the total would fall to 27 minutes.
+> **Calculation.** Accelerator time of the group: Attention: 1 + 69,000 ÷ 106,800 = 1.65; Training: 8 × 6 × 70 billion × 69,000 × 1.65 = 3.8 × 10¹⁷ operations; At 40% of 989 × 10¹² per second: 16 minutes; Reading: 8 × 2 × 70 billion × 54,000 × 1.65, at the same rate: 4 minutes; Writing: 8 × 15,000 ÷ 100 per second: 20 minutes; Together: 40 minutes
+
+**The writing rate** is limited by memory. Each attempt keeps its cache while it writes and while it waits for a tool. With 327,680 bytes for each token (see Lecture 1.1 §2), this is about 12 GB on average. Eight accelerators with 640 GB hold the weights (140 GB) and about 41 such caches, of which two thirds write at any time. This gives about 100 tokens per second for each accelerator. With smaller caches a rate of 300 may be possible, and the total would fall to 27 minutes.
+
+> **Calculation.** Writing rate of eight H100s: Average context: (4,000 + 69,000) ÷ 2 = 36,500 tokens; Its cache: 36,500 × 327,680 bytes = 12 GB; Memory for caches: 640 − 140 = 500 GB, or 41 attempts; Two thirds of them write: 27 × 30 ÷ 8 = 101 tokens per second for each
 
 **The cache** is the assumption with the largest effect. If no request found its cache, reading would take about 120 minutes in place of 4, and the total would exceed 150. The 40 minutes are an estimate and not a lower bound, since we assume 40% of the peak and not the peak itself. Failed requests, repeated attempts, and pauses are not included.
 
-**Machines beside the accelerators.** If 1,000 accelerators work on such groups without interruption, 25 groups are finished every minute, and about 2,500 sandboxes are in use at any time. With two reserved processor cores for each, these are 5,000 cores.Sandboxes for 1,000 accelerators \| Groups finished in a minute: 1,000 ÷ 40 = 25 \| Sandboxes in use: 25 × 100 minutes = about 2,500 \| With 2 reserved cores each: about 5,000 cores In practice many sandboxes share a core, since they mostly wait.
+**Machines beside the accelerators.** If 1,000 accelerators work on such groups without interruption, 25 groups are finished every minute, and about 2,500 sandboxes are in use at any time. With two reserved processor cores for each, these are 5,000 cores. In practice many sandboxes share a core, since they mostly wait.
+
+> **Calculation.** Sandboxes for 1,000 accelerators: Groups finished in a minute: 1,000 ÷ 40 = 25; Sandboxes in use: 25 × 100 minutes = about 2,500; With 2 reserved cores each: about 5,000 cores
 
 Slow tools have two effects. The attempt takes longer, and more attempts must be in progress at once to keep the accelerators occupied. A longer attempt also ends when the model has already changed. The importance ratio (see Lecture 6.3 §2) corrects for this within limits: it compares the probability of each token under the present model with that at the time of writing. Lecture 6.5 treats the consequences for the whole system.
 
-Estimate three quantities separately: accelerator time, which depends on tokens, the duration of an attempt, which depends on turns, and the number of sandboxes, which depends on both.
+**To remember.** Estimate three quantities separately: accelerator time, which depends on tokens, the duration of an attempt, which depends on turns, and the number of sandboxes, which depends on both.
 
 ### Published runs
 
@@ -437,11 +468,19 @@ Estimate three quantities separately: accelerator time, which depends on tokens,
 
 The programming tasks of Mistral Large 4 and of Microsoft are the closest to our example. In Microsoft’s measurement, a turn takes about 22 seconds, including all waiting (RL infrastructure at Microsoft AI). We assumed 15.
 
-INTELLECT-4 used 0.6 trillion tokens for 5 million attempts, 9.5 days on 456 accelerators [Intellect et al. 2026, Section 3.4 Reinforcement Learning], which gives 75 accelerator-seconds for each attempt.One attempt in INTELLECT-4 \| 456 GPUs × 9.5 days × 24 h = 104,000 GPU-hours \| ÷ 5 million attempts = 75 GPU-seconds \| 0.6 trillion ÷ 5 million = 120,000 tokens Our example needs seven times as long for each token.Time for each token \| Our example: 40.3 minutes ÷ (8 × 69,000) = 4.4 ms \| INTELLECT-4: 74.9 s ÷ 120,000 = 0.62 ms \| Ratio: 7 \| Parameters used: 70 ÷ 13 = 5.4 The following explanation is our own. INTELLECT-4 is a mixture of experts, which computes with 13 of its 284 billion parameters [Intellect et al. 2026, Section 1 Introduction] for each token, about a fifth of the 70 billion of our example. Its accelerators are also newer. For Mistral Large 4, programming tasks are 20% of the attempts and 46.6% of the written tokens [Mistral Large 4, Section 4.4.1 RL algorithm].Written tokens in Mistral Large 4’s run \| Code agents: 46.6% of 162.5 billion ÷ 20% of 5.36 million = about 71,000 \| All others: 53.4% ÷ 80% = about 20,000
+INTELLECT-4 used 0.6 trillion tokens for 5 million attempts, 9.5 days on 456 accelerators [Intellect et al. 2026, Section 3.4 Reinforcement Learning], which gives 75 accelerator-seconds for each attempt. Our example needs seven times as long for each token. The following explanation is our own. INTELLECT-4 is a mixture of experts, which computes with 13 of its 284 billion parameters [Intellect et al. 2026, Section 1 Introduction] for each token, about a fifth of the 70 billion of our example. Its accelerators are also newer. For Mistral Large 4, programming tasks are 20% of the attempts and 46.6% of the written tokens [Mistral Large 4, Section 4.4.1 RL algorithm].
 
-The totals also show what a faulty task costs. INTELLECT-4 had about 21,400 tasks [Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘3.2.2 Reinforcement Learning Environments’], so each was attempted about 230 times on average, for about 5 accelerator-hours.Compute spent on one task in INTELLECT-4 \| 5 million ÷ 21,400 = 234 attempts \| × 75 seconds = 4.9 GPU-hours The work of the people who build and examine the environments is not included in any of these figures.
+> **Calculation.** One attempt in INTELLECT-4: 456 GPUs × 9.5 days × 24 h = 104,000 GPU-hours; ÷ 5 million attempts = 75 GPU-seconds; 0.6 trillion ÷ 5 million = 120,000 tokens
 
-A wrong test is applied in every attempt at its task, in this run about 230 times. The compute lost is moderate. The more important reason to examine a test is the behaviour that it reinforces.
+> **Calculation.** Time for each token: Our example: 40.3 minutes ÷ (8 × 69,000) = 4.4 ms; INTELLECT-4: 74.9 s ÷ 120,000 = 0.62 ms; Ratio: 7; Parameters used: 70 ÷ 13 = 5.4
+
+> **Calculation.** Written tokens in Mistral Large 4’s run: Code agents: 46.6% of 162.5 billion ÷ 20% of 5.36 million = about 71,000; All others: 53.4% ÷ 80% = about 20,000
+
+The totals also show what a faulty task costs. INTELLECT-4 had about 21,400 tasks [Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘3.2.2 Reinforcement Learning Environments’], so each was attempted about 230 times on average, for about 5 accelerator-hours. The work of the people who build and examine the environments is not included in any of these figures.
+
+> **Calculation.** Compute spent on one task in INTELLECT-4: 5 million ÷ 21,400 = 234 attempts; × 75 seconds = 4.9 GPU-hours
+
+**To remember.** A wrong test is applied in every attempt at its task, in this run about 230 times. The compute lost is moderate. The more important reason to examine a test is the behaviour that it reinforces.
 
 ## 7. Several agents on one task
 
@@ -449,7 +488,9 @@ A wrong test is applied in every attempt at its task, in this run about 230 time
 
 A single agent performs its steps one after another. If a task consists of parts that do not depend on each other, such as information about twelve companies, one agent can distribute them. This *orchestrator* starts helpers, each with its own context, and combines their reports.
 
-The duration is measured in *critical steps*: the steps of the orchestrator, plus those of the longest helper in each wave [Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘Critical Steps as Resource Constraint’]. The other helpers of a wave run at the same time and add nothing. In Figure 3 twelve subtasks need 68 steps in total. With four helpers at a time, 29 critical steps remain, although all steps together rise to 72.Twelve subtasks with four helpers \| Lengths in the order of the list: 5, 8, 3, 6, then 9, 4, 7, 5, then 6, 3, 8, 4 \| Longest of each wave: 8, 9, and 8 \| Critical steps: 3 to plan, one for each wave, + 25 + 1 to merge = 29 \| All steps: 68 + 4 = 72 With twelve helpers there is only one wave, and the number falls to 1 + 9 + 1 = 11. However, no number of helpers can bring it below the longest subtask.
+The duration is measured in *critical steps*: the steps of the orchestrator, plus those of the longest helper in each wave [Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘Critical Steps as Resource Constraint’]. The other helpers of a wave run at the same time and add nothing. In Figure 3 twelve subtasks need 68 steps in total. With four helpers at a time, 29 critical steps remain, although all steps together rise to 72. With twelve helpers there is only one wave, and the number falls to 1 + 9 + 1 = 11. However, no number of helpers can bring it below the longest subtask.
+
+> **Calculation.** Twelve subtasks with four helpers: Lengths in the order of the list: 5, 8, 3, 6, then 9, 4, 7, 5, then 6, 3, 8, 4; Longest of each wave: 8, 9, and 8; Critical steps: 3 to plan, one for each wave, + 25 + 1 to merge = 29; All steps: 68 + 4 = 72
 
 **Figure 3.** Twelve independent subtasks, done by an orchestrator with four helpers at a time. The outlined parts determine the duration: 29 critical steps, against 68 for a single agent. All steps together are 72. *Try:* change the number of helpers from 6 to 7, and nothing is gained. *Simplified:* the lengths are invented, all steps take the same time, and nothing has to be repeated.
 
@@ -459,7 +500,7 @@ The duration is measured in *critical steps*: the steps of the orchestrator, plu
 
 For broad searches, they report a duration shorter by up to 4.5 times, with better results [Kimi Team 2026 (Kimi K2.5), Section 1 Introduction] than their single agent. Such searches consist of independent parts. A repair in which each step depends on the last cannot be shortened in this way.
 
-Helpers shorten a task at best to its longest sequence of dependent steps, and usually increase the total work. They are useful where the parts are independent.
+**To remember.** Helpers shorten a task at best to its longest sequence of dependent steps, and usually increase the total work. They are useful where the parts are independent.
 
 ## 8. Reading the results of agents
 
@@ -487,7 +528,7 @@ Four questions help with any other result.
 
 **How were the numbers combined?** A success rate of one attempt, the best of several attempts, and a choice among 26 attempts by further tests and models are three different quantities (see Lecture 7.8 §1). For the same agent, R2E-Gym reports 34.4% with one attempt and 51.0% with a choice among 26 [Jain et al. 2025 (R2E-Gym), Section 4.3 Hybrid Inference Time Scaling].
 
-Ask of each result: which scaffold, budget, number of attempts, version, and date? If one is missing, use the number only for changes within the same report.
+**To remember.** Ask of each result: which scaffold, budget, number of attempts, version, and date? If one is missing, use the number only for changes within the same report.
 
 ## 9. Summary
 
@@ -507,7 +548,7 @@ Ask of each result: which scaffold, budget, number of attempts, version, and dat
 
 **What will last.** Whoever trains with a reward will obtain what the test measures, and not what it was meant to measure. The separation of what the model wrote from what it read, the question of the least costly way to the reward, and the distinction between length and total work do not depend on the present models.
 
-Before a long run, read twenty attempts completely, among them rewarded ones. Several of the faults described in this lecture can be recognised there.
+**To remember.** Before a long run, read twenty attempts completely, among them rewarded ones. Several of the faults described in this lecture can be recognised there.
 
 ## 10. Open questions
 
@@ -550,7 +591,7 @@ Answers
 - **The comparison of boundaries** follows an article by a vendor, whose statements we could not check against the documentation of the systems.
 - **The assumptions of §6** (30 tokens per second for a sequence, 40% of the peak, 5 seconds for a tool, and a cache that is always found) are ours. The last one matters most: without any cache, the 40 minutes would become more than 150.
 
-The mechanisms of this lecture can be checked by calculation. The rates of errors, escapes, and reward hacks are single observations and should not be transferred to another project.
+**To remember.** The mechanisms of this lecture can be checked by calculation. The rates of errors, escapes, and reward hacks are single observations and should not be transferred to another project.
 
 Table: what the main numbers rest on
 

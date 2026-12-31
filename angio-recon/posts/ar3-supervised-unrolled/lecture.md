@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/angio-recon/posts/ar3-supervised-unrolled/ · Version 0.16 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Ren et al. 2026, Section 2 Related Work], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a network trained on many cases turns a few angiograms into a coronary tree, where the known geometry of the views enters, and why such a network can lose a narrowing. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds networks queried at single points, the learned primal-dual method, and its memory). Closed boxes hold tables and answers for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture builds on Lectures 1 to 3.*
+Text in square brackets, such as [Ren et al. 2026, Section 2 Related Work], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a network trained on many cases turns a few angiograms into a coronary tree, where the known geometry of the views enters, and why such a network can lose a narrowing. This lecture builds on Lectures 1 to 3.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ The geometry matters because the paths of the rays are known, at least approxima
 
 **Outline.** The background recalls supervised training and the two operations that carry the geometry. §1 explains where the training examples come from. §2 describes four places at which the geometry can enter, and §3 treats one of them, the back projection as input, with a method made for coronary arteries that move. §4 examines a comparison with and without the projector. §5 explains how an iterative algorithm becomes a network. §6 turns to networks that return curves with radii in place of a volume, and §7 calculates the share of a missed narrowing in the loss.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Ask two questions of every trained method: where does the geometry of the views enter, and what does the loss reward?
+**To remember.** Ask two questions of every trained method: where does the geometry of the views enter, and what does the loss reward?
 
 ## Background: supervised training and the projector
 
@@ -37,7 +36,7 @@ where $\ell$ compares the output with the truth. A common choice is the mean squ
 
 Many of the networks for images and volumes are variants of the U-Net. It reduces its input step by step to a coarse summary, enlarges the summary again, and passes fine details directly from the reducing to the enlarging half (Ronneberger et al. 2015).
 
-The loss is an average over all entries of the output and over all cases. Whatever is small and rare in both contributes little to it.
+**To remember.** The loss is an average over all entries of the output and over all cases. Whatever is small and rare in both contributes little to it.
 
 ### Projector and back projection
 
@@ -45,17 +44,19 @@ The *projector* $A$ takes a volume $x$ and returns its images: each pixel receiv
 
 Both operations need the geometry of the views, that is, the position of the source and the detector for each image. They contain no adjustable parameters, and derivatives can be passed through them. They can therefore stand anywhere inside a network, and the network around them can still be trained.
 
-The projector and the back projection carry the geometry into a network. They need no training, but they need to be told how the images were taken.
+**To remember.** The projector and the back projection carry the geometry into a network. They need no training, but they need to be told how the images were taken.
 
 ### An answer where the images are silent
 
 The image with four pixels from Lecture 2 shows what training adds. Two vessels lie on one diagonal of a field of two by two pixels, and the sums of the rows and of the columns are measured. Vessels on the other diagonal give exactly the same sums. The back projection is a uniform grey in both cases.
 
-Suppose now that a network receives this back projection and is trained on ten cases, nine with the vessels on the first diagonal and one with the vessels on the second. The input is the same ten times, so the output has to be the same as well. With a squared error, the best output is the average of the ten true images: 0.9 on the first diagonal and 0.1 on the second.Average answer for the four pixels \| Data: 9 cases with the vessels on the first diagonal (value 1 there), 1 case with the value 0 there \| The mean of the squared errors is smallest at the average: (9 × 1 + 1 × 0) ÷ 10 = 0.9 \| On the other diagonal: (9 × 0 + 1 × 1) ÷ 10 = 0.1 If the output is then cut at 0.5, the network always reports the first diagonal. It is right in nine cases of ten, and in the tenth it reports two vessels where there are none.
+Suppose now that a network receives this back projection and is trained on ten cases, nine with the vessels on the first diagonal and one with the vessels on the second. The input is the same ten times, so the output has to be the same as well. With a squared error, the best output is the average of the ten true images: 0.9 on the first diagonal and 0.1 on the second. If the output is then cut at 0.5, the network always reports the first diagonal. It is right in nine cases of ten, and in the tenth it reports two vessels where there are none.
+
+> **Calculation.** Average answer for the four pixels: Data: 9 cases with the vessels on the first diagonal (value 1 there), 1 case with the value 0 there; The mean of the squared errors is smallest at the average: (9 × 1 + 1 × 0) ÷ 10 = 0.9; On the other diagonal: (9 × 0 + 1 × 1) ÷ 10 = 0.1
 
 The network has not measured anything. It has learned how frequent each answer is, and it gives no sign that it was undecided.
 
-A network that receives the same input has to give the same output. Where the images do not decide, the output shows what was frequent among the training cases.
+**To remember.** A network that receives the same input has to give the same output. Where the images do not decide, the output shows what was frequent among the training cases.
 
 ## 1. Training pairs
 
@@ -75,7 +76,7 @@ Three methods for coronary arteries return throughout this lecture. Each solves 
 
 A fourth method is the exception. 3DAngioNet (2023) uses angiograms of 414 patients [Bransby et al. 2023, Section 3.1 Dataset], with 70% of the vessel segments for training [Bransby et al. 2023, Section 3.1 Dataset]. Its reference shapes come from a commercial program that reconstructed them from the same images. §6 discusses what this means.
 
-When you read that a network was trained on pairs, ask first how the second half of each pair was made. It is usually simulated or computed by other software, and rarely measured.
+**To remember.** When you read that a network was trained on pairs, ask first how the second half of each pair was made. It is usually simulated or computed by other software, and rarely measured.
 
 ### Differences from real angiograms
 
@@ -89,7 +90,7 @@ A network cannot distinguish the anatomy from the habits of the simulator, becau
 
 **Selected anatomy without marked disease.** For PPCAR-Net, trees were left out if their labels were unsuitable, and the authors note that this may favour cases with clearer labels [Ren et al. 2026, A.1 Dataset and Target-Construction Details]. Narrowings were not marked in its data, so that the results describe the reconstruction of a radius and not the detection of a stenosis [Ren et al. 2026, Section 5 Discussion and Conclusion].
 
-Before reading a score, list what the simulation left out: errors of the masks, errors of the geometry, motion, and disease. The score says nothing about them.
+**To remember.** Before reading a score, list what the simulation left out: errors of the masks, errors of the geometry, motion, and disease. The score says nothing about them.
 
 ## 2. Four places for the geometry
 
@@ -115,13 +116,15 @@ The first three places have one property in common. Once the features or the vol
 
 The places can be combined. 3DAngioNet collects image features for each point of a surface, and compares the projected surface with the images in the loss, during the training [Bransby et al. 2023, Section 2.3 Surface Refinement]. For a new patient this comparison is no longer made.
 
-Locate the projector in a method before reading its results. If it does not act after the last network, project the output into the views yourself and compare.
+**To remember.** Locate the projector in a method before reading its results. If it does not act after the last network, project the output into the views yourself and compare.
 
 ### Features along the true rays
 
 Using the geometry is of little value if it is the wrong geometry. The simplest way to give a flat feature map a depth is to copy it along parallel lines, as if all rays ran in the same direction. The rays of a C-arm spread out from one source. A copied feature is then correct in the plane through the centre of rotation, and it is misplaced in front of this plane and behind it.
 
-The narrowing of the example lies at the centre of rotation, where the simple rule makes no error. Consider another branch of the same tree, 50 mm beside the central ray and 60 mm closer to the detector. Its rays are more spread out there. A feature that is read from the detector and copied back in parallel lands 46.4 mm from the central ray instead of 50 mm, an error of 3.6 mm.Misplacement of a copied feature \| The point appears on the detector at 50 × 990 ÷ (765 + 60) = 60.0 mm \| Copied back at the scale of the isocentre: 60.0 × 765 ÷ 990 = 46.4 mm \| Difference: 50 × 60 ÷ (765 + 60) = 3.6 mm \| 60 mm towards the source instead: 50 × 60 ÷ (765 − 60) = 4.3 mm, in the other direction This is more than the 3.0 mm width of the artery in the example.
+The narrowing of the example lies at the centre of rotation, where the simple rule makes no error. Consider another branch of the same tree, 50 mm beside the central ray and 60 mm closer to the detector. Its rays are more spread out there. A feature that is read from the detector and copied back in parallel lands 46.4 mm from the central ray instead of 50 mm, an error of 3.6 mm. This is more than the 3.0 mm width of the artery in the example.
+
+> **Calculation.** Misplacement of a copied feature: The point appears on the detector at 50 × 990 ÷ (765 + 60) = 60.0 mm; Copied back at the scale of the isocentre: 60.0 × 765 ÷ 990 = 46.4 mm; Difference: 50 × 60 ÷ (765 + 60) = 3.6 mm; 60 mm towards the source instead: 50 × 60 ÷ (765 − 60) = 4.3 mm, in the other direction
 
 In general, a point at the distance $d_\perp$ from the central ray and at the depth $z$ beyond the centre of rotation is misplaced by
 
@@ -135,19 +138,21 @@ where SOD is the distance from the source to the centre of rotation, 765 mm in t
 
 Both rules have been compared on simulated images of 20 chest scans [Kyung et al. 2023, Section 3.1 Experimental Settings], the validation set. In that study, features placed along the true rays gave a much more similar volume than features copied in parallel, 27.8 against 23.5 dB [Kyung et al. 2023, Table 2]. The unit is that of the PSNR, a measure of similarity between images (see Lecture 3 §2), and the result concerns whole chests and not vessels.
 
-Estimate the misplacement for the vessel farthest from the centre, and compare it with the width of the vessel. A rule that is harmless for the narrowing at the centre can break the tree at its edge.
+**To remember.** Estimate the misplacement for the vessel farthest from the centre, and compare it with the width of the vessel. A rule that is harmless for the narrowing at the centre can break the tree at its edge.
 
 #### Networks queried at single points, and the time for each case (research level)
 
 A method of the second kind need not produce a whole volume at once. DIF-Net (2023) computes features of all images once. For any point in space it then projects the point into each view, reads the features there, and estimates the attenuation at this point [Lin et al. 2023, Section 1 Introduction]. It is trained on single points of known CT scans, which saves memory. It resembles the neural fields of Lecture 5, but is trained once for all patients.
 
-**Time.** In a test on 100 scans of the knee [Lin et al. 2023, Section 3.1 Experimental Settings] with ten simulated views, DIF-Net needed 1.6 seconds for a case, a neural field fitted to the case 738 seconds [Lin et al. 2023, Table 2]. Its training for ten views took 18 hours [Lin et al. 2023, C. Others]. If only the computing time counts, the training pays from about 88 cases on.Number of cases at which training pays \| Training: 18 h × 3,600 s = 64,800 s \| 64,800 ÷ (738 − 1.6) = 88 cases The work of collecting the training scans is not included.
+**Time.** In a test on 100 scans of the knee [Lin et al. 2023, Section 3.1 Experimental Settings] with ten simulated views, DIF-Net needed 1.6 seconds for a case, a neural field fitted to the case 738 seconds [Lin et al. 2023, Table 2]. Its training for ten views took 18 hours [Lin et al. 2023, C. Others]. If only the computing time counts, the training pays from about 88 cases on. The work of collecting the training scans is not included.
+
+> **Calculation.** Number of cases at which training pays: Training: 18 h × 3,600 s = 64,800 s; 64,800 ÷ (738 − 1.6) = 88 cases
 
 **Known and unknown changes of the angles.** C2RV (2024) uses a similar principle and was tested by its authors with six simulated views of the chest. If all views were turned by 10 or 20 degrees and the network was told so, the result did not change [Lin et al. 2024, Table 5]. If each angle was wrong by up to 1 degree and the network was not told, the PSNR fell by 1 dB [Lin et al. 2024, Table 5]. The authors call this robust to slight shifts [Lin et al. 2024, Section 5.2 Robustness Analysis]. For a vessel with a width of a few pixels the judgement could be different, and it was not tested.
 
 Neither network has been tested on angiograms in the papers read. Both used six to ten views of a body part at rest, and those of DIF-Net were spread evenly over half a turn [Lin et al. 2023, Section 3.1 Experimental Settings]. A coronary artery is seen in two or a few views that an operator chose, while it moves.
 
-Ask whether a network was trained for fixed angles, for changing known angles, or for angles with errors. The three are different abilities, and coronary views need all of them.
+**To remember.** Ask whether a network was trained for fixed angles, for changing known angles, or for angles with errors. The three are different abilities, and coronary views need all of them.
 
 ## 3. Back projection as input
 
@@ -161,7 +166,7 @@ For a network it is easier to repair a volume than to invent one. After the back
 
 Two views are a much harder case. With 50 views a streak is weak compared with the structure that caused it. With two views the smear of a vessel is as strong as half the vessel itself, and a false crossing looks exactly like a true one. In the example with four pixels, the back projection was the same for both possible images. The network then has to use other signs, such as the widths of the vessels, their connection, and the usual shape of a coronary tree.
 
-A back projection saves the network from learning the geometry. It does not restore what two views have lost, and that part of the output comes from the training cases.
+**To remember.** A back projection saves the network from learning the geometry. It does not restore what two views have lost, and that part of the output comes from the training cases.
 
 ### Two views at different moments
 
@@ -179,7 +184,7 @@ The results need three careful readings.
 
 The authors see a strength in the ability of the model to recover missing vessels [Wang et al. 2024 (DeepCA), Section 5.2 Analysis on 2D Clinical ICA Dataset]. The same ability can add a branch that the patient does not have. If a branch is not visible in the two images, they cannot show whether it was recovered or invented.
 
-Read what was aligned before a score was computed. After a rigid alignment, a good score says that the shape fits, and not that it lies in the right place.
+**To remember.** Read what was aligned before a score was computed. After a rigid alignment, a good score says that the shape fits, and not that it lies in the right place.
 
 ### Refinement against the images
 
@@ -187,7 +192,7 @@ A network of the third kind does not look back at the images, but this step can 
 
 The step carries over to coronary arteries in principle. It assumes that both images show the same shape, however. If the heart has moved between them, an iteration that enforces agreement with both images distorts the tree. DeepCA avoids this conflict by not returning to the images at all.
 
-A refinement against the images is useful if the views agree with each other. Test the result on a view that neither the network nor the refinement has used, because agreement with the views that were used can be forced.
+**To remember.** A refinement against the images is useful if the views agree with each other. Test the result on a view that neither the network nor the refinement has used, because agreement with the views that were used can be forced.
 
 ## 4. Worth of the projector
 
@@ -207,11 +212,13 @@ PPCAR-Net describes a tree by curves with radii, not by voxels (§6). It works i
 
 Dice measures the overlap of the volumes, and clDice the agreement of the centrelines (see Lecture 3 §4). The Chamfer distance, as this paper defines it [Ren et al. 2026, A.3 Implementation Details and Ablation Studies, ‘A.3.2 Evaluation Implementation Details’], adds two averages, the distance from the predicted to the true centreline and the distance in the opposite direction. A value of 3.2 mm thus means about 1.6 mm if the two directions are averaged.
 
-The three rows can be read as two steps. From the first to the second, nothing new is learned. The centrelines of the predicted tree are moved until their projection agrees better with the masks, while the predicted radii stay as they are [Ren et al. 2026, A.2 Model Details, Training, and Evaluation Protocols, ‘A.2.6 Direct Per-Scene B-spline O…]. This use of the images raises the Dice score by 22 points for the right tree and by 14 for the left.Gains in the comparison, in points of Dice \| Right tree: 41.02 − 19.47 = 21.6, then 66.92 − 41.02 = 25.9 \| Left tree: 28.75 − 14.92 = 13.8, then 49.45 − 28.75 = 20.7 \| Time after the first prediction: 11 s ÷ 0.061 s = 180 It stops there because two masks do not determine the tree, and a fit can end in shapes that agree with the masks and are anatomically implausible [Ren et al. 2026, Section 4.3 Ablation Studies]. From the second to the third row the projector remains, and the rule of correction is now learned from trees with a known shape. This adds a further 26 and 21 points, so both steps were large. The third row contains two trained networks, one for the course of the vessels and one for the radii. Nearly the whole gain comes from the first, which leaves the radii as they are. For the right tree it alone reached 66% [Ren et al. 2026, Table 4]. The numbers do not divide the gain between geometry and experience, because the direct fit already starts from a trained prediction, and the trained refinement also uses the projector.
+The three rows can be read as two steps. From the first to the second, nothing new is learned. The centrelines of the predicted tree are moved until their projection agrees better with the masks, while the predicted radii stay as they are [Ren et al. 2026, A.2 Model Details, Training, and Evaluation Protocols, ‘A.2.6 Direct Per-Scene B-spline O…]. This use of the images raises the Dice score by 22 points for the right tree and by 14 for the left. It stops there because two masks do not determine the tree, and a fit can end in shapes that agree with the masks and are anatomically implausible [Ren et al. 2026, Section 4.3 Ablation Studies]. From the second to the third row the projector remains, and the rule of correction is now learned from trees with a known shape. This adds a further 26 and 21 points, so both steps were large. The third row contains two trained networks, one for the course of the vessels and one for the radii. Nearly the whole gain comes from the first, which leaves the radii as they are. For the right tree it alone reached 66% [Ren et al. 2026, Table 4]. The numbers do not divide the gain between geometry and experience, because the direct fit already starts from a trained prediction, and the trained refinement also uses the projector.
+
+> **Calculation.** Gains in the comparison, in points of Dice: Right tree: 41.02 − 19.47 = 21.6, then 66.92 − 41.02 = 25.9; Left tree: 28.75 − 14.92 = 13.8, then 49.45 − 28.75 = 20.7; Time after the first prediction: 11 s ÷ 0.061 s = 180
 
 A second observation supports the value of the projector. The authors also gave the method four images. The refined Dice score of the right tree rose from 67 to 73% [Ren et al. 2026, Table 2], but that of the first prediction only from 19 to 21% [Ren et al. 2026, Table 2]. For the left tree the first prediction did not improve at all, with 15% for two views [Ren et al. 2026, Table 3] and 15% for four [Ren et al. 2026, Table 3]. A method that could use the images well should profit from two more of them. This suggests that the first network relied mainly on the usual shape of a tree.
 
-Test whether a network uses its images by giving it more of them. If the score hardly changes, suspect that the output comes mainly from the training cases.
+**To remember.** Test whether a network uses its images by giving it more of them. If the score hardly changes, suspect that the output comes mainly from the training cases.
 
 ### Limits of the comparison
 
@@ -224,7 +231,7 @@ The table answers a narrow question, and four conditions belong to it.
 
 The study also does not show that the geometry has to act in every step. The authors trained and tested two methods that use the geometry only once on the same trees. DeepCA back-projects the images, and AutoCAR image features [Ren et al. 2026, Section 2 Related Work]. For the right tree, DeepCA reached 63% [Ren et al. 2026, Table 2] and AutoCAR 69% [Ren et al. 2026, Table 2], close to the 67% of PPCAR-Net. For the left tree, DeepCA had 57% [Ren et al. 2026, Table 3] and was ahead of PPCAR-Net with 49%, whereas AutoCAR had 47% [Ren et al. 2026, Table 3]. In the number of separate pieces PPCAR-Net was better on both sides. Its trees consisted of about one piece [Ren et al. 2026, Section 4.2 RCA and LCA Reconstruction], whereas those of the two others had three to four on the right side [Ren et al. 2026, Table 2] and about ten on the left. These are reruns by a competitor, who also wrote missing parts of the program of AutoCAR anew [Ren et al. 2026, A.3 Implementation Details and Ablation Studies, ‘A.3.3 Comparison-Method Adaptation, Eva…], and Lecture 3 §8 explains why such values differ from those of the original papers.
 
-A gain within one method shows what its part contributes there. It does not rank methods. For a ranking, compare several measures, and both the right and the left tree.
+**To remember.** A gain within one method shows what its part contributes there. It does not rank methods. For a ranking, compare several measures, and both the right and the left tree.
 
 ## 5. Unrolled iterations
 
@@ -252,7 +259,7 @@ The method resembles the iteration but does not behave like it. The training rew
 
 Compared with a network that only repairs a back projection, an unrolled network can use what the first back projection lost, since it returns to the images. The evidence that this improves the result comes from slices in computed tomography. The authors of the learned primal-dual method compared the two approaches with simulated data. Their network was closer to the true images than a U-Net behind a filtered back projection, with a PSNR of 44.1 against 41.9 dB [Adler and Öktem 2017, Table in V Results] for abdominal slices of a single test patient [Adler and Öktem 2017, IV-A Test cases, ‘Human phantoms’] seen from 1,000 directions [Adler and Öktem 2017, IV-A Test cases, ‘Human phantoms’], and 38.3 dB [Adler and Öktem 2017, Table in V Results] against 29.2 dB [Adler and Öktem 2017, Table in V Results] for a single artificial test image [Adler and Öktem 2017, IV-A Test cases, ‘Human phantoms’] of simple shapes seen from 30 directions [Adler and Öktem 2017, IV-A Test cases, ‘Ellipse phantoms’]. In the second case another network behind the back projection was better than the U-Net and reached 32.4 dB [Adler and Öktem 2017, Table in V Results]. Whether the advantage remains with two views was not tested.
 
-Unrolling keeps the known part of an algorithm and trains the chosen part. Ask how many views its evidence used, because an advantage at 30 views does not show one at two.
+**To remember.** Unrolling keeps the known part of an algorithm and trains the chosen part. Ask how many views its evidence used, because an advantage at 30 views does not show one at two.
 
 ### Refinement steps for a coronary tree
 
@@ -264,7 +271,7 @@ For the narrowing of the example, the second part is the relevant one. The four 
 
 The steps for the radii raised the Dice score of the right tree only from 66 [Ren et al. 2026, Table 4] to 67%. This score therefore hardly shows whether they succeed at a narrowing.
 
-In an unrolled method, find the step that can change the quantity you need. If the diameter is corrected in separate steps, its error has to be reported separately as well.
+**To remember.** In an unrolled method, find the step that can change the quantity you need. If the diameter is corrected in separate steps, its error has to be reported separately as well.
 
 #### The learned primal-dual method (research level)
 
@@ -290,13 +297,15 @@ $$
 
 $D_{\theta_k}$ and $P_{\theta_k}$ are small networks with separate parameters for each step. Both variables have several channels, which serve as a memory between the steps [Adler and Öktem 2017, III-C Learned Primal-Dual], and the numbers in brackets name the channel that is passed on. Nothing about $A$ is learned. With ten steps and about 240,000 parameters [Adler and Öktem 2017, IV-B Implementation, ‘IV-B 1 Deep neural network and training details’] the network is small.
 
-Replacing only the proximal operators was not enough in this study. The improvement came when the network could also decide how to use the outputs of the projector.
+**To remember.** Replacing only the proximal operators was not enough in this study. The improvement came when the network could also decide how to use the outputs of the projector.
 
 #### Memory of an unrolled network (research level)
 
 Training a network requires the intermediate results of all its layers, from which the gradient is computed backwards. For volumes this becomes the limit. A paper on cone-beam CT gives the size for one layer with 96 channels on a volume of 256³ voxels as 12 GB [Moriakov et al. 2022, Section 1 Introduction], which equals 12 GiB in our calculation.
 
-With two wide layers on the volume and two on the images in each step, one step needs 24.2 GiB for two views.Memory of one iteration \| One layer on the volume: 256³ × 96 channels × 4 bytes × 2 (value and gradient) = 12 GiB \| One layer on two views: 2 × 256² × 96 × 4 × 2 bytes = 0.09 GiB, on 720 views 33.8 GiB \| Two views: 2 × 12 + 2 × 0.09 = 24.2 GiB, of which the volume is 99% \| 720 views: 2 × 12 + 2 × 33.75 = 91.5 GiB \| Eight iterations with two views: 8 × 24.19 = 194 GiB For 720 views it is 91.5 GiB. Few views reduce the need less than one would expect, because almost all of the remaining memory belongs to the volume. Eight steps would still take 194 GiB.
+With two wide layers on the volume and two on the images in each step, one step needs 24.2 GiB for two views. For 720 views it is 91.5 GiB. Few views reduce the need less than one would expect, because almost all of the remaining memory belongs to the volume. Eight steps would still take 194 GiB.
+
+> **Calculation.** Memory of one iteration: One layer on the volume: 256³ × 96 channels × 4 bytes × 2 (value and gradient) = 12 GiB; One layer on two views: 2 × 256² × 96 × 4 × 2 bytes = 0.09 GiB, on 720 views 33.8 GiB; Two views: 2 × 12 + 2 × 0.09 = 24.2 GiB, of which the volume is 99%; 720 views: 2 × 12 + 2 × 33.75 = 91.5 GiB; Eight iterations with two views: 8 × 24.19 = 194 GiB
 
 *Reversible blocks* avoid the storage. The channels are divided into two halves $x_1$ and $x_2$, and the block computes
 
@@ -308,7 +317,7 @@ The input can be recovered from the output, as $x_2 = y_2 - G(y_1)$ and $x_1 = y
 
 A tree described by curves avoids the problem in another way. Its few thousand numbers need hardly any memory compared with a volume.
 
-With two views, the volume and not the images determines the memory of an unrolled network. Reduce the grid, use reversible blocks, or choose an output that is not a volume.
+**To remember.** With two views, the volume and not the images determines the memory of an unrolled network. Reduce the grid, use reversible blocks, or choose an output that is not a volume.
 
 ## 6. Trees as curves with radii
 
@@ -322,21 +331,25 @@ A volume treats a coronary tree as a set of marked cells. Three consequences fol
 
 First, most cells are empty, and the vessel is a small minority. Second, nothing in a grid requires that the marked cells touch each other. A gap in a thin branch costs few voxels and therefore little in the usual scores, but it interrupts the vessel, and a later program that extracts the centrelines may fail to close it [Ren et al. 2026, Section 4.4 Qualitative Reconstruction and Transfer to Real X-ray Angiography].
 
-Third, the grid limits the diameter. DeepCA uses 128 voxels in each direction [Wang et al. 2024 (DeepCA), Section 4.1 Datasets] for a field of 90 to 105 mm [Wang et al. 2024 (DeepCA), Table 3], so one voxel is 0.7 to 0.8 mm wide.Size of a voxel in DeepCA \| 90 mm ÷ 128 voxels = 0.70 mm, 105 mm ÷ 128 voxels = 0.82 mm \| The narrowing: 1.2 ÷ 0.82 = 1.5 to 1.2 ÷ 0.70 = 1.7 voxels The narrowing of the example has a width of about one and a half voxels. An error of 0.15 mm is a fifth of a voxel and cannot be expressed by cells that are either full or empty. For a finer grid the memory grows with the third power of the resolution.
+Third, the grid limits the diameter. DeepCA uses 128 voxels in each direction [Wang et al. 2024 (DeepCA), Section 4.1 Datasets] for a field of 90 to 105 mm [Wang et al. 2024 (DeepCA), Table 3], so one voxel is 0.7 to 0.8 mm wide. The narrowing of the example has a width of about one and a half voxels. An error of 0.15 mm is a fifth of a voxel and cannot be expressed by cells that are either full or empty. For a finer grid the memory grows with the third power of the resolution.
 
-Compare the size of a voxel with the error that matters. If the voxel is larger, the output can show the course of a vessel, but it does not support a diameter.
+> **Calculation.** Size of a voxel in DeepCA: 90 mm ÷ 128 voxels = 0.70 mm, 105 mm ÷ 128 voxels = 0.82 mm; The narrowing: 1.2 ÷ 0.82 = 1.5 to 1.2 ÷ 0.70 = 1.7 voxels
+
+**To remember.** Compare the size of a voxel with the error that matters. If the voxel is larger, the output can show the course of a vessel, but it does not support a diameter.
 
 ### Centrelines with radii
 
 Iyer et al. let their network return the tree itself. For each branch and each point of its centreline there are four numbers [Iyer et al. 2023, Multi-stage neural network design], the position $x, y, z$ and the radius $r$. If the cross-sections are taken as round, these numbers define the surface of the vessel. The output for a tree of four branches with 200 points each has 3,200 numbers, compared with 2 million voxels in the grid above.
 
-PPCAR-Net adopts this form and changes the centreline. Neighbouring points of an artery cannot jump, and a network that predicts 200 separate points for each branch does not know this. The method therefore predicts 20 control points of a smooth curve [Ren et al. 2026, Section 3.2 Parametric Vessel Representation and Dataset Construction, ‘Dataset and targe…], a B-spline. Each control point bends the curve in its neighbourhood only, and the curve is smooth and in one piece whatever the network predicts. A branch needs 60 numbers for its course instead of 600.Numbers for one branch \| Dense: 200 points × 3 coordinates = 600 \| Spline: 20 control points × 3 coordinates = 60, and 200 radii Little is lost: fitted to the true centrelines, the curve deviates by 0.16 mm on average [Ren et al. 2026, A.2 Model Details, Training, and Evaluation Protocols, ‘A.2.1 B-spline Representation and…]. In the comparison of §4 this change of the output was worth about as much as the whole refinement. For the right tree, the refined Dice score was 67% with the smooth curve and 22% with separate points.
+PPCAR-Net adopts this form and changes the centreline. Neighbouring points of an artery cannot jump, and a network that predicts 200 separate points for each branch does not know this. The method therefore predicts 20 control points of a smooth curve [Ren et al. 2026, Section 3.2 Parametric Vessel Representation and Dataset Construction, ‘Dataset and targe…], a B-spline. Each control point bends the curve in its neighbourhood only, and the curve is smooth and in one piece whatever the network predicts. A branch needs 60 numbers for its course instead of 600. Little is lost: fitted to the true centrelines, the curve deviates by 0.16 mm on average [Ren et al. 2026, A.2 Model Details, Training, and Evaluation Protocols, ‘A.2.1 B-spline Representation and…]. In the comparison of §4 this change of the output was worth about as much as the whole refinement. For the right tree, the refined Dice score was 67% with the smooth curve and 22% with separate points.
+
+> **Calculation.** Numbers for one branch: Dense: 200 points × 3 coordinates = 600; Spline: 20 control points × 3 coordinates = 60, and 200 radii
 
 The radii are deliberately not smoothed in this way [Ren et al. 2026, Section 3.2 Parametric Vessel Representation and Dataset Construction]. A curve with 20 control points would flatten a short narrowing. The form of the output thus contains two assumptions: the course of an artery is smooth, and its radius need not be.
 
 The connection of the tree now follows from the form of the output. Within a branch it is guaranteed, and between branches the training encourages it. This is a property of the description and no evidence about the patient. A network with such an output draws a connected vessel even where the images show none, and it may bridge an artery that is really blocked.
 
-Choose the form of the output by the question. Curves with radii suit a diameter and a pressure calculation. Do not count the connection of such a tree as a success of the network, because the form guarantees it within each branch.
+**To remember.** Choose the form of the output by the question. Curves with radii suit a diameter and a pressure calculation. Do not count the connection of such a tree as a success of the network, because the form guarantees it within each branch.
 
 ### A mesh trained on real angiograms
 
@@ -346,7 +359,7 @@ Among the methods of this lecture it is the only one trained and tested on real 
 
 With this reservation, the mean absolute error of the mesh was 0.35 mm [Bransby et al. 2023, Table 1]. The authors also tested the tube without the second network. Its error was 0.37 mm [Bransby et al. 2023, Table 1], so that the trained shift of the points improved the mean by 0.02 mm. The largest deviation fell more clearly, from 1.9 to 1.2 mm. Most of the agreement was therefore reached by outlines and triangulation. The paper does not state an error of the narrowest diameter. It is also not clear whether 0.35 mm contains errors of the position, because the points of both surfaces were moved, rotated, and scaled to a common range [Bransby et al. 2023, Section 3.1 Dataset] before the training. The main gain is time, about 5 seconds against an estimated 4 minutes [Bransby et al. 2023, Section 3.3 Comparison to Current Methods] with the program.
 
-Agreement with a program is not accuracy. A network trained on the output of other software can replace the work of its user, but this comparison cannot show that it measures the artery better.
+**To remember.** Agreement with a program is not accuracy. A network trained on the output of other software can replace the work of its user, but this comparison cannot show that it measures the artery better.
 
 ## 7. A missed narrowing in the loss
 
@@ -358,17 +371,25 @@ A network with the right form of output can still return a healthy vessel. This 
 
 The network describes a tree as in §6, by four branches with 200 points each and four numbers for each point. The loss is the sum of the squared errors of all numbers, and no error has a larger weight than another. This is the simplest choice, and the next part shows what weights change. To find the share of the narrowing, we need its number of points and the errors of everything else.
 
-The invented tree of Lecture 3 has 160 mm of vessel in all. Here we use another one, with four branches of 100 mm, because it follows the output format of Iyer et al. The length is our assumption. With 200 points on each branch, neighbouring points are 0.5 mm apart. The narrowing of 10 mm then covers 20 of the 800 points of the tree.Points on the narrowing \| Assumed length of a branch 100 mm: 100 ÷ 200 = 0.5 mm for each point \| 10 mm ÷ 0.5 mm = 20 points, or 20 of 800 in the tree As in Lecture 1, the lumen is 1.2 mm wide over the whole 10 mm. The network misses it completely and returns the healthy radius of 1.5 mm instead of 0.6 mm.
+The invented tree of Lecture 3 has 160 mm of vessel in all. Here we use another one, with four branches of 100 mm, because it follows the output format of Iyer et al. The length is our assumption. With 200 points on each branch, neighbouring points are 0.5 mm apart. The narrowing of 10 mm then covers 20 of the 800 points of the tree. As in Lecture 1, the lumen is 1.2 mm wide over the whole 10 mm. The network misses it completely and returns the healthy radius of 1.5 mm instead of 0.6 mm.
+
+> **Calculation.** Points on the narrowing: Assumed length of a branch 100 mm: 100 ÷ 200 = 0.5 mm for each point; 10 mm ÷ 0.5 mm = 20 points, or 20 of 800 in the tree
 
 For all other errors we take the values that Iyer et al. measured with their network on 500 invented trees [Iyer et al. 2023, Reconstruction of coronary trees], a validation set that also served to tune the network: 2.57 mm for the points of the centreline [Iyer et al. 2023, Reconstruction of coronary trees] and 0.16 mm for the radius [Iyer et al. 2023, Reconstruction of coronary trees]. We read both as the root mean square of the error of a point, as the text of the paper calls them. Its tables call the same values mean squared errors [Iyer et al. 2023, Effect of multi-stage network backbone], and the next part shows what this would change.
 
-The missed narrowing then contributes 0.3% to the loss.Share of the missed narrowing in the squared error \| Centrelines: 800 points × 2.57² = 5,284 mm² \| Radii of the healthy points: 780 × 0.16² = 20 mm² \| Narrowing: 20 × (1.5 − 0.6)² = 20 × 0.81 = 16.2 mm² \| Sum: 5,320 mm² \| Share: 16.2 ÷ 5,320 = 0.3% Finding it would improve the loss as much as reducing the average error of the centreline from 2.570 to 2.566 mm.An equally large gain at the centrelines \| 800 × 2.57² − 16.2 = 5,268 mm² \| √(5,268 ÷ 800) = 2.566 mm For the training, the two are of equal value. For the question of the example, whether the artery is narrowed, only the first matters.
+The missed narrowing then contributes 0.3% to the loss. Finding it would improve the loss as much as reducing the average error of the centreline from 2.570 to 2.566 mm. For the training, the two are of equal value. For the question of the example, whether the artery is narrowed, only the first matters.
 
-The share becomes larger when the narrowing competes with fewer other errors. In a loss that contains only the radii of all branches, it is 45%, and in a loss for the radii of its own branch alone it is 78%.Share in the radius terms \| All branches: 16.2 ÷ (20.0 + 16.2) = 45% \| Own branch: 180 × 0.16² = 4.6 mm² for the healthy points, 16.2 ÷ (4.6 + 16.2) = 78% The network and its mistake are the same in all three cases. Only the errors with which the mistake is compared differ. A larger share takes effect only if the radii are trained by themselves or receive a larger weight. If the errors of radii and centrelines are added without weights, and the same parameters of the network produce both, the narrowing remains a small part of what the training reacts to. Figure 3 shows the three shares and lets the error of the centrelines vary.
+> **Calculation.** Share of the missed narrowing in the squared error: Centrelines: 800 points × 2.57² = 5,284 mm²; Radii of the healthy points: 780 × 0.16² = 20 mm²; Narrowing: 20 × (1.5 − 0.6)² = 20 × 0.81 = 16.2 mm²; Sum: 5,320 mm²; Share: 16.2 ÷ 5,320 = 0.3%
+
+> **Calculation.** An equally large gain at the centrelines: 800 × 2.57² − 16.2 = 5,268 mm²; √(5,268 ÷ 800) = 2.566 mm
+
+The share becomes larger when the narrowing competes with fewer other errors. In a loss that contains only the radii of all branches, it is 45%, and in a loss for the radii of its own branch alone it is 78%. The network and its mistake are the same in all three cases. Only the errors with which the mistake is compared differ. A larger share takes effect only if the radii are trained by themselves or receive a larger weight. If the errors of radii and centrelines are added without weights, and the same parameters of the network produce both, the narrowing remains a small part of what the training reacts to. Figure 3 shows the three shares and lets the error of the centrelines vary.
+
+> **Calculation.** Share in the radius terms: All branches: 16.2 ÷ (20.0 + 16.2) = 45%; Own branch: 180 × 0.16² = 4.6 mm² for the healthy points, 16.2 ÷ (4.6 + 16.2) = 78%
 
 **Figure 3.** The same missed narrowing is a tiny part of the unweighted loss for the whole output and the largest part of the loss for the radii of its own branch. The upper drawing shows the true lumen and the healthy one that the network returned. *Try:* reduce the error of the centrelines and watch the first bar only, since the two others do not depend on it. *Simplified:* branches of 100 mm, a narrowing of constant width, equal errors at all healthy points, and the published errors read as root mean squares.
 
-Calculate the share of the finding in the loss before training. If it is below a few per cent, train the radii separately or give them a larger weight, because an unweighted loss gives the training little reason to learn the narrowing. Check the result at narrowings nevertheless, since a larger share does not guarantee success.
+**To remember.** Calculate the share of the finding in the loss before training. If it is below a few per cent, train the radii separately or give them a larger weight, because an unweighted loss gives the training little reason to learn the narrowing. Check the result at narrowings nevertheless, since a larger share does not guarantee success.
 
 ### Dependence on the assumptions
 
@@ -380,25 +401,39 @@ $$
 
 with $K$ points on the narrowing, the healthy radius $r_0$, and the narrow radius $r_1$. It is proportional to the length of the narrowing and grows with the square of its depth. While the centrelines dominate the loss, the share also falls with the square of their error.
 
-**Weights.** This assumption changes the result strongly. Suppose that the errors of the radii are multiplied by a factor that makes their sum as large as that of the centrelines. The missed narrowing then makes up 22% of the loss instead of 0.3%.Share with equal weight for both terms \| Radii with the narrowing: 20.0 + 16.2 = 36.2 mm², multiplied by 5,284 ÷ 36.2 = 146 \| The narrowing is 45% of the radius term, and this term is half of the loss: 45% ÷ 2 = 22%
+**Weights.** This assumption changes the result strongly. Suppose that the errors of the radii are multiplied by a factor that makes their sum as large as that of the centrelines. The missed narrowing then makes up 22% of the loss instead of 0.3%.
 
-**The meaning of 2.57 mm.** In the calculation we read it as a root mean square. If it were a mean of squares, as the tables of the paper say, the share would be 0.8%. If it were the error of each single coordinate, and not of the point, it would be 0.1%.Share for other readings of the centreline error \| Mean of squares: 800 × 2.57 = 2,056 mm², 16.2 ÷ 2,092 = 0.8% \| Each coordinate: 3 × 5,284 = 15,852 mm², 16.2 ÷ 15,888 = 0.1% For a tree with a narrowing and an unweighted loss, all assumptions of this part give a share between 0.1 and 0.8%, except for a smaller error of the centrelines.
+> **Calculation.** Share with equal weight for both terms: Radii with the narrowing: 20.0 + 16.2 = 36.2 mm², multiplied by 5,284 ÷ 36.2 = 146; The narrowing is 45% of the radius term, and this term is half of the loss: 45% ÷ 2 = 22%
 
-**The radius error and the length of the branch.** The 78% depends on the error of the healthy radii. It becomes 93% at 0.08 mm and 50% at 0.3 mm. The tables of the paper call the 0.16 a mean of squares too. If both errors were means of squares, the healthy radii would be wrong by 0.4 mm, and the three shares would be 0.7, 11, and 36%. With equally large terms for radii and centrelines, the narrowing would then make up 6% of the loss instead of 22%.Share if both errors are means of squares \| Radius error: √0.16 = 0.4 mm \| Centrelines: 800 × 2.57 = 2,056 mm², healthy radii: 780 × 0.16 = 124.8 mm² \| Whole output: 16.2 ÷ (2,056 + 124.8 + 16.2) = 0.7% \| All radii: 16.2 ÷ (124.8 + 16.2) = 11% \| Own branch: 16.2 ÷ (180 × 0.16 + 16.2) = 36% \| Equal weights: 11.5% ÷ 2 = 6% If the branches were 200 mm long, only 10 points would lie on the narrowing, and the three shares would be 0.2, 29, and 62%.Other radius errors and a longer branch \| 0.08 mm: 180 × 0.08² = 1.15 mm², 16.2 ÷ 17.4 = 93% \| 0.3 mm: 180 × 0.3² = 16.2 mm², 16.2 ÷ 32.4 = 50% \| 200 mm: 10 points, 10 × 0.81 = 8.1 mm² \| Whole output: 8.1 ÷ 5,312 = 0.2%, all radii: 8.1 ÷ (790 × 0.16² + 8.1) = 29%, own branch: 8.1 ÷ (190 × 0.16² + 8.1) = 62%
+**The meaning of 2.57 mm.** In the calculation we read it as a root mean square. If it were a mean of squares, as the tables of the paper say, the share would be 0.8%. If it were the error of each single coordinate, and not of the point, it would be 0.1%. For a tree with a narrowing and an unweighted loss, all assumptions of this part give a share between 0.1 and 0.8%, except for a smaller error of the centrelines.
 
-**A better centreline.** The error of 2.57 mm belongs to a network for whole trees. For single vessels the same group reported 0.83 mm [Iyer et al. 2023, Multi-stage versus single-stage reconstruction performance]. With this value the share rises to 2.8%. It would be 7% at an error of 0.5 mm, and 24% at 0.2 mm.Share for other centreline errors \| 0.83 mm: 800 × 0.83² = 551 mm², share 16.2 ÷ 587 = 2.8% \| 0.5 mm: 800 × 0.5² = 200 mm², share 16.2 ÷ 236 = 6.9% \| 0.2 mm: 800 × 0.2² = 32 mm², share 16.2 ÷ 68 = 24% The narrowing is thus hidden by errors elsewhere, and a network that has solved everything else would eventually attend to it.
+> **Calculation.** Share for other readings of the centreline error: Mean of squares: 800 × 2.57 = 2,056 mm², 16.2 ÷ 2,092 = 0.8%; Each coordinate: 3 × 5,284 = 15,852 mm², 16.2 ÷ 15,888 = 0.1%
 
-**A narrowing that tapers.** Real narrowings begin and end gradually. If the radius falls and rises like a cosine over the 10 mm, all shares become smaller: 0.1% of the whole output, 23% of all radii, and 57% of the radii of its own branch.A narrowing that tapers \| Assumed: the radius falls and rises again like a cosine over the 10 mm, so the mean squared deviation is 3/8 of the largest one \| 16.2 × 3 ÷ 8 = 6.1 mm² \| Whole output 0.1%, all radii 23%, own branch 57%
+**The radius error and the length of the branch.** The 78% depends on the error of the healthy radii. It becomes 93% at 0.08 mm and 50% at 0.3 mm. The tables of the paper call the 0.16 a mean of squares too. If both errors were means of squares, the healthy radii would be wrong by 0.4 mm, and the three shares would be 0.7, 11, and 36%. With equally large terms for radii and centrelines, the narrowing would then make up 6% of the loss instead of 22%. If the branches were 200 mm long, only 10 points would lie on the narrowing, and the three shares would be 0.2, 29, and 62%.
+
+> **Calculation.** Share if both errors are means of squares: Radius error: √0.16 = 0.4 mm; Centrelines: 800 × 2.57 = 2,056 mm², healthy radii: 780 × 0.16 = 124.8 mm²; Whole output: 16.2 ÷ (2,056 + 124.8 + 16.2) = 0.7%; All radii: 16.2 ÷ (124.8 + 16.2) = 11%; Own branch: 16.2 ÷ (180 × 0.16 + 16.2) = 36%; Equal weights: 11.5% ÷ 2 = 6%
+
+> **Calculation.** Other radius errors and a longer branch: 0.08 mm: 180 × 0.08² = 1.15 mm², 16.2 ÷ 17.4 = 93%; 0.3 mm: 180 × 0.3² = 16.2 mm², 16.2 ÷ 32.4 = 50%; 200 mm: 10 points, 10 × 0.81 = 8.1 mm²; Whole output: 8.1 ÷ 5,312 = 0.2%, all radii: 8.1 ÷ (790 × 0.16² + 8.1) = 29%, own branch: 8.1 ÷ (190 × 0.16² + 8.1) = 62%
+
+**A better centreline.** The error of 2.57 mm belongs to a network for whole trees. For single vessels the same group reported 0.83 mm [Iyer et al. 2023, Multi-stage versus single-stage reconstruction performance]. With this value the share rises to 2.8%. It would be 7% at an error of 0.5 mm, and 24% at 0.2 mm. The narrowing is thus hidden by errors elsewhere, and a network that has solved everything else would eventually attend to it.
+
+> **Calculation.** Share for other centreline errors: 0.83 mm: 800 × 0.83² = 551 mm², share 16.2 ÷ 587 = 2.8%; 0.5 mm: 800 × 0.5² = 200 mm², share 16.2 ÷ 236 = 6.9%; 0.2 mm: 800 × 0.2² = 32 mm², share 16.2 ÷ 68 = 24%
+
+**A narrowing that tapers.** Real narrowings begin and end gradually. If the radius falls and rises like a cosine over the 10 mm, all shares become smaller: 0.1% of the whole output, 23% of all radii, and 57% of the radii of its own branch.
+
+> **Calculation.** A narrowing that tapers: Assumed: the radius falls and rises again like a cosine over the 10 mm, so the mean squared deviation is 3/8 of the largest one; 16.2 × 3 ÷ 8 = 6.1 mm²; Whole output 0.1%, all radii 23%, own branch 57%
 
 **Healthy cases.** The calculation concerns a tree with a narrowing. If only a part of the training trees has one, the share in the average over all cases falls in proportion.
 
-Calculate the share with the weights of the paper. Without weights the narrowing is below 1% of the loss for every assumption tested here, as long as the centrelines are wrong by at least 1.6 mm. If a weight makes the terms for the radii and the centrelines equally large, it is about a fifth for the tree when the errors of the paper are read as root mean squares, and about 6% when they are read as means of squares.
+**To remember.** Calculate the share with the weights of the paper. Without weights the narrowing is below 1% of the loss for every assumption tested here, as long as the centrelines are wrong by at least 1.6 mm. If a weight makes the terms for the radii and the centrelines equally large, it is about a fifth for the tree when the errors of the paper are read as root mean squares, and about 6% when they are read as means of squares.
 
 ### Evidence from trained networks
 
 Iyer et al. met the problem in practice. They compared two ways of training, and tested both on 150 geometries made from 10 single invented vessels [Iyer et al. 2023, Multi-stage versus single-stage reconstruction performance]. One network learned all four numbers together. In the other, the centreline and the radius were learned in two separate stages, each with its own loss. At the narrowing the error was 0.93 mm for the first and 0.12 mm for the second [Iyer et al. 2023, Multi-stage versus single-stage reconstruction performance]. The first network failed to detect the narrowing at every degree [Iyer et al. 2023, Multi-stage versus single-stage reconstruction performance]. The authors name the small number of narrow points as the likely reason: the narrow radii are less than 2% of the numbers of a vessel [Iyer et al. 2023, Considerations of neural network design].
 
-The calculation does not explain this result alone. The authors had already weighted the terms for the centreline and for the radius to the same order of magnitude [Iyer et al. 2023, Multi-stage neural network design], and the narrowing was lost nevertheless. With such weights the share is not 0.3%. If the two terms are equally large, it is 22% for the tree in our calculation and 39% for a single vessel.Share with equal weights in a single vessel \| The narrowing is 78% of the radius term of its branch, and this term is half of the loss: 78% ÷ 2 = 39% If the published errors are means of squares, it is only 6 and 18%. The small number of narrow points is therefore a plausible reason, but probably not the only one. The paper does not state at which moment of the training the two terms were compared, and the better network also differed in a second respect, since it had a separate part for the radii [Iyer et al. 2023, Multi-stage neural network design].
+The calculation does not explain this result alone. The authors had already weighted the terms for the centreline and for the radius to the same order of magnitude [Iyer et al. 2023, Multi-stage neural network design], and the narrowing was lost nevertheless. With such weights the share is not 0.3%. If the two terms are equally large, it is 22% for the tree in our calculation and 39% for a single vessel. If the published errors are means of squares, it is only 6 and 18%. The small number of narrow points is therefore a plausible reason, but probably not the only one. The paper does not state at which moment of the training the two terms were compared, and the better network also differed in a second respect, since it had a separate part for the radii [Iyer et al. 2023, Multi-stage neural network design].
+
+> **Calculation.** Share with equal weights in a single vessel: The narrowing is 78% of the radius term of its branch, and this term is half of the loss: 78% ÷ 2 = 39%
 
 Not every branch of a tree has a narrowing. For trees they therefore trained a separate part of the network for the radii of each branch [Iyer et al. 2023, Considerations of neural network design], which corresponds to the third loss above.
 
@@ -416,19 +451,21 @@ Even the best value is not small. The tables of the paper call it an error of th
 
 PPCAR-Net draws the same conclusion in its design. It trains the steps for the course and those for the radii one after the other [Ren et al. 2026, Section 3.5 Staged Training Objectives], each with its own loss. It shows one diseased tree in which the refinement recovered a visible narrowing [Ren et al. 2026, Section 4.4 Qualitative Reconstruction and Transfer to Real X-ray Angiography], but it reports no error at narrowings, since they were not marked in its data. How an error of the diameter changes the calculated pressure ratio is the subject of Lecture 9 §2.
 
-Ask for the error at the narrowing, separately from the average, and check whether it is given for the radius or for the diameter. The average cannot show a lost narrowing.
+**To remember.** Ask for the error at the narrowing, separately from the average, and check whether it is given for the radius or for the diameter. The average cannot show a lost narrowing.
 
 ### Averages where the images are unclear
 
 A larger weight does not solve every case. If a narrowing cannot be seen in the masks, for example because another vessel covers it in both views, the network has to guess. The background showed what a squared error then rewards.
 
-Suppose that ten training trees produce the same two masks. In five of them the vessel is 1.2 mm wide at the hidden place, and in five it is 3.0 mm wide. The best answer for a squared error is 2.1 mm.Average answer for the diameter \| (5 × 1.2 mm + 5 × 3.0 mm) ÷ 10 = 2.1 mm \| Narrowing: (3.0 − 2.1) ÷ 3.0 = 30% No tree of the ten has this diameter. The output shows a narrowing of 30%, with nothing to indicate that it is a compromise between a severe one and none.
+Suppose that ten training trees produce the same two masks. In five of them the vessel is 1.2 mm wide at the hidden place, and in five it is 3.0 mm wide. The best answer for a squared error is 2.1 mm. No tree of the ten has this diameter. The output shows a narrowing of 30%, with nothing to indicate that it is a compromise between a severe one and none.
+
+> **Calculation.** Average answer for the diameter: (5 × 1.2 mm + 5 × 3.0 mm) ÷ 10 = 2.1 mm; Narrowing: (3.0 − 2.1) ÷ 3.0 = 30%
 
 Two observations of Iyer et al. fit this pattern without proving it. One of their networks returned an average course of the radius for all images, as described above. The authors give another reason for it, namely that this network was too small [Iyer et al. 2023, Reconstruction of coronary trees]. In another case, two narrowings in series, of 51 and 57%, were returned as a single one of 53% [Iyer et al. 2023, Effect of reconstruction error on hemodynamics].
 
 For the reader of such an output, a smooth vessel has two meanings. The images may show a smooth vessel, or the network may have had no information and returned the average. The output alone does not distinguish them. One remedy is to let the network return several possible trees, or a range for each radius. We found no test of this on real coronary angiograms. Lecture 7 §6 describes what several samples show on simulated ones.
 
-Do not read a smooth, healthy-looking output as evidence of a healthy vessel. Look for the place in the original images, and check whether at least one view shows it without overlap.
+**To remember.** Do not read a smooth, healthy-looking output as evidence of a healthy vessel. Look for the place in the original images, and check whether at least one view shows it without overlap.
 
 ## 8. Summary
 
@@ -442,7 +479,7 @@ Do not read a smooth, healthy-looking output as evidence of a healthy vessel. Lo
 - **Curves with radii** are small, connected within each branch by construction, and predict a radius directly. This makes them suitable for a diameter, but not correct.
 - **A missed narrowing** makes up about 0.3% of a loss without weights in our example, 22% if a weight makes the terms for radii and centrelines equally large, and 78% of the loss for the radii of its own branch, with the published errors read as root mean squares. In an experiment on invented vessels, a network with a weighted loss still missed the narrowing. Networks with nearly equal average errors differed threefold at the narrowing.
 
-Before you trust a diameter from a trained network, ask for four facts: the origin of the training pairs, the place of the projector, the loss for the radius, and the error at narrowings.
+**To remember.** Before you trust a diameter from a trained network, ask for four facts: the origin of the training pairs, the place of the projector, the loss for the radius, and the error at narrowings.
 
 ## 9. Open questions
 
@@ -508,7 +545,7 @@ The answers follow the order of the questions, with the section in which each is
 13. The coarse grid has blurred the edges of the masks, so the exact width of a vessel is missing. It is still contained in the images. A network cannot restore from its input what the input no longer contains, and more training only makes its guess more typical (§5, §6).
 14. The fit. Training pays only from about 64,800 ÷ (600 − 2) = 108 cases on, and the collection of training scans comes in addition. The choice is reversed if the result is needed during the procedure, because then 10 minutes for each case are too long, whatever the total (§2, Research).
 
-If a question about a score was difficult, go back to §3 and §7. Most wrong conclusions about trained networks come from what was averaged or aligned before the score was computed.
+**To remember.** If a question about a score was difficult, go back to §3 and §7. Most wrong conclusions about trained networks come from what was averaged or aligned before the score was computed.
 
 ## 11. Limits of the evidence
 
@@ -539,7 +576,7 @@ The table lists the studies on which the statements of this lecture rest, with t
 | DIF-Net (Lin et al. 2023)                    | knee, six to ten views                        | 100 of 614 scans [Lin et al. 2023, Section 3.1 Experimental Settings], simulated images                                                                                                                                                                                      | cone-beam CT                              |
 | C2RV (Lin et al. 2024)                       | chest and knee, six to ten views              | simulated images                                                                                                                                                                                                                                                             | CT scan                                   |
 
-No line of this table combines real angiograms of whole trees with a true 3D shape. Claims about accuracy in patients therefore need evidence beyond this lecture.
+**To remember.** No line of this table combines real angiograms of whole trees with a true 3D shape. Claims about accuracy in patients therefore need evidence beyond this lecture.
 
 ## Further reading
 
@@ -560,7 +597,7 @@ The list names what was read beyond the works above and what it contributed.
 - Moriakov et al. (2022) and Gomez et al. (2017), memory and reversible blocks (Moriakov et al. 2022) (Gomez et al. 2017).
 - Lin et al. (2023, 2024), networks queried at single points (Lin et al. 2023) (Lin et al. 2024).
 
-Start with the paper on PPCAR-Net and the one by Iyer et al. Together they show what the geometry can add and what an average hides.
+**To remember.** Start with the paper on PPCAR-Net and the one by Iyer et al. Together they show what the geometry can add and what an average hides.
 
 ## References
 

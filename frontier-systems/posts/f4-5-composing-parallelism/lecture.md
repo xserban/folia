@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f4-5-composing-parallelism/ · Version 0.26 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how the ways of dividing a model are combined for one training job, and how a team chooses the combination: which layouts the memory and the batch allow, how their steps are estimated and placed on the links of a cluster, and how the estimate is compared with measurements. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the tests of planning programs and of training across sites). Closed boxes contain tables and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on 1.1 and 1.4, which estimate and measure a step, and on Lectures 4.1 to 4.4, one for each way of dividing.*
+Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how the ways of dividing a model are combined for one training job, and how a team chooses the combination: which layouts the memory and the batch allow, how their steps are estimated and placed on the links of a cluster, and how the estimate is compared with measurements. This lecture builds on 1.1 and 1.4, which estimate and measure a step, and on Lectures 4.1 to 4.4, one for each way of dividing.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ The decision is followed from beginning to end for one published run, the traini
 
 **Outline.** After the background section, §1 lists the possible layouts and excludes those that exceed the memory. §2 estimates the step of the others, and §3 places their groups on the links of a cluster. §4 compares the estimate with the reported rates and describes how teams test their plans. §5 extends the layout to several buildings and to sites that exchange only after many steps, §6 treats the compression of these exchanges, and §7 reads published runs as whole systems.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A layout assigns a number of accelerators to each way of dividing a model. Memory excludes some layouts, and an estimate of the step chooses between the others, until a measurement confirms or corrects it.
+**To remember.** A layout assigns a number of accelerators to each way of dividing a model. Memory excludes some layouts, and an estimate of the step chooses between the others, until a measurement confirms or corrects it.
 
 ## Background: four ways of dividing, and the running example
 
@@ -37,15 +36,17 @@ A training job is divided over a group of accelerators in several ways at once. 
 
 The rows differ in two respects that decide the rest of this lecture. The first is how often a way sends. Tensor parallelism sends in every layer, and the next matrix product has to wait for the result. Data parallelism sends the gradients once per step, and if it is sharded, also the weights before each use. A program can start the exchange of one layer while another layer computes (see Lecture 4.1 §2). The second is what the way saves. Data parallelism divides the batch between the copies, but not the activations of one sequence, and it divides the weights only if it is sharded. Tensor parallelism and the pipeline divide the weights, and expert parallelism those of the experts. The activations of one sequence in a layer are divided only by tensor parallelism with sequence parallelism, and by context parallelism.
 
-Ways whose next computation has to wait for an exchange in every layer need fast links. Data parallelism can use slower links, because its exchanges can be hidden behind computation.
+**To remember.** Ways whose next computation has to wait for an exchange in every layer need fast links. Data parallelism can use slower links, because its exchanges can be hidden behind computation.
 
 ### The running example
 
-Llama 3 405B has 126 layers of width 16,384 [Grattafiori et al. 2024, Table 3]. It was trained on 8,192 H100 GPUs with tensor parallelism over 8, 16 pipeline stages, and data parallelism over 64, with 32 sequences of 8,192 tokens for each pipeline and 430 TFLOP/s on each GPU [Grattafiori et al. 2024, Table 4].Batch of the running example \| 64 pipelines × 32 sequences = 2,048 sequences \| 2,048 × 8,192 tokens = 16.8 million tokens Later the run was continued on 16,384 GPUs with 128 copies of the model. Each server has eight GPUs, connected by links that carry up to 450 GB/s for each GPU and direction, and each GPU has its own connection of 400 Gbit/s [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’], or 50 GB/s, to the network between servers.
+Llama 3 405B has 126 layers of width 16,384 [Grattafiori et al. 2024, Table 3]. It was trained on 8,192 H100 GPUs with tensor parallelism over 8, 16 pipeline stages, and data parallelism over 64, with 32 sequences of 8,192 tokens for each pipeline and 430 TFLOP/s on each GPU [Grattafiori et al. 2024, Table 4]. Later the run was continued on 16,384 GPUs with 128 copies of the model. Each server has eight GPUs, connected by links that carry up to 450 GB/s for each GPU and direction, and each GPU has its own connection of 400 Gbit/s [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.1 Training Infrastructure’], or 50 GB/s, to the network between servers.
+
+> **Calculation.** Batch of the running example: 64 pipelines × 32 sequences = 2,048 sequences; 2,048 × 8,192 tokens = 16.8 million tokens
 
 We use the rates that all lectures of Part 4 use. A GPU computes at 494.5 TFLOP/s, half of its peak rate of 989 TFLOP/s. Inside a server we calculate with 370 GB/s, which was measured for very large messages, and with 150 GB/s, measured for messages of 58 MB. The two give a range. Between servers we use 50 GB/s for each GPU. This value applies to a group with one GPU in each server (a rail group in Lecture 4.1), whose whole exchange crosses the network. In a group of whole servers (a whole-server group in Lecture 4.1), each server can first add up its own values, so that only the sums cross the network (see Lecture 4.2 §1). For every group we therefore state how many of its GPUs share a server.
 
-The running example processes 2,048 sequences of 8,192 tokens in each step, on 8 × 16 × 64 GPUs.
+**To remember.** The running example processes 2,048 sequences of 8,192 tokens in each step, on 8 × 16 × 64 GPUs.
 
 ## 1. Which layouts are possible
 
@@ -61,11 +62,13 @@ $$
 t \times c \times p \times d = G ,
 $$
 
-where $G$ is the number of accelerators and $t$, $c$, $p$, and $d$ are the degrees of tensor, context, pipeline, and data parallelism from the background section.GPUs of the chosen layout \| 8 × 16 × 64 = 8,192 A layout is therefore a factorisation of $G$, and raising one degree lowers another. Doubling the stages of the running example from 16 to 32 halves the weights that each GPU holds, but it leaves only 32 copies of the model for the same 8,192 GPUs.
+where $G$ is the number of accelerators and $t$, $c$, $p$, and $d$ are the degrees of tensor, context, pipeline, and data parallelism from the background section. A layout is therefore a factorisation of $G$, and raising one degree lowers another. Doubling the stages of the running example from 16 to 32 halves the weights that each GPU holds, but it leaves only 32 copies of the model for the same 8,192 GPUs.
+
+> **Calculation.** GPUs of the chosen layout: 8 × 16 × 64 = 8,192
 
 Expert parallelism does not appear in the product. It divides the experts within the GPUs that the other ways already use, so that a model with experts has two layouts, one for the layers with experts and one for the others. §7 shows this for DeepSeek-V3.
 
-The degrees multiply to the number of accelerators. More of one way leaves fewer accelerators for the others.
+**To remember.** The degrees multiply to the number of accelerators. More of one way leaves fewer accelerators for the others.
 
 ### The batch limits the number of copies
 
@@ -73,19 +76,29 @@ Each copy of the model processes its own share of the batch. If the batch has $B
 
 The batch itself cannot be raised freely to make room for more copies. As long as the batch is well below a certain size, a larger one reaches the same loss in fewer steps with little additional computation. Well above this size, the additional sequences are largely wasted. The size is called the critical batch size. Studies found it to be larger late in a run, or for a longer run, than at the beginning, although they disagree on what it depends on (see Lecture 3.6 §2). This is one reason to increase the batch during training. Llama 3 began with 4M tokens in a batch, in sequences of 4,096 [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’], and reached 16M, or 16.8 million, tokens once 2.87T tokens had been processed [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’]. The report gives other reasons: stability at the beginning and efficiency later [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.1 Initial Pre-Training’]. The number of copies is therefore bounded by the batch that the optimisation allows at each stage of the run, and the layout of the running example is the one for the largest batch.
 
-The batch is shared by all copies of the model. More copies leave fewer micro-batches for each pipeline, and the batch cannot grow beyond what the optimisation uses well.
+**To remember.** The batch is shared by all copies of the model. More copies leave fewer micro-batches for each pipeline, and the batch cannot grow beyond what the optimisation uses well.
 
 ### What a GPU has to hold
 
 For each candidate layout, the memory of one GPU is estimated in three parts. We assume that each GPU keeps its share of the weights in 16 bits for the whole step and sums its gradients over the micro-batches in a buffer of 32 bits. The report supports this without stating it completely: the run keeps the gathered weights after the forward computation, so that they need not be gathered again for the backward pass [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’] and sums the gradients of the micro-batches in FP32 [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. These take 6 bytes for each parameter of the GPU’s share. The master copy and the two moments of the optimiser, 12 bytes for each parameter, are divided over the $d$ copies (see Lecture 4.1 §1). The third part is the activations, which the first stage of a pipeline holds for many micro-batches at once. Lecture 4.3 estimated them at 73 GB for the running example (§1 there), and at 82 GB with eight chunks of layers on each GPU (§2 there). We assume eight chunks for every pipeline of 16 stages, and in general $128/p$ chunks of one layer each. Recomputing the inexpensive operations removes about a third of them (see Lecture 4.1 §6). The count presupposes sequence parallelism, which the report does not mention. Without it, the activations would be about three times as large (see Lecture 4.3 §1).
 
-**Four stages.** With $t = 8$ and $p = 4$, each GPU holds 12.7 billion parameters. The weights and gradients alone occupy 76 GB.Weights, gradients, and optimiser state with 4 stages \| 405 billion ÷ (8 × 4) = 12.7 billion parameters on each GPU \| Weights, 2 bytes: 25.3 GB \| Sum of the gradients, 4 bytes: 50.6 GB \| Master copy and moments, 12 bytes ÷ 256: 0.6 GB \| Together: 76.5 GB No room is left for activations, so this layout is excluded, and every layout with fewer stages as well.
+**Four stages.** With $t = 8$ and $p = 4$, each GPU holds 12.7 billion parameters. The weights and gradients alone occupy 76 GB. No room is left for activations, so this layout is excluded, and every layout with fewer stages as well.
 
-**Sixteen stages.** Each GPU holds 3.16 billion parameters, and their state occupies 19.6 GB. The first stage holds 82 GB of activations, or 54 GB if the inexpensive operations are recomputed.Activations with 16 stages \| One layer, one sequence, on each GPU: 34 × 8,192 × 16,384 ÷ 8 = 570 MB \| First stage: 16 micro-batches × 8 layers × 570 MB = 73 GB \| Eight chunks: 73 GB × (1 + 15 ÷ 128) = 82 GB \| Without the inexpensive ones: two thirds, or 54 GB By our count, the layout fits only with this recomputation, at 74 GB.
+> **Calculation.** Weights, gradients, and optimiser state with 4 stages: 405 billion ÷ (8 × 4) = 12.7 billion parameters on each GPU; Weights, 2 bytes: 25.3 GB; Sum of the gradients, 4 bytes: 50.6 GB; Master copy and moments, 12 bytes ÷ 256: 0.6 GB; Together: 76.5 GB
 
-The second result conflicts with the report. The run could process sequences of 8K tokens with no activation checkpointing [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’], that is, without recomputation. At least one of our assumptions therefore does not hold for this run. The report names two differences: the first chunk of the first stage contains only the embedding [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’], so that this stage has seven layers, and tensors that are no longer needed are released early [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. The first does not resolve the conflict, because the second stage has eight layers and would still hold 80 GB of activations.Embedding in the first chunk \| First stage: 16 micro-batches × 7 layers × 570 MB = 64 GB \| Second stage, which starts one chunk later and receives gradients one chunk earlier: 8 × 16 + 15 − 2 = 141 activations of a layer \| 141 × 570 MB = 80 GB For the early release, the report gives no amount (see Lecture 4.3 §1). If the state is counted correctly, all activations took at most 60 GB in place of our 82.
+**Sixteen stages.** Each GPU holds 3.16 billion parameters, and their state occupies 19.6 GB. The first stage holds 82 GB of activations, or 54 GB if the inexpensive operations are recomputed. By our count, the layout fits only with this recomputation, at 74 GB.
 
-How far do the verdicts depend on this? The exclusion of four stages does not, because the weights and gradients alone fill the memory. With activations smaller by the same factor, eight stages would fit if the inexpensive operations are recomputed, whereas a pipeline without tensor parallelism would still need 92 GB.Verdicts with a smaller count \| Room for the activations with 16 stages: 80 − 19.6 = 60.4 GB, or 74% of 82 GB \| Eight stages: 38.6 + 0.74 × 51.3 = 77 GB \| 128 stages without tensor parallelism: 19.6 + 0.74 × 97.4 = 92 GB With this smaller count, only the verdict on eight stages would therefore change. The report gives only an upper limit. The layout without tensor parallelism would also fit if the activations were less than 62% of our count.Limit without tensor parallelism \| Room for the activations: 80 − 19.6 = 60.4 GB \| 60.4 ÷ 97.4 = 62%
+> **Calculation.** Activations with 16 stages: One layer, one sequence, on each GPU: 34 × 8,192 × 16,384 ÷ 8 = 570 MB; First stage: 16 micro-batches × 8 layers × 570 MB = 73 GB; Eight chunks: 73 GB × (1 + 15 ÷ 128) = 82 GB; Without the inexpensive ones: two thirds, or 54 GB
+
+The second result conflicts with the report. The run could process sequences of 8K tokens with no activation checkpointing [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’], that is, without recomputation. At least one of our assumptions therefore does not hold for this run. The report names two differences: the first chunk of the first stage contains only the embedding [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’], so that this stage has seven layers, and tensors that are no longer needed are released early [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. The first does not resolve the conflict, because the second stage has eight layers and would still hold 80 GB of activations. For the early release, the report gives no amount (see Lecture 4.3 §1). If the state is counted correctly, all activations took at most 60 GB in place of our 82.
+
+> **Calculation.** Embedding in the first chunk: First stage: 16 micro-batches × 7 layers × 570 MB = 64 GB; Second stage, which starts one chunk later and receives gradients one chunk earlier: 8 × 16 + 15 − 2 = 141 activations of a layer; 141 × 570 MB = 80 GB
+
+How far do the verdicts depend on this? The exclusion of four stages does not, because the weights and gradients alone fill the memory. With activations smaller by the same factor, eight stages would fit if the inexpensive operations are recomputed, whereas a pipeline without tensor parallelism would still need 92 GB. With this smaller count, only the verdict on eight stages would therefore change. The report gives only an upper limit. The layout without tensor parallelism would also fit if the activations were less than 62% of our count.
+
+> **Calculation.** Verdicts with a smaller count: Room for the activations with 16 stages: 80 − 19.6 = 60.4 GB, or 74% of 82 GB; Eight stages: 38.6 + 0.74 × 51.3 = 77 GB; 128 stages without tensor parallelism: 19.6 + 0.74 × 97.4 = 92 GB
+
+> **Calculation.** Limit without tensor parallelism: Room for the activations: 80 − 19.6 = 60.4 GB; 60.4 ÷ 97.4 = 62%
 
 The same calculation applied to all candidates gives the following table. All of them use the 8,192 GPUs and the batch of 2,048 sequences.
 
@@ -99,11 +112,15 @@ The same calculation applied to all candidates gives the following table. All of
 |      16 |       8 |      64 |            32 |                      3.2 billion |                                  20 GB | 39 / 26 GB                             | fits                                       |
 |       8 |       1 |   1,024 |   1 pass of 2 | 0.4 billion of a layer at a time | 0.8 GB, and 4 GB for the layers in use | whole layers recomputed: 10 GB         | fits                                       |
 
-Two rows need a comment. Without tensor parallelism, each GPU stores the activations of whole layers for the 32 micro-batches in progress.Activations without tensor parallelism \| One layer, one sequence: 34 × 8,192 × 16,384 = 4.56 GB \| 32 micro-batches in progress × 4.56 GB = 146 GB \| Two thirds of it: 97 GB The layout fails even though its weights fit easily. The last row has no pipeline: every layer is divided over the eight GPUs of a server, and all weights and states are divided over 1,024 copies, each with two sequences (see Lecture 4.1 §3). Only the inputs of the layers are kept, and each layer is recomputed in the backward pass, so that the memory falls to 14 GB.Memory without a pipeline \| State, all of it divided: 405 billion ÷ 8 × 16 bytes ÷ 1,024 = 0.8 GB \| Weights of three layers in use: 3 × 0.4 billion × 2 bytes = 2.4 GB \| Gradients of one layer, 4 bytes: 1.6 GB \| Inputs of 126 layers for 2 sequences: 8.5 GB \| One recomputed layer: 1.1 GB \| Together: 14 GB The price is a third more computation, which §2 includes.
+Two rows need a comment. Without tensor parallelism, each GPU stores the activations of whole layers for the 32 micro-batches in progress. The layout fails even though its weights fit easily. The last row has no pipeline: every layer is divided over the eight GPUs of a server, and all weights and states are divided over 1,024 copies, each with two sequences (see Lecture 4.1 §3). Only the inputs of the layers are kept, and each layer is recomputed in the backward pass, so that the memory falls to 14 GB. The price is a third more computation, which §2 includes.
+
+> **Calculation.** Activations without tensor parallelism: One layer, one sequence: 34 × 8,192 × 16,384 = 4.56 GB; 32 micro-batches in progress × 4.56 GB = 146 GB; Two thirds of it: 97 GB
+
+> **Calculation.** Memory without a pipeline: State, all of it divided: 405 billion ÷ 8 × 16 bytes ÷ 1,024 = 0.8 GB; Weights of three layers in use: 3 × 0.4 billion × 2 bytes = 2.4 GB; Gradients of one layer, 4 bytes: 1.6 GB; Inputs of 126 layers for 2 sequences: 8.5 GB; One recomputed layer: 1.1 GB; Together: 14 GB
 
 Memory therefore leaves five layouts, one of them uncertain. It does not say which of them is fastest.
 
-Memory excludes layouts with too few stages, and layouts that store whole layers. It leaves several candidates whose speed has to be estimated.
+**To remember.** Memory excludes layouts with too few stages, and layouts that store whole layers. It leaves several candidates whose speed has to be estimated.
 
 Models with an image encoder
 
@@ -113,7 +130,7 @@ In one arrangement both parts share all GPUs, one after the other. A step then h
 
 At the border between the two layouts, the gradients have to take exactly the reverse path of the activations. A wrong mapping may yield tensors whose shapes are correct [Karnati et al. 2026, Section 1 Introduction], and training then continues without an error. The test of Lecture 1.5 §3, a comparison with a run on a single GPU, detects this.
 
-A part of the model that differs greatly in size receives a layout of its own. The border between the layouts has to be tested, because a wrong mapping causes no error.
+**To remember.** A part of the model that differs greatly in size receives a layout of its own. The border between the layouts has to be tested, because a wrong mapping causes no error.
 
 ## 2. Estimating the step
 
@@ -123,23 +140,39 @@ The time of a step is not measured for every candidate, because each test occupi
 
 ### Adding up the parts
 
-**Computation.** A training step of the running example processes 16.8 million tokens. At 6 operations for each parameter and token (see Lecture 1.1 §1) and half of the peak rate, the 8,192 GPUs need 10.1 s.Computation of one step \| 6 × 405 billion × 16.8 million tokens = 40.8 × 10¹⁸ operations \| ÷ (8,192 × 494.5 TFLOP/s) = 10.1 s This is the same for every layout that divides the work evenly and does not recompute whole layers. The recomputation of the inexpensive operations, which most of the layouts need by our count, adds less than 5% (see Lecture 4.1 §6) and is neglected.
+**Computation.** A training step of the running example processes 16.8 million tokens. At 6 operations for each parameter and token (see Lecture 1.1 §1) and half of the peak rate, the 8,192 GPUs need 10.1 s. This is the same for every layout that divides the work evenly and does not recompute whole layers. The recomputation of the inexpensive operations, which most of the layouts need by our count, adds less than 5% (see Lecture 4.1 §6) and is neglected.
 
-**Exchange inside the layers.** Each GPU takes part in four sums for each layer it holds and each sequence that passes through it, and sequence parallelism adds a quarter (see Lecture 4.2 §1 and §2). With eight layers and 32 sequences, a GPU sends 601 GB inside its server, which takes 1.6 s at 370 GB/s and 4.0 s at 150 GB/s.Exchange inside the layers \| One sum in a ring of eight: 1.75 × 268 MB = 470 MB \| 4 sums × 8 layers × 32 sequences × 470 MB = 481 GB \| A quarter more for sequence parallelism: 601 GB \| ÷ 370 GB/s = 1.6 s, ÷ 150 GB/s = 4.0 s The next matrix product waits for each sum, so we count this time in full.
+> **Calculation.** Computation of one step: 6 × 405 billion × 16.8 million tokens = 40.8 × 10¹⁸ operations; ÷ (8,192 × 494.5 TFLOP/s) = 10.1 s
 
-**Idle time of the pipeline.** With eight chunks on each GPU and 32 micro-batches, a stage is idle for 15 ÷ 256 of its working time, or 0.7 to 0.8 s (see Lecture 4.3 §2).Idle time of the pipeline \| 15 ÷ (8 chunks × 32 micro-batches) = 5.9% of the working time \| (10.1 + 1.6) × 0.059 = 0.7 s, (10.1 + 4.0) × 0.059 = 0.8 s The messages between the stages, 17 GB for each GPU in a step, are sent while other chunks compute.
+**Exchange inside the layers.** Each GPU takes part in four sums for each layer it holds and each sequence that passes through it, and sequence parallelism adds a quarter (see Lecture 4.2 §1 and §2). With eight layers and 32 sequences, a GPU sends 601 GB inside its server, which takes 1.6 s at 370 GB/s and 4.0 s at 150 GB/s. The next matrix product waits for each sum, so we count this time in full.
 
-**Data-parallel exchange.** Each GPU gathers its weights once and sums its gradients in 32 bits over the data-parallel group (see Lecture 4.1 §3). The group has one GPU in each server, so all 18.7 GB cross the network, which takes 0.37 s at 50 GB/s.Data-parallel exchange \| 405 billion ÷ 128 = 3.16 billion parameters on each GPU \| 63/64 × 3.16 billion × (2 + 4) bytes = 18.7 GB \| ÷ 50 GB/s = 0.37 s Most of it runs while the last micro-batches compute. At the lower end of the range we take it as hidden, at the upper end as exposed. The 50 GB/s are the rate of the data sheet, and tests between servers have reached less (see Lecture 4.1).
+> **Calculation.** Exchange inside the layers: One sum in a ring of eight: 1.75 × 268 MB = 470 MB; 4 sums × 8 layers × 32 sequences × 470 MB = 481 GB; A quarter more for sequence parallelism: 601 GB; ÷ 370 GB/s = 1.6 s, ÷ 150 GB/s = 4.0 s
 
-**Sum.** The step takes between 12.4 and 15.3 s.Estimated step \| Lower end: 10.1 + 1.6 + 0.7 = 12.4 s \| Upper end: 10.1 + 4.0 + 0.8 + 0.4 = 15.3 s
+**Idle time of the pipeline.** With eight chunks on each GPU and 32 micro-batches, a stage is idle for 15 ÷ 256 of its working time, or 0.7 to 0.8 s (see Lecture 4.3 §2). The messages between the stages, 17 GB for each GPU in a step, are sent while other chunks compute.
+
+> **Calculation.** Idle time of the pipeline: 15 ÷ (8 chunks × 32 micro-batches) = 5.9% of the working time; (10.1 + 1.6) × 0.059 = 0.7 s, (10.1 + 4.0) × 0.059 = 0.8 s
+
+**Data-parallel exchange.** Each GPU gathers its weights once and sums its gradients in 32 bits over the data-parallel group (see Lecture 4.1 §3). The group has one GPU in each server, so all 18.7 GB cross the network, which takes 0.37 s at 50 GB/s. Most of it runs while the last micro-batches compute. At the lower end of the range we take it as hidden, at the upper end as exposed. The 50 GB/s are the rate of the data sheet, and tests between servers have reached less (see Lecture 4.1).
+
+> **Calculation.** Data-parallel exchange: 405 billion ÷ 128 = 3.16 billion parameters on each GPU; 63/64 × 3.16 billion × (2 + 4) bytes = 18.7 GB; ÷ 50 GB/s = 0.37 s
+
+**Sum.** The step takes between 12.4 and 15.3 s.
+
+> **Calculation.** Estimated step: Lower end: 10.1 + 1.6 + 0.7 = 12.4 s; Upper end: 10.1 + 4.0 + 0.8 + 0.4 = 15.3 s
 
 The range is wide, and its width comes almost entirely from the exchange inside the layers. The bandwidth inside a server is therefore the first quantity to measure, before any other part of the estimate is refined.
 
-Estimate a step as computation, exchange inside the layers, idle time, and exposed data-parallel exchange. Give the result as a range, and find the input that makes the range wide.
+**To remember.** Estimate a step as computation, exchange inside the layers, idle time, and exposed data-parallel exchange. Give the result as a range, and find the input that makes the range wide.
 
 ### Comparing the candidates
 
-The same calculation for the other layouts that fit gives Figure 1. Two of them are clearly slower. The first is tensor parallelism over 16 GPUs in two servers. Each group consists of two whole servers. If the communication library adds up inside each server first, only these sums cross the network (see Lecture 4.2 §1). Each GPU, however, now holds 16 layers in place of eight and takes part in twice as many sums. The exchange inside the layers takes 5.0 to 9.7 s, and the step 15.2 to 20.4 s, a quarter to a third longer than with the chosen layout.Tensor parallelism over 16 GPUs in two servers \| 4 sums × 16 layers × 32 sequences = 2,048 sums \| Inside each server, as with eight GPUs: 2,048 × 470 MB × 1.25 = 1,203 GB, or 3.3 to 8.0 s \| Between the servers: 2,048 × 268 MB ÷ 8 × 1.25 = 86 GB, ÷ 50 GB/s = 1.7 s \| Together: 5.0 to 9.7 s The second is the layout without a pipeline. Its whole layers have to be recomputed, and each GPU takes part in the sums of all 126 layers for its two sequences. The step takes 15.7 to 18.9 s, about a quarter longer.Step without a pipeline \| Computation with recomputed layers: 4/3 × 10.1 = 13.4 s \| Exchange inside the layers: 4 sums × 126 layers × 2 sequences × 470 MB = 474 GB \| With sequence parallelism and the recomputed forward pass, 14 trips in place of 8: 829 GB, or 2.2 to 5.5 s \| Together: 15.7 to 18.9 s \| Gathers and gradients: 50.6 billion × (2 + 2 + 4) bytes ÷ 50 GB/s = 8.1 s, less than the computation We take its gathers and the exchange of its gradients as hidden, because they need less time than the computation, in the forward pass (2.0 against 3.4 s) as well as in the backward pass (6.1 against 10.1 s). This presupposes that the network provides at least 30 GB/s for each GPU across the whole cluster.Hidden exchanges without a pipeline \| Forward pass: 50.6 billion × 2 bytes ÷ 50 GB/s = 2.0 s, against 10.1 ÷ 3 = 3.4 s \| Backward pass with recomputation: 50.6 billion × 6 bytes ÷ 50 GB/s = 6.1 s, against 10.1 s \| Smallest bandwidth: 50.6 billion × 8 bytes ÷ 13.4 s = 30 GB/s
+The same calculation for the other layouts that fit gives Figure 1. Two of them are clearly slower. The first is tensor parallelism over 16 GPUs in two servers. Each group consists of two whole servers. If the communication library adds up inside each server first, only these sums cross the network (see Lecture 4.2 §1). Each GPU, however, now holds 16 layers in place of eight and takes part in twice as many sums. The exchange inside the layers takes 5.0 to 9.7 s, and the step 15.2 to 20.4 s, a quarter to a third longer than with the chosen layout. The second is the layout without a pipeline. Its whole layers have to be recomputed, and each GPU takes part in the sums of all 126 layers for its two sequences. The step takes 15.7 to 18.9 s, about a quarter longer. We take its gathers and the exchange of its gradients as hidden, because they need less time than the computation, in the forward pass (2.0 against 3.4 s) as well as in the backward pass (6.1 against 10.1 s). This presupposes that the network provides at least 30 GB/s for each GPU across the whole cluster.
+
+> **Calculation.** Tensor parallelism over 16 GPUs in two servers: 4 sums × 16 layers × 32 sequences = 2,048 sums; Inside each server, as with eight GPUs: 2,048 × 470 MB × 1.25 = 1,203 GB, or 3.3 to 8.0 s; Between the servers: 2,048 × 268 MB ÷ 8 × 1.25 = 86 GB, ÷ 50 GB/s = 1.7 s; Together: 5.0 to 9.7 s
+
+> **Calculation.** Step without a pipeline: Computation with recomputed layers: 4/3 × 10.1 = 13.4 s; Exchange inside the layers: 4 sums × 126 layers × 2 sequences × 470 MB = 474 GB; With sequence parallelism and the recomputed forward pass, 14 trips in place of 8: 829 GB, or 2.2 to 5.5 s; Together: 15.7 to 18.9 s; Gathers and gradients: 50.6 billion × (2 + 2 + 4) bytes ÷ 50 GB/s = 8.1 s, less than the computation
+
+> **Calculation.** Hidden exchanges without a pipeline: Forward pass: 50.6 billion × 2 bytes ÷ 50 GB/s = 2.0 s, against 10.1 ÷ 3 = 3.4 s; Backward pass with recomputation: 50.6 billion × 6 bytes ÷ 50 GB/s = 6.1 s, against 10.1 s; Smallest bandwidth: 50.6 billion × 8 bytes ÷ 13.4 s = 30 GB/s
 
 The remaining three layouts differ mainly in their idle time and their data-parallel exchange. With 32 stages, the idle share doubles to 12%, and the step takes 13.1 to 16.0 s. With eight stages, the idle share falls to 3%, but the data-parallel exchange doubles. The estimate is 12.0 to 15.2 s, slightly below that of the chosen layout, if the activations fit.
 
@@ -147,15 +180,17 @@ The remaining three layouts differ mainly in their idle time and their data-para
 
 The ranges of the remaining pipelines overlap, but their width does not decide the comparison. All layouts would run on the same links, so a slower link lengthens every step, and the layouts have to be compared at the same bandwidth. At either end of the range, 32 stages take 0.7 s longer than 16, and eight stages 0.1 to 0.4 s less. Differences this small depend on what the estimate assumes or omits, such as the number of chunks, the hidden part of the data-parallel exchange, and waiting for slow GPUs. Between these layouts a measurement decides. In particular, neither our memory estimate nor our step estimate explains why the team preferred 16 stages to eight, and the report gives no reason.
 
-Compare layouts under the same assumptions. An estimate excludes those that are clearly slower. Where the difference is smaller than the omitted effects, only a measurement decides.
+**To remember.** Compare layouts under the same assumptions. An estimate excludes those that are clearly slower. Where the difference is smaller than the omitted effects, only a measurement decides.
 
 Why most of the traffic stays inside the server
 
-The three ways of the running example send very different amounts. In each step, a GPU sends about 601 GB for tensor parallelism, 18.7 GB for data parallelism, and 17 GB for the pipeline.Traffic of the pipeline \| 2 directions × 8 chunks × 32 micro-batches = 512 messages \| 512 × 33.6 MB = 17 GB, ÷ 50 GB/s = 0.3 s The tensor-parallel exchange is about 17 times the other two together, and the computation waits for it. This is the reason why the fastest links are given to tensor parallelism, as §3 shows.
+The three ways of the running example send very different amounts. In each step, a GPU sends about 601 GB for tensor parallelism, 18.7 GB for data parallelism, and 17 GB for the pipeline. The tensor-parallel exchange is about 17 times the other two together, and the computation waits for it. This is the reason why the fastest links are given to tensor parallelism, as §3 shows.
+
+> **Calculation.** Traffic of the pipeline: 2 directions × 8 chunks × 32 micro-batches = 512 messages; 512 × 33.6 MB = 17 GB, ÷ 50 GB/s = 0.3 s
 
 Megatron-LM reports what a poor combination costs: the throughput can be up to 2 $\times$ lower if tensor and pipeline parallelism are combined badly, even when the servers are joined by fast links [Narayanan et al. 2021, 1. Introduction].
 
-Tensor parallelism sends by far the most data, and the computation waits for it.
+**To remember.** Tensor parallelism sends by far the most data, and the computation waits for it.
 
 ## 3. Placement on fast and slow links
 
@@ -169,7 +204,7 @@ The links of the running example form three tiers. Inside a server the GPUs are 
 
 The rule follows from the background section. A way that sends often and makes the computation wait receives the fastest links, and a way that sends rarely and can hide its exchange receives the slowest. The report on Llama 3 states it in the same terms: the innermost way needs the most bandwidth and the shortest delay, and therefore usually has to stay inside one server [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. The pipeline lies in between. Its messages are small, but a late message delays the next stage.
 
-Give the fastest links to the way that sends most and waits for its exchange. Data parallelism, which can hide its exchange, receives the slowest links.
+**To remember.** Give the fastest links to the way that sends most and waits for its exchange. Data parallelism, which can hide its exchange, receives the slowest links.
 
 ### How the numbering forms the groups
 
@@ -179,15 +214,19 @@ The report on Llama 3 illustrates this with 16 GPUs and two members for each of 
 
 **Figure 2.** Sixteen GPUs in two servers, numbered in the order of Llama 3, with two members for each of tensor, context, pipeline, and data parallelism. The groups of one way are marked. In this order, only the data-parallel groups cross from one server to the other. *Try:* choose another way, or reverse the order: tensor parallelism then has a stride of 8, and each of its groups crosses the network. *Simplified:* the example of a figure in the report on Llama 3, with servers of eight consecutive numbers.
 
-In the running example, tensor parallelism has stride 1 and occupies eight consecutive numbers, one server. The pipeline has stride 8: its 16 stages lie in 16 servers with 128 consecutive numbers. A pod of 3,072 GPUs holds 24 whole pipelines.Placement in the network \| One pipeline: 8 × 16 = 128 GPUs in 16 servers \| 3,072 ÷ 128 = 24 whole pipelines in a pod Data parallelism has stride 128, and its groups of 64 members span the whole cluster, across several pods. The groups of the pipeline and of data parallelism thus have one GPU in each server.
+In the running example, tensor parallelism has stride 1 and occupies eight consecutive numbers, one server. The pipeline has stride 8: its 16 stages lie in 16 servers with 128 consecutive numbers. A pod of 3,072 GPUs holds 24 whole pipelines. Data parallelism has stride 128, and its groups of 64 members span the whole cluster, across several pods. The groups of the pipeline and of data parallelism thus have one GPU in each server.
 
-The traffic of each way can now be placed on its tier. Figure 3 shows the result for the order of the report and for two other orders. In the order of the report, the 601 GB of the tensor-parallel exchange use the links inside the server. The pipeline sends 17 GB and data parallelism 18.7 GB over the network, and both can be hidden. If the order were reversed, the tensor-parallel groups would consist of GPUs 1,024 numbers apart. Each group would then have one GPU in each server, no sum could be formed inside a server first, and the whole exchange would cross the network: 12 s in each step in place of 1.6 to 4.0 s.Reversed numbering \| 601 GB ÷ 50 GB/s = 12.0 s, instead of 1.6 to 4.0 s The step would take 1.5 to 1.9 times as long. The same happens if the pipeline comes first, since the members of a tensor-parallel group are then 16 numbers apart.
+> **Calculation.** Placement in the network: One pipeline: 8 × 16 = 128 GPUs in 16 servers; 3,072 ÷ 128 = 24 whole pipelines in a pod
+
+The traffic of each way can now be placed on its tier. Figure 3 shows the result for the order of the report and for two other orders. In the order of the report, the 601 GB of the tensor-parallel exchange use the links inside the server. The pipeline sends 17 GB and data parallelism 18.7 GB over the network, and both can be hidden. If the order were reversed, the tensor-parallel groups would consist of GPUs 1,024 numbers apart. Each group would then have one GPU in each server, no sum could be formed inside a server first, and the whole exchange would cross the network: 12 s in each step in place of 1.6 to 4.0 s. The step would take 1.5 to 1.9 times as long. The same happens if the pipeline comes first, since the members of a tensor-parallel group are then 16 numbers apart.
+
+> **Calculation.** Reversed numbering: 601 GB ÷ 50 GB/s = 12.0 s, instead of 1.6 to 4.0 s
 
 **Figure 3.** Bytes that one GPU sends in a step of the running example, for each way, and the time they take on the links where the order places them. The order of the report keeps the large exchange inside the server. *Try:* put the pipeline first, or reverse the order: the tensor-parallel exchange then takes 12 s on the network. *Simplified:* our estimate with 370 GB/s inside a server and 50 GB/s for each GPU on the network, without the oversubscription between pods. Groups with several GPUs in a server send only a part of their bytes over the network, so the exchange of data parallelism becomes shorter in the reversed order (0.1 s), and that of the pipeline if it comes first (0.2 s). The exchanges of the pipeline and of data parallelism are drawn in full, although most of their time is hidden.
 
 The pipeline sends less than data parallelism in the running example, yet Llama 3 places data parallelism outermost, because it copes better with a high latency of the network [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. A late message of the pipeline, in contrast, stops the next stage. Which GPUs a job actually received is not published, so the placement in this section is our assumption.
 
-The numbering of the GPUs decides which links each way uses. The first way in the order varies fastest and stays inside the server if it has no more members than the server has GPUs.
+**To remember.** The numbering of the GPUs decides which links each way uses. The first way in the order varies fastest and stays inside the server if it has no more members than the server has GPUs.
 
 ## 4. Comparing the estimate with measurements
 
@@ -197,31 +236,39 @@ An estimate is only as good as its inputs. The two that affect ours most are the
 
 ### Comparing with the reported speed
 
-The report gives 430 TFLOP/s for each GPU in the first configuration (Grattafiori et al. 2024). The report does not state which operations are counted. If it counts 6 for each parameter and token, as we do, the rate corresponds to a step of 11.6 s.Step at the reported rate \| 40.8 × 10¹⁸ operations ÷ (8,192 × 430 TFLOP/s) = 11.6 s This is shorter than the lower end of our estimate, 12.4 s, so at least one of our inputs is too pessimistic. The conclusion would be the same if attention were counted, because the step and our computation would then both be longer by up to 8%.
+The report gives 430 TFLOP/s for each GPU in the first configuration (Grattafiori et al. 2024). The report does not state which operations are counted. If it counts 6 for each parameter and token, as we do, the rate corresponds to a step of 11.6 s. This is shorter than the lower end of our estimate, 12.4 s, so at least one of our inputs is too pessimistic. The conclusion would be the same if attention were counted, because the step and our computation would then both be longer by up to 8%.
 
-Faster links alone cannot explain the difference. At our compute rate, only 0.87 s would remain for the 601 GB of the exchange inside the layers. This would require about 690 GB/s, more than the 450 GB/s of the data sheet. The compute rate was therefore probably higher than half of the peak rate, and the links determine how much higher. If they reach 370 GB/s, the measured step leaves 9.3 s for the computation, which corresponds to 535 TFLOP/s, or 54% of the peak rate. If they reach only 150 GB/s, the computation would have to run at 719 TFLOP/s, or 73%.Rates that agree with the measurement \| Without idle time: 11.57 ÷ 1.059 = 10.93 s for computation and exchange \| Links alone: 10.93 − 10.06 = 0.87 s for 601 GB, or about 690 GB/s \| 370 GB/s: 10.9 − 1.6 = 9.3 s of computation, or 535 TFLOP/s \| 150 GB/s: 10.9 − 4.0 = 6.9 s of computation, or 719 TFLOP/s
+> **Calculation.** Step at the reported rate: 40.8 × 10¹⁸ operations ÷ (8,192 × 430 TFLOP/s) = 11.6 s
+
+Faster links alone cannot explain the difference. At our compute rate, only 0.87 s would remain for the 601 GB of the exchange inside the layers. This would require about 690 GB/s, more than the 450 GB/s of the data sheet. The compute rate was therefore probably higher than half of the peak rate, and the links determine how much higher. If they reach 370 GB/s, the measured step leaves 9.3 s for the computation, which corresponds to 535 TFLOP/s, or 54% of the peak rate. If they reach only 150 GB/s, the computation would have to run at 719 TFLOP/s, or 73%.
+
+> **Calculation.** Rates that agree with the measurement: Without idle time: 11.57 ÷ 1.059 = 10.93 s for computation and exchange; Links alone: 10.93 − 10.06 = 0.87 s for 601 GB, or about 690 GB/s; 370 GB/s: 10.9 − 1.6 = 9.3 s of computation, or 535 TFLOP/s; 150 GB/s: 10.9 − 4.0 = 6.9 s of computation, or 719 TFLOP/s
 
 The assumed compute rate is thus the most likely fault of our estimate, as in Lecture 4.2 §1. This is our inference, since the report does not give the parts of a step. Of the two rates, 54% is more plausible than 73%, for two reasons. The 150 GB/s were measured with messages of 58 MB, whereas a sum in this run has 268 MB, and larger messages reach a higher bandwidth (see Lecture 1.2 §6). Moreover, 73% would have to be the average over the whole computation. Single matrix products reached 72 to 77% in one benchmark and 80 to 90% in others (see Lecture 1.4 §2), and a layer also contains operations that use the matrix units less efficiently. These arguments do not replace a measurement, because one equation contains two unknowns. Our estimate also omits an overlap of the sums with computation. If the program hides a part of the 601 GB, the step is shorter at the same compute rate, so a part of the difference may have this cause. Waiting for slow GPUs, which is omitted as well, has the opposite effect.
 
-Does the choice of §2 depend on the wrong input? With each of the two pairs of rates, the chosen layout takes 11.6 s, tensor parallelism over two servers 14.5 or 16.9 s, and the layout without a pipeline 14.7 or 14.8 s. Both remain slower by a quarter or more, and the other pipelines still differ from the chosen one by less than a second.Slower layouts at the rates that agree with the report \| 535 TFLOP/s and 370 GB/s, two servers: (9.31 + 3.25 + 1.72) × 1.014 = 14.5 s \| The same without a pipeline: 4/3 × 9.31 + 2.24 = 14.7 s \| 719 TFLOP/s and 150 GB/s, two servers: (6.92 + 8.02 + 1.72) × 1.014 = 16.9 s \| The same without a pipeline: 4/3 × 6.92 + 5.52 = 14.8 s
+Does the choice of §2 depend on the wrong input? With each of the two pairs of rates, the chosen layout takes 11.6 s, tensor parallelism over two servers 14.5 or 16.9 s, and the layout without a pipeline 14.7 or 14.8 s. Both remain slower by a quarter or more, and the other pipelines still differ from the chosen one by less than a second.
+
+> **Calculation.** Slower layouts at the rates that agree with the report: 535 TFLOP/s and 370 GB/s, two servers: (9.31 + 3.25 + 1.72) × 1.014 = 14.5 s; The same without a pipeline: 4/3 × 9.31 + 2.24 = 14.7 s; 719 TFLOP/s and 150 GB/s, two servers: (6.92 + 8.02 + 1.72) × 1.014 = 16.9 s; The same without a pipeline: 4/3 × 6.92 + 5.52 = 14.8 s
 
 The remedy is to measure the parts separately. A timeline of one step (see Lecture 1.4 §4) shows how long the GPUs compute, wait for the sums inside the layers, and are idle at both ends of the pipeline.
 
-A measured step that disagrees with an estimate shows that an input is wrong, but it rarely determines which one or by how much. Measure computation, exchange, and idle time separately.
+**To remember.** A measured step that disagrees with an estimate shows that an input is wrong, but it rarely determines which one or by how much. Measure computation, exchange, and idle time separately.
 
 ### A second configuration
 
 The report also gives the rate for the same model and batch on 16,384 GPUs, with 16 sequences for each pipeline. If the time of computation and exchange is taken from the first configuration, and only the idle share is calculated again, the result is 407 TFLOP/s for each GPU, or 396 if the data-parallel exchange is exposed in both configurations. The report gives 400. This agreement does not confirm the estimate independently. The number of eight chunks was inferred in Lecture 4.3 §2 and compared there with the same two rates, and four chunks fit them almost as well. The comparison also shows nothing about the compute rate or the links, because both enter only through the first rate. It can show only that the smaller batch for each pipeline, the cause named in the report, is large enough to explain the loss.
 
-Before an agreement counts as a test, check whether the calculation uses quantities that were fitted to, or compared with, the same data.
+**To remember.** Before an agreement counts as a test, check whether the calculation uses quantities that were fitted to, or compared with, the same data.
 
 The calculation for 16,384 GPUs
 
-The batch of 2,048 sequences is now shared by 128 copies of the model. We halve the time of computation and exchange in the first configuration, 10.9 s, since each GPU processes half as many sequences. The idle share grows from 15 ÷ 256 to 15 ÷ 128 of the working time. The calculated step takes 6.1 to 6.3 s.Calculation for 16,384 GPUs \| Computation and exchange: 10.93 ÷ 2 = 5.47 s \| Idle time: 15 ÷ (8 × 16) = 11.7% \| Step: 5.47 × 1.117 = 6.11 s, or 407 TFLOP/s for each GPU \| With an exposed data-parallel exchange: 6.28 s, or 396 TFLOP/s \| Reported: 400 TFLOP/s, or 6.22 s
+The batch of 2,048 sequences is now shared by 128 copies of the model. We halve the time of computation and exchange in the first configuration, 10.9 s, since each GPU processes half as many sequences. The idle share grows from 15 ÷ 256 to 15 ÷ 128 of the working time. The calculated step takes 6.1 to 6.3 s.
+
+> **Calculation.** Calculation for 16,384 GPUs: Computation and exchange: 10.93 ÷ 2 = 5.47 s; Idle time: 15 ÷ (8 × 16) = 11.7%; Step: 5.47 × 1.117 = 6.11 s, or 407 TFLOP/s for each GPU; With an exposed data-parallel exchange: 6.28 s, or 396 TFLOP/s; Reported: 400 TFLOP/s, or 6.22 s
 
 The report attributes the lower rate to the smaller share of the batch that each data-parallel group receives [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.2 Parallelism for Model Scaling’]. Its third configuration, for sequences of 131,072 tokens, adds context parallelism and is therefore not comparable.
 
-The calculation reproduces the loss caused by fewer micro-batches, but it cannot confirm the exact number of chunks.
+**To remember.** The calculation reproduces the loss caused by fewer micro-batches, but it cannot confirm the exact number of chunks.
 
 ### How teams test their plans
 
@@ -229,15 +276,17 @@ The report on Llama 3 describes the tools but not the search: the team built too
 
 A dry run starts the job for a few steps and records the peak memory of each GPU. It decides borderline cases such as the eight stages of the running example.
 
-Profiling can show large differences between layouts. For its model A.X K1, SK Telecom compared two layouts on 64 servers. With experts over 8 GPUs and 16 stages, the rate for each GPU was 261.27 TFLOP/s [Cheon et al. 2026 (A.X K1), Table 2], 2.7 times that with experts over 32 GPUs and 8 stages.Change of the layout of A.X K1 \| 261.27 ÷ 95.29 = 2.7 times The authors attribute this primarily to the network [Cheon et al. 2026 (A.X K1), Section 3.4 Parallelism Configuration] of their cloud. When profiling also showed that the throughput fell short of their initial estimates [Cheon et al. 2026 (A.X K1), Section 3.4 Parallelism Configuration], they increased the cluster from 1,024 to 1,536 GPUs [Cheon et al. 2026 (A.X K1), Section 3.4 Parallelism Configuration].
+Profiling can show large differences between layouts. For its model A.X K1, SK Telecom compared two layouts on 64 servers. With experts over 8 GPUs and 16 stages, the rate for each GPU was 261.27 TFLOP/s [Cheon et al. 2026 (A.X K1), Table 2], 2.7 times that with experts over 32 GPUs and 8 stages. The authors attribute this primarily to the network [Cheon et al. 2026 (A.X K1), Section 3.4 Parallelism Configuration] of their cloud. When profiling also showed that the throughput fell short of their initial estimates [Cheon et al. 2026 (A.X K1), Section 3.4 Parallelism Configuration], they increased the cluster from 1,024 to 1,536 GPUs [Cheon et al. 2026 (A.X K1), Section 3.4 Parallelism Configuration].
 
-Test the memory with a short dry run and the step with a profiled run on the full cluster. Do both before the long run, because a wrong estimate changes the number of accelerators that the run needs.
+> **Calculation.** Change of the layout of A.X K1: 261.27 ÷ 95.29 = 2.7 times
+
+**To remember.** Test the memory with a short dry run and the step with a profiled run on the full cluster. Do both before the long run, because a wrong estimate changes the number of accelerators that the run needs.
 
 ### Planning programs
 
 Programs that search for a layout follow the same steps automatically: they list the layouts, estimate memory and time, and select. The program of the TeleChat3 team found a layout about as fast as two by experts, on 4,096 accelerators, and reduced the tuning from 7 days to 0.5 [Liu et al. 2025m, Section 5 Systematic Parallelization framework for Large-Scale MoE Training]. This is the statement of its authors, with one step time for each layout. A folded box lists further programs.
 
-A planning program applies the same steps as a team: enumerate, exclude by memory, estimate, and measure the best. In the one comparison on thousands of accelerators, the gain was in the time of the search.
+**To remember.** A planning program applies the same steps as a team: enumerate, exclude by memory, estimate, and measure the best. In the one comparison on thousands of accelerators, the gain was in the time of the search.
 
 Planning programs and their tests
 
@@ -253,7 +302,7 @@ The programs differ in how much the user specifies and in how the plan is found.
 
 Alpa states the rule of §3 as the basis of its search: the division of single operations (intra-operator parallelism) is placed on devices with fast links between them [Zheng et al. 2022, Section 1 Introduction]. The large factors of the older programs were measured against baselines of their authors’ choice on clusters with one or two tiers, and they cannot be compared with each other. Only the first two rows compare a program with plans by experts for the same model and cluster.
 
-Compare a planning program with a plan by experts on the same model and cluster. Factors against other programs on small clusters say little about a frontier run.
+**To remember.** Compare a planning program with a plan by experts on the same model and cluster. Factors against other programs on small clusters say little about a frontier run.
 
 ### An order for the decisions
 
@@ -268,7 +317,7 @@ The steps of §1 to §4 can be summarised as one procedure for a dense model.
 
 For models with experts, step 1 also decides the layout of the expert layers, because the exchange between experts and tensor parallelism compete for the same fast links (see Lecture 4.4 §1).
 
-Fix the fast domain, exclude by memory, divide by the batch, estimate, place, and measure.
+**To remember.** Fix the fast domain, exclude by memory, divide by the batch, estimate, place, and measure.
 
 ## 5. Training across buildings and sites
 
@@ -286,39 +335,47 @@ Meta’s schedule leaves such time, because it lets every GPU pass several micro
 
 For a model with 128 experts, the pipeline outermost was also faster, by 49.4% at 1:16 [Li et al. 2026j, Section 3.2 MoE Models], because the traffic of data parallelism grows with the number of experts [Li et al. 2026j, Section 3.2 MoE Models]. These tests used 64 and 128 GPUs with reduced links, so the direction of the results transfers better than their size.
 
-Between buildings, data parallelism is the better outer way for dense models with many micro-batches. With few micro-batches or many experts, compare it with the pipeline.
+**To remember.** Between buildings, data parallelism is the better outer way for dense models with many micro-batches. With few micro-batches or many experts, compare it with the pipeline.
 
 The running example across buildings
 
 Assume that every transfer of the data-parallel exchange had only an eighth of the bandwidth. This is an upper bound, because a group that is ordered by buildings crosses between them only in a few of its transfers. Each group has one GPU in a server, so the starting point is 50 GB/s, and the 18.7 GB take 3.0 s in place of 0.37 s.
 
-The time available to hide them depends on the schedule. If a GPU passes all micro-batches through one chunk of layers before it moves to the next, the weights of the next chunk can arrive while the current one computes. With eight chunks, about seven eighths of the step, 10.1 s, are available. The price is memory, since the activations of all 32 micro-batches are then held at once (see Lecture 4.3 §1). If each micro-batch instead passes through all layers of a GPU before the next one starts, the weights are needed at the beginning and the gradients are complete only at the end. Only the time of about one micro-batch, 0.36 s, is then available.Data-parallel exchange over slower links \| 8 times slower: 8 × 0.37 = 3.0 s \| 16 times slower: 6.0 s \| Available with eight chunks: 7/8 × 11.6 = 10.1 s \| Available in one micro-batch: 11.6 ÷ 32 = 0.36 s The same exchange is hidden in the first schedule and mostly exposed in the second.
+The time available to hide them depends on the schedule. If a GPU passes all micro-batches through one chunk of layers before it moves to the next, the weights of the next chunk can arrive while the current one computes. With eight chunks, about seven eighths of the step, 10.1 s, are available. The price is memory, since the activations of all 32 micro-batches are then held at once (see Lecture 4.3 §1). If each micro-batch instead passes through all layers of a GPU before the next one starts, the weights are needed at the beginning and the gradients are complete only at the end. Only the time of about one micro-batch, 0.36 s, is then available. The same exchange is hidden in the first schedule and mostly exposed in the second.
 
-Whether an exchange over a slow link can be hidden depends on the schedule as much as on the bandwidth.
+> **Calculation.** Data-parallel exchange over slower links: 8 times slower: 8 × 0.37 = 3.0 s; 16 times slower: 6.0 s; Available with eight chunks: 7/8 × 11.6 = 10.1 s; Available in one micro-batch: 11.6 ÷ 32 = 0.36 s
+
+**To remember.** Whether an exchange over a slow link can be hidden depends on the schedule as much as on the bandwidth.
 
 ### Distant sites
 
 Between sites that are far apart, the bandwidth for the whole job may be a few hundred gigabits per second or less, and an exchange in every step becomes impractical.
 
-Suppose that the running example were divided between two sites joined at 100 Gbit/s, each site holding complete copies of the model. In every step, each site would have to send the gradients of all 405 billion parameters, 810 GB in 16 bits, to the other. This takes 65 s, against 11.6 s for the step itself, so the GPUs would work on their steps for only 15% of the time. In this section, this share is called the share of computing, although a step also contains the exchanges inside the site.Exchange between two sites in every step \| 405 billion × 2 bytes = 810 GB in each direction \| 100 Gbit/s are 12.5 GB/s, so 64.8 s \| Share of computing: 11.6 ÷ (11.6 + 64.8) = 15%
+Suppose that the running example were divided between two sites joined at 100 Gbit/s, each site holding complete copies of the model. In every step, each site would have to send the gradients of all 405 billion parameters, 810 GB in 16 bits, to the other. This takes 65 s, against 11.6 s for the step itself, so the GPUs would work on their steps for only 15% of the time. In this section, this share is called the share of computing, although a step also contains the exchanges inside the site.
+
+> **Calculation.** Exchange between two sites in every step: 405 billion × 2 bytes = 810 GB in each direction; 100 Gbit/s are 12.5 GB/s, so 64.8 s; Share of computing: 11.6 ÷ (11.6 + 64.8) = 15%
 
 A method called DiLoCo removes the exchange from most steps. It trains $M$ copies of the model side by side, ideally each on accelerators at one site with links of low latency, and synchronises them only every $H$ steps [Charles et al. 2025, Section 2.1 DiLoCo: Distributed Low-Communication]. Inside a site, a copy keeps its usual layout. At a synchronisation, each copy computes how far its parameters have moved since the last one. These differences are averaged over the copies and applied to the common model by a second optimiser, the *outer* optimiser. The averaged difference is called a pseudo-gradient, because it takes the place of a gradient without being one.
 
-The traffic between the sites falls by the factor $H$. In the example, an exchange every 100 steps costs 0.65 s for each step on average, and the GPUs compute for about 95% of the time.One exchange in 100 steps \| 64.8 s ÷ 100 = 0.65 s for each step \| 11.6 ÷ (11.6 + 0.65) = 94.7% Figure 4 shows how the share grows with $H$ and with the bandwidth.
+The traffic between the sites falls by the factor $H$. In the example, an exchange every 100 steps costs 0.65 s for each step on average, and the GPUs compute for about 95% of the time. Figure 4 shows how the share grows with $H$ and with the bandwidth.
+
+> **Calculation.** One exchange in 100 steps: 64.8 s ÷ 100 = 0.65 s for each step; 11.6 ÷ (11.6 + 0.65) = 94.7%
 
 **Figure 4.** Share of the time in which the GPUs compute, against the number of steps between two synchronisations, for the running example divided between two sites. With an exchange in every step, the GPUs wait for most of the time. At 100 steps between synchronisations, the share reaches about 95%. *Try:* a slower link of 10 Gbit/s: even 100 steps then leave the GPUs idle for a third of the time. *Simplified:* our calculation with a step of 11.6 s, 16-bit values, and no overlap of exchange and computation. The step contains the exchanges inside the site.
 
 The price is paid in optimisation and memory. Each copy uses only its share of the batch, a local batch of $B/M$ if the global batch is $B$ [Charles et al. 2025, Section 2.2 Data-Parallel versus DiLoCo]. The outer optimiser needs a copy of the parameters at the last synchronisation and its own momentum. Streaming DiLoCo, a later version, counts that the method needs $66\%$ more memory than data parallelism, that is 5/3 as much [Douillard et al. 2025, Section 2.5 Discussion on the memory overhead], of which the part for the outer optimiser can be kept in the memory of the host [Douillard et al. 2025, Section 2.5 Discussion on the memory overhead]. This count covers parameters and optimiser states, without activations. The outer optimiser also has further hyperparameters.
 
-Between distant sites, synchronise once in many steps instead of in every step. The traffic falls by the number of steps, and the price is a change of the optimisation.
+**To remember.** Between distant sites, synchronise once in many steps instead of in every step. The traffic falls by the number of steps, and the price is a change of the optimisation.
 
 ### What the quality evidence shows
 
-The key question is whether a model trained with rare synchronisations is as good as one trained with an exchange in every step. Charles and colleagues compared both on models of up to 10 billion parameters, with an exchange every 30 steps [Charles et al. 2025, Section 3 Experimental Methodology, ‘Algorithms and optimizers’]. At 4 and 10 billion parameters, the evaluation loss was 2.224 and 2.090 for data parallelism, about the same or slightly lower with one or two copies, and 2.230 and 2.096 with four copies [Charles et al. 2025, Table 5]. With four copies the loss is thus slightly higher, and with one copy there is no exchange between sites that could be saved. In a test of DiLoCo with intervals of 1 to 300 steps, an exchange after every step, which still applies the outer optimiser, gave the worst result, and the longer intervals were somewhat comparable [Charles et al. 2025, Section 5.1 Synchronization Cadence]. Among these, the loss increases with the interval [Charles et al. 2025, Section 5.1 Synchronization Cadence], but less for larger models. With an exchange every 30 steps, the GPUs of the running example would compute for 84% of the time at 100 Gbit/s.One exchange in 30 steps \| 64.8 s ÷ 30 = 2.2 s for each step \| 11.6 ÷ (11.6 + 2.2) = 84%
+The key question is whether a model trained with rare synchronisations is as good as one trained with an exchange in every step. Charles and colleagues compared both on models of up to 10 billion parameters, with an exchange every 30 steps [Charles et al. 2025, Section 3 Experimental Methodology, ‘Algorithms and optimizers’]. At 4 and 10 billion parameters, the evaluation loss was 2.224 and 2.090 for data parallelism, about the same or slightly lower with one or two copies, and 2.230 and 2.096 with four copies [Charles et al. 2025, Table 5]. With four copies the loss is thus slightly higher, and with one copy there is no exchange between sites that could be saved. In a test of DiLoCo with intervals of 1 to 300 steps, an exchange after every step, which still applies the outer optimiser, gave the worst result, and the longer intervals were somewhat comparable [Charles et al. 2025, Section 5.1 Synchronization Cadence]. Among these, the loss increases with the interval [Charles et al. 2025, Section 5.1 Synchronization Cadence], but less for larger models. With an exchange every 30 steps, the GPUs of the running example would compute for 84% of the time at 100 Gbit/s.
+
+> **Calculation.** One exchange in 30 steps: 64.8 s ÷ 30 = 2.2 s for each step; 11.6 ÷ (11.6 + 2.2) = 84%
 
 Later studies by developers of variants extend the evidence. Decoupled DiLoCo, a version without a common wait, trained dense models of 2 to 9 billion parameters with eight copies and an exchange of each part of the parameters every 24 steps [Douillard et al. 2026, Section 5.1 Experimental Setup], and at each of these sizes it performed as well as data parallelism on one central system [Douillard et al. 2026, Section 5.5 Scalability]. With Muon as the inner optimiser, a model of 15 billion parameters trained with 16 copies matched data parallelism with AdamW [Thérien et al. 2025, Section 1 Introduction] on evaluation benchmarks. Data parallelism with the same optimiser, Muon, was marginally stronger [Thérien et al. 2025, Section 7.3 Scaling up to 15B], and the settings were extrapolated from smaller models. Google states that Streaming DiLoCo matched data parallelism for a model of 32 billion parameters [Distributed LLM Training Across Metros: Streaming DiLoCo in, ¶21], but publishes neither the loss nor the length of this run. None of the comparisons is independent, and none reaches the size of a frontier model.
 
-With two copies and an exchange every 30 steps, DiLoCo matched ordinary training at 4 and 10 billion parameters. In the same study, more copies and longer intervals raised the loss slightly. We hold no comparison at the size of a frontier model.
+**To remember.** With two copies and an exchange every 30 steps, DiLoCo matched ordinary training at 4 and 10 billion parameters. In the same study, more copies and longer intervals raised the loss slightly. We hold no comparison at the size of a frontier model.
 
 The outer step as equations
 
@@ -336,13 +393,13 @@ $$
 
 Here $u$ is the outer momentum, $\mu$ its coefficient, and $\eta$ the outer learning rate. This is the form given by Sarfi and colleagues, $\bar{\Delta}^{(t)}\leftarrow\tfrac{1}{R}\sum_{r=1}^{R}\Delta_{r}^{(t)}$, $m^{(t)}\leftarrow\beta\,m^{(t-1)}+\bar{\Delta}^{(t)}$, … [Sarfi et al. 2025, Section 3.1 Background and Notation], with their symbols renamed to avoid those of earlier lectures. Charles and colleagues use an outer momentum of 0.9 and an outer learning rate that does not change [Charles et al. 2025, Section 3 Experimental Methodology, ‘Algorithms and optimizers’], and unlike earlier methods of federated training, each copy keeps the state of its inner optimiser from one round to the next [Charles et al. 2025, Section 2.1 DiLoCo: Distributed Low-Communication].
 
-The outer optimiser treats the average movement of the copies as a gradient and applies it with momentum.
+**To remember.** The outer optimiser treats the average movement of the copies as a gradient and applies it with momentum.
 
 Streaming DiLoCo: lower peaks of traffic
 
 DiLoCo reduces the total traffic, but at each synchronisation all parameters are still sent at once, so the link must carry the same peak as before. Streaming DiLoCo changes three things: it synchronises the parameters part by part, which lowers the peak bandwidth greatly, it lets the copies train on during a synchronisation, which shortens the time of the run, and it quantises the exchanged data [Douillard et al. 2025, Abstract]. On a model of one billion parameters with two copies, it reached the same or a slightly lower loss than data parallelism while sending $400\times$ fewer bits altogether and lowering the peak bandwidth by $8\times$ [Douillard et al. 2025, Table 1].
 
-Sending one part of the model at a time lowers the peak of the traffic, which decides the bandwidth that a link must have.
+**To remember.** Sending one part of the model at a time lowers the peak of the traffic, which decides the bandwidth that a link must have.
 
 ## 6. Fewer bytes between sites
 
@@ -350,11 +407,13 @@ Sending one part of the model at a time lowers the peak of the traffic, which de
 
 Two methods reduce the bytes of each exchange. They can be combined with each other and with rare synchronisation.
 
-**Rounding.** The exchanged differences can be sent in fewer bits. INTELLECT-1, a model of 10 billion parameters trained by Prime Intellect in 2024, sent 8-bit integers: int8 in place of fp32 makes the data of an exchange 4 times smaller [Jaghouar et al. 2024, Section 2.2 Int8 Ring-All-Reduce]. With an exchange after every 100 inner steps [Jaghouar et al. 2024, Section 3.1 Experimental Setup], the traffic was 400 times smaller than that of data parallelism with 32-bit values. The links were slow, at most 500 Mb to 4 Gb/s between nodes [Jaghouar et al. 2024, Section 2 Prime Framework: Enabling Scalable Decentralized Training], and each exchange took several minutes. With nodes on three continents, the median exchange took 469 s, and the GPUs computed for 83% of the time [Jaghouar et al. 2024, Table 2].INTELLECT-1 \| 4 (one byte in place of four) × 100 steps = 400 times less traffic \| Global: 38 minutes of steps, 2,280 s ÷ (2,280 + 469) s = 83%
+**Rounding.** The exchanged differences can be sent in fewer bits. INTELLECT-1, a model of 10 billion parameters trained by Prime Intellect in 2024, sent 8-bit integers: int8 in place of fp32 makes the data of an exchange 4 times smaller [Jaghouar et al. 2024, Section 2.2 Int8 Ring-All-Reduce]. With an exchange after every 100 inner steps [Jaghouar et al. 2024, Section 3.1 Experimental Setup], the traffic was 400 times smaller than that of data parallelism with 32-bit values. The links were slow, at most 500 Mb to 4 Gb/s between nodes [Jaghouar et al. 2024, Section 2 Prime Framework: Enabling Scalable Decentralized Training], and each exchange took several minutes. With nodes on three continents, the median exchange took 469 s, and the GPUs computed for 83% of the time [Jaghouar et al. 2024, Table 2].
+
+> **Calculation.** INTELLECT-1: 4 (one byte in place of four) × 100 steps = 400 times less traffic; Global: 38 minutes of steps, 2,280 s ÷ (2,280 + 469) s = 83%
 
 **Selection with error feedback.** Instead of every entry, only the largest are sent, usually after a transformation that concentrates the information in few entries. The entries that are not sent are kept in a local buffer and added to the next exchange, so that no part of an update is lost, only delayed. This is called error feedback. SparseLoCo applies it to the pseudo-gradients of DiLoCo together with 2-bit values and reaches a sparsity as high as 97–99% [Sarfi et al. 2025, Abstract].
 
-Rounding to fewer bits and sending only the largest entries both reduce each exchange. Error feedback keeps the entries that are not sent, so they arrive later.
+**To remember.** Rounding to fewer bits and sending only the largest entries both reduce each exchange. Error feedback keeps the entries that are not sent, so they arrive later.
 
 ### Large runs with rare exchanges
 
@@ -362,13 +421,15 @@ Two runs have used such methods at 72 and 100 billion parameters. In Covenant-72
 
 Two runs across sites in detail
 
-Covenant-72B, a dense model of 72 billion parameters pretrained on about 1.1T tokens [Lidin et al. 2026, Abstract], was trained by participants who could join and leave freely, each with at least eight B200 GPUs. It used SparseLoCo with an exchange every 30 steps, and each exchange was more than $146\times$ smaller than one of dense gradients [Lidin et al. 2026, Section 4.1 Setup, ‘Optimization Hyperparameters & Pseudo-gradient Compression’]. Each round had 20 minutes set aside for computation [Lidin et al. 2026, Section 4.3 Communication Efficiency] and 70 seconds of communication on average [Lidin et al. 2026, Section 4.3 Communication Efficiency], so the GPUs computed for 94.5% of the time.Covenant-72B \| 1,200 s ÷ (1,200 + 70) s = 94.5% On quality, the authors find that Covenant-72B can broadly compete with models of similar size trained in one central cluster [Lidin et al. 2026, Section 4.2 Main Pre-Training Results, ‘LLaMA-2’], and add that not all conditions of these comparisons were controlled [Lidin et al. 2026, Section 4.2 Main Pre-Training Results, ‘LLaMA-2’].
+Covenant-72B, a dense model of 72 billion parameters pretrained on about 1.1T tokens [Lidin et al. 2026, Abstract], was trained by participants who could join and leave freely, each with at least eight B200 GPUs. It used SparseLoCo with an exchange every 30 steps, and each exchange was more than $146\times$ smaller than one of dense gradients [Lidin et al. 2026, Section 4.1 Setup, ‘Optimization Hyperparameters & Pseudo-gradient Compression’]. Each round had 20 minutes set aside for computation [Lidin et al. 2026, Section 4.3 Communication Efficiency] and 70 seconds of communication on average [Lidin et al. 2026, Section 4.3 Communication Efficiency], so the GPUs computed for 94.5% of the time. On quality, the authors find that Covenant-72B can broadly compete with models of similar size trained in one central cluster [Lidin et al. 2026, Section 4.2 Main Pre-Training Results, ‘LLaMA-2’], and add that not all conditions of these comparisons were controlled [Lidin et al. 2026, Section 4.2 Main Pre-Training Results, ‘LLaMA-2’].
+
+> **Calculation.** Covenant-72B: 1,200 s ÷ (1,200 + 70) s = 94.5%
 
 A run described at NSDI 2026 works differently. It trained a dense model of 100 billion parameters on 2.3T tokens over 33 days [Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 5.4 Di-PS in Production Training] in 9 clusters, with 10,122 NPUs in all at the peak [Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 4.3 Resilience and Fault-tolerance Mechanism] (10,112 by the paper’s Table 1). Each cluster runs its inner steps at its own speed and exchanges its parameters with a central set of servers, which apply the outer step whenever a cluster reports. Exchange and update took about 6% [Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 5.4 Di-PS in Production Training] of the time. The comparison with data parallelism was made with small models, in which their method, Di-PS, performed about as well as data parallelism and DiLoCo [Di-PS: System-Algorithm Co-Design for Asynchronous and Heter, Section 5.1 End-to-end Performance Comparison].
 
 These runs show that the methods can be operated at 72 and 100 billion parameters. They do not show what the methods cost in quality at that size, because neither report contains a matched comparison with ordinary training.
 
-Compressed and infrequent exchanges have carried runs of 72 and 100 billion parameters. Their cost in quality has been measured only on smaller models.
+**To remember.** Compressed and infrequent exchanges have carried runs of 72 and 100 billion parameters. Their cost in quality has been measured only on smaller models.
 
 Settings of the compression results
 
@@ -385,7 +446,7 @@ Each result comes from the authors of the method, against baselines they chose. 
 
 The INTELLECT-1 report gives a reduction of up to $2000\times$ [Jaghouar et al. 2024, Section 1 Introduction], which assumes 500 steps between exchanges. The run used 100, and so reduced the traffic by 400 times.
 
-Compare reductions only against the same baseline, and note the size of the model on which the quality was measured.
+**To remember.** Compare reductions only against the same baseline, and note the size of the model on which the quality was measured.
 
 ## 7. Published runs as whole systems
 
@@ -397,11 +458,13 @@ DeepSeek-V3 is a model with experts of a size similar to the running example. It
 
 DeepSeek-V3 was trained on 2048 NVIDIA H800 GPUs [DeepSeek-AI et al. 2024b, Section 3.1 Compute Clusters], with 16 pipeline stages, experts divided over 64 GPUs in 8 servers, and data parallelism with ZeRO-1 [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework]. Its developers reduced the memory that training needs so far that they could do without tensor parallelism, which they call costly [DeepSeek-AI et al. 2024b, Section 3.2 Training Framework].
 
-The layout has two parts, as §1 described. Each stage occupies 128 GPUs. Outside the experts, these 128 GPUs process different data, as members of a data-parallel group. In the layers with experts, groups of 64 of them share the experts of a layer, so that each expert exists twice.Two layouts in DeepSeek-V3 \| GPUs of one stage: 2,048 ÷ 16 = 128 \| Outside the experts: 128 members with different data \| Experts: 128 ÷ 64 = 2 copies of each
+The layout has two parts, as §1 described. Each stage occupies 128 GPUs. Outside the experts, these 128 GPUs process different data, as members of a data-parallel group. In the layers with experts, groups of 64 of them share the experts of a layer, so that each expert exists twice.
+
+> **Calculation.** Two layouts in DeepSeek-V3: GPUs of one stage: 2,048 ÷ 16 = 128; Outside the experts: 128 members with different data; Experts: 128 ÷ 64 = 2 copies of each
 
 The comparison shows why the answers differ. Llama 3 gives the links inside the server to tensor parallelism, because its dense layers send most in every layer. DeepSeek-V3 has no tensor parallelism. Its H800 GPUs have less than half of the bandwidth of an H100 inside the server, and its developers name this limited bandwidth [Zhao et al. 2025a, 4.2. Hardware-Aware Parallelism] as the reason (see Lecture 1.2 §7). The largest exchange is then that between the experts, which spans eight servers. The developers limit each token to four of them (see Lecture 4.4 §1) and hide the exchange behind computation (see Lecture 4.4 §4).
 
-The same rule gives different layouts, which depend on the model and on the machine. A dense model on H100 servers gives the fast links to tensor parallelism. In a model with experts, the exchange between the experts comes first.
+**To remember.** The same rule gives different layouts, which depend on the model and on the machine. A dense model on H100 servers gives the fast links to tensor parallelism. In a model with experts, the exchange between the experts comes first.
 
 ### Patterns that recur
 
@@ -414,13 +477,15 @@ The reports of 2025 and 2026 fall into a few groups.
 
 Several reports, among them that of Kimi K3, name the ways but no degrees. Their layouts cannot be checked.
 
-Llama 3, the documented dense model, divides its layers inside the server. In models with experts, the exchange between the experts fills the fast domain or is kept small between servers. Data parallelism is outermost in almost all layouts listed here.
+**To remember.** Llama 3, the documented dense model, divides its layers inside the server. In models with experts, the exchange between the experts fills the fast domain or is kept small between servers. Data parallelism is outermost in almost all layouts listed here.
 
 ### Reading a report on a run
 
-Rates need care when runs are compared. MAI-Base-2, trained by Microsoft in 2026, reports an average MFU of 21% and a goodput of 89% [Frontier Pre-training at Microsoft AI, ¶10], normalised to 2.5 PFLOPS, the theoretical peak of a GB200 in BF16 [Frontier Pre-training at Microsoft AI, ¶10]. Beam, trained on another version of the same generation, also reports 21%, but uses 2,250 TFLOPs/s as the denominator [Team et al. 2026c, Section 6.5 Performance]. Moreover, its 21% is the value in steady operation, against 18% on average over all executed steps [Team et al. 2026c, Section 6.5 Performance]. The averages are thus 525 TFLOP/s for MAI-Base-2 and 405 for Beam, which reaches 473 in steady operation.Same percentage, different rates \| MAI-Base-2, average: 21% of 2,500 TFLOP/s = 525 \| Beam, steady operation: 21% of 2,250 TFLOP/s = 473 \| Beam, average: 18% of 2,250 TFLOP/s = 405 Reports also differ in whether they count attention (see Lecture 1.4 §2).
+Rates need care when runs are compared. MAI-Base-2, trained by Microsoft in 2026, reports an average MFU of 21% and a goodput of 89% [Frontier Pre-training at Microsoft AI, ¶10], normalised to 2.5 PFLOPS, the theoretical peak of a GB200 in BF16 [Frontier Pre-training at Microsoft AI, ¶10]. Beam, trained on another version of the same generation, also reports 21%, but uses 2,250 TFLOPs/s as the denominator [Team et al. 2026c, Section 6.5 Performance]. Moreover, its 21% is the value in steady operation, against 18% on average over all executed steps [Team et al. 2026c, Section 6.5 Performance]. The averages are thus 525 TFLOP/s for MAI-Base-2 and 405 for Beam, which reaches 473 in steady operation. Reports also differ in whether they count attention (see Lecture 1.4 §2).
 
-Before comparing two rates, check the peak rate behind them, the operations they count, and the time over which they are averaged.
+> **Calculation.** Same percentage, different rates: MAI-Base-2, average: 21% of 2,500 TFLOP/s = 525; Beam, steady operation: 21% of 2,250 TFLOP/s = 473; Beam, average: 18% of 2,250 TFLOP/s = 405
+
+**To remember.** Before comparing two rates, check the peak rate behind them, the operations they count, and the time over which they are averaged.
 
 Layouts of published runs
 
@@ -437,13 +502,15 @@ Layouts of published runs
 | Kimi K3                   | –                                       | pipeline, experts, ZeRO-1 data, and context parallelism, without degrees [Team et al. 2026b, Section 5.2 Infra for 3T-class Pre-Training]                       | (Team et al. 2026b)                                |
 | openPangu 2.0             | supernodes of 384 Ascend accelerators   | tensor, context, and expert parallelism within the supernode, without degrees [Huawei 2026 (openPangu-2.0), Section 3.3 Training Infrastructure]                | (Huawei 2026 (openPangu-2.0))                      |
 
-Most published layouts can be read as answers to the same questions. Those without degrees cannot be checked.
+**To remember.** Most published layouts can be read as answers to the same questions. Those without degrees cannot be checked.
 
 Benchmark results of MLPerf Training
 
-MLPerf Training measures the time to train a fixed model to a target quality, so it measures a short segment of training with a fixed workload (see Lecture 1.4). In the round of June 2026, NVIDIA lists DeepSeek-V3 on 8,192 GB300 GPUs in 2.02 minutes and Llama 3.1 405B on 8,192 GB200 GPUs in 7.07 minutes [NVIDIA 2026, MLPerf Training v6.0 post, Unprecedented scale and throughput across the scale-out fabric]. CoreWeave, which submitted the first result, gives the series for smaller clusters: 3.09 minutes on 4,096 GPUs and 5.54 minutes on 2,048 [CoreWeave 2026, MLPerf Training v6.0 release, CoreWeave Sets New AI Training Records in MLPerf® Training v6.0, Training DeepSeek-V3 in…]. Each doubling of the GPUs therefore shortened the time by 1.79 and then 1.53 times, or 90 and 76% of the ideal.Scaling in the benchmark \| 2,048 to 4,096 GPUs: 5.54 ÷ 3.09 = 1.79 times, 90% of the ideal \| 4,096 to 8,192: 3.09 ÷ 2.02 = 1.53 times, 76% The layouts of these submissions are not given in the two sources.
+MLPerf Training measures the time to train a fixed model to a target quality, so it measures a short segment of training with a fixed workload (see Lecture 1.4). In the round of June 2026, NVIDIA lists DeepSeek-V3 on 8,192 GB300 GPUs in 2.02 minutes and Llama 3.1 405B on 8,192 GB200 GPUs in 7.07 minutes [NVIDIA 2026, MLPerf Training v6.0 post, Unprecedented scale and throughput across the scale-out fabric]. CoreWeave, which submitted the first result, gives the series for smaller clusters: 3.09 minutes on 4,096 GPUs and 5.54 minutes on 2,048 [CoreWeave 2026, MLPerf Training v6.0 release, CoreWeave Sets New AI Training Records in MLPerf® Training v6.0, Training DeepSeek-V3 in…]. Each doubling of the GPUs therefore shortened the time by 1.79 and then 1.53 times, or 90 and 76% of the ideal. The layouts of these submissions are not given in the two sources.
 
-Benchmark results show how a fixed task scales with more GPUs, but not the layout that achieved it.
+> **Calculation.** Scaling in the benchmark: 2,048 to 4,096 GPUs: 5.54 ÷ 3.09 = 1.79 times, 90% of the ideal; 4,096 to 8,192: 3.09 ÷ 2.02 = 1.53 times, 76%
+
+**To remember.** Benchmark results show how a fixed task scales with more GPUs, but not the layout that achieved it.
 
 ## 8. Summary
 
@@ -462,7 +529,7 @@ An estimate is tested by measuring its parts. A single measured step rarely show
 
 **Numbers worth remembering.** In each step of the running example, a GPU sends about 600 GB for tensor parallelism, 19 GB for data parallelism, and 17 GB for the pipeline.
 
-Exclude by memory, estimate the rest, place the heaviest exchange on the fastest links, and measure before the long run.
+**To remember.** Exclude by memory, estimate the rest, place the heaviest exchange on the fastest links, and measure before the long run.
 
 ## 9. Open questions
 
@@ -471,7 +538,7 @@ Exclude by memory, estimate the rest, place the heaviest exchange on the fastest
 - **The decisions behind published layouts.** No report that we hold lists the layouts that were rejected together with their estimates and measurements. The decision in §1 to §4 is our reconstruction, and the reasons of the team may have been different.
 - **Rare synchronisation at large sizes.** The quality of DiLoCo and its variants has been compared with ordinary training up to about 15 billion parameters, mostly with 24 to 30 steps between exchanges. Whether more copies and longer intervals are acceptable at hundreds of billions of parameters is not known.
 
-The steps of the choice are well described. What teams decided at each step, and with which measurements, is rarely published.
+**To remember.** The steps of the choice are well described. What teams decided at each step, and with which measurements, is rarely published.
 
 ## 10. Check yourself
 
@@ -502,7 +569,7 @@ Answers
 
 Where no source is given, the statements on the multiplication of degrees, on numbering, and on the order of the decisions are general knowledge or our own summary.
 
-Transfer the method of this lecture to other runs, and measure its inputs again for each.
+**To remember.** Transfer the method of this lecture to other runs, and measure its inputs again for each.
 
 Table of evidence
 
@@ -517,7 +584,7 @@ Table of evidence
 | MuLoCo with 16 copies equal to data parallelism with AdamW on benchmarks                                               | 15 billion parameters                              | developers (Thérien et al. 2025)               |
 | Covenant-72B broadly competitive                                                                                       | 72 billion, over the internet, no matched baseline | developers (Lidin et al. 2026)                 |
 
-We hold no independent study that compares layouts, planning programs, or methods across sites on the same frontier model.
+**To remember.** We hold no independent study that compares layouts, planning programs, or methods across sites on the same frontier model.
 
 ## Further reading
 

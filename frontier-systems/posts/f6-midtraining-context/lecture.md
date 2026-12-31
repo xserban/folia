@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f6-midtraining-context/ · Version 0.25 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Mo et al. 2025, I Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains which data a model reads at the end of pretraining, how a team tests them with small runs, how a model is trained on long inputs, and how much of a long input it then uses. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the averaging of runs). Closed boxes hold details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. This lecture builds on Lectures 1.1, 2.3, 3.1, and 6.0.*
+Text in square brackets, such as [Mo et al. 2025, I Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains which data a model reads at the end of pretraining, how a team tests them with small runs, how a model is trained on long inputs, and how much of a long input it then uses. This lecture builds on Lectures 1.1, 2.3, 3.1, and 6.0.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ Running examples in this lecture are Olmo 3 7B, whose report describes every sta
 
 **Outline.** The background section defines the two stages and the difference between the length a model accepts and the length it uses. §1 shows how the data of mid-training are tested, from three short runs to the complete mixture. §2 explains why extension needs long documents and how they are mixed with short ones. §3 counts the cost of long sequences and compares the count with measured time. §4 asks how much of the context a model uses, and compares the tests that measure it. §5 treats the order of the stages and the checks after each of them.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Mid-training chooses data for abilities, and extension teaches long inputs. For both, a team needs a small test whose result it can trust.
+**To remember.** Mid-training chooses data for abilities, and extension teaches long inputs. For both, a team needs a small test whose result it can trust.
 
 ## Background: stages, sequences, and the length of a context
 
@@ -31,21 +30,23 @@ A survey of the field describes mid-training as the stage that links general pre
 
 The stage often coincides with the end of the schedule, in which the learning rate falls towards zero. This fall is called an annealing phase, and a short run that does only this is an *anneal*. The fall itself can improve some scores without any new data, so a test of data has to separate the two effects (§1). Lecture 2.3 §5 discusses why data read at this point may matter more than data read earlier. It concludes that a stronger effect of late data is plausible but untested, and this lecture relies on two reasons that hold without it. A small source has a large share in a small stage, and a stage that starts from a finished checkpoint can be repeated cheaply with other data.
 
-Olmo 3 7B read 5.93 trillion tokens [Olmo Team 2025 (Olmo 3), Table 35] in pretraining, then 100B high-quality tokens [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining] in mid-training, and then 50 billion tokens in a stage that extended its context from 8,192 to 65,536 tokens [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension]. The two later stages are 1.6% and 0.8% of its tokens.Share of the two stages of Olmo 3 7B \| Mid-training: 100 ÷ (5,930 + 100 + 50) billion tokens = 1.6% \| Extension: 50 ÷ 6,080 = 0.8%
+Olmo 3 7B read 5.93 trillion tokens [Olmo Team 2025 (Olmo 3), Table 35] in pretraining, then 100B high-quality tokens [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining] in mid-training, and then 50 billion tokens in a stage that extended its context from 8,192 to 65,536 tokens [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension]. The two later stages are 1.6% and 0.8% of its tokens.
 
-Mid-training and extension are short stages at the end of pretraining. Their data are selected for particular abilities, while those of pretraining are selected mainly for general quality.
+> **Calculation.** Share of the two stages of Olmo 3 7B: Mid-training: 100 ÷ (5,930 + 100 + 50) billion tokens = 1.6%; Extension: 50 ÷ 6,080 = 0.8%
+
+**To remember.** Mid-training and extension are short stages at the end of pretraining. Their data are selected for particular abilities, while those of pretraining are selected mainly for general quality.
 
 ### Documents in sequences
 
 A training step processes sequences of a fixed number of tokens, for example 8,192. Documents have all lengths, so several short documents are placed one after another in a sequence, and a long one is cut into pieces. This is document packing. Without further care a token could then attend to the end of an unrelated document before it. An attention mask prevents this. In Llama 3, the tokens of one document could not attend to those of another in the sequence [Grattafiori et al. 2024, Section 3.2 Model Architecture]. With such a mask, a token can relate to nothing outside its own document, whatever the length of the sequence.
 
-A long sequence trains long-range attention only if it holds a long document. Short documents packed together stay short.
+**To remember.** A long sequence trains long-range attention only if it holds a long document. Short documents packed together stay short.
 
 ### Claimed and effective context
 
 The *claimed context* is the length that a model’s developer says it supports, usually the length of the longest training sequences or a little more. It states what the model accepts. Whether the model uses the whole input is a separate question. An *effective context* is the longest length at which the model still passes a stated test with a stated threshold. It therefore belongs to a test, and the same model has several effective lengths (§4). Position encodings and the methods that let a model read beyond its training length are explained in Lecture 3.1 §4, and attention whose cost grows more slowly with the length in Lecture 3.2.
 
-Say “effective context” only together with the test, the threshold, and the length at which it was measured.
+**To remember.** Say “effective context” only together with the test, the threshold, and the length at which it was measured.
 
 ## 1. Choosing the data of mid-training
 
@@ -61,41 +62,51 @@ In the 100-billion-token mixture of Olmo 3 7B, mathematics has 19% of the tokens
 
 The shares, rounded and summed by us, show the purpose of the stage. A source of mathematics of 10 billion tokens would be less than 0.2% of 6 trillion tokens of pretraining. In a stage of 100 billion tokens it is a tenth of what the model reads.
 
-Mid-training gives small, targeted sources a large share. A gain over the whole stage also contains any effect of the falling learning rate.
+**To remember.** Mid-training gives small, targeted sources a large share. A gain over the whole stage also contains any effect of the falling learning rate.
 
 ### A test with three short runs
 
 The simplest test trains the finished checkpoint for a few billion tokens on a mixture of the candidate and general web data, and compares a score before and after. The following example has invented numbers. It uses a test of 200 questions in mathematics, the size of the development set that OLMo 2 used.
 
-The checkpoint answers 60 of the 200 questions correctly, 30%. After a short run on web data and candidate source A, it answers 100, or 50%. The gain of 20 points is not the gain of source A. A third run with the same schedule of the learning rate and the same number of tokens, but on web data alone, answers 70 questions. The falling learning rate and further training thus give 5 points, and source A gives the remaining 15. A second candidate, B, reaches 76 questions, 3 points above web data alone.Gains in the small example, 200 questions \| Against the checkpoint: 100 − 60 = 40 questions, or 20% \| Web data alone: 70 − 60 = 10 questions, or 5% \| Due to source A: 100 − 70 = 30 questions, or 15% \| Due to source B: 76 − 70 = 6 questions, or 3%
+The checkpoint answers 60 of the 200 questions correctly, 30%. After a short run on web data and candidate source A, it answers 100, or 50%. The gain of 20 points is not the gain of source A. A third run with the same schedule of the learning rate and the same number of tokens, but on web data alone, answers 70 questions. The falling learning rate and further training thus give 5 points, and source A gives the remaining 15. A second candidate, B, reaches 76 questions, 3 points above web data alone.
+
+> **Calculation.** Gains in the small example, 200 questions: Against the checkpoint: 100 − 60 = 40 questions, or 20%; Web data alone: 70 − 60 = 10 questions, or 5%; Due to source A: 100 − 70 = 30 questions, or 15%; Due to source B: 76 − 70 = 6 questions, or 3%
 
 The run on web data alone is the comparison that matters. Without it, a team would credit to every candidate the 5 points that were reached with no new data. How large this part is has to be measured for each score, and it can be zero. An anneal of OLMo 2 on its pretraining mixture raised all averages of general benchmarks [OLMo et al. 2024, Section 4.3 Dolmino Mix 1124 : High Quality Sources, ‘Math’], whereas its score in mathematics fell from 28.5 to 27.0 [OLMo et al. 2024, Table 11].
 
-A score on 200 questions is also uncertain. If the questions are seen as a sample from many possible questions of the same kind, each score has a standard error, and so does the difference between two scores (see Lecture 1.6 §4 and Lecture 8.1). For a score of 35% and one of 50%, each on 200 questions, the standard error of the difference is about 5 points, and a 95% confidence interval extends about 10 points on each side.Uncertainty of a difference between two scores \| Standard error: √(p(1 − p) ÷ n + q(1 − q) ÷ n) for the scores p and q on n questions \| Source A: √(0.35 × 0.65 ÷ 200 + 0.50 × 0.50 ÷ 200) = 4.9 points, × 1.96 = 9.6 \| Source B: √(0.35 × 0.65 ÷ 200 + 0.38 × 0.62 ÷ 200) = 4.8 points, × 1.96 = 9.4 \| Questions for a gain of 3 points: (1.96 ÷ 0.03)² × (0.35 × 0.65 + 0.38 × 0.62) = about 2,000
+A score on 200 questions is also uncertain. If the questions are seen as a sample from many possible questions of the same kind, each score has a standard error, and so does the difference between two scores (see Lecture 1.6 §4 and Lecture 8.1). For a score of 35% and one of 50%, each on 200 questions, the standard error of the difference is about 5 points, and a 95% confidence interval extends about 10 points on each side.
 
-The gain of source A, 15 ± 10 points, is clearly above zero. The gain of source B, 3 ± 9 points, could be zero or even negative. To narrow the interval to ±3 points, the test would need about 2,000 questions. Even then, a true gain of 3 points would be recognised in only about half of such tests. To recognise it in 80% of them, about 4,000 questions are needed.Questions to recognise a true gain of 3 points in 80% of tests \| Independent samples: (1.96 + 0.84)² × (0.35 × 0.65 + 0.38 × 0.62) ÷ 0.03² = about 4,000 \| Paired, 20% of the results changed: (1.96 + 0.84)² × 0.20 ÷ 0.03² = about 1,700
+> **Calculation.** Uncertainty of a difference between two scores: Standard error: √(p(1 − p) ÷ n + q(1 − q) ÷ n) for the scores p and q on n questions; Source A: √(0.35 × 0.65 ÷ 200 + 0.50 × 0.50 ÷ 200) = 4.9 points, × 1.96 = 9.6; Source B: √(0.35 × 0.65 ÷ 200 + 0.38 × 0.62 ÷ 200) = 4.8 points, × 1.96 = 9.4; Questions for a gain of 3 points: (1.96 ÷ 0.03)² × (0.35 × 0.65 + 0.38 × 0.62) = about 2,000
+
+The gain of source A, 15 ± 10 points, is clearly above zero. The gain of source B, 3 ± 9 points, could be zero or even negative. To narrow the interval to ±3 points, the test would need about 2,000 questions. Even then, a true gain of 3 points would be recognised in only about half of such tests. To recognise it in 80% of them, about 4,000 questions are needed.
+
+> **Calculation.** Questions to recognise a true gain of 3 points in 80% of tests: Independent samples: (1.96 + 0.84)² × (0.35 × 0.65 + 0.38 × 0.62) ÷ 0.03² = about 4,000; Paired, 20% of the results changed: (1.96 + 0.84)² × 0.20 ÷ 0.03² = about 1,700
 
 Three assumptions lie behind these numbers. First, the formula is that for two *independent samples*, as if each run had answered its own 200 questions. In fact both answer the same ones. A *paired comparison*, question by question, uses this: it counts the questions whose result changes from correct to incorrect or back between the two runs (see Lecture 1.6 §4). Its standard error is approximately the square root of the share of changed results divided by the number of questions.
 
-Suppose that 40 of the 200 results differ between source B and web data alone, 23 in favour of B and 17 against. The interval is then ±6 points instead of ±9, and a gain of 3 points still does not exclude zero.Interval of source B in a paired comparison \| Assumption: 40 of 200 results changed, a share of 20% \| Standard error: √(0.20 ÷ 200) = 3.2 points, × 1.96 = 6.2 If only 6 results differed, all in favour of B, the gain would be clear. The result of every single question should therefore be stored.
+Suppose that 40 of the 200 results differ between source B and web data alone, 23 in favour of B and 17 against. The interval is then ±6 points instead of ±9, and a gain of 3 points still does not exclude zero. If only 6 results differed, all in favour of B, the gain would be clear. The result of every single question should therefore be stored.
+
+> **Calculation.** Interval of source B in a paired comparison: Assumption: 40 of 200 results changed, a share of 20%; Standard error: √(0.20 ÷ 200) = 3.2 points, × 1.96 = 6.2
 
 Second, the interval contains only the sampling of questions, and not the variation between two runs with different random seeds, which is added to it. Third, it applies to one benchmark: a team that compares many sources on many benchmarks will find some large differences by chance. Figure 1 shows the three comparisons and how their intervals change with the number of questions.
 
 **Figure 1.** The three short runs of the example, each as a difference to the run it should be compared with, with a 95% interval for the sampling of questions. With 200 questions, the gain of source A lies clearly above zero, and that of source B does not. *Try:* find the number of questions at which the interval of source B no longer reaches zero, first for independent samples and then for a paired comparison. *Simplified:* invented scores, 20% of the results changed in every paired comparison, and no variation between runs with different seeds.
 
-Compare each candidate with a run of equal length on general data, and calculate the interval of the difference from the number of questions before reading a gain as real.
+**To remember.** Compare each candidate with a run of equal length on general data, and calculate the interval of the difference from the number of questions before reading a gain as real.
 
 ### Published tests of single sources
 
 OLMo 2 introduced these short runs as *microanneals*. Its team ran 19 of them, which together read 130 billion tokens, less than three full runs of 50 billion [OLMo et al. 2024, Section 4.4 Dolmino Mix 1124 : Math Mix, ‘4.4.2 Evaluating Math Data with Microanneals’]. They measured mathematics on 200 questions of GSM8K and compared every run with the pre-anneal [OLMo et al. 2024, Section 4.4 Dolmino Mix 1124 : Math Mix, ‘Microanneal experiment 1: domain specific data…] checkpoint, which scored 28.5%, and not with a short run on web data alone. For this score the omission changes little: runs of 50 billion tokens on general data, with about 3% of mathematics, gave between 24.5 [OLMo et al. 2024, Table 11] and 30.5 [OLMo et al. 2024, Table 11]%. The gains of more than 30 points therefore come from the added data.
 
-Some of their differences are large in any case. Word problems whose solutions were written as code gave 25.0 [OLMo et al. 2024, Table 12]%, and the same problems rewritten as explanations in prose gave 65.5 [OLMo et al. 2024, Table 12]%. That is 50 against 131 of the 200 questions, a difference that no sampling explains. Other conclusions rest on a few questions. With the same amount of mathematics, about 200 million tokens, a mixture with 35% of it gave 63.5%, and one with 10% gave 61.0%, a difference of five questions. The authors read it as follows: “it is not strictly necessary to have a large proportion of domain-specific data in the annealing mixture, just that domain-specific data is present” [OLMo et al. 2024, Section 4.4 Dolmino Mix 1124 : Math Mix, ‘Microanneal experiment 1: domain specific data…]. With an interval of about ±10 points, the scores agree with this reading, but also with a real difference of several points.Scores of OLMo 2 as numbers of questions, of 200 \| Questions with solutions as code: 25.0% = 50, as explanations: 65.5% = 131, difference 81 \| Share of mathematics 35%: 63.5% = 127, 10%: 61.0% = 122, difference 5 \| 95% interval of the second difference: ±9.5 points
+Some of their differences are large in any case. Word problems whose solutions were written as code gave 25.0 [OLMo et al. 2024, Table 12]%, and the same problems rewritten as explanations in prose gave 65.5 [OLMo et al. 2024, Table 12]%. That is 50 against 131 of the 200 questions, a difference that no sampling explains. Other conclusions rest on a few questions. With the same amount of mathematics, about 200 million tokens, a mixture with 35% of it gave 63.5%, and one with 10% gave 61.0%, a difference of five questions. The authors read it as follows: “it is not strictly necessary to have a large proportion of domain-specific data in the annealing mixture, just that domain-specific data is present” [OLMo et al. 2024, Section 4.4 Dolmino Mix 1124 : Math Mix, ‘Microanneal experiment 1: domain specific data…]. With an interval of about ±10 points, the scores agree with this reading, but also with a real difference of several points.
+
+> **Calculation.** Scores of OLMo 2 as numbers of questions, of 200: Questions with solutions as code: 25.0% = 50, as explanations: 65.5% = 131, difference 81; Share of mathematics 35%: 63.5% = 127, 10%: 61.0% = 122, difference 5; 95% interval of the second difference: ±9.5 points
 
 For Olmo 3 the team added the comparison of the small example. A standard microanneal mixed 5 billion tokens of the candidate with 5 billion tokens of web data and was compared with a baseline microanneal on 10B web-only data [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Targeted capability boosts’]. The report qualifies this in two notes. Some variants were tested by the earlier procedure, without a comparison run of equal compute [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Targeted capability boosts’], and the gains of its single sources of mathematics are measured against the checkpoint before the anneal [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Math capabilities’]. The gains of one source of code, CraneCode, are also stated relative to pre-anneal baseline [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Code capabilities’]. The sources of questions with answers and the two tables quoted below are compared with web data alone. For the reasoning data, the text of the report states gains against a third kind of run, a strong math/code baseline microanneal [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Cross-capability thinking traces’]. A reader therefore has to look up which comparison stands behind each number.
 
 Even single sources trade one ability for another. Questions generated from Reddit raised MMLU, a multiple-choice test of knowledge, from 55.6 to 58.8 and lowered GSM8K, a test of school mathematics, from 22.4 to 21.2 in a 10-billion-token microanneal [Olmo Team 2025 (Olmo 3), Table 8]. Data with reasoning raised GSM8K from 18.4 to 26.8 and lowered MMLU from 55.2 to 53.7 in a 5-billion-token one [Olmo Team 2025 (Olmo 3), Table 9], both against web data alone. The report gives no intervals for these tables, and several of the differences are about one point.
 
-For every published gain, ask what it is compared with and how many questions it amounts to. Large differences survive both questions, and many small ones do not.
+**To remember.** For every published gain, ask what it is compared with and how many questions it amounts to. Large differences survive both questions, and many small ones do not.
 
 ### From sources to a mixture
 
@@ -113,7 +124,7 @@ The mixture of the first row has more web data, questions, and instructions, and
 
 Two further findings concern the form of the data. Adding instructions and examples of reasoning raised the average base score from 48.8 to 50.7 [Olmo Team 2025 (Olmo 3), Table 10], although these data are meant for later stages. Instructions written with the special tokens of a chat template had the opposite effect: in their answers, the models consistently produced these tokens themselves, and scores collapsed, on GSM8K for example from 49.43 to 0 [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Leave special tokens for SFT stage’], mainly because the answers could no longer be parsed. The team removed the template and the tokens (Olmo Team 2025 (Olmo 3)). Data of mid-training are also close to the benchmarks, so they have to be cleaned of test questions (see Lecture 2.2 §7 and §8).
 
-Test the whole mixture in a full-length run, and look at every ability. A mixture that wins in one aggregate can lose more elsewhere.
+**To remember.** Test the whole mixture in a full-length run, and look at every ability. A mixture that wins in one aggregate can lose more elsewhere.
 
 ### Scores after fine-tuning
 
@@ -125,7 +136,7 @@ The short run did not predict the size of the gains. In an earlier test, two sco
 
 The authors name the limits of their own comparisons. Every comparison rests on one run, so a gap of one or two points, above all on Terminal-Bench, may be variation between runs [Singhal et al. 2026, Section 6 Conclusion, ‘Limitations and future work’]. They also made no comparison with spending the same tokens on more pretraining or fine-tuning [Singhal et al. 2026, Section 6 Conclusion, ‘Limitations and future work’]. The second limit applies to every study in this section: none shows that the same tokens would have helped less earlier, which is the open question of Lecture 2.3 §5.
 
-Compare candidate mixtures after the same short fine-tuning run. In one study base scores did not predict the result. Gains after a short run mostly remained after a full one, but their size changed.
+**To remember.** Compare candidate mixtures after the same short fine-tuning run. In one study base scores did not predict the result. Gains after a short run mostly remained after a full one, but their size changed.
 
 Agent data and the tokens that count
 
@@ -143,7 +154,7 @@ Mid-training need not happen while the learning rate falls. In the NVIDIA study 
 
 Two runs of the same stage with different seeds or a different order of the data end in different weights, and their average can be better than either. OLMo 2’s 7B model was annealed three separate times [OLMo et al. 2024, Section 2.3 Base Model Training Recipe, ‘Model Merging or “Souping”’] on the same data in different orders, and the paper states that merging three such checkpoints “consistently produces equal or better performance than any individual training run” [OLMo et al. 2024, Section 4.5 Final Midtraining mix and Checkpoint Soups, ‘Mid-training model merging or “s…]. The paper’s own table contains an exception: for one of six mixtures, the average scored 43.0 [OLMo et al. 2024, Table 14] on the 200 questions of mathematics, and the best single run 60.5 [OLMo et al. 2024, Table 14]. For Olmo 3 32B, the average of two runs improved mathematics by 2.9 and 1.6 [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Model souping can improve midtraining performance’] points over the first and the second run, whereas for the 7B model initial experiments did not show similar gains [Olmo Team 2025 (Olmo 3), Section 3.5 Stage 2: Midtraining, ‘Model souping can improve midtraining performance’]. Here averaging matters for a second reason: the difference between two runs of the same recipe is a direct measure of the variation that one microanneal ignores. In the 32B example, the two runs differed by 1.3 or 1.4 points in the mathematics aggregate. The report contradicts itself here: the two gains in its text differ by 1.3 points, whereas its table gives 66.8 [Olmo Team 2025 (Olmo 3), Table 13] for the first run and 65.4 [Olmo Team 2025 (Olmo 3), Table 13] for the second.
 
-Two runs of the same recipe can differ by more than a point. A gain of this size from a single short run needs a repeat before it decides anything.
+**To remember.** Two runs of the same recipe can differ by more than a point. A gain of this size from a single short run needs a repeat before it decides anything.
 
 ## 2. Training on long documents
 
@@ -155,19 +166,23 @@ Extension changes two things at once: the length of the training sequences, and 
 
 Suppose that a model should learn to use a fact 32,768 tokens before the point where it is needed, here a distance of 32K. It can practise this only at tokens that have a token of the same document exactly 32,768 positions earlier. In a document of ℓ tokens, there are ℓ − 32,768 such tokens, and none if the document is shorter.
 
-A document of 8,192 tokens has no token with a partner 32,768 positions earlier. A document of 65,536 tokens has 32,768 such tokens, half of its tokens. A document of 524,288 tokens has 94%. If the document of 65,536 tokens is cut into eight sequences of 8,192 tokens, none is left, although the same text is read.Tokens with a partner 32,768 positions earlier in the same document \| Document of 8,192 tokens: none \| Document of 65,536: 65,536 − 32,768 = 32,768, or 50% \| The same document cut into eight sequences of 8,192: none \| Document of 524,288: 524,288 − 32,768 = 491,520, or 94%
+A document of 8,192 tokens has no token with a partner 32,768 positions earlier. A document of 65,536 tokens has 32,768 such tokens, half of its tokens. A document of 524,288 tokens has 94%. If the document of 65,536 tokens is cut into eight sequences of 8,192 tokens, none is left, although the same text is read.
+
+> **Calculation.** Tokens with a partner 32,768 positions earlier in the same document: Document of 8,192 tokens: none; Document of 65,536: 65,536 − 32,768 = 32,768, or 50%; The same document cut into eight sequences of 8,192: none; Document of 524,288: 524,288 − 32,768 = 491,520, or 94%
 
 The count is our simplification of an argument in the ProLong paper. Its authors assume that a model learns a dependency only from examples at that distance, and they acknowledge that real training violates these assumptions [Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ‘Increasing the training leng…]. A model generalises from shorter distances to some degree. The count nevertheless explains two findings. Long documents that are cut into short sequences give no examples of long distances, and documents longer than the target length still help (box below).
 
-Olmo 3 7B was extended to 65,536 tokens. In its 50-billion-token mixture, documents of 32,768 to 65,536 tokens make up about 26% of the tokens [Olmo Team 2025 (Olmo 3), Table 11], and no document is longer [Olmo Team 2025 (Olmo 3), Table 11]. At most half of their tokens have a partner 32,768 positions back, so at most about 13% of all tokens of the stage practise this distance. This leaves out any long documents among the short data, whose mean length is about 420 tokens by our division.Long distances in the mixture of Olmo 3 7B \| Tokens in documents of 32,768 to 65,536 tokens: 9.63 + 3.88 + 12.2 = 25.7% \| At most half of them have a partner 32,768 positions earlier: 13%
+Olmo 3 7B was extended to 65,536 tokens. In its 50-billion-token mixture, documents of 32,768 to 65,536 tokens make up about 26% of the tokens [Olmo Team 2025 (Olmo 3), Table 11], and no document is longer [Olmo Team 2025 (Olmo 3), Table 11]. At most half of their tokens have a partner 32,768 positions back, so at most about 13% of all tokens of the stage practise this distance. This leaves out any long documents among the short data, whose mean length is about 420 tokens by our division.
 
-Count the tokens that have a partner at the target distance in the same document. A long sequence filled with short documents adds none.
+> **Calculation.** Long distances in the mixture of Olmo 3 7B: Tokens in documents of 32,768 to 65,536 tokens: 9.63 + 3.88 + 12.2 = 25.7%; At most half of them have a partner 32,768 positions earlier: 13%
+
+**To remember.** Count the tokens that have a partner at the target distance in the same document. A long sequence filled with short documents adds none.
 
 ### Sources of long documents
 
 Long documents are rare in web data. In the SlimPajama collection and in its own set of code repositories, ProLong counted, among documents of at least 64K tokens, that code repositories hold 98.8B such tokens, books 33.2B, CommonCrawl 15.3B and ArXiv 5.2B [Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ‘Code repo…]. The repositories are not documents in the usual sense: ProLong built them by joining all files of a repository into one long document [Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ‘Code repo…]. Its comparison of sources found that repositories alone gave the best results in the stress tests of recall, whereas books helped with a wider range of tasks [Gao et al. 2024a, Section 3.1 Code repositories and books are good sources of long-context data, ‘Data mixt…], and the best mixture was half books and half repositories. Olmo 3 used scientific papers converted from PDF, filtered by how well they compress with gzip, and added synthetic tasks to part of them (box below).
 
-Natural long text comes mainly from code repositories, books, and papers. Which source helps depends on the kind of long task.
+**To remember.** Natural long text comes mainly from code repositories, books, and papers. Which source helps depends on the kind of long task.
 
 ### The share of short documents
 
@@ -187,7 +202,7 @@ The team kept the mixture of the preceding mid-training stage [MAI-Thinking-1: B
 
 What the short documents are also matters. In ProLong, the choice of short data changed the long average by more than two points, from 52.0 to 54.6 [Gao et al. 2024a, Table 6], and Olmo 3 took short documents of high quality from its mid-training stage [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Interleaving long- and short-context data’].
 
-Keep a large share of good short documents, and choose it by both long and short scores after fine-tuning. The published shares of 34% to 65% long are choices for particular models and measures, not a rule.
+**To remember.** Keep a large share of good short documents, and choose it by both long and short scores after fine-tuning. The published shares of 34% to 65% long are choices for particular models and measures, not a rule.
 
 ### Keeping documents whole and apart
 
@@ -195,7 +210,7 @@ The usual way to fill sequences, concatenating documents and cutting the stream 
 
 Short documents that share a sequence should not attend to each other. In ProLong, the mask between documents raised the long average from 53.6 to 54.6 [Gao et al. 2024a, Table 20] and the short one from 64.9 to 65.5, a small gain in a single comparison. The long scores were measured after a further fine-tuning on instructions [Gao et al. 2024a, Section 2.2 Evaluating after supervised fine-tuning], and their gain comes from the re-ranking of documents alone, since the average of the other five tasks fell slightly (see Lecture 2.5 §2). Llama 3’s team saw little effect in standard pretraining [Grattafiori et al. 2024, Section 3.2 Model Architecture] but importance for very long sequences, and Olmo 3 used the mask so that a token sees nothing outside its own document [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘Intra-document masking’].
 
-Pack long documents whole, which keeps the long distances in the data. In training on long sequences, also mask between documents, and measure the gain on your own model, because the published evidence for the mask is thin.
+**To remember.** Pack long documents whole, which keeps the long distances in the data. In training on long sequences, also mask between documents, and measure the gain on your own model, because the published evidence for the mask is thin.
 
 Position and the length of training
 
@@ -223,7 +238,7 @@ Llama 3’s team left long sequences to a later stage, because the compute of se
 
 The runs with *sparse attention* read only selected earlier tokens, so the cost of a token grows much more slowly with the length (see Lecture 3.2 §3). DeepSeek-V4.1-Flash used sparse attention from the beginning of its training, with sequences of 64K [DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 1. Introduction], and Nex N3 used 64K in Phase 1 [Bao et al. 2026b, Section 4.1 Training Recipe, ‘Multi-stage schedule’]. Two runs by two teams show that cheaper attention permits an earlier start. They do not show that an early start is better.
 
-With full or windowed attention, long sequences come at the end and take about 1 to 11% of the tokens in the runs drawn here. Two runs with sparse attention used them from the start.
+**To remember.** With full or windowed attention, long sequences come at the end and take about 1 to 11% of the tokens in the runs drawn here. Two runs with sparse attention used them from the start.
 
 Token budgets of the runs in the figure
 
@@ -246,29 +261,41 @@ Sources: Beam trains 850B tokens at 32K [Team et al. 2026c, Section 3 Midtrainin
 
 Lecture 1.1 §1 counts the operations of training. A token costs about 6N operations in the matrix products, where N is the number of parameters. Attention adds, in each layer, about 12h operations of forward and backward pass for each earlier token that the token is compared with, where h is the width of the model. With the causal mask, a token is compared on average with half the tokens of its document.
 
-Olmo 3 7B has 32 layers [Olmo Team 2025 (Olmo 3), Table 33] of width 4,096, and 3/4 of layers [Olmo Team 2025 (Olmo 3), Table 33] attend only within a window of 4,096 tokens. With N taken as 7 billion, 6N is 42 billion operations. In a pretraining sequence of 8,192 tokens, the 8 full layers compare a token with 4,096 tokens on average, and the 24 windowed layers with 3,072, since the first 4,096 tokens have fewer tokens before them. In a document of 65,536 tokens, the full layers compare it with 32,768 tokens, and the windowed layers with almost 4,096. Attention adds 5.2 billion operations in the first case and 17.6 billion in the second. A long token therefore costs 1.26 times a short one.Operations for one token of Olmo 3 7B \| Tokens compared with, all layers, sequence of 8,192: 8 × 4,096 + 24 × 3,072 = 106,496 \| Document of 65,536: 8 × 32,768 + 24 × 3,968 = 357,376 \| Each costs 12 × 4,096 = 49,152 operations: 5.2 and 17.6 billion \| With the matrix products: 42 + 5.2 = 47.2 and 42 + 17.6 = 59.6 billion \| Ratio: 59.6 ÷ 47.2 = 1.26Tokens inside a window of 4,096, on average \| From the first 4,096 tokens on, every token reads 4,096. Those before read half as many on average. \| Sequence of 8,192: 4,096 − 4,096² ÷ (2 × 8,192) = 3,072 \| Document of 65,536: 4,096 − 4,096² ÷ (2 × 65,536) = 3,968
+Olmo 3 7B has 32 layers [Olmo Team 2025 (Olmo 3), Table 33] of width 4,096, and 3/4 of layers [Olmo Team 2025 (Olmo 3), Table 33] attend only within a window of 4,096 tokens. With N taken as 7 billion, 6N is 42 billion operations. In a pretraining sequence of 8,192 tokens, the 8 full layers compare a token with 4,096 tokens on average, and the 24 windowed layers with 3,072, since the first 4,096 tokens have fewer tokens before them. In a document of 65,536 tokens, the full layers compare it with 32,768 tokens, and the windowed layers with almost 4,096. Attention adds 5.2 billion operations in the first case and 17.6 billion in the second. A long token therefore costs 1.26 times a short one.
 
-The windows keep this ratio low. With full attention in all 32 layers, the same count gives 1.93. For the 70B model of Part 1, with full attention in 80 layers, a token of a document of 131,072 tokens costs about twice as much as one of 8,192.Without windows \| All 32 layers of Olmo 3 7B full: 93.5 ÷ 48.4 billion = 1.93 \| The 70B model, all layers full, 131,072 against 8,192 tokens: 935 ÷ 452 billion = 2.1
+> **Calculation.** Operations for one token of Olmo 3 7B: Tokens compared with, all layers, sequence of 8,192: 8 × 4,096 + 24 × 3,072 = 106,496; Document of 65,536: 8 × 32,768 + 24 × 3,968 = 357,376; Each costs 12 × 4,096 = 49,152 operations: 5.2 and 17.6 billion; With the matrix products: 42 + 5.2 = 47.2 and 42 + 17.6 = 59.6 billion; Ratio: 59.6 ÷ 47.2 = 1.26
+
+> **Calculation.** Tokens inside a window of 4,096, on average: From the first 4,096 tokens on, every token reads 4,096. Those before read half as many on average.; Sequence of 8,192: 4,096 − 4,096² ÷ (2 × 8,192) = 3,072; Document of 65,536: 4,096 − 4,096² ÷ (2 × 65,536) = 3,968
+
+The windows keep this ratio low. With full attention in all 32 layers, the same count gives 1.93. For the 70B model of Part 1, with full attention in 80 layers, a token of a document of 131,072 tokens costs about twice as much as one of 8,192.
+
+> **Calculation.** Without windows: All 32 layers of Olmo 3 7B full: 93.5 ÷ 48.4 billion = 1.93; The 70B model, all layers full, 131,072 against 8,192 tokens: 935 ÷ 452 billion = 2.1
 
 The mixture lowers the cost further, because short documents, kept apart by the mask, stay cheap.
 
-In the extension stage of Olmo 3 7B, 34% of the tokens come from long documents and 66% from short ones, which we count like tokens of pretraining. If all long documents had 65,536 tokens, an average token would cost 1.09 times a token of pretraining, and the stage would need 0.92% of the operations of pretraining. Since most long documents are shorter, 1.09 is an upper bound.The extension stage of Olmo 3 7B \| Average token: 0.34 × 1.26 + 0.66 × 1 = 1.09 \| Operations of the stage: 50 ÷ 5,930 × 1.09 = 0.92% of pretraining
+In the extension stage of Olmo 3 7B, 34% of the tokens come from long documents and 66% from short ones, which we count like tokens of pretraining. If all long documents had 65,536 tokens, an average token would cost 1.09 times a token of pretraining, and the stage would need 0.92% of the operations of pretraining. Since most long documents are shorter, 1.09 is an upper bound.
 
-Count the operations of a long token from the layers that see the whole document. Windows, short documents, and the mask keep the extra cost small.
+> **Calculation.** The extension stage of Olmo 3 7B: Average token: 0.34 × 1.26 + 0.66 × 1 = 1.09; Operations of the stage: 50 ÷ 5,930 × 1.09 = 0.92% of pretraining
+
+**To remember.** Count the operations of a long token from the layers that see the whole document. Windows, short documents, and the mask keep the extra cost small.
 
 ### Measured time
 
 Counts of operations predict time only if the hardware runs at the same rate for long sequences as for short ones. It does not.
 
-Olmo 3 7B processed 7.7K, 8.5K and 4.0K tokens per second per device [Olmo Team 2025 (Olmo 3), Table 34] in pretraining, mid-training, and extension. The report notes that each throughput was measured at the end of its stage [Olmo Team 2025 (Olmo 3), Table 34]. A token of the extension stage took 1.9 times as long as one of pretraining, not 1.09 times, and the stage took 1.6% of the GPU time of pretraining.Time of the extension stage of Olmo 3 7B \| Throughput: 7.7 ÷ 4.0 = 1.9 \| GPU time: 50 ÷ 5,930 × 1.9 = 1.6% of pretraining
+Olmo 3 7B processed 7.7K, 8.5K and 4.0K tokens per second per device [Olmo Team 2025 (Olmo 3), Table 34] in pretraining, mid-training, and extension. The report notes that each throughput was measured at the end of its stage [Olmo Team 2025 (Olmo 3), Table 34]. A token of the extension stage took 1.9 times as long as one of pretraining, not 1.09 times, and the stage took 1.6% of the GPU time of pretraining.
+
+> **Calculation.** Time of the extension stage of Olmo 3 7B: Throughput: 7.7 ÷ 4.0 = 1.9; GPU time: 50 ÷ 5,930 × 1.9 = 1.6% of pretraining
 
 The report does not separate the causes. Two are visible in it: the stage split every training sequence over 8 devices by context parallelism, with 8K tokens on each [Olmo Team 2025 (Olmo 3), Section 3.6 Stage 3: Long-context Extension, ‘LC training infrastructure’], which adds exchanges between GPUs (see Lecture 4.2 §3), and attention with irregular masks may run at a lower rate than matrix products. Which of the two weighs more is our open question, not a finding.
 
-Budget a long stage by measured throughput. In Olmo 3 7B, time grew by 1.9 where the count of operations grew by 1.09.
+**To remember.** Budget a long stage by measured throughput. In Olmo 3 7B, time grew by 1.9 where the count of operations grew by 1.09.
 
 ProLong’s two stages: count and measured hours
 
-ProLong trained its final model, which started from the instruction-tuned version of Llama 3 8B (32 layers of width 4,096, full attention), for 20B tokens (2.2K H100 hours) [Gao et al. 2024a, Table 9] at 64K and then for 20 billion tokens (12.2K H100 hours) at 512K. In the second stage, 23% of the tokens come from documents of 524,288 tokens, 40% from documents of 65,536, and 37% from short data, by our reading of its recipe. The long share is 63%, and not the 60% of §2, because the final recipe adds 3% of textbooks [Gao et al. 2024a, Table 9]. By the count of this section, the second stage needs twice the operations of the first. Measured, it took 5.5 times the GPU-hours.Two stages of ProLong with 20 billion tokens each \| Operations for a token: 54 billion in a document of 8,192 tokens, 100 in one of 65,536, 460 in one of 524,288 \| Stage 1: 0.63 × 100 + 0.37 × 54 = 83 billion \| Stage 2: 0.23 × 460 + 0.40 × 100 + 0.37 × 54 = 166 billion \| Ratio by operations: 2.0, ratio by GPU-hours: 12.2 ÷ 2.2 = 5.5 The second stage used sequence parallelism [Gao et al. 2024a, Section 6.1 Final recipe] by the method of DeepSpeed-Ulysses, among 8 GPUs of one node [Gao et al. 2024a, A.3 Implementation details, ‘Technical stack’], and the batch size doubled, from 4M to 8M tokens [Gao et al. 2024a, Table 9]. The paper does not say how much each factor contributed. The gap shows only that a count of operations underestimates the time of very long sequences, here by almost three times.
+ProLong trained its final model, which started from the instruction-tuned version of Llama 3 8B (32 layers of width 4,096, full attention), for 20B tokens (2.2K H100 hours) [Gao et al. 2024a, Table 9] at 64K and then for 20 billion tokens (12.2K H100 hours) at 512K. In the second stage, 23% of the tokens come from documents of 524,288 tokens, 40% from documents of 65,536, and 37% from short data, by our reading of its recipe. The long share is 63%, and not the 60% of §2, because the final recipe adds 3% of textbooks [Gao et al. 2024a, Table 9]. By the count of this section, the second stage needs twice the operations of the first. Measured, it took 5.5 times the GPU-hours. The second stage used sequence parallelism [Gao et al. 2024a, Section 6.1 Final recipe] by the method of DeepSpeed-Ulysses, among 8 GPUs of one node [Gao et al. 2024a, A.3 Implementation details, ‘Technical stack’], and the batch size doubled, from 4M to 8M tokens [Gao et al. 2024a, Table 9]. The paper does not say how much each factor contributed. The gap shows only that a count of operations underestimates the time of very long sequences, here by almost three times.
+
+> **Calculation.** Two stages of ProLong with 20 billion tokens each: Operations for a token: 54 billion in a document of 8,192 tokens, 100 in one of 65,536, 460 in one of 524,288; Stage 1: 0.63 × 100 + 0.37 × 54 = 83 billion; Stage 2: 0.23 × 460 + 0.40 × 100 + 0.37 × 54 = 166 billion; Ratio by operations: 2.0, ratio by GPU-hours: 12.2 ÷ 2.2 = 5.5
 
 ## 4. How much of the context a model uses
 
@@ -298,7 +325,7 @@ With 80 as the passing score, the same model has an effective length of 128K for
 
 The invented scores follow the pattern of published results below. Strong models find a repeated sentence at almost any tested length, whereas questions that require association or aggregation lose more as the text grows.
 
-An effective length belongs to a kind of question. A model that finds a sentence anywhere in its context may not combine two facts from it.
+**To remember.** An effective length belongs to a kind of question. A model that finds a sentence anywhere in its context may not combine two facts from it.
 
 A published example shows the same pattern in one model at one length. NoLiMa hides a sentence such as “Actually, Yuki lives next to the Semper Opera House.” [Modarressi et al. 2025, Section 3 NoLiMa] in book text and asks a question with other words, such as which character has been to Dresden. For Llama 3.3 70B with 32K tokens of text, it reports these scores (Modarressi et al. 2025):
 
@@ -315,13 +342,15 @@ In the second row, the question offers four names as answers, the correct one fr
 
 To turn scores into a length, a benchmark needs a rule. RULER uses a fixed score, that of Llama2-7b at a length of 4K [Hsieh et al. 2024, Section 4 Experiments & Results, ‘Effective Context Size’], 85.6% [Hsieh et al. 2024, Table 3], and takes the longest length at which a model still exceeds it as the effective one [Hsieh et al. 2024, Table 3]. NoLiMa uses a threshold relative to each model: the model has to exceed 85% of its own base score [Modarressi et al. 2025, Section 4.3 Evaluation Setup & Metric], where the base score comes from texts of 250 to 1,000 tokens. A fixed threshold asks whether a model is good at a length. A relative one asks whether it keeps its own short score, so a weak model that stays weak can pass it.
 
-In its developers’ own evaluation, Olmo 3 7B scored on RULER 94.89, 91.21, 84.14, 78.79, and 67.96 [Olmo Team 2025 (Olmo 3), Table 12] at 4K, 8K, 16K, 32K, and 64K, as a base model before fine-tuning. With RULER’s fixed threshold of 85.6, its effective length is 8K. With a threshold of 85% of its own score at 4K, which is our adaptation of NoLiMa’s rule, the threshold is 80.7 and the effective length is 16K. The report gives no claimed length for this checkpoint, which was trained on sequences of 65,536 tokens.Effective length of Olmo 3 7B under two rules \| Fixed threshold 85.6: 91.2 at 8K passes, 84.1 at 16K does not, so 8K \| 85% of the score at 4K: 0.85 × 94.9 = 80.7. 84.1 at 16K passes, 78.8 at 32K does not, so 16K
+In its developers’ own evaluation, Olmo 3 7B scored on RULER 94.89, 91.21, 84.14, 78.79, and 67.96 [Olmo Team 2025 (Olmo 3), Table 12] at 4K, 8K, 16K, 32K, and 64K, as a base model before fine-tuning. With RULER’s fixed threshold of 85.6, its effective length is 8K. With a threshold of 85% of its own score at 4K, which is our adaptation of NoLiMa’s rule, the threshold is 80.7 and the effective length is 16K. The report gives no claimed length for this checkpoint, which was trained on sequences of 65,536 tokens.
+
+> **Calculation.** Effective length of Olmo 3 7B under two rules: Fixed threshold 85.6: 91.2 at 8K passes, 84.1 at 16K does not, so 8K; 85% of the score at 4K: 0.85 × 94.9 = 80.7. 84.1 at 16K passes, 78.8 at 32K does not, so 16K
 
 Figure 3 applies both rules to three published tables.
 
 **Figure 3.** Published scores by model and input length, with the cells that pass the chosen rule in teal and the effective length of each model outlined. The first state shows base models on RULER, as measured by the team of Olmo 3, with RULER’s fixed threshold. *Try:* switch the rule to the share of the model’s own short score, and see which models gain and which lose length. *Simplified:* scores copied from the papers’ tables, without an estimate of their uncertainty.
 
-State the test, the rule, and the threshold with every effective length. The same scores of Olmo 3 7B give 8K under one rule and 16K under another.
+**To remember.** State the test, the rule, and the threshold with every effective length. The same scores of Olmo 3 7B give 8K under one rule and 16K under another.
 
 ### Benchmarks and what they ask
 
@@ -346,13 +375,13 @@ ATLAS, a benchmark of 2026, scores a model by the area under its curve of score 
 
 Newer models than the tested ones may behave differently. In the appendix of NoLiMa, GPT-4.1, with a claimed length of 1M, reaches an effective length of 16K [Modarressi et al. 2025, Table 10], twice that of GPT-4o. Scores that a vendor reports for its own model, such as those of Olmo 3 above, come from tests that the vendor selected and ran itself.
 
-For every claim about long context, ask what the test asks, at which length, for which model, and with which threshold. Results of one test, or of one model, are not a rule for others.
+**To remember.** For every claim about long context, ask what the test asks, at which length, for which model, and with which threshold. Results of one test, or of one model, are not a rule for others.
 
 ### Loss as a test
 
 A cheaper test is the loss, or perplexity, on long documents: if a model uses the far context, its predictions should improve. Perplexity is dominated by tokens that depend on nearby text, so it can improve while the use of the far context does not. In ProLong’s study, the perplexity kept improving as the share of long data rose, but with only long data the scores in long-context tasks were significantly worse [Gao et al. 2024a, Section 2.1 Evaluating on diverse and realistic tasks, ‘Why not perplexity?’]. ProLong’s authors therefore evaluated their choices on a broad range of long-context tasks, not by perplexity or a simple needle test, and after fine-tuning, which in their view shows the long-context abilities better [Gao et al. 2024a, Abstract].
 
-Use loss on long documents as a quick check during training, not as evidence that a model uses its context.
+**To remember.** Use loss on long documents as a quick check during training, not as evidence that a model uses its context.
 
 Benchmarks that rank models differently
 
@@ -370,7 +399,7 @@ Olmo 3 7B scored 59.8 in mathematics and 31.9 in code after mid-training, and 54
 
 The opposite also happens. Nemotron 3.5 Super was extended to 1M tokens and then mid-trained at 256K. After mid-training, its RULER score at 1M had fallen from 79.9 to 33.5 [NVIDIA et al. 2026c, Section 2.4 Long Context], and the team added a short long-context stage, 9B tokens by the earlier recipe, which brought the score back to 81.0 [NVIDIA et al. 2026c, Section 2.4 Long Context]. Losses during a stage can also be temporary. ProLong’s average short score fell at first below that of the starting model and then slowly recovered [Gao et al. 2024a, Section 4 Scaling the Size and Length of the Training Data, ‘Increasing the number of ste…] during training at 64K, and again after the switch to 512K. A check in the middle of a stage can therefore mislead in either direction.
 
-Repeat the checks of earlier stages after every later stage. In Olmo 3 and Nemotron 3.5 Super, a later stage lowered an earlier ability by five points or more, and a short further stage restored it in the second.
+**To remember.** Repeat the checks of earlier stages after every later stage. In Olmo 3 and Nemotron 3.5 Super, a later stage lowered an earlier ability by five points or more, and a short further stage restored it in the second.
 
 ### The order of the stages
 
@@ -378,7 +407,7 @@ Teams differ in the order. Olmo 3’s report notes that the context was extended
 
 Llama 3’s team stated its check for each step of extension explicitly: it measured whether short-context scores had fully returned to their earlier level, and whether the model solved needle-in-a-haystack tasks up to the new length without error [Grattafiori et al. 2024, Section 3.4 Training Recipe, ‘3.4.2 Long Context Pre-Training’]. §4 shows that the second condition is weak: a needle test can be passed by a model that fails harder questions at the same length.
 
-Teams order mid-training and extension differently, and we found no comparison of the two orders at equal cost. Whichever comes last should be followed by checks of both short and long abilities.
+**To remember.** Teams order mid-training and extension differently, and we found no comparison of the two orders at equal cost. Whichever comes last should be followed by checks of both short and long abilities.
 
 ### A plan for the two stages
 
@@ -392,7 +421,7 @@ The findings of this lecture can be collected into a sequence of steps. The sequ
 6.  After each stage, repeat the earlier checks of short abilities. Test long context with several kinds of questions and state the rule for the effective length.
 7.  Check everything again after fine-tuning, since base scores need not predict the result, and use at this point a set of tests that guided none of the earlier choices.
 
-Plan the last stages as a sequence of small, compared tests, and keep one set of checks unseen until the end.
+**To remember.** Plan the last stages as a sequence of small, compared tests, and keep one set of checks unseen until the end.
 
 ## 6. Summary
 
@@ -408,7 +437,7 @@ The lecture’s two questions have the following answers, each with the conditio
 - **How much of the context a model uses.** It depends on the question. Llama 3.3 70B scored between 26 and 99 at 32K in NoLiMa, depending on the question, and Llama 3.1 8B has an effective length of 32K on RULER and 1K on NoLiMa.
 - **The order of the stages.** Teams differ, and each later stage can lower an earlier ability. Checks have to be repeated after each stage.
 
-A small test can be trusted when its comparison and its noise are known. A long context can be trusted for the questions on which it was tested.
+**To remember.** A small test can be trusted when its comparison and its noise are known. A long context can be trusted for the questions on which it was tested.
 
 ## 7. Open questions
 
@@ -422,7 +451,7 @@ A small test can be trusted when its comparison and its noise are known. A long 
 - **Time of long sequences.** The causes of the gap between counted operations and measured time are not separated in any report we read.
 - **Agent records in the loss.** Whether the outputs of tools should count was answered in opposite ways by two studies with different settings.
 
-The largest gap is the missing comparison of the same data early and late, at equal cost.
+**To remember.** The largest gap is the missing comparison of the same data early and late, at equal cost.
 
 ## 8. Check yourself
 
@@ -472,7 +501,7 @@ Four limits matter most for the conclusions.
 
 The general descriptions in the background section, the count of tokens with a partner at a distance, the count of operations, and the plan in §5 are our own summaries or simplifications, and they are not taken from one source.
 
-Most evidence comes from single runs of a few teams. Read a gain of one or two points as unproven, and a result on one model as a case.
+**To remember.** Most evidence comes from single runs of a few teams. Read a gain of one or two points as unproven, and a result on one model as a case.
 
 Table of evidence
 

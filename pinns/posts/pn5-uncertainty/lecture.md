@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/pinns/posts/pn5-uncertainty/ · Version 0.32 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [De Florio et al. 2024, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains where the uncertainty of an estimated parameter or a predicted flow comes from, how an interval is obtained, and how one finds out whether the interval deserves its stated percentage. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with equations and worked numbers), or Research (adds the formula for persistent noise and the reweighting of calibration cases). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture builds on Lecture 1, which introduces the running example, and refers to Lecture 4 for the consequences of a wrong wall. The background module M4 contains the statistics.*
+Text in square brackets, such as [De Florio et al. 2024, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains where the uncertainty of an estimated parameter or a predicted flow comes from, how an interval is obtained, and how one finds out whether the interval deserves its stated percentage. The lecture builds on Lecture 1, which introduces the running example, and refers to Lecture 4 for the consequences of a wrong wall. The background module M4 contains the statistics.*
 
 ## Introduction
 
@@ -11,7 +12,9 @@ Lecture 1 estimated the ratio of pressure gradient and viscosity in an artery fr
 
 This lecture is about intervals: for a parameter such as the stiffness of the arteries, for a predicted pressure, and for the output of an operator. A stated 90% interval should contain the true value in about 90 of 100 comparable cases. The fraction that is actually reached is called coverage. It cannot be read from the interval, however carefully the interval was calculated. It has to be derived from assumptions or counted on cases with a known answer.
 
-**Running example.** The artery of this series has the size of a carotid, with a radius of 4 mm, a flow of 6 mL/s, and a viscosity of 3.5 mPa·s. New in this lecture is the pressure that drives the flow. After the heart valve closes, the pressure in the arteries falls while the blood drains through the small vessels downstream. The speed of this fall contains information on the resistance of the small vessels and on the elasticity of the large ones. Both values describe the whole circulation, into which the heart pumps 80 mL/s on average, and not the one carotid with its 6 mL/s. We calculate with the excess pressure, the pressure above the level towards which it falls. It starts at 90 mmHg and drops to 63 mmHg within 0.56 s, the diastole of a heart that beats 72 times per minute.Pressure decay of the example \| Time constant = 1.00 mmHg·s/mL × 1.60 mL/mmHg = 1.60 s \| Diastole: 0.67 × 60 s ÷ 72 = 0.558 s, with 100 samples per second 56 samples \| 90 mmHg × exp(−0.558 ÷ 1.60) = 63 mmHg
+**Running example.** The artery of this series has the size of a carotid, with a radius of 4 mm, a flow of 6 mL/s, and a viscosity of 3.5 mPa·s. New in this lecture is the pressure that drives the flow. After the heart valve closes, the pressure in the arteries falls while the blood drains through the small vessels downstream. The speed of this fall contains information on the resistance of the small vessels and on the elasticity of the large ones. Both values describe the whole circulation, into which the heart pumps 80 mL/s on average, and not the one carotid with its 6 mL/s. We calculate with the excess pressure, the pressure above the level towards which it falls. It starts at 90 mmHg and drops to 63 mmHg within 0.56 s, the diastole of a heart that beats 72 times per minute.
+
+> **Calculation.** Pressure decay of the example: Time constant = 1.00 mmHg·s/mL × 1.60 mL/mmHg = 1.60 s; Diastole: 0.67 × 60 s ÷ 72 = 0.558 s, with 100 samples per second 56 samples; 90 mmHg × exp(−0.558 ÷ 1.60) = 63 mmHg
 
 Artery and pressure are made up, with round values, and they describe no patient or dataset. The measurements are synthetic: exact values with random noise added. This allows us to repeat the measurement thousands of times and to count how often an interval contains the truth, which is impossible in a patient. A real pressure curve is harder to interpret. Waves are reflected, the elasticity changes with the pressure, the sensor has errors of its own, and the true values are never known.
 
@@ -19,9 +22,7 @@ The fall of the pressure follows a formula with two unknowns. Fitting it require
 
 **Outline.** §1 distinguishes three sources of uncertainty. §2 asks which parameters a pressure curve determines at all. §3 contains the main calculation: how the coverage falls if the size or the persistence of the noise is misjudged. §4 converts an uncertain radius into an interval for the pressure gradient. §5 compares methods that attach an uncertainty to a network, and §6 does the same for operators. §7 explains how intervals can be corrected with calibration cases, and §8 what remains of this correction in a new hospital.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Treat the percentage of an interval as a claim that needs its own evidence. Ask on how many cases with a known answer it was counted, and whether these cases resemble the one at hand.
+**To remember.** Treat the percentage of an interval as a claim that needs its own evidence. Ask on how many cases with a known answer it was counted, and whether these cases resemble the one at hand.
 
 ## 1. Three sources of uncertainty
 
@@ -43,15 +44,19 @@ $$
 P_e(t) = P_{e,0}\, e^{-t/\tau_{\mathrm{WK}}}, \qquad \tau_{\mathrm{WK}} = R_a C_a .
 $$
 
-The *time constant* $\tau_{\mathrm{WK}}$ is 1.60 s. The pressure is read 100 times per second with noise of 2.06 mmHg, the value of De Florio et al. for the arterial pressure [De Florio et al. 2024, Table 1], which is 2% of its maximum. Starting pressure and time constant are fitted by least squares. If each deviation is independent of the others, the time constant has a standard deviation of about 0.06 s, or 4%.Standard deviation of the fitted time constant \| Least squares with two unknowns, starting pressure and time constant \| Independent noise of 2.06 mmHg, 56 samples, linear approximation: 0.058 s, or 3.6% \| 90% interval: ±1.645 × 0.058 = ±0.095 s \| With 1,000 samples per second: 0.018 s
+The *time constant* $\tau_{\mathrm{WK}}$ is 1.60 s. The pressure is read 100 times per second with noise of 2.06 mmHg, the value of De Florio et al. for the arterial pressure [De Florio et al. 2024, Table 1], which is 2% of its maximum. Starting pressure and time constant are fitted by least squares. If each deviation is independent of the others, the time constant has a standard deviation of about 0.06 s, or 4%.
+
+> **Calculation.** Standard deviation of the fitted time constant: Least squares with two unknowns, starting pressure and time constant; Independent noise of 2.06 mmHg, 56 samples, linear approximation: 0.058 s, or 3.6%; 90% interval: ±1.645 × 0.058 = ±0.095 s; With 1,000 samples per second: 0.018 s
 
 A single new reading scatters by 2 mmHg round the curve. The curve itself is known to 0.3 mmHg in the middle of diastole. With ten times as many samples, the second value falls to 0.1 mmHg and the first remains.
 
-State whether a band describes the curve or the next measurement. For the same data the two can differ by a factor of seven, as here, and only the first becomes narrower with more data.
+**To remember.** State whether a band describes the curve or the next measurement. For the same data the two can differ by a factor of seven, as here, and only the first becomes narrower with more data.
 
 ### More data with a wrong model
 
-Real arteries become stiffer as the pressure rises. Suppose, therefore, that the data come from arteries whose compliance grows from 1.60 to about 2.0 mL/mmHg while the pressure falls, and that the analyst still fits a constant compliance. The fitted curve then deviates from the true one by at most 0.5 mmHg on average, a quarter of the noise of a single sample.Trace of the wrong model in the residuals \| Largest mean deviation of the fitted curve: 0.5 mmHg, at the start \| Noise of a single sample: 2.06 mmHg, or 4 times as large In a plot of one beat it would hardly be noticed.
+Real arteries become stiffer as the pressure rises. Suppose, therefore, that the data come from arteries whose compliance grows from 1.60 to about 2.0 mL/mmHg while the pressure falls, and that the analyst still fits a constant compliance. The fitted curve then deviates from the true one by at most 0.5 mmHg on average, a quarter of the noise of a single sample. In a plot of one beat it would hardly be noticed.
+
+> **Calculation.** Trace of the wrong model in the residuals: Largest mean deviation of the fitted curve: 0.5 mmHg, at the start; Noise of a single sample: 2.06 mmHg, or 4 times as large
 
 | Samples per second | Standard deviation of the curve | Covered, right model | Covered, wrong model |
 |-------------------:|--------------------------------:|---------------------:|---------------------:|
@@ -59,7 +64,7 @@ Real arteries become stiffer as the pressure rises. Suppose, therefore, that the
 |                400 |                       0.14 mmHg |                  90% |                  49% |
 |              1,000 |                       0.09 mmHg |                  89% |                  18% |
 
-90% interval of the curve in the middle of diastole, 4,000 repetitions each \| Data from a compliance of 1.60 × exp(−0.01 × (P − 90)) mL/mmHg, fitted with a constant compliance \| 100 samples per second: standard deviation 0.28 mmHg, mean deviation 0.22 mmHg, covered 78%, with the right model 91% \| 400 samples per second: standard deviation 0.14 mmHg, mean deviation 0.23 mmHg, covered 49%, with the right model 90% \| 1,000 samples per second: standard deviation 0.09 mmHg, mean deviation 0.23 mmHg, covered 18%, with the right model 89% \| Mean fitted time constant 1.81 s
+> **Calculation.** 90% interval of the curve in the middle of diastole, 4,000 repetitions each: Data from a compliance of 1.60 × exp(−0.01 × (P − 90)) mL/mmHg, fitted with a constant compliance; 100 samples per second: standard deviation 0.28 mmHg, mean deviation 0.22 mmHg, covered 78%, with the right model 91%; 400 samples per second: standard deviation 0.14 mmHg, mean deviation 0.23 mmHg, covered 49%, with the right model 90%; 1,000 samples per second: standard deviation 0.09 mmHg, mean deviation 0.23 mmHg, covered 18%, with the right model 89%; Mean fitted time constant 1.81 s
 
 The table counts how often the 90% interval contains the true curve in the middle of diastole. With the right model the coverage stays near 90%. With the wrong one it falls as the data increase, because the interval shrinks and the deviation stays. The fitted time constant is 1.81 s, a compromise between the values that the arteries pass through during the decay.
 
@@ -67,7 +72,7 @@ The table counts how often the 90% interval contains the true curve in the middl
 
 The size of this effect depends on how wrong the model is, and here we chose it. The direction does not depend on the choice: if the noise is independent from sample to sample, enough data make the interval narrower than any fixed deviation. In a physics-informed network the equation loss enforces the assumed model, so that a small residual does not protect against this error (see Lecture 1 §5 for a wrong wall with a small residual).
 
-If the interval becomes narrower with more data, this says nothing about the model. Fit a second plausible model as well. If the results differ by more than the interval, the choice of the model belongs in the stated uncertainty.
+**To remember.** If the interval becomes narrower with more data, this says nothing about the model. Fit a second plausible model as well. If the results differ by more than the interval, the choice of the model belongs in the stated uncertainty.
 
 ### A case from the literature
 
@@ -77,7 +82,7 @@ Two conditions limit what this shows. The data were synthetic and came from the 
 
 A network is not necessary for a model of this kind, since equations in time alone can be fitted with a standard solver. Its possible advantage lies in problems where each solution is expensive, or where a velocity field in space has to be found as well.
 
-Check how the repetitions behind an interval were produced. Fresh noise of assumed size, added to a curve from the same equations, tests the arithmetic of a method. It tests neither the size of the noise nor the equations.
+**To remember.** Check how the repetitions behind an interval were produced. Fresh noise of assumed size, added to a curve from the same equations, tests the arithmetic of a method. It tests neither the size of the noise nor the equations.
 
 ## 2. What the data determine
 
@@ -89,25 +94,31 @@ A method can return an interval for every parameter that it is given, including 
 
 Lecture 1 §3 met this problem for the velocity in a vessel, which determines only the ratio of pressure gradient and viscosity. The pressure in diastole has the same difficulty with a product.
 
-The curve depends on $R_a$ and $C_a$ only through $\tau_{\mathrm{WK}} = R_a C_a$. A resistance of 1.00 with a compliance of 1.60, a resistance of 1.25 with 1.28, and a resistance of 2.00 with 0.80 therefore give exactly the same pressure at every moment.Pairs with the same product \| 1.00 × 1.60 = 1.60 s \| 1.25 × 1.28 = 1.60 s \| 2.00 × 0.80 = 1.60 s More samples or a better sensor cannot distinguish them.
+The curve depends on $R_a$ and $C_a$ only through $\tau_{\mathrm{WK}} = R_a C_a$. A resistance of 1.00 with a compliance of 1.60, a resistance of 1.25 with 1.28, and a resistance of 2.00 with 0.80 therefore give exactly the same pressure at every moment. More samples or a better sensor cannot distinguish them.
 
-A second measurement can. Averaged over whole beats, the reservoir neither fills nor empties, and the mean flow equals the mean excess pressure divided by the resistance. With a mean flow of 80 mL/s from the heart into all arteries and a mean excess pressure of 80 mmHg, the resistance is 1.00 mmHg·s/mL, and the compliance follows from the time constant. If the flow is known only to 10%, the uncertainty of the compliance is 11%, almost all of it from the flow.Resistance and compliance with the mean flow \| Resistance = mean excess pressure ÷ mean flow = 80 mmHg ÷ 80 mL/s = 1.00 mmHg·s/mL \| Compliance = time constant ÷ resistance = 1.60 s ÷ 1.00 = 1.60 mL/mmHg \| Mean flow uncertain by 10%, time constant by 3.6%: compliance uncertain by √(10² + 3.6²) = 10.6%
+> **Calculation.** Pairs with the same product: 1.00 × 1.60 = 1.60 s; 1.25 × 1.28 = 1.60 s; 2.00 × 0.80 = 1.60 s
+
+A second measurement can. Averaged over whole beats, the reservoir neither fills nor empties, and the mean flow equals the mean excess pressure divided by the resistance. With a mean flow of 80 mL/s from the heart into all arteries and a mean excess pressure of 80 mmHg, the resistance is 1.00 mmHg·s/mL, and the compliance follows from the time constant. If the flow is known only to 10%, the uncertainty of the compliance is 11%, almost all of it from the flow.
+
+> **Calculation.** Resistance and compliance with the mean flow: Resistance = mean excess pressure ÷ mean flow = 80 mmHg ÷ 80 mL/s = 1.00 mmHg·s/mL; Compliance = time constant ÷ resistance = 1.60 s ÷ 1.00 = 1.60 mL/mmHg; Mean flow uncertain by 10%, time constant by 3.6%: compliance uncertain by √(10² + 3.6²) = 10.6%
 
 **Figure 2.** The falling pressure alone allows many pairs of resistance and compliance, and the mean flow selects one. The shaded area marks the pairs that fit the measurements well. The line joins all pairs with a product of 1.60 s, and the dot is the true pair. *Try:* add the mean flow, known to 10% or to 3%. *Simplified:* noise of known size, independent from sample to sample, and a mean flow whose error is normally distributed.
 
-Report the combination that the data determine, here the time constant, before its parts. If the parts are needed, name the additional measurement that separates them, because its error often dominates the result.
+**To remember.** Report the combination that the data determine, here the time constant, before its parts. If the parts are needed, name the additional measurement that separates them, because its error often dominates the result.
 
 ### Determined in principle, but not in practice
 
 The second kind of problem is harder to notice, because the formula permits a unique answer. The literature calls it *practical* non-identifiability, in contrast to the *structural* kind above.
 
-So far we assumed that the level towards which the pressure falls is known. In a patient it lies above zero and is not measured directly. If it is fitted as a third unknown, the standard deviation of the time constant rises from 0.06 s to 1.3 s, almost the value of the time constant itself.The pressure towards which the decay tends as a third unknown \| Same noise and samples, linear approximation \| Standard deviation of the time constant: 1.27 s instead of 0.058 s \| With 1,000 samples per second: 0.40 s The number comes from a linear approximation, which is no longer accurate for so large an uncertainty, but the conclusion is clear. Within 0.56 s only the first third of the time constant is seen, and a slow decay to a low level looks like a faster decay to a higher one.
+So far we assumed that the level towards which the pressure falls is known. In a patient it lies above zero and is not measured directly. If it is fitted as a third unknown, the standard deviation of the time constant rises from 0.06 s to 1.3 s, almost the value of the time constant itself. The number comes from a linear approximation, which is no longer accurate for so large an uncertainty, but the conclusion is clear. Within 0.56 s only the first third of the time constant is seen, and a slow decay to a low level looks like a faster decay to a higher one.
+
+> **Calculation.** The pressure towards which the decay tends as a third unknown: Same noise and samples, linear approximation; Standard deviation of the time constant: 1.27 s instead of 0.058 s; With 1,000 samples per second: 0.40 s
 
 The network does not remove the problem, and it may conceal it. A physics-informed network with three trainable parameters returns three numbers. In the study of De Florio et al., the arterial compliance was estimated in the last of six scenarios, with few pressures available. There the uncertainty of the pressures in both ventricles doubled [De Florio et al. 2024, Section 5.1 Ablation study under combined aleatoric and epistemic uncertainty, ‘5.1.1 Sta…]. The authors attribute this to the fact that the measured pressure can be explained by a change of the ventricular volume or of the compliance [De Florio et al. 2024, Section 5.1 Ablation study under combined aleatoric and epistemic uncertainty, ‘5.1.1 Sta…].
 
 Three checks help before a network is trained. An analysis of the equations shows which parameters or combinations are determined by perfect data, that is, structurally. Daneker et al. place this analysis before the training, and after it an analysis of the practical kind, which uses the estimated values [Daneker et al. 2022, Section 1 Introduction]. A profile likelihood fixes one parameter at a series of values and fits the others again each time. If the fit hardly becomes worse, the data do not determine the parameter. Wieland et al. recommend it over the common approximation from the curvature at the best fit, which they consider severely deficient [Wieland et al. 2021, Abstract]. The background module M4 (section S7) explains both. Finally, a fit can be started from different values. Results that differ with equal quality of fit indicate a parameter that is not determined.
 
-Fix a doubtful parameter at two very different values and fit the rest again. If the measurements are reproduced equally well, an interval for this parameter describes the assumptions of the method and not the patient.
+**To remember.** Fix a doubtful parameter at two very different values and fit the rest again. If the measurements are reproduced equally well, an interval for this parameter describes the assumptions of the method and not the patient.
 
 ## 3. Coverage of an interval
 
@@ -121,17 +132,23 @@ The word *interval* covers two ideas. A confidence interval belongs to a procedu
 
 We repeat the measurement of one diastole 20,000 times with fresh noise, fit the time constant each time, and count how often the 90% interval contains the true value of 1.60 s. If the noise is as assumed, independent and of 2.06 mmHg, the count is 90%.
 
-Now the noise is assumed too small, at 1.0 instead of 2.06 mmHg, for example because the data sheet of the sensor was used and the movement of the patient was not considered. Each interval is then only half as wide as it should be, and it contains the true value in 57% of the cases.Coverage if the noise is assumed too small \| Interval too narrow by 1.0 ÷ 2.06 = 0.485 \| Covered: 2Φ(0.485 × 1.645) − 1 = 57.5% \| 20,000 simulated repetitions: 57%
+Now the noise is assumed too small, at 1.0 instead of 2.06 mmHg, for example because the data sheet of the sensor was used and the movement of the patient was not considered. Each interval is then only half as wide as it should be, and it contains the true value in 57% of the cases.
+
+> **Calculation.** Coverage if the noise is assumed too small: Interval too narrow by 1.0 ÷ 2.06 = 0.485; Covered: 2Φ(0.485 × 1.645) − 1 = 57.5%; 20,000 simulated repetitions: 57%
 
 An error of this kind can be found. The differences between data and fitted curve, the *residuals* of the fit, scatter by about 2 mmHg (not to be confused with the residual of an equation in Lecture 1), and their size contradicts the assumption. The noise level can also be estimated from them. If the deviations are independent, this repairs the interval.
 
-Compare the assumed noise with the scatter of the residuals before trusting an interval. A mismatch by a factor of two is easy to see, and it reduces a nominal 90% to less than 60%.
+**To remember.** Compare the assumed noise with the scatter of the residuals before trusting an interval. A mismatch by a factor of two is easy to see, and it reduces a nominal 90% to less than 60%.
 
 ### Noise that persists
 
 The second assumption receives less attention. The usual formula treats 56 samples as 56 independent pieces of information. Many disturbances last longer than the distance between two samples: the catheter moves, the patient breathes, or the monitor smooths the signal. If one value is too high, its neighbours are then too high as well. The statistical name is correlated noise.
 
-We give the deviations the correct size of 2.06 mmHg and let them persist for 0.05 s. More precisely, the correlation between two deviations falls exponentially with their distance in time and reaches 37% after 0.05 s. The analyst does not know this and assumes independent noise. The interval for the time constant now contains the true value in only 46% of 20,000 repetitions.Coverage if deviations persist for 0.05 s \| Correlation of two deviations at the distance Δt: exp(−Δt ÷ 0.05 s), size 2.06 mmHg, as assumed \| True standard deviation of the fitted time constant 0.16 s, claimed 0.059 s \| 20,000 simulated repetitions: 46% covered, linear approximation 45% The estimates scatter almost three times as much as the analysis claims. If the size is assumed too small in addition, the coverage is about 23%.Both errors together \| Deviations persist for 0.05 s, and their size is assumed as 1.0 instead of 2.06 mmHg \| Claimed ÷ true standard deviation = 0.028 ÷ 0.157 = 0.18 \| Covered, linear approximation: 23%
+We give the deviations the correct size of 2.06 mmHg and let them persist for 0.05 s. More precisely, the correlation between two deviations falls exponentially with their distance in time and reaches 37% after 0.05 s. The analyst does not know this and assumes independent noise. The interval for the time constant now contains the true value in only 46% of 20,000 repetitions. The estimates scatter almost three times as much as the analysis claims. If the size is assumed too small in addition, the coverage is about 23%.
+
+> **Calculation.** Coverage if deviations persist for 0.05 s: Correlation of two deviations at the distance Δt: exp(−Δt ÷ 0.05 s), size 2.06 mmHg, as assumed; True standard deviation of the fitted time constant 0.16 s, claimed 0.059 s; 20,000 simulated repetitions: 46% covered, linear approximation 45%
+
+> **Calculation.** Both errors together: Deviations persist for 0.05 s, and their size is assumed as 1.0 instead of 2.06 mmHg; Claimed ÷ true standard deviation = 0.028 ÷ 0.157 = 0.18; Covered, linear approximation: 23%
 
 **Figure 3.** Persistent deviations scatter the estimates more widely, and the intervals do not show it. Each horizontal bar is the 90% interval from one repeated measurement of the same diastole. The vertical line is the true time constant. Bars that miss it are drawn in a second colour and with an open dot. *Try:* draw 40 new repetitions several times and watch the count vary. Then change the duration of the deviations and the assumed size of the noise. The sentence below the figure also gives the long-run value, 46% in the first state. The set shown at first consists of the first 40 repetitions of the program and was not selected. *Simplified:* 40 repetitions are too few for a precise percentage. The model is right, and only the noise is misjudged.
 
@@ -149,25 +166,33 @@ The duration of 0.05 s is our assumption. It corresponds to about a tenth of the
 | 0.05 s, only half of the variance persists            |      58% |
 | 0.05 s, deviations swing round the curve every 0.15 s |      73% |
 
-Coverage of the 90% interval for other durations, 20,000 repetitions each \| 0.01 s: 75% \| 0.02 s: 61% \| 0.05 s: 46% \| 0.1 s: 38% \| 0.2 s: 38% \| 0.5 s: 43% \| 2.0 s: 64%Coverage for other forms of the correlation, duration 0.05 s \| Correlation exp(−Δt ÷ 0.05 s): 46% \| Smooth deviations, exp(−(Δt ÷ 0.05 s)²): 45% \| Half of the variance persists and half is independent: 58%
+> **Calculation.** Coverage of the 90% interval for other durations, 20,000 repetitions each: 0.01 s: 75%; 0.02 s: 61%; 0.05 s: 46%; 0.1 s: 38%; 0.2 s: 38%; 0.5 s: 43%; 2.0 s: 64%
 
-Jagged and smooth deviations of the same size and duration have nearly the same effect. The duration matters more, and so does the share of the variance that persists. Deviations that swing from one side of the curve to the other and back every 0.15 s partly cancel. With this period the coverage is 73%. With a period of 0.10 s it is 87%, because faster swings cancel more, and with 0.30 s it is 55%.Deviations that swing round the curve, 200,000 repetitions each \| Correlation exp(−Δt ÷ 0.05 s) × cos(2π Δt ÷ period), size 2.06 mmHg \| Period 0.1 s: 87% covered \| Period 0.15 s: 73% covered \| Period 0.3 s: 55% covered Even 0.01 s, the distance between two samples, reduces the coverage to 75%. Very long deviations are less harmful for the time constant, because they shift the whole curve and leave its shape almost unchanged.
+> **Calculation.** Coverage for other forms of the correlation, duration 0.05 s: Correlation exp(−Δt ÷ 0.05 s): 46%; Smooth deviations, exp(−(Δt ÷ 0.05 s)²): 45%; Half of the variance persists and half is independent: 58%
 
-Plot the residuals in the order of time. If several neighbours lie on the same side of the curve again and again, the number of samples overstates the information, and the interval is too narrow.
+Jagged and smooth deviations of the same size and duration have nearly the same effect. The duration matters more, and so does the share of the variance that persists. Deviations that swing from one side of the curve to the other and back every 0.15 s partly cancel. With this period the coverage is 73%. With a period of 0.10 s it is 87%, because faster swings cancel more, and with 0.30 s it is 55%. Even 0.01 s, the distance between two samples, reduces the coverage to 75%. Very long deviations are less harmful for the time constant, because they shift the whole curve and leave its shape almost unchanged.
+
+> **Calculation.** Deviations that swing round the curve, 200,000 repetitions each: Correlation exp(−Δt ÷ 0.05 s) × cos(2π Δt ÷ period), size 2.06 mmHg; Period 0.1 s: 87% covered; Period 0.15 s: 73% covered; Period 0.3 s: 55% covered
+
+**To remember.** Plot the residuals in the order of time. If several neighbours lie on the same side of the curve again and again, the number of samples overstates the information, and the interval is too narrow.
 
 ### Remedies that fail and remedies that work
 
-Two obvious remedies do not work. *Sampling faster* adds values that repeat the same deviation. With 10 samples per second the time constant scatters by 0.19 s, and with 1,000 it still scatters by 0.16 s. The calculated interval, however, becomes nine times narrower, and the coverage falls from 88% to 16%.Sampling rate with deviations that persist for 0.05 s \| 10 samples per second: true standard deviation 0.19 s, claimed 0.170 s, covered 88% \| 100 samples per second: true standard deviation 0.16 s, claimed 0.059 s, covered 46% \| 1,000 samples per second: true standard deviation 0.16 s, claimed 0.019 s, covered 16% *Estimating the noise level from the fit* does not help either. The fitted curve follows part of the slow deviations, the residuals look smaller than the noise is, and the coverage drops further, to 39%.Noise level estimated from the fit, deviations that persist for 0.05 s \| Estimated size 1.8 instead of 2.06 mmHg, because the curve follows part of the deviations \| Covered: 39% \| For comparison, independent noise: 89%
+Two obvious remedies do not work. *Sampling faster* adds values that repeat the same deviation. With 10 samples per second the time constant scatters by 0.19 s, and with 1,000 it still scatters by 0.16 s. The calculated interval, however, becomes nine times narrower, and the coverage falls from 88% to 16%. *Estimating the noise level from the fit* does not help either. The fitted curve follows part of the slow deviations, the residuals look smaller than the noise is, and the coverage drops further, to 39%.
+
+> **Calculation.** Sampling rate with deviations that persist for 0.05 s: 10 samples per second: true standard deviation 0.19 s, claimed 0.170 s, covered 88%; 100 samples per second: true standard deviation 0.16 s, claimed 0.059 s, covered 46%; 1,000 samples per second: true standard deviation 0.16 s, claimed 0.019 s, covered 16%
+
+> **Calculation.** Noise level estimated from the fit, deviations that persist for 0.05 s: Estimated size 1.8 instead of 2.06 mmHg, because the curve follows part of the deviations; Covered: 39%; For comparison, independent noise: 89%
 
 One check and two remedies help in the example:
 
-- **Examine the residuals.** With independent noise, the correlation between neighbouring residuals lies between −0.25 and 0.18 in most repetitions, and with a duration of 0.05 s between 0.5 and 0.84. The two cases are well separated even with a single beat. If only half of the variance persists, the ranges overlap, and one beat may not reveal it.Correlation of neighbouring residuals, middle 90% of 20,000 repetitions \| Independent noise: −0.25 to 0.18 \| Deviations that persist for 0.05 s: 0.50 to 0.84 \| Half of the variance persists: 0.00 to 0.52
-- **Use several beats.** Fit each beat separately, and take the scatter of the results. With ten beats, the interval from this scatter covers the true value in 90% of the repetitions, and the interval from the ten individual fits in 44%.Mean time constant of ten beats, deviations that persist for 0.05 s within a beat, 20,000 repetitions \| Interval from the spread of the ten values, 1.833 × standard deviation ÷ √10: 90% covered \| Interval from the ten fits with independent noise: 44% covered The method requires no knowledge of the duration. It fails if a disturbance affects all beats in the same way, such as a sensor that always reads too high.
-- **Put the persistence into the analysis.** If its form and duration are known, the fit with the correct correlation covers 90% again. The interval is then more than twice as wide.Fit with the correct correlation \| Standard deviation of the time constant 0.15 s, claimed 0.15 s \| Covered: 90%
+- **Examine the residuals.** With independent noise, the correlation between neighbouring residuals lies between −0.25 and 0.18 in most repetitions, and with a duration of 0.05 s between 0.5 and 0.84. The two cases are well separated even with a single beat. If only half of the variance persists, the ranges overlap, and one beat may not reveal it. [Calculation: Correlation of neighbouring residuals, middle 90% of 20,000 repetitions: Independent noise: −0.25 to 0.18; Deviations that persist for 0.05 s: 0.50 to 0.84; Half of the variance persists: 0.00 to 0.52]
+- **Use several beats.** Fit each beat separately, and take the scatter of the results. With ten beats, the interval from this scatter covers the true value in 90% of the repetitions, and the interval from the ten individual fits in 44%. [Calculation: Mean time constant of ten beats, deviations that persist for 0.05 s within a beat, 20,000 repetitions: Interval from the spread of the ten values, 1.833 × standard deviation ÷ √10: 90% covered; Interval from the ten fits with independent noise: 44% covered] The method requires no knowledge of the duration. It fails if a disturbance affects all beats in the same way, such as a sensor that always reads too high.
+- **Put the persistence into the analysis.** If its form and duration are known, the fit with the correct correlation covers 90% again. The interval is then more than twice as wide. [Calculation: Fit with the correct correlation: Standard deviation of the time constant 0.15 s, claimed 0.15 s; Covered: 90%]
 
 The same questions arise in the check with withheld data (see Lecture 1 §6). Whether the deviations from new data are too large can be judged only if the size of the noise is known from another source. A pattern in the deviations, such as a trend across the radius, can be a sign of a wrong wall without this knowledge, as long as the noise is independent from one measured value to the next. Persistent deviations produce patterns of their own. In a pressure curve, a pattern alone therefore does not show that the model is wrong.
 
-Derive the interval from the scatter between beats, days, or observers whenever such repetitions exist. They contain disturbances that a formula for a single recording leaves out.
+**To remember.** Derive the interval from the scatter between beats, days, or observers whenever such repetitions exist. They contain disturbances that a formula for a single recording leaves out.
 
 #### The formula for persistent noise (research level)
 
@@ -179,7 +204,7 @@ $$
 
 The usual formula keeps only the terms with $i=j$, and their sum falls in proportion to $1/n$. For persistent deviations the terms between neighbours have the same sign, because $h_i$ changes slowly. When the sampling becomes faster, the double sum tends to a fixed value instead of zero. For a normally distributed estimate, the coverage follows from the ratio of the claimed to the true standard deviation as $2\Phi(1.645\,\sigma_{\text{claimed}}/\sigma_{\text{true}})-1$, where $\Phi$ is the distribution function of the normal distribution. For 0.05 s the formula gives 45%, against 46% in the simulation. The agreement shows that the linear approximation is sufficient here, although the curve is not linear in the time constant.
 
-The formula needs only the derivatives of the fitted curve and an assumed correlation. It can therefore be evaluated for several plausible durations in a few lines, without refitting the data.
+**To remember.** The formula needs only the derivatives of the fitted curve and an assumed correlation. It can therefore be evaluated for several plausible durations in a few lines, without refitting the data.
 
 ### A published case with measured pressure
 
@@ -190,11 +215,13 @@ Paun et al. examined the same problem with measured data (Paun et al. 2020). The
 | Independent deviations            | 5.17 [Paun et al. 2020, Physiological data] |          5.09 to 5.25 |
 | Correlated deviations             | 4.31 [Paun et al. 2020, Physiological data] |          3.91 to 4.72 |
 
-The second interval is five times as wide, and the two do not overlap.Stiffness parameter with and without the mismatch, width of the 95% intervals \| Ignored: 5.25 − 5.09 = 0.16 \| Included: 4.72 − 3.91 = 0.81 \| 0.81 ÷ 0.16 = 5.1 The true stiffness of the mouse is unknown, so neither value can be checked directly. A statistical criterion for the choice between models favoured the analysis with correlated deviations, although its curve lay further from the measurements [Paun et al. 2020, Physiological data]. The authors also repeated the analysis with 20 synthetic data sets that contain correlated deviations. With the assumption of independence, the true values lay in the outer tails of the calculated distribution for most data sets [Paun et al. 2020, Importance of correcting for model mismatch]. The article does not state the coverage as a number.
+The second interval is five times as wide, and the two do not overlap. The true stiffness of the mouse is unknown, so neither value can be checked directly. A statistical criterion for the choice between models favoured the analysis with correlated deviations, although its curve lay further from the measurements [Paun et al. 2020, Physiological data]. The authors also repeated the analysis with 20 synthetic data sets that contain correlated deviations. With the assumption of independence, the true values lay in the outer tails of the calculated distribution for most data sets [Paun et al. 2020, Importance of correcting for model mismatch]. The article does not state the coverage as a number.
+
+> **Calculation.** Stiffness parameter with and without the mismatch, width of the 95% intervals: Ignored: 5.25 − 5.09 = 0.16; Included: 4.72 − 3.91 = 0.81; 0.81 ÷ 0.16 = 5.1
 
 Three qualifications belong to this result. The estimates themselves did not improve: with synthetic data their error was slightly smaller for the simple analysis, 0.02 against 0.03 [Paun et al. 2020, Synthetic data] in relative squared deviation. The authors point this out themselves and add that a small error of the estimates does not exclude a much too narrow interval [Paun et al. 2020, Synthetic data]. They prefer a measure that judges estimate and interval together, the probability density that the analysis assigns to the true values. By this measure the simple analysis was clearly worse for the four parameters that the data determine [Paun et al. 2020, Synthetic data], whereas, in the three data sets that the article shows as examples, the wider distribution of the other analysis contained the true values [Paun et al. 2020, Synthetic data]. They also conclude that neglecting the correlated part distorts the estimates [Paun et al. 2020, Importance of correcting for model mismatch], which the squared deviation does not show. The gain lies in the interval. Secondly, the correlated part contains errors of the model as well as of the sensor, and the two could not be separated [Paun et al. 2020, Model mismatch]. The authors name smoothing and averaging of the signal, and vessel shapes taken from another mouse [Paun et al. 2020, Model mismatch], among the possible causes. Thirdly, the data come from one mouse [Paun et al. 2020, Limitations and future directions], and the article gives no duration that could replace our 0.05 s.
 
-A much wider interval after allowing for correlated deviations is no failure of the analysis. It shows that the narrow interval counted the same information several times.
+**To remember.** A much wider interval after allowing for correlated deviations is no failure of the analysis. It shows that the narrow interval counted the same information several times.
 
 ## 4. An uncertain radius
 
@@ -210,15 +237,19 @@ $$
 G = \frac{8\mu Q}{\pi R^4}, \qquad \tau_w = \frac{4\mu Q}{\pi R^3}.
 $$
 
-If the radius is drawn as 3.8 instead of 4.0 mm, 5% too small, and the flow of 6 mL/s is known, the pressure gradient comes out 23% and the wall shear stress 17% too large. If instead the mean velocity is known, for example from ultrasound, the errors are 11% and 5%, but the flow, velocity times area, is then 10% too small.Radius drawn 5% too small, 3.8 instead of 4.0 mm \| Flow given: pressure gradient × 1 ÷ 0.95⁴ = 1.23, wall shear stress × 1 ÷ 0.95³ = 1.17 \| Mean velocity given: pressure gradient × 1 ÷ 0.95² = 1.11, wall shear stress × 1 ÷ 0.95 = 1.05, flow × 0.95² = 0.90
+If the radius is drawn as 3.8 instead of 4.0 mm, 5% too small, and the flow of 6 mL/s is known, the pressure gradient comes out 23% and the wall shear stress 17% too large. If instead the mean velocity is known, for example from ultrasound, the errors are 11% and 5%, but the flow, velocity times area, is then 10% too small.
+
+> **Calculation.** Radius drawn 5% too small, 3.8 instead of 4.0 mm: Flow given: pressure gradient × 1 ÷ 0.95⁴ = 1.23, wall shear stress × 1 ÷ 0.95³ = 1.17; Mean velocity given: pressure gradient × 1 ÷ 0.95² = 1.11, wall shear stress × 1 ÷ 0.95 = 1.05, flow × 0.95² = 0.90
 
 The factor between the error of the radius and the error of the result thus depends on what was measured. The rule of the fourth power holds for the pressure gradient at a given flow. Applied to a measurement of velocity, it would double the error.
 
-Write down which quantity was measured before converting an error of the radius. The same radius error has an effect of 23% or 11% on the pressure gradient, depending on whether flow or mean velocity is given.
+**To remember.** Write down which quantity was measured before converting an error of the radius. The same radius error has an effect of 23% or 11% on the pressure gradient, depending on whether flow or mean velocity is given.
 
 ### From an interval of the radius to an interval of the result
 
-Suppose that the radius is normally distributed round 4.0 mm with a standard deviation of 5%, or 0.2 mm. The value is an assumption, chosen as a round number. Its 90% interval extends from 3.67 to 4.33 mm. Since the pressure gradient falls steadily with increasing radius, the ends of the interval can be converted directly. The wide end gives 152 Pa/m, the narrow end 294 Pa/m, and the central value is 209 Pa/m.From an interval of the radius to intervals of the results \| Standard deviation 5%: radius 4.0 ± 1.645 × 0.2 mm, or 3.67 to 4.33 mm \| Pressure gradient, proportional to 1 ÷ radius⁴: 152 to 294 Pa/m, or −27% to +41% \| Wall shear stress, proportional to 1 ÷ radius³: 0.33 to 0.54 Pa \| Standard deviation 2.5%: pressure gradient 178 to 247 Pa/m
+Suppose that the radius is normally distributed round 4.0 mm with a standard deviation of 5%, or 0.2 mm. The value is an assumption, chosen as a round number. Its 90% interval extends from 3.67 to 4.33 mm. Since the pressure gradient falls steadily with increasing radius, the ends of the interval can be converted directly. The wide end gives 152 Pa/m, the narrow end 294 Pa/m, and the central value is 209 Pa/m.
+
+> **Calculation.** From an interval of the radius to intervals of the results: Standard deviation 5%: radius 4.0 ± 1.645 × 0.2 mm, or 3.67 to 4.33 mm; Pressure gradient, proportional to 1 ÷ radius⁴: 152 to 294 Pa/m, or −27% to +41%; Wall shear stress, proportional to 1 ÷ radius³: 0.33 to 0.54 Pa; Standard deviation 2.5%: pressure gradient 178 to 247 Pa/m
 
 The interval extends 27% downwards and 41% upwards. A symmetric statement such as “209 ± 34%” would misplace both ends.
 
@@ -226,7 +257,7 @@ The interval extends 27% downwards and 41% upwards. A symmetric statement such a
 
 For a vessel of irregular shape there is no such formula. The calculation is then repeated with several plausible walls, and the scatter of the results is reported. This is where the running time of the method matters. A numerical solver or a network with a fixed wall has to be run once per wall, whereas an operator that accepts the shape as an input can process many walls quickly, if its error is small compared with the effect of the wall (see Lecture 2 §7).
 
-Convert both ends of the radius interval if the radius is uncertain by more than about 2%. For the pressure gradient at a given flow, multiplying the relative uncertainty by four is a good estimate for smaller values, but for larger ones it hides that a radius drawn too small does more damage than one drawn too large.
+**To remember.** Convert both ends of the radius interval if the radius is uncertain by more than about 2%. For the pressure gradient at a given flow, multiplying the relative uncertainty by four is a good estimate for smaller values, but for larger ones it hides that a radius drawn too small does more damage than one drawn too large.
 
 ### An interval that leaves the radius out
 
@@ -239,15 +270,21 @@ In practice the wall is often drawn once and then treated as known. Let the flow
 |                             2.5% |                  54% |                           76% |
 |                               5% |                  31% |                           54% |
 
-Coverage of an interval for the pressure gradient that contains only the error of the flow \| Flow with a standard deviation of 5%, radius with an independent error, both normally distributed \| Radius 0%: 90% \| Radius 1%: 80% \| Radius 2.5%: 54% \| Radius 5%: 31% \| If the mean velocity is measured instead of the flow, 1%, 2.5%, and 5%: 87%, 76%, and 54%
+> **Calculation.** Coverage of an interval for the pressure gradient that contains only the error of the flow: Flow with a standard deviation of 5%, radius with an independent error, both normally distributed; Radius 0%: 90%; Radius 1%: 80%; Radius 2.5%: 54%; Radius 5%: 31%; If the mean velocity is measured instead of the flow, 1%, 2.5%, and 5%: 87%, 76%, and 54%
 
-If flow and radius are both uncertain by 5%, the radius contributes about 94% of the variance.Contribution of radius and flow, each with a standard deviation of 5% \| Radius: 4 × 5% = 20%, squared 400. Flow: 5%, squared 25 \| Share of the radius in the variance: 400 ÷ 425 = 94% A more precise flow measurement would hardly improve the result. It would even lower the coverage in the table, because the stated interval would become narrower while the error of the radius remained. With a flow known to 2%, the 54% and 31% become 25% and 13%, and with a flow known only to 10% they become 76% and 54%.The same coverage for other uncertainties of the flow, flow given \| Radius uncertain by 2.5%, flow by 2%, 5%, and 10%: 25%, 54%, and 76% \| Radius uncertain by 5%: 13%, 31%, and 54%
+If flow and radius are both uncertain by 5%, the radius contributes about 94% of the variance. A more precise flow measurement would hardly improve the result. It would even lower the coverage in the table, because the stated interval would become narrower while the error of the radius remained. With a flow known to 2%, the 54% and 31% become 25% and 13%, and with a flow known only to 10% they become 76% and 54%.
+
+> **Calculation.** Contribution of radius and flow, each with a standard deviation of 5%: Radius: 4 × 5% = 20%, squared 400. Flow: 5%, squared 25; Share of the radius in the variance: 400 ÷ 425 = 94%
+
+> **Calculation.** The same coverage for other uncertainties of the flow, flow given: Radius uncertain by 2.5%, flow by 2%, 5%, and 10%: 25%, 54%, and 76%; Radius uncertain by 5%: 13%, 31%, and 54%
 
 The calculation assumes that the drawn radius deviates by the same proportion along the whole vessel. Random deviations that point inwards at one place and outwards at another partly cancel. Lecture 4 §5 compares three studies of this question. One of them, by Colebank et al., segmented one image of an excised mouse lung 25 times, each time with other settings of the program. The standard deviation of the radius reached 21% of the mean in the most variable of 32 vessels [Colebank et al. 2019, 3.2. Inverse uncertainty quantification]. Such repeated segmentations show the scatter and not the common error. If every segmentation of an image is too narrow because the image is blurred, their agreement is as misleading as that of the ten networks in Lecture 1.
 
-The strong dependence can also be used in the opposite direction. If flow and pressure gradient are both measured, each to 5%, the formula yields the radius to about 2%.Radius from pressure gradient and flow \| Radius proportional to (flow ÷ pressure gradient)^¼ \| Both uncertain by 5%: √(5² + 5²) ÷ 4 = 1.8% In a network with such measurements it can therefore be sensible to treat the radius as an unknown instead of fixing it.
+The strong dependence can also be used in the opposite direction. If flow and pressure gradient are both measured, each to 5%, the formula yields the radius to about 2%. In a network with such measurements it can therefore be sensible to treat the radius as an unknown instead of fixing it.
 
-Spend the effort on the radius first if the pressure gradient at a given flow is the aim. An interval should state whether the wall was treated as known, because this omission can matter more than all errors that were included.
+> **Calculation.** Radius from pressure gradient and flow: Radius proportional to (flow ÷ pressure gradient)^¼; Both uncertain by 5%: √(5² + 5²) ÷ 4 = 1.8%
+
+**To remember.** Spend the effort on the radius first if the pressure gradient at a given flow is the aim. An interval should state whether the wall was treated as known, because this omission can matter more than all errors that were included.
 
 ## 5. Bayesian networks, ensembles, and dropout
 
@@ -263,7 +300,7 @@ A fit with two unknowns has a formula for its uncertainty. A network has thousan
 
 For a physics-informed network, all three share a difficulty. The residual of the equation at a point is not a measurement and has no noise. A Bayesian method nevertheless needs a number that states how far the equation may be violated. This number is a choice of the modeller. It acts like the weight of the equation in the loss, and it affects the width of the interval.
 
-Ask of a Bayesian physics-informed network which size of violation was assumed for the equation. Repeat the calculation with a value three times larger and three times smaller, since the data do not supply this number.
+**To remember.** Ask of a Bayesian physics-informed network which size of violation was assumed for the equation. Repeat the calculation with a value three times larger and three times smaller, since the data do not supply this number.
 
 ### One parameter, four methods
 
@@ -276,11 +313,11 @@ Yang et al. estimated a coefficient with the true value 0.7 in a one-dimensional
 | Dropout, 1% of the units |                             0.746 |                    0.0065 |                             7 |
 | Dropout, 5% of the units |                             0.633 |                    0.0065 |                            10 |
 
-Distance from the true value 0.7 in stated standard deviations, noise 0.1 \| Sampling: 0.035 ÷ 0.0563 = 0.6 \| Variational inference: 0.075 ÷ 0.0358 = 2.1 \| Dropout 1%: 0.046 ÷ 0.0065 = 7 \| Dropout 5%: 0.067 ÷ 0.0065 = 10
+> **Calculation.** Distance from the true value 0.7 in stated standard deviations, noise 0.1: Sampling: 0.035 ÷ 0.0563 = 0.6; Variational inference: 0.075 ÷ 0.0358 = 2.1; Dropout 1%: 0.046 ÷ 0.0065 = 7; Dropout 5%: 0.067 ÷ 0.0065 = 10
 
 The two dropout networks state a small uncertainty and miss the true value by a multiple of it. With 5% dropout, the stated uncertainty even fell when the noise increased [Yang et al. 2020, Section 3.3 Inverse PDE problems, ‘3.3.1 1D diffusion-reaction system with nonlinear sour…]. At the smaller noise of 0.01 the misses were less extreme, about three stated standard deviations with 1% dropout and one and a half with 5% [Yang et al. 2020, Table 1] by our division. The comparison has limits. The table shows a single data set for each noise level, so it demonstrates large misses but not a coverage. The authors developed the Bayesian variant themselves. In addition, the coefficient is an ordinary trainable number to which dropout does not apply, and its scatter was taken from the last 10,000 steps of the training [Yang et al. 2020, Section 3.3 Inverse PDE problems, ‘3.3.1 1D diffusion-reaction system with nonlinear sour…], which measures how restless the training was.
 
-Compare the stated uncertainty at two noise levels before using a method. If it does not grow with the noise, it does not measure the effect of the noise.
+**To remember.** Compare the stated uncertainty at two noise levels before using a method. If it does not grow with the noise, it does not measure the effect of the noise.
 
 ### No method is best everywhere
 
@@ -298,19 +335,21 @@ Dropout was much too narrow in the first problem and too wide in the second. The
 
 In a larger comparison, Psaros et al. counted Hamiltonian Monte Carlo and ensembles among the methods expected to perform best [Psaros et al. 2022, Section 6.6 Performance versus cost], at the highest cost. The following findings on dropout come from one of their tests, the fit of a function of one variable to 32 or 16 synthetic values [Psaros et al. 2022, Section 6.1 Discontinuous function approximation, ‘6.1.1 Known homoscedastic noise’]. The uncertainty of dropout did not increase consistently outside the training range [Psaros et al. 2022, Section 6.1 Discontinuous function approximation, ‘6.1.1 Known homoscedastic noise’], and, unlike that of the sampling method, its epistemic part did not grow with more noise or fewer data [Psaros et al. 2022, Section 6.1 Discontinuous function approximation, ‘6.1.1 Known homoscedastic noise’]. Even so, dropout scored better in a common measure of predictive quality [Psaros et al. 2022, Section 6.1 Discontinuous function approximation, ‘6.1.1 Known homoscedastic noise’], because that measure punished the caution of the other method. The authors recommend comparing several methods with several measures [Psaros et al. 2022, Section 6.6 Performance versus cost] and correcting the result with separate data.
 
-Do not adopt an uncertainty method because it was reliable in another article. Count its coverage on a problem that resembles your own and has a known solution, including inputs outside the training range.
+**To remember.** Do not adopt an uncertainty method because it was reliable in another article. Count its coverage on a problem that resembles your own and has a known solution, including inputs outside the training range.
 
 ### What an ensemble can see
 
 The scatter of an ensemble is often read as a warning signal: where the members disagree, the prediction is uncertain. The reverse conclusion, that agreement means accuracy, is wrong. The following calculation extends the example of Lecture 2 §5 and contains no network.
 
-The weight of the first harmonic of the flow falls with the heart rate. Seven values between 60 and 90 beats per minute are given, each with noise of 1%, and a straight line is fitted. Repeated with fresh noise, this produces an ensemble of lines. At 120 beats per minute the lines differ from one another by a standard deviation of only 3%. Yet all of them are about 29% too low, ten times this scatter.Ten straight lines for the weight of the first harmonic, noise of 1% in the seven training values \| At 120 beats a minute, exact weight 0.1097, straight line 0.0783: −29% \| Standard deviation between lines fitted to fresh noise: 0.0030, or 3% of the exact weight \| Deviation ÷ standard deviation = 10 The members share the assumption of a straight line, and none of them can contradict it.
+The weight of the first harmonic of the flow falls with the heart rate. Seven values between 60 and 90 beats per minute are given, each with noise of 1%, and a straight line is fitted. Repeated with fresh noise, this produces an ensemble of lines. At 120 beats per minute the lines differ from one another by a standard deviation of only 3%. Yet all of them are about 29% too low, ten times this scatter. The members share the assumption of a straight line, and none of them can contradict it.
+
+> **Calculation.** Ten straight lines for the weight of the first harmonic, noise of 1% in the seven training values: At 120 beats a minute, exact weight 0.1097, straight line 0.0783: −29%; Standard deviation between lines fitted to fresh noise: 0.0030, or 3% of the exact weight; Deviation ÷ standard deviation = 10
 
 The four different formulas of Lecture 2 §5 do disagree at this heart rate. Their errors range from −29% to +15%, and the exact value lies between them.
 
 Networks are more flexible than straight lines, so an ensemble of networks can disagree outside the data. In the study of Psaros et al., the uncertainty of an ensemble of five operators [Psaros et al. 2022, Section 6.5 Operator learning and out-of-distribution data detection: 2D flow in heteroge…] for the simulated flow through a porous medium, with complete and noise-free inputs, grew for unfamiliar inputs and covered the errors [Psaros et al. 2022, Section 7.2 Findings]. What the members have in common, however, remains invisible: the same equation, the same wall, the same measurements, and the same kind of network.
 
-List what all members of an ensemble share. An error in any of these items does not appear in their scatter. Vary the wall, the equation, or the data between the members if these are uncertain.
+**To remember.** List what all members of an ensemble share. An error in any of these items does not appear in their scatter. Vary the wall, the equation, or the data between the members if these are uncertain.
 
 ## 6. Intervals for operators
 
@@ -334,7 +373,7 @@ The figures before the correction do not prove that such outputs are useless. Th
 
 A plausible reason is that an operator with many weights reproduces its training cases closely, so that the errors which it could use to learn its uncertainty are smaller than those for new inputs. The article does not test this explanation.
 
-Calculate the coverage of an operator on complete curves that were not used for the training of the prediction or of the interval. Without this test, a stated standard deviation has no meaning beyond a colour in the figure.
+**To remember.** Calculate the coverage of an operator on complete curves that were not used for the training of the prediction or of the interval. Without this test, a stated standard deviation has no meaning beyond a colour in the figure.
 
 ### Unusual inputs
 
@@ -344,7 +383,7 @@ Two properties are therefore needed: a correct width for ordinary inputs, and a 
 
 For blood flow, a warning can use what is known about the input: the range of radius, heart rate, and flow in the training, their combinations, and the shape of the waveform. If the operator predicts the whole velocity field, the residual of the equation, together with the velocity at the wall, supplies a second, independent signal (see Lecture 2 §5). Neither gives an interval. They indicate that the interval is no longer supported.
 
-Separate the two tasks. Determine the width of the interval on ordinary cases, and define in advance the inputs for which the operator returns no interval and a solver is used instead.
+**To remember.** Separate the two tasks. Determine the width of the interval on ordinary cases, and define in advance the inputs for which the operator returns no interval and a solver is used instead.
 
 ### An operator in place of the solver
 
@@ -354,7 +393,7 @@ The samples then describe the parameters that suit the operator, not the solver.
 
 Ryan et al. tested an operator of their own, trained for the one-dimensional flow equations in a network of 17 arteries [Ryan et al. 2026, Methods]. With it in place of the solver they estimated parameters for two patients, without calling the solver during the sampling [Ryan et al. 2026, Discussion]. Their analysis contains a term for persistent deviations between prediction and measurement [Ryan et al. 2026, Patient-Specific Physical Parameter Inference]. Its size and duration are estimated for each vessel, together with the parameters [Ryan et al. 2026, Patient-Specific Physical Parameter Inference], from the patient’s flow and not from solved cases. By our reading, this term takes up errors of the equations, of the operator, and of the measurement together and cannot separate them. It misses an error of the operator that the estimated parameters compensate. The authors also compared the operator with the solver on separate cases. We give no value, because the unit of these errors is not clear from the text that we hold (see the notes in Lecture 2). Two patients show that the method can be carried out, not that its intervals are correct.
 
-An operator makes sampling affordable, but its own error has to be part of the interval. Repeat some of the final samples with the solver, and compare the differences with the error that the interval allows for. This tests the operator, and not the equations or the wall.
+**To remember.** An operator makes sampling affordable, but its own error has to be part of the interval. Repeat some of the final samples with the solver, and compare the differences with the error that the interval allows for. This tests the operator, and not the equations or the wall.
 
 ## 7. Conformal prediction
 
@@ -366,25 +405,29 @@ The previous sections found intervals that were too narrow for reasons that diff
 
 Conformal prediction requires a finished model and a calibration set, cases with known answers that were not used in the training. For each of these cases the size of the error is recorded. The errors are sorted, and the interval for a new case receives the width of an error close to the upper end of the list.
 
-For an interval of 90% and 19 calibration patients, the 18th smallest of the 19 errors is taken. If it is 6 mmHg, every prediction is given as ± 6 mmHg.Interval from 19 calibration patients \| Rank: (19 + 1) × 0.9 = 18, the 18th smallest of the 19 errors \| Coverage averaged over calibration sets: 18 ÷ 20 = 90% \| Standard deviation of the coverage between calibration sets: 6.5% \| Probability of a set with less than 80% coverage: 8% \| With 199 patients: standard deviation 2.1% For a new patient from the same population, the error is then equally likely to take any of the 20 places in the list, and in 18 of 20 cases it does not exceed this value.
+For an interval of 90% and 19 calibration patients, the 18th smallest of the 19 errors is taken. If it is 6 mmHg, every prediction is given as ± 6 mmHg. For a new patient from the same population, the error is then equally likely to take any of the 20 places in the list, and in 18 of 20 cases it does not exceed this value.
+
+> **Calculation.** Interval from 19 calibration patients: Rank: (19 + 1) × 0.9 = 18, the 18th smallest of the 19 errors; Coverage averaged over calibration sets: 18 ÷ 20 = 90%; Standard deviation of the coverage between calibration sets: 6.5%; Probability of a set with less than 80% coverage: 8%; With 199 patients: standard deviation 2.1%
 
 The proof is given in the background module M4 (section S3). It needs one assumption, exchangeability: the new case must be as likely to occur at any place in the order as the calibration cases, which holds for independent patients from one population. The model may be a network, an operator, or a formula, and it may even be a poor one [Angelopoulos and Bates 2021, Section 1.1 Instructions for Conformal Prediction]. The interval of a poor model is correct on average and wide.
 
 The width can also follow the case. If the error is divided by the uncertainty that the network states, the correction becomes a common factor for all stated uncertainties. In the studies of §5 and §6, corrections of this kind changed the coverage from between 12 and 100% to between 92 [Yu et al. 2025, Table 2] and 97% [Yu et al. 2025, Table 1] for the methods of Yu et al., with a nominal value of 95%.
 
-Reserve calibration cases before the training begins. Cases that the model has already seen have errors that are too small, and the resulting interval is too narrow.
+**To remember.** Reserve calibration cases before the training begins. Cases that the model has already seen have errors that are too small, and the resulting interval is too narrow.
 
 ### The meaning of the average
 
 The promise concerns the average over calibration sets and over cases. This leaves three gaps.
 
-**A single calibration set can be unlucky.** With 19 patients the coverage scatters from set to set with a standard deviation of 6.5 percentage points, and in 8% of the sets it is below 80%. With 199 patients the standard deviation is 2 percentage points. For a finite interval of 95%, at least 19 patients are required.Smallest number of calibration patients for a finite interval \| The rank (n + 1) × level must not exceed n \| Level 90%: 9 patients, rank 9 \| Level 95%: 19 patients, rank 19
+**A single calibration set can be unlucky.** With 19 patients the coverage scatters from set to set with a standard deviation of 6.5 percentage points, and in 8% of the sets it is below 80%. With 199 patients the standard deviation is 2 percentage points. For a finite interval of 95%, at least 19 patients are required.
+
+> **Calculation.** Smallest number of calibration patients for a finite interval: The rank (n + 1) × level must not exceed n; Level 90%: 9 patients, rank 9; Level 95%: 19 patients, rank 19
 
 **Groups can be covered unequally.** Yu et al. simulated measurements of one damped oscillation with three regions of larger noise [Yu et al. 2025, Section 5.2 Numerical Results, ‘5.2.1 1D Damped Harmonic Oscillator Equation’]. With one common factor for the stated uncertainties of all points, the coverage of 1,000 test values was 94% overall [Yu et al. 2025, Table 3] and 76% in the noisy regions [Yu et al. 2025, Section 5.2 Numerical Results, ‘5.2.1 1D Damped Harmonic Oscillator Equation’], against a nominal 95%. A factor that follows the local size of the errors, the method the authors propose, reached 94% there [Yu et al. 2025, Section 5.2 Numerical Results, ‘5.2.1 1D Damped Harmonic Oscillator Equation’] and gave narrower intervals on average. In medicine the regions correspond to groups of patients: a small group with irregular heartbeats can be missed again and again without a visible effect on the average. If the groups are known in advance, calibration can be carried out separately for each [Angelopoulos and Bates 2021, Section 4.1 Group-Balanced Conformal Prediction], which requires enough patients in every group.
 
 **The individual patient receives no promise.** The statement “this patient’s value lies in the interval with 90% probability” does not follow. For intervals without assumptions about the distribution, such a promise is impossible in general [Angelopoulos and Bates 2021, Section 3.1 Evaluating Adaptivity, ‘Conditional coverage’].
 
-Request the coverage for each group that matters, for example severe narrowings, small vessels, and irregular rhythms, together with the number of patients in it. An overall value can hide a group in which one case out of four is missed.
+**To remember.** Request the coverage for each group that matters, for example severe narrowings, small vessels, and irregular rhythms, together with the number of patients in it. An overall value can hide a group in which one case out of four is missed.
 
 ### Beats or patients
 
@@ -392,13 +435,15 @@ A study has 19 patients and records 50 beats from each. This gives 950 errors, a
 
 With beats as the unit, the interval is ± 3.7 mmHg and covers 89% of the beats of new patients on average. This looks acceptable. In 7% of the new patients, however, fewer than half of the beats are covered. In addition, the coverage scatters between calibration sets by 4.7 percentage points, and not by the 1 percentage point that 950 independent errors would give.
 
-With patients as the unit, each patient contributes only the largest of the 50 errors. The interval grows to ± 5.8 mmHg, and it covers all 50 beats in 90% of the new patients.Beats or patients as the unit, 19 patients with 50 beats each, 20,000 repetitions \| Error = offset of the patient, standard deviation 2 mmHg, + error of the beat, 1 mmHg \| Beats as units: ±3.7 mmHg, 89% of the beats of new patients covered \| New patients with less than half of their beats covered: 7% \| Spread of the coverage between calibration sets: 4.7%, calculated exactly for each set, for 950 independent beats it would be 1.0% \| Patients as units, largest error of each: ±5.8 mmHg, all 50 beats covered in 90% of new patients
+With patients as the unit, each patient contributes only the largest of the 50 errors. The interval grows to ± 5.8 mmHg, and it covers all 50 beats in 90% of the new patients.
+
+> **Calculation.** Beats or patients as the unit, 19 patients with 50 beats each, 20,000 repetitions: Error = offset of the patient, standard deviation 2 mmHg, + error of the beat, 1 mmHg; Beats as units: ±3.7 mmHg, 89% of the beats of new patients covered; New patients with less than half of their beats covered: 7%; Spread of the coverage between calibration sets: 4.7%, calculated exactly for each set, for 950 independent beats it would be 1.0%; Patients as units, largest error of each: ±5.8 mmHg, all 50 beats covered in 90% of new patients
 
 The two sizes of the errors are our assumption. The larger the shared error is in relation to that of the single beat, the more the result depends on the number of patients and the less on the number of beats.
 
 The same argument applies to the points of a curve or of a velocity field. Moya et al. assume that the calibration data are independent [Moya et al. 2024, Section 3.1 Split Conformal Prediction for DeepONet]. Matlia et al. point out that the values along one output curve may depend strongly on each other [Conformalized quantum DeepONet ensembles 2026, Section 5 Conformal Calibration] and calibrate with complete curves as units. A small calibration set of complete cases is more honest than a large one of points.
 
-Count patients, and not beats, slices, or points. A calibration on “10,000 values” from ten patients is a calibration on ten cases.
+**To remember.** Count patients, and not beats, slices, or points. A calibration on “10,000 values” from ten patients is a calibration on ten cases.
 
 ### Calibration without true values
 
@@ -406,7 +451,7 @@ For a parameter such as the compliance of a patient’s arteries, the true value
 
 This condition is the weak point in medicine. The simulated patients have the noise, the shapes, and the equation that were programmed. The correction repairs the errors of the method, such as an unfinished training or too narrow a formula. Errors of the simulation remain, because the calibration cases contain them as well.
 
-State whether an interval was calibrated against measurements or against simulations. The second kind describes the agreement with the simulation, and its percentage does not carry over to patients without further evidence.
+**To remember.** State whether an interval was calibrated against measurements or against simulations. The second kind describes the agreement with the simulation, and its percentage does not carry over to patients without further evidence.
 
 ## 8. Patients from a new hospital
 
@@ -426,19 +471,25 @@ An interval was calibrated in one hospital, where the errors are normally distri
 |                           2 |                          59% |
 |                           3 |                          42% |
 
-Coverage of an unchanged 90% interval if the errors grow \| Normally distributed errors: 2Φ(1.645 ÷ factor) − 1 \| Factor 1.25: 81% \| Factor 1.5: 73% \| Factor 2: 59% \| Factor 3: 42%
+> **Calculation.** Coverage of an unchanged 90% interval if the errors grow: Normally distributed errors: 2Φ(1.645 ÷ factor) − 1; Factor 1.25: 81%; Factor 1.5: 73%; Factor 2: 59%; Factor 3: 42%
 
 **Figure 5.** The same interval covers fewer patients if their errors are larger. The pale curve shows the distribution of the errors in the first hospital and the thin curve that in the second. The two vertical lines are the limits of the unchanged interval, and the shaded parts are the patients who are missed. *Try:* move the factor from 1 to 3. *Simplified:* all errors grow by the same factor and remain normally distributed. In reality a shift may affect only some patients, or move all errors in one direction.
 
-The factors are examples and not measurements. The form of the errors matters as well. For errors that follow a Laplace distribution, which has more extreme values, the coverage after doubling would be 68%, and for errors spread evenly between two limits 45%.Doubled errors of another form \| Laplace distribution, more extreme values: 1 − 0.1^½ = 68% \| Even distribution between two limits: 90% ÷ 2 = 45% The table also assumes that every patient is affected. If only one patient in four has doubled errors, the overall coverage is still 82%, although these patients are covered in only 59% of the cases.Doubled errors in one patient out of four \| 0.75 × 90% + 0.25 × 59% = 82%
+The factors are examples and not measurements. The form of the errors matters as well. For errors that follow a Laplace distribution, which has more extreme values, the coverage after doubling would be 68%, and for errors spread evenly between two limits 45%. The table also assumes that every patient is affected. If only one patient in four has doubled errors, the overall coverage is still 82%, although these patients are covered in only 59% of the cases.
+
+> **Calculation.** Doubled errors of another form: Laplace distribution, more extreme values: 1 − 0.1^½ = 68%; Even distribution between two limits: 90% ÷ 2 = 45%
+
+> **Calculation.** Doubled errors in one patient out of four: 0.75 × 90% + 0.25 × 59% = 82%
 
 A change in the error by a factor of two is not extreme. A radius that is uncertain by 5% instead of 2.5% doubles the width of the interval for the pressure gradient (§4). A poorer image would be sufficient.
 
-Before an interval is used in a new hospital, list what has changed: device, person, population, and disease. Every item is a reason to count the coverage again.
+**To remember.** Before an interval is used in a new hospital, list what has changed: device, person, population, and disease. Every item is a reason to count the coverage again.
 
 ### Counting again
 
-The most direct remedy is a new calibration with patients from the new hospital. The method of §7 needs at least 9 of them for a finite 90% interval, and considerably more if the coverage of this one calibration set is to be reliable. Fewer patients can still reveal a shift. If 5 of 10 new patients lie outside a 90% interval, bad luck is an unlikely explanation, with a probability of 0.2%.Five or more of ten new patients outside a 90% interval by chance \| Each patient outside with probability 10%, independently \| Sum over 5 to 10 patients: 0.16%
+The most direct remedy is a new calibration with patients from the new hospital. The method of §7 needs at least 9 of them for a finite 90% interval, and considerably more if the coverage of this one calibration set is to be reliable. Fewer patients can still reveal a shift. If 5 of 10 new patients lie outside a 90% interval, bad luck is an unlikely explanation, with a probability of 0.2%.
+
+> **Calculation.** Five or more of ten new patients outside a 90% interval by chance: Each patient outside with probability 10%, independently; Sum over 5 to 10 patients: 0.16%
 
 Three other methods from statistics are available if new true values are scarce. None of them was tested for blood flow in the papers read.
 
@@ -450,7 +501,7 @@ Three other methods from statistics are available if new true values are scarce.
 
 Let $p(x)$ be the distribution of the inputs in the first hospital and $\tilde p(x)$ that in the second, and assume that the distribution of the errors for a given input is the same in both. Each calibration case $i$ receives the weight $w_i = \tilde p(x_i)/p(x_i)$. The rank of §7 is replaced by a weighted one: the errors are sorted, and their weights are added until the sum, divided by the total weight including that of the new case, reaches 90%. If one case has a much larger weight than all others, the interval depends on this case alone. The effective number of cases, $(\sum_i w_i)^2/\sum_i w_i^2$, shows this. It falls quickly when the populations differ in many properties (see M4, section S6).
 
-Report the effective number of calibration cases together with a reweighted interval. If it is small, a few patients determine the interval, and new measurements are the better choice.
+**To remember.** Report the effective number of calibration cases together with a reweighted interval. If it is small, a few patients determine the interval, and new measurements are the better choice.
 
 ### Order of the steps
 
@@ -468,7 +519,7 @@ The sections of this lecture can be read as an order in which the uncertainty of
 
 The order is our recommendation. Each step can invalidate the following ones: a calibrated interval for a parameter that the data do not determine is only an elaborate way of stating the prior knowledge.
 
-Begin with the questions that need no network. Identifiability, residuals, and radius can be examined with a formula or a simple fit, in much less time than a training takes.
+**To remember.** Begin with the questions that need no network. Identifiability, residuals, and radius can be examined with a formula or a simple fit, in much less time than a training takes.
 
 ## 9. Summary
 
@@ -535,7 +586,7 @@ Answers
 10. Possible questions are: From how many patients do the 20,000 beats come? Against which reference for the compliance was the interval checked, a measurement or a simulation? What was the coverage in the group of patients for whom the device is intended? A fourth concerns identifiability: from which additional information does the method separate compliance from resistance (§2, §7, §8)?
 11. The radius contributes 4 × 4% = 16%, the flow 4%. Together this is 16.5%. A better flow sensor lowers it to 16.1%, a better radius to 8.9%. The better scanner is the better choice. Repeating the present scan once would achieve less. If the errors of the two scans are independent, their mean is uncertain by 4% ÷ √2 = 2.8%, and the pressure gradient by 12%. An error that both scans share would remain (§4).
 12. First count how many of the 15 lie outside the interval. Then calibrate again: with 15 patients the rank for 90% is 15, because 16 × 0.9 = 14.4 is rounded up, so that the largest error determines the width. This interval is valid on average but uncertain, and it should be updated when more patients are available. Adding the 200 patients without weights would hide the difference between the hospitals (§7, §8).
-13. A deviation that lasts longer than the recording shifts all samples by nearly the same amount. The fit assigns most of this shift to the starting pressure. The interval for independent noise is narrow for the starting pressure, because it treats the shift as if it averaged out, and the shift exceeds it several times. The time constant is determined by the relative fall during the recording, which a common shift changes less in comparison with its wider interval. At a duration of 2 s, the estimates of the starting pressure scatter 3.6 times as much as calculated, and those of the time constant 1.8 times.Deviations that persist for 2 s, 20,000 repetitions \| Starting pressure: standard deviation 2.12 mmHg, claimed 0.59 mmHg, 35% covered \| Time constant: standard deviation 0.106 s, claimed 0.058 s, 64% covered The table of §3 shows how the coverage for the time constant recovers at a duration of 2 s.
+13. A deviation that lasts longer than the recording shifts all samples by nearly the same amount. The fit assigns most of this shift to the starting pressure. The interval for independent noise is narrow for the starting pressure, because it treats the shift as if it averaged out, and the shift exceeds it several times. The time constant is determined by the relative fall during the recording, which a common shift changes less in comparison with its wider interval. At a duration of 2 s, the estimates of the starting pressure scatter 3.6 times as much as calculated, and those of the time constant 1.8 times. [Calculation: Deviations that persist for 2 s, 20,000 repetitions: Starting pressure: standard deviation 2.12 mmHg, claimed 0.59 mmHg, 35% covered; Time constant: standard deviation 0.106 s, claimed 0.058 s, 64% covered] The table of §3 shows how the coverage for the time constant recovers at a duration of 2 s.
 
 ## 12. Limits of the evidence
 
@@ -548,7 +599,7 @@ Four limitations affect the conclusions most.
 - **Assumed scatter of the radius.** The standard deviations of 1, 2.5, and 5% in §4 are examples. No value for the error of a carotid radius against a known true wall was found in the papers read.
 - **Tables of single studies.** The results of §5 and §6 depend on the settings of the authors, such as the assumed noise and the length of the training. They support the statement that methods can fail, and not a general ranking.
 
-Transfer the questions of this lecture to your own problem, and calculate the percentages again with your own noise, vessel, and patients.
+**To remember.** Transfer the questions of this lecture to your own problem, and calculate the percentages again with your own noise, vessel, and patients.
 
 Table of evidence
 
@@ -570,7 +621,7 @@ The table lists the kind of evidence behind each result, the cases, and the refe
 | Calibration with simulated data             | Podina et al. 2024, own method              | simulation, equations in time                           | 1,000 trainings                                                                                                                           | known true values                                              |
 | Scatter of radii                            | Colebank et al. 2019                        | one image of an excised mouse lung                      | 25 segmentations with different settings                                                                                                  | none                                                           |
 
-No row counts the coverage of a physics-informed network or an operator against measurements in patients.
+**To remember.** No row counts the coverage of a physics-informed network or an operator against measurements in patients.
 
 ## Further reading
 

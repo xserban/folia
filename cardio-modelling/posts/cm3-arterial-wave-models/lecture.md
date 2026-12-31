@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm3-arterial-wave-models/ · Version 0.15 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Epstein et al. 2015, ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture follows the pulse along the arteries. It explains what sets its speed, how the speed is measured and what it can and cannot tell about a person, what happens where an artery divides, and how a measured rise of pressure is separated into an arriving and a returning wave. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. Lecture 1 gives the ladder of models and the made-up adult, and Lecture 3 the pressure in the aorta. Its §2 is enough to follow this lecture. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Epstein et al. 2015, ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture follows the pulse along the arteries. It explains what sets its speed, how the speed is measured and what it can and cannot tell about a person, what happens where an artery divides, and how a measured rise of pressure is separated into an arriving and a returning wave. Lecture 1 gives the ladder of models and the made-up adult, and Lecture 3 the pressure in the aorta. Its §2 is enough to follow this lecture. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -24,9 +25,7 @@ Doctors measure the speed of this wave to judge how stiff the arteries are. Mode
 
 **Outline.** §1 averages the flow over thin slices of the artery, which leaves two equations. §2 adds the law of the wall, a rule for how much an artery widens under pressure. §3 derives the speed of the pulse, describes its measurement in a clinic, and asks what a fast pulse means. §4 follows the wave to a place where the artery divides and sends part of it back. §5 separates a measured rise of pressure into an arriving and a returning wave, by hand. §6 turns to veins, which can collapse. §7 collects how well such models agree with other models and with people.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-The pulse is a wave in the pressure and the wall. When it arrives says nothing about when the blood arrives.
+**To remember.** The pulse is a wave in the pressure and the wall. When it arrives says nothing about when the blood arrives.
 
 ## Background
 
@@ -40,7 +39,7 @@ The pulse is a wave in the pressure and the wall. When it arrives says nothing a
 
 **Slope.** Several statements of this lecture concern a slope: how many mmHg more are needed for a little more area. A curve can be high and flat, or low and steep. The background module M2 explains equations that change in time and space, and M5 S6 gives a short form of the subject of this lecture.
 
-Keep three speeds apart: that of the wave, that of the blood, and that at which the wall moves outwards. Only the first is the pulse wave speed.
+**To remember.** Keep three speeds apart: that of the wave, that of the blood, and that at which the wall moves outwards. Only the first is the pulse wave speed.
 
 ## 1. Averages over a slice
 
@@ -50,7 +49,9 @@ Keep three speeds apart: that of the wave, that of the blood, and that at which 
 
 A one-dimensional model knows three values at each position $z$ along the vessel and each time $t$: the area $A$ of the cross-section, the flow $Q$, and the pressure $p$. The mean velocity is $U = Q/A$. Where in the cross-section the blood runs fast or slowly, the model does not know.
 
-Take a piece of artery that is 10 cm long. At one moment 100 mL/s enter and 90 mL/s leave. The difference must find room, so the area grows by 1 cm² per second. After a tenth of a second our aorta is 1.2% wider in area.A slice that fills \| Volume stored per second: 100 − 90 = 10 mL, or 10 cm³ \| Spread over a length of 10 cm: the area grows by 1 cm² per second \| In 0.1 s by 0.1 cm², which is 1.2% of the 8.0 cm² of our aorta For a very thin slice this becomes the first equation, the balance of volume:
+Take a piece of artery that is 10 cm long. At one moment 100 mL/s enter and 90 mL/s leave. The difference must find room, so the area grows by 1 cm² per second. After a tenth of a second our aorta is 1.2% wider in area. For a very thin slice this becomes the first equation, the balance of volume:
+
+> **Calculation.** A slice that fills: Volume stored per second: 100 − 90 = 10 mL, or 10 cm³; Spread over a length of 10 cm: the area grows by 1 cm² per second; In 0.1 s by 0.1 cm², which is 1.2% of the 8.0 cm² of our aorta
 
 $$
 \frac{\partial A}{\partial t} + \frac{\partial Q}{\partial z} = 0 .
@@ -68,13 +69,17 @@ $$
 
 From left to right, the terms describe the change of the flow in time, the momentum carried along by the blood itself, the difference of the pressure between the two ends of the slice, and the friction at the wall. Here $\rho$ is the density. The numbers $\alpha$ and $K_R$ come from the shape of the velocity across the vessel.
 
-In numbers for our aorta: when the valve opens, the blood gains speed at 4.8 m/s². To push 10 cm of blood in this way, the pressure behind it has to be about 3.8 mmHg higher than in front of it. The friction at the peak of the flow needs only 0.04 mmHg over the same 10 cm if the profile is a parabola, and 0.1 mmHg with the blunt profile below.Pressure for 10 cm of our aorta \| Speed 0.46 × sin(π × t ÷ 0.30 s), so at the start it grows by 0.46 × π ÷ 0.30 = 4.82 m/s² \| Acceleration: 1060 × 4.82 × 0.10 = 511 Pa = 3.8 mmHg \| Friction, parabola: 8 × 0.0035 × 0.46 × 0.10 ÷ 0.016² = 5 Pa = 0.04 mmHg \| Blunt profile: 2.75 × 0.04 = 0.1 mmHg
+In numbers for our aorta: when the valve opens, the blood gains speed at 4.8 m/s². To push 10 cm of blood in this way, the pressure behind it has to be about 3.8 mmHg higher than in front of it. The friction at the peak of the flow needs only 0.04 mmHg over the same 10 cm if the profile is a parabola, and 0.1 mmHg with the blunt profile below.
+
+> **Calculation.** Pressure for 10 cm of our aorta: Speed 0.46 × sin(π × t ÷ 0.30 s), so at the start it grows by 0.46 × π ÷ 0.30 = 4.82 m/s²; Acceleration: 1060 × 4.82 × 0.10 = 511 Pa = 3.8 mmHg; Friction, parabola: 8 × 0.0035 × 0.46 × 0.10 ÷ 0.016² = 5 Pa = 0.04 mmHg; Blunt profile: 2.75 × 0.04 = 0.1 mmHg
 
 Several assumptions stand behind this form. The vessel is nearly straight and round. The pressure is the same across the whole cross-section [Kim and Tithof 2025, Section 3.1 Governing Equations, ‘3.1.2 Conservation of Momentum’], which is a good approximation as long as the wave is much longer than the vessel is wide. Moreover, the vessel has a fixed length and is held along its axis [Alastruey et al. 2023, 2.1.1. Formulation], so its wall moves only outwards and inwards. A bend, a sac, or the jet behind a narrowing breaks these assumptions. The pressure lost there has to be added by a formula from another source (see Lecture 5).
 
 ### Friction is an assumption
 
-Blood sticks to the wall, so the friction depends on how steeply the velocity rises from the wall towards the middle. The average velocity does not contain this information. The modeller therefore chooses a shape. A parabola is right for a slow, steady flow in a long tube. In large arteries the swinging part of the flow is blunter, in the aorta almost a plug (see Lecture 1 §2), while the mean flow tends towards the parabola, which it does not reach in the aorta (see Lecture 2 §4). One fixed shape has to serve for both. For the same mean velocity, a common blunt profile gives 2.75 times the friction of the parabola.Friction of the blunt profile \| Friction grows with exponent + 2: 9 + 2 = 11 for the blunt profile, 2 + 2 = 4 for the parabola \| 11 ÷ 4 = 2.75
+Blood sticks to the wall, so the friction depends on how steeply the velocity rises from the wall towards the middle. The average velocity does not contain this information. The modeller therefore chooses a shape. A parabola is right for a slow, steady flow in a long tube. In large arteries the swinging part of the flow is blunter, in the aorta almost a plug (see Lecture 1 §2), while the mean flow tends towards the parabola, which it does not reach in the aorta (see Lecture 2 §4). One fixed shape has to serve for both. For the same mean velocity, a common blunt profile gives 2.75 times the friction of the parabola.
+
+> **Calculation.** Friction of the blunt profile: Friction grows with exponent + 2: 9 + 2 = 11 for the blunt profile, 2 + 2 = 4 for the parabola; 11 ÷ 4 = 2.75
 
 | Shape of the velocity | Speed in the middle ÷ mean speed | $\alpha$ | Friction, parabola = 1 |
 |:----------------------|:---------------------------------|:--------|:-----------------------|
@@ -103,9 +108,9 @@ where $\nu = \mu/\rho$ is the viscosity divided by the density. The exponent 2 i
 
 **Friction that depends on the frequency.** In reality the fast parts of a beat have more friction than a parabola gives them, and it comes earlier than the flow (see Lecture 2 §3). In large arteries this friction can be much stronger than that of the parabola [Du et al. 2015, One-dimensional model of blood flow in arteries]. Some models calculate it for each harmonic from the exact solution of Lecture 2 (§2).
 
-When you read a one-dimensional study, look for two numbers: the exponent of the friction and the momentum coefficient. If they belong to different profiles, this is usual and not an error, but it should be stated.
+**To remember.** When you read a one-dimensional study, look for two numbers: the exponent of the friction and the momentum coefficient. If they belong to different profiles, this is usual and not an error, but it should be stated.
 
-A one-dimensional model calculates pressure and flow. Its wall shear stress is the assumed profile, written in another form. If the wall shear stress is the question, use a model that calculates the velocity across the vessel.
+**To remember.** A one-dimensional model calculates pressure and flow. Its wall shear stress is the assumed profile, written in another form. If the wall shear stress is the question, use a model that calculates the velocity across the vessel.
 
 ## 2. The law of the wall
 
@@ -115,9 +120,13 @@ A one-dimensional model calculates pressure and flow. Its wall shear stress is t
 
 The two equations of §1 contain three unknowns, so one more equation is needed [Kim and Tithof 2025, Section 3.2 Constitutive equation]. The *tube law* supplies it. It connects the pressure inside a vessel with its area at the same position and the same moment.
 
-How much does our aorta widen in a beat? Its pressure swings between 70 and 111 mmHg. With the speed of 5 m/s and the simplest law below, its radius grows by about 10% and its area by about a fifth.Widening of our aorta during a beat \| Density × speed²: 1060 × 5² = 26,500 Pa = 199 mmHg \| Pulse pressure: 111 − 70 = 41 mmHg \| Linear wall: 41 ÷ (2 × 199) = 0.10, so the radius grows by about 10% \| Area: 1.10² = 1.21, about a fifth more This is no longer a small change.
+How much does our aorta widen in a beat? Its pressure swings between 70 and 111 mmHg. With the speed of 5 m/s and the simplest law below, its radius grows by about 10% and its area by about a fifth. This is no longer a small change.
 
-Published values for the ascending aorta, the first part of the vessel, point to a similar size. A survey lists 29.0 to 37.7 per MPa [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] as its relative stretch per pressure. It describes the quantity as the change of volume that the wall allows under the pulse pressure [Williamson et al. 2024, Compliant Phantoms In-Vitro], so we read it as a change of area. A pulse pressure of 40 mmHg then widens the diameter by 7 to 10%.Widening read from the survey \| 40 mmHg = 5,333 Pa = 0.00533 MPa \| Area: 29.0 × 0.00533 = 15%, and 37.7 × 0.00533 = 20% \| Diameter: √1.15 = 1.07, and √1.20 = 1.10 In a one-dimensional calculation for a network of 37 silicone vessels, the ascending aorta changed its diameter by less than 6.5% [Alastruey et al. 2011, Discussion]. The authors did not measure the diameter, so this value was not tested.
+> **Calculation.** Widening of our aorta during a beat: Density × speed²: 1060 × 5² = 26,500 Pa = 199 mmHg; Pulse pressure: 111 − 70 = 41 mmHg; Linear wall: 41 ÷ (2 × 199) = 0.10, so the radius grows by about 10%; Area: 1.10² = 1.21, about a fifth more
+
+Published values for the ascending aorta, the first part of the vessel, point to a similar size. A survey lists 29.0 to 37.7 per MPa [Williamson et al. 2024, Part 2: Case Studies, ‘Table 2’] as its relative stretch per pressure. It describes the quantity as the change of volume that the wall allows under the pulse pressure [Williamson et al. 2024, Compliant Phantoms In-Vitro], so we read it as a change of area. A pulse pressure of 40 mmHg then widens the diameter by 7 to 10%. In a one-dimensional calculation for a network of 37 silicone vessels, the ascending aorta changed its diameter by less than 6.5% [Alastruey et al. 2011, Discussion]. The authors did not measure the diameter, so this value was not tested.
+
+> **Calculation.** Widening read from the survey: 40 mmHg = 5,333 Pa = 0.00533 MPa; Area: 29.0 × 0.00533 = 15%, and 37.7 × 0.00533 = 20%; Diameter: √1.15 = 1.07, and √1.20 = 1.10
 
 ### Two laws
 
@@ -129,7 +138,9 @@ $$
 
 where $p_0$ is the pressure at the reference area. In the first, the pressure grows in proportion to the radius. In the second it grows faster. The first is a common choice, used for example in a recent review [Kim and Tithof 2025, Section 3.2 Constitutive equation].
 
-For 1% more area both laws ask for 2 mmHg. For a radius 10% larger they ask for 40 and 46 mmHg.Two laws at a radius 10% larger \| Relative area: 1.1² = 1.21 \| Linear wall: 2 × 199 × (1.1 − 1) = 40 mmHg \| Quadratic law: 0.5 × 199 × (1.21² − 1) = 46 mmHg The local wave speed differs even more, 5.2 against 6.1 m/s. Real arteries behave more like the second law, because the collagen fibres in their wall straighten and then carry the load. At high pressure these fibres are stretched and hinder a further widening [Blood flow lecture notes, Warsaw 2005, 1.3. Pressure and Flow in the Cardiovascular System].
+For 1% more area both laws ask for 2 mmHg. For a radius 10% larger they ask for 40 and 46 mmHg. The local wave speed differs even more, 5.2 against 6.1 m/s. Real arteries behave more like the second law, because the collagen fibres in their wall straighten and then carry the load. At high pressure these fibres are stretched and hinder a further widening [Blood flow lecture notes, Warsaw 2005, 1.3. Pressure and Flow in the Cardiovascular System].
+
+> **Calculation.** Two laws at a radius 10% larger: Relative area: 1.1² = 1.21; Linear wall: 2 × 199 × (1.1 − 1) = 40 mmHg; Quadratic law: 0.5 × 199 × (1.21² − 1) = 46 mmHg
 
 **Figure 1.** **Two laws that agree at first and then part.** First panel: pressure above the pressure at the reference area. Second panel: local speed of the pulse. For a radius 10% larger the linear wall gives 40 mmHg and 5.2 m/s, the quadratic law 46 mmHg and 6.1 m/s. *Try:* move the radius to 2%, where the curves can hardly be told apart, then to 15%. The button adds the two laws of the box below, in which the pulse becomes slower. *Simplified:* all laws have 5 m/s at the reference area, and none is fitted to an artery. Our calculation.
 
@@ -178,9 +189,9 @@ $$
 
 with the viscosity $\varphi$ of the wall in Pa·s.
 
-Before you copy a stiffness from a paper, calculate the wave speed that it gives. If the result for an artery lies far outside 4 to 15 m/s, the unit, the reference area, or the definition is probably wrong.
+**To remember.** Before you copy a stiffness from a paper, calculate the wave speed that it gives. If the result for an artery lies far outside 4 to 15 m/s, the unit, the reference area, or the definition is probably wrong.
 
-If the radius changes by more than a few per cent during a beat, calculate with two tube laws. The difference between the results shows how much, at the least, depends on a formula that nobody has measured for this artery.
+**To remember.** If the radius changes by more than a few per cent during a beat, calculate with two tube laws. The difference between the results shows how much, at the least, depends on a formula that nobody has measured for this artery.
 
 ## 3. The speed of the pulse
 
@@ -208,11 +219,15 @@ $$
 c_0 = \sqrt{\frac{2\,E\,h}{3\,\rho\,r_0}} .
 $$
 
-The speed grows with the stiffness of the material and with the thickness of the wall, and falls with the radius [Alastruey et al. 2023, 3.2.3. Pulse-wave velocity]. Twice the stiffness turns 5 into 7.1 m/s.Wave speed with twice the stiffness \| 5 × √2 = 7.1 m/s Twice the thickness, or half the radius with the same wall, does exactly the same. The speed alone cannot tell the three apart.
+The speed grows with the stiffness of the material and with the thickness of the wall, and falls with the radius [Alastruey et al. 2023, 3.2.3. Pulse-wave velocity]. Twice the stiffness turns 5 into 7.1 m/s. Twice the thickness, or half the radius with the same wall, does exactly the same. The speed alone cannot tell the three apart.
 
-A fourth influence is the pressure at the time of the measurement. The higher it is, the faster the pulse in the same wall [Park et al. 2022, Methodologic Aspects]. The wall has been stretched to a steeper part of its curve. With the quadratic law of §2, a radius 10% larger raises the speed from 5 to 6 m/s without any change of the material.Wave speed of the same wall at a higher pressure \| Quadratic law: the speed grows in proportion to the area \| Radius 10% larger: 5 × 1.21 = 6.05 m/s Correspondingly, drugs that lower the blood pressure lower the wave speed within weeks, before the wall itself has become less stiff [Park et al. 2022, Methodology Perspectives].
+> **Calculation.** Wave speed with twice the stiffness: 5 × √2 = 7.1 m/s
 
-Read a wave speed together with the blood pressure at which it was measured. Only at the same pressure, thickness, and width does a faster pulse mean a stiffer material.
+A fourth influence is the pressure at the time of the measurement. The higher it is, the faster the pulse in the same wall [Park et al. 2022, Methodologic Aspects]. The wall has been stretched to a steeper part of its curve. With the quadratic law of §2, a radius 10% larger raises the speed from 5 to 6 m/s without any change of the material. Correspondingly, drugs that lower the blood pressure lower the wave speed within weeks, before the wall itself has become less stiff [Park et al. 2022, Methodology Perspectives].
+
+> **Calculation.** Wave speed of the same wall at a higher pressure: Quadratic law: the speed grows in proportion to the area; Radius 10% larger: 5 × 1.21 = 6.05 m/s
+
+**To remember.** Read a wave speed together with the blood pressure at which it was measured. Only at the same pressure, thickness, and width does a faster pulse mean a stiffer material.
 
 ### The pressure that a wave carries
 
@@ -222,13 +237,19 @@ $$
 \Delta p = \rho\,c\,\Delta U .
 $$
 
-The relation is called *water hammer*, after the blow in a water pipe when a tap is closed quickly. For our aorta, a velocity rising from 0 to 0.46 m/s goes with 18 mmHg.Pressure of the wave at the beginning of our aorta \| 1060 × 5 × 0.46 = 2,438 Pa \| = 18 mmHg Lecture 3 §2 used the same relation in the form of the characteristic impedance $Z_c = \rho c/A$, which connects pressure with flow instead of velocity. For a wave that runs back towards the heart, the sign changes: where it raises the pressure, it slows the blood. The separation in §5 rests on this difference.
+The relation is called *water hammer*, after the blow in a water pipe when a tap is closed quickly. For our aorta, a velocity rising from 0 to 0.46 m/s goes with 18 mmHg. Lecture 3 §2 used the same relation in the form of the characteristic impedance $Z_c = \rho c/A$, which connects pressure with flow instead of velocity. For a wave that runs back towards the heart, the sign changes: where it raises the pressure, it slows the blood. The separation in §5 rests on this difference.
+
+> **Calculation.** Pressure of the wave at the beginning of our aorta: 1060 × 5 × 0.46 = 2,438 Pa; = 18 mmHg
 
 ### How the speed is measured
 
 The usual measurement in a clinic takes the pulse at two places, one after the other or together. One sensor lies on the carotid artery at the neck, the other on the femoral artery at the groin. The *foot* of the wave, where the pressure begins to rise, is found in both curves. The speed is the distance on the body surface divided by the delay between the two feet [Park et al. 2022, Carotid-Femoral Pulse Wave Velocity, ‘Concept and Principles’]. It is called the carotid–femoral pulse wave velocity.
 
-For a distance of 0.50 m and a delay of 0.100 s, the result is 5.0 m/s. A distance that is 5 cm too long gives 5.5 m/s, a delay that is 10 ms too short 5.6 m/s.Speed from distance and delay \| 0.50 m ÷ 0.100 s = 5.0 m/s \| Distance 5 cm too long: 0.55 ÷ 0.100 = 5.5 m/s \| Delay 10 ms too short: 0.50 ÷ 0.090 = 5.6 m/s The faster the pulse, the more the delay matters. At a true speed of 10 m/s, the same 10 ms turn the result into 12.5 m/s.The same error of 10 ms with a fast pulse \| True speed 10 m/s: the delay is 0.50 ÷ 10 = 0.050 s \| Measured: 0.50 ÷ 0.040 = 12.5 m/s The path should therefore be long: the longer it is, the smaller the relative error of the delay [Park et al. 2022, Methodologic Aspects].
+For a distance of 0.50 m and a delay of 0.100 s, the result is 5.0 m/s. A distance that is 5 cm too long gives 5.5 m/s, a delay that is 10 ms too short 5.6 m/s. The faster the pulse, the more the delay matters. At a true speed of 10 m/s, the same 10 ms turn the result into 12.5 m/s. The path should therefore be long: the longer it is, the smaller the relative error of the delay [Park et al. 2022, Methodologic Aspects].
+
+> **Calculation.** Speed from distance and delay: 0.50 m ÷ 0.100 s = 5.0 m/s; Distance 5 cm too long: 0.55 ÷ 0.100 = 5.5 m/s; Delay 10 ms too short: 0.50 ÷ 0.090 = 5.6 m/s
+
+> **Calculation.** The same error of 10 ms with a fast pulse: True speed 10 m/s: the delay is 0.50 ÷ 10 = 0.050 s; Measured: 0.50 ÷ 0.040 = 12.5 m/s
 
 Distance and delay are both rough estimates, since the pulse does not run from the neck to the groin [Park et al. 2022, Carotid-Femoral Pulse Wave Velocity, ‘Concept and Principles’]. It leaves the heart and runs up to the neck and down to the groin at the same time. The delay therefore belongs to the difference between these two paths, and the full distance from neck to groin makes the speed too high. The method is regarded as the standard for the stiffness of the aorta, although it leaves out the first part, the ascending aorta [Park et al. 2022, Carotid-Femoral Pulse Wave Velocity, ‘Clinical Evidence’]. It gives one average over arteries of different stiffness, a *regional* speed. The formulas above hold for one place, a *local* speed. Because the foot is used, the speed measured in the clinic also belongs to the lowest pressure of the beat. It does not show how steep the curve of the wall is at the highest pressure, where the two laws of §2 differ. In calculations with one-dimensional models, where the truth is known, this measurement was a good indicator of the stiffness of the aorta, while strong reflections made estimates of the speed worse [Alastruey et al. 2023, 3.2.3. Pulse-wave velocity].
 
@@ -238,13 +259,15 @@ The aorta becomes stiffer with age. In a comparison of 521 healthy men and women
 
 An expert group from Asia summarises what a fast pulse means for the future of a person. It quotes a study in which one standard deviation more of the carotid–femoral speed goes with a 30% higher risk of heart attacks, strokes, and similar events, after correction for the usual risk factors [Park et al. 2022, Brachial-Ankle Pulse Wave Velocity, ‘Table 1’], and the association remains after correction for the blood pressure [Park et al. 2022, CV Risk Stratification for Medical Use]. These are observations of groups. They say that people with a fast pulse fall ill more often. They do not say that the stiffness is the cause, and they do not say what happens if the speed is lowered. According to the same group, it is still open whether a treatment guided by the wave speed brings a benefit [Park et al. 2022, Abstract] beyond the present care, and large randomised studies are still needed.
 
-A quantity can predict a disease without causing it. Two things that both become more frequent with age go together in a population, although neither causes the other. Whether a change of the wave speed helps a patient can be shown only by a trial in which the speed is changed and the events are counted. If the treatment also lowers the blood pressure, even such a trial does not show which of the two changes helped.
+**To remember.** A quantity can predict a disease without causing it. Two things that both become more frequent with age go together in a population, although neither causes the other. Whether a change of the wave speed helps a patient can be shown only by a trial in which the speed is changed and the events are counted. If the treatment also lowers the blood pressure, even such a trial does not show which of the two changes helped.
 
 ### Where the 5 m/s come from
 
 This series uses 5 m/s as a round value for the aorta. Behind it stands a speed of about 5 m/s measured between neck and groin at 20 years of age [Westerhof et al. 2020, Pulse Wave Velocity]. We know it only from another paper, in which this speed and the measured blood pressure do not fit together. Its model of the arterial tree gave 7 m/s. One explanation of the authors for the difference between 5 and 7 m/s is that the arteries of their model are too stiff [Westerhof et al. 2020, Pulse Wave Velocity].
 
-When the authors halved the stiffness, so that the model also had about 5 m/s,Speed with half the stiffness \| √0.5 = 0.71 \| 7 m/s × 0.71 = 5.0, about 5 m/s the pressure in the aorta became 100/83 mmHg. They call this a very low pulse pressure that contradicts measurements [Westerhof et al. 2020, Pulse Wave Velocity] and ask for more studies of the stiffness in children who grow up [Westerhof et al. 2020, Pulse Wave Velocity].
+When the authors halved the stiffness, so that the model also had about 5 m/s, the pressure in the aorta became 100/83 mmHg. They call this a very low pulse pressure that contradicts measurements [Westerhof et al. 2020, Pulse Wave Velocity] and ask for more studies of the stiffness in children who grow up [Westerhof et al. 2020, Pulse Wave Velocity].
+
+> **Calculation.** Speed with half the stiffness: √0.5 = 0.71; 7 m/s × 0.71 = 5.0, about 5 m/s
 
 Moreover, a distance measured on the body is too long and makes the aortic speed too high [Westerhof et al. 2020, Pulse Wave Velocity]. In the model this error is even larger than in the measurements [Westerhof et al. 2020, Pulse Wave Velocity], so the 7 m/s are not the true speed of its aorta either. For the 5 m/s the two doubts point in opposite directions: the blood pressure to a higher value, the distance to a lower one.
 
@@ -267,7 +290,7 @@ The sources are the survey with 29.0 to 37.7 and 16.8 to 19.3 per MPa [Williamso
 
 The equation that defines the quantity of the survey is missing in the text that we have. Its words speak of a change of volume, and only the reading as a change of area fits the wall thicknesses that it allows for its silicone models (ours). A stretch of the diameter would give speeds lower by a factor of 1.4. The survey takes the values from a textbook and does not say at which pressure and in how many people they were measured. The other models are not independent evidence either, because the stiffness in a model is often chosen so that the wave speed looks right.
 
-Agreement between models is weak support for a number that the models may have copied from each other.
+**To remember.** Agreement between models is weak support for a number that the models may have copied from each other.
 
 Paths of information, and why the front does not become vertical
 
@@ -281,13 +304,15 @@ $$
 
 stays constant for an observer who moves at $U + c$ or $U - c$. The two paths are called *characteristics* and the two quantities *Riemann invariants*. As long as the blood is slower than the wave, one path leads away from the heart and the other back. At each end of a vessel one of them arrives from inside, so exactly one condition has to be given at each end [Shi et al. 2011, Boundary conditions]. If a program is given pressure and flow at the same end, the two will contradict each other.
 
-**The crest overtakes the foot.** At the crest of the pulse the blood flows faster and the vessel is wider, so the crest runs faster than the foot. The front becomes steeper on its way. In our adult the foot runs at 5 m/s and the crest at 5.6 m/s. The front would become vertical after 4.2 m with the linear wall and after 2.6 m with the quadratic law.Distance after which the front of the pulse would be vertical \| Foot 5 m/s, crest 5 + 1.25 × 0.46 = 5.6 m/s \| Steepest rise of the half sine: π × 0.46 ÷ 0.30 = 4.8 m/s² \| Linear wall: 5² ÷ (1.25 × 4.8) = 4.2 m \| Quadratic law: 5² ÷ (2 × 4.8) = 2.6 m The aorta has only 0.6 m. A real heart ejects more abruptly than our half sine wave, and the distance shrinks in the same proportion. Friction and the viscous wall act against the steepening. The equations as such produce such jumps, but they are not seen in healthy people [Čanić et al. 2006, MODELING VISCOELASTIC BEHAVIOR OF ARTERIAL WALLS AND THEIR INTERACTION WITH PULSATILE BLO…].
+**The crest overtakes the foot.** At the crest of the pulse the blood flows faster and the vessel is wider, so the crest runs faster than the foot. The front becomes steeper on its way. In our adult the foot runs at 5 m/s and the crest at 5.6 m/s. The front would become vertical after 4.2 m with the linear wall and after 2.6 m with the quadratic law. The aorta has only 0.6 m. A real heart ejects more abruptly than our half sine wave, and the distance shrinks in the same proportion. Friction and the viscous wall act against the steepening. The equations as such produce such jumps, but they are not seen in healthy people [Čanić et al. 2006, MODELING VISCOELASTIC BEHAVIOR OF ARTERIAL WALLS AND THEIR INTERACTION WITH PULSATILE BLO…].
+
+> **Calculation.** Distance after which the front of the pulse would be vertical: Foot 5 m/s, crest 5 + 1.25 × 0.46 = 5.6 m/s; Steepest rise of the half sine: π × 0.46 ÷ 0.30 = 4.8 m/s²; Linear wall: 5² ÷ (1.25 × 4.8) = 4.2 m; Quadratic law: 5² ÷ (2 × 4.8) = 2.6 m
 
 **Limits.** With an elastic law the paths exist, with a viscous wall this method no longer applies [Acosta et al. 2014, Section 1 Introduction].
 
-Count the conditions at the ends before you start a calculation: one at each end while the blood is slower than the wave. In §6 this count changes.
+**To remember.** Count the conditions at the ends before you start a calculation: one at each end while the blood is slower than the wave. In §6 this count changes.
 
-Use 5 m/s for estimates in a young adult and state the source of the value when a result depends on it. Every travel time and every separation of waves in this lecture changes with it.
+**To remember.** Use 5 m/s for estimates in a young adult and state the source of the value when a result depends on it. Every travel time and every separation of waves in this lecture changes with it.
 
 ## 4. Where an artery divides
 
@@ -311,7 +336,9 @@ $$
 
 A closed end accepts nothing: $\mathcal R = 1$, and the wave returns completely. Branches that accept exactly as much as the parent send nothing back.
 
-We give our aorta an end. It has narrowed to a radius of 8.0 mm and divides into two arteries with a radius of 5.2 mm and stiffer walls. The wave runs at 6.27 m/s before and at 8.23 m/s behind the branching. These numbers are chosen, not measured. The branches accept only 64% as much flow as the parent, and 22% of the pressure returns.Returning share at our branching \| Area of both branches ÷ area of the parent: 2 × 5.2² ÷ 8.0² = 0.845 \| Speeds: 8.23 ÷ 6.27 = 1.313 \| The branches accept 0.845 ÷ 1.313 = 0.644 of the flow that the parent accepts at the same pressure \| (1 − 0.644) ÷ (1 + 0.644) = 0.217, about 0.22 Had the branches the same wave speed as the parent, only 8% would return. The difference in wave speed matters here more than the difference in area. The speed is higher for two reasons: the material is stiffer, and the branches are narrower (§3).
+We give our aorta an end. It has narrowed to a radius of 8.0 mm and divides into two arteries with a radius of 5.2 mm and stiffer walls. The wave runs at 6.27 m/s before and at 8.23 m/s behind the branching. These numbers are chosen, not measured. The branches accept only 64% as much flow as the parent, and 22% of the pressure returns. Had the branches the same wave speed as the parent, only 8% would return. The difference in wave speed matters here more than the difference in area. The speed is higher for two reasons: the material is stiffer, and the branches are narrower (§3).
+
+> **Calculation.** Returning share at our branching: Area of both branches ÷ area of the parent: 2 × 5.2² ÷ 8.0² = 0.845; Speeds: 8.23 ÷ 6.27 = 1.313; The branches accept 0.845 ÷ 1.313 = 0.644 of the flow that the parent accepts at the same pressure; (1 − 0.644) ÷ (1 + 0.644) = 0.217, about 0.22
 
 In front of the branching, the arriving and the returning rise add up. The pressure there swings more than it would in an endless vessel. This is one reason why the pulse pressure increases locally along the large arteries [Shi et al. 2011, Models of the systemic vasculature]. A model with one pressure cannot show it.
 
@@ -319,7 +346,9 @@ In front of the branching, the arriving and the returning rise add up. The press
 
 ### When it returns
 
-With 5 m/s along the whole aorta, the way from the heart to its end and back takes 0.24 s.Time until the returning wave reaches the heart \| There and back: 2 × 0.60 m ÷ 5 m/s = 0.24 s \| At 10 m/s: 0.12 s If the speed rose evenly to the value chosen above for the end of the aorta, it would be 0.21 s (ours). These are times of the foot. Our heart ejects for 0.30 s, so the beginning of the returning rise arrives while the valve is still open, late in systole. Its crest leaves the heart with the highest flow at 0.15 s and is back at 0.39 s, after the valve has closed. In an aorta with 10 m/s the foot would return after 0.12 s and the crest at 0.27 s, so the heart would have to pump against most of the rise. In addition, the arriving wave itself would be twice as high for the same flow, 37 in place of 18 mmHg, because $\rho c U$ grows with the speed (ours).
+With 5 m/s along the whole aorta, the way from the heart to its end and back takes 0.24 s. If the speed rose evenly to the value chosen above for the end of the aorta, it would be 0.21 s (ours). These are times of the foot. Our heart ejects for 0.30 s, so the beginning of the returning rise arrives while the valve is still open, late in systole. Its crest leaves the heart with the highest flow at 0.15 s and is back at 0.39 s, after the valve has closed. In an aorta with 10 m/s the foot would return after 0.12 s and the crest at 0.27 s, so the heart would have to pump against most of the rise. In addition, the arriving wave itself would be twice as high for the same flow, 37 in place of 18 mmHg, because $\rho c U$ grows with the speed (ours).
+
+> **Calculation.** Time until the returning wave reaches the heart: There and back: 2 × 0.60 m ÷ 5 m/s = 0.24 s; At 10 m/s: 0.12 s
 
 This picture of one reflecting site is taught widely, and it is too simple. If it were right, the returning wave would arrive clearly earlier in old age, when the pulse is faster. The usual sign of its arrival is a bend in the pressure curve. In curves in which the bend comes before the highest pressure, its time hardly changes with age [Alastruey et al. 2023, 3.3.2. Indices of vascular age]. A review calls the idea of a few separate sites probably an oversimplification [Alastruey et al. 2023, 3.3.2. Indices of vascular age] and adds that detailed analyses with models speak against equating the bend with the return of the wave. Each branching, each gradual narrowing, and the many small vessels at the ends send back a part. The returning wave is their sum, and the sum can be large. In the model with three elements of Lecture 3 §2, which has no branching, the outlet returns 63% of the first harmonic, the slowest sine wave of the beat (ours). This model has no distances, so it cannot say from which places in a body the returning wave comes.
 
@@ -342,9 +371,9 @@ The network model [Kim and Tithof 2025, Table 4] and the test case [Kim and Tith
 
 **Time in the network model.** There the aorta is 44 cm long, and the wave needs 0.18 s there and back (ours).
 
-A returning share without the areas and speeds behind it cannot be compared with another one.
+**To remember.** A returning share without the areas and speeds behind it cannot be compared with another one.
 
-To find out what a branching does, compare area divided by wave speed on both sides. A change of the width alone or of the stiffness alone gives half of the answer.
+**To remember.** To find out what a branching does, compare area divided by wave speed on both sides. A change of the width alone or of the stiffness alone gives half of the answer.
 
 ## 5. Separating two waves
 
@@ -364,9 +393,13 @@ The formulas assume small changes, no friction, and a wave speed that stays cons
 
 ### One rise of pressure, by hand
 
-**Calculation by hand.** At one place in the aorta the pressure rises by 40 mmHg while the velocity rises by 0.5 m/s. The wave speed there is 5 m/s. A wave from the heart alone would have brought 19.9 mmHg with this velocity. The measured rise is larger, so a returning wave must have added pressure and slowed the blood. The two formulas give 29.9 mmHg for the forward part and 10.1 mmHg for the returning part.Separation with the right speed of 5 m/s \| 1060 × 5 × 0.5 = 2,650 Pa = 19.9 mmHg \| Forward: (40 + 19.9) ÷ 2 = 29.9 mmHg \| Returning: (40 − 19.9) ÷ 2 = 10.1 mmHg
+**Calculation by hand.** At one place in the aorta the pressure rises by 40 mmHg while the velocity rises by 0.5 m/s. The wave speed there is 5 m/s. A wave from the heart alone would have brought 19.9 mmHg with this velocity. The measured rise is larger, so a returning wave must have added pressure and slowed the blood. The two formulas give 29.9 mmHg for the forward part and 10.1 mmHg for the returning part.
 
-Now suppose that the wave speed is not known and is assumed to be 6 m/s. The measured curves are the same. The result is 31.9 mmHg forward and 8.1 mmHg returning.The same rise with an assumed speed of 6 m/s \| 1060 × 6 × 0.5 = 3,180 Pa = 23.9 mmHg \| Forward: (40 + 23.9) ÷ 2 = 31.9 mmHg \| Returning: (40 − 23.9) ÷ 2 = 8.1 mmHg \| 8.1 ÷ 10.1 = 0.80, a fifth less The returning wave is a fifth smaller, although nothing in the artery has changed.
+> **Calculation.** Separation with the right speed of 5 m/s: 1060 × 5 × 0.5 = 2,650 Pa = 19.9 mmHg; Forward: (40 + 19.9) ÷ 2 = 29.9 mmHg; Returning: (40 − 19.9) ÷ 2 = 10.1 mmHg
+
+Now suppose that the wave speed is not known and is assumed to be 6 m/s. The measured curves are the same. The result is 31.9 mmHg forward and 8.1 mmHg returning. The returning wave is a fifth smaller, although nothing in the artery has changed.
+
+> **Calculation.** The same rise with an assumed speed of 6 m/s: 1060 × 6 × 0.5 = 3,180 Pa = 23.9 mmHg; Forward: (40 + 23.9) ÷ 2 = 31.9 mmHg; Returning: (40 − 23.9) ÷ 2 = 8.1 mmHg; 8.1 ÷ 10.1 = 0.80, a fifth less
 
 The calculation also assumes that the speed stays at 5 m/s while the pressure rises. If pressure and velocity rise in step and the wall follows the quadratic law of §2, the returning part is 9.1 and not 10.1 mmHg, although the speed at the beginning is right (ours).
 
@@ -376,7 +409,9 @@ $$
 p_b' = \left(1 + \tfrac e2\right)p_b - \tfrac e2\,p_f .
 $$
 
-With a speed 20% too high, a tenth of the forward wave is subtracted. A true returning wave of 10% almost vanishes: 1% of the forward wave is left.A small returning wave and a speed 20% too high \| True returning wave: 0.10 of the forward wave \| Calculated: 1.1 × 0.10 − 0.1 = 0.01 of the forward wave With a speed 20% too low, the same wave appears almost twice as large. And before anything has returned, the wrong speed already produces a returning wave: a false fall if the speed is too high, a false rise if it is too low.
+With a speed 20% too high, a tenth of the forward wave is subtracted. A true returning wave of 10% almost vanishes: 1% of the forward wave is left. With a speed 20% too low, the same wave appears almost twice as large. And before anything has returned, the wrong speed already produces a returning wave: a false fall if the speed is too high, a false rise if it is too low.
+
+> **Calculation.** A small returning wave and a speed 20% too high: True returning wave: 0.10 of the forward wave; Calculated: 1.1 × 0.10 − 0.1 = 0.01 of the forward wave
 
 **Figure 3.** **A wrong speed changes the returning wave.** Above: a calculated record at 20 cm from a branching that returns 22%, with its true forward and returning parts. Below: the returning wave found with an assumed speed (solid) and the true one (dashed). With 6 m/s it begins with a fall of 1.3 mmHg that does not exist and that hides the beginning of the true rise. *Try:* set the assumed speed to 5 m/s, where both curves agree, and then to 4 m/s, where a false rise takes the place of the fall. *Simplified:* one pulse, one branching, no friction, no noise. The true speed is 5 m/s. Our calculation.
 
@@ -400,9 +435,9 @@ Such products stress the fast parts of a signal. In calculations with one-dimens
 
 **Speed from the same record.** The *sum of squares* estimates the speed from pressure and velocity at one place, $c = \frac{1}{\rho}\sqrt{\sum \mathrm dp^2/\sum \mathrm dU^2}$, summed over the whole beat [Broyd et al. 2017, 2.2. Wave intensity analysis: mathematical derivation]. It is exact if arriving and returning changes do not overlap. In the record of Figure 3 with a true 5 m/s, it gives 7.5 m/s at 5 cm from the branching and 4.2 m/s at 44 cm (ours).
 
-A method that finds the speed from the same record as the waves is most wrong where the returning wave is strong, close to the branching.
+**To remember.** A method that finds the speed from the same record as the waves is most wrong where the returning wave is strong, close to the branching.
 
-Repeat every separation with a speed 20% higher and 20% lower. What disappears or changes its sign cannot be told apart from an error of the speed, even if it is real. What survives has passed one test only. Repeat it with a small shift in time between pressure and velocity, such as 10 ms, because a false wave from such a shift can survive all three speeds.
+**To remember.** Repeat every separation with a speed 20% higher and 20% lower. What disappears or changes its sign cannot be told apart from an error of the speed, even if it is real. What survives has passed one test only. Repeat it with a small shift in time between pressure and velocity, such as 10 ms, because a false wave from such a shift can survive all three speeds.
 
 ## 6. Veins
 
@@ -428,17 +463,21 @@ $$
 c^2 = \frac{K}{\rho}\left(10\,a^{10} + \tfrac32\,a^{-3/2}\right) .
 $$
 
-Our adult gets a vein in which the wave runs at 2 m/s at the neutral area. This value is our choice. When the vein has only 72% of this area, the wave runs at half the speed, 1 m/s.A vein with 72% of its area \| 0.72 to the power 10 = 0.037, and 0.72 to the power −1.5 = 1.64 \| Speed² compared with the neutral area: (10 × 0.037 + 1.5 × 1.64) ÷ (10 + 1.5) = 0.25 \| Speed: √0.25 = 0.50 of the speed at the neutral area This is the lowest value of this law. If the vein becomes flatter still, the speed rises again, because the last remaining opening resists closing. If it is filled beyond the neutral area, the speed rises steeply: with 10% more area it is 3.1 m/s.
+Our adult gets a vein in which the wave runs at 2 m/s at the neutral area. This value is our choice. When the vein has only 72% of this area, the wave runs at half the speed, 1 m/s. This is the lowest value of this law. If the vein becomes flatter still, the speed rises again, because the last remaining opening resists closing. If it is filled beyond the neutral area, the speed rises steeply: with 10% more area it is 3.1 m/s.
+
+> **Calculation.** A vein with 72% of its area: 0.72 to the power 10 = 0.037, and 0.72 to the power −1.5 = 1.64; Speed² compared with the neutral area: (10 × 0.037 + 1.5 × 1.64) ÷ (10 + 1.5) = 0.25; Speed: √0.25 = 0.50 of the speed at the neutral area
 
 **Figure 4.** **The wave is slowest in a partly collapsed vein.** First panel: pressure across the wall of a vein and of an artery with the linear wall. Second panel: speed of the wave, divided by the speed at the neutral area. At 72% of its area the vein has lost 4 mmHg, and its wave is half as fast. The artery would need a fall of 60 mmHg, which lies below the first panel. *Try:* move the area from 1 to 0.7 and then to 0.4, and compare how much pressure the vein and the artery need. *Simplified:* one law, with a wave of 2 m/s in the neutral vein and 5 m/s in the artery. Our calculation.
 
 ### Blood as fast as the wave
 
-In healthy arteries the blood is much slower than the wave. In a partly collapsed vein this is not certain, because the wave slows down while the same flow has to pass through a smaller area. In a vein with a neutral area of 1 cm², of which 72% are left, the two are equally fast at a flow of 72 mL/s.Flow at which the blood keeps up with the wave \| Slowest wave in our vein: about 0.5 × 2 m/s = 1 m/s \| Area 72% of 1 cm²: 0.72 cm² \| 100 cm/s × 0.72 cm² = 72 mL/s This is most of the 84 mL/s that the heart of our adult pumps, so an ordinary vein of this size is far from it. Narrower, softer, or flatter veins with a large flow come closer. With 40% of the area left, 57 mL/s are enough (ours).
+In healthy arteries the blood is much slower than the wave. In a partly collapsed vein this is not certain, because the wave slows down while the same flow has to pass through a smaller area. In a vein with a neutral area of 1 cm², of which 72% are left, the two are equally fast at a flow of 72 mL/s. This is most of the 84 mL/s that the heart of our adult pumps, so an ordinary vein of this size is far from it. Narrower, softer, or flatter veins with a large flow come closer. With 40% of the area left, 57 mL/s are enough (ours).
+
+> **Calculation.** Flow at which the blood keeps up with the wave: Slowest wave in our vein: about 0.5 × 2 m/s = 1 m/s; Area 72% of 1 cm²: 0.72 cm²; 100 cm/s × 0.72 cm² = 72 mL/s
 
 A flow that is faster than its waves is called *supercritical* [Shi et al. 2011, Glossary]. In models of the neck veins of a giraffe, where the blood falls a long way, the flow was believed to be of this kind and formed a train of steep waves [Shi et al. 2011, Applications of 1D models]. For a model this has a practical consequence. News can no longer travel upstream. If the flow is supercritical along the whole vessel, both conditions have to be given at the entrance, and none at the exit. A program that expects one at each end is then given a wrong problem, and may still return a curve. If only a stretch in the middle is supercritical, one condition at each end remains right, but the program has to describe the jump behind this stretch.
 
-In a model with veins, write out the largest ratio of blood speed to wave speed. If it comes near 1, check the law of the wall, the pressure outside, and the conditions at the ends before you interpret the result.
+**To remember.** In a model with veins, write out the largest ratio of blood speed to wave speed. If it comes near 1, check the law of the wall, the pressure outside, and the conditions at the ends before you interpret the result.
 
 ## 7. How accurate is one dimension?
 
@@ -482,7 +521,7 @@ Questions for a one-dimensional model (our summary).
 
 The stiffness of each piece of artery is the number that is known least. The geometry comes from an image. The stiffness does not, and it enters every speed, every returning wave, and every pressure. How it can be estimated from measurements is the subject of Lecture 11.
 
-Ask of every reported error: compared with what? A small difference from a three-dimensional model supports the simplification. Only a comparison with measurements in the same person supports a statement about that person, and only if these measurements were not used to set the model. It holds for the quantity and the artery that were compared.
+**To remember.** Ask of every reported error: compared with what? A small difference from a three-dimensional model supports the simplification. Only a comparison with measurements in the same person supports a statement about that person, and only if these measurements were not used to set the model. It holds for the quantity and the artery that were compared.
 
 ## 8. Summary
 
@@ -546,7 +585,7 @@ Answers
 1.  The wave needs only a small push of the blood at each place, while the blood itself has to move the whole way. At its fastest the blood flows at 0.46 m/s in our aorta, and the wave at 5 m/s. On average over the beat the blood is slower still (Introduction, §3).
 2.  The speed depends on the slope of the pressure curve and not on its height. If much additional area costs only a little additional pressure, the wave is slow, whatever the pressure is. A wide vessel with a thin wall behaves in this way (§3).
 3.  Pressure and flow follow from the two balances and the law of the wall. The wall shear stress depends on how steeply the velocity rises at the wall. The averages do not contain this, so it follows from the assumed profile (§1).
-4.  0.12 s before and 0.075 s after.Delay of the pulse with a stiffer aorta \| 0.60 m ÷ 5 m/s = 0.12 s \| 0.60 m ÷ 8 m/s = 0.075 s The blood itself does not become faster in this way (§3).
+4.  0.12 s before and 0.075 s after. [Calculation: Delay of the pulse with a stiffer aorta: 0.60 m ÷ 5 m/s = 0.12 s; 0.60 m ÷ 8 m/s = 0.075 s] The blood itself does not become faster in this way (§3).
 5.  $\mathcal R = (1 - 1.5)/(1 + 1.5) = -0.2$. A fall of 4 mmHg returns (§4).
 6.  With 5 m/s the wave would bring 1060 × 5 × 0.6 = 3,180 Pa = 23.9 mmHg. The returning part is (30 − 23.9)/2 = 3.1 mmHg. With 6 m/s the product is 28.6 mmHg and the returning part 0.7 mmHg. More than three quarters of the wave have disappeared (§5).
 7.  The blood pressure at both measurements. The same wall lets the wave run more slowly at a lower pressure, so a part of the fall, or all of it, needs no softer wall. How much depends on the fall of the pressure and on the curve of this wall. With the quadratic law of §2, the pressure would have to fall by about 76 mmHg. In a wall whose slope $A\,\mathrm dp/\mathrm dA$ grows in proportion to the pressure, a fall by 19% is enough (ours). The error of the method also counts: at 10 m/s and 0.5 m, a delay that is 6 ms longer is enough for 9 m/s (§3).
@@ -586,9 +625,9 @@ This table lists the main published results on which the lecture rests, with the
 | Errors of one-dimensional models                                                             | Alastruey et al. 2023                                      | review                                                       | 15 entries with numbers                           |
 | Numbers for our adult, the laws of the wall, the branching, the separation, and the vein     | ours                                                       | calculations, for small waves unless the text says otherwise | made-up adult, partly with published model values |
 
-Look for the rows on living people. The three that concern groups, on age, on risk, and on the returning wave, report associations. Most of the others are models, laboratory work, and reviews.
+**To remember.** Look for the rows on living people. The three that concern groups, on age, on risk, and on the returning wave, report associations. Most of the others are models, laboratory work, and reviews.
 
-In this lecture, trust the relations more than the values. That the speed enters every separation is certain. How large it is in the aorta of a given person has to be measured.
+**To remember.** In this lecture, trust the relations more than the values. That the speed enters every separation is certain. How large it is in the aorta of a given person has to be measured.
 
 ## Further reading
 

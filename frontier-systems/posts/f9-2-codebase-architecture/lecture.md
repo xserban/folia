@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f9-2-codebase-architecture/ · Version 0.14 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Megatron-LM issue 7452, Summary], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how the division of code decides in how many places a change to a model has to be made, and whether a forgotten place is noticed. Choose a depth at the top of the page: Intuition (a short summary before each section), Mechanism (the default, with code and worked numbers), or Research (the same text without the hover definitions). Closed boxes contain details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture continues the example of Lecture 9.1 and builds on Lectures 1.3 (how a parallel program is written) and 1.5 (tests of such programs).*
+Text in square brackets, such as [Megatron-LM issue 7452, Summary], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how the division of code decides in how many places a change to a model has to be made, and whether a forgotten place is noticed. The lecture continues the example of Lecture 9.1 and builds on Lectures 1.3 (how a parallel program is written) and 1.5 (tests of such programs).*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ Lecture 0.2 §2 introduced the trainer and the serving fleet as separate systems
 
 **Outline.** The background explains modules, process groups, and parallel layouts. §1 follows the change through two codebases and asks which forgotten places stay silent (Figure 1). §2 compares where published frameworks state the parallel layout. §3 asks whether the trainer and the server should share one definition of the model. §4 treats configurations and the number of their combinations (Figure 2). §5 follows one wrong call through three interfaces (Figure 3). §6 describes reviews and owners of code, and §7 collects the decisions.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-State each fact about the model in one place, and let the program check it. Count the places that a change touches, and ask which of them would fail without a message.
+**To remember.** State each fact about the model in one place, and let the program check it. Count the places that a change touches, and ask which of them would fail without a message.
 
 ## Background: modules, groups, and layouts
 
@@ -41,7 +40,7 @@ In this lecture, a *parallel layout*, or layout for short, states two things: ho
 
 The mathematics of the layer does not change with the layout. What differs between codebases is which part of the code knows the layout.
 
-Every operation that communicates needs to know its group and the state of its input. The division of the code decides where this knowledge is written.
+**To remember.** Every operation that communicates needs to know its group and the state of its input. The division of the code decides where this knowledge is written.
 
 ## 1. One change in two codebases
 
@@ -57,9 +56,11 @@ The model runs in two layouts. Tests and evaluations use one GPU. Runs on long d
 
 The new weight thus differs from the old ones. Each copy is used only for the heads on its own GPU, so the gradient that a GPU computes for it contains only the contribution of these heads. The value is replicated, but its gradient is partial. The same holds for the weights of a normalisation under sequence parallelism (see Lecture 4.2 §2).
 
-We wrote a small version of this attention, with four heads and vectors of two entries, and trained it once on one rank and once divided over two. In the first step, one rank alone finds the gradient (0.054, 0.091) for the gain of the queries. The two ranks of the divided version find (0.087, 0.039) and (−0.033, 0.052). Neither is right, but their sum is, because each rank receives the gradient of the common output once and unchanged.Gradient of the query gain in the first step \| First entry: 0.0866 − 0.0326 = 0.0540 \| Second entry: 0.0391 + 0.0516 = 0.0907 \| One rank with all four heads: 0.0540 and 0.0907
+We wrote a small version of this attention, with four heads and vectors of two entries, and trained it once on one rank and once divided over two. In the first step, one rank alone finds the gradient (0.054, 0.091) for the gain of the queries. The two ranks of the divided version find (0.087, 0.039) and (−0.033, 0.052). Neither is right, but their sum is, because each rank receives the gradient of the common output once and unchanged.
 
-A weight that every rank holds whole, but uses only for its own part of the work, has a partial gradient. The gradient must be summed over the group, or the copies become different weights.
+> **Calculation.** Gradient of the query gain in the first step: First entry: 0.0866 − 0.0326 = 0.0540; Second entry: 0.0391 + 0.0516 = 0.0907; One rank with all four heads: 0.0540 and 0.0907
+
+**To remember.** A weight that every rank holds whole, but uses only for its own part of the work, has a partial gradient. The gradient must be summed over the group, or the copies become different weights.
 
 ### The layout written into the model
 
@@ -93,7 +94,7 @@ Figure 1 compares this codebase with the two repairs described next.
 
 **Figure 1.** The parts of three small codebases that one new weight touches, and what happened when a change was forgotten. With separate lists, five parts change and three are silent. With one complete table, three change, and with the layout beside the model, two. In the first two, a forgotten attention for one GPU is silent unless names are compared at loading. Weights that exist but are not used are silent in all three. *Try:* let the program compare names at loading, and choose a part to forget. *Simplified:* one new weight, two layouts, very small programs of ours, and only forgotten changes, not wrong ones.
 
-Compare the copies of replicated weights from time to time. A difference between them is an error that the loss does not show.
+**To remember.** Compare the copies of replicated weights from time to time. A difference between them is an error that the loss does not show.
 
 ### The layout declared beside the model
 
@@ -129,7 +130,7 @@ This improvement has two causes, and only one of them is the place of the layout
 
 The second codebase can fail silently too. When we declared the gain as divided by heads, the program ran without a message and computed wrong losses. When we declared the gains but forgot to use them in the attention, it also ran, and the gains never changed. The first codebase fails in the same way if it creates the gains and does not use them. Their gradient was zero in every step, which a check would find. In the first step alone, a zero can also come from weights that start at zero. The common part can itself contain a fault, which then affects every module. A comparison with a run on one GPU is therefore still needed (see Lecture 1.5 §3). With the right declaration, the two agreed in our test to the last few bits.
 
-State each property once, for every weight, and let the program check that no entry is missing. Against silent faults, this matters more than where the statement stands. It does not show that an entry is right.
+**To remember.** State each property once, for every weight, and let the program check that no entry is missing. Against silent faults, this matters more than where the statement stands. It does not show that an entry is right.
 
 ### A quarter of changes
 
@@ -142,11 +143,13 @@ For the coming quarter the team plans six changes like this one, and a third lay
 
 With one complete table in place of the three rules, the first form needs 6 × 3 + 4 = 22 places. Most of the saving here comes from the table, and the rest from writing the attention once.
 
-The silent places matter more than the sum. Suppose that names are compared at loading. The two lists then remain silent in each change, which makes 12 places. If each is forgotten with a probability of 2%, an assumed value, and independently of the others, the chance of at least one silent fault in the quarter is about 22%.The chance of a forgotten list \| 6 changes × 2 silent lists = 12 \| None forgotten: 0.98 to the power of 12 = 0.785 \| At least one: 1 − 0.785 = 0.215, or about 22% If the two lists of a change are always forgotten together, six cases remain, and the chance is about 11%. With a complete table or a declaration, a forgotten entry stops the program.
+The silent places matter more than the sum. Suppose that names are compared at loading. The two lists then remain silent in each change, which makes 12 places. If each is forgotten with a probability of 2%, an assumed value, and independently of the others, the chance of at least one silent fault in the quarter is about 22%. If the two lists of a change are always forgotten together, six cases remain, and the chance is about 11%. With a complete table or a declaration, a forgotten entry stops the program.
+
+> **Calculation.** The chance of a forgotten list: 6 changes × 2 silent lists = 12; None forgotten: 0.98 to the power of 12 = 0.785; At least one: 1 − 0.785 = 0.215, or about 22%
 
 With a single layout on one GPU, a change needs one place, and a declaration would be an additional one. The common part, about 30 lines in our small program, has to be written, understood, and tested before it saves anything.
 
-If the layout is written into the model, the places for each change grow with the number of layouts. If it is declared, they stay constant.
+**To remember.** If the layout is written into the model, the places for each change grow with the number of layouts. If it is declared, they stay constant.
 
 ### The same change in published frameworks
 
@@ -158,7 +161,7 @@ Three open frameworks document how the normalisation of values that are divided 
 
 The first case has the mechanism of our example: a rule that selects weights by their names, and a weight whose name does not fit. The three cases do not show how often such faults occur in each project.
 
-Look for rules that select weights by their names. Each new weight has to be known to all of them.
+**To remember.** Look for rules that select weights by their names. Each new weight has to be known to all of them.
 
 ## 2. Published codebases
 
@@ -182,7 +185,7 @@ Sources: DeepSpeed (DeepSpeed, AutoTP tutorial) (DeepSpeed, getting started), Ma
 
 Two observations follow from the table. First, “inside” and “beside” are matters of degree. Megatron-Core writes the layout into its layers, but a model is assembled from them, so a new attention does not repeat the communication of its matrices. Second, a statement about a framework needs a date. The torchtitan paper of 2024 describes helpers that apply the parallelism to a model that does not know about it [Liang et al. 2024, Section 2 Elasticity through composability], and since then the project has moved the layout into the configuration of each module.
 
-Ask of a framework where it states the layout, what can be exchanged without editing it, and which version the answer describes.
+**To remember.** Ask of a framework where it states the layout, what can be exchanged without editing it, and which version the answer describes.
 
 ### Checking or inserting the communication
 
@@ -192,7 +195,7 @@ MaxText lets the compiler insert the communication. Two other teams decided agai
 
 The small program of §1 lies in between. It inserts two sums, that of the outputs and that of the partial gradients, by rules of a few lines. In our view this is a useful middle: insert what follows from a simple rule, and let the author write the rest.
 
-Insertion saves code but hides communication. If speed matters, the inserted communication has to be made visible, for example in a printed list for each layer.
+**To remember.** Insertion saves code but hides communication. If speed matters, the inserted communication has to be made visible, for example in a printed list for each layer.
 
 ### What does not fit between modules
 
@@ -202,7 +205,7 @@ A proposal for vLLM of May 2026 goes further. Its author writes that the project
 
 torchtitan keeps the simple form and allows registered replacements of larger parts [torchtitan, override guide, Motivation], which take effect only if the run asks for them [torchtitan, override guide, Core principles]. An exception is then visible in the record of the run (see Lecture 9.1 §2).
 
-Keep a general form for the common case and a named place for exceptions. An exception should be visible in the configuration, tested against the general form, and removable.
+**To remember.** Keep a general form for the common case and a named place for exceptions. An exception should be visible in the configuration, tested against the general form, and removable.
 
 ### Evidence on the effort of a change
 
@@ -210,7 +213,7 @@ We found one controlled comparison of the effort, and it measures coding agents.
 
 The result has narrow limits. The authors built one of the three frameworks and the benchmark, and each task was attempted three times. In this task, the range of PithTrain, 35 to 83 turns, overlaps with those of both others [Lai et al. 2026a, Table 20], and in minutes torchtitan took slightly longer than Megatron-LM. With Codex, the medians were 163, 119, and 112 turns [Lai et al. 2026a, Table 15], so the order was the same and the differences were smaller. The gap varies with the task: Claude Code needed 134, 91, and 57 turns for Mixture of Block Attention [Lai et al. 2026a, Table 20], but 145, 87, and 90 for the expert layer MoE++, fewest in torchtitan [Lai et al. 2026a, Table 20]. The study also leaves out changes that several models share, for which the indirection of larger frameworks may save effort [Lai et al. 2026a, Section 4 ATE-Bench: A Benchmark for Agent-Task Efficiency]. It measures a first working version and not the upkeep that follows.
 
-Judge a division of code by the places that a typical change touches. The commits of the last months show them.
+**To remember.** Judge a division of code by the places that a typical change touches. The commits of the last months show them.
 
 One layer in two frameworks
 
@@ -243,7 +246,7 @@ w13=ColumnParallelLinear.Config(
 
 In both frameworks the communication itself is contained in the parallel layers. The computation of the feed-forward layer names no group in either of them.
 
-The visible difference is small: an argument whose meaning only the layer knows, or a description that any program can read.
+**To remember.** The visible difference is small: an argument whose meaning only the layer knows, or a description that any program can read.
 
 Repairs that crossed the borders of modules
 
@@ -251,7 +254,7 @@ A study of bugs in training frameworks describes two repairs in Colossal-AI, a f
 
 Both were chosen by the authors as examples of difficult repairs, so they are not typical. They show the other side of §1: when the common part itself has to change, the change is large.
 
-A declared layout concentrates the difficulty in the common part. That part needs the most experienced reviewers and the most tests.
+**To remember.** A declared layout concentrates the difficulty in the common part. That part needs the most experienced reviewers and the most tests.
 
 ## 3. The model in the trainer and in the server
 
@@ -278,7 +281,7 @@ If the converter does not know the new names, loading stops, provided that names
 
 *Our count for one new weight in the attention.*
 
-A second definition doubles the places of every change to the model. The dangerous difference is not a missing part but a slightly different one.
+**To remember.** A second definition doubles the places of every change to the model. The dangerous difference is not a missing part but a slightly different one.
 
 ### One definition for both
 
@@ -290,7 +293,7 @@ Several projects now share the definition. All results below are the projects’
 
 A shared definition does not guarantee equal numbers. The two programs can still use different kernels, number formats, or batches. Lecture 6.6 §3 explains these causes, and §6 there the cost of removing them.
 
-With one definition, a new model is written once. Test nevertheless whether the trainer and the server compute the same numbers in the layouts that are really used.
+**To remember.** With one definition, a new model is written once. Test nevertheless whether the trainer and the server compute the same numbers in the layouts that are really used.
 
 ### The value of an independent copy
 
@@ -300,7 +303,7 @@ If the trainer and the server import one definition, an error in it is the same 
 
 Whether to share or to copy can then be decided by one question: do the two copies have to change together? The trainer’s and the server’s copy of one model do. The attention of two different models usually do not, so each can have a file of its own. This rule is our summary of the arguments in this section and in the box.
 
-Share what has to change together, and copy what changes for different reasons. Keep one independent and simple reference for tests.
+**To remember.** Share what has to change together, and copy what changes for different reasons. Keep one independent and simple reference for tests.
 
 Sharing between models and between kinds of hardware
 
@@ -310,7 +313,7 @@ The word “sharing” is also used for two other questions, and there several p
 
 *Between kinds of hardware.* The vLLM proposal of §2 also wants to separate the model code by hardware vendor [vLLM issue 42770, model proposal, 2. Hardware separation and model isolation], because a change for one kind can easily break another [vLLM issue 42770, model proposal, 2. Hardware separation and model isolation]. A contributor replied that agents lower the cost of writing code and not of maintaining it, and that copies will accumulate faults independently [vLLM issue 42770, model proposal, Comment (ProExpertProg, 2026-05-15)]. The discussion was closed by a program for inactivity [vLLM issue 42770, model proposal, Comment (github-actions\[bot\], 2026-12-10)] in December 2026, and we did not check how much of the proposal was carried out.
 
-The mathematics of a model is common to all hardware, but its optimisation is not. The border between sharing and copying therefore lies between the two.
+**To remember.** The mathematics of a model is common to all hardware, but its optimisation is not. The border between sharing and copying therefore lies between the two.
 
 ## 4. Configurations
 
@@ -329,7 +332,9 @@ def read(args):
     return {k: args.get(k, d) for k, d in defaults.items()}
 ```
 
-For each known option, the function takes the given value or else the default. It never looks at names that it does not know. `qk_norm` stays `False`, both runs train the same model, and the scores differ only by the noise between runs. The team concludes that the change has no effect, after two runs of 96 GPU-hours that contain no experiment.Compute of the two runs \| 2 × 96 = 192 GPU-hours
+For each known option, the function takes the given value or else the default. It never looks at names that it does not know. `qk_norm` stays `False`, both runs train the same model, and the scores differ only by the noise between runs. The team concludes that the change has no effect, after two runs of 96 GPU-hours that contain no experiment.
+
+> **Calculation.** Compute of the two runs: 2 × 96 = 192 GPU-hours
 
 A second version declares the options as typed fields:
 
@@ -347,7 +352,7 @@ Published frameworks take different positions. The parser of Megatron-LM ignores
 
 A name can also be known and still have no effect. If a model for torchtitan was configured without expert parallelism and is then run with it, the validation fails instead of silently ignoring the setting [torchtitan, validation.py, LICENSE file in the root directory of this source tree]. Without such a check the numbers can be right while memory and time are wasted, so the loss does not reveal it.
 
-Refuse every option that is unknown or has no effect. A result of “no difference” should first be checked for whether the change was active.
+**To remember.** Refuse every option that is unknown or has no effect. A result of “no difference” should first be checked for whether the change was active.
 
 ### More combinations than tests
 
@@ -359,7 +364,9 @@ $$
 
 layouts, because $k$ factors of two are distributed over four degrees.
 
-The 64 GPUs of the team are $2^6$, so $k=6$ and there are 84 layouts. Ten optimisations that can each be on or off multiply this number by 1,024, which gives about 86,000 configurations. If one test took two minutes, all of them would take four months.Configurations of 64 GPUs \| Layouts: (9 × 8 × 7) ÷ (3 × 2 × 1) = 84 \| Ten options: 2 to the power of 10 = 1,024 \| 84 × 1,024 = 86,016 \| At 2 minutes each: 172,032 minutes = 119 days
+The 64 GPUs of the team are $2^6$, so $k=6$ and there are 84 layouts. Ten optimisations that can each be on or off multiply this number by 1,024, which gives about 86,000 configurations. If one test took two minutes, all of them would take four months.
+
+> **Calculation.** Configurations of 64 GPUs: Layouts: (9 × 8 × 7) ÷ (3 × 2 × 1) = 84; Ten options: 2 to the power of 10 = 1,024; 84 × 1,024 = 86,016; At 2 minutes each: 172,032 minutes = 119 days
 
 At 4,096 ranks there are 455 layouts. The number of layouts thus grows slowly with the size of the job, whereas each further option doubles the total (Figure 2). Many of the combinations make no sense, for example a layer divided over 4,096 ranks. The count still shows that most settings of a large framework have never been run together.
 
@@ -367,7 +374,7 @@ At 4,096 ranks there are 455 layouts. The number of layouts thus grows slowly wi
 
 Three measures follow from this. A framework should state which combinations it supports, and refuse or warn about the others. torchtitan, for example, does not ship recipes for every combination, because their number is exponential [torchtitan, configuration guide, What belongs in torchtitanrecipes]. Tests should cover pairs of options, for which few runs suffice (see the box). And every large run should be preceded by a short one with exactly its own configuration (see Lecture 1.5 §4).
 
-Options multiply and cannot all be tested together. Each new option should therefore replace an old one, or state with which others it was tested.
+**To remember.** Options multiply and cannot all be tested together. Each new option should therefore replace an old one, or state with which others it was tested.
 
 ### Defaults, and the restart of a run
 
@@ -391,15 +398,17 @@ def check_restart(saved, now, may_differ=()):
 
 The check compares settings and not code. A change in the computation itself remains invisible to it. A restart should therefore use the commit of the first launch by default, and a newer one only by a recorded decision.
 
-Restart a run with the same commit and the same resolved configuration. Let the program name every difference, and require a decision for each.
+**To remember.** Restart a run with the same commit and the same resolved configuration. Let the program name every difference, and require a decision for each.
 
 ### Where to check
 
 Checks differ in what they need to know. A limit on one value belongs to the type of this value. In Colossal-AI, for example, the size of a communication buffer was 12T by default, which slowed the program considerably, and was later set to 12 MB [Yu et al. 2025d, III-D RQ4: Common Fixing Strategy]. The value had the right type but an impossible size. A condition between two values needs the whole configuration, for instance that the number of ranks is divisible by the product of all degrees except that of data parallelism [Megatron-LM, arguments.py, Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved]. A condition between a setting and the model needs both, as in the example of expert parallelism.
 
-Most of these checks need no accelerator and can run on one CPU before the job is submitted. A check that fails ten minutes after the start costs about 11 GPU-hours on the team’s 64 GPUs, and 683 on 4,096.Ten minutes of a whole job \| 64 GPUs × 1/6 hour = 10.7 GPU-hours \| 4,096 GPUs × 1/6 hour = 683 GPU-hours Checks cannot find everything. In a study of 133 bugs of training frameworks, 124 appeared only with a valid configuration [CaMFuzz paper, Section 3.2 Triggering Conditions of DTBs]. These are faults of the framework, and tests have to find them.
+Most of these checks need no accelerator and can run on one CPU before the job is submitted. A check that fails ten minutes after the start costs about 11 GPU-hours on the team’s 64 GPUs, and 683 on 4,096. Checks cannot find everything. In a study of 133 bugs of training frameworks, 124 appeared only with a valid configuration [CaMFuzz paper, Section 3.2 Triggering Conditions of DTBs]. These are faults of the framework, and tests have to find them.
 
-Check the complete configuration on one CPU before the job waits for its accelerators, and write the reason for each rule into its message.
+> **Calculation.** Ten minutes of a whole job: 64 GPUs × 1/6 hour = 10.7 GPU-hours; 4,096 GPUs × 1/6 hour = 683 GPU-hours
+
+**To remember.** Check the complete configuration on one CPU before the job waits for its accelerators, and write the reason for each rule into its message.
 
 Six systems of configuration
 
@@ -416,17 +425,19 @@ Sources: (DeepSpeed, config.py) (DeepSpeed, config_utils.py) (MaxText documentat
 
 The systems differ most in the command line. MaxText lets any parameter be overridden there and suggests keeping the overrides in a script [MaxText documentation, architecture, base.yml: the central configuration hub]. torchtitan deliberately offers no general option of this kind, so that a run can be reproduced from the name of its function [torchtitan, configuration guide, torchtitanrecipes/myruns.py]. The first makes quick experiments easy, the second makes their record short.
 
-Whichever system is used, store the resolved configuration that the program printed, and not the command that was typed.
+**To remember.** Whichever system is used, store the resolved configuration that the program printed, and not the command that was typed.
 
 Few runs that cover all pairs of options
 
 Many faults need only two settings that meet. To find them, each pair of options has to occur once in each of its four combinations: both off, only the first on, only the second on, and both on. For ten options that can all be combined, six runs are enough.
 
-In the first run, all options are off. In the other five, each option is on in exactly three, and no two options have the same three runs. Three of five runs can be chosen in ten ways, one for each option. Two different choices of three from five always share at least one run, which gives “both on”. Each also contains a run that the other lacks, which gives the two mixed cases. The first run gives “both off”.Choices of three runs out of five \| (5 × 4 × 3) ÷ (3 × 2 × 1) = 10
+In the first run, all options are off. In the other five, each option is on in exactly three, and no two options have the same three runs. Three of five runs can be chosen in ten ways, one for each option. Two different choices of three from five always share at least one run, which gives “both on”. Each also contains a run that the other lacks, which gives the two mixed cases. The first run gives “both off”.
+
+> **Calculation.** Choices of three runs out of five: (5 × 4 × 3) ÷ (3 × 2 × 1) = 10
 
 The six runs do not cover faults that need three settings, or a certain layout or model. In the study of 133 bugs, 45% also required particular structures in the model [CaMFuzz paper, Section 3.2 Triggering Conditions of DTBs].
 
-Six runs can test all pairs of ten options. Use them in the layout and with the model of the planned run.
+**To remember.** Six runs can test all pairs of ten options. Use them in the layout and with the model of the planned run.
 
 ## 5. Interfaces that are hard to misuse
 
@@ -456,7 +467,7 @@ In a program whose only model divides its sequences over the default group, the 
 
 If the encoder existed only on ranks 0 and 2, the same omission would have another effect. Rank 0 would wait for rank 1, and rank 2 for rank 3, which never make the call. In our test, ranks 0 and 2 waited until a time limit ended the program. Lecture 1.5 §6 describes how the cause of a hang is found.
 
-Equal sizes of groups keep the shapes right and nothing else. Test a module that communicates with groups that differ from the default ones.
+**To remember.** Equal sizes of groups keep the shapes right and nothing else. Test a module that communicates with groups that differ from the default ones.
 
 ### The interface that makes the call fail
 
@@ -488,7 +499,7 @@ This is the idea of the declaration in §1, applied to an activation. PyTorch’
 
 **Figure 3.** Four ranks gather the halves of two samples in an encoder that has its own groups. The table shows what each rank should hold and what it holds. With a default for a missing group, all four ranks hold mixed samples and every shape is right. *Try:* give the encoder the same groups as the language model, and the fault disappears from the result although the code is the same. Then choose the other two interfaces. *Simplified:* one number stands for one vector, every group has two ranks, and all ranks make the call.
 
-A default is safe as long as only one value can be meant. For a group this ends when a second layout enters the program.
+**To remember.** A default is safe as long as only one value can be meant. For a group this ends when a second layout enters the program.
 
 ### Real cases
 
@@ -498,7 +509,7 @@ In September 2026, while this migration was in progress, a developer published t
 
 The assumption of one layout for each program is common. DeepSpeed’s automatic tensor parallelism also has groups that belong to the whole process [DeepSpeed, AutoTP tutorial, Limitations], but it refuses a second degree with an error. A later model without this parallelism is refused too, unless the caller supplies its groups [DeepSpeed, AutoTP tutorial, Limitations].
 
-A global default hides an assumption: one model and one layout for each program. Before adding a second model, search for every use of the default.
+**To remember.** A global default hides an assumption: one model and one layout for each program. Before adding a second model, search for every use of the default.
 
 ### Rules and their limits
 
@@ -516,7 +527,7 @@ Sources: (Megatron-LM, Deprecating parallel_state) (DeepSpeed, AutoTP tutorial) 
 
 Strictness also has a price. Each required argument changes all callers, and a check that is too narrow refuses valid experiments. We would accept this price where the mistake is silent and the run is expensive, and be generous elsewhere.
 
-Prefer interfaces in the order: nothing to forget, an omission that fails at once, a check at the start, a warning, a rule in the documentation.
+**To remember.** Prefer interfaces in the order: nothing to forget, an omission that fails at once, a check at the start, a warning, a rule in the documentation.
 
 How frequent is misuse among reported faults?
 
@@ -528,7 +539,7 @@ Three studies classified public reports. Lecture 1.5 §1 compares their methods.
 
 The shares cannot be compared directly, since the classes and the samples differ. All three contain only faults that somebody noticed and reported, so silent ones are probably underrepresented.
 
-Misuse and configuration are large classes of reported faults, about a fifth each in the one study with shares of its whole sample.
+**To remember.** Misuse and configuration are large classes of reported faults, about a fifth each in the one study with shares of its whole sample.
 
 ## 6. Review and owners of code
 
@@ -546,7 +557,7 @@ New ideas need a place in which they cannot disturb the runs of others. In torch
 
 In the team of six, a file of rules would be exaggerated. It agrees on one: whoever changes the common part, the reading of configurations, or the format of checkpoints asks the one colleague who knows that part. A change to a single model needs no such approval.
 
-Require an owner’s approval where a change affects others who cannot see it. Elsewhere, a fast ordinary review serves the project better.
+**To remember.** Require an owner’s approval where a change affects others who cannot see it. Elsewhere, a fast ordinary review serves the project better.
 
 ### Twelve weeks of one report
 
@@ -556,7 +567,7 @@ For several findings, writing the code was not what delayed the repair. A fix fo
 
 Other proposed fixes conflicted with the main branch [Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)]. The numbers do not measure the care of this project. The report arrived as one long text that was mostly generated by an AI system [Megatron-LM issue 7452, Description (ezyang, 2026-09-17)], and some of its configurations may not matter to the project [Megatron-LM issue 7452, Description (ezyang, 2026-09-17)], whereas others are in use [Megatron-LM issue 7452, Description (ezyang, 2026-09-17)]. We know of it because the project works in public. Comparable records of other frameworks were not examined.
 
-A fault that is known, or even repaired in a proposal, may still be present in the version you run. Look up the state of the version, not of the discussion.
+**To remember.** A fault that is known, or even repaired in a proposal, may still be present in the version you run. Look up the state of the version, not of the discussion.
 
 ### Automated authors and reviewers
 
@@ -566,13 +577,13 @@ Two related projects answer differently whether an automated approval is enough.
 
 An agent finds a fault that stops the program by itself, whereas a silent one is left to the reviewer. In our view, the interfaces of §5 therefore gain value when more code is written automatically.
 
-Agents make changes cheap, but not the judgement whether a change belongs in the code. Let programs find what programs can find, so that reviewers can use their time for the rest.
+**To remember.** Agents make changes cheap, but not the judgement whether a change belongs in the code. Let programs find what programs can find, so that reviewers can use their time for the rest.
 
 Fixed versions of other projects
 
 A laboratory’s code uses other codebases that change without asking it. A common measure is to fix, or *pin*, the version of each dependency. torchtitan’s releases name the version of PyTorch with which they were tested [torchtitan README, or], and recipes of verl, a library for reinforcement learning, name an exact version or commit [verl README, Getting Started]. Pinning protects a long run from changes that it does not need. It also keeps repairs away from it, so somebody has to follow the reports about the pinned version.
 
-Pin versions for the duration of a run, and assign one person to read the lists of known faults for the pinned versions.
+**To remember.** Pin versions for the duration of a run, and assign one person to read the lists of known faults for the pinned versions.
 
 Rules for approval in six projects
 
@@ -589,7 +600,7 @@ Sources, read on 23 December 2026: (DeepSpeed, CODEOWNERS) (Megatron-LM, CODEOWN
 
 SGLang explains why many people have the right to go around the rules: its tests are unreliable and its file of owners is too coarse [SGLang, maintenance model, Other Notes]. Whoever breaks the main branch in this way loses the right for at least two days [SGLang, maintenance model, CI Control Labels].
 
-Every rule for approval needs a stated exception, and the use of the exception should be visible.
+**To remember.** Every rule for approval needs a stated exception, and the use of the exception should be visible.
 
 A rewrite compared with the running service
 
@@ -599,7 +610,7 @@ The existing tests were not a sufficient reference. They had to be changed toget
 
 The old service became the reference. Because a model can answer the same request differently, the model was run once and its output replayed to the new version [Anthropic 2026, migration to Rust, Detecting parity with production]. An automated comparison could still be satisfied in the wrong way. An agent proposed to copy a missing text into a file [Anthropic 2026, migration to Rust, Inner loop] instead of calling the service that supplies it. The inputs to the model then matched, and an engineer rejected the change. By August, 99.6% of the inputs matched [Anthropic 2026, migration to Rust, Tests]. The sample of requests changed during this time. The account is the company’s own and concerns its own product and model. A training framework has no such traffic, but stored inputs and outputs of the old version can take its place (see Lecture 1.5 §3).
 
-Tests that are changed together with the code are not an independent reference. Keep outputs of the old version.
+**To remember.** Tests that are changed together with the code are not an independent reference. Keep outputs of the old version.
 
 ## 7. Choosing a division
 
@@ -620,7 +631,7 @@ A larger laboratory meets the same reasons in a different proportion. With hundr
 
 The opposite error exists as well. A general part that serves one user has to be understood by all readers and helps none of them. MaxText’s return to separate files for each family (box in §3) and vLLM’s proposal to write fused operations directly (§2) are answers to abstractions that had, in the view of their authors, grown too costly.
 
-Add a general part when its second user exists, and a check when its first silent fault is conceivable.
+**To remember.** Add a general part when its second user exists, and a check when its first silent fault is conceivable.
 
 ## 8. Summary
 
@@ -653,11 +664,11 @@ Add a general part when its second user exists, and a check when its first silen
 Answers
 
 1.  Each copy receives only the contribution of its own heads, so the four copies become different weights. Each head is still trained with a usable gain, so the loss falls almost as before. The fault appears when the copies are compared, or when the checkpoint is joined and only one copy is kept.
-2.  Written into the model: each change touches three versions and three rules, so six places, and four changes touch 24. With one table: three versions and one entry, so 16. Declared: two places for each change, so 8.The exercise with three layouts \| Separate lists: 4 × (3 + 3) = 24 \| One table: 4 × (3 + 1) = 16 \| Declared: 4 × 2 = 8 In the last form, a wrong entry and a computation that ignores the new weight stay silent.
+2.  Written into the model: each change touches three versions and three rules, so six places, and four changes touch 24. With one table: three versions and one entry, so 16. Declared: two places for each change, so 8. [Calculation: The exercise with three layouts: Separate lists: 4 × (3 + 3) = 24; One table: 4 × (3 + 1) = 16; Declared: 4 × 2 = 8] In the last form, a wrong entry and a computation that ignores the new weight stay silent.
 3.  Whether the option reached the model. The resolved configuration of both runs has to differ in this option, and the model has to contain the new weights or the new operation.
 4.  The default was right as long as each program had one layout. A second model with other groups makes it wrong, and the shapes still fit if the groups have equal sizes. A test in which the module’s groups cross the default ones would have shown it.
 5.  Not necessarily. A fault in the shared definition is the same on both sides. A comparison with an independent implementation is needed.
-6.  $512=2^9$, so there are 220 layouts.Layouts of 512 ranks \| (12 × 11 × 10) ÷ (3 × 2 × 1) = 220 The number does not say which of them are fast, useful, or tested, and it leaves out the layouts of experts.
+6.  $512=2^9$, so there are 220 layouts. [Calculation: Layouts of 512 ranks: (12 × 11 × 10) ÷ (3 × 2 × 1) = 220] The number does not say which of them are fast, useful, or tested, and it leaves out the layouts of experts.
 
 ## 11. Limits of the evidence
 
@@ -676,7 +687,7 @@ The main statements and their support
 | Misuse and configuration are large classes of faults (§5)             | three studies of public reports                                           | different classes and samples. Unnoticed faults are missing                                                                            |
 | Strict interfaces, owners, or approvals reduce faults (§5, §6)        | none found                                                                | plausible, but never tested as an intervention                                                                                         |
 
-That a certain fault can occur is well supported. How often it occurs, and how much a better division of the code saves over years, has not been measured.
+**To remember.** That a certain fault can occur is well supported. How often it occurs, and how much a better division of the code saves over years, has not been measured.
 
 ## Further reading
 

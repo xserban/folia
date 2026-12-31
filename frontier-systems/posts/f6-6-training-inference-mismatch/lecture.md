@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f6-6-training-inference-mismatch/ · Version 0.22 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Zheng et al. 2025 (GSPO), Section 5.3 Benefit of GSPO for MoE Training, ‘Background’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains why two programs with the same weights assign different probabilities to the same token, and why this matters in reinforcement learning. It follows one token and then a whole answer, separates the causes, examines what is known about the harm to training, and compares the remedies. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (the same text, since the details for specialists are in the boxes). Closed boxes hold formulas and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture closes Part 6. It builds on 6.3 (loss and importance ratio), 6.5 (the job and lag), 1.4 §6 (reproducible inference), and 1.2 §2 (number formats).*
+Text in square brackets, such as [Zheng et al. 2025 (GSPO), Section 5.3 Benefit of GSPO for MoE Training, ‘Background’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains why two programs with the same weights assign different probabilities to the same token, and why this matters in reinforcement learning. It follows one token and then a whole answer, separates the causes, examines what is known about the harm to training, and compares the remedies. The lecture closes Part 6. It builds on 6.3 (loss and importance ratio), 6.5 (the job and lag), 1.4 §6 (reproducible inference), and 1.2 §2 (number formats).*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ The question of harm requires care. In many published runs the difference betwee
 
 **Outline.** The background section recalls the two programs and the ratio of two probabilities. §1 follows one token, and §2 a whole answer. §3 separates six causes and explains how to identify them. §4 examines what is known about the harm to training. §5 describes corrections in the loss, and §6 methods that remove the difference itself. §7 discusses how to choose among them. Most results come from the authors of the methods and from models of moderate size, and §11 summarises these limits.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running examples.
-
-Two programs with the same weights assign slightly different probabilities to the same token. Reinforcement learning compares these probabilities, so the difference enters the training.
+**To remember.** Two programs with the same weights assign slightly different probabilities to the same token. Reinforcement learning compares these probabilities, so the difference enters the training.
 
 ## Background: two programs and one ratio
 
@@ -37,7 +36,7 @@ $$
 
 Here $\pi$ is the probability of the token given all the text before it, $\theta$ are the weights with which the answer was written, “tr” marks the training program, and “inf” (for inference) the generating program. If the two programs agreed exactly, every $\omega_{i,t}$ would be 1.
 
-At equal weights the ratio of the two probabilities should be 1. Any deviation at equal weights comes from the programs and not from the training.
+**To remember.** At equal weights the ratio of the two probabilities should be 1. Any deviation at equal weights comes from the programs and not from the training.
 
 ## 1. One token in two programs
 
@@ -57,23 +56,27 @@ The generating program loads the same weights and computes the same scores, but 
 | 74         |           11.47 |             11.50 |                 25.4% |                   26.3% | 0.966 |
 | 94         |           11.10 |            11.125 |                 17.5% |                   18.1% | 0.971 |
 
-The rounding lowers the first score and raises the other two, and “84” loses 1.4 percentage points (calculated before rounding).Probabilities in both programs \| Training program, relative to the highest score: e⁰ = 1, e^(11.47 − 12.28) = 0.445, e^(11.10 − 12.28) = 0.307, sum 1.752 \| “84”: 1 ÷ 1.752 = 57.1% \| Generating program: 1, e^(11.50 − 12.25) = 0.472, e^(11.125 − 12.25) = 0.325, sum 1.797 \| “84”: 1 ÷ 1.797 = 55.6% \| Ratio before rounding: 0.5707 ÷ 0.5565 = 1.026
+The rounding lowers the first score and raises the other two, and “84” loses 1.4 percentage points (calculated before rounding).
+
+> **Calculation.** Probabilities in both programs: Training program, relative to the highest score: e⁰ = 1, e^(11.47 − 12.28) = 0.445, e^(11.10 − 12.28) = 0.307, sum 1.752; “84”: 1 ÷ 1.752 = 57.1%; Generating program: 1, e^(11.50 − 12.25) = 0.472, e^(11.125 − 12.25) = 0.325, sum 1.797; “84”: 1 ÷ 1.797 = 55.6%; Ratio before rounding: 0.5707 ÷ 0.5565 = 1.026
 
 Neither program contains an error in the usual sense. Both evaluate the same function and round at different places. Thinking Machines found that its generating program stored these last scores in BF16 and converted them back to 32 bits [Thinking Machines 2026, zero mismatch, Extra truncation], whereas the training program retained the 32-bit result. In general the difference has many small sources, because rounding occurs in every layer. Lecture 1.4 §6 shows with three numbers why even the order of an addition changes its result.
 
-The weights are equal, but the arithmetic is not. Every operation that rounds differently in the two programs can shift the probabilities.
+**To remember.** The weights are equal, but the arithmetic is not. Every operation that rounds differently in the two programs can shift the probabilities.
 
 ### What the update does with the token
 
 The generating program draws the answers. Among 1,000 of them, about 556 therefore contain “84”, 263 contain “74”, and 181 contain “94”. The training program assumes that the answers follow its own probabilities, and these would have given 571, 254, and 175. It thus sees the correct token about 14 times too seldom (before rounding).
 
-Importance weights correct such a count. Each token is multiplied by its ratio, so an answer with “84” counts 1.026 times and an answer with “74” 0.966 times. The weighted counts are 571, 254, and 175, exactly those that the training program expects.Counts among 1,000 answers \| “84”: 556.5 × 1.0256 = 571 \| “74”: 262.9 × 0.9659 = 254 \| “94”: 180.7 × 0.9707 = 175 Without the weights, the update is computed for a mixture of answers that the model in the training program would not have written.
+Importance weights correct such a count. Each token is multiplied by its ratio, so an answer with “84” counts 1.026 times and an answer with “74” 0.966 times. The weighted counts are 571, 254, and 175, exactly those that the training program expects. Without the weights, the update is computed for a mixture of answers that the model in the training program would not have written.
+
+> **Calculation.** Counts among 1,000 answers: “84”: 556.5 × 1.0256 = 571; “74”: 262.9 × 0.9659 = 254; “94”: 180.7 × 0.9707 = 175
 
 The size of an update for one token is proportional to its advantage and to its weight. In a group of four answers of which two are correct, a correct answer has the advantage 1 − 0.5 = 0.5. The uncorrected update uses 0.5 and the corrected one 0.5 × 1.026 = 0.513. For one token this change is much smaller than the scatter between answers, but it has the same direction at every occurrence.
 
 Many systems do not notice the difference at all. If the training program computes the reference probability again by itself, before the first update, it divides 57.1% by 57.1% and obtains a ratio of 1. The deviation is then hidden, although the answers still come from the other distribution. One study states that the bias exists also when the loss contains no importance ratio, or when the training program recomputes the recorded probabilities [Zhu et al. 2026b, Section 2.2 RL Post-Training and TIM]. If the recorded probability is used instead, the ratio starts at 1.026. If the ratio of a token with a positive advantage starts beyond the clip range, for example above 1.2, the clip excludes this token before the first update (see Lecture 6.3 §2).
 
-An importance weight compensates for tokens that were drawn too seldom or too often. Recomputing the reference probability in the training program hides the difference but does not remove it.
+**To remember.** An importance weight compensates for tokens that were drawn too seldom or too often. Recomputing the reference probability in the training program hides the difference but does not remove it.
 
 ### Why a service hardly notices
 
@@ -85,7 +88,7 @@ In reinforcement learning the comparison is with a much smaller quantity. A sing
 
 A second reason is feedback. A service does not change its model. In training, the updated model writes the next answers, so a small systematic error can influence all later steps.
 
-A service uses only the drawn token. Reinforcement learning uses its probability, compares it with changes of similar size, and feeds the result back into the model.
+**To remember.** A service uses only the drawn token. Reinforcement learning uses its probability, compares it with changes of similar size, and feeds the result back into the model.
 
 ## 2. A whole answer
 
@@ -99,17 +102,23 @@ Reasoning models write thousands of tokens, and the probability of an answer is 
 
 **The systematic part.** The generating program draws each token according to its own probabilities. It thus draws more often those tokens that it rates higher than the training program does. In the example, “74” and “94” are drawn too often and have ratios below 1. On average over the drawn tokens, the logarithm of the ratio is therefore always negative. The effect is tiny for one token, but it has the same sign for all of them and increases in proportion to the length. On Qwen3-30B-A3B it amounted to 7 to 10% of the mean deviation of a token [Zhu et al. 2026b, Section 3.2 How TIM Harms RL] during normal training.
 
-**The large example.** For Qwen3-30B-A3B, the mean difference between two common programs was measured as 1.535 × 10⁻³, and for the smaller Qwen3-8B without experts as 6.4 × 10⁻⁴ [Ma et al. 2025a (R3), Section 3.1 Policy Discrepancies Analysis, ‘KL Divergence Estimation’]. The quantity is a KL divergence for each token (see Lecture 6.2), averaged over the tokens that the generating program draws. It equals the average drop of the logarithm described above. The two distributions of our small example have a divergence of 4.1 × 10⁻⁴, so the assumed scores give a difference of realistic size.KL divergence of the example \| 0.556477 × ln(0.556477 ÷ 0.570732) + 0.262861 × ln(0.262861 ÷ 0.253895) + 0.180662 × ln(0.180662 ÷ 0.175374) = 4.1 × 10⁻⁴
+**The large example.** For Qwen3-30B-A3B, the mean difference between two common programs was measured as 1.535 × 10⁻³, and for the smaller Qwen3-8B without experts as 6.4 × 10⁻⁴ [Ma et al. 2025a (R3), Section 3.1 Policy Discrepancies Analysis, ‘KL Divergence Estimation’]. The quantity is a KL divergence for each token (see Lecture 6.2), averaged over the tokens that the generating program draws. It equals the average drop of the logarithm described above. The two distributions of our small example have a divergence of 4.1 × 10⁻⁴, so the assumed scores give a difference of realistic size.
 
-To see what this means for an answer, we use a model of our own. It assumes that the deviations of the tokens are independent and follow a normal distribution. The measured divergence then corresponds to a standard deviation of 5.5% for one token. That this exceeds the usual one or two percent suggests that a few large deviations dominate it. Over 1,000 tokens the random part gives a factor of about 5.8 in either direction, and the systematic part lowers the ratio by a factor of 4.6. Together they place two thirds of the answers between 4.6 × 5.8 = 27 times less probable and about 1.2 times more probable.One answer of 1,000 tokens under the model \| Standard deviation for one token: √(2 × 0.001535) = 0.055 \| Random part: 0.0554 × √1,000 = 1.752, a factor of e^1.752 = 5.8 \| Systematic part: 0.001535 × 1,000 = 1.535, a factor of e^1.535 = 4.6 \| About two thirds of the answers: from e^(−1.535 − 1.752) = 1/27 to e^(−1.535 + 1.752) = 1.2 An answer that is entirely typical for the generating program is thus several times less probable for the training program.
+> **Calculation.** KL divergence of the example: 0.556477 × ln(0.556477 ÷ 0.570732) + 0.262861 × ln(0.262861 ÷ 0.253895) + 0.180662 × ln(0.180662 ÷ 0.175374) = 4.1 × 10⁻⁴
 
-Figure 1 shows twelve such answers. At 1,000 tokens, 21% of all answers still have a ratio between 1/2 and 2. At 8,000 tokens only 0.5% do, and the typical ratio is about 1 to 220,000.Answers of 8,000 tokens \| Systematic part: 0.001535 × 8,000 = 12.3, a factor of e^12.3 = about 220,000 \| Random part: 0.0554 × √8,000 = 4.96, a factor of about 142 \| Within a factor of 2: 0.5%, against 21% at 1,000 tokens
+To see what this means for an answer, we use a model of our own. It assumes that the deviations of the tokens are independent and follow a normal distribution. The measured divergence then corresponds to a standard deviation of 5.5% for one token. That this exceeds the usual one or two percent suggests that a few large deviations dominate it. Over 1,000 tokens the random part gives a factor of about 5.8 in either direction, and the systematic part lowers the ratio by a factor of 4.6. Together they place two thirds of the answers between 4.6 × 5.8 = 27 times less probable and about 1.2 times more probable. An answer that is entirely typical for the generating program is thus several times less probable for the training program.
+
+> **Calculation.** One answer of 1,000 tokens under the model: Standard deviation for one token: √(2 × 0.001535) = 0.055; Random part: 0.0554 × √1,000 = 1.752, a factor of e^1.752 = 5.8; Systematic part: 0.001535 × 1,000 = 1.535, a factor of e^1.535 = 4.6; About two thirds of the answers: from e^(−1.535 − 1.752) = 1/27 to e^(−1.535 + 1.752) = 1.2
+
+Figure 1 shows twelve such answers. At 1,000 tokens, 21% of all answers still have a ratio between 1/2 and 2. At 8,000 tokens only 0.5% do, and the typical ratio is about 1 to 220,000.
+
+> **Calculation.** Answers of 8,000 tokens: Systematic part: 0.001535 × 8,000 = 12.3, a factor of e^12.3 = about 220,000; Random part: 0.0554 × √8,000 = 4.96, a factor of about 142; Within a factor of 2: 0.5%, against 21% at 1,000 tokens
 
 **Figure 1.** The ratio of an answer drifts away from 1 as the answer becomes longer. Each thin line follows one answer and shows how probable its text up to this token is for the training program, relative to the generating program. The dashed line is the typical course, and the shaded band contains about two thirds of all answers. *Try:* extend the answers to 8,000 tokens, then choose the smaller difference of Qwen3-8B. *Simplified:* the lines are random draws from a model with independent, normally distributed deviations, whose size is set by the measured mean. In real answers the deviations are uneven and larger where the model is uncertain.
 
 The systematic part increases with the length whatever the distribution of the deviations, because average drops add up. The square root requires independent deviations, and the shares above also the normal distribution. Real deviations are uneven: they grow with the uncertainty of the model about the token [Zhu et al. 2026b, Section 3.2 How TIM Harms RL]. The model therefore does not predict the ratio of a given answer. A measurement supports the systematic part. Over long answers, the sum recorded in training was three times that of a replay, in which neither program draws tokens [Zhu et al. 2026b, Section 3.2 How TIM Harms RL].
 
-Over an answer, the systematic deviation increases with the length itself. Random deviations increase only with its square root, if they are independent. Long answers therefore suffer most.
+**To remember.** Over an answer, the systematic deviation increases with the length itself. Random deviations increase only with its square root, if they are independent. Long answers therefore suffer most.
 
 The model behind the figure
 
@@ -121,9 +130,11 @@ $$
 
 For $D = 1.535 \times 10^{-3}$ the two are equal at about 1,300 tokens. Beyond this length the systematic part dominates.
 
-The same model shows why weights for whole answers are difficult to use. If each answer is weighted by $\Omega$, a few answers receive most of the weight. The effective sample size, as a share of all answers, is $e^{-2DT}$. It is 4.6% at 1,000 tokens for the large model and 28% for the smaller one.Effective share of the answers \| e^(−2 × 0.001535 × 1,000) = 4.6% \| With 0.00064: e^(−2 × 0.00064 × 1,000) = 28%
+The same model shows why weights for whole answers are difficult to use. If each answer is weighted by $\Omega$, a few answers receive most of the weight. The effective sample size, as a share of all answers, is $e^{-2DT}$. It is 4.6% at 1,000 tokens for the large model and 28% for the smaller one.
 
-From a measured mean difference $D$ and a length $T$, the product $D\,T$ tells, under this model, whether a weight for the whole answer is still usable. Above 1, less than a third of the answers retain a ratio between 1/2 and 2.
+> **Calculation.** Effective share of the answers: e^(−2 × 0.001535 × 1,000) = 4.6%; With 0.00064: e^(−2 × 0.00064 × 1,000) = 28%
+
+**To remember.** From a measured mean difference $D$ and a length $T$, the product $D\,T$ tells, under this model, whether a weight for the whole answer is still usable. Above 1, less than a third of the answers retain a ratio between 1/2 and 2.
 
 ### Four measures
 
@@ -136,11 +147,13 @@ Studies report the difference in several measures, which cannot be converted int
 | Share of extreme tokens                        | share whose ratio exceeds a limit such as 2, in either direction | rare large deviations        | everything below the limit                            |
 | Ratio of whole answers                         | sum of ln ω along each answer                                    | accumulation and direction   | depends on the length                                 |
 
-The k3 estimate is the measure used by the study of Qwen3-30B-A3B [Ma et al. 2025a (R3), Section 3.1 Policy Discrepancies Analysis, ‘KL Divergence Estimation’]. A mean gives an upper bound on the extremes. At a mean of 1.535 × 10⁻³, at most 0.8% of the tokens can deviate by more than a factor of 2.Upper bound on the share of extreme tokens \| Smallest contribution of a token whose ratio is 0.5 or less: 0.5 − 1 − ln 0.5 = 0.193 \| 0.001535 ÷ 0.193 = 0.8% For an answer of 1,000 tokens this still allows eight of them.
+The k3 estimate is the measure used by the study of Qwen3-30B-A3B [Ma et al. 2025a (R3), Section 3.1 Policy Discrepancies Analysis, ‘KL Divergence Estimation’]. A mean gives an upper bound on the extremes. At a mean of 1.535 × 10⁻³, at most 0.8% of the tokens can deviate by more than a factor of 2. For an answer of 1,000 tokens this still allows eight of them.
+
+> **Calculation.** Upper bound on the share of extreme tokens: Smallest contribution of a token whose ratio is 0.5 or less: 0.5 − 1 − ln 0.5 = 0.193; 0.001535 ÷ 0.193 = 0.8%
 
 All four are meaningful for this lecture only at equal weights. The difference that a system records during asynchronous training also contains the lag. The lag was the larger part in one study (§3), whereas in another the numerical part grew to 1.2 × 10⁻³ [REINFORCE Zero (Hu et al. 2026), 3. Kernel alignment unlocks unclipped importance sampling] in the authors’ own measure, about six times the lag part.
 
-A stated difference needs its measure, its model, and the information whether both programs held the same weights. Numbers in different measures must not be compared.
+**To remember.** A stated difference needs its measure, its model, and the information whether both programs held the same weights. Numbers in different measures must not be compared.
 
 ## 3. Six causes
 
@@ -167,7 +180,7 @@ A study of Qwen3-30B-A3B examined which of these causes matters most. The resear
 
 In this model the final size of the difference therefore depended little on which source of rounding remained. The authors explain that a deviation reaches all later tokens through attention and the choice of experts [Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short]. That this *amplification* ends at a level set by the model is our reading, from one model with experts. If it holds more generally, sources of rounding do not add up, and removing one of several may achieve almost nothing. Two findings limit this reading. Coarser formats raised the difference by a factor of 2 to 4.5, and a replay of the experts halved it in the same model (§6). The level thus depends on the format and on the choice of experts.
 
-In this experiment one remaining source of rounding restored nearly the whole difference. Partial alignment of kernels may therefore bring little.
+**To remember.** In this experiment one remaining source of rounding restored nearly the whole difference. Partial alignment of kernels may therefore bring little.
 
 ### Number formats
 
@@ -177,29 +190,35 @@ The library verl published measurements with Qwen3-30B-A3B over 100 steps. The m
 
 A coarse format has more effect at some places than at others. MiniMax found large values in the output layer to be the main source of its difference [MiniMax 2025 (MiniMax-M1), Section 3.2 Efficient RL Scaling with Lightning Attention – Challenges and Recipes]. Computing this layer in 32 bits raised the correlation between the probabilities of the two programs from about 0.9 to 0.99 [MiniMax 2025 (MiniMax-M1), Section 3.2 Efficient RL Scaling with Lightning Attention – Challenges and Recipes]. This is the operation of our small example. Another study cites cases in which the same measure was not sufficient [Qi et al. 2025b (FP16), Section 2.2 Engineering Attempts to Reduce the Mismatch].
 
-A coarser format increases the difference, and the output layer and the cache are sensitive places. The size of the difference alone does not predict the accuracy of a run.
+**To remember.** A coarser format increases the difference, and the output layer and the cache are sensitive places. The size of the difference alone does not predict the accuracy of a run.
 
 ### The choice of experts
 
 In a mixture-of-experts model, a small network in each layer, the router, selects a few experts for each token (see Lecture 3.3 §1). The selection is discrete. If two experts at the limit of the selection have nearly equal scores, a rounding error is enough to exchange them [Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis], and the token is then processed with other weights.
 
-In Qwen3-30B-A3B, about 10% of the routers chose different experts [Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis] in the two programs, and 94% of the tokens had a different choice in at least one layer [Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis]. The two numbers agree qualitatively. Each token passes 48 layers, and if every router deviated independently with a probability of 10%, 99.4% of the tokens would be affected.Tokens with at least one different choice \| No difference in 48 layers: 0.9⁴⁸ = 0.6% \| At least one: 99.4% \| Different choices for each token: 0.1 × 48 = 4.8 The measured share is lower, which indicates that the deviations are concentrated on some tokens.
+In Qwen3-30B-A3B, about 10% of the routers chose different experts [Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis] in the two programs, and 94% of the tokens had a different choice in at least one layer [Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis]. The two numbers agree qualitatively. Each token passes 48 layers, and if every router deviated independently with a probability of 10%, 99.4% of the tokens would be affected. The measured share is lower, which indicates that the deviations are concentrated on some tokens.
+
+> **Calculation.** Tokens with at least one different choice: No difference in 48 layers: 0.9⁴⁸ = 0.6%; At least one: 99.4%; Different choices for each token: 0.1 × 48 = 4.8
 
 Figure 2 shows how a rare event for each router becomes common for each token. The same study considers the choice of experts the main reason why the difference is larger than in models without experts [Ma et al. 2025a (R3), Section 3.2 Routing Discrepancies Analysis]. The comparison involves two different models, so other properties may contribute. A replay of the choices within the same model supports the claim (§6).
 
 **Figure 2.** Few choices differ, but almost every token is affected. Each column is one token of an answer, and each row is one of the 48 layers with experts. A filled cell marks a choice of experts that differs between the two programs. The strip below marks every token with at least one filled cell. *Try:* lower the share of different choices to 1% and compare the two shares. *Simplified:* the cells are drawn at random and independently. In measurements the differences are concentrated on some tokens.
 
-A rounding error can exchange an expert. With many layers this happens somewhere for nearly every token.
+**To remember.** A rounding error can exchange an expert. With many layers this happens somewhere for nearly every token.
 
 ### Sampling settings
 
 A token is often not drawn from the probabilities of the model itself. A temperature below 1 sharpens the distribution, and top-p sampling excludes improbable tokens. The two programs then use different distributions by design, even without any rounding.
 
-In our example a temperature of 0.7 raises the probability of “84” from 57.1 to 66.7%. If the training program compares its own 57.1% with this value, the ratio is 0.86.Temperature 0.7 for the drawing \| Scores divided by 0.7: 17.54, 16.39, 15.86 \| Probability of “84”: 66.7% \| Ratio: 0.571 ÷ 0.667 = 0.86 If only the two most probable candidates are allowed, the ratio is 0.82, and “94” can never be drawn.Only the two most probable candidates \| Probability of “84”: 0.5707 ÷ (0.5707 + 0.2539) = 69.21% \| Ratio: 0.5707 ÷ 0.6921 = 0.82, and the same for “74” Both deviations are far larger than the 1.026 due to rounding.
+In our example a temperature of 0.7 raises the probability of “84” from 57.1 to 66.7%. If the training program compares its own 57.1% with this value, the ratio is 0.86. If only the two most probable candidates are allowed, the ratio is 0.82, and “94” can never be drawn. Both deviations are far larger than the 1.026 due to rounding.
+
+> **Calculation.** Temperature 0.7 for the drawing: Scores divided by 0.7: 17.54, 16.39, 15.86; Probability of “84”: 66.7%; Ratio: 0.571 ÷ 0.667 = 0.86
+
+> **Calculation.** Only the two most probable candidates: Probability of “84”: 0.5707 ÷ (0.5707 + 0.2539) = 69.21%; Ratio: 0.5707 ÷ 0.6921 = 0.82, and the same for “74”
 
 A temperature can be corrected if the training program applies it as well. An excluded token cannot be recovered by any weight, because it does not occur in the answers. DeepSeek describes the excluded tokens as a difference between the sets of possible tokens, which violates the assumptions of importance sampling [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Keep Sampling Mask’]. It therefore records the permitted tokens while generating and applies the same restriction in training [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Keep Sampling Mask’].
 
-The recorded probability must describe the distribution from which the token was drawn, including temperature and excluded tokens.
+**To remember.** The recorded probability must describe the distribution from which the token was drawn, including temperature and excluded tokens.
 
 ### Identifying the cause
 
@@ -218,7 +237,7 @@ Steps 1 and 2 need no change to either program. Step 6 is the comparison with a 
 
 Small deviations at nearly all tokens suggest formats or kernels, and rare large ones suggest the choice of experts. A deviation that begins at one position and persists suggests an error in the cache or in the positions. A software fault can resemble numerical noise, so an unusually large difference should first be treated as a fault.
 
-We recommend comparing first at equal weights and equal tokens, and then changing one thing at a time. The first deviating layer points to the cause, whereas the final difference does not.
+**To remember.** We recommend comparing first at equal weights and equal tokens, and then changing one thing at a time. The first deviating layer points to the cause, whereas the final difference does not.
 
 Faults found by an exact comparison
 
@@ -231,7 +250,7 @@ Thinking Machines made its two programs agree bit by bit and reports the faults 
 
 An exact comparison detects such faults because any deviation is an error. A comparison with a tolerance accepts every deviation below the limit.
 
-If the programs are supposed to agree exactly, every difference indicates a fault. This is a benefit of exact agreement that does not depend on its effect on the training.
+**To remember.** If the programs are supposed to agree exactly, every difference indicates a fault. This is a benefit of exact agreement that does not depend on its effect on the training.
 
 ## 4. Harm to training
 
@@ -245,7 +264,7 @@ The first kind concerns the update. If answers from one distribution are treated
 
 The second kind concerns the use of the model. The weights are optimised for the arithmetic of the training program, but they are later used with that of the generating program, both for the next answers and in the final service. One study calls this the parameters being optimal for one program but not for the other [Qi et al. 2025b (FP16), Section 2 Background, ‘Deployment Gap’], and notes that weights in the loss repair the first kind but not the second [Qi et al. 2025b (FP16), Section 2 Background, ‘Deployment Gap’]. The size of the second kind was not measured separately in the studies we read.
 
-Weights in the loss can correct the update. They do not change the fact that the model is trained with one arithmetic and used with another.
+**To remember.** Weights in the loss can correct the update. They do not change the fact that the model is trained with one arithmetic and used with another.
 
 ### A difference that grows before a collapse
 
@@ -259,7 +278,7 @@ As evidence of a cause it is weak, because three explanations fit the same curve
 
 Some observations support the second or third explanation. Microsoft compared its two programs on identical inputs at two checkpoints and found a larger difference at the later one [RL infrastructure at Microsoft AI, ¶174]. The programs and the inputs were the same, so the training of the weights alone had enlarged the difference. Another study reduced the learning rate from 10⁻⁶ to 10⁻⁷ [Zhang et al. 2026a (Beyond Precision), Section 3.1 Why LR Scheduler] and found that the difference remained small [Zhang et al. 2026a (Beyond Precision), Abstract]. The change of the learning rate acted on the difference, so the difference cannot be independent of the optimisation. The authors’ explanation, that the weights enter regions of high curvature, is stated as a hypothesis [Zhang et al. 2026a (Beyond Precision), Section 3.1 Why LR Scheduler]. Qi and colleagues likewise suspect an effect of the optimisation behind the extreme differences that they observed before a collapse, and call for further validation [Qi et al. 2025b (FP16), Section 4.2 Comparison with Existing Algorithmic Corrections, ‘Training Dynamics’].
 
-A difference that grows before a collapse is a warning sign. Its position in time does not show that it is the cause.
+**To remember.** A difference that grows before a collapse is a warning sign. Its position in time does not show that it is the cause.
 
 ### Experiments that remove the difference
 
@@ -282,7 +301,7 @@ The last two rows restrict the conclusion. Wang and colleagues removed the diffe
 
 With FP16 in both programs, the training arithmetic also becomes more precise, so these tests change more than the difference.
 
-In some recipes, removing only the difference prevented a collapse, which supports a causal role there. In other recipes it changed little. A general statement for large models is not yet possible.
+**To remember.** In some recipes, removing only the difference prevented a collapse, which supports a causal role there. In other recipes it changed little. A general statement for large models is not yet possible.
 
 ## 5. Corrections in the loss
 
@@ -304,17 +323,23 @@ Consider answers of three kinds, with assumed probabilities. The generating prog
 | exact, but at most 2                  |                                     2% |                        0.6 points |        −8 points |
 | answers with a weight above 2 omitted |                                     0% |                              none |       −10 points |
 
-The exact weights are right on average, but their scatter is ten times that of the unweighted estimate.Estimates of the share of the third kind \| Weights: 0.80 ÷ 0.90 = 0.89, 0.10 ÷ 0.09 = 1.11, 0.10 ÷ 0.01 = 10 \| Without weights: 0.01 \| Exact weights: 0.01 × 10 = 0.10, standard deviation √((0.01 × 10² − 0.10²) ÷ 1,000) = 0.031 \| Cap of 2: 0.01 × 2 = 0.02, standard deviation √((0.01 × 2² − 0.02²) ÷ 1,000) = 0.006 The estimate depends on about ten answers of kind C, each of which counts ten times. In a batch of 100 answers, kind C is absent with a probability of 37%, and the estimate is then zero.A batch of 100 answers \| No answer of the third kind: 0.99¹⁰⁰ = 37% The cap reduces the scatter to a fifth and leaves most of the error.
+The exact weights are right on average, but their scatter is ten times that of the unweighted estimate. The estimate depends on about ten answers of kind C, each of which counts ten times. In a batch of 100 answers, kind C is absent with a probability of 37%, and the estimate is then zero. The cap reduces the scatter to a fifth and leaves most of the error.
+
+> **Calculation.** Estimates of the share of the third kind: Weights: 0.80 ÷ 0.90 = 0.89, 0.10 ÷ 0.09 = 1.11, 0.10 ÷ 0.01 = 10; Without weights: 0.01; Exact weights: 0.01 × 10 = 0.10, standard deviation √((0.01 × 10² − 0.10²) ÷ 1,000) = 0.031; Cap of 2: 0.01 × 2 = 0.02, standard deviation √((0.01 × 2² − 0.02²) ÷ 1,000) = 0.006
+
+> **Calculation.** A batch of 100 answers: No answer of the third kind: 0.99¹⁰⁰ = 37%
 
 This example is extreme on purpose. Most tokens in real runs have ratios near 1, and a cap of 2 does not affect them. The cap acts on the few tokens or answers with a large ratio, and it can only lower a weight, never raise one. What the training program considers much more probable than the generating program is therefore always counted too little.
 
 A cap that introduces a bias can still be the better choice. The total error of an estimate contains both parts, and with small batches the scatter can dominate.
 
-A cap on importance weights exchanges scatter for a lasting error. More answers reduce the scatter only.
+**To remember.** A cap on importance weights exchanges scatter for a lasting error. More answers reduce the scatter only.
 
 ### Weights for tokens and for answers
 
-An answer has as many ratios as tokens, and its exact weight is their product. For an answer of three tokens with the assumed ratios 1.1, 0.9, and 1.2, it is 1.19.An answer of three tokens \| Weight of the answer: 1.1 × 0.9 × 1.2 = 1.19 §2 showed that such products become extreme over thousands of tokens. Three groups of methods avoid the product or its extremes.
+An answer has as many ratios as tokens, and its exact weight is their product. For an answer of three tokens with the assumed ratios 1.1, 0.9, and 1.2, it is 1.19. §2 showed that such products become extreme over thousands of tokens. Three groups of methods avoid the product or its extremes.
+
+> **Calculation.** An answer of three tokens: Weight of the answer: 1.1 × 0.9 × 1.2 = 1.19
 
 | Method                                                           | Effect on the update                                           | What it corrects                                                                                  | What it leaves                                                              |
 |:-----------------------------------------------------------------|:---------------------------------------------------------------|:--------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------|
@@ -330,7 +355,7 @@ DeepSeek-V3.2 uses a mask for whole answers. It omits an answer only if its adva
 
 A fourth method, *score centring*, addresses a different consequence. Suppose that every answer received the same positive reward, and that no average was subtracted from it. The model should then not change. In the example of §1, however, “84” is drawn too seldom, so the training program lowers its score. Subtracting the average of the group (see Lecture 6.3) removes the push if all rewards are equal. If they differ, capped token weights generally still bias the update for longer answers. Score centring calculates the average push at each position and subtracts it. In three short runs with a model of 0.6 billion parameters, it sufficed against rounding to 8 bits. Against lag it ended at 12% accuracy, and at 32% together with importance weights [Li et al. 2026l, Section 4.1 Source dependence of the corrections].
 
-A token weight corrects one draw and scatters little. An answer weight corrects the whole answer and scatters widely. A mask alone corrects nothing and limits the damage.
+**To remember.** A token weight corrects one draw and scatters little. An answer weight corrects the whole answer and scatters widely. A mask alone corrects nothing and limits the damage.
 
 The corrections as formulas
 
@@ -353,17 +378,19 @@ The original texts on TIS and MIS were not available to us. The formulas follow 
 
 The exact answer weight is unbiased only for the plain policy gradient. If the loss also contains a clip, the clip introduces a bias of its own.
 
-The methods differ in the unit that receives a weight, token or answer, and in what happens above the limit, cap or omission.
+**To remember.** The methods differ in the unit that receives a weight, token or answer, and in what happens above the limit, cap or omission.
 
 Score centring: a constant reward should not push the model
 
-If every answer receives the same reward $c$ and no average is subtracted, the average push on the score of “84” is the reward times the difference between the probability with which “84” was drawn and its probability in the training program. This is −0.014 $c$ and not 0.Push on the score of “84” for the same reward c \| c × (0.5565 − 0.5707) = -0.014 c \| With the ratios as weights: c × (0.5565 × 1.0256 − 0.5707) = 0 Exact weights remove this push. A cap or a mask restores a part of it.
+If every answer receives the same reward $c$ and no average is subtracted, the average push on the score of “84” is the reward times the difference between the probability with which “84” was drawn and its probability in the training program. This is −0.014 $c$ and not 0. Exact weights remove this push. A cap or a mask restores a part of it.
+
+> **Calculation.** Push on the score of “84” for the same reward c: c × (0.5565 − 0.5707) = -0.014 c; With the ratios as weights: c × (0.5565 × 1.0256 − 0.5707) = 0
 
 To calculate the push at each position, the probabilities of all candidates in the generating program must be recorded, and not only that of the drawn token. Han and Hu show that with capped weights a constant added to the reward changes the update [Han and Hu 2026, Abstract], and that subtracting the group mean, which cancels the constant, generally still leaves a bias for capped token weights if the rewards differ [Han and Hu 2026, Abstract]. INTELLECT-4 applied centring together with a mask. In its developers’ test the difference grew without limit under the mask alone, and stayed bounded with centring [Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘IcePop with exact score centering’]. The report does not state the size of the model in this test. A preprint with models of 0.6 and 1.7 billion parameters reports that the numerical part stays roughly constant and that centring removes most of its bias [Li et al. 2026l, Abstract]. Its runs lasted 40 steps, and longer runs show growth (§4).
 
 Centring does not correct the choice of earlier tokens or the reward itself.
 
-With capped weights even an equal reward for all answers pushes the model in some direction if no average is subtracted. If the rewards differ, capped token weights generally leave a bias even after this subtraction. Score centring removes both, but not the error of the cap itself.
+**To remember.** With capped weights even an equal reward for all answers pushes the model in some direction if no average is subtracted. If the rewards differ, capped token weights generally leave a bias even after this subtraction. Score centring removes both, but not the error of the cap itself.
 
 ### Published comparisons
 
@@ -377,7 +404,7 @@ Zhu and colleagues found with the same model that capped token weights delayed t
 
 This last post does not state whether these weights were capped or applied to tokens. The settings of all these studies differ in model, data, length, and learning rate, and each result rests on few runs, so we do not derive an order of rank.
 
-Of the six cases described here, capped token weights only delayed the collapse in three and prevented it in two. In the sixth case, weights of an unstated kind prevented it. The studies do not show which conditions decide this.
+**To remember.** Of the six cases described here, capped token weights only delayed the collapse in three and prevented it in two. In the sixth case, weights of an unstated kind prevented it. The studies do not show which conditions decide this.
 
 ## 6. Removing the difference
 
@@ -391,11 +418,13 @@ The generating program records which experts it chose for each token, and the tr
 
 On Qwen3-30B-A3B, replay reduced the mean difference from 1.535 × 10⁻³ to 7.5 × 10⁻⁴ [Ma et al. 2025a (R3), Section 4.3 Empirical Analysis of R3 on Training-Inference Discrepancies]. This is close to the value of 6.4 × 10⁻⁴ for the smaller model without experts. In the authors’ test with one update for each batch, three runs without replay collapsed [Ma et al. 2025a (R3), Section 5.2 Experimental Results], whereas those with replay did not. A fourth run without replay, with capped token weights, remained stable.
 
-In the authors’ measurement, the time for each token increased by 3.45%.Time for each token with replay \| 42,321 ÷ 40,910 = 1.0345 DeepSeek uses the method since its version V3-0324 and considers it crucial for stability [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Keep Routing’], and INTELLECT-4 reports that it reduced the difference by 60% [Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘Router replay and high-staleness stability’].
+In the authors’ measurement, the time for each token increased by 3.45%. DeepSeek uses the method since its version V3-0324 and considers it crucial for stability [DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.1 Scaling GRPO, ‘Keep Routing’], and INTELLECT-4 reports that it reduced the difference by 60% [Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘Router replay and high-staleness stability’].
+
+> **Calculation.** Time for each token with replay: 42,321 ÷ 40,910 = 1.0345
 
 Zhu and colleagues found it slower than capped token weights [Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short], which added 15 to 21% to the time of a step in their system. Replay leaves all other causes in place. In the same study it was combined with three corrections in the loss. The combination avoided the collapse, but 27 to 56% of the difference remained [Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short]. In addition, replay is appropriate only for nearly equal weights. After several updates, the current model may prefer other experts than those in the record.
 
-Replay ensures that both programs use the same experts. It does not align their arithmetic, and it becomes questionable when the weights have changed.
+**To remember.** Replay ensures that both programs use the same experts. It does not align their arithmetic, and it becomes questionable when the weights have changed.
 
 When replay itself does harm
 
@@ -403,7 +432,7 @@ Jin and colleagues point out that an expert which the current model would choose
 
 The report on openPangu-2.0 describes harm from another cause. In deep layers and long answers, the internal values of the two programs drifted apart [Huawei 2026 (openPangu-2.0), Section 4.4.1 Current Practices]. A full replay then distorted the output strongly [Huawei 2026 (openPangu-2.0), Section 4.4.1 Current Practices], and its authors replay the choices of a token only if the recorded and the recomputed ones overlap sufficiently.
 
-The larger the lag or the numerical drift, the less suitable is a record of the choices. The published comparisons cover one model and few runs.
+**To remember.** The larger the lag or the numerical drift, the less suitable is a record of the choices. The published comparisons cover one model and few runs.
 
 ### The same number format in both programs
 
@@ -411,7 +440,7 @@ Two different strategies are available. The first uses a finer format in both pr
 
 The second strategy accepts a coarse format and uses it in both programs. The training program computes its forward pass with the same rounded weights as the generating program, and keeps finer master weights for the update. With 8-bit answers and 16-bit training, a run on Qwen3-8B-Base with answers of up to 16,000 tokens collapsed after 20 steps [Xi et al. 2026 (Jet-RL), Section 3.3 BF16-Train-FP8-Rollout without Calibration is Unstable]. With 8 bits in both programs, it converged [Xi et al. 2026 (Jet-RL), Section 5.2 Accuracy Evaluation], 2.7 points below 16-bit training. With the same base model and capped token weights, however, verl reports that the mixed formats matched 16-bit training [verl FP8 documentation, Experiments and Outcomes, ‘Qwen3-8B-Base Dense Model’].
 
-A shared coarse format can be better than two different ones, because equal rounding cancels in the ratio. A finer format in both programs reduces the difference but does not remove it.
+**To remember.** A shared coarse format can be better than two different ones, because equal rounding cancels in the ratio. A finer format in both programs reduces the difference but does not remove it.
 
 Speed and precision of 8-bit answers
 
@@ -419,7 +448,7 @@ The attraction of 8-bit formats is the speed of generation. Published gains depe
 
 Some parts are usually excluded from the rounding. In verl these are the routers, the output layer, and the embeddings [verl FP8 documentation, Usage], because errors in them have a large effect on the result.
 
-Coarser formats accelerate the generation, and the routers and the output layer commonly retain a finer format.
+**To remember.** Coarser formats accelerate the generation, and the routers and the output layer commonly retain a finer format.
 
 ### Bit-identical programs
 
@@ -427,7 +456,9 @@ The strictest method lets both programs compute every number identically. This r
 
 In our example both programs would round to 12.25, 11.50, and 11.125, and both would assign “84” a probability of 55.6%. Agreement does not mean that the numbers are more accurate. Both programs now contain the same rounding error, and the model is trained with exactly the arithmetic that will be used later.
 
-The published costs range widely. All of them come from the developers. For Miles we converted tokens per second into time.Duration of a step \| 1 ÷ 0.93 = 1.08 and 1 ÷ 0.90 = 1.11
+The published costs range widely. All of them come from the developers. For Miles we converted tokens per second into time.
+
+> **Calculation.** Duration of a step: 1 ÷ 0.93 = 1.08 and 1 ÷ 0.90 = 1.11
 
 | System and setting                                      | Cost relative to ordinary programs                                                                                                                                                                                 |
 |:--------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -446,7 +477,7 @@ Identical programs do not remove lag, so corrections in the loss remain useful i
 
 A second benefit concerns the search for faults. Wang and colleagues, who found no clear gain in accuracy, recommend identical programs as a tool for finding faults [Wang 2026, GDN mismatch blog, 5. Conclusion: a debugging tool, not a production default]. If the difference is exactly zero and the run still fails, the cause lies in the data or in the algorithm.
 
-Bit-identical programs remove the whole numerical part, but neither lag nor errors in the method. Their cost depends mainly on whether the fast kernels and the parallel layout can be retained.
+**To remember.** Bit-identical programs remove the whole numerical part, but neither lag nor errors in the method. Their cost depends mainly on whether the fast kernels and the parallel layout can be retained.
 
 How identical bits are obtained
 
@@ -459,7 +490,7 @@ Different generations of accelerators are a separate problem. IsoExec reproduced
 
 A bit-identical forward pass does not prove that the gradients are right. The backward pass needs its own test.
 
-Identical bits require the same kernels, or rules that fix every sum. Between generations of accelerators this can be expensive.
+**To remember.** Identical bits require the same kernels, or rules that fix every sum. Between generations of accelerators this can be expensive.
 
 ## 7. Choosing a remedy
 
@@ -496,7 +527,7 @@ If a curve rises, the answers of this moment should be replayed at equal weights
 
 **The large example.** For Qwen3-30B-A3B with answers of about 8,000 tokens, the product of mean difference and length is about 12, so weights for whole answers are out of the question. This limit does not apply to token weights. Replay halves the product and is the first measure. If the training is asynchronous, capped token weights are added for the lag. If collapses still occur, a comparison with identical programs would show whether the numerical part is responsible.
 
-Our recommendation is to measure first, at equal weights. Then remove the large and simple causes, and correct in the loss what remains.
+**To remember.** Our recommendation is to measure first, at equal weights. Then remove the large and simple causes, and correct in the loss what remains.
 
 ## 8. Summary
 
@@ -509,7 +540,7 @@ Our recommendation is to measure first, at equal weights. Then remove the large 
 - **Corrections in the loss.** Exact weights are right on average and scatter widely. A cap reduces the scatter and leaves a lasting error. Token weights ignore the rest of the answer. Alone, such weights prevented a collapse in some studies and only delayed it in others.
 - **Removing the difference.** Replay aligns the experts, a shared format aligns the rounding, and identical programs align everything except lag.
 
-Two numbers summarise the state of a system. The ratio at equal weights should be close to 1. The mean difference multiplied by the length of an answer should be well below 1 if weights for whole answers are to be used.
+**To remember.** Two numbers summarise the state of a system. The ratio at equal weights should be close to 1. The mean difference multiplied by the length of an answer should be well below 1 if weights for whole answers are to be used.
 
 ## 9. Open questions
 
@@ -562,7 +593,7 @@ Answers
 - **Own systems.** The results on identical programs, replay, and FP16 come from their developers. The contrary results of Wang et al. come from a group that had built the method itself.
 - **Our own numbers.** The scores of the small example and the probabilities of the three kinds of answers are assumed. The model of independent, normally distributed deviations is ours and simplifies strongly.
 
-The mechanisms of §1 and §5 and the systematic part of §2 follow from the arithmetic. The size of the random part rests on our model. How much these effects matter in a particular large run has to be measured there.
+**To remember.** The mechanisms of §1 and §5 and the systematic part of §2 follow from the arithmetic. The size of the random part rests on our model. How much these effects matter in a particular large run has to be measured there.
 
 The main results and their settings
 

@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/cardio-modelling/posts/cm10-verification-image-to-model/ · Version 0.17 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Zhu et al. 2026, Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture asks what has to be shown before a number calculated from an image may support a decision. It follows one made-up narrowed coronary artery from the pixels to the pressure ratio, tests the program and the mesh, compares with measurements, and adds up the errors. It closes the series with a table that leads from the image to the decision. Choose a depth at the top of the page: Intuition (a short summary of each section), Mechanism (the default, with formulas and worked numbers), or Research (the same text as Mechanism). Closed boxes hold further details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. It helps to have read Lecture 5 (§3) on narrowings, Lecture 10 (§6) on meshes, and Lecture 11 (§2) on the kinds of error. Medical knowledge is not needed. Nothing in the lecture is medical advice.*
+Text in square brackets, such as [Zhu et al. 2026, Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture asks what has to be shown before a number calculated from an image may support a decision. It follows one made-up narrowed coronary artery from the pixels to the pressure ratio, tests the program and the mesh, compares with measurements, and adds up the errors. It closes the series with a table that leads from the image to the decision. It helps to have read Lecture 5 (§3) on narrowings, Lecture 10 (§6) on meshes, and Lecture 11 (§2) on the kinds of error. Medical knowledge is not needed. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ The earlier lectures treated these parts one by one. This last one puts them tog
 
 **Outline.** §1 separates three words that are often mixed up: verification, validation, and calibration. §2 leads from the image to the pressure ratio and calculates by hand what a third of a pixel does to it. §3 tests the program, and §4 tests the mesh. §5 compares calculated with measured values and reads one published comparison closely. §6 adds up the errors of the example. §7 asks how much evidence a decision needs, and closes the series with a table that leads from the image to the decision.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A calculated number is no better than the step whose error changes it most. Ask for the evidence of every step, and do not let strong evidence for one stand in for another.
+**To remember.** A calculated number is no better than the step whose error changes it most. Ask for the evidence of every step, and do not let strong evidence for one stand in for another.
 
 ## Background
 
@@ -31,7 +30,7 @@ The example needs only a few facts from medicine and statistics. The physics of 
 
 **Right and wrong classes.** If the wire says “significant” for a group of arteries, the *sensitivity* is the share of them that the model recognises. The *specificity* is the share recognised among the others. This sensitivity has nothing to do with that of Lecture 11, the influence of an input on a result. The *accuracy* is the share of all arteries for which model and wire agree on the class. M8 (S2) treats these measures in full.
 
-A ratio compares two pressures at the highest flow. A model that calculates it needs a shape, which the image gives with an error, and a resistance, which the image does not show and which has to be estimated.
+**To remember.** A ratio compares two pressures at the highest flow. A model that calculates it needs a shape, which the image gives with an error, and a resistance, which the image does not show and which has to be estimated.
 
 ## 1. Verification, validation, and calibration
 
@@ -60,7 +59,7 @@ Four activities that all end in the words “good agreement”.
 
 Two programs can agree and both be wrong about the patient. An early review describes a simplified flow program that agrees with a more complete one. The simplification is then justified. To speak of validation would go too far, because no experiment was involved [Roache 1997, Inadequate Error Taxonomies]. The same holds for a neural network that imitates a solver. Agreement with the solver shows that the copy is good, and nothing about the artery.
 
-When a paper reports good agreement, ask two things. Is the other side a measurement? Was this measurement used to set the model? Only “yes” and “no”, in this order, make a validation.
+**To remember.** When a paper reports good agreement, ask two things. Is the other side a measurement? Was this measurement used to set the model? Only “yes” and “no”, in this order, make a validation.
 
 Origin and loose use of the words
 
@@ -70,7 +69,7 @@ In machine learning a *validation set* serves to choose between versions of a mo
 
 A recent study of narrowed vessels says that its model was validated against two independent sources [Gamilov et al. 2026, Validation of the synthetic database]. One of them is another numerical model of symmetric narrowings, from which its pressure drop differs by 2.17% on average [Gamilov et al. 2026, Validation of the synthetic database]. Only the other one, an experiment, is a validation in the sense used here (Gamilov et al. 2026).
 
-Read what was compared, and not which word was used.
+**To remember.** Read what was compared, and not which word was used.
 
 ## 2. From the image to the pressure ratio
 
@@ -92,15 +91,27 @@ $$
 p_a = (a + R)\,Q + b\,Q^2 .
 $$
 
-**With the true diameter.** The resistance follows from the assumed flow of the open artery and is 23.6 mmHg·s/mL.Resistance behind the artery \| Area of the open artery: π × (3 mm)² ÷ 4 = 7.07 mm² \| Flow without the narrowing: 7.07 mm² × 0.6 m/s = 4.24 mL/s \| 100 mmHg ÷ 4.24 mL/s = 23.58 mmHg·s/mL, about 23.6 For a throat of 1.5 mm, $b$ = 0.72 mmHg·s²/mL².Loss of the jet for a flow of 1 mL/s \| Speeds: 1 mL/s ÷ 1.77 mm² = 0.5659 m/s in the throat, and 1 ÷ 7.07 = 0.1415 m/s in the open artery \| ½ × 1,060 × (0.5659 − 0.1415)² = 95.5 Pa = 0.72 mmHg The friction follows from the formula for a long tube (see Lecture 5 §3), applied to thin slices. It gives 0.88 mmHg·s/mL for the narrowing and 0.26 for the 20 mm of open vessel behind it, together $a$ = 1.15 mmHg·s/mL after rounding. The equation then gives a flow of 3.7 mL/s and a ratio of 0.86.Ratio for a throat of 1.50 mm \| (1.146 + 23.579) Q + 0.716 Q² = 100 \| Q = (−24.725 + √(24.725² + 4 × 0.716 × 100)) ÷ (2 × 0.716) = 3.657 mL/s \| Behind the narrowing: 23.579 × 3.657 = 86.2 mmHg, and ÷ 100 mmHg = 0.86
+**With the true diameter.** The resistance follows from the assumed flow of the open artery and is 23.6 mmHg·s/mL. For a throat of 1.5 mm, $b$ = 0.72 mmHg·s²/mL². The friction follows from the formula for a long tube (see Lecture 5 §3), applied to thin slices. It gives 0.88 mmHg·s/mL for the narrowing and 0.26 for the 20 mm of open vessel behind it, together $a$ = 1.15 mmHg·s/mL after rounding. The equation then gives a flow of 3.7 mL/s and a ratio of 0.86.
 
-**With an outline that is too narrow.** A pixel of our image is 0.4 mm wide. A third of it is 0.13 mm. The throat now measures 1.37 mm.A throat narrower by a third of a pixel \| 0.4 mm ÷ 3 = 0.13 mm, and 1.50 − 0.13 = 1.37 mm \| Area: π × (1.37 mm)² ÷ 4 = 1.47 mm², against 1.77 mm² This is 9% less, but the jet takes 1.6 times as much pressure at the same flow, and the friction 1.24 times as much.Growth of the two numbers \| Jet: 1.160 ÷ 0.716 = 1.6 \| Friction: 1.422 ÷ 1.146 = 1.24 The flow falls to 3.4 mL/s and the ratio to 0.81.Ratio for a throat of 1.37 mm \| (1.422 + 23.579) Q + 1.160 Q² = 100 \| Q = (−25.001 + √(25.001² + 4 × 1.160 × 100)) ÷ (2 × 1.160) = 3.448 mL/s \| Behind the narrowing: 23.579 × 3.448 = 81.3 mmHg, and ÷ 100 mmHg = 0.81
+> **Calculation.** Resistance behind the artery: Area of the open artery: π × (3 mm)² ÷ 4 = 7.07 mm²; Flow without the narrowing: 7.07 mm² × 0.6 m/s = 4.24 mL/s; 100 mmHg ÷ 4.24 mL/s = 23.58 mmHg·s/mL, about 23.6
+
+> **Calculation.** Loss of the jet for a flow of 1 mL/s: Speeds: 1 mL/s ÷ 1.77 mm² = 0.5659 m/s in the throat, and 1 ÷ 7.07 = 0.1415 m/s in the open artery; ½ × 1,060 × (0.5659 − 0.1415)² = 95.5 Pa = 0.72 mmHg
+
+> **Calculation.** Ratio for a throat of 1.50 mm: (1.146 + 23.579) Q + 0.716 Q² = 100; Q = (−24.725 + √(24.725² + 4 × 0.716 × 100)) ÷ (2 × 0.716) = 3.657 mL/s; Behind the narrowing: 23.579 × 3.657 = 86.2 mmHg, and ÷ 100 mmHg = 0.86
+
+**With an outline that is too narrow.** A pixel of our image is 0.4 mm wide. A third of it is 0.13 mm. The throat now measures 1.37 mm. This is 9% less, but the jet takes 1.6 times as much pressure at the same flow, and the friction 1.24 times as much. The flow falls to 3.4 mL/s and the ratio to 0.81.
+
+> **Calculation.** A throat narrower by a third of a pixel: 0.4 mm ÷ 3 = 0.13 mm, and 1.50 − 0.13 = 1.37 mm; Area: π × (1.37 mm)² ÷ 4 = 1.47 mm², against 1.77 mm²
+
+> **Calculation.** Growth of the two numbers: Jet: 1.160 ÷ 0.716 = 1.6; Friction: 1.422 ÷ 1.146 = 1.24
+
+> **Calculation.** Ratio for a throat of 1.37 mm: (1.422 + 23.579) Q + 1.160 Q² = 100; Q = (−25.001 + √(25.001² + 4 × 1.160 × 100)) ÷ (2 × 1.160) = 3.448 mL/s; Behind the narrowing: 23.579 × 3.448 = 81.3 mmHg, and ÷ 100 mmHg = 0.81
 
 A third of a pixel therefore costs 0.05 in the ratio. The effect is large because the area of the throat enters the loss of the jet squared, so the diameter enters roughly with its fourth power. It would be larger still if the flow could not react. The narrower throat lets less blood through, and less blood loses less pressure.
 
 The formula assumes a sudden widening. For the rest of the lecture we use a small solver of our own, which follows the flow through the smooth narrowing. It assumes steady flow, a rigid wall, a round vessel, and constant viscosity, and it reads the pressure 20 mm behind the narrowing. It gives 0.85 in place of 0.86, and with the narrower throat 0.79 in place of 0.81. The change is about the same. The class is not: with the solver the artery crosses the limit of 0.80, with the formula it stops just above it.
 
-Before you trust a calculated class, repeat the calculation with an outline that is a third of a pixel narrower and a third of a pixel wider. If the class changes, report the value as undecided. If it does not, repeat the test with a lower and a higher resistance before you call the value decided.
+**To remember.** Before you trust a calculated class, repeat the calculation with an outline that is a third of a pixel narrower and a third of a pixel wider. If the class changes, report the value as undecided. If it does not, repeat the test with a lower and a higher resistance before you call the value decided.
 
 ### Pixels, blur, and the rule for the edge
 
@@ -117,19 +128,23 @@ Two different errors appear in this image.
 
 These numbers belong to our image. Outlining by hand needs a good deal of experience [Textbook on modelling the cardiovascular system (preview), Section 2.1.3 Image segmentation], and the same person does not repeat it exactly. In one study a single user outlined the lung arteries of one healthy volunteer [1D vascular networks from segmented images, Image Analysis] five times with the same settings [1D vascular networks from segmented images, 3D Rendering]. The image was coarser than those of the heart, with voxels 5 mm long in one direction [1D vascular networks from segmented images, 3D Rendering]. The systolic pressures that a model in one dimension calculated from the five versions, with the same flow at the entrance, lay more than 15 mmHg apart [1D vascular networks from segmented images, Network Pruning]. Most of this came from the number of small branches that were drawn. With the same number in all versions, about 5 mmHg [1D vascular networks from segmented images, Network Pruning] were left.
 
-Repeat the outline, and vary the rule as well. Repeating shows the scatter. Another rule shows how much the result depends on the rule. The bias shows only against something better known: an object of known size, imaged in the same way, or a finer method in the same artery.
+**To remember.** Repeat the outline, and vary the rule as well. Repeating shows the scatter. Another rule shows how much the result depends on the rule. The bias shows only against something better known: an object of known size, imaged in the same way, or a finer method in the same artery.
 
 How large the error of a real CT scan is
 
 This box compares CT with ultrasound from inside the vessel: first in living patients, then outside the body, and last in a summary of many studies. We know the last two only from their abstracts.
 
-Sixty patients [Noll et al. 2013, Material and methods] were examined with both methods. All had a narrowing with calcium whose importance was unclear [Noll et al. 2013, Material and methods], so they are harder cases than the average patient. In 252 cross-sections [Noll et al. 2013, Results], the smallest diameter was 2.3 mm on average by CT and 2.6 mm by ultrasound [Noll et al. 2013, Results]. The authors also divided the values of each quantity into thirds. In the third with the smallest areas, with a mean of 3.7 mm², the average area did not differ significantly, although the smallest diameter was too small by CT in every third [Noll et al. 2013, Results]. The largest diameter was too large in the third with its lowest values [Noll et al. 2013, Results], and CT showed the two rounder thirds of the channels as more oval than ultrasound did. In wider vessels the area itself was too small by CT [Noll et al. 2013, Discussion]. The single areas did differ, with a scatter of more than 70% of the area [Noll et al. 2013, Discussion]. The study does not say how this number is defined. Its plots show two standard deviations to each side. If the 70% are meant in this way, the SD of the area is about 35%, and that of the diameter about 17%. If they are the whole distance from two SDs below to two SDs above the mean, the diameter still has an SD of about 9%.From the scatter of the area to that of the diameter \| The area grows with the square of the diameter, so a small error of the diameter is half as large in per cent \| 70% to each side as two SD: 35% of the area, 17.5% of the diameter, 0.26 mm of 1.5 mm \| 70% as the full width of four SD: 17.5% of the area, 8.8% of the diameter, 0.13 mm of 1.5 mm If they are the distance between the two most extreme of about 84 values, it is about 7%, or 0.11 mm. We carry these percentages over from channels that are 2.2 mm wide on average to one of 1.5 mm, which is an assumption. The error of the ultrasound is contained in these numbers, and the patients were enrolled from 2009 to 2011, so newer scanners may do better.
+Sixty patients [Noll et al. 2013, Material and methods] were examined with both methods. All had a narrowing with calcium whose importance was unclear [Noll et al. 2013, Material and methods], so they are harder cases than the average patient. In 252 cross-sections [Noll et al. 2013, Results], the smallest diameter was 2.3 mm on average by CT and 2.6 mm by ultrasound [Noll et al. 2013, Results]. The authors also divided the values of each quantity into thirds. In the third with the smallest areas, with a mean of 3.7 mm², the average area did not differ significantly, although the smallest diameter was too small by CT in every third [Noll et al. 2013, Results]. The largest diameter was too large in the third with its lowest values [Noll et al. 2013, Results], and CT showed the two rounder thirds of the channels as more oval than ultrasound did. In wider vessels the area itself was too small by CT [Noll et al. 2013, Discussion]. The single areas did differ, with a scatter of more than 70% of the area [Noll et al. 2013, Discussion]. The study does not say how this number is defined. Its plots show two standard deviations to each side. If the 70% are meant in this way, the SD of the area is about 35%, and that of the diameter about 17%. If they are the whole distance from two SDs below to two SDs above the mean, the diameter still has an SD of about 9%. If they are the distance between the two most extreme of about 84 values, it is about 7%, or 0.11 mm. We carry these percentages over from channels that are 2.2 mm wide on average to one of 1.5 mm, which is an assumption. The error of the ultrasound is contained in these numbers, and the patients were enrolled from 2009 to 2011, so newer scanners may do better.
 
-Nine human coronary arteries were scanned after death and compared with ultrasound from inside the vessel, in 284 cross-sections [Stolzmann et al. 2012 (abstract), ¶4]. By ultrasound, plaque filled 63.7% of the vessel area on average. CT overestimated this share by 10 ± 10% [Stolzmann et al. 2012 (abstract), ¶4]. If the surplus of plaque comes entirely from the open channel, the channel appears 9 or 15% too narrow, depending on how the 10% are meant. For a throat of 1.5 mm this would be 0.14 or 0.22 mm.What 10% more plaque would mean for the diameter \| Open share of the vessel by ultrasound: 100 − 63.7 = 36.3% \| Read as ten points more plaque: 26.3%, and √(26.3 ÷ 36.3) = 0.85 \| Read as a tenth more plaque: 100 − 70.1 = 29.9%, and √(29.9 ÷ 36.3) = 0.91 \| At 1.5 mm: 0.22 or 0.14 mm too narrow The assumption is ours, and hearts that beat were not part of the study. The surplus was larger with small or one-sided plaques and with calcium [Stolzmann et al. 2012 (abstract), ¶4].
+> **Calculation.** From the scatter of the area to that of the diameter: The area grows with the square of the diameter, so a small error of the diameter is half as large in per cent; 70% to each side as two SD: 35% of the area, 17.5% of the diameter, 0.26 mm of 1.5 mm; 70% as the full width of four SD: 17.5% of the area, 8.8% of the diameter, 0.13 mm of 1.5 mm
+
+Nine human coronary arteries were scanned after death and compared with ultrasound from inside the vessel, in 284 cross-sections [Stolzmann et al. 2012 (abstract), ¶4]. By ultrasound, plaque filled 63.7% of the vessel area on average. CT overestimated this share by 10 ± 10% [Stolzmann et al. 2012 (abstract), ¶4]. If the surplus of plaque comes entirely from the open channel, the channel appears 9 or 15% too narrow, depending on how the 10% are meant. For a throat of 1.5 mm this would be 0.14 or 0.22 mm. The assumption is ours, and hearts that beat were not part of the study. The surplus was larger with small or one-sided plaques and with calcium [Stolzmann et al. 2012 (abstract), ¶4].
+
+> **Calculation.** What 10% more plaque would mean for the diameter: Open share of the vessel by ultrasound: 100 − 63.7 = 36.3%; Read as ten points more plaque: 26.3%, and √(26.3 ÷ 36.3) = 0.85; Read as a tenth more plaque: 100 − 70.1 = 29.9%, and √(29.9 ÷ 36.3) = 0.91; At 1.5 mm: 0.22 or 0.14 mm too narrow
 
 A summary of 42 studies with 1,360 patients found no significant difference between CT and ultrasound in the area of the channel [Fischer et al. 2013 (abstract), ¶4]. This is a statement about the average. An average of zero is compatible with an error of a third of a pixel in every single artery, half of them in each direction.
 
-For a decision on one artery, ask for the scatter of the single measurements. “No significant difference on average” does not contain it. In the narrow arteries of the first study, no significant difference was found in the average area, and the single values scattered widely.
+**To remember.** For a decision on one artery, ask for the scatter of the single measurements. “No significant difference on average” does not contain it. In the narrow arteries of the first study, no significant difference was found in the average area, and the single values scattered widely.
 
 ### The resistance that no image shows
 
@@ -137,7 +152,9 @@ At the place where the image ends, the model needs a resistance. To measure it, 
 
 In our artery, a resistance 20% lower than assumed lets more blood through the narrowing, and the ratio falls from 0.85 to just below 0.80. With a resistance 25% higher it is 0.89. The shape is the same in all three cases.
 
-How much does this resistance differ between people? The lecture hc4 of the series on physics-informed learning (§1) reports a measurement in 108 patients of one hospital who had no narrowing above 50% in the artery examined. The middle half of them lay between 19% below and 20% above the median. If the values follow a bell curve on a logarithmic scale, this is an SD of about 29%.Standard deviation that belongs to the measured range \| Middle half of the patients: 302 to 444 Wood units \| On a logarithmic scale: ln(444 ÷ 302) = 0.39 \| The middle half of a bell curve is 1.35 standard deviations wide: 0.39 ÷ 1.35 = 0.29, about 29% The median, 22.3 mmHg·s/mL, is close to our assumed 23.6. The measured spread is thus larger than the 20% that we assume in §6. It is, however, the spread between people, and not the error of a program that knows something about the patient. It also contains the error of the measurement.
+How much does this resistance differ between people? The lecture hc4 of the series on physics-informed learning (§1) reports a measurement in 108 patients of one hospital who had no narrowing above 50% in the artery examined. The middle half of them lay between 19% below and 20% above the median. If the values follow a bell curve on a logarithmic scale, this is an SD of about 29%. The median, 22.3 mmHg·s/mL, is close to our assumed 23.6. The measured spread is thus larger than the 20% that we assume in §6. It is, however, the spread between people, and not the error of a program that knows something about the patient. It also contains the error of the measurement.
+
+> **Calculation.** Standard deviation that belongs to the measured range: Middle half of the patients: 302 to 444 Wood units; On a logarithmic scale: ln(444 ÷ 302) = 0.39; The middle half of a bell curve is 1.35 standard deviations wide: 0.39 ÷ 1.35 = 0.29, about 29%
 
 How much of the spread an estimate from vessel size and muscle mass removes is not settled. A second study told in hc4 (§1), with 654 patients, still found a wide spread for each gram of muscle, with the errors of the measurement in it. It is also a warning against our simple model: patients with a much higher resistance did not have a higher ratio, although their narrowings were equally severe on average and the calculation then predicts it. Pressure and flow were, however, not measured at the same time.
 
@@ -150,7 +167,7 @@ The form of the condition matters as much as its value. If a fixed flow is presc
 
 Pressure ratio of the example for two conditions behind the same artery (our solver).
 
-A calculated ratio is a statement about a shape and an assumed resistance. Ask for both, and ask how the second was obtained in this patient.
+**To remember.** A calculated ratio is a statement about a shape and an assumed resistance. Ask for both, and ask how the second was obtained in this patient.
 
 Where the pressure is read, and what the solver leaves out
 
@@ -158,7 +175,7 @@ This box lists two choices that also change the number. The first is the place. 
 
 The second is the set of equations. The solver takes the pressure as uniform in every cross-section, neglects friction in the direction of the flow, and marches from slice to slice. Where the blood near the wall flows backwards, it switches off the transport by this backward stream. Without this common device the march would break down. A bend, a side branch, a narrowing on one side, a beating heart, and an irregular jet are not included. We have therefore also solved the full steady equations for the same round shape. The loss is then 15.3 in place of 15.0 mmHg, and the ratio falls by 0.002.
 
-State the place where the pressure is read together with the ratio. In this example it matters more than the choice between the two solvers.
+**To remember.** State the place where the pressure is read together with the ratio. In this example it matters more than the choice between the two solvers.
 
 ## 3. Is the program right?
 
@@ -186,13 +203,13 @@ The second version is instructive. Its error shrinks steadily, and a plot of fal
 
 Passing both tests says that the program solves its equations, as far as the tests use them. Backward flow, for example, needs a test of its own (last box of this section). Whether these equations describe a coronary artery is a different question, and §5 takes it up.
 
-Ask of every test which terms of the equations it uses. A program for narrowed arteries that was tested only in a straight tube is untested where it matters. Compare the observed order with the designed one, not only the errors with each other.
+**To remember.** Ask of every test which terms of the equations it uses. A program for narrowed arteries that was tested only in a straight tube is untested where it matters. Compare the observed order with the designed one, not only the errors with each other.
 
 An invented answer for one line
 
 This box shows the method on the smallest possible example. The equation is $u' = -u$, and the invented answer is $u = \sin x$. Its derivative is $\cos x$ and not $-\sin x$, so it does not solve the equation. It does solve $u' = -u + s$ with the additional force $s = \cos x + \sin x$. A program for the first equation is run with this force, from the invented value at the start, and its result is compared with $\sin x$ at every point.
 
-The method works for any equation that can be written down, because the answer is chosen and the force follows.
+**To remember.** The method works for any equation that can be written down, because the answer is chosen and the force follows.
 
 Blood that flows backwards
 
@@ -200,7 +217,7 @@ This box tests the part of the solver that the invented field above never uses. 
 
 The program thus does what was intended. The intention itself changes the equations, and no finer mesh undoes this.
 
-A test of a program can confirm that a simplification is programmed as intended. The size of its effect has to be found by solving the problem without it.
+**To remember.** A test of a program can confirm that a simplification is programmed as intended. The size of its effect has to be found by solving the problem without it.
 
 ## 4. Is the mesh fine enough?
 
@@ -210,7 +227,9 @@ For a real artery no exact answer exists. The calculation is therefore repeated 
 
 ### Three meshes for our artery
 
-At a flow of 3.6 mL/s the pressure loss of our artery is 15.125, 15.057, and 15.042 mmHg with 20, 40, and 80 cells across the radius. Each change is about a fifth of the one before. If this continues, only 0.004 mmHg are missing on the finest mesh, or 0.03% with the usual safety factor.Error left on the finest mesh \| Changes: 15.125 − 15.057 = 0.068 mmHg, and 15.057 − 15.042 = 0.015 mmHg \| 0.068 ÷ 0.015 = 4.5, close to 2² = 4 for a second-order method. With unrounded values the ratio is 4.6, an order of 2.2 \| Left on the finest mesh: 0.015 ÷ (4.6 − 1) = 0.004 mmHg \| With the safety factor: 1.25 × 0.004 ÷ 15.04 = 0.03%
+At a flow of 3.6 mL/s the pressure loss of our artery is 15.125, 15.057, and 15.042 mmHg with 20, 40, and 80 cells across the radius. Each change is about a fifth of the one before. If this continues, only 0.004 mmHg are missing on the finest mesh, or 0.03% with the usual safety factor.
+
+> **Calculation.** Error left on the finest mesh: Changes: 15.125 − 15.057 = 0.068 mmHg, and 15.057 − 15.042 = 0.015 mmHg; 0.068 ÷ 0.015 = 4.5, close to 2² = 4 for a second-order method. With unrounded values the ratio is 4.6, an order of 2.2; Left on the finest mesh: 0.015 ÷ (4.6 − 1) = 0.004 mmHg; With the safety factor: 1.25 × 0.004 ÷ 15.04 = 0.03%
 
 The safety factor belongs to the grid convergence index, which turns the last change into an error band (M2, S6). The band rests on experience and is no guarantee. Here a much finer mesh confirms it. In the ratio, the step from 20 to 80 cells changes 0.0006. The position of the pixels in §2 changed 0.08. A finer mesh would be wasted effort.
 
@@ -224,7 +243,11 @@ $$
 \text{error left} = \frac{\text{last change}}{r^{\,p} - 1}.
 $$
 
-“Twice as many elements” sounds like a large step. In three dimensions it divides the spacing only by 1.26. After a last change of 1%, a second-order method then still has an error of 1.7%, and a first-order method one of 3.8%.Error left after a last change of 1% \| Twice as many elements in three dimensions: spacing smaller by 2^(1/3) = 1.26 \| Second-order method: 1% ÷ (1.26² − 1) = 1.7% \| First-order method: 1% ÷ (1.26 − 1) = 3.8% If the coarser of the two meshes is kept because the finer one “brought nothing new”, its error is larger by the change itself: 2.7 and 4.8%. If the spacing is really halved, the same 1% leaves 0.3 or 1%.The same change after halving the spacing \| Second-order method: 1% ÷ (2² − 1) = 0.3% \| First-order method: 1% ÷ (2 − 1) = 1% The better answer has a price: eight times as many elements and, with the time step reduced as well, about sixteen times the work (see Lecture 10 §6).
+“Twice as many elements” sounds like a large step. In three dimensions it divides the spacing only by 1.26. After a last change of 1%, a second-order method then still has an error of 1.7%, and a first-order method one of 3.8%. If the coarser of the two meshes is kept because the finer one “brought nothing new”, its error is larger by the change itself: 2.7 and 4.8%. If the spacing is really halved, the same 1% leaves 0.3 or 1%. The better answer has a price: eight times as many elements and, with the time step reduced as well, about sixteen times the work (see Lecture 10 §6).
+
+> **Calculation.** Error left after a last change of 1%: Twice as many elements in three dimensions: spacing smaller by 2^(1/3) = 1.26; Second-order method: 1% ÷ (1.26² − 1) = 1.7%; First-order method: 1% ÷ (1.26 − 1) = 3.8%
+
+> **Calculation.** The same change after halving the spacing: Second-order method: 1% ÷ (2² − 1) = 0.3%; First-order method: 1% ÷ (2 − 1) = 1%
 
 | Last change of 1% after | Second-order method | First-order method |
 |:------------------------|:--------------------|:-------------------|
@@ -235,7 +258,7 @@ Error left on the finer mesh (ours). The formula assumes that the error already 
 
 A published study shows the usual practice. The number of elements was doubled until the pressure changed by less than 1% [Gamilov et al. 2026, Synthetic database of pressure drops across stenoses]. This was done in a vessel without a narrowing [Gamilov et al. 2026, Synthetic database of pressure drops across stenoses], and for the narrowest vessels only some cases were checked [Gamilov et al. 2026, Synthetic database of pressure drops across stenoses]. In the narrowing, the mesh was made denser in the same proportion as the radius became smaller, and the authors state an accuracy of 1% [Gamilov et al. 2026, Synthetic database of pressure drops across stenoses] after this check. The text does not give the order that was observed, nor how the 1% follow from the changes. If they are the last change after a doubling of the elements, the error left could be 2 to 4% by our formula.
 
-Report the change together with the factor by which the spacing shrank, and convert it into the error left. This needs the observed order, which takes at least three meshes. With two, the order is only assumed. Do the study in the narrowest case, for the quantity that you report.
+**To remember.** Report the change together with the factor by which the spacing shrank, and convert it into the error left. This needs the observed order, which takes at least three meshes. With two, the order is only assumed. Do the study in the narrowest case, for the quantity that you report.
 
 ### A wrong program with a tiny mesh error
 
@@ -245,7 +268,7 @@ The three meshes measure how far the program is from its own limit. They cannot 
 
 The mesh is one numerical setting among several. The time step, the stopping rule of the iterations, and the length of the vessel in front of and behind the narrowing are tested in the same way, one at a time.
 
-First test the program on a known answer, then the mesh on your problem. In the opposite order, a small mesh error can hide a wrong program.
+**To remember.** First test the program on a known answer, then the mesh on your problem. In the opposite order, a small mesh error can hide a wrong program.
 
 ## 5. Against measurements
 
@@ -274,7 +297,7 @@ An earlier study with 252 patients [US regulator, review DEN130045, DeFACTO Stud
 
 Excluded images need special attention. A review states that leaving out poor images makes the published accuracy look better than practice [Zhu et al. 2026, Study design and bias (selection bias, reference standards)]. Poor quality led to rejection in 2.9% of the scans of a registry and in 8.4% of a series of consecutive patients [Zhu et al. 2026, CT-FFR].
 
-Put the eight questions to every validation before you read its accuracy. An accuracy without the group, the unit, and the exclusions cannot be compared with another.
+**To remember.** Put the eight questions to every validation before you read its accuracy. An accuracy without the group, the unit, and the exclusions cannot be compared with another.
 
 ### What one patient can show
 
@@ -286,11 +309,13 @@ $$
 u = \sqrt{u_\text{mesh}^2 + u_\text{inputs}^2 + u_\text{measured}^2}.
 $$
 
-For our artery the mesh contributes 0.0006 and the inputs 0.053 (§6). With 5 mmHg for the measurement, $u$ is 0.07, and the calculated and the measured ratio may differ by 0.15 without any fault in the equations. With 10 mmHg it is 0.23.Expected difference between calculation and measurement \| Ratio of a pressure error of 5 mmHg: 5 ÷ 100 = 0.05 \| √(0.0006² + 0.053² + 0.05²) = 0.073, and twice this is 0.15 \| With 10 mmHg: √(0.053² + 0.10²) = 0.11, and twice this is 0.23 The 0.78 that the wire read in §1 differs from the calculated 0.85 by only 0.07. This speaks neither for the equations nor against them.
+For our artery the mesh contributes 0.0006 and the inputs 0.053 (§6). With 5 mmHg for the measurement, $u$ is 0.07, and the calculated and the measured ratio may differ by 0.15 without any fault in the equations. With 10 mmHg it is 0.23. The 0.78 that the wire read in §1 differs from the calculated 0.85 by only 0.07. This speaks neither for the equations nor against them.
+
+> **Calculation.** Expected difference between calculation and measurement: Ratio of a pressure error of 5 mmHg: 5 ÷ 100 = 0.05; √(0.0006² + 0.053² + 0.05²) = 0.073, and twice this is 0.15; With 10 mmHg: √(0.053² + 0.10²) = 0.11, and twice this is 0.23
 
 A single patient therefore seldom settles anything. In many patients the independent scatter averages out, and a common bias becomes visible. Its cause does not: the equations, the rule for the edge, the assumed resistance, or the wire could each produce it.
 
-Before a comparison, calculate the difference that the known errors alone would explain. For one patient, only a larger one points to an error that is not yet in the list. For a group, compare the mean difference with its own uncertainty, which is much smaller.
+**To remember.** Before a comparison, calculate the difference that the known errors alone would explain. For one patient, only a larger one points to an error that is not yet in the list. For a group, compare the mean difference with its own uncertainty, which is much smaller.
 
 ### The accuracy of a model depends on the group
 
@@ -305,9 +330,11 @@ An artery with a ratio of 0.50 is hard to misjudge, and one with 0.79 is easy to
 
 The same model in two artificial groups (ours, not a published result). Centre and SD describe the bell curve before it is cut at 1. In the wide group the mean is then 0.74 and the SD 0.16. The intervals are 95% intervals for independent vessels.
 
-The two intervals do not overlap.95% intervals (Wilson) for a study of 250 independent vessels \| 200 of 250 right, 80%: 75 to 84% \| 160 of 250 right, 64%: 58 to 70% A reader who saw only the accuracies would conclude that one study tested a better model. The last column gives the result of a rule that looks at nothing and calls every vessel “not significant”. The opposite rule, which calls every vessel significant, is right in 59% of the wide group, and there it is the harder one to beat. An accuracy has to be read against the better of these two rules, because one of them is right very often if nearly all vessels of a group belong to the same class. For a published group with 69%, see hc10 (§2).
+The two intervals do not overlap. A reader who saw only the accuracies would conclude that one study tested a better model. The last column gives the result of a rule that looks at nothing and calls every vessel “not significant”. The opposite rule, which calls every vessel significant, is right in 59% of the wide group, and there it is the harder one to beat. An accuracy has to be read against the better of these two rules, because one of them is right very often if nearly all vessels of a group belong to the same class. For a published group with 69%, see hc10 (§2).
 
-Ask for the distribution of the measured ratios next to every accuracy, and for the accuracy of the better of the two rules that always give the same answer. Compare two models only in the same group.
+> **Calculation.** 95% intervals (Wilson) for a study of 250 independent vessels: 200 of 250 right, 80%: 75 to 84%; 160 of 250 right, 64%: 58 to 70%
+
+**To remember.** Ask for the distribution of the measured ratios next to every accuracy, and for the accuracy of the better of the two rules that always give the same answer. Compare two models only in the same group.
 
 Comparisons in the laboratory and in the aorta
 
@@ -319,7 +346,7 @@ This box gives three more comparisons, each of which answers a different questio
 
 **A narrowed aorta.** Here the model was tuned to one measurement, the cuff pressure, and tested against another, the catheter. The lecture hc5 (§2) of the series on physics-informed learning tells the results.
 
-A laboratory test isolates the equations, a study in patients tests all steps at once. A model for patients needs both, because the second cannot tell which step failed.
+**To remember.** A laboratory test isolates the equations, a study in patients tests all steps at once. A model for patients needs both, because the second cannot tell which step failed.
 
 ## 6. A budget of errors
 
@@ -337,7 +364,11 @@ We give our artery uncertain inputs. The diameter has an SD of 0.08 mm, close to
 
 Budget of the example (our solver). The value of the mesh is a difference and not an SD.
 
-Independent parts add as squares.Sum of the independent parts \| √(0.043² + 0.030² + 0.001²) = 0.052, and 0.053 in the full calculation, in which the parts also act on each other \| Share of the resistance in the sum of squares: 0.043² ÷ (0.043² + 0.030²) = 67% The larger part therefore dominates more than the table suggests: the resistance contributes about two thirds of the sum of squares, and the mesh about 0.01%.Share of the mesh in the sum of squares \| (0.0006 ÷ 0.053)² = 0.01% Together the result is 0.84 ± 0.05. For 95% of the copies the ratio lies between 0.72 and 0.93, and for one in five it is 0.80 or less.
+Independent parts add as squares. The larger part therefore dominates more than the table suggests: the resistance contributes about two thirds of the sum of squares, and the mesh about 0.01%. Together the result is 0.84 ± 0.05. For 95% of the copies the ratio lies between 0.72 and 0.93, and for one in five it is 0.80 or less.
+
+> **Calculation.** Sum of the independent parts: √(0.043² + 0.030² + 0.001²) = 0.052, and 0.053 in the full calculation, in which the parts also act on each other; Share of the resistance in the sum of squares: 0.043² ÷ (0.043² + 0.030²) = 67%
+
+> **Calculation.** Share of the mesh in the sum of squares: (0.0006 ÷ 0.053)² = 0.01%
 
 **Figure 5.** The resistance and the diameter carry the uncertainty of the ratio. The viscosity and the mesh are barely visible. *Try:* set the uncertainty of the resistance to 29%, the spread that was measured between people (§2). About one copy in four then lies at or below 0.80. Then set it to 10%, and the diameter becomes the largest source. *Simplified:* 12,000 copies per state, so the last digit can differ from the table, independent errors, no error of the equations.
 
@@ -349,7 +380,7 @@ The budget also takes the errors as independent. If the resistance is estimated 
 
 A bias needs a separate line. The rule for the edge in §2 makes the throat 0.08 mm too narrow on average. Ten observers who follow the same rule all make this error, and their mean keeps it. In the budget, such a shift moves the centre of all copies: with it, almost 40% lie at or below 0.80 in place of 20%.
 
-Write the budget before you refine anything, with a separate line for every suspected bias. Then improve the largest entry that can be improved.
+**To remember.** Write the budget before you refine anything, with a separate line for every suspected bias. Then improve the largest entry that can be improved.
 
 The formula of §2 gives 0.003 for the viscosity in place of 0.001. This changes no conclusion (box below).
 
@@ -357,7 +388,7 @@ Different answers for the viscosity
 
 This box explains why our methods give different values for the viscosity. In the formula of §2, 10% more viscosity lowers the ratio by 0.003. In the solver it is 0.001. In the formula only the friction depends on the viscosity, and the loss of the jet does not. In the solver a second effect works against the first. A more viscous jet mixes sooner with the blood around it, so more pressure has returned at the place where it is read. This effect removes about half of the additional loss at a fixed flow: down to the throat the pressure falls by 0.39 mmHg more, but 20 mm behind the narrowing only 0.19 mmHg more are lost. It holds for the steady, orderly jet of our example and for this reading place. The full steady equations, without the simplifications of the solver, give 0.0015. We therefore use the value of the solver. All three values are far below those of the resistance and the diameter, so the choice changes no conclusion.
 
-If two methods disagree on a small entry, find out why, and check whether the larger value would change the decision. If not, move on.
+**To remember.** If two methods disagree on a small entry, find out why, and check whether the larger value would change the decision. If not, move on.
 
 ### What the budget leaves out
 
@@ -374,7 +405,7 @@ This box uses a published simulation to get a feeling for the missing entry. It 
 
 The published values are 1.2 and 1.4 times those of our solver (Figueroa et al. 2006). If the true loss of our coronary artery were larger by the same factors, its ratio would be 0.83 or 0.81 in place of 0.85. This is an illustration and no estimate. The published flow is faster in the throat, and the numbers in the paper are not fully consistent: the stated Reynolds number belongs to a higher speed than the plotted flow.
 
-The error of the equations can be as large as that of the diameter. Leave a line for it in the budget, and write “unknown” there as long as no measurement exists.
+**To remember.** The error of the equations can be as large as that of the diameter. Leave a line for it in the budget, and write “unknown” there as long as no measurement exists.
 
 ## 7. Evidence for a decision
 
@@ -393,11 +424,13 @@ For our artery with its calculated 0.85, compare two roles. **Role A:** the rati
 
 The regulator’s review of §5 describes both kinds of harm. A false alarm can lead to an unnecessary catheter examination or treatment [US regulator, review DEN130045, BENEFIT/RISK DETERMINATION], and a miss to an important narrowing that stays untreated [US regulator, review DEN130045, BENEFIT/RISK DETERMINATION]. The result is meant to be used along with the history, the symptoms, and other tests [US regulator, review DEN130045, INDICATIONS FOR USE], which corresponds to role A.
 
-What does a validation say about one value of 0.85? An early study of 2011, conducted by the maker of the program of §5 with an earlier version of it [US regulator, review DEN130045, SUMMARY OF CLINICAL INFORMATION], compared 159 vessels of 103 patients [Zhu et al. 2026, References] and found a difference to the wire of −0.022 on average, with an SD of 0.116 [Zhu et al. 2026, References]. If the differences follow a bell curve, are alike for all calculated values, and mean “calculated minus measured”, the wire would show 0.80 or less in about 27% of the vessels with a calculated 0.85. With the opposite sign it would be 40%, and the text that we read does not state the sign.Share of such vessels at or below 0.80 by the wire \| The study: calculated minus measured −0.022 on average, with a standard deviation of 0.116 \| The wire is then expected at 0.85 + 0.022 = 0.872. The limit is (0.872 − 0.80) ÷ 0.116 = 0.62 standard deviations lower, and a bell curve has 27% below it \| If the difference was measured minus calculated: 0.828, 0.24 standard deviations, and 40% For role B, more than one decision in four to leave such an artery alone would contradict the wire.
+What does a validation say about one value of 0.85? An early study of 2011, conducted by the maker of the program of §5 with an earlier version of it [US regulator, review DEN130045, SUMMARY OF CLINICAL INFORMATION], compared 159 vessels of 103 patients [Zhu et al. 2026, References] and found a difference to the wire of −0.022 on average, with an SD of 0.116 [Zhu et al. 2026, References]. If the differences follow a bell curve, are alike for all calculated values, and mean “calculated minus measured”, the wire would show 0.80 or less in about 27% of the vessels with a calculated 0.85. With the opposite sign it would be 40%, and the text that we read does not state the sign. For role B, more than one decision in four to leave such an artery alone would contradict the wire.
+
+> **Calculation.** Share of such vessels at or below 0.80 by the wire: The study: calculated minus measured −0.022 on average, with a standard deviation of 0.116; The wire is then expected at 0.85 + 0.022 = 0.872. The limit is (0.872 − 0.80) ÷ 0.116 = 0.62 standard deviations lower, and a bell curve has 27% below it; If the difference was measured minus calculated: 0.828, 0.24 standard deviations, and 40%
 
 This share again depends on the group. In artificial groups with the errors of Figure 4 and an SD of 0.06, we counted the vessels with a calculated ratio near 0.85. The wire shows 0.80 or less in 6% of them if the group is centred at 0.90, in 40% at 0.80, and in 85% at 0.70. The same printed number means different things in different clinics.
 
-Write down the question, the role of the model, and the harm of a wrong answer before you look at any accuracy. Decide then, and not afterwards, which error you would accept.
+**To remember.** Write down the question, the role of the model, and the harm of a wrong answer before you look at any accuracy. Decide then, and not afterwards, which error you would accept.
 
 ### The range that the evidence covers
 
@@ -407,7 +440,7 @@ For a new patient, compare at least these with the validation: age and disease, 
 
 The texts read here give no numerical limits for “enough”, and complete worked examples are rare. An article from a European project on models of the heart says that medicine still has too few examples of complex models that are worked through from beginning to end [White paper on credibility of cardiovascular models, Landscape]. What regulators ask for in practice, and which trials tested whether patients benefit, is told in hc10 (§§2 and 3) of the series on physics-informed learning.
 
-A validation is a map of the cases in which a model was tested. Outside this map, the published accuracy does not apply, however good it is. Inside it, the accuracy still depends on the mix of cases (§5).
+**To remember.** A validation is a map of the cases in which a model was tested. Outside this map, the published accuracy does not apply, however good it is. Inside it, the accuracy still depends on the mix of cases (§5).
 
 A result that others can repeat
 
@@ -420,7 +453,7 @@ A report should contain:
 - the study of the mesh, with the refinement factor and the error left
 - the uncertainty of the result [Colebank et al. 2024, Output Uncertainty] and the programs, above all those that draw the published figures [Colebank et al. 2024, Open-Source Software].
 
-Calculate one reported number again from the published files. If this fails, all other checks rest on trust.
+**To remember.** Calculate one reported number again from the published files. If this fails, all other checks rest on trust.
 
 ### From the image to the decision
 
@@ -447,7 +480,7 @@ From the image to the decision. No row replaces another one.
 
 Two readings of the table are useful. From top to bottom it is a plan for building a model. From bottom to top it is a way to search for a fault: if a prediction fails, the suspects are the rows above it and the measurement with which it was compared.
 
-Evidence does not pass from one row to the next. A solver with a perfect mesh study can work on a wrong outline, and a program with a high accuracy can leave patients no better off. Look for the row without evidence, and begin there.
+**To remember.** Evidence does not pass from one row to the next. A solver with a perfect mesh study can work on a wrong outline, and a program with a high accuracy can leave patients no better off. Look for the row without evidence, and begin there.
 
 ## 8. Summary
 
@@ -470,7 +503,7 @@ Evidence does not pass from one row to the next. A solver with a perfect mesh st
 
 The four questions of the series for the three kinds of evidence.
 
-If you can ask only three questions about a calculated number, ask these. How does it change if the outline moves by a third of a pixel? Where does the resistance come from? In which patients was it compared with a measurement?
+**To remember.** If you can ask only three questions about a calculated number, ask these. How does it change if the outline moves by a third of a pixel? Where does the resistance come from? In which patients was it compared with a measurement?
 
 ## 9. Open questions
 
@@ -537,7 +570,7 @@ Answers
 - **Not covered by the series.** No lecture explains how the unloaded shape of a vessel or a heart is found from an image, how models of turbulence work, how the atria are modelled, or how single organs control their own flow. A study can depend on each of them.
 - **Only abstracts.** Two of the three comparisons of CT with ultrasound were read as abstracts.
 
-Take the order of the steps and the ways of testing from this lecture. Measure the numbers again for your own vessel, image, and program.
+**To remember.** Take the order of the steps and the ways of testing from this lecture. Measure the numbers again for your own vessel, image, and program.
 
 Table of evidence
 
@@ -555,7 +588,7 @@ Table of evidence
 | Narrowed tube with water                                           | Gamilov et al. 2026                             | model against a laboratory experiment                                       | 1 shape                                                            |
 | Flow in five aneurysms                                             | Valen-Sendstad et al. 2018                      | comparison of calculations                                                  | 26 teams                                                           |
 
-Only three rows compare a calculated pressure with a measurement in patients. They concern classes or differences in selected groups.
+**To remember.** Only three rows compare a calculated pressure with a measurement in patients. They concern classes or differences in selected groups.
 
 ## Further reading
 

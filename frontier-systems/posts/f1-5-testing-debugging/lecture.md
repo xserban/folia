@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/frontier-systems/posts/f1-5-testing-debugging/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [CaMFuzz paper, Section 3.1 Symptoms of DTBs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a training program is tested for correctness, and how the cause of a failure is identified. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with worked numbers), or Research (adds the derivation of the measured tolerance, proofs of equality, automatic reduction, harder kinds of hangs, the search for the first differing bit, and bitwise agreement as a permanent test). Closed boxes hold tables, programs, and details for reference, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note that names the source and the place in it. The lecture builds on 1.1 (collective operations and utilisation), 1.2 §2 (number formats), and 1.4 §6 (how results are made reproducible).*
+Text in square brackets, such as [CaMFuzz paper, Section 3.1 Symptoms of DTBs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a training program is tested for correctness, and how the cause of a failure is identified. The lecture builds on 1.1 (collective operations and utilisation), 1.2 §2 (number formats), and 1.4 §6 (how results are made reproducible).*
 
 ## Introduction
 
@@ -15,9 +16,7 @@ Ordinary software is tested by running it and comparing the output with the expe
 
 **Outline.** The background explains how the processes of a distributed program cooperate, what a test consists of, and why correct results can differ. §1 classifies faults, and §2 examines those that arise when work is split over devices. §3 shows how a result is compared with a reference, and §4 how small tests lead up to a full run. §5 gives a systematic procedure for the search after a failure. §6 and §7 treat the two most difficult cases, a job that hangs and a loss that suddenly spikes.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Test small components before a large run, and state for each test why its result also holds at full scale.
+**To remember.** Test small components before a large run, and state for each test why its result also holds at full scale.
 
 ## Background: terms
 
@@ -33,7 +32,7 @@ They do this in *collective operations*, or collectives. An example is the all-r
 
 Two rules matter for this lecture. First, a collective completes only when all members of the group have joined it. Second, collectives are matched by their order: the third call of one device is matched with the third call of every other device, whatever the programmer intended. If one device omits a call, all its later calls are therefore matched with the wrong ones. If the two calls are incompatible, the devices usually wait indefinitely. If they happen to be compatible, unrelated numbers are added.
 
-A collective completes only when every member has joined, and all members must issue their collectives in the same order.
+**To remember.** A collective completes only when every member has joined, and all members must issue their collectives in the same order.
 
 ### What a test is
 
@@ -43,17 +42,19 @@ Tests differ in how much of a program they cover. A unit test runs one small com
 
 For a training program the input and the program are readily available, but the expected result is not. Nobody can derive by hand which loss a transformer should have after its first step. Most of §3 discusses where such a reference can be obtained.
 
-Decide first where the expected result of a test comes from. For a training program this is the difficult part.
+**To remember.** Decide first where the expected result of a test comes from. For a training program this is the difficult part.
 
 ### Rounding and the order of additions
 
-A computer stores a number with a fixed number of digits and rounds the rest. Consider a machine that keeps three digits, and let it add 100, 0.4, and 0.4. From left to right, 100 + 0.4 = 100.4 is rounded to 100, and the next addition gives 100 again. If the two small numbers are added first, their sum is 0.8, and 100 + 0.8 = 100.8 is rounded to 101. Both orders are correct, and yet the results differ.One sum in two orders, with three digits \| 100 + 0.4 = 100.4, rounded to 100. 100 + 0.4 is again rounded to 100 \| 0.4 + 0.4 = 0.8. 100 + 0.8 = 100.8, rounded to 101
+A computer stores a number with a fixed number of digits and rounds the rest. Consider a machine that keeps three digits, and let it add 100, 0.4, and 0.4. From left to right, 100 + 0.4 = 100.4 is rounded to 100, and the next addition gives 100 again. If the two small numbers are added first, their sum is 0.8, and 100 + 0.8 = 100.8 is rounded to 101. Both orders are correct, and yet the results differ.
+
+> **Calculation.** One sum in two orders, with three digits: 100 + 0.4 = 100.4, rounded to 100. 100 + 0.4 is again rounded to 100; 0.4 + 0.4 = 0.8. 100 + 0.8 = 100.8, rounded to 101
 
 Accelerators keep more digits, but the effect is the same. When a sum is split over two devices, each first adds its own half, and then the two partial sums are added. This order differs from that on a single device, so the results agree in their leading digits and can differ in the last ones.
 
 How early they differ depends on the number format. A number in 32 bits has a precision of about seven decimal digits. A number in the 16-bit format BF16, in which most large models are trained, has between two and three. How results can still be compared in such a format is shown in §3. Lecture 1.2 §2 describes the formats, and Lecture 1.4 §6 what is required for identical digits in every run.
 
-Splitting the work changes the order of additions, so the last digits differ even without a fault.
+**To remember.** Splitting the work changes the order of additions, so the last digits differ even without a fault.
 
 ## 1. Kinds of faults
 
@@ -69,7 +70,7 @@ One study, CaMFuzz, collected 133 confirmed faults from four widely used framewo
 
 A crash occurs at a known moment, and its message is a first clue. A hang gives no message, but it is noticed after a while, because no new steps are completed. Wrong numbers are hard to detect: “training appears normal while the model is corrupted” [CaMFuzz paper, Section 3.1 Symptoms of DTBs]. Weeks of further training can then be based on the fault. The same kind of fault occurs in serving, where Lecture 7.6 §7 compares four published cases.
 
-Pay most attention to wrong numbers, because they give no sign, whereas crashes and hangs are noticed.
+**To remember.** Pay most attention to wrong numbers, because they give no sign, whereas crashes and hangs are noticed.
 
 ### Where faults arise
 
@@ -86,7 +87,7 @@ Wrong numbers can arise in six components of a training system. The table gives 
 
 The frameworks in which Plumbline found these faults were developed by other organisations: NVIDIA’s AutoModel, Megatron-SWIFT, and Miles [Wen et al. 2026a, Section 4.1 Overview].
 
-Data, parallel code, checkpoint, configuration, numerical precision, and hardware each require a test of their own.
+**To remember.** Data, parallel code, checkpoint, configuration, numerical precision, and hardware each require a test of their own.
 
 ### Why a falling loss proves little
 
@@ -96,7 +97,7 @@ Plumbline shows how often this happens. In three training frameworks and five mo
 
 The SmolLM3 team reports that the loss curve looked fine, and that evaluation results below expectation revealed the fault [Hugging Face, Smol Training Playbook, Staying the Course, ‘Training Monitoring: Beyond Loss Curves’]. To confirm it, a smaller model of 1.7 billion parameters was trained with and without the split over GPUs. Only the comparison of the two curves revealed a difference in the loss: the split version consistently had the higher loss [Hugging Face, Smol Training Playbook, Long run (3.2M steps), ‘Mystery \#4—Unsatisfactory Performance’].
 
-Compare the loss with that of a reference implementation, because a falling loss alone shows only that the program runs.
+**To remember.** Compare the loss with that of a reference implementation, because a falling loss alone shows only that the program runs.
 
 What seven studies counted
 
@@ -114,7 +115,7 @@ The percentages in seven published collections of faults differ widely, because 
 
 The first six counted what users had reported, whereas the seventh searched for faults by comparison with a reference, and about half of what it found was silent. The two results are consistent if silent faults are seldom reported. The definitions differ as well, since Liu et al. count wrong or unreadable output separately from silent errors. None of these numbers indicates how often a running job fails.
 
-Interpret these percentages as shares of what users reported. Silent faults are probably undercounted.
+**To remember.** Interpret these percentages as shares of what users reported. Silent faults are probably undercounted.
 
 Eleven classes of faults, with the smallest test for each
 
@@ -134,7 +135,7 @@ The six components of the table above can be divided into eleven classes of faul
 | Memory that depends on length  | out of memory at step 2, on a sequence of 67,877 tokens [Wen et al. 2026a, Section 4.2 Use Case 1: Day-0 Onboarding, ‘Failures depend on sequence length’]                  | crash at the longest sequence             | one step at the maximum length                      | one server                                       |
 | Precision                      | normal training for thousands of steps, then collapse [Xie et al. 2026b, Abstract]                                                                                          | late loss spike                           | raise the precision of one component (§7), long run | small model, many steps                          |
 
-Most classes can be detected on one or two devices if the input is well chosen.
+**To remember.** Most classes can be detected on one or two devices if the input is well chosen.
 
 ## 2. Faults in parallel code
 
@@ -156,17 +157,21 @@ Two mistakes are typical. If the program omits the reduction, that is, the summa
 
 **Figure 1.** The same sum in three programs, of which only the first is correct. In each of them every device holds a single number, so the shapes agree and give no warning. *Try:* choose 4 devices, and read by which factor the sum that is reduced twice is too large. *Simplified:* the counts are invented, and real values are large tensors.
 
-A repeated reduction can be recognised by the size of the error. With two devices the result is 2 times too large, and with four devices 4 times, because the complete total is added once for each device.Reducing a total again \| Two devices: 3 + 4 = 7, and 7 + 7 = 14 \| Four devices: 3 + 4 + 1 + 2 = 10, and 4 × 10 = 40
+A repeated reduction can be recognised by the size of the error. With two devices the result is 2 times too large, and with four devices 4 times, because the complete total is added once for each device.
+
+> **Calculation.** Reducing a total again: Two devices: 3 + 4 = 7, and 7 + 7 = 14; Four devices: 3 + 4 + 1 + 2 = 10, and 4 × 10 = 40
 
 In the split transformer a sum is reduced twice when two components of the program each sum the same gradient, and neither takes into account that the other does. The gradient in §1 that became 8 times too large on 8 devices is a fault of this kind.
 
-Record for each value whether it is replicated, partial, or sharded, because the shape does not reveal it.
+**To remember.** Record for each value whether it is replicated, partial, or sharded, because the shape does not reveal it.
 
 ### Averages of averages
 
 The loss of a training step is an average over tokens, but not every token counts. Padding is usually masked, that is, excluded from the loss, and so are the user’s messages in chat data. When a sequence is split over two devices, one device may therefore have many valid tokens, those that count, and the other few.
 
-Suppose that the first device has 8 valid tokens with an average loss of 2.0, and the second has 2 with an average of 3.0. The correct average weights every token equally: (8 × 2.0 + 2 × 3.0) ÷ 10 = 2.2. A program that lets each device compute its own average and then averages the two results obtains 2.5.Two averages of the same ten tokens \| Sums first: (8 × 2.0 + 2 × 3.0) ÷ (8 + 2) = 2.2 \| Average of averages: (2.0 + 3.0) ÷ 2 = 2.5 \| 2.5 ÷ 2.2 = 1.136, or 13.6% too high The two tokens of the second device have received as much weight as the eight of the first.
+Suppose that the first device has 8 valid tokens with an average loss of 2.0, and the second has 2 with an average of 3.0. The correct average weights every token equally: (8 × 2.0 + 2 × 3.0) ÷ 10 = 2.2. A program that lets each device compute its own average and then averages the two results obtains 2.5. The two tokens of the second device have received as much weight as the eight of the first.
+
+> **Calculation.** Two averages of the same ten tokens: Sums first: (8 × 2.0 + 2 × 3.0) ÷ (8 + 2) = 2.2; Average of averages: (2.0 + 3.0) ÷ 2 = 2.5; 2.5 ÷ 2.2 = 1.136, or 13.6% too high
 
 Averaging the two averages is correct as long as both devices have equally many valid tokens (Figure 2). Synthetic test data often have exactly this property, with full sequences and no padding, and then the test passes.
 
@@ -176,7 +181,7 @@ A report on Megatron-LM describes this formula [Megatron-LM issue 7452, 9. CP-lo
 
 Such faults are detected by comparison with a reference, the subject of the next section.
 
-Reduce the sums and the counts first, and divide last.
+**To remember.** Reduce the sums and the counts first, and divide last.
 
 Types that a program can check
 
@@ -188,7 +193,7 @@ The library `spmd_types`, used in PyTorch’s training framework torchtitan, che
 
 A loss that has been reduced correctly and is then divided by the wrong number of tokens has the right type and the wrong value. We found no count of how many known faults such a checker detects in a large codebase.
 
-A type checker detects a value of the wrong type, but not a wrong value of the right type.
+**To remember.** A type checker detects a value of the wrong type, but not a wrong value of the right type.
 
 Label smoothing over a sharded vocabulary
 
@@ -218,19 +223,21 @@ For the logits 0, 1, 2, and 3, the fourth token as target, and α = 0.2, one dev
 
 Two comparisons can detect the fault. The devices can be compared with each other, since a loss should be identical everywhere, and each can be compared with the single device. Both can miss it. With four equal logits the faulty code gives the correct value. With the logits 0, 3, 3, and 0 and the second token as target, both devices give 1.342. They agree, but the correct value is 1.142. We did not run Megatron-LM itself. By 10 December 2026 no fix for this fault had been merged [Megatron-LM issue 7452, Comment (Connor-XY, 2026-12-11)], while five of the thirteen findings on the list had been fixed, by our count.
 
-Compare the devices with each other and with a reference, because each comparison can pass by accident.
+**To remember.** Compare the devices with each other and with a reference, because each comparison can pass by accident.
 
 An error of exactly log 2
 
 The size of an error can indicate its cause. In another item of the Megatron-LM list the full set of logits was passed to a function that expects only a shard on each device. The function sums the exponentials of all logits over the devices. As each device had all of them, the sum was counted once for each device.
 
-The loss contains the logarithm of this sum. If the sum is $p$ times too large, the loss is too large by $\log p$. For two devices this is $\log 2 = 0.693$, and the report gives 1.133 in place of 0.440 [Megatron-LM issue 7452, 2. Gathered logits are passed to vocab-parallel cross entropy].The size of the error \| Loss of the correct token 3 among the logits 0, 1, 2, 3: 0.440 \| Sum counted twice: 0.440 + ln 2 = 0.440 + 0.693 = 1.133
+The loss contains the logarithm of this sum. If the sum is $p$ times too large, the loss is too large by $\log p$. For two devices this is $\log 2 = 0.693$, and the report gives 1.133 in place of 0.440 [Megatron-LM issue 7452, 2. Gathered logits are passed to vocab-parallel cross entropy].
+
+> **Calculation.** The size of the error: Loss of the correct token 3 among the logits 0, 1, 2, 3: 0.440; Sum counted twice: 0.440 + ln 2 = 0.440 + 0.693 = 1.133
 
 A constant added to the loss appears harmless, because it does not change the gradient of the loss. But the gradient is computed by separate code, and there the term that raises the logit of the correct token was lost [Megatron-LM issue 7452, 2. Gathered logits are passed to vocab-parallel cross entropy]. Forward and backward pass therefore require separate tests.
 
 A difference of 0.693, 1.386, or 2.079 between one device and several suggests a factor of 2, 4, or 8 inside a logarithm. A second run with another number of devices tests this hypothesis.
 
-An error that is a simple function of the number of devices indicates a sum counted once per device.
+**To remember.** An error that is a simple function of the number of devices indicates a sum counted once per device.
 
 ## 3. Comparison with a reference
 
@@ -248,7 +255,7 @@ The third kind is a *property* that every correct program satisfies, whatever th
 
 All three fail in the same way if the reference is produced by the code under test. A mistake in a shared function then affects both sides, and the two sides agree. Plumbline therefore follows the rule that none of its references is produced by the code under test [Wen et al. 2026a, Table 1]. Even two different implementations often use the same library, and the test provides no evidence about the components that they share.
 
-Use a golden value, an independent second implementation, or a property that every correct program satisfies. A reference that is produced by the code under test proves little.
+**To remember.** Use a golden value, an independent second implementation, or a property that every correct program satisfies. A reference that is produced by the code under test proves little.
 
 ### One training step, compared
 
@@ -278,7 +285,7 @@ We ran this test on a very small network written in plain Python. The correct sp
 
 TTrace is a research tool that compares training programs in this way. For one fault it required 54 seconds, against 6 hours and 40 minutes until the loss curves differed by 3% [Jiang et al. 2025b, Section 6.4 System Efficiency and Scalability, ‘Efficiency’].
 
-Give both programs the same weights, data, and random choices, and compare the gradients as well as the outputs.
+**To remember.** Give both programs the same weights, data, and random choices, and compare the gradients as well as the outputs.
 
 ### Which test detects the SmolLM3 fault?
 
@@ -296,7 +303,7 @@ def test_first_weights():
 
 It requires that two different shards of a matrix are not equal at the start. In the simplest case, identical seeds make them equal number for number. In our small program it detected the injected fault, whereas the one-step comparison passed. Replicas of the same weights need the opposite test, since they must be equal.
 
-Test the initialisation of the weights separately, because a test that loads the same weights into both programs skips it.
+**To remember.** Test the initialisation of the weights separately, because a test that loads the same weights into both programs skips it.
 
 ### How closely two results must agree
 
@@ -312,7 +319,7 @@ In the first case any difference is a fault, even in the last digit, provided th
 
 In the second case rounding makes small differences unavoidable, as the background showed. In the third the two programs intentionally compute different things, and only their convergence can be compared. This requires knowing how much two runs of the same program differ. Lecture 1.6 §4 compares two training runs in this way.
 
-Require bitwise equality if the arithmetic is unchanged, a small tolerance if only its order changed, and similar loss curves only if the algorithm itself changed.
+**To remember.** Require bitwise equality if the arithmetic is unchanged, a small tolerance if only its order changed, and similar loss curves only if the algorithm itself changed.
 
 ### Choosing a tolerance
 
@@ -328,7 +335,7 @@ We suggest a threshold of 4 times the rounding error in 32 bits. This is our cho
 
 A second test in the format of the production run is still required, because it uses other kernels, and these can have faults of their own. In 32 bits the rounding error is small, so the fault becomes visible. A difference that disappears in 32 bits was usually caused by rounding. It can also be caused by a fault in a 16-bit kernel, or by a mixture of the two formats, neither of which the test in 32 bits can detect. Lecture 1.6 §3 and §4 treat both cases for a model that is ported to a new chip.
 
-Measure how far the output of the reference moves when its input is slightly perturbed, and use this as the scale. Test in 32 bits first, where faults are clearly visible.
+**To remember.** Measure how far the output of the reference moves when its input is slightly perturbed, and use this as the scale. Test in 32 bits first, where faults are clearly visible.
 
 ### Checks without a second implementation
 
@@ -338,12 +345,12 @@ Four further checks require no second implementation at all, and they apply at a
 
 - **Replicas agree.** Where several devices hold the same weights or gradients, the values must be equal. In this way TTrace found gradients that had not been reduced over one group of devices [Jiang et al. 2025b, Section 6.3 Case Studies on New Bugs]. The check misses a value that is wrong on all devices alike.
 - **The weights change.** After a step nearly all weights that received a gradient should have a new value. If most remain unchanged, the updates may be too small for the number format.
-- **The initial loss is plausible.** An untrained model has no information, so it should assign every token about the same probability. With a vocabulary of 128,000 tokens the loss is then ln 128,000 ≈ 11.8.Loss of a uniform prediction \| Each token has the probability 1 ÷ 128,000 \| Loss = −ln(1 ÷ 128,000) = ln 128,000 = 11.76, about 11.8 A clearly higher initial loss means that the model assigns high probability to wrong tokens, which indicates a poor initialisation. A clearly lower one is suspicious too, because the target may be leaking into the input.
+- **The initial loss is plausible.** An untrained model has no information, so it should assign every token about the same probability. With a vocabulary of 128,000 tokens the loss is then ln 128,000 ≈ 11.8. [Calculation: Loss of a uniform prediction: Each token has the probability 1 ÷ 128,000; Loss = −ln(1 ÷ 128,000) = ln 128,000 = 11.76, about 11.8] A clearly higher initial loss means that the model assigns high probability to wrong tokens, which indicates a poor initialisation. A clearly lower one is suspicious too, because the target may be leaking into the input.
 - **A single batch can be overfitted.** If a small model is trained repeatedly on the same few sequences, its loss should decrease almost to zero. If it does not, some component between the data and the update is faulty.
 
 A program that passes all four can still be wrong.
 
-Compare a smaller model, or two splits. Replicas must agree, almost all weights must change in a step, an untrained model must start at a loss of about the logarithm of its vocabulary size, and the model must be able to overfit a single batch.
+**To remember.** Compare a smaller model, or two splits. Replicas must agree, almost all weights must change in a step, an untrained model must start at a loss of about the logarithm of its vocabulary size, and the model must be able to overfit a single batch.
 
 Two measured thresholds for a tolerance
 
@@ -355,13 +362,15 @@ $$
 \eta\,\sqrt{l}\;\varepsilon_{\mathrm{mch}},
 $$
 
-where $\varepsilon_{\mathrm{mch}}$ is the machine epsilon, the smallest relative step of the number format, and $\eta$ depends on the numerical stability of each layer’s implementation (Jiang et al. 2025b). The square root is expected when independent rounding errors accumulate like the steps of a random walk. With $\eta=1$ and no further constant, 64 layers give 8 machine epsilons, about 6% in BF16 and one part in a million in FP32.Size of the rounding error after 64 layers \| √64 = 8 \| BF16: 8 × 2⁻⁷ = 6.25% \| FP32: 8 × 2⁻²³ = 9.5 × 10⁻⁷
+where $\varepsilon_{\mathrm{mch}}$ is the machine epsilon, the smallest relative step of the number format, and $\eta$ depends on the numerical stability of each layer’s implementation (Jiang et al. 2025b). The square root is expected when independent rounding errors accumulate like the steps of a random walk. With $\eta=1$ and no further constant, 64 layers give 8 machine epsilons, about 6% in BF16 and one part in a million in FP32.
+
+> **Calculation.** Size of the rounding error after 64 layers: √64 = 8; BF16: 8 × 2⁻⁷ = 6.25%; FP32: 8 × 2⁻²³ = 9.5 × 10⁻⁷
 
 **Plumbline** compares the gradients of groups of weights. It measures two differences that occur without any fault: between two runs of the same recipe, and between 16 and 32 bits [Wen et al. 2026a, Section 3.2 Modular Checks and Diagnosis Tools, ‘3.2.2 Architecture Correctness’]. The larger is called the noise floor, and a test fails above four times the floor. Without a known fault the largest value was 3.44 times the floor [Wen et al. 2026a, Section 4.4 Across Use Cases, ‘Calibration of the checks’]. Steps that failed because of a known fault reached at least 4.35 times [Wen et al. 2026a, Section 4.4 Across Use Cases, ‘Calibration of the checks’]. The second number proves little, since every step that fails this test lies above 4 by definition.
 
 In 16 bits the outcome depends strongly on chance. The value of 2.1 in our figure is one example. With the same fault in each of the 24 layers in turn, the ratio ranges from 0.6 to 10.6, so a threshold of 4 detects it in only 7 layers. Correct programs reached at most 2.0 in 16 bits and 2.5 in 32 bits, over 200 sets of random weights. To choose a threshold for another system, take one above the largest value over many correct runs, and then inject a fault to determine what the test misses.
 
-The factor has to be measured for each system, and a pass in 16 bits does not exclude a small fault.
+**To remember.** The factor has to be measured for each system, and a pass in 16 bits does not exclude a small fault.
 
 A reference for a model that fits no single device
 
@@ -371,7 +380,7 @@ If several splits have to be checked, each should be compared with the same refe
 
 The loading of the weights has to be tested too. In the Megatron-LM list, a model of four layers was saved from a run without a split by layers, and loaded into one that divided the layers between two devices. The second device received layers 1 and 2 again, in place of 3 and 4, without an error [Megatron-LM issue 7452, 12. Megatron-FSDP checkpoint restore uses local layer names as global names].
 
-Compare two layouts, one of which has been validated at small size.
+**To remember.** Compare two layouts, one of which has been validated at small size.
 
 Mixture-of-experts models under another layout
 
@@ -381,7 +390,7 @@ A study by Xin measured the effect on small models of 25 to 117 million paramete
 
 A comparison of predictions after many steps would therefore reject a correct layout. The study is small, and it used another communication library than NCCL, the usual one on NVIDIA GPUs, and evaluated neither tensor nor pipeline parallelism [Xin 2026b, Section 7 Limitations].
 
-Compare a single step, or the final loss against several seeds, but not the predictions after many steps.
+**To remember.** Compare a single step, or the final loss against several seeds, but not the predictions after many steps.
 
 Images as input
 
@@ -389,7 +398,7 @@ Two programs that take images as input are best compared in a fixed order. With 
 
 We suggest this order: the size after resizing, the number of tokens, the position ids, and last the output of the image encoder. The first three must be exactly equal, and the fourth within a tolerance. Suitable test images are very wide, smaller than a patch, or larger than permitted.
 
-Compare size, number of tokens, and positions before comparing the model.
+**To remember.** Compare size, number of tokens, and positions before comparing the model.
 
 #### Why the perturbed input gives the right scale (research level)
 
@@ -407,7 +416,7 @@ Here $\Delta X$ is the perturbation of the input, $\delta^{*}_k$ are the roundin
 
 The scale has three weaknesses. First, the network may hardly react to the chosen perturbation. The scale is then too small, and a correct program appears suspicious. Second, a rounding error common to both runs of the reference cancels in their difference, so an inaccurate reference is not detected. Third, a program that rounds too coarsely can stay close to the scale. When the sums of our network were accumulated in BF16 in place of FP32, the largest ratio was only 1.0 to 2.5 over 40 sets of weights.
 
-In a deep network the method rests on the assumption that a small perturbation changes the roundings as much as another order of additions does.
+**To remember.** In a deep network the method rests on the assumption that a small perturbation changes the roundings as much as another order of additions does.
 
 #### Proofs of equality (research level)
 
@@ -423,7 +432,7 @@ The numbers of detected faults depend on the chosen set. TTrace found all 11 fau
 
 A proof treats numbers as exact, so it cannot establish whether 16 bits are accurate enough. It also does not exclude faults below the graph, such as a kernel that is used incorrectly [Jiang et al. 2025b, Section 2.2 Challenges in Verification-Based Methods].
 
-A proof covers all inputs but ignores rounding, whereas a test includes rounding but covers only some inputs.
+**To remember.** A proof covers all inputs but ignores rounding, whereas a test includes rounding but covers only some inputs.
 
 ## 4. From small tests to the full run
 
@@ -437,7 +446,7 @@ A training program changes many times a day, and each change can introduce a reg
 
 The usual solution is to divide tests into tiers by cost. In torchtitan, at every proposed change, tests that require no real communication run on one GPU, and those that do require it on eight [torchtitan test README, Integration tests (Goal: E2E composability), ‘Principle’]. On the single GPU, communication is only simulated: a collective returns at once without sending anything. When a change has been merged, the whole set runs again with real communication [torchtitan test README, Integration tests (Goal: E2E composability), ‘Principle’].
 
-Run cheap tests at every change, and expensive ones less often.
+**To remember.** Run cheap tests at every change, and expensive ones less often.
 
 ### Tests that are able to fail
 
@@ -449,7 +458,7 @@ The second is to **split every kind of parallelism under test**. If the layers o
 
 The third is an **injected fault**. One deliberately introduces a fault into the program, for example by omitting one reduction, and runs the test. If the test still passes, it cannot detect this fault. Plumbline does the same: where a threshold could hide a fault, the check injects that fault and passes only if it is detected [Wen et al. 2026a, Section 3.2 Modular Checks and Diagnosis Tools, ‘3.2.5 Pass/Fail Rules’].
 
-Use uneven inputs, use at least two devices for every kind of split, and inject a fault to verify that the test detects it.
+**To remember.** Use uneven inputs, use at least two devices for every kind of split, and inject a fault to verify that the test detects it.
 
 ### What small tests miss
 
@@ -468,17 +477,21 @@ Other faults depend on how large a quantity is. The table lists what grows betwe
 
 The row on steps is the hardest, because training time is difficult to shorten. Some instabilities, however, can be reproduced in small models if the learning rate is raised [Wortsman et al. 2023, Section 3.1 Reproducing two known instabilities at small scale] (see Lecture 3.1 §2).
 
-Identify the quantity on which the fault depends, and make the small test large in that one respect.
+**To remember.** Identify the quantity on which the fault depends, and make the small test large in that one respect.
 
 ### An example: an integer overflow
 
 The first row of the table can be calculated. A signed 32-bit integer can be at most 2,147,483,647. Many kernels count the elements of a tensor in this format, and in small tests the count remains far below the limit.
 
-In a report to PyTorch, attention scores of many sequences were combined in one tensor, and shorter sequences were padded to the longest. With 128 sequences, 8 heads, and a longest sequence of 1,456 tokens, the program crashed [PyTorch issue 207105, Reproducer]. The tensor has 128 × 8 × 1,456 × 1,456, or about 2.17 billion, elements, 1.1% more than the limit.Elements in the tensor \| 1,456² = 2,119,936 \| 128 × 8 × 2,119,936 = 2,170,814,464 \| Largest signed 32-bit integer: 2³¹ − 1 = 2,147,483,647 \| Ratio 1.011
+In a report to PyTorch, attention scores of many sequences were combined in one tensor, and shorter sequences were padded to the longest. With 128 sequences, 8 heads, and a longest sequence of 1,456 tokens, the program crashed [PyTorch issue 207105, Reproducer]. The tensor has 128 × 8 × 1,456 × 1,456, or about 2.17 billion, elements, 1.1% more than the limit.
 
-With 126 sequences the count is still within the limit, and with 127 it is not.Just below and just above the limit \| 126 × 8 × 2,119,936 = 2,136,895,488, below 2,147,483,647 \| 127 × 8 × 2,119,936 = 2,153,854,976, above it The report also gives a second condition, by which only the start of the last sequence has to lie within the limit [PyTorch issue 207105, Root cause analysis]. Then 127 sequences still work and 128 fail. A test should therefore cover 126 to 128, which requires one GPU and no model.
+> **Calculation.** Elements in the tensor: 1,456² = 2,119,936; 128 × 8 × 2,119,936 = 2,170,814,464; Largest signed 32-bit integer: 2³¹ − 1 = 2,147,483,647; Ratio 1.011
 
-Calculate the limit, and test just below and just above it.
+With 126 sequences the count is still within the limit, and with 127 it is not. The report also gives a second condition, by which only the start of the last sequence has to lie within the limit [PyTorch issue 207105, Root cause analysis]. Then 127 sequences still work and 128 fail. A test should therefore cover 126 to 128, which requires one GPU and no model.
+
+> **Calculation.** Just below and just above the limit: 126 × 8 × 2,119,936 = 2,136,895,488, below 2,147,483,647; 127 × 8 × 2,119,936 = 2,153,854,976, above it
+
+**To remember.** Calculate the limit, and test just below and just above it.
 
 ### Tests of the data
 
@@ -490,7 +503,7 @@ Two tests are cheap, and neither requires an accelerator. The first compares the
 
 The second is to inspect a few prepared examples. The tokens are decoded back into text, and those that count for the loss are marked. This shows whether an instruction is missing, the end of an answer is not marked, or two documents run into each other.
 
-Compare the tokens and the loss mask with an independent version, and read a few examples as the model receives them.
+**To remember.** Compare the tokens and the loss mask with an independent version, and read a few examples as the model receives them.
 
 ### The complete system before the start
 
@@ -504,7 +517,7 @@ Components that have each passed their tests can still fail together, with the p
 6.  **The end of the data.** Let the job reach the end of a small data set (§6 explains why).
 7.  **An alarm.** Stop one device deliberately, and verify that an alarm is raised and the records are written.
 
-Test the whole system once with the production settings, from loading to the end of the data.
+**To remember.** Test the whole system once with the production settings, from loading to the end of the data.
 
 ### Enough testing for a large run
 
@@ -518,7 +531,7 @@ No number of tests proves that a program is correct. A team should therefore spe
 
 All five can be run on one or two servers. They do not cover the data, or faults that depend on scale, for which the table above gives further tests. How much checking is worth its cost in a long run is calculated in Lecture 0.1 §4. Tests of reinforcement learning, serving, and evaluation follow in Lectures 6.6 §7, 7.6 §7, and 9.3.
 
-Specify in advance which tests a new layout has to pass, because no number of tests proves that it is correct.
+**To remember.** Specify in advance which tests a new layout has to pass, because no number of tests proves that it is correct.
 
 Test plans of five projects
 
@@ -532,7 +545,7 @@ The test plans of five open projects are compared here, based on their own docum
 | DeepSpeed (DeepSpeed contributing guide)       | a preview of the GPU tests that would be selected by the changed files [DeepSpeed contributing guide, ¶9]                                                                                                   | for some workflows, these tests in the merge queue, if a label requests them [DeepSpeed contributing guide, ¶9]. If the selection is uncertain, all of them [DeepSpeed contributing guide, ¶10] |
 | SGLang (SGLang CI guide) (an inference engine) | after approval, three groups in order, where a failure in the first skips the others [SGLang CI guide, Fail-Fast Layers]                                                                                    | twice a day on the main branch [SGLang CI guide, Tiers]                                                                                                                                         |
 
-Reserve some expensive tests for fewer occasions, as all five projects do.
+**To remember.** Reserve some expensive tests for fewer occasions, as all five projects do.
 
 Selecting tests by the code they execute
 
@@ -542,7 +555,7 @@ ByteDance Seed and Peking University compared such rules on 100 real changes of 
 
 Of the tests that a change actually affected, FastCI selected 66% [Qiao et al. 2026 (FastCI), Table 1] and the rule by files 76% [Qiao et al. 2026 (FastCI), Table 1], because FastCI omits tests that appear redundant. Thirty faults cannot reveal a small difference between the rules. The authors also note that two tests can execute the same lines with different inputs and conditions [Qiao et al. 2026 (FastCI), C.2 Test-Selection Replay and Coverage Reference], so one of them may detect what the other misses.
 
-In one company’s study this cost less than half as much as selection by changed files. It ran fewer of the affected tests, and both ways covered all 30 historical faults.
+**To remember.** In one company’s study this cost less than half as much as selection by changed files. It ran fewer of the affected tests, and both ways covered all 30 historical faults.
 
 Simulating many devices
 
@@ -554,7 +567,7 @@ Another tool does compute the values. PyTorch’s `LocalTensor` holds the shards
 
 A third approach lets a few devices run the original program, while the others are replayed from a recording [Jia et al. 2026, Abstract]. According to its authors this shows time and memory at full scale, but not convergence or numerical errors [Jia et al. 2026, 3.2. Assumptions and Scope].
 
-A simulated group validates shapes and settings, but not the numbers.
+**To remember.** A simulated group validates shapes and settings, but not the numbers.
 
 Golden values and repeated tests
 
@@ -562,9 +575,11 @@ Tests are easily weakened after two events: a golden value no longer matches, or
 
 When Megatron-LM upgraded its libraries, 72 tests no longer agreed with their golden values [Megatron-LM issue 5059, Description (ko3n1g, 2026-05-29)]. The difference lay in the fourth or fifth digit [Megatron-LM issue 5059, Description (ko3n1g, 2026-05-29)] and was attributed to the new libraries. The proposed remedy was to store the new values [Megatron-LM issue 5059, Then run a single functional test, e.g]. This is correct if the explanation is correct. If a real regression had been introduced with the same update, it would now be the expected result. Each replacement should therefore record the old value, the new value, and the reason.
 
-Tests also fail because a machine fails, and so many systems simply repeat them. Megatron-LM retries up to three times [Megatron-LM CI guide, Identifying Failure Root Cause]. This can hide a real fault. If a race condition makes a test fail in 30% of the attempts, four attempts let it pass in 99% of all cases.Four attempts at an unreliable test \| All four fail: 0.3⁴ = 0.0081 \| At least one passes: 1 − 0.0081 = 99.2%
+Tests also fail because a machine fails, and so many systems simply repeat them. Megatron-LM retries up to three times [Megatron-LM CI guide, Identifying Failure Root Cause]. This can hide a real fault. If a race condition makes a test fail in 30% of the attempts, four attempts let it pass in 99% of all cases.
 
-Record why a golden value was changed, and count every repeated test.
+> **Calculation.** Four attempts at an unreliable test: All four fail: 0.3⁴ = 0.0081; At least one passes: 1 − 0.0081 = 99.2%
+
+**To remember.** Record why a golden value was changed, and count every repeated test.
 
 Rare faults and many devices
 
@@ -574,11 +589,15 @@ $$
 P \;=\; 1-(1-q)^{GS}.
 $$
 
-Consider one error in a million, $q=10^{-6}$, and a test of 100 steps. On 8 devices the probability is 0.08%, whereas on 10,000 devices it is 63%.Probability of observing a rare fault in 100 steps \| 8 devices: 8 × 100 = 800 device steps, 1 − 0.999999⁸⁰⁰ = 0.08% \| 10,000 devices: 10,000 × 100 = 1,000,000 device steps, 1 − 0.999999¹⁰⁰⁰⁰⁰⁰ = 63% The same program passes nearly every small test and fails within the first minutes of the large run.
+Consider one error in a million, $q=10^{-6}$, and a test of 100 steps. On 8 devices the probability is 0.08%, whereas on 10,000 devices it is 63%. The same program passes nearly every small test and fails within the first minutes of the large run.
 
-Repeating the small test is inefficient, because 8 devices would require 125,000 steps for the same probability.Steps on 8 devices for the same probability \| 1,000,000 ÷ 8 = 125,000 It is better to provoke the error. One can add a delay on one device, or give it less data than the others.
+> **Calculation.** Probability of observing a rare fault in 100 steps: 8 devices: 8 × 100 = 800 device steps, 1 − 0.999999⁸⁰⁰ = 0.08%; 10,000 devices: 10,000 × 100 = 1,000,000 device steps, 1 − 0.999999¹⁰⁰⁰⁰⁰⁰ = 63%
 
-A fault that occurs once in a million device steps is hardly ever observed on 8 devices, but often on 10,000.
+Repeating the small test is inefficient, because 8 devices would require 125,000 steps for the same probability. It is better to provoke the error. One can add a delay on one device, or give it less data than the others.
+
+> **Calculation.** Steps on 8 devices for the same probability: 1,000,000 ÷ 8 = 125,000
+
+**To remember.** A fault that occurs once in a million device steps is hardly ever observed on 8 devices, but often on 10,000.
 
 ## 5. Finding the cause
 
@@ -592,13 +611,13 @@ In the experience of the engineer Stas Bekman, most of the effort goes into loca
 
 1.  **Reproduce the failure.** Find conditions under which it occurs every time, or at least often. Otherwise one cannot determine whether a fix was effective.
 2.  **Reduce it.** Use fewer layers, less data, one server, and one device [Bekman, The Art of Debugging, The debugging loop] as long as the failure remains. Each attempt then takes seconds and not hours.
-3.  **Locate the fault.** Determine which version of the code, which file, which input, or which device makes the difference. If an older version worked, the versions between can be halved repeatedly, which is called bisection. Out of 1,000 changes, ten attempts identify the relevant one.Bisection of 1,000 changes \| 2¹⁰ = 1,024, more than 1,000 \| 10 attempts
+3.  **Locate the fault.** Determine which version of the code, which file, which input, or which device makes the difference. If an older version worked, the versions between can be halved repeatedly, which is called bisection. Out of 1,000 changes, ten attempts identify the relevant one. [Calculation: Bisection of 1,000 changes: 2¹⁰ = 1,024, more than 1,000; 10 attempts]
 4.  **Change one thing.** Change it, run again, and verify [Bekman, The Art of Debugging, The debugging loop]. When the failure has disappeared, undo the change once, to confirm that it returns.
 5.  **Add a test.** The small program from step 2 becomes a permanent regression test.
 
 Before each attempt, write down the expected result. A deviation from it shows that the hypothesis was wrong.
 
-Reproduce the failure, reduce it, locate the fault, change one thing, and add a test that would have detected it.
+**To remember.** Reproduce the failure, reduce it, locate the fault, change one thing, and add a test that would have detected it.
 
 ### An example: a drop in throughput
 
@@ -615,7 +634,7 @@ There were two causes. The shared storage was too full. It evicted parts of the 
 
 Two decisions made the search succeed. The failure could be reproduced on a single server, where each attempt was cheap. And the last step changed only one thing. The test with the older framework had changed more than the data loader, so the data loader alone was then replaced in the new one. If a list of differences is not sufficient, a timeline of the running job shows what the devices wait for (see Lecture 1.4 §4).
 
-List what changed, and test one difference at a time. The first fix may remove only a part of the problem, as it did here.
+**To remember.** List what changed, and test one difference at a time. The first fix may remove only a part of the problem, as it did here.
 
 ### From the large job to a minimal program
 
@@ -629,7 +648,7 @@ The opposite direction also works. A team that ported the training of the TeleCh
 
 Some failures disappear as soon as anything is removed. They depend on scale, on timing, or on memory pressure, and the table in §4 indicates what to enlarge again.
 
-Remove every component that the failure does not require. If the failure disappears, examine the component that was removed last.
+**To remember.** Remove every component that the failure does not require. If the failure disappears, examine the component that was removed last.
 
 A fault that requires memory pressure
 
@@ -639,7 +658,7 @@ The test lacked memory pressure. The team did not add more requests. It lowered 
 
 The program interpreted a single token as the sign that an answer was already being generated [AI21, vLLM Mamba debugging post, vllm/v1/attention/backends/utils.py]. When memory was short, however, a new prompt could also be allocated only one token [AI21, vLLM Mamba debugging post, The root cause]. The model then continued from the state that an earlier request had left behind. The missing test is a new prompt whose first piece has length 1.
 
-Some faults require a condition, such as memory pressure, that has to be created deliberately.
+**To remember.** Some faults require a condition, such as memory pressure, that has to be created deliberately.
 
 An eight-server failure reproduced on one server
 
@@ -651,7 +670,7 @@ The Plumbline report contains a complete diagnosis, of a job on eight servers th
 
 This alone proves little, because the length in the formula had been chosen to fit [Wen et al. 2026a, Figure 6]. A second result provides strong evidence. On the single server, every length determined in this way was the length of a real row in the batch, and on the eight servers the largest one was the longest row in the data [Wen et al. 2026a, Figure 6]. A hypothesis such as “long rows require more memory” would have predicted only that the number increases.
 
-Look for an explanation that predicts a number, because it can be tested more rigorously than one that predicts only a direction.
+**To remember.** Look for an explanation that predicts a number, because it can be tested more rigorously than one that predicts only a direction.
 
 #### Automatic reduction (research level)
 
@@ -659,7 +678,7 @@ Removing components and testing again is a mechanical procedure, so it can be au
 
 After each removal the tool must decide whether the fault is still present. For a crash this is easy. For a wrong number it requires a comparison with a tolerance, and all of §3 applies. If the tolerance is too strict, the tool will reduce the program to a harmless rounding difference.
 
-A program can be reduced automatically if a test can decide for each version whether the fault is still present.
+**To remember.** A program can be reduced automatically if a test can decide for each version whether the fault is still present.
 
 ## 6. Hangs
 
@@ -675,17 +694,21 @@ NCCL, the communication library for NVIDIA GPUs, does not detect it either, beca
 
 Progress has to be measured by the time since the last completed step. PyTorch has a watchdog for this purpose. It terminates the job when an operation has waited longer than a specified timeout, by default 10 minutes [PyTorch blog, Flight Recorder, What is the NCCL watchdog timeout?].
 
-Measure progress by the time since the last completed step, because devices that only wait also show a utilisation of 100%.
+**To remember.** Measure progress by the time since the last completed step, because devices that only wait also show a utilisation of 100%.
 
 ### An example: 16 GPUs at the end of the data
 
-Kim et al. continued the training of a model of 32 billion parameters on 16 GPUs in two servers. For about five hours the run progressed normally [Kim et al. 2026f, Section 5.1 Observed symptom]. Then the job hung for three hours [Kim et al. 2026f, Section 5.1 Observed symptom], until the watchdog terminated it. There had been no error message [Kim et al. 2026f, Section 5.1 Observed symptom], and fifteen of the sixteen GPUs showed a utilisation of 100% [Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder]. The timeout of the watchdog was later increased from 10 to 30 minutes [Kim et al. 2026f, Section 7.3 The external watcher — observe from outside the run]. The report does not explain why it terminated the job only after three hours. The wait alone cost 48 GPU-hours.Time lost while waiting \| 16 GPUs × 3 hours = 48 GPU-hours
+Kim et al. continued the training of a model of 32 billion parameters on 16 GPUs in two servers. For about five hours the run progressed normally [Kim et al. 2026f, Section 5.1 Observed symptom]. Then the job hung for three hours [Kim et al. 2026f, Section 5.1 Observed symptom], until the watchdog terminated it. There had been no error message [Kim et al. 2026f, Section 5.1 Observed symptom], and fifteen of the sixteen GPUs showed a utilisation of 100% [Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder]. The timeout of the watchdog was later increased from 10 to 30 minutes [Kim et al. 2026f, Section 7.3 The external watcher — observe from outside the run]. The report does not explain why it terminated the job only after three hours. The wait alone cost 48 GPU-hours.
+
+> **Calculation.** Time lost while waiting: 16 GPUs × 3 hours = 48 GPU-hours
 
 The cause lay in the data. The documents had been distributed evenly among the GPUs, but they had different lengths, so one GPU received 53 blocks of text fewer than another, which had about 30,900 [Kim et al. 2026f, Section 5.3 Root cause: per-rank packed-block imbalance]. The first exhausted its data and proceeded to save the model. The other fifteen were still training [Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder] and waited for it.
 
-The difference was 0.17%, and no short trial with the full data could have revealed it.Difference in the amount of data \| 30,888 − 30,835 = 53 blocks \| 53 ÷ 30,888 = 0.17% The fix is simple: all GPUs stop at the smallest number of blocks [Kim et al. 2026f, Section 5.5 evenfix — the runtime guard we deployed]. The test requires very little data. Each device receives a small and unequal amount, and the job runs to the end. Lecture 6.0 §6 describes the case for fine-tuning.
+The difference was 0.17%, and no short trial with the full data could have revealed it. The fix is simple: all GPUs stop at the smallest number of blocks [Kim et al. 2026f, Section 5.5 evenfix — the runtime guard we deployed]. The test requires very little data. Each device receives a small and unequal amount, and the job runs to the end. Lecture 6.0 §6 describes the case for fine-tuning.
 
-Let a small job with unequal amounts of data run to its end, because this kind of hang occurs only there.
+> **Calculation.** Difference in the amount of data: 30,888 − 30,835 = 53 blocks; 53 ÷ 30,888 = 0.17%
+
+**To remember.** Let a small job with unequal amounts of data run to its end, because this kind of hang occurs only there.
 
 ### Identifying the device that differs
 
@@ -699,7 +722,7 @@ The first difference indicates the location in the program where device 3 took a
 
 If all records agree, a wrong order in the program is excluded, but nothing else is proved. The next step is a small program that runs only collectives on the same devices [Cui et al. 2025c, Section 5.1 Fast Runtime Error Diagnosis, ‘Diagnosis using call stack analysis’]. If it hangs too, the network or a chip is suspect, and repeated halving of the group identifies the defective one. If it passes, the fault may still be intermittent. Then repeat the job on other machines, and check whether the same components were involved in earlier failures. A defective GPU also causes failures in other, unrelated jobs [PyTorch blog, Flight Recorder, Category 4: Network or hardware issue].
 
-Compare the records of all devices and identify the first difference, because the first device to report is rarely at fault. If the records agree, test the network and the devices separately.
+**To remember.** Compare the records of all devices and identify the first difference, because the first device to report is rarely at fault. If the records agree, test the network and the devices separately.
 
 ### Common causes and preparation
 
@@ -716,7 +739,7 @@ Not every interruption is a hang. While a checkpoint is saved, the GPUs wait as 
 
 The search has to be prepared. Recording must be enabled, every device must be able to write its records, and the location of the files must be known. The most reliable way to verify this is to cause a hang deliberately once. Hangs in a production run are the subject of Lecture 5.3 §2 and §3.
 
-Verify before the run that the records are kept and written, because the records cannot be obtained afterwards. In one company’s report most causes lay in the part of the program that runs on the CPU.
+**To remember.** Verify before the run that the records are kept and written, because the records cannot be obtained afterwards. In one company’s report most causes lay in the part of the program that runs on the CPU.
 
 Power and utilisation as evidence
 
@@ -724,7 +747,7 @@ Power and utilisation help to distinguish a hang from a normal pause. A GPU that
 
 Low power alone is no proof. It was just as low in a normal pause for saving a checkpoint. In this job the pattern over the GPUs distinguished the two. In the pause only the first GPU, which writes the file, showed a utilisation of 0% [Kim et al. 2026f, Section 3.3 Two discriminations that resolve ambiguous states]. In the hang it was another one, the GPU that had exhausted its data [Kim et al. 2026f, Section 5.2 Diagnosis via triage + + flight recorder]. The authors report that they identified the hang in this way within seconds, before they opened the records [Kim et al. 2026f, Section 3.4 The triage procedure]. If the first GPU itself is at fault, only the duration of the pause remains as an indication.
 
-Low power shows that the GPUs wait. Whether the wait is normal follows from its duration, and from which GPU is idle.
+**To remember.** Low power shows that the GPUs wait. Whether the wait is normal follows from its duration, and from which GPU is idle.
 
 What a difference in the records suggests
 
@@ -742,7 +765,7 @@ A second source is the stack dump, the list of functions that each process is ex
 
 A debugger can itself cause a hang. A breakpoint stops a single process, and all others then wait for it. In torchtitan, a breakpoint on a device whose output is not shown hangs without ever showing a prompt [torchtitan debugging guide, Distributed Breakpoints and LOGRANK].
 
-A difference gives a direction for the search, and not a diagnosis.
+**To remember.** A difference gives a direction for the search, and not a diagnosis.
 
 A hang to reproduce on a laptop
 
@@ -774,7 +797,7 @@ In 200 runs with these delays, device 3 always reported first. Without the delay
 
 Both collectives here sum one number. Our toy group compares their names and therefore stops at once. A real library that does not compare them might combine the two calls into a wrong sum, and the hang would occur only later. This is our conclusion, and we did not test it with NCCL.
 
-The first device to report can be healthy or faulty, so compare the records of all.
+**To remember.** The first device to report can be healthy or faulty, so compare the records of all.
 
 #### Point-to-point records, and groups that overlap (research level)
 
@@ -786,7 +809,7 @@ Two kinds of hang are harder to interpret than the example in Figure 4.
 
 Newer versions of NCCL can force the GPU to execute the operations in the order in which they were scheduled [PyTorch blog, Flight Recorder, Cross-rank CPU execution divergence, ‘Edge case: Collective GPU execution reordering’].
 
-Code that is correct for each group can still deadlock if a device belongs to several.
+**To remember.** Code that is correct for each group can still deadlock if a device belongs to several.
 
 ## 7. Loss spikes and numerical faults
 
@@ -811,7 +834,7 @@ The data were part of the cause in the work on OLMo 2. The team examined the bat
 
 No answer is certain. The checkpoint may already have been corrupted before the spike, which then recurs under every condition. Changing to 32 bits also changes every rounding, so a spike may disappear by chance. And a defective device does not fail every time. Among the defective GPUs in a study at ByteDance, the share of repetitions with a wrong result ranged from 100% down to one in a hundred million [Zheng et al. 2026 (SDCs in the Wild), Section 2.3 SDC Impact in LLMTraining] (see Lecture 5.4).
 
-Repeat the step on the same devices, then on others, then with other data, and then in 32 bits. Each result makes some causes more likely, and none is certain.
+**To remember.** Repeat the step on the same devices, then on others, then with other data, and then in 32 bits. Each result makes some causes more likely, and none is certain.
 
 ### What to do with the run
 
@@ -819,7 +842,7 @@ The search takes time, and the run should continue. Often the loss recovers by i
 
 K2-Horizon shows that the most recent checkpoint is not always early enough. The spike occurred near step 199,555. Resumed from step 199,500, the loss spiked again at nearly the same step in five of the six attempts that reached it [Team et al. 2026g, Section 3.3 The Training Runs, ‘Rollbacks in practice’]. Resumed from step 196,000, the run passed this point without a spike [Team et al. 2026g, Section 3.3 The Training Runs, ‘Rollbacks in practice’]. Soon afterwards new spikes followed, and near step 200,520 another deeper rollback was necessary [Team et al. 2026g, Section 3.3 The Training Runs, ‘Rollbacks in practice’]. The report identifies no cause for these spikes. For late spikes in general it suspects the long phase at a constant learning rate [Team et al. 2026g, Section 3.3 The Training Runs, ‘Spikes across the fleet’]. A run can therefore continue while the cause of its spike remains unknown. If the cause is a fault in the program, no rollback helps, and the fix has to come first.
 
-If the loss recovers by itself, continue and record the step. If not, roll back to a checkpoint before the spike, and further back if it recurs. If a rollback does not help, the program, the data, or the configuration has to change.
+**To remember.** If the loss recovers by itself, continue and record the step. If not, roll back to a checkpoint before the spike, and further back if it recurs. If a rollback does not help, the program, the data, or the configuration has to change.
 
 ### The first difference between two runs
 
@@ -831,7 +854,7 @@ Two caveats apply. An operator that was not recorded may have caused the differe
 
 The same method identifies the origin of an invalid number, called NaN for “not a number”. One searches for the first operator whose inputs were valid and whose result was not.
 
-Search for the first difference that is larger than rounding, because the cause lies there or before it.
+**To remember.** Search for the first difference that is larger than rounding, because the cause lies there or before it.
 
 ### Precision, one component at a time
 
@@ -841,7 +864,7 @@ Fishman et al. applied this method to the 8-bit format FP8. A Llama 2 model with
 
 The run with the changed component must be long enough for the failure to appear. A checkpoint from shortly before it reduces this time. Often the change also selects another kernel, and then the result reflects both together. Lecture 3.4 treats training in low precision.
 
-Raise the precision of one component at a time. If the failure disappears, investigate that component first.
+**To remember.** Raise the precision of one component at a time. If the failure disappears, investigate that component first.
 
 Invalid numbers
 
@@ -851,7 +874,7 @@ PyTorch can perform this check. If the variable `TORCH_DIST_NAN_CHECK` is set to
 
 The line of code in the error message can also mislead. The GPU executes asynchronously, that is, behind the program, so that the reported line is usually the wrong one [Bekman, The Art of Debugging, Cryptic CUDA errors]. Synchronous execution can be enforced. The report then becomes exact, but race conditions may appear or disappear [Bekman, The Art of Debugging, Localization techniques].
 
-Inspect the inputs of the collective, because it propagates the NaN to every device.
+**To remember.** Inspect the inputs of the collective, because it propagates the NaN to every device.
 
 How attention in 16 bits made small models collapse
 
@@ -863,7 +886,7 @@ A second experiment in the same paper provides weaker evidence. With PyTorch’s
 
 The models were small, and they were trained without weight decay and at a learning rate that stayed near its peak [Xie et al. 2026b, Section 2 Where the Errors Come From]. Large models may behave differently.
 
-Change one quantity only, and leave the rest of the step unchanged.
+**To remember.** Change one quantity only, and leave the rest of the step unchanged.
 
 #### The first differing bit on many devices (research level)
 
@@ -881,7 +904,7 @@ The first difference on each device is then interpreted as follows.
 
 If many devices identify the same operator, this operator itself is probably nondeterministic [NVIDIA 2026, deterministic pretraining, Compare traces offline]. If only a few do, their placement in the network or their input is suspect [NVIDIA 2026, deterministic pretraining, Compare traces offline]. The method can miss custom kernels that are not called through PyTorch’s dispatcher [NVIDIA 2026, deterministic pretraining, Rule out false alarms]. The post proposes a procedure and does not report how many faults were found with it.
 
-An operator with equal inputs and different outputs is the possible origin.
+**To remember.** An operator with equal inputs and different outputs is the possible origin.
 
 #### Bitwise agreement as a permanent test (research level)
 
@@ -891,7 +914,7 @@ In the first, a few parameters had been stored in BF16 that should have been in 
 
 An error common to both programs remains invisible, so the comparisons of §3 are still required. The company sells the service in which it uses this test. Lecture 6.6 §6 describes how the agreement is achieved.
 
-Where two programs can be made bitwise identical, test for bitwise agreement, because a tolerance can miss small faults.
+**To remember.** Where two programs can be made bitwise identical, test for bitwise agreement, because a tolerance can miss small faults.
 
 ## 8. Summary
 
@@ -964,7 +987,7 @@ Three limitations matter for the conclusions of this lecture.
 
 The general advice without a coloured underline is common engineering knowledge or our own summary. The order of checks in §7, the tables in §1 and §4, the threshold of 4 in §3, and the five requirements in §4 are ours.
 
-Interpret the shares of faults as shares of reports, and the results of most tools as evaluations by their own authors.
+**To remember.** Interpret the shares of faults as shares of reports, and the results of most tools as evaluations by their own authors.
 
 Table of evidence, and where the sources disagree
 

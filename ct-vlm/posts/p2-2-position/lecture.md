@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/ct-vlm/posts/p2-2-position/ · Version 0.23 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains how a language model learns where a visual token lies in the body, and what has been measured about the side and the place that models name. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation, which finds a nodule in the sequence of tokens and compares one numbering with three), or Research (opens the part on rotation with three coordinates). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. The lecture assumes Lecture 1.1 on the scan and its tokens, Lecture 1.3 on scores, and experience with transformers.*
+Text in square brackets, such as [Myronenko et al. 2026, Section 3.2 Model architecture and volumetric interface], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains how a language model learns where a visual token lies in the body, and what has been measured about the side and the place that models name. The lecture assumes Lecture 1.1 on the scan and its tokens, Lecture 1.3 on scores, and experience with transformers.*
 
 ## Introduction
 
@@ -19,9 +20,7 @@ Two real systems mark the range. NV-Reason-CT gives every visual token three ind
 
 **Outline.** The background recalls the directions in the body, positions in attention, and the scores used for side. §1 and §2 contain the main calculation. It finds the nodule in the sequence and compares one numbering with three. §3 describes other ways to state a position, and §4 what compression does to it. §5 is the centre of the lecture. It collects what has been measured on side and place, explains which of these numbers are easily misread, and describes a test that would show whether a model uses the position.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-A position scheme says what a model could know about the place of a token. Only a test of side and place says what it does know.
+**To remember.** A position scheme says what a model could know about the place of a token. Only a test of side and place says what it does know.
 
 ## Background
 
@@ -35,7 +34,7 @@ Reports use coarser words. The right lung has three *lobes*, the large divisions
 
 Which end of an array is the right side does not follow from the order of the numbers. It is recorded in the affine, and a scan can be mirrored by mistake. Lecture 1.1 §4 explains both. This lecture assumes that all scans have been brought to the same orientation.
 
-Before you judge a side, check that all scans have the same orientation and that “left” and “right” are those of the patient. The order of the array does not show it, and the position of the heart and the liver has to confirm it.
+**To remember.** Before you judge a side, check that all scans have the same orientation and that “left” and “right” are those of the patient. The order of the array does not show it, and the position of the heart and the liver has to confirm it.
 
 ### Order and rotary positions
 
@@ -45,7 +44,7 @@ Most current language models use *rotary* positions, abbreviated RoPE. Before th
 
 An offset is what a trained head can respond to most directly. A head that has learned to look one step back can do so anywhere in the sequence. If the token of interest lies at an offset that varies, or at one that coincides with something else, a single rule is not enough.
 
-With rotary positions, ask for the offset between two tokens and not for the number of each. The position enters their comparison only as this difference.
+**To remember.** With rotary positions, ask for the offset between two tokens and not for the number of each. The position enters their comparison only as this difference.
 
 ### Scores for side and place
 
@@ -57,7 +56,7 @@ Three kinds of scores appear below, and Lecture 1.3 explains their general form.
 
 The reference is nearly always the written report, so an error in the report counts as an error of the model.
 
-Before you read a score for the side, ask three things: what was compared, what guessing would give, and whether a finding that was not mentioned counts as a wrong side.
+**To remember.** Before you read a score for the side, ask three things: what was compared, what guessing would give, and whether a finding that was not mentioned counts as a wrong side.
 
 ## 1. Raster order
 
@@ -73,7 +72,9 @@ $$
 
 The last index runs fastest. In this lecture $a$ counts the layers from the feet, $b$ the rows from the front, and $c$ the columns from the patient’s right, as in Lecture 1.1. This is our choice, and it is not universal. An array that is stored in another order gives another sequence, and the paper of a model does not always say which one it used.
 
-In the constructed scan each row has 24 tokens, and each layer has 24 × 24 = 576. The nodule in token (8, 14, 6) therefore stands at number 4,950 among the visual tokens, where the first has number 0 Number of the nodule’s token \| a = 8 layers below it: 8 × 576 = 4,608 \| b = 14 rows in front of it: 14 × 24 = 336 \| c = 6 tokens to its right: 6 \| 4,608 + 336 + 6 = 4,950.
+In the constructed scan each row has 24 tokens, and each layer has 24 × 24 = 576. The nodule in token (8, 14, 6) therefore stands at number 4,950 among the visual tokens, where the first has number 0 .
+
+> **Calculation.** Number of the nodule’s token: a = 8 layers below it: 8 × 576 = 4,608; b = 14 rows in front of it: 14 × 24 = 336; c = 6 tokens to its right: 6; 4,608 + 336 + 6 = 4,950
 
 Every token in the interior has six direct neighbours in the grid, and all of them are one step of 16 mm away. In the sequence their distances differ.
 
@@ -83,7 +84,9 @@ Every token in the interior has six direct neighbours in the grid, and all of th
 | in front or behind                  | (8, 13, 6) and (8, 15, 6) | 4,926 and 4,974 |     24 |
 | below or above                      | (7, 14, 6) and (9, 14, 6) | 4,374 and 5,526 |    576 |
 
-The reverse holds as well: neighbours in the sequence need not be neighbours in the body. After the last token of a row comes the first token of the next. Their offset is 1, but one lies at the patient’s left edge and the other at the right edge, 368 mm apart Distance from the end of a row to the start of the next \| 23 steps across the body: 23 × 16 = 368 mm \| one step to the back: 16 mm \| together √(368² + 16²) = 368 mm. The offset 1 thus means “one step to the left” in 23 of 24 cases and “on the other side of the body” in the remaining one.
+The reverse holds as well: neighbours in the sequence need not be neighbours in the body. After the last token of a row comes the first token of the next. Their offset is 1, but one lies at the patient’s left edge and the other at the right edge, 368 mm apart . The offset 1 thus means “one step to the left” in 23 of 24 cases and “on the other side of the body” in the remaining one.
+
+> **Calculation.** Distance from the end of a row to the start of the next: 23 steps across the body: 23 × 16 = 368 mm; one step to the back: 16 mm; together √(368² + 16²) = 368 mm
 
 With another storage order the numbers change places. If the layers run fastest, two neighbours across the body are 576 places apart, and the neighbours above and below are adjacent. No order brings all three directions close together.
 
@@ -91,17 +94,21 @@ With another storage order the numbers change places. If the layers run fastest,
 
 Figure 1 shows the layer of the nodule and the offsets of its neighbours.
 
-One step in the body is 1, 24, or 576 steps in the sequence. Find out which axis of a model runs fastest before you explain any of its errors by distance.
+**To remember.** One step in the body is 1, 24, or 576 steps in the sequence. Find out which axis of a model runs fastest before you explain any of its errors by distance.
 
 ### The other side of the chest
 
-For the side, the numbering has a further consequence. The place that mirrors the nodule’s token in the left half of the chest is (8, 14, 17), number 4,961. It is only 11 places away, closer than the next row Mirror image of the nodule’s token \| c = 23 − 6 = 17 \| 4,608 + 336 + 17 = 4,961 \| 4,961 − 4,950 = 11. In a sequence of 13,824 tokens, right and left are almost at the same position.
+For the side, the numbering has a further consequence. The place that mirrors the nodule’s token in the left half of the chest is (8, 14, 17), number 4,961. It is only 11 places away, closer than the next row . In a sequence of 13,824 tokens, right and left are almost at the same position.
 
-The right half of the body is not one stretch of the sequence. It consists of 576 stretches of 12 tokens, one in each row, and they alternate with the stretches of the left half The two halves in the sequence \| 24 layers × 24 rows = 576 rows \| 12 tokens of the right half, then 12 of the left, in each row. To read the side from the number, a model has to calculate the remainder of a division by 24 and compare it with 12. A neural network can learn such a rule, in particular if the grid is always the same. The rotation of the positions does not give it the rule for free, unless one of its fixed frequencies happens to fit.
+> **Calculation.** Mirror image of the nodule’s token: c = 23 − 6 = 17; 4,608 + 336 + 17 = 4,961; 4,961 − 4,950 = 11
+
+The right half of the body is not one stretch of the sequence. It consists of 576 stretches of 12 tokens, one in each row, and they alternate with the stretches of the left half . To read the side from the number, a model has to calculate the remainder of a division by 24 and compare it with 12. A neural network can learn such a rule, in particular if the grid is always the same. The rotation of the positions does not give it the rule for free, unless one of its fixed frequencies happens to fit.
+
+> **Calculation.** The two halves in the sequence: 24 layers × 24 rows = 576 rows; 12 tokens of the right half, then 12 of the left, in each row
 
 The layer is easier to read. Most tokens of the lower lobes come before those of the upper lobes, although the border runs obliquely through the lung. A model with one number per token may thus find “lower” easier than “right”. This is an expectation from the numbering, and the held papers, those collected for this series, contain no experiment that tests it.
 
-In raster order, the side of a token is hidden in the remainder of its number, while its height corresponds to its place in the sequence.
+**To remember.** In raster order, the side of a token is hidden in the remainder of its number, while its height corresponds to its place in the sequence.
 
 ### Position from the encoder
 
@@ -109,7 +116,7 @@ The number in the sequence is not the only source of position. The encoder has a
 
 How clearly the place is written differs from encoder to encoder. Small networks that see the tokens without their order found the position of the heart much better in the averaged tokens of CT-CLIP than in those of COLIPRI (see Lecture 2.1 §4). A language model is in a better situation than such a network, because it receives the tokens in order. The authors of the comparison CheapCT explain in this way why the fine-tuned model can read the location [Liang et al. 2026b, Section 5.3 Robustness to the readout]. One number per token is therefore not a proof that a model cannot tell the sides apart. A wrong side has several possible causes, and the numbering is only one of them.
 
-The language model can learn the place from the number of a token and from its content. A weak numbering alone does not explain a wrong side.
+**To remember.** The language model can learn the place from the number of a token and from its content. A weak numbering alone does not explain a wrong side.
 
 ## 2. One axis or three
 
@@ -121,13 +128,15 @@ Qwen2-VL, a model for photographs and videos, introduced this scheme under the n
 
 Two tokens that are neighbours across the body now differ by 1 in the column and by 0 in the layer and the row. Neighbours in the next layer differ by 1 in the layer alone. The three offsets of §1, 1, 24, and 576, have become three separate offsets of 1. “Further to the patient’s right” is a smaller column, in every row and in every layer.
 
-Three coordinates turn a direction in the body into a direction of its own in the numbering. This makes a spatial relation simple to express, and nothing more.
+**To remember.** Three coordinates turn a direction in the body into a direction of its own in the numbering. This makes a spatial relation simple to express, and nothing more.
 
 ### The first word of the question
 
 A prompt rarely begins with the scan. Usually some text stands before it, for example an instruction. We assume 20 text tokens, at the positions 0 to 19, then the 13,824 visual tokens, and then the question.
 
-With one number per token, the scan occupies the positions 20 to 13,843, and the first word of the question stands at 13,844. With three coordinates, the text before the scan ends at 19 on every axis. The coordinates of the visual tokens start at 20 and reach 43 on each axis. The next text begins one after the largest coordinate so far [Wang et al. 2024, Section 2.1 Model Architecture, ‘Multimodal Rotary Position Embedding (M-RoPE)’], which is 44 First word of the question \| One axis: 20 + 13,824 = 13,844 \| Three axes: 20 + 24 = 44 on each axis \| The largest side of the grid decides, not the number of tokens.
+With one number per token, the scan occupies the positions 20 to 13,843, and the first word of the question stands at 13,844. With three coordinates, the text before the scan ends at 19 on every axis. The coordinates of the visual tokens start at 20 and reach 43 on each axis. The next text begins one after the largest coordinate so far [Wang et al. 2024, Section 2.1 Model Architecture, ‘Multimodal Rotary Position Embedding (M-RoPE)’], which is 44 .
+
+> **Calculation.** First word of the question: One axis: 20 + 13,824 = 13,844; Three axes: 20 + 24 = 44 on each axis; The largest side of the grid decides, not the number of tokens
 
 The table follows the nodule and its mirror image in the left lung. The offset to the question is the difference that the rotation uses when the question looks back at the token.
 
@@ -139,13 +148,15 @@ The table follows the nodule and its mirror image in the left lung. The offset t
 | Offset from the nodule to the question       |    8,874 | (16, 10, 18)                    |
 | Offset from the mirror image to the question |    8,863 | (16, 10, 7)                     |
 
-With one axis, the two sides differ by 11 in almost 9,000. With three, the layer and the row agree and the column differs by 11 in 18. Seen from the first word of the question, all tokens of the right half have a column offset of 13 to 24, and all of the left half one of 1 to 12 Column offsets of the two halves \| Right half: columns 0 to 11, positions 20 to 31, offsets 44 − 31 = 13 to 44 − 20 = 24 \| Left half: columns 12 to 23, positions 32 to 43, offsets 1 to 12. For later words both intervals shift by the same amount. Twelve words later, at position 56, the left half has the offsets 13 to 24 that the right half had before. The offset to a word thus gives the side only together with the position of this word, whereas the offset between two visual tokens does not shift.
+With one axis, the two sides differ by 11 in almost 9,000. With three, the layer and the row agree and the column differs by 11 in 18. Seen from the first word of the question, all tokens of the right half have a column offset of 13 to 24, and all of the left half one of 1 to 12 . For later words both intervals shift by the same amount. Twelve words later, at position 56, the left half has the offsets 13 to 24 that the right half had before. The offset to a word thus gives the side only together with the position of this word, whereas the offset between two visual tokens does not shift.
+
+> **Calculation.** Column offsets of the two halves: Right half: columns 0 to 11, positions 20 to 31, offsets 44 − 31 = 13 to 44 − 20 = 24; Left half: columns 12 to 23, positions 32 to 43, offsets 1 to 12
 
 **Figure 2.** Where the question starts. Positions of a prompt with 20 text tokens before the scan, on a logarithmic axis. With one number per token the visual tokens fill the positions up to 13,843. With three coordinates they fill 20 to 43 on each axis. Marked are the nodule, its mirror image on the left, and the first word of the question. *Try:* change to the grid of 12 × 12 × 12 tokens, which remains after averaging blocks of eight. *Simplified:* one scan, one question, and no answer.
 
 Figure 2 shows both numberings. The shorter range has a second benefit. A language model has learned from texts of a certain length, and positions far beyond that length are unfamiliar to it. The authors of Qwen2-VL name the smaller numbers as an advantage for longer inputs [Wang et al. 2024, Section 2.1 Model Architecture, ‘Multimodal Rotary Position Embedding (M-RoPE)’]. The language model of NV-Reason-CT accepts up to 262,144 tokens [Qwen/Qwen3.5-4B, Processing Ultra-Long Texts], so for this model one scan is not long in either numbering. The memory does not change, because all 13,824 tokens are still there.
 
-The question starts at 13,844 or at 44. The short range saves positions and no memory, and the separate coordinate for the column is what keeps the sides apart.
+**To remember.** The question starts at 13,844 or at 44. The short range saves positions and no memory, and the separate coordinate for the column is what keeps the sides apart.
 
 ### A coordinate reaches only some layers
 
@@ -153,15 +164,17 @@ The coordinates act where rotary attention acts. NV-Reason-CT uses the language 
 
 There is a similar limit in most language models that generate text. Their attention looks only backwards, so an earlier token does not see the later ones. In such a model, the nodule’s token cannot collect information from its neighbour in the layer above, 576 places further on. The words of the question and of the report see both and have to combine them.
 
-A position scheme changes only the layers that read it. In a hybrid language model these can be a minority.
+**To remember.** A position scheme changes only the layers that read it. In a hybrid language model these can be a minority.
 
 Two variants: smaller steps, and frequencies in turn
 
-**Smaller steps.** V2PE keeps one number per token but lets it grow by less than 1 for each visual token [Ge et al. 2024, Section 3.2 Variable Visual Position Encoding, ‘Variable Position Index Derivation’]. With steps of 1/16, one of the values used in its training, the question in our example would start at 884 Question with smaller steps \| 13,824 ÷ 16 = 864 \| 20 + 864 = 884. The range becomes short, but the three directions stay mixed, at offsets of 1/16, 1.5, and 36. The two effects of three coordinates, a shorter range and separate directions, can thus be separated in an experiment.
+**Smaller steps.** V2PE keeps one number per token but lets it grow by less than 1 for each visual token [Ge et al. 2024, Section 3.2 Variable Visual Position Encoding, ‘Variable Position Index Derivation’]. With steps of 1/16, one of the values used in its training, the question in our example would start at 884 . The range becomes short, but the three directions stay mixed, at offsets of 1/16, 1.5, and 36. The two effects of three coordinates, a shorter range and separate directions, can thus be separated in an experiment.
+
+> **Calculation.** Question with smaller steps: 13,824 ÷ 16 = 864; 20 + 864 = 884
 
 **Frequencies in turn.** In Qwen2-VL the three coordinates received neighbouring blocks of pairs, so one coordinate rotated fast and another slowly. The later Qwen3-VL assigns the pairs in turn, because the blocks gave an uneven spectrum [Bai et al. 2025b, Section 2.1 Interleaved MRoPE]. The evidence for this comes from long videos. For a scan, the question would be which direction receives the fast pairs, and the held papers contain no comparison on CT.
 
-A scheme has two parts, the range of the numbers and the separation of the directions. A comparison that changes both cannot say which one helped.
+**To remember.** A scheme has two parts, the range of the numbers and the separation of the directions. A comparison that changes both cannot say which one helped.
 
 #### Rotation with three coordinates (research level)
 
@@ -177,7 +190,7 @@ With three axes, a pair of the column group contributes $\operatorname{Re}[u\,\b
 
 The coordinate counts tokens and not millimetres. If one scan has tokens of 16 mm and another of 24 mm, the same offset means different distances. In the constructed scan and in NV-Reason-CT the spacing is always the same, and the problem does not arise. FORA, a model for CT scans of many body regions, encodes the position in millimetres [Er et al. 2026, Section 4.3 Image encoder] in its encoder instead.
 
-Three axes let one group of pairs respond to one direction alone, at the price of fewer frequencies for each direction. If your scans differ in spacing, check whether the coordinate counts tokens or millimetres.
+**To remember.** Three axes let one group of pairs respond to one direction alone, at the price of fewer frequencies for each direction. If your scans differ in spacing, check whether the coordinate counts tokens or millimetres.
 
 ## 3. Position given in other ways
 
@@ -187,9 +200,13 @@ Three axes let one group of pairs respond to one direction alone, at the price o
 
 Many models receive a CT scan as a series of images. MedGemma 1.5 encodes each axial slice separately, and the prompts of its evaluation contain the number of the slice as words between the images [Sellergren et al. 2026, Section 3.2 New Multi-Modal Evaluations, ‘3.2.1 Condition Classification from 3D CT and M…]. The direction from the feet to the head is thus given in text, which every language model can read, and which it can repeat in a report (“slice 37”). The other two directions are left to the order of the tokens within a slice and to the encoder, which sees each slice as a single image.
 
-The number of slices is limited. The model takes at most 85 slices, or 21,760 tokens [Sellergren et al. 2026, Section 2.3 Preprocessing, ‘2.3.1 Preprocessing of Volumetric Images’], and from a longer scan it takes slices at equal distances [Sellergren et al. 2026, Section 2.3 Preprocessing, ‘2.3.1 Preprocessing of Volumetric Images’]. Each slice has 256 tokens, so the same place in the next slice lies at least 256 places further on in the sequence Tokens per slice \| 21,760 ÷ 85 = 256. If a scan of 240 slices of 1.5 mm is reduced to 85, one step of the number stands for 2.8 slices, or 4.2 mm. In a scan of 85 slices of 5 mm it stands for 5 mm Meaning of one step of the slice number \| 240 ÷ 85 = 2.8 slices, 2.8 × 1.5 mm = 4.2 mm \| 85 slices of 5 mm: 5 mm. Whether the prompt gives the number in the original scan or the number among the selected slices is not stated in the passage that we read. The prompts that the paper shows do not mention the distance of the slices.
+The number of slices is limited. The model takes at most 85 slices, or 21,760 tokens [Sellergren et al. 2026, Section 2.3 Preprocessing, ‘2.3.1 Preprocessing of Volumetric Images’], and from a longer scan it takes slices at equal distances [Sellergren et al. 2026, Section 2.3 Preprocessing, ‘2.3.1 Preprocessing of Volumetric Images’]. Each slice has 256 tokens, so the same place in the next slice lies at least 256 places further on in the sequence . If a scan of 240 slices of 1.5 mm is reduced to 85, one step of the number stands for 2.8 slices, or 4.2 mm. In a scan of 85 slices of 5 mm it stands for 5 mm . Whether the prompt gives the number in the original scan or the number among the selected slices is not stated in the passage that we read. The prompts that the paper shows do not mention the distance of the slices.
 
-A slice number is a simple and readable position. State what it counts, and give the distance of the slices as well if sizes or distances matter.
+> **Calculation.** Tokens per slice: 21,760 ÷ 85 = 256
+
+> **Calculation.** Meaning of one step of the slice number: 240 ÷ 85 = 2.8 slices, 2.8 × 1.5 mm = 4.2 mm; 85 slices of 5 mm: 5 mm
+
+**To remember.** A slice number is a simple and readable position. State what it counts, and give the distance of the slices as well if sizes or distances matter.
 
 ### Codes and coordinates in the vector
 
@@ -199,15 +216,17 @@ Such a code travels with the token. It survives another order, the removal of ot
 
 A learned code can also be added in the encoder, which is how Brain3D extends an encoder for single images to volumes: a learned code for the depth is added to the known one for the plane [Barone et al. 2026, III-C Model Architecture, ‘III-C 1 3D Vision Encoder via Inflation’]. §5 returns to the sides in its reports.
 
-A code in the vector survives changes of the order. Whether it is used depends on the training.
+**To remember.** A code in the vector survives changes of the order. Whether it is used depends on the training.
 
 ### OmniCT: three slices in one image
 
 OmniCT shows a further point, the size of the step that a coordinate counts. Its encoder is made for photographs with three colour channels. The model places three neighbouring slices in the three channels [Lin et al. 2026a, Section 2.1 Spatial Consistency Enhancement] and calls the result a unit. A single slice is copied three times, so the same encoder serves both. The code for the depth is attached to the units, and one step of it therefore stands for three slices. In which of the three slices a small nodule lies, the coordinate cannot say. It can only be read from the content of the token, if the encoder has kept it.
 
-The authors compared the model with and without a module that contains the composition of slices, the attached codes, and the projector, while the composition of slices and the projector were the same [Lin et al. 2026a, Section 4.2 Ablation Analysis]. We conclude that only the codes changed. On questions, descriptions, and reports [Lin et al. 2026a, Table 3] for 3D scans from three public collections the mean score rose from 62.17 to 63.68 [Lin et al. 2026a, Table 1]. With their module for organs in place, it rose from 65.37 to 66.15 [Lin et al. 2026a, Table 1] Gain with the attached codes \| Without the organ module: 63.68 − 62.17 = 1.51 \| With it: 66.15 − 65.37 = 0.78 \| Single slices, without it: 80.14 − 78.68 = 1.46, or 80.14 − 79.38 = 0.76 from the value in the text \| Single slices, with it: 81.45 − 80.74 = 0.71. The scale runs from 0 to 100 and mixes exact answers with the overlap of words. No intervals or repeated trainings are reported, and the starting value for single slices appears as 79.38 in the text [Lin et al. 2026a, Section 4.2 Ablation Analysis] and as 78.68 in the table. On questions about single slices, for which a depth has no meaning, the score rose by about as much, from 78.68 to 80.14 [Lin et al. 2026a, Table 1] by the table, and by half as much from the value in the text. With the module for organs, where text and table agree, it rose from 80.74 to 81.45 [Lin et al. 2026a, Table 1], by 0.71 against 0.78 on scans. The gain on scans is therefore no clear sign that the model used the depth better. It was not reported separately for questions about the place, so the study does not say whether the codes helped with the place.
+The authors compared the model with and without a module that contains the composition of slices, the attached codes, and the projector, while the composition of slices and the projector were the same [Lin et al. 2026a, Section 4.2 Ablation Analysis]. We conclude that only the codes changed. On questions, descriptions, and reports [Lin et al. 2026a, Table 3] for 3D scans from three public collections the mean score rose from 62.17 to 63.68 [Lin et al. 2026a, Table 1]. With their module for organs in place, it rose from 65.37 to 66.15 [Lin et al. 2026a, Table 1] . The scale runs from 0 to 100 and mixes exact answers with the overlap of words. No intervals or repeated trainings are reported, and the starting value for single slices appears as 79.38 in the text [Lin et al. 2026a, Section 4.2 Ablation Analysis] and as 78.68 in the table. On questions about single slices, for which a depth has no meaning, the score rose by about as much, from 78.68 to 80.14 [Lin et al. 2026a, Table 1] by the table, and by half as much from the value in the text. With the module for organs, where text and table agree, it rose from 80.74 to 81.45 [Lin et al. 2026a, Table 1], by 0.71 against 0.78 on scans. The gain on scans is therefore no clear sign that the model used the depth better. It was not reported separately for questions about the place, so the study does not say whether the codes helped with the place.
 
-A coordinate is only as fine as the step that it counts. A gain in a mean score that appears on single slices as well does not show that the depth was used.
+> **Calculation.** Gain with the attached codes: Without the organ module: 63.68 − 62.17 = 1.51; With it: 66.15 − 65.37 = 0.78; Single slices, without it: 80.14 − 78.68 = 1.46, or 80.14 − 79.38 = 0.76 from the value in the text; Single slices, with it: 81.45 − 80.74 = 0.71
+
+**To remember.** A coordinate is only as fine as the step that it counts. A gain in a mean score that appears on single slices as well does not show that the depth was used.
 
 ## 4. Position after compression
 
@@ -215,15 +234,19 @@ A coordinate is only as fine as the step that it counts. A gain in a mean score 
 
 ### A coarser grid
 
-Averaging blocks of 2 × 2 × 2 tokens turns the grid of the constructed scan into one of 12 × 12 × 12, or 1,728 tokens. Neighbours now lie 1, 12, and 144 places apart, and each step is 32 mm. With three coordinates and 20 words before the scan, the question starts at position 32 Coarser grid \| 12 × 12 = 144 tokens per layer \| Question with one axis: 20 + 1,728 = 1,748 \| With three axes: 20 + 12 = 32. The nodule lies in the token (4, 7, 3). Its side is as clear as before, and its height is known only to 32 mm. ULTRA, a model that joins blocks of this size, lets its tokens keep their places in three coordinates [Yu et al. 2026, Section 3.3 Report Generation].
+Averaging blocks of 2 × 2 × 2 tokens turns the grid of the constructed scan into one of 12 × 12 × 12, or 1,728 tokens. Neighbours now lie 1, 12, and 144 places apart, and each step is 32 mm. With three coordinates and 20 words before the scan, the question starts at position 32 . The nodule lies in the token (4, 7, 3). Its side is as clear as before, and its height is known only to 32 mm. ULTRA, a model that joins blocks of this size, lets its tokens keep their places in three coordinates [Yu et al. 2026, Section 3.3 Report Generation].
 
-A regular reduction keeps the directions of the grid and makes its steps longer.
+> **Calculation.** Coarser grid: 12 × 12 = 144 tokens per layer; Question with one axis: 20 + 1,728 = 1,748; With three axes: 20 + 12 = 32
+
+**To remember.** A regular reduction keeps the directions of the grid and makes its steps longer.
 
 ### Removed tokens
 
 Pruning keeps some tokens and discards the others (see Lecture 2.1 §4). The kept tokens no longer fill a grid. There are two ways to number them. They can keep the numbers or coordinates that they had, with gaps between them. Or they can be numbered again, 0, 1, 2, and so on, as happens if a program treats them as an ordinary shorter sequence.
 
-Take the row of the nodule, with the columns 0 to 23, and suppose that a rule keeps the columns 2 to 7 in the right lung and 16 to 21 in the left. The last kept token on the right and the first on the left are nine columns apart, or 144 mm, with the heart and the large vessels between them. After renumbering they are neighbours Gap between the lungs in one row \| Original columns: 16 − 7 = 9, or 9 × 16 = 144 mm \| Renumbered: 6 − 5 = 1.
+Take the row of the nodule, with the columns 0 to 23, and suppose that a rule keeps the columns 2 to 7 in the right lung and 16 to 21 in the left. The last kept token on the right and the first on the left are nine columns apart, or 144 mm, with the heart and the large vessels between them. After renumbering they are neighbours .
+
+> **Calculation.** Gap between the lungs in one row: Original columns: 16 − 7 = 9, or 9 × 16 = 144 mm; Renumbered: 6 − 5 = 1
 
 The rows change as well. If each row keeps a different number of tokens, a step to the next row no longer has a fixed offset. With all rows full, the column was the remainder of a division by 24. Now no such rule exists, because the length of each row depends on what the rule of selection kept in this patient.
 
@@ -235,7 +258,7 @@ In Figure 3 the two lungs are mixed in every row after renumbering. The content 
 
 Papers on pruning rarely say which numbering they use. Photon, which removes tokens according to the question, states that they are removed together with their positional encodings [Fang et al. 2026, Section 1 Introduction]. We read this as saying that the kept ones retain theirs, but the paper does not state it.
 
-If tokens are removed, keep the original coordinates of the rest. In a system that you did not build, look in the code, because the paper may not say it.
+**To remember.** If tokens are removed, keep the original coordinates of the rest. In a system that you did not build, look in the code, because the paper may not say it.
 
 ### Queries
 
@@ -245,7 +268,7 @@ This affects comparisons of projectors. In the largest controlled comparison on 
 
 Queries can be given fixed places. Ker-VLJEPA divides the scan into 32 zones along the body, and each query reads only the slices of its zone [Bumgardner et al. 2026, III-B Architecture Overview, ‘III-B 1 Visual Encoder: Zone-Constrained Cross-Attention’]. The number of an output then states the height again, from the top of the lungs to the bottom. The side is not part of this order.
 
-With free queries, the order of the outputs says nothing about the body. If such a model names a side correctly, it read the side from the content.
+**To remember.** With free queries, the order of the outputs says nothing about the body. If such a model names a side correctly, it read the side from the content.
 
 ## 5. Measured side and place
 
@@ -257,7 +280,7 @@ The report on NV-Reason-CT explains its three coordinates by their use: they are
 
 This is not a fault of the design. The reasons for it are good. But a reader who remembers “uses three coordinates, therefore knows the side” has turned a purpose into a result. The strong scores of the model on the 18 findings of CT-RATE do not help either, because their labels do not state a side.
 
-Three separate statements need three separate proofs: the model receives the position, the model uses it, and its reports name the correct side.
+**To remember.** Three separate statements need three separate proofs: the model receives the position, the model uses it, and its reports name the correct side.
 
 ### Side in the encoder
 
@@ -284,7 +307,7 @@ Two limits belong to this result. First, it concerns the match between a whole s
 
 A second study looked at the tokens themselves. STAT trains a small network on the frozen encoder and lets it mark the token that fits a finding best. It was tested on 542 scans whose outlines and reports were not used in training. The encoder had, however, seen the images of 200 of them in its pretraining [Durugöl et al. 2026, Appendix G Training and evaluation details]. For the side and the lobe, the paper gives only values for all scans together, and a program supplied the outlines of lobes and lungs [Durugöl et al. 2026, Appendix G Training and evaluation details]. The best token lay on the side that the text names with a balanced accuracy of 81%, the mean over the sides, where chance is 50%, and in the named lobe in 61%, where chance is 20% [Durugöl et al. 2026, Table 3]. These are the authors’ figures for their own method. The place of a finding can thus be found in the grid of an encoder far better than chance. This is a score for tokens, not for written sentences.
 
-Most public encoders hardly prefer the sentence with the correct side. This shows a weakness of the match between scan and text, and it does not prove that the tokens lack the side.
+**To remember.** Most public encoders hardly prefer the sentence with the correct side. This shows a weakness of the match between scan and text, and it does not prove that the tokens lack the side.
 
 Side scores of the tested encoders, for looking up
 
@@ -307,7 +330,7 @@ Side scores of the tested encoders, for looking up
 
 All values stand in one table of the paper [Liu et al. 2026b, Table 1]. RADAR+ appears with two versions, so the twelve public rows belong to eleven encoders. The sentences come from the reports of each data set.
 
-Look at both columns before you choose an encoder by its side score. The public encoder with the highest score on the chest scans is close to chance on the abdominal ones.
+**To remember.** Look at both columns before you choose an encoder by its side score. The public encoder with the highest score on the chest scans is close to chance on the abdominal ones.
 
 ### An encoder with three axes that misses the side
 
@@ -319,7 +342,7 @@ The steps of ORGANIC-3D complete the picture. They start from the same network w
 
 For this encoder, with its training, the position scheme alone was therefore not enough. This is the most direct evidence that we found in the held papers, and it concerns one encoder. COLIPRI was tested by comparing a whole scan with two sentences. It is not a report generator, and three axes in a language model were not tested here. The result also does not show that the three axes are useless, because no version of COLIPRI without them was tested on the side.
 
-Do not infer from three axes that an encoder separates the sides, and test it. One encoder with three axes chose the correct side hardly more often than guessing would.
+**To remember.** Do not infer from three axes that an encoder separates the sides, and test it. One encoder with three axes chose the correct side hardly more often than guessing would.
 
 ### Side in generated reports
 
@@ -334,7 +357,9 @@ Four studies scored the side in written reports. They do not measure the same th
 
 **In the brain.** Brain3D writes short reports on brain scans made by magnetic resonance imaging (MRI), and its authors measured the side directly (Barone et al. 2026). Rules read left, right, or both sides [Barone et al. 2026, IV-D Evaluation Metrics] from the generated and the reference text. The F1 was 0.689 for the full model [Barone et al. 2026, Table in IV-D Evaluation Metrics], with a 95% interval from 0.61 to 0.76, and 0.658 when only the projector was trained [Barone et al. 2026, Table in IV-D Evaluation Metrics], with an interval from 0.58 to 0.74. MedGemma 1.5, which reads slices, had 0.526 [Barone et al. 2026, Table in IV-D Evaluation Metrics], and Med3DVLM 0.300. The authors do not say that these two were trained further on the training part of this data set, so the difference may come from the training as well as from the reading of volumes. It does not show an effect of the position scheme.
 
-The most frequent error of the full model was an exchanged side, in about 15% of the scans with a tumour, although the form of the lesion was described correctly [Barone et al. 2026, IV-F Qualitative Analysis and Interpretability]. The authors suspect an ambiguous position and plan other position codes [Barone et al. 2026, V Conclusion and Future Work]. This is a plan and not a result. There is a second possible cause, which is our inference. The model averages all its tokens along the sequence to 32 vectors [Barone et al. 2026, III-C Model Architecture, ‘III-C 2 Visual Token Compression’] before the language model reads them. If the tokens stand in raster order, such an average can join tokens from both sides (§1). The paper states neither their order nor their number. The study has 468 subjects, of whom 20% form the test [Barone et al. 2026, IV-B Datasets and Preprocessing], so 15% are about 11 cases Cases with an exchanged side \| Test: 20% of 468 = 94, with 20% of 369 = 74 tumours \| 15% of 74 = 11.
+The most frequent error of the full model was an exchanged side, in about 15% of the scans with a tumour, although the form of the lesion was described correctly [Barone et al. 2026, IV-F Qualitative Analysis and Interpretability]. The authors suspect an ambiguous position and plan other position codes [Barone et al. 2026, V Conclusion and Future Work]. This is a plan and not a result. There is a second possible cause, which is our inference. The model averages all its tokens along the sequence to 32 vectors [Barone et al. 2026, III-C Model Architecture, ‘III-C 2 Visual Token Compression’] before the language model reads them. If the tokens stand in raster order, such an average can join tokens from both sides (§1). The paper states neither their order nor their number. The study has 468 subjects, of whom 20% form the test [Barone et al. 2026, IV-B Datasets and Preprocessing], so 15% are about 11 cases .
+
+> **Calculation.** Cases with an exchanged side: Test: 20% of 468 = 94, with 20% of 369 = 74 tumours; 15% of 74 = 11
 
 **In the chest.** DCP-PD and MedScribe measure the side for a part of the findings. Two of these need a word of explanation: consolidation is lung tissue whose air spaces are filled, for example with fluid and cells in pneumonia, so that this part no longer takes up oxygen. Ground-glass opacity is a milder haze through which the vessels remain visible, and it can be a sign of inflammation, of fluid, or of a tumour.
 
@@ -345,19 +370,23 @@ Lee and colleagues counted descriptions on both sides. In the reports of their m
 
 **Place in general.** Two further studies of chest reports scored the place of findings, without separating the side. The authors of MS-VLM let a language model decide for each of the 3,039 validation scans of CT-RATE, which they use as their test set [Lee et al. 2024, Section 3.3 Implementation Details, ‘3.3.1 Datasets’], whether the place was right for all abnormal findings of the reference report [Lee et al. 2024, Section 3.4 Evaluation Metrics for Chest CT]. This held for 22.5% of the reports of their model [Lee et al. 2024, Table 2] and for 19.7% of those of CT2Rep [Lee et al. 2024, Table 2]. A study on the revision of reports asked questions about the reports of NV-Reason-CT, a model with three axes that others had built. The answers on location reached 43.3 of 100 points [Liang et al. 2026e, Table 10] before the revision. The score covers at most 393 reports, those that the method changed later and for which the benchmark has questions. In this benchmark, CT-FineBench, a place that the report does not mention counts as zero [Yuan et al. 2026a, Section 3.3 Evaluation Procedure, ‘Answer Comparison’]. A missing finding thus lowers this score as well. Neither number shows how often a side was wrong, and neither has a counterpart with one axis. Lecture 4.4 treats the scores for reports.
 
-The side in reports has been measured for a few findings, in each case by the authors of one of the models compared. Before you compare two such numbers, look at which findings were counted and what happened to those that the report left out.
+**To remember.** The side in reports has been measured for a few findings, in each case by the authors of one of the models compared. Before you compare two such numbers, look at which findings were counted and what happened to those that the report left out.
 
 ### What an F1 for each side misses
 
 A calculation shows what an F1 for each side can and cannot tell. Suppose a report generator finds every effusion and never reports one that is absent, but does not know the sides, and always writes “on both sides”. What F1 does it reach on the questions “effusion on the right?” and “effusion on the left?”
 
-The reference answers of DCP-PD [Wang et al. 2026a, Table 11] give the numbers. Of the 3,039 scans, 367 have an effusion [Wang et al. 2026a, Table 10], 303 on the right and 296 on the left. We make two assumptions: each scan with a side also counts among the 367, and the generator reports an effusion in these 367 scans and in no other. Then at least 232 have fluid on both sides, and at most 135, or 37%, on one side only. The generator is right for 303 of its 367 statements on the right side and misses none. Its F1 is 0.90 on the right and 0.89 on the left F1 of a report that always says “both sides” \| At least 303 + 296 − 367 = 232 on both sides, at most 367 − 232 = 135 on one \| Right: 2 × 303 ÷ (367 + 303) = 0.90 \| Left: 2 × 296 ÷ (367 + 296) = 0.89. For nodules the same rule gives 0.91 and 0.83 The same for nodules, 1,372 scans, 1,144 right and 979 left \| Right: 2 × 1,144 ÷ (1,372 + 1,144) = 0.91 \| Left: 2 × 979 ÷ (1,372 + 979) = 0.83.
+The reference answers of DCP-PD [Wang et al. 2026a, Table 11] give the numbers. Of the 3,039 scans, 367 have an effusion [Wang et al. 2026a, Table 10], 303 on the right and 296 on the left. We make two assumptions: each scan with a side also counts among the 367, and the generator reports an effusion in these 367 scans and in no other. Then at least 232 have fluid on both sides, and at most 135, or 37%, on one side only. The generator is right for 303 of its 367 statements on the right side and misses none. Its F1 is 0.90 on the right and 0.89 on the left . For nodules the same rule gives 0.91 and 0.83 .
+
+> **Calculation.** F1 of a report that always says “both sides”: At least 303 + 296 − 367 = 232 on both sides, at most 367 − 232 = 135 on one; Right: 2 × 303 ÷ (367 + 303) = 0.90; Left: 2 × 296 ÷ (367 + 296) = 0.89
+
+> **Calculation.** The same for nodules, 1,372 scans, 1,144 right and 979 left: Right: 2 × 1,144 ÷ (1,372 + 1,144) = 0.91; Left: 2 × 979 ÷ (1,372 + 979) = 0.83
 
 No real model detects without errors, so real values are lower. The linear classifier of DCP-PD, for example, reached 0.786 for an effusion on the right [Wang et al. 2026a, Table 15]. The calculation shows something else: an F1 of 0.8 for the right side is compatible with perfect and with absent knowledge of the side. Where many findings lie on both sides, as here, it measures mostly whether the finding was detected. If every finding lay on one side, half of them on each, the same generator would reach only 0.67. The calculation is no yardstick for the F1 of MedScribe, whose definition is not given and whose 302 scans are a selection.
 
 A better score uses only the findings that the reference places on one side and that the report mentions. It counts four answers: the correct side, the wrong side, both, and none. For the generator above, “both” would then stand at 100%, and the correct side at 0%. For findings on both sides, count separately how often one side is missing.
 
-Count the side only among findings on one side, and count “both” separately. An F1 for each side mixes detection with laterality.
+**To remember.** Count the side only among findings on one side, and count “both” separately. An F1 for each side mixes detection with laterality.
 
 ### The usual place
 
@@ -368,7 +397,9 @@ There is a second way to be right without looking. Some places are more common t
 | Without the scan   | 33% [Kilicarslan 2026, Section 3.3 Viewer access helps most for findings in unusual locations] |                   61% |
 | With the scan      |                                                                                            62% |                   61% |
 
-Without the scan, the model tended to say “right”, which is the more frequent answer. With the scan, only the share for findings on the left rose. The equal share on the right does not show that the scan was of no use there, because different findings may have been named correctly. A test that reports a single number would hide this, and a test with findings mostly on the right would show almost no gain. The mean over the two sides, 47% without and 62% with the scan, shows it Mean over the sides \| Without the scan: (33 + 61) ÷ 2 = 47% \| With the scan: (62 + 61) ÷ 2 = 62%.
+Without the scan, the model tended to say “right”, which is the more frequent answer. With the scan, only the share for findings on the left rose. The equal share on the right does not show that the scan was of no use there, because different findings may have been named correctly. A test that reports a single number would hide this, and a test with findings mostly on the right would show almost no gain. The mean over the two sides, 47% without and 62% with the scan, shows it .
+
+> **Calculation.** Mean over the sides: Without the scan: (33 + 61) ÷ 2 = 47%; With the scan: (62 + 61) ÷ 2 = 62%
 
 The verdicts of the judges point the same way: they accepted 34.8% of the 256 answers without the scan and 53.1% with it [Kilicarslan 2026, Section 3.3 Viewer access helps most for findings in unusual locations]. The judge from another family gave a similar gain on its own [Kilicarslan 2026, Section 2 Methods, ‘Jury’], which the paper reports for the test as a whole.
 
@@ -376,7 +407,7 @@ CT-CHAT, tested by the same author, hardly gained from the scan: for findings on
 
 For the general model there is a further limit. The program for viewing marks the patient’s left and right and asks for a check of the side [Kilicarslan 2026, Section 4 Discussion, ‘Limitations’]. A part of the gain may come from this aid. The study is a preprint by one author, each condition ran once, and no radiologist checked the answers. Lecture 4.4 describes it in full.
 
-Report the side separately for findings on the left and on the right, beside a run without the scan. A model that knows only the usual place looks good on the usual side.
+**To remember.** Report the side separately for findings on the left and on the right, beside a run without the scan. A model that knows only the usual place looks good on the usual side.
 
 ### Mirrored scans
 
@@ -388,20 +419,20 @@ Three limits have to be added. The model served as a reader of single findings, 
 
 The test does not show either that the three coordinates are the reason. When a scan is mirrored, the content of the tokens moves to other coordinates and changes with them. A model that reads the side from the content alone would pass as well.
 
-NV-Reason-CT followed the image when it read the side of an effusion. Whether it used the coordinate or the content of the tokens, a mirrored scan cannot tell.
+**To remember.** NV-Reason-CT followed the image when it read the side of an effusion. Whether it used the coordinate or the content of the tokens, a mirrored scan cannot tell.
 
 ### Comparisons of position schemes
 
 Which experiments changed the position scheme and little else? The held papers contain a few, and none of them tests the side in CT reports.
 
 - **In an encoder, for outlines.** The authors of Primus added rotary positions along three axes to a transformer that outlines organs and tumours, in the abdomen and in the heart. The mean Dice over four data sets rose from 0.794 to 0.873 [Wald et al. 2025a, Table 3]. Dice measures the overlap of two outlines, from 0 to 1. The effect was uneven. For the heart, in MRI scans [Wald et al. 2025a, Section 3.1 Iterative Development Framework] and not CT, Dice went only from 0.917 to 0.924, and for the kidney with its tumours from 0.707 [Wald et al. 2025a, Table 3] to 0.869. Both versions also had learned positions, and two of the four runs without the rotary ones, those on the kidney and the liver, were unstable and repeated with other settings. The task depends on the place of each token. This is the strongest effect of a scheme on medical volumes in the held papers, and it concerns an encoder.
-- **In a language model, for photographs and videos.** The authors of Qwen2-VL trained the same small model with one axis and with three. On three video tests the scores rose by 0.8 to 2.4 points, and on eight image tests the changes ran from −0.8 to +4.2 [Wang et al. 2024, Table 8] Three axes against one, in points \| Videos: 47.4 − 46.6 = 0.8, 46.0 − 43.9 = 2.1, 57.9 − 55.5 = 2.4 \| Images: from 53.7 − 54.5 = −0.8 to 43.4 − 39.2 = 4.2.
+- **In a language model, for photographs and videos.** The authors of Qwen2-VL trained the same small model with one axis and with three. On three video tests the scores rose by 0.8 to 2.4 points, and on eight image tests the changes ran from −0.8 to +4.2 [Wang et al. 2024, Table 8] [Calculation: Three axes against one, in points: Videos: 47.4 − 46.6 = 0.8, 46.0 − 43.9 = 2.1, 57.9 − 55.5 = 2.4; Images: from 53.7 − 54.5 = −0.8 to 43.4 − 39.2 = 4.2].
 - **As a feature of a region, for CT reports.** Reg2RG describes each organ by its appearance and, in a second version, also by its position and size [Chen et al. 2024g, VI Conclusion]. The F1 of the 18 findings, read from the reports by the program RadBERT [Chen et al. 2024g, IV-A Datasets and Evaluation Metrics] and with an averaging that the paper does not state, was 0.195 with the whole scan alone [Chen et al. 2024g, Table in IV-D Ablation Study, ‘IV-D 1 Local Feature Decoupling Strategy’]. With the organs cut out of the scan, which removes their position and size, it was lower, and the added position and size raised it from 0.141 [Chen et al. 2024g, Table in IV-D Ablation Study, ‘IV-D 1 Local Feature Decoupling Strategy’] to 0.210 [Chen et al. 2024g, Table in IV-D Ablation Study, ‘IV-D 1 Local Feature Decoupling Strategy’]. The gain thus mostly makes up for the loss against the whole scan. Position and size were added together, and the side was not scored.
 - **As attached codes, for CT questions.** OmniCT gained 1.5 and 0.8 points in a mean score (§3), and about as much on single slices. In the study on ORCA, a coordinate that was attached to the averages of a regular grid raised the share of correct answers on the place of organs from 64.9% to 70.1% (see Lecture 2.1 §4). This is the closest result to our question. It concerns whole organs in a test by one group, and in a later study of the same group the order of the methods depended on the language model.
 
 A comparison of two published models does not belong in this list. Models with three axes also differ from others in their encoder, their data, the size of their language model, and the number of their tokens. A better score of one of them is no evidence for its position scheme.
 
-Position schemes made a clear difference where the task is the place itself. For the side of a finding in a CT report, the held papers contain no measurement of the effect.
+**To remember.** Position schemes made a clear difference where the task is the place itself. For the side of a finding in a CT report, the held papers contain no measurement of the effect.
 
 ### A test for the use of position
 
@@ -413,9 +444,15 @@ The missing experiment can be described. This design is ours and has not been ca
 
 The third step needs no training and can be applied to any model with three coordinates whose code is open. It has a weakness: the content and the coordinate now contradict each other, which never happened in training, and the answer may simply become worse. Only a change to the opposite side is informative, and guessing alone would give it in half of the cases. As a control, mirror the rows from front to back in the same way. This contradicts the content too, but should leave the side unchanged. The model reads the column if the side changes clearly more often than in this control.
 
-The number of findings limits the result. With 256 findings on one side, the 95% interval of a share near one half is ±6 points, and with 100 it is ±10 Half width of a 95% interval \| 1.96 × √(0.5 × 0.5 ÷ 256) = 0.061 \| 1.96 × √(0.5 × 0.5 ÷ 100) = 0.098. Two versions tested on the same findings can be compared more precisely (see Lecture 1.3 §4), but a gain of 2 points, the size of some gains in Qwen2-VL, still needs many. If the two versions disagree on a fifth of the findings, the interval excludes zero from about 1,900 findings on Findings for a gain of 2 points \| Standard error of a paired difference: √(share of disagreement ÷ number) \| 1.96 × √(0.2 ÷ n) = 0.02 \| n = 0.2 × (1.96 ÷ 0.02)² = 1,921. With this number, however, a real gain of 2 points would be missed in about half of such tests. To find it in 80% of them, about 3,900 findings are needed Findings for a chance of 80% to find the gain \| For 80%, 0.84 standard errors are added: 1.96 + 0.84 = 2.80 \| n = 0.2 × (2.80 ÷ 0.02)² = 3,920.
+The number of findings limits the result. With 256 findings on one side, the 95% interval of a share near one half is ±6 points, and with 100 it is ±10 . Two versions tested on the same findings can be compared more precisely (see Lecture 1.3 §4), but a gain of 2 points, the size of some gains in Qwen2-VL, still needs many. If the two versions disagree on a fifth of the findings, the interval excludes zero from about 1,900 findings on . With this number, however, a real gain of 2 points would be missed in about half of such tests. To find it in 80% of them, about 3,900 findings are needed .
 
-To show that a model uses position, change the position and nothing else, and look at the side that it names.
+> **Calculation.** Half width of a 95% interval: 1.96 × √(0.5 × 0.5 ÷ 256) = 0.061; 1.96 × √(0.5 × 0.5 ÷ 100) = 0.098
+
+> **Calculation.** Findings for a gain of 2 points: Standard error of a paired difference: √(share of disagreement ÷ number); 1.96 × √(0.2 ÷ n) = 0.02; n = 0.2 × (1.96 ÷ 0.02)² = 1,921
+
+> **Calculation.** Findings for a chance of 80% to find the gain: For 80%, 0.84 standard errors are added: 1.96 + 0.84 = 2.80; n = 0.2 × (2.80 ÷ 0.02)² = 3,920
+
+**To remember.** To show that a model uses position, change the position and nothing else, and look at the side that it names.
 
 ## 6. Summary
 
@@ -430,7 +467,7 @@ To show that a model uses position, change the position and nothing else, and lo
 - **The side can be learned from the image.** Separate queries for the organs raised the side score of one encoder from 52.7% to 68.7%, and all steps together to 76.9%. NV-Reason-CT read an effusion on the other side in 55 of 55 mirrored scans.
 - **No test in the held papers isolates the position scheme for the side in CT reports.** What a scheme makes easy and what a model does remain two statements.
 
-A numbering that keeps the directions of the body apart needs no more memory, but none of the held papers shows that it improves the side in CT reports. If you choose it, test the side all the same.
+**To remember.** A numbering that keeps the directions of the body apart needs no more memory, but none of the held papers shows that it improves the side in CT reports. If you choose it, test the side all the same.
 
 ## 7. Open questions
 
@@ -442,7 +479,7 @@ A numbering that keeps the directions of the body apart needs no more memory, bu
 - **What do coordinates in millimetres add?** They matter only if the spacing varies. A test would mix scans of several spacings and ask for sizes and distances.
 - **What does pruning do to the side?** The studies of pruning on CT that Lecture 2.1 describes were scored mostly by words and by answers to questions. In questions on the location of organs, asked by the authors of a rival method, one rule of pruning did worse than an average over the grid, 52.7% against 64.9% right answers with 216 tokens [Liang et al. 2026c, Text generation results]. None of the studies reports whether kept tokens were renumbered and what this did to the side.
 
-If you have an open model with three coordinates, begin with the exchange of the column index. It needs no training, whereas the comparison of one axis with three needs several trainings of each version.
+**To remember.** If you have an open model with three coordinates, begin with the exchange of the column index. It needs no training, whereas the comparison of one axis with three needs several trainings of each version.
 
 ## 8. Check yourself
 
@@ -493,7 +530,7 @@ The conclusions of this lecture rest on three kinds of evidence.
 
 The reference is the written report in nearly all tests. A wrong side in a reference report counts as an error of the model, and we know of no figure for how often this occurs in CT-RATE.
 
-Rely on the calculations for the stated grid and order, and repeat the measurements on your own model. Most of them come from authors who tested their own work.
+**To remember.** Rely on the calculations for the stated grid and order, and repeat the measurements on your own model. Most of them come from authors who tested their own work.
 
 Table of evidence
 
@@ -516,7 +553,7 @@ Table of evidence
 | Three axes in an encoder, Dice 0.794 to 0.873                                             | Primus’ authors, own model             | outlines of organs and tumours                                                                                     | four data sets, abdomen (CT, one with some MRI) and heart (MRI), one split, two unstable runs repeated |
 | Three axes in a language model                                                            | Qwen2-VL’s authors, own model          | questions on photographs and videos                                                                                | eleven tests, single runs                                                                              |
 
-Read the third column first. Scores for sentences, for tokens, for reports, and for answers are different measurements, even if all of them concern the side.
+**To remember.** Read the third column first. Scores for sentences, for tokens, for reports, and for answers are different measurements, even if all of them concern the side.
 
 ## Further reading
 

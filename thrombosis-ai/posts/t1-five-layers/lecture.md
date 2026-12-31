@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/thrombosis-ai/posts/t1-five-layers/ · Version 0.30 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Shankar et al. 2022, Author summary], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture explains what a blood clot is, how the flow influences the way in which it forms, and why a model of clotting is divided into layers. Choose a depth at the top of the page: Intuition (a short summary before each section, and no equations), Mechanism (the default, with the main calculation), or Research (opens the folded parts, with the attachment rule of one model and the Reynolds number). Closed boxes hold tables and details for looking up, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the passage of the source on which it rests. This lecture opens the series. It assumes experience with machine learning and no knowledge of blood flow or clotting.*
+Text in square brackets, such as [Shankar et al. 2022, Author summary], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture explains what a blood clot is, how the flow influences the way in which it forms, and why a model of clotting is divided into layers. This lecture opens the series. It assumes experience with machine learning and no knowledge of blood flow or clotting.*
 
 ## Introduction
 
@@ -11,7 +12,9 @@ A thrombus is a blood clot that forms inside a blood vessel or on a medical devi
 
 This first lecture explains what such a model has to compute. Two facts make the task difficult. The first is that the mechanism of clotting depends on the flow. In slow blood a clot is built by chemistry, whereas in very fast blood it is built by a long protein that the flow itself unrolls. A model made for one of these cases omits what matters in the other. The second is that the process extends over very different sizes and times. Some bonds between two molecules form within microseconds, a clot grows within minutes or hours, and its consequences for a patient appear after months. No single set of equations covers this range at an affordable cost, so the work is divided into layers, each with its own equations and its own difficulty.
 
-**Running example.** An aneurysm is a bulge in the wall of an artery. In the arteries of the brain, aneurysms are found in about 2–3% of the population. If one ruptures, the bleeding is fatal in more than 30% of cases [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Introduction]. One treatment is the flow diverter, a braided tube of fine wires that is brought in through a catheter and expands by itself in the artery, across the opening of the aneurysm [Sarrami-Foroushani et al. 2021 (FD-PASS), In-silico trial of intracranial flow diverters replicates and expands insights from conve…]. It reduces the flow into the bulge, so that a clot forms there and closes it [Sarrami-Foroushani et al. 2021 (FD-PASS), In-silico trial of intracranial flow diverters replicates and expands insights from conve…]. Here the clot is wanted, and it forms in slow blood. Many numbers on this case come from a *virtual trial* (an in silico trial) called FD-PASS, in which the device was placed by computer in the vessels of 82 patients [Sarrami-Foroushani et al. 2021 (FD-PASS), Results]. In that trial the sacs were on average 9.0 mm in size and the necks 5.5 mm wide Mean size of sac and neck \| Sac: (34 × 8.9 + 48 × 9.1) ÷ 82 = 9.0 mm \| Neck: (34 × 5.6 + 48 × 5.4) ÷ 82 = 5.5 mm \| The spread is large: standard deviations of 3.1 and 4.5 mm for the sac, 1.4 and 1.3 mm for the neck. Both are our pooled means of two published groups, 8.9 mm for 34 aneurysms with a side branch and 9.1 mm for 48 without [Sarrami-Foroushani et al. 2021 (FD-PASS), Results], and 5.6 and 5.4 mm for the necks [Sarrami-Foroushani et al. 2021 (FD-PASS), Results]. Figure 1 shows the parts and their names. The case returns in most lectures of the series.
+**Running example.** An aneurysm is a bulge in the wall of an artery. In the arteries of the brain, aneurysms are found in about 2–3% of the population. If one ruptures, the bleeding is fatal in more than 30% of cases [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Introduction]. One treatment is the flow diverter, a braided tube of fine wires that is brought in through a catheter and expands by itself in the artery, across the opening of the aneurysm [Sarrami-Foroushani et al. 2021 (FD-PASS), In-silico trial of intracranial flow diverters replicates and expands insights from conve…]. It reduces the flow into the bulge, so that a clot forms there and closes it [Sarrami-Foroushani et al. 2021 (FD-PASS), In-silico trial of intracranial flow diverters replicates and expands insights from conve…]. Here the clot is wanted, and it forms in slow blood. Many numbers on this case come from a *virtual trial* (an in silico trial) called FD-PASS, in which the device was placed by computer in the vessels of 82 patients [Sarrami-Foroushani et al. 2021 (FD-PASS), Results]. In that trial the sacs were on average 9.0 mm in size and the necks 5.5 mm wide . Both are our pooled means of two published groups, 8.9 mm for 34 aneurysms with a side branch and 9.1 mm for 48 without [Sarrami-Foroushani et al. 2021 (FD-PASS), Results], and 5.6 and 5.4 mm for the necks [Sarrami-Foroushani et al. 2021 (FD-PASS), Results]. Figure 1 shows the parts and their names. The case returns in most lectures of the series.
+
+> **Calculation.** Mean size of sac and neck: Sac: (34 × 8.9 + 48 × 9.1) ÷ 82 = 9.0 mm; Neck: (34 × 5.6 + 48 × 5.4) ÷ 82 = 5.5 mm; The spread is large: standard deviations of 3.1 and 4.5 mm for the sac, 1.4 and 1.3 mm for the neck
 
 **Figure 1.** The running example in three states. The *parent artery* carries blood past an opening, the *neck*, into the bulge, the *sac*. Without the device, blood circulates in the sac. With the device, less blood enters and the blood in the sac is slow, while the artery stays open. In the last state a clot fills the sac. *Try:* go through the three states and watch the flow in the sac. *Simplified:* a drawing and not a simulation. The sizes of neck and sac are the pooled means given above, and the artery is drawn 4 mm wide, an assumed value (§2). The wires are drawn much too thick and too few.
 
@@ -19,9 +22,7 @@ The second case is a small vessel with a stenosis, a local narrowing. Shankar an
 
 **Outline.** The background section introduces blood, the reactions that lead to a clot, and the flow near a wall. §1 describes what clots consist of, under which conditions they form, and how long they take. §2 calculates the wall shear rate, how fast the velocity changes near a wall, and how a narrowing changes it, and it introduces the residence time. §3 uses the result to order the mechanisms of clotting into three regimes. §4 divides the modelling into five layers and follows the aneurysm through all of them, and §5 names the main difficulty of each layer. §6 compares the ways in which the layers are tested. §10 lists the evidence for the main results.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-Before you choose or judge a model of clotting, establish two things: how fast the blood flows where the clot forms, because this helps determine which mechanism dominates, and which question the model is to answer, because this decides the layer.
+**To remember.** Before you choose or judge a model of clotting, establish two things: how fast the blood flows where the clot forms, because this helps determine which mechanism dominates, and which question the model is to answer, because this decides the layer.
 
 ## Background: blood, clotting, and flow near a wall
 
@@ -53,13 +54,15 @@ $$
 \tau = \mu\,\dot\gamma .
 $$
 
-At the wall, $\tau$ is called the wall shear stress. Blood does not have a constant viscosity: it becomes thinner as the shear rate rises [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Hemodynamics simulations]. Many simulations of larger vessels still use one value, for example 0.0035 Pa·s [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods], and this lecture does the same. A wall shear rate of 1,000 s⁻¹ then corresponds to a wall shear stress of 3.5 Pa Wall shear stress from the shear rate \| 0.0035 Pa·s × 1,000 per second = 3.5 Pa \| 1 Pa = 10 dyn/cm², so this is 35 dyn/cm². Some papers use the unit dyn/cm², of which 10 are one pascal.
+At the wall, $\tau$ is called the wall shear stress. Blood does not have a constant viscosity: it becomes thinner as the shear rate rises [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Hemodynamics simulations]. Many simulations of larger vessels still use one value, for example 0.0035 Pa·s [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods], and this lecture does the same. A wall shear rate of 1,000 s⁻¹ then corresponds to a wall shear stress of 3.5 Pa . Some papers use the unit dyn/cm², of which 10 are one pascal.
+
+> **Calculation.** Wall shear stress from the shear rate: 0.0035 Pa·s × 1,000 per second = 3.5 Pa; 1 Pa = 10 dyn/cm², so this is 35 dyn/cm²
 
 The two quantities answer different questions. The shear rate describes the motion: how fast blood passes at a given distance from the wall, and how quickly neighbouring parts of the blood move apart. The shear stress describes the force: how strongly the flow pulls at a cell or a molecule that is attached to the wall. With a constant viscosity they are proportional, and papers often use one as a measure of the other. Outside the body they can be separated, for example by an experiment in a thinner or thicker liquid, and a threshold measured there as a rate need not hold as a rate in blood. §3 contains such a case.
 
 Viscosity also determines whether a flow is smooth. The Reynolds number compares the inertia of the moving fluid with its viscous forces. If it is far below 1, the flow follows a smooth wall closely. If it is in the hundreds, the flow can separate from the wall behind an obstacle and form eddies. The background module on flow and transport of blood (M5) derives these relations.
 
-Establish for every threshold in a paper whether it is a shear rate or a shear stress, and in which liquid it was measured. The two can be converted only if the viscosity is known.
+**To remember.** Establish for every threshold in a paper whether it is a shear rate or a shear stress, and in which liquid it was measured. The two can be converted only if the viscosity is known.
 
 ## 1. Clots in the body
 
@@ -102,7 +105,7 @@ The two kinds of clot also differ in pace. The table collects times from the sou
 
 Two observations follow. First, the venous process is slower to begin, by a factor of the order of ten to a hundred. A vein valve produces no fast sequence of platelets on collagen: in the model of the fourth row, platelets and other cells collect slowly on a wall that exposes no collagen [Fogelson group, Earlier modeling of blood clotting (web page), ¶14], and thrombin follows only after enough of them have arrived. Second, the last row is of another kind than the others. The closure of an aneurysm, called *occlusion* in the papers, is judged on an image after months, and it depends on more than the first clot. The clot has to persist, and the vessel wall has to heal over the device. A simulation of 400 seconds of clotting therefore does not simulate closure. The authors of the virtual trial state that simulating outcomes after one year is not feasible, because the long response of the body is not understood well enough [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods].
 
-Characterise a clot by the flow at its site, because the sources read here relate composition, conditions, and pace to it. “Arterial” or “venous” is a reliable label only if the flow is typical of that vessel. Compare the time that a model covers with the time that the question asks about.
+**To remember.** Characterise a clot by the flow at its site, because the sources read here relate composition, conditions, and pace to it. “Arterial” or “venous” is a reliable label only if the flow is typical of that vessel. Compare the time that a model covers with the time that the question asks about.
 
 ## 2. Wall shear rate and residence time
 
@@ -128,9 +131,13 @@ A known wall shear rate and diameter thus give the mean velocity, which is neede
 
 The third power in the first formula is explained in two steps. The mean velocity is the flow rate divided by the area, so it falls with $R^2$. The velocity rises from zero to its maximum over a distance $R$, so the slope contains one more factor of $1/R$.
 
-The formula can be tested on the narrowed vessel. In its wide part, $R$ is 30 µm, and the simulation started with a flow rate of 1.3 µL/min, for which the authors report a wall shear rate of 1,000 s⁻¹ [Shankar et al. 2022, Thrombus growth in a stenosis]. The formula gives about 1,020 s⁻¹ Shear rate at the inlet of the narrowed vessel \| Q = 1.3 µL/min = 2.2 × 10^-11 m³/s, R = 30 µm \| 4 Q / (π R³) = 1,022 per second \| The paper reports 1,000 per second.
+The formula can be tested on the narrowed vessel. In its wide part, $R$ is 30 µm, and the simulation started with a flow rate of 1.3 µL/min, for which the authors report a wall shear rate of 1,000 s⁻¹ [Shankar et al. 2022, Thrombus growth in a stenosis]. The formula gives about 1,020 s⁻¹ .
 
-**The shear rate in the parent artery.** For normal blood pressure, the virtual trial on flow diverters scales the inflow of each of the 82 anatomies so that the wall shear stress at the inlet of the artery is 1.5 Pa on average over the heartbeat, which it regards as the physiological value [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods]. The inflow at high blood pressure is derived from this one with a model of the regulation of blood flow in the brain [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods]. With the viscosity of the background section this corresponds to a shear rate of about 430 s⁻¹ Shear rate in the parent artery \| 1.5 Pa ÷ 0.0035 Pa·s = 429 per second \| This assumes the constant viscosity that the virtual trial uses. The blood in the artery below the aneurysm is thus moderately fast, whereas the blood in the sac behind the device is to become slow.
+> **Calculation.** Shear rate at the inlet of the narrowed vessel: Q = 1.3 µL/min = 2.2 × 10^-11 m³/s, R = 30 µm; 4 Q / (π R³) = 1,022 per second; The paper reports 1,000 per second
+
+**The shear rate in the parent artery.** For normal blood pressure, the virtual trial on flow diverters scales the inflow of each of the 82 anatomies so that the wall shear stress at the inlet of the artery is 1.5 Pa on average over the heartbeat, which it regards as the physiological value [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods]. The inflow at high blood pressure is derived from this one with a model of the regulation of blood flow in the brain [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods]. With the viscosity of the background section this corresponds to a shear rate of about 430 s⁻¹ . The blood in the artery below the aneurysm is thus moderately fast, whereas the blood in the sac behind the device is to become slow.
+
+> **Calculation.** Shear rate in the parent artery: 1.5 Pa ÷ 0.0035 Pa·s = 429 per second; This assumes the constant viscosity that the virtual trial uses
 
 ### The shear rate in a narrowing
 
@@ -148,7 +155,9 @@ $$
 
 For $s = 0.75$ the radius is halved, and the factor is $2^3 = 8$. A shear rate of 1,000 s⁻¹ upstream becomes 8,000 s⁻¹ at the throat. The increase is very uneven. The first half of the area to be removed raises the shear rate by a factor of 2.8, and half of the remaining area raises it by the same factor once more. At $s = 0.85$ the factor is already 17.
 
-The narrowed vessel was simulated for four values of $s$, so the estimate can be compared with a full computation of the flow The four narrowings, from 1,000 per second upstream \| s = 0.37: (1 − s)^(−3/2) = 2.00, so 2,000 per second, reported 2,000, difference 0% \| s = 0.5: (1 − s)^(−3/2) = 2.83, so 2,828 per second, reported 3,000, difference 6% \| s = 0.63: (1 − s)^(−3/2) = 4.44, so 4,443 per second, reported 5,000, difference 11% \| s = 0.75: (1 − s)^(−3/2) = 8.00, so 8,000 per second, reported 8,000, difference 0% \| s = 0.85: factor 17.2.
+The narrowed vessel was simulated for four values of $s$, so the estimate can be compared with a full computation of the flow .
+
+> **Calculation.** The four narrowings, from 1,000 per second upstream: s = 0.37: (1 − s)^(−3/2) = 2.00, so 2,000 per second, reported 2,000, difference 0%; s = 0.5: (1 − s)^(−3/2) = 2.83, so 2,828 per second, reported 3,000, difference 6%; s = 0.63: (1 − s)^(−3/2) = 4.44, so 4,443 per second, reported 5,000, difference 11%; s = 0.75: (1 − s)^(−3/2) = 8.00, so 8,000 per second, reported 8,000, difference 0%; s = 0.85: factor 17.2
 
 | Area removed $s$ | Factor $(1-s)^{-3/2}$ | Our estimate at the throat | Reported for the simulation [Shankar et al. 2022, Thrombus growth in a stenosis] |
 |:---------------------|---------------:|---------------------------:|---------------------------------------------------------------------------------:|
@@ -165,7 +174,7 @@ Figure 2 shows the shear rate along the whole vessel. It also marks one value th
 
 One condition of the calculation deserves attention. The factor compares two places at the same moment. It does not say how the shear rate at the throat changes with time while a clot grows. This depends on what drives the flow. If a pump holds the flow rate constant, as in many bench experiments, the shear rate at the throat rises as the opening closes. In the body, blood that meets a resistance can take another way. The simulation of the narrowed vessel therefore held the pressure difference constant and not the flow [Shankar et al. 2022, Thrombus growth in a stenosis], so its flow decreases as the vessel closes. The table above compares the values at the start, for which the difference does not matter.
 
-Estimate the shear rate at a narrowing with $(1-s)^{-3/2}$ before you use a simulation. The estimate shows whether a small error in the measured opening is important, and for a severe narrowing it is. State as well whether the flow or the pressure is held constant, because this decides what happens as a clot grows.
+**To remember.** Estimate the shear rate at a narrowing with $(1-s)^{-3/2}$ before you use a simulation. The estimate shows whether a small error in the measured opening is important, and for a severe narrowing it is. State as well whether the flow or the pressure is held constant, because this decides what happens as a clot grows.
 
 Narrowing, vessel size, and recirculation
 
@@ -175,11 +184,13 @@ $$
 \mathrm{Re} = \frac{\dot\gamma D^2}{8\nu}.
 $$
 
-At the same wall shear rate the Reynolds number grows with the square of the diameter. In the narrowed vessel, 60 µm wide, it is about 0.14 upstream and 0.27 at the throat of the 75% narrowing Reynolds number \| ν = 0.0035 Pa·s ÷ 1,060 kg/m³ = 3.3 × 10^-6 m²/s \| 60 µm, 1,000 per second: 0.14 \| Throat at s = 0.75: four times the velocity and half the diameter, so twice the value, 0.27 \| 3 mm, 1,000 per second: 341. The flow follows a smooth wall closely at such values, and no large eddy forms behind the throat. This statement is ours. The paper does not describe the shape of the narrowing in its text, and we assume that it is smooth. In an artery 3 mm wide, with the same wall shear rate, the Reynolds number is about 340. There the flow can separate behind a severe narrowing and circulate slowly.
+At the same wall shear rate the Reynolds number grows with the square of the diameter. In the narrowed vessel, 60 µm wide, it is about 0.14 upstream and 0.27 at the throat of the 75% narrowing . The flow follows a smooth wall closely at such values, and no large eddy forms behind the throat. This statement is ours. The paper does not describe the shape of the narrowing in its text, and we assume that it is smooth. In an artery 3 mm wide, with the same wall shear rate, the Reynolds number is about 340. There the flow can separate behind a severe narrowing and circulate slowly.
+
+> **Calculation.** Reynolds number: ν = 0.0035 Pa·s ÷ 1,060 kg/m³ = 3.3 × 10^-6 m²/s; 60 µm, 1,000 per second: 0.14; Throat at s = 0.75: four times the velocity and half the diameter, so twice the value, 0.27; 3 mm, 1,000 per second: 341
 
 For this reason a narrowed artery can hold both kinds of clot: a platelet clot at the throat, where the blood is fast, and a fibrin clot behind it, where the blood is slow. A small vessel shows only the first. A model of the throat alone would omit the second.
 
-Compute the Reynolds number as well as the shear rate. The shear rate shows how strongly the flow acts at the throat, and the Reynolds number shows whether slow blood has to be expected behind it.
+**To remember.** Compute the Reynolds number as well as the shear rate. The shear rate shows how strongly the flow acts at the throat, and the Reynolds number shows whether slow blood has to be expected behind it.
 
 Table of wall shear rates in the circulation
 
@@ -205,13 +216,19 @@ Shear rate and residence time are related but not equivalent. Slow blood has oft
 
 **Two conditions in the sac.** The model of clotting in the virtual trial uses both quantities. After the device is placed, clotting starts where the shear rate, averaged over the heartbeat, is below 25 s⁻¹ and the residence time is above 5 s [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods]. The authors took both values from earlier studies, which were not read for this lecture.
 
-They can be compared with the flow in the artery. The shear rate there is about 17 times the threshold Artery and threshold \| 429 per second ÷ 25 per second = 17. For the time, the diameter of the artery is needed, which the trial does not state. We assume 4 mm, the value that a simulation study chose for the same artery. The study adds that measurements in adults typically lie between 3 and 6 mm [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Dataset]. The mean velocity is then about 21 cm/s, and blood passes a neck of 5.5 mm within about 26 ms. This width is our pooled mean of 5.6 and 5.4 mm in two groups of the trial [Sarrami-Foroushani et al. 2021 (FD-PASS), Results]. In the sac it has to stay for 5 s, or about 190 times as long. With the diameters of 3 and 6 mm the factor would be about 150 and 290 Time to pass the neck \| Mean velocity in a tube: shear rate × diameter ÷ 8 = 429 per second × 4 mm ÷ 8 = 21 cm/s \| Neck 5.5 mm (pooled mean of the virtual trial) ÷ 21 cm/s = 26 ms \| 5 s ÷ 26 ms = about 190 \| The diameter of 4 mm is an assumption of another simulation study, which cites 3 to 6 mm for adults \| 3 mm: 146 times as long, 6 mm: 292 times.
+They can be compared with the flow in the artery. The shear rate there is about 17 times the threshold . For the time, the diameter of the artery is needed, which the trial does not state. We assume 4 mm, the value that a simulation study chose for the same artery. The study adds that measurements in adults typically lie between 3 and 6 mm [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Dataset]. The mean velocity is then about 21 cm/s, and blood passes a neck of 5.5 mm within about 26 ms. This width is our pooled mean of 5.6 and 5.4 mm in two groups of the trial [Sarrami-Foroushani et al. 2021 (FD-PASS), Results]. In the sac it has to stay for 5 s, or about 190 times as long. With the diameters of 3 and 6 mm the factor would be about 150 and 290 .
 
-How much a device slows the blood was computed in another study, by Paliwal and colleagues. They collected 84 treated aneurysms of real patients, and published the averages for 64 of them, the part on which they trained a classifier (§6). The shear rates are simulated, and averaged over the heartbeat and over the sac. In the 48 aneurysms that later closed, the shear rate fell from 177 s⁻¹ without the device [Paliwal et al. 2018, Patient Population and Statistical Analysis, ‘Table 2’] to 52 s⁻¹ with it [Paliwal et al. 2018, Patient Population and Statistical Analysis, ‘Table 2’], to less than a third Shear rate in the sac, before and after treatment \| Closed after six months: 177.45 ÷ 52.14 = 3.4 \| Still open: 304.56 ÷ 150.27 = 2.0 \| Means over the sac, 48 and 16 aneurysms. In the 16 that stayed open it fell only from 305 to 150 s⁻¹. The difference between the groups after treatment may be due to chance (p = 0.08).
+> **Calculation.** Artery and threshold: 429 per second ÷ 25 per second = 17
+
+> **Calculation.** Time to pass the neck: Mean velocity in a tube: shear rate × diameter ÷ 8 = 429 per second × 4 mm ÷ 8 = 21 cm/s; Neck 5.5 mm (pooled mean of the virtual trial) ÷ 21 cm/s = 26 ms; 5 s ÷ 26 ms = about 190; The diameter of 4 mm is an assumption of another simulation study, which cites 3 to 6 mm for adults; 3 mm: 146 times as long, 6 mm: 292 times
+
+How much a device slows the blood was computed in another study, by Paliwal and colleagues. They collected 84 treated aneurysms of real patients, and published the averages for 64 of them, the part on which they trained a classifier (§6). The shear rates are simulated, and averaged over the heartbeat and over the sac. In the 48 aneurysms that later closed, the shear rate fell from 177 s⁻¹ without the device [Paliwal et al. 2018, Patient Population and Statistical Analysis, ‘Table 2’] to 52 s⁻¹ with it [Paliwal et al. 2018, Patient Population and Statistical Analysis, ‘Table 2’], to less than a third . In the 16 that stayed open it fell only from 305 to 150 s⁻¹. The difference between the groups after treatment may be due to chance (p = 0.08).
+
+> **Calculation.** Shear rate in the sac, before and after treatment: Closed after six months: 177.45 ÷ 52.14 = 3.4; Still open: 304.56 ÷ 150.27 = 2.0; Means over the sac, 48 and 16 aneurysms
 
 Even in the closed group the average remains above 25 s⁻¹. The threshold is applied at each point and not to the average, so by this rule clotting would start in the slowest parts of the sac and not everywhere at once. This last step is our reading, because the two studies treat different aneurysms, and those of Paliwal and colleagues are smaller, about 5 mm on average [Paliwal et al. 2018, Patient Population and Statistical Analysis, ‘Table 2’].
 
-In slow flow, ask for the residence time together with the shear rate, and for the region in which its clock starts. A low shear rate shows that enzymes can stay, and only the residence time shows that they do.
+**To remember.** In slow flow, ask for the residence time together with the shear rate, and for the region in which its clock starts. A low shear rate shows that enzymes can stay, and only the residence time shows that they do.
 
 ## 3. Three shear regimes
 
@@ -229,7 +246,7 @@ The slow regime includes the deep veins and any region in which blood circulates
 
 **The regime of the sac.** The clot model of the virtual trial belongs to this regime. It computes five proteins, from prothrombin, the inactive form of thrombin, to fibrin, together with platelets in three states [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods]. Von Willebrand factor does not occur in it. For the slow blood in the sac this is a reasonable omission. The same model would be unsuitable for the narrowed vessel.
 
-In slow flow the outcome depends on a threshold. Examine how close the assumed stimulus is to it before you trust a predicted clot or its absence, because near the threshold a small error in the input reverses the result.
+**To remember.** In slow flow the outcome depends on a threshold. Examine how close the assumed stimulus is to it before you trust a predicted clot or its absence, because near the threshold a small error in the input reverses the result.
 
 ### Arterial flow and activated platelets
 
@@ -245,11 +262,13 @@ These steps give the clot an inner structure. Near the damaged wall, platelets a
 
 A model of this regime needs the state of activation of the platelets and the concentrations of the signals between them. A model that only counts platelets at the wall lacks the feedback by which the clot grows.
 
-For a model of arterial flow, check how it represents three things: the excess of platelets near the wall, their activation, and the signals between them. If one of them is prescribed instead of computed, the model cannot predict how it changes.
+**To remember.** For a model of arterial flow, check how it represents three things: the excess of platelets near the wall, their activation, and the signals between them. If one of them is prescribed instead of computed, the model cannot predict how it changes.
 
 ### Very fast flow and von Willebrand factor
 
-At several thousand per second a new difficulty arises, because the flow leaves a platelet little time at the wall. One micrometre from a wall with 8,000 s⁻¹, the blood moves at 8 mm/s. A platelet, about one micrometre in size, moves past its own length there in about 0.13 ms. At 200 s⁻¹ the same distance takes 5 ms Time to pass one micrometre \| Velocity one micrometre from the wall: shear rate × 1 µm \| 8,000 per second: 8 mm/s, so 1 µm takes 0.125 ms \| 200 per second: 0.2 mm/s, so 1 µm takes 5 ms \| Bond of von Willebrand factor, once the partners are close: about 0.01 ms, 12.5 times shorter than the passage at 8,000 per second. A bond that is to stop a platelet has to form while the two partners pass each other.
+At several thousand per second a new difficulty arises, because the flow leaves a platelet little time at the wall. One micrometre from a wall with 8,000 s⁻¹, the blood moves at 8 mm/s. A platelet, about one micrometre in size, moves past its own length there in about 0.13 ms. At 200 s⁻¹ the same distance takes 5 ms . A bond that is to stop a platelet has to form while the two partners pass each other.
+
+> **Calculation.** Time to pass one micrometre: Velocity one micrometre from the wall: shear rate × 1 µm; 8,000 per second: 8 mm/s, so 1 µm takes 0.125 ms; 200 per second: 0.2 mm/s, so 1 µm takes 5 ms; Bond of von Willebrand factor, once the partners are close: about 0.01 ms, 12.5 times shorter than the passage at 8,000 per second
 
 The bond between fibrinogen and its receptor becomes inefficient under these conditions. In flow experiments, as noted above, it was efficient up to about 500 s⁻¹. Platelets have a second receptor, called GPIb, that binds to von Willebrand factor. Its bond is supported by shear rates above 6,000 s⁻¹ [Tuna et al. 2024 (platelet biorheology review), 3. Platelet Adhesion], far above the range in which the fibrinogen bond is efficient. The review explains this by speed. The bond with von Willebrand factor forms within about 10 microseconds once the two partners are close [Tuna et al. 2024 (platelet biorheology review), 3.1. Recent Progress on Quantifying Shear-Dependent Binding Kinetics]. This is short even against the 0.13 ms at 8,000 s⁻¹. Fibrinogen binds more slowly. This was measured on receptors that a drug had brought into the binding state [Tuna et al. 2024 (platelet biorheology review), 3.1. Recent Progress on Quantifying Shear-Dependent Binding Kinetics], and as a rate that also depends on the concentration of the partners, so no time of bonding can be stated for it here. The order of the regimes does not depend on such a time, because it rests on the measured ranges of the two bonds.
 
@@ -269,7 +288,7 @@ Within this model, a moderate difference in the opening decides between no clot 
 
 At even higher shear rates the first step can be omitted. Above about 10,000 s⁻¹, platelets can form clusters without being activated, held only by von Willebrand factor [Tuna et al. 2024 (platelet biorheology review), 5. Platelet Aggregation]. Such values occur in severe narrowings and in blood pumps. In addition, a strong pull can activate platelets mechanically. Models of devices add up the stress along the path of each platelet for this reason, and Lecture 9 treats them.
 
-For fast flow, check whether a model contains von Willebrand factor or a rule that stands for it. Ask as well from which liquid and which experiment its threshold was taken, because a shear rate measured in a thin solution is too high for blood.
+**To remember.** For fast flow, check whether a model contains von Willebrand factor or a rule that stands for it. Ask as well from which liquid and which experiment its threshold was taken, because a shear rate measured in a thin solution is too high for blood.
 
 The attachment rule of the narrowed vessel
 
@@ -279,11 +298,13 @@ $$
 E(\dot\gamma) = \begin{cases} 1 & \dot\gamma \le 3000, \\[2pt] 1 + 19\,\dfrac{\dot\gamma - 3000}{5000} & 3000 < \dot\gamma \le 8000, \\[6pt] 20 & \dot\gamma > 8000. \end{cases}
 $$
 
-At the start of the four simulations the factor at the throat is 1, 1, 8.6, and 20 Attachment factor at the throat \| 2,000 and 3,000 per second: 1 \| 5,000 per second: 1 + 19 × 2,000 ÷ 5,000 = 8.6 \| 8,000 per second: 1 + 19 × 5,000 ÷ 5,000 = 20. The authors justify the largest value by the number of binding sites that the stretched protein exposes [Shankar et al. 2022, Materials and methods]. In a comparison without the factor, far fewer platelets attached, and the flow tore them off [Shankar et al. 2022, Thrombus growth in a stenosis].
+At the start of the four simulations the factor at the throat is 1, 1, 8.6, and 20 . The authors justify the largest value by the number of binding sites that the stretched protein exposes [Shankar et al. 2022, Materials and methods]. In a comparison without the factor, far fewer platelets attached, and the flow tore them off [Shankar et al. 2022, Thrombus growth in a stenosis].
+
+> **Calculation.** Attachment factor at the throat: 2,000 and 3,000 per second: 1; 5,000 per second: 1 + 19 × 2,000 ÷ 5,000 = 8.6; 8,000 per second: 1 + 19 × 5,000 ÷ 5,000 = 20
 
 The shape of the factor, a straight line between two corners, is a choice of the authors.
 
-A factor that stands for a mechanism is a parameter and not a measurement of that mechanism. Outside the range for which it was chosen, it carries no information.
+**To remember.** A factor that stands for a mechanism is a parameter and not a measurement of that mechanism. Outside the range for which it was chosen, it carries no information.
 
 ### The borders between the regimes
 
@@ -293,7 +314,7 @@ These numbers do not contradict each other, because each belongs to another obse
 
 **Figure 3.** The mechanisms take over from each other in a fixed order as the shear rate rises, but over ranges that overlap widely. The rows show the bonds, the ways in which platelets gather, the amount of tissue factor that starts the cascade, and the rates at which von Willebrand factor unrolls. The vertical line is at 430 s⁻¹, the artery of the running example. The marks at the top show the cases of this lecture. Among the bonds and the ways in which platelets gather, the colours of the bars only mark the order from low to high shear rate, and the rows on von Willebrand factor share the colour of the highest. No common borders are drawn, because the sources place them differently. *Try:* move the line from 25 s⁻¹, the threshold in the sac, to 8,000 s⁻¹, the throat of the narrowed vessel, and read which rows contain it. *Simplified:* the ranges come from different experiments and are drawn with sharp ends, although the changes are gradual. The rows on von Willebrand factor were measured outside the body.
 
-Read a border between regimes as a statement about which mechanism to include, and not as a physical threshold. If the shear rate of your case lies within a factor of a few of a border, include the mechanisms of both sides.
+**To remember.** Read a border between regimes as a statement about which mechanism to include, and not as a physical threshold. If the shear rate of your case lies within a factor of a few of a border, include the mechanisms of both sides.
 
 ## 4. Five layers of a model
 
@@ -315,9 +336,11 @@ The *permeability* of a clot states how easily blood seeps through it. The divis
 
 **Figure 4.** The five layers cover different ranges of length and time, and no layer covers all of them. Both axes are logarithmic. For the cells, the filled box ends at 50 microseconds, the time over which the most detailed simulation of §5 was compared with its reference. The dashed box continues to ten minutes, the time in which a clot grows. *Try:* select the layers one after another and compare their times. *Simplified:* the boxes are drawn around the examples of this lecture. They are not measured limits, and other models extend beyond them.
 
-The range of the times excludes a single model. The finest time step in a detailed simulation of platelets is 52 picoseconds [Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 4.1. Implementation]. A clot that closes a vessel within three minutes would need more than three trillion such steps. Five years, the longest follow-up in §1, contain about three billion billion steps, a number with 18 zeros Number of time steps of 52 picoseconds \| Three minutes: 180 s ÷ 52 ps = 3.5 × 10^12 \| Five years: 1.6 × 10^8 s ÷ 52 ps = 3.0 × 10^18. A faster computer does not remove a gap of this size. The scales have to be separated, so that each process is computed with the step that it needs.
+The range of the times excludes a single model. The finest time step in a detailed simulation of platelets is 52 picoseconds [Zhu et al. 2022 (AI-aided multiscale clot model, preprint), 4.1. Implementation]. A clot that closes a vessel within three minutes would need more than three trillion such steps. Five years, the longest follow-up in §1, contain about three billion billion steps, a number with 18 zeros . A faster computer does not remove a gap of this size. The scales have to be separated, so that each process is computed with the step that it needs.
 
-Before you combine two processes in one model, compare their time scales. If they differ by many orders of magnitude, the fast one has to be replaced by its average effect, and the question is how this average was obtained.
+> **Calculation.** Number of time steps of 52 picoseconds: Three minutes: 180 s ÷ 52 ps = 3.5 × 10^12; Five years: 1.6 × 10^8 s ÷ 52 ps = 3.0 × 10^18
+
+**To remember.** Before you combine two processes in one model, compare their time scales. If they differ by many orders of magnitude, the fast one has to be replaced by its average effect, and the question is how this average was obtained.
 
 ### One case in all five layers
 
@@ -335,7 +358,7 @@ The virtual trial on flow diverters is suitable as an example, because one study
 
 Two points are visible in this example. First, the layers are treated with very different effort. The flow is resolved down to the single wire, whereas platelets are three numbers per mesh cell, and the outcome of the patient is one threshold. This is not careless. The effort is placed where the device acts and where the equations are known. Second, the final statement about closure is only as reliable as the weakest connection, here a rule from 12 patients. A finer mesh would not improve it.
 
-List for a model of several layers which of them are computed in detail, which are reduced to a rule, and which are absent. The conclusion can be no more reliable than the rule that connects the last computed quantity with the question.
+**To remember.** List for a model of several layers which of them are computed in detail, which are reduced to a rule, and which are absent. The conclusion can be no more reliable than the rule that connects the last computed quantity with the question.
 
 ### Three ways of joining layers
 
@@ -349,7 +372,7 @@ Layers can be joined in three ways. The names are ours.
 
 The three ways differ in what they neglect. A summary neglects the conditions under which it was not tested. An imposed condition neglects the effect in the other direction. An exchange neglects nothing in principle, but in practice it forces both layers to be simplified until the computation is affordable.
 
-Choose exchange if the clot changes the flow that builds it within the time of the simulation. Otherwise an imposed condition or a summary is sufficient, provided that its range of validity is stated.
+**To remember.** Choose exchange if the clot changes the flow that builds it within the time of the simulation. Otherwise an imposed condition or a summary is sufficient, provided that its range of validity is stated.
 
 ## 5. The main difficulty of each layer
 
@@ -361,17 +384,21 @@ A method can only be judged if it is clear which difficulty it is meant to remov
 
 If the blood in a small volume were perfectly mixed, the cascade would be a system of ordinary differential equations, one for each substance. A widely used model of this kind, by Hockin, Mann, and colleagues, has 34 equations and 42 rate constants, according to a study that uses it as its reference [Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.1. Detailed Coagulation Model by Hockin]. Such a system is small for a computer. Two properties make it difficult nevertheless.
 
-**Stiffness.** Some reactions are very fast and others slow. A system with widely separated time scales is called stiff. A simple explicit method, which computes the next state directly from the present one, has to follow the fastest reaction even when this reaction has long reached its balance. For a decay with rate $k$, the explicit Euler method is stable only for time steps below $2/k$. Suppose, as a constructed example, that two reactions have rates of 1,000 and 0.01 per second. The step then has to stay below 2 ms, and ten minutes of clotting require at least 300,000 steps, although the slow reaction alone could be followed with steps of many seconds Steps of the explicit Euler method \| Largest stable step: 2 ÷ 1,000 per second = 2 ms \| Ten minutes: 600 s ÷ 0.002 s = 300,000 steps \| Time scale of the slow reaction: 1 ÷ 0.01 per second = 100 s. Implicit methods avoid the limit, but they solve a system of equations in each step. Figure 5 shows both.
+**Stiffness.** Some reactions are very fast and others slow. A system with widely separated time scales is called stiff. A simple explicit method, which computes the next state directly from the present one, has to follow the fastest reaction even when this reaction has long reached its balance. For a decay with rate $k$, the explicit Euler method is stable only for time steps below $2/k$. Suppose, as a constructed example, that two reactions have rates of 1,000 and 0.01 per second. The step then has to stay below 2 ms, and ten minutes of clotting require at least 300,000 steps, although the slow reaction alone could be followed with steps of many seconds . Implicit methods avoid the limit, but they solve a system of equations in each step. Figure 5 shows both.
+
+> **Calculation.** Steps of the explicit Euler method: Largest stable step: 2 ÷ 1,000 per second = 2 ms; Ten minutes: 600 s ÷ 0.002 s = 300,000 steps; Time scale of the slow reaction: 1 ÷ 0.01 per second = 100 s
 
 **Figure 5.** A fast reaction limits the time step long after it has finished. The substance B is formed quickly (50 per second) and removed slowly (0.5 per second). The grey line is the exact course. With a time step of 0.042 s, slightly above the limit of 0.04 s, the explicit method oscillates with growing amplitude, whereas the implicit method follows the course. *Try:* choose a step below 0.04 s, and then one of 0.5 s, at which the implicit method remains stable but becomes less accurate. *Simplified:* two linear reactions with constructed rates.
 
-**Thin layers.** In flowing blood each substance is also carried by the flow and spreads by diffusion, so the ordinary equations become partial ones. Proteins diffuse very slowly. The Péclet number compares the two kinds of transport: $\mathrm{Pe} = UL/D$, with a velocity $U$, a length $L$, and the diffusion coefficient $D$. For an artery of medium size it is about ten million [Guerrero-Hurtado et al. 2023, Introduction] Péclet number and thickness of the layer \| Pe = 10 cm/s × 1 cm ÷ 10^−6 cm²/s = 10^7 \| Shear rate in a tube: 8 × 10 cm/s ÷ 1 cm = 80 per second \| Thickness after a length x of wall: (D x ÷ shear rate)^(1/3), with x = 1 cm: 23 µm \| This is the standard scaling for a layer in a shear flow, and it gives the order of magnitude. Substances produced at the wall therefore remain in a very thin layer. In our estimate it is about 23 µm thick after one centimetre of wall, in a vessel one centimetre wide. The mesh has to resolve this layer, and it has to be much finer than the one for the flow. Many studies avoid the cost with a compromise: they raise the diffusion coefficient far above its real value [Guerrero-Hurtado et al. 2023, Introduction], so that the layers become thicker than in reality.
+**Thin layers.** In flowing blood each substance is also carried by the flow and spreads by diffusion, so the ordinary equations become partial ones. Proteins diffuse very slowly. The Péclet number compares the two kinds of transport: $\mathrm{Pe} = UL/D$, with a velocity $U$, a length $L$, and the diffusion coefficient $D$. For an artery of medium size it is about ten million [Guerrero-Hurtado et al. 2023, Introduction] . Substances produced at the wall therefore remain in a very thin layer. In our estimate it is about 23 µm thick after one centimetre of wall, in a vessel one centimetre wide. The mesh has to resolve this layer, and it has to be much finer than the one for the flow. Many studies avoid the cost with a compromise: they raise the diffusion coefficient far above its real value [Guerrero-Hurtado et al. 2023, Introduction], so that the layers become thicker than in reality.
+
+> **Calculation.** Péclet number and thickness of the layer: Pe = 10 cm/s × 1 cm ÷ 10^−6 cm²/s = 10^7; Shear rate in a tube: 8 × 10 cm/s ÷ 1 cm = 80 per second; Thickness after a length x of wall: (D x ÷ shear rate)^(1/3), with x = 1 cm: 23 µm; This is the standard scaling for a layer in a shear flow, and it gives the order of magnitude
 
 Behind these two stands a third problem, which better computing does not solve. The minimal model of the cascade by Wagenvoord and colleagues keeps only its main steps: the start, the growth, and the inhibition [Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.2. Reduced Wagenvoord Model]. For this model, the values of the rate constants proposed in the literature vary considerably and are uncertain [Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization]. Such a model only approximates the real processes, so its constants cannot be measured directly [Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization]. The study therefore fits them so that the minimal model agrees as closely as possible with the detailed model of Hockin and colleagues above [Link, Janiga and Thévenin 2025 (minimal coagulation model), 2.3. Optimization]. The threshold amplifies this uncertainty. In a sensitivity analysis of one model, the parameters of the model were varied between 50% and 150% of their normal values. One at a time, this always left substantial production of thrombin within 20 minutes. In combination, some groups of such changes left little or none within 20 minutes [Fogelson group, Earlier modeling of blood clotting (web page), ¶17].
 
 The later lectures address these points separately. Lecture 6 shows how the cost of the transport can be reduced. For $N$ substances the full model solves $N$ transport equations, each in every mesh cell and at every time step. A reduced model of another kind, by Guerrero-Hurtado and colleagues, simplifies the transport and not the reactions. It starts from the residence time of §2. Without diffusion, two portions of blood with the same residence time have undergone the same reactions, so the concentrations are functions of this one quantity. The reactions then remain as $N$ ordinary differential equations, and only $p$ transport equations are left, for the statistical moments of the residence time [Guerrero-Hurtado et al. 2023, Abstract]. The first moment is the mean residence time at a point. The second is the mean of its square, and it accounts approximately for the mixing by diffusion. No reaction disappears. The model is cheaper because the ordinary equations are solved once along the residence time and not in every cell, so that on a large mesh the cost hardly depends on the number of substances [Guerrero-Hurtado et al. 2023, Computational cost estimates]. In the test case of the paper, $N$ is 9 and $p$ is 1 or 2. Lecture 4 asks which rates can be inferred from measurements at all.
 
-Ask of a simulation of the cascade in flowing blood which diffusion coefficient it used, and whether its parameters were varied together. A mesh fine enough for the flow is not automatically fine enough for the chemistry.
+**To remember.** Ask of a simulation of the cascade in flowing blood which diffusion coefficient it used, and whether its parameters were varied together. A mesh fine enough for the flow is not automatically fine enough for the chemistry.
 
 ### Cells: short time steps and long processes
 
@@ -381,7 +408,7 @@ The number of particles is not the main obstacle, because it can be distributed 
 
 Rules are the alternative. In the narrowed vessel, platelets are points that attach and detach at rates that depend on their activation and on the local shear rate [Shankar et al. 2022, Materials and methods]. Such a model covers minutes, and it loses the shape of the platelets, the red cells, and the individual bonds. It also moves the difficulty: the rates have to be known.
 
-For a cell model, compare the time that was simulated with the time in which a clot grows. If they differ by orders of magnitude, the model can support a rule for the attachment of platelets, but not a statement about the clot.
+**To remember.** For a cell model, compare the time that was simulated with the time in which a clot grows. If they differ by orders of magnitude, the model can support a rule for the attachment of platelets, but not a statement about the clot.
 
 ### Clot material: unknown laws
 
@@ -391,19 +418,21 @@ For the flow of blood, the governing equations are known and expensive. For a cl
 
 A faster solver does not help here, because it would solve the wrong equation faster. What is needed is measurements, and methods that find a law from few of them without violating mechanics. Lecture 5 treats learned laws of this kind.
 
-In a model of the clot as a material, look for the sample on which the law was measured: which species, which composition, and which age. A law for a young fibrin gel says little about a clot of platelets or about one that is several months old.
+**To remember.** In a model of the clot as a material, look for the sample on which the law was measured: which species, which composition, and which age. A law for a young fibrin gel says little about a clot of platelets or about one that is several months old.
 
 ### Vessel flow: shape, mesh, and inflow
 
 For the flow, the equations are known and well tested. The Navier–Stokes equations express the conservation of mass and momentum, and computational fluid dynamics (CFD) solves them on a mesh. The cost comes from three requirements that act together. The mesh has to resolve the smallest structure that matters, the simulation has to cover several heartbeats, and the whole procedure has to be repeated for each vessel.
 
-**The mesh of the device.** The wires of the simulated flow diverter are 30 µm thick [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods], and the sacs are 9.0 mm in size, our pooled mean of 8.9 and 9.1 mm in two groups of the trial [Sarrami-Foroushani et al. 2021 (FD-PASS), Results]. A uniform mesh of cubes with an edge of 0.01 mm, as used at the wires, would need about 380 million cells for a round sac of this size alone. With an edge of 0.2 mm, about 48,000 are sufficient Cells for a round sac of 9.0 mm \| Volume: π/6 × 9.0³ = 382 mm³ \| Cubes of 0.01 mm: 382 ÷ 0.000001 = 382 million \| Cubes of 0.2 mm: 382 ÷ 0.008 = 47,713. This is the reason for refining the mesh only at the wires. Even so, the device multiplies the cost, and Lecture 9 describes a model that replaces the wires by a thin porous layer.
+**The mesh of the device.** The wires of the simulated flow diverter are 30 µm thick [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods], and the sacs are 9.0 mm in size, our pooled mean of 8.9 and 9.1 mm in two groups of the trial [Sarrami-Foroushani et al. 2021 (FD-PASS), Results]. A uniform mesh of cubes with an edge of 0.01 mm, as used at the wires, would need about 380 million cells for a round sac of this size alone. With an edge of 0.2 mm, about 48,000 are sufficient . This is the reason for refining the mesh only at the wires. Even so, the device multiplies the cost, and Lecture 9 describes a model that replaces the wires by a thin porous layer.
+
+> **Calculation.** Cells for a round sac of 9.0 mm: Volume: π/6 × 9.0³ = 382 mm³; Cubes of 0.01 mm: 382 ÷ 0.000001 = 382 million; Cubes of 0.2 mm: 382 ÷ 0.008 = 47,713
 
 For one vessel, such a computation is feasible. It becomes a bottleneck when many are needed: for hundreds of patients, for many positions of a device, or within the time of an intervention. Networks that predict the flow directly from the shape are intended for this case. In one study, a network was trained and tested on flow simulations in 105 aneurysm shapes [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Dataset], each an idealised artery with the bulge of a patient’s aneurysm [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Dataset], and 10 of them were kept for testing against the solver [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Training]. The trained network computed 80 time steps for an aneurysm in under a minute, whereas the solver needed about an hour [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Discussion], after about 70 hours of preparation, including the training [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Discussion]. The network was trained on GPUs of the type NVIDIA L4 [Lannelongue et al. 2026 (physics-constrained GNN for aneurysm hemodynamics), Training]. The paper does not say on which machine the solver ran, nor on which the trained network produced the 80 time steps, so the two times cannot be compared as a speed-up on equal hardware. Its accuracy on real shapes is the subject of Lecture 3, and Lecture 2 explains when such an investment is worthwhile.
 
 A second limitation is independent of computing time. The flow in the vessel is determined by what enters it, and this is often not measured. The study of treated aneurysms in §6 assumed the course of the inflow, because measurements of the patients were not available [Paliwal et al. 2018, Limitations]. A precise solution with an assumed inflow is precise for a flow that the patient may not have. Lecture 4 treats methods that infer missing quantities from sparse measurements, and Lecture 6 carries an uncertain inflow through a model.
 
-Separate two errors in every flow simulation of a patient: the error of the solver and the error of its inputs. A finer mesh or a better network reduces only the first.
+**To remember.** Separate two errors in every flow simulation of a patient: the error of the solver and the error of its inputs. A finer mesh or a better network reduces only the first.
 
 ### Patient: few outcomes and no governing equation
 
@@ -413,7 +442,7 @@ The uppermost layer asks what happens to the patient: whether the aneurysm close
 
 Clinicians commonly estimate risks with scores [de Vecchi et al. 2026, Introduction], which rest on characteristics such as age, on other diseases, or on signs and symptoms [de Vecchi et al. 2026, Introduction]. They are usually determined once, although the risk changes over the years, and their predictive value is modest [de Vecchi et al. 2026, Introduction]. Simulated quantities such as the residence time could add information that the scores lack. Whether they do has to be shown with outcomes of patients, and this evidence is still sparse. Lecture 8 examines it for the risk of a patient, Lecture 9 for devices, and Lecture 10 for the dose of a drug.
 
-For the patient layer, count the events in the smaller class and not the patients or the images. This number limits how complex a model can be, and no lower layer can compensate for it.
+**To remember.** For the patient layer, count the events in the smaller class and not the patients or the images. This number limits how complex a model can be, and no lower layer can compensate for it.
 
 ### Overview of the difficulties
 
@@ -429,7 +458,7 @@ The table summarises this section and shows where the series continues. “What 
 
 The connections between the layers are a difficulty of their own, which Lecture 7 treats. Lecture 11 asks how much evidence a model needs before it may influence a decision.
 
-Match the method to the difficulty. Learning can replace a known but expensive computation, or it can estimate an unknown law or input. In the first case its error can be checked against the solver, whereas in the second only new measurements can reveal it.
+**To remember.** Match the method to the difficulty. Learning can replace a known but expensive computation, or it can estimate an unknown law or input. In the first case its error can be checked against the solver, whereas in the second only new measurements can reveal it.
 
 ## 6. Two kinds of evidence
 
@@ -454,19 +483,21 @@ The agreement in height is evidence for the model, and the doubling through tiss
 
 The scope of this test is equally important. It took place at 200 s⁻¹, in the regime of activated platelets, and at a constant flow. The narrowed vessel reaches 8,000 s⁻¹ and was simulated at a constant pressure difference. The authors call this condition “fundamentally different from our experimental microfluidics condition used for validation” [Shankar et al. 2022, Thrombus growth in a stenosis], and they report that experimental data for round vessels were not available, since such channels are very difficult to produce [Shankar et al. 2022, Discussion]. In the terms of §3, the model was tested in one regime and used in another. The attachment by von Willebrand factor, which decides the outcome in the narrowed vessel, was active only in the second. The result in the narrowing is a plausible prediction, supported by the experiments of another group that §3 mentions. It is not covered by the test on the bench. Finally, the simulations and the experiments of this comparison come from the same group.
 
-When a paper says “validated”, write down three things: the reference (solver, bench, or patients), the shear rates of the test, and the shear rates of the use. If the use lies in another regime than the test, the validation does not cover it.
+**To remember.** When a paper says “validated”, write down three things: the reference (solver, bench, or patients), the shear rates of the test, and the shear rates of the use. If the use lies in another regime than the test, the validation does not cover it.
 
 ### Comparison with outcomes of patients
 
 For the patient layer, the reference is what happened. Two studies on the running example show how it is used.
 
-**A prediction for single patients.** Paliwal and colleagues divided the 84 aneurysms, which came from 80 patients [Paliwal et al. 2018, Methods], at random into 64 for training and 20 for testing. The split was made by aneurysm, so in our reading two aneurysms of one patient may have fallen on both sides. The inputs of their classifiers were the simulated flow, the shape, and properties of the device. Of the 20 test cases, 15 had closed. The best network was wrong in two of the 20 cases [Paliwal et al. 2018, Model Accuracy on the Testing Cohort, ‘Table 3’], an accuracy of 90%. A rule that always answers “closed” reaches 75% on the same test set A simple rule for comparison \| Network: 18 of 20 correct = 90% \| Always “closed”: 15 of 20 correct = 75%. The difference is three aneurysms. The patients came from a single centre, and the test set was split off from the same collection, so there was no external validation (see Lecture 9 §2).
+**A prediction for single patients.** Paliwal and colleagues divided the 84 aneurysms, which came from 80 patients [Paliwal et al. 2018, Methods], at random into 64 for training and 20 for testing. The split was made by aneurysm, so in our reading two aneurysms of one patient may have fallen on both sides. The inputs of their classifiers were the simulated flow, the shape, and properties of the device. Of the 20 test cases, 15 had closed. The best network was wrong in two of the 20 cases [Paliwal et al. 2018, Model Accuracy on the Testing Cohort, ‘Table 3’], an accuracy of 90%. A rule that always answers “closed” reaches 75% on the same test set . The difference is three aneurysms. The patients came from a single centre, and the test set was split off from the same collection, so there was no external validation (see Lecture 9 §2).
+
+> **Calculation.** A simple rule for comparison: Network: 18 of 20 correct = 90%; Always “closed”: 15 of 20 correct = 75%
 
 **A prediction for a group.** The virtual trial did not predict single patients. With its rule of 35%, which comes from 12 patients, it obtained a closure rate of 82.9% for normal and 67.1% for high blood pressure [Sarrami-Foroushani et al. 2021 (FD-PASS), Results]. Three trials with 109, 207, and 141 aneurysms of real patients, by the table of the paper, had found 73.6–86.8% after six months to one year [Sarrami-Foroushani et al. 2021 (FD-PASS), Results] (§1). For the first trial the methods of the same paper give one aneurysm fewer: 108 patients with 108 aneurysms [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods]. The rate for normal pressure lies within this range, and the rate for high pressure lies below it. The authors compare their rates with those of the trials within six to twelve months of the intervention [Sarrami-Foroushani et al. 2021 (FD-PASS), Results], the window in which all three trials reported a rate, which leaves out the five-year result of one trial, and regard the result as a replication. It supports the average of the model, whereas it does not show that the right aneurysms were predicted to close (see Lecture 9 §2).
 
 The two kinds of evidence complement each other, and neither replaces the other. The lower layers can be tested precisely, but on questions that no patient asks. The upper layer is tested on the right question, but with few cases, many influences, and an outcome that appears after months. A small error in the lower layers is therefore not transferred to the upper one. The connection between them, such as a threshold for the residence time or for the reduction of the velocity, needs its own evidence. For the rule of 35% this evidence consists of 12 patients. Lecture 8 discusses a similar case (see Lecture 8 §2) and draws the side pocket in its background section: a threshold of about 2 s for the mean residence time in a side pocket of the left atrium of the heart [García-Villalba et al. 2021, Blood Transit and LAA Thrombogenesis], which comes from a study of six patients [García-Villalba et al. 2021, Abstract].
 
-Do not compare an error against a solver with an accuracy on patients. For a statement about patients, ask for the number of outcomes, a simple rule for comparison, and a test on patients from another centre.
+**To remember.** Do not compare an error against a solver with an accuracy on patients. For a statement about patients, ask for the number of outcomes, a simple rule for comparison, and a test on patients from another centre.
 
 ### The layer on which a question is answered
 
@@ -481,7 +512,7 @@ The first decision in a project is on which layer a question should be answered.
 
 In the last row, a detailed simulation of the clot appears attractive because it is closer to the mechanism. It would, however, cover seconds or minutes and end where the question begins. If the mechanism is to contribute, then as an input to a model that is tested on outcomes.
 
-Write down the quantity that would settle your question, and choose the layer that contains it. Evidence from another layer can support the answer, but it cannot replace a test on this quantity.
+**To remember.** Write down the quantity that would settle your question, and choose the layer that contains it. Evidence from another layer can support the answer, but it cannot replace a test on this quantity.
 
 ## 7. Summary
 
@@ -555,7 +586,7 @@ Three limitations concern the conclusions most.
 
 Statements without a coloured underline are general knowledge of physiology and fluid mechanics, or our own summary. The division into five layers, the names of the three ways of joining them, and the constructed questions are ours.
 
-Treat the regimes, and the scaling of the shear rate for a round tube with a parabolic profile and the same flow rate, as reliable, the numerical thresholds as dependent on their experiment or model, and the results on closure as preliminary.
+**To remember.** Treat the regimes, and the scaling of the shear rate for a round tube with a parabolic profile and the same flow rate, as reliable, the numerical thresholds as dependent on their experiment or model, and the results on closure as preliminary.
 
 Table of evidence
 

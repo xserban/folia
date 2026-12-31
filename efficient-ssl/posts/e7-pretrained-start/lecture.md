@@ -2,8 +2,9 @@
 
 Source: https://xserban.github.io/folia/efficient-ssl/posts/e7-pretrained-start/ · Version 0.24 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
 
-Text in square brackets, such as [Rodas et al. 2025, Section 2.1 Experiments], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions.
-*This lecture asks what should be tested before an image encoder is trained from the beginning. It compares three routes: using an open encoder, distilling one into another network, and pretraining. Choose a depth at the top of the page: Intuition (a short summary of each section, without equations) or Mechanism (the default, with worked numbers for a small group with eight GPUs). Nothing in this lecture needed a part of its own at the depth Research. Closed boxes hold further examples and details, and the text can be understood without them. Terms with a dotted underline have a short definition on hover. A small number after a statement leads to a note with the source on which it rests. The lecture builds on Lecture 1, which explains the recipes, the tests, and the calculation of GPU-hours.*
+Text in square brackets, such as [Rodas et al. 2025, Section 2.1 Experiments], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
+
+*This lecture asks what should be tested before an image encoder is trained from the beginning. It compares three routes: using an open encoder, distilling one into another network, and pretraining. The lecture builds on Lecture 1, which explains the recipes, the tests, and the calculation of GPU-hours.*
 
 ## Introduction
 
@@ -17,9 +18,7 @@ A cheap start has to be judged by the same three factors as every other saving: 
 
 **Outline.** §1 compares three routes to an encoder and their costs. §2 continues the training of an open encoder with a few own images. §3 explains distillation and calculates when an own teacher pays for itself. §4 examines distillation from one teacher with a small collection of images, and §5 from several teachers. §6 asks how far the routes reach beyond ordinary photographs, with satellite images, X-ray images, and galaxies. §7 arranges the tests for one week.
 
-marks what to remember. opens one of our own calculations. A blue line in the margin marks the running example.
-
-The cheapest training run is one that is not needed. Test a finished encoder on your own labelled images before planning a run, because the test takes hours and the run takes days.
+**To remember.** The cheapest training run is one that is not needed. Test a finished encoder on your own labelled images before planning a run, because the test takes hours and the run takes days.
 
 ## 1. Three routes to an encoder
 
@@ -43,11 +42,13 @@ For the group, an own run costs about 500 to 1,200 times as much as one pass thr
 | own pretraining, MAE               | 3 billion images                                                                                            |                                                           438 |
 | own pretraining, DINO type         | 1 billion images                                                                                            |                                                         1,097 |
 
-The first row follows from the work of one forward pass.All photographs of the group through a finished ViT-B/16 \| Work: 10 million × 34.9 GFLOP = 3.49 × 10¹⁷ FLOP \| At 35% of the peak of an A100, 109 × 10¹² FLOP per second: 3,196 seconds = 0.9 GPU-hours It holds only if the photographs can be loaded fast enough. The third row is explained in §4. Its lower value assumes 35% of the peak, like the other calculated rows, and its upper value 17%, the share of a published distillation.
+The first row follows from the work of one forward pass. It holds only if the photographs can be loaded fast enough. The third row is explained in §4. Its lower value assumes 35% of the peak, like the other calculated rows, and its upper value 17%, the share of a published distillation.
+
+> **Calculation.** All photographs of the group through a finished ViT-B/16: Work: 10 million × 34.9 GFLOP = 3.49 × 10¹⁷ FLOP; At 35% of the peak of an A100, 109 × 10¹² FLOP per second: 3,196 seconds = 0.9 GPU-hours
 
 The table compares costs and not results. The encoders at the end of the five rows are not equally good, and which of them is best for the group’s photographs is unknown before a test.
 
-Compare the routes first by their order of magnitude. If a test costs less than a hundredth of a run, no good reason is needed for the test, but one is needed for skipping it.
+**To remember.** Compare the routes first by their order of magnitude. If a test costs less than a hundredth of a run, no good reason is needed for the test, but one is needed for skipping it.
 
 ### What an open encoder already knows
 
@@ -66,7 +67,7 @@ For an own run of MAE, the first row is a warning. An encoder that was trained i
 
 The photographs of iNaturalist are not those of the group. In the group’s collection, many animals are small, cut off by the edge, or blurred. Wildlife cameras also often work at night with infrared light, and such photographs have no colours. The table is therefore a reason to test an open encoder first, and it does not replace the test.
 
-The baseline for an own pretraining is the best open encoder that the application can run, and not an encoder with random weights. If a paper or a project proposal leaves out this comparison, ask for it.
+**To remember.** The baseline for an own pretraining is the best open encoder that the application can run, and not an encoder with random weights. If a paper or a project proposal leaves out this comparison, ask for it.
 
 ### What is published, and what is allowed
 
@@ -83,7 +84,7 @@ The licence decides what may be done with the weights. The texts that we read sa
 
 We have not read the licences themselves. A distilled network can also be affected by the terms of its teacher. The authors of a study with satellite images plan to publish their students under the terms of the teachers [Hamon et al. 2026, Section 6 Discussion and Limitations]. Whether a licence requires this is a legal question that the sources do not answer.
 
-Read the licence of the model before the first experiment, including the terms for models derived from it. A model that may not be used can show what is reachable, but it cannot become the result.
+**To remember.** Read the licence of the model before the first experiment, including the terms for models derived from it. A model that may not be used can show what is reachable, but it cannot become the result.
 
 ## 2. Continued training on own images
 
@@ -97,9 +98,11 @@ DIET-CP is a method that needs none of these parts (Rodas et al. 2025). The abbr
 
 The task would be trivial if the network always saw the image in the same form. In each pass, however, a different section is cut out, mirrored, and changed in colour. The network must therefore find what remains the same in all versions of one image and differs from all other images. No label is needed, and no second network.
 
-The training is deliberately small. First, only the new layer is trained. Then the last two blocks of the encoder [Rodas et al. 2025, Section 2.1 Experiments] are trained with it, and the other ten remain fixed. With 1,000 images, 150 epochs, and 32 images in each step [Rodas et al. 2025, Appendix B Details on DIET-CP Setup], these are about 4,800 steps.Steps of the continued training \| 1,000 images ÷ 32 = 31.25, so 32 steps for each epoch if the last, smaller batch is used \| 150 epochs: 4,800 steps
+The training is deliberately small. First, only the new layer is trained. Then the last two blocks of the encoder [Rodas et al. 2025, Section 2.1 Experiments] are trained with it, and the other ten remain fixed. With 1,000 images, 150 epochs, and 32 images in each step [Rodas et al. 2025, Appendix B Details on DIET-CP Setup], these are about 4,800 steps.
 
-Continued training of this kind has as many settings as ordinary fine-tuning with labels. This is its main advantage for a small collection, on which many settings could not be compared reliably.
+> **Calculation.** Steps of the continued training: 1,000 images ÷ 32 = 31.25, so 32 steps for each epoch if the last, smaller batch is used; 150 epochs: 4,800 steps
+
+**To remember.** Continued training of this kind has as many settings as ordinary fine-tuning with labels. This is its main advantage for a small collection, on which many settings could not be compared reliably.
 
 ### Gains far from ordinary photographs, losses close to them
 
@@ -115,7 +118,7 @@ The training itself gives no warning. In the cases that the paper describes, the
 
 On which side of this line do the group’s photographs lie? By day, they are close to ordinary photographs, and the two losses in the figure are a warning. The infrared photographs of the night are further away. The study contains neither, so the group cannot decide the question by reading. It needs labelled photographs from cameras that were not used for the continued training, and has to test the encoder before and after. A few hundred can reveal a loss as large as the two in the figure, but not one of three points (§7).
 
-Never adopt an encoder after continued training without the test before and after, on the same labelled images. A falling loss does not show that the encoder has become better.
+**To remember.** Never adopt an encoder after continued training without the test before and after, on the same labelled images. A falling loss does not show that the encoder has become better.
 
 How firm the line between gains and losses is
 
@@ -127,13 +130,15 @@ How firm the line between gains and losses is
 
 **The loss.** The paper describes its course for three medical collections, and not for the two that lost most.
 
-If the own task has many similar classes, a loss is possible even if the images look unusual. Test for it.
+**To remember.** If the own task has many similar classes, a loss is possible even if the images look unusual. Test for it.
 
 ### What is not known for ten million photographs
 
 The study used between 546 and 1,000 images. The group has ten thousand times as many. Three reasons speak against a simple transfer.
 
-**The last layer grows with the collection.** It has one class for each image. With 1,000 images, it has 768,000 weights, and with 10 million, it has 7.7 billion, 90 times as many as the encoder itself. With the usual optimiser, this one layer would take about 123 gigabytes of memory.Weights of the last layer with one class for each photograph \| 1,000 photographs: 1,000 × 768 = 768,000 \| 10 million photographs: 10⁷ × 768 = 7.7 billion \| With 4 bytes for each number, and four numbers for each weight (weight, gradient, two values of the optimiser): 123 gigabytes The largest A100 has 80 gigabytes [NVIDIA A100 TENSOR CORE GPU, The Most Powerful Compute Platform for Every Workload]. Distributing the layer is possible, but it would be another method than the one tested.
+**The last layer grows with the collection.** It has one class for each image. With 1,000 images, it has 768,000 weights, and with 10 million, it has 7.7 billion, 90 times as many as the encoder itself. With the usual optimiser, this one layer would take about 123 gigabytes of memory. The largest A100 has 80 gigabytes [NVIDIA A100 TENSOR CORE GPU, The Most Powerful Compute Platform for Every Workload]. Distributing the layer is possible, but it would be another method than the one tested.
+
+> **Calculation.** Weights of the last layer with one class for each photograph: 1,000 photographs: 1,000 × 768 = 768,000; 10 million photographs: 10⁷ × 768 = 7.7 billion; With 4 bytes for each number, and four numbers for each weight (weight, gradient, two values of the optimiser): 123 gigabytes
 
 **More images brought nothing in the study.** With a smaller DINOv2, the gain did not grow beyond 1,000 images [Rodas et al. 2025, Section 2.1 Experiments, ‘DIET-CP Improves out-of-domain performance on medical image…’]. Only two blocks were trained, so this does not show what a longer training of the whole encoder could reach.
 
@@ -141,7 +146,7 @@ The study used between 546 and 1,000 images. The group has ten thousand times as
 
 For the group, this leads to a trial of modest size: 1,000 photographs, at most one from each series, from many cameras, by day and by night. Continuing the training of a whole open encoder on millions of own photographs is a different undertaking. We found no source that measured it for photographs and compared it with the unchanged encoder.
 
-A method that was tested with 1,000 images is evidence for about 1,000 images. Choose them so that no two are nearly alike, because the method treats every image as a class of its own.
+**To remember.** A method that was tested with 1,000 images is evidence for about 1,000 images. Choose them so that no two are nearly alike, because the method treats every image as a class of its own.
 
 ## 3. Distillation, and when a teacher pays
 
@@ -155,7 +160,7 @@ Large companies use the procedure for their own model families. On images from t
 
 This is exactly the network that the group wants. For its main plan, it therefore does not have to distil at all, because the makers have done it. Distillation becomes interesting if the group needs a network that nobody offers: a smaller one that runs inside the camera, for example, or one that learns from the teacher on the group’s own photographs.
 
-Before distilling, look whether the model family already contains a student of the desired size. Many open encoders of ordinary size are themselves students.
+**To remember.** Before distilling, look whether the model family already contains a student of the desired size. Many open encoders of ordinary size are themselves students.
 
 ### The break-even
 
@@ -173,25 +178,31 @@ $$
 
 The number $K^*$ is called the break-even. Each student saves the difference $C_F - C_S$, and $K^*$ says how many such savings are needed to pay for the teacher. If the distillation costs more than the training from random weights, it never pays.
 
-Three hours decide whether an own teacher pays: those of the teacher, those of one distilled student, and those of one student without a teacher. If a paper reports only the second, it cannot answer the question.
+**To remember.** Three hours decide whether an own teacher pays: those of the teacher, those of one distilled student, and those of one student without a teacher. If a paper reports only the second, it cannot answer the question.
 
 ### A case with reported hours
 
-All three costs are rarely published. For satellite images, they can be collected from two papers. TerraMind is a family of encoders for satellite images, each trained on its own (Jakubik et al. 2025). Its large network, a ViT-L, took 10 days on 32 A100 GPUs [Jakubik et al. 2025, Section 4.2 Pre-training], or 7,680 GPU-hours. The middle one, a ViT-B, took 6 days on as many [Jakubik et al. 2025, Section 4.2 Pre-training], or 4,608.Training of the TerraMind models \| Large: 10 days × 24 × 32 GPUs = 7,680 GPU-hours \| Base, main text: 6 days × 24 × 32 = 4,608 \| Base, appendix: 12 days × 24 × 32 = 9,216 Another group later distilled a ViT-B from the large network in 43 hours on one GPU of the type RTX A6000 [Hamon et al. 2026, Abstract]. On nine test collections, this student was even better than the published ViT-B of the TerraMind family (§6), so we count it as an equal one.
+All three costs are rarely published. For satellite images, they can be collected from two papers. TerraMind is a family of encoders for satellite images, each trained on its own (Jakubik et al. 2025). Its large network, a ViT-L, took 10 days on 32 A100 GPUs [Jakubik et al. 2025, Section 4.2 Pre-training], or 7,680 GPU-hours. The middle one, a ViT-B, took 6 days on as many [Jakubik et al. 2025, Section 4.2 Pre-training], or 4,608. Another group later distilled a ViT-B from the large network in 43 hours on one GPU of the type RTX A6000 [Hamon et al. 2026, Abstract]. On nine test collections, this student was even better than the published ViT-B of the TerraMind family (§6), so we count it as an equal one.
 
-The break-even is then 7,680 ÷ (4,608 − 43) = 1.7.Break-even with the hours of the main text \| 7,680 ÷ (4,608 − 43) = 1.68 From the second encoder of this size on, the own teacher would have been the cheaper way. Figure 2 shows the two ways as lines.
+> **Calculation.** Training of the TerraMind models: Large: 10 days × 24 × 32 GPUs = 7,680 GPU-hours; Base, main text: 6 days × 24 × 32 = 4,608; Base, appendix: 12 days × 24 × 32 = 9,216
+
+The break-even is then 7,680 ÷ (4,608 − 43) = 1.7. From the second encoder of this size on, the own teacher would have been the cheaper way. Figure 2 shows the two ways as lines.
+
+> **Calculation.** Break-even with the hours of the main text: 7,680 ÷ (4,608 − 43) = 1.68
 
 **Figure 2.** An own teacher costs many hours at first, and each student saves a part of them again. The steep line shows the total hours if every encoder is trained on its own. The flat line begins with the hours of the teacher, and each student adds very little. They cross between the first and the second encoder. *Try:* use the hours of the appendix, charge the teacher with all pretraining experiments (“All runs”), or take a public teacher. With these options, the crossing lies between 0.8 and 6.6 encoders, and with the public teacher it disappears. The text below names a less favourable way of charging, with 8.3. *Simplified:* all encoders have the size ViT-B and are treated as equally good. Hours on A100 and on RTX A6000 GPUs are added without conversion.
 
 The 1.7 looks more certain than it is. Three weaknesses are worth knowing, because other calculations of this kind have them too.
 
-- **The source contradicts itself.** The appendix of the TerraMind paper gives 12 days and 9,216 hours [Jakubik et al. 2025, Section 9.2 TerraMind] for the same ViT-B, twice the value of the main text. The break-even is then 0.84.Break-even with the hours of the appendix \| 7,680 ÷ (9,216 − 43) = 0.84 This would mean that the large network was cheaper to train than the smaller one, which is implausible for the same number of tokens. The paper does not resolve the contradiction.
+- **The source contradicts itself.** The appendix of the TerraMind paper gives 12 days and 9,216 hours [Jakubik et al. 2025, Section 9.2 TerraMind] for the same ViT-B, twice the value of the main text. The break-even is then 0.84. [Calculation: Break-even with the hours of the appendix: 7,680 ÷ (9,216 − 43) = 0.84] This would mean that the large network was cheaper to train than the smaller one, which is implausible for the same number of tokens. The paper does not resolve the contradiction.
 - **The student does less.** It processes only one kind of satellite image, whereas the published network processes several. The number holds for a team that needs only this kind, and if an own encoder for one kind would cost as many hours. This is plausible but not shown. A ViT-B of TerraMind with one kind of image as direct input and most data in the form of tokens [Jakubik et al. 2025, Section 4.2 Pre-training] took the same 6 days.
-- **The final run is not the project.** The authors state about 30,000 GPU-hours [Jakubik et al. 2025, Section 9.2 TerraMind] for all pretraining experiments together. If the teacher is charged with all of them, the break-even is 6.6 or 3.3, depending on the hours of the ViT-B.Break-even with all pretraining experiments \| Main text: 30,000 ÷ (4,608 − 43) = 6.6 \| Appendix: 30,000 ÷ (9,216 − 43) = 3.3 The passage does not make clear whether the final run of the large network is included. If it comes on top, the break-even rises to 8.3.Break-even if the final run is added to all experiments \| 30,000 + 7,680 = 37,680 GPU-hours \| 37,680 ÷ (4,608 − 43) = 8.3 Both ways of charging are unfavourable to the teacher, because some of these experiments would also be needed for encoders without a teacher.
+- **The final run is not the project.** The authors state about 30,000 GPU-hours [Jakubik et al. 2025, Section 9.2 TerraMind] for all pretraining experiments together. If the teacher is charged with all of them, the break-even is 6.6 or 3.3, depending on the hours of the ViT-B. [Calculation: Break-even with all pretraining experiments: Main text: 30,000 ÷ (4,608 − 43) = 6.6; Appendix: 30,000 ÷ (9,216 − 43) = 3.3] The passage does not make clear whether the final run of the large network is included. If it comes on top, the break-even rises to 8.3. [Calculation: Break-even if the final run is added to all experiments: 30,000 + 7,680 = 37,680 GPU-hours; 37,680 ÷ (4,608 − 43) = 8.3] Both ways of charging are unfavourable to the teacher, because some of these experiments would also be needed for encoders without a teacher.
 
-For the group, the case ends earlier. A teacher like the large TerraMind network would cost 5.7 of its weeks.Weeks of the group for the TerraMind-Large teacher \| 7,680 ÷ 1,344 = 5.7 The question of how many students justify an own teacher concerns organisations with a large budget and several products.
+For the group, the case ends earlier. A teacher like the large TerraMind network would cost 5.7 of its weeks. The question of how many students justify an own teacher concerns organisations with a large budget and several products.
 
-Calculate the break-even with the lowest and the highest plausible value of each of the three costs, and not with one number. In the TerraMind case, the result lies between less than one and about eight encoders.
+> **Calculation.** Weeks of the group for the TerraMind-Large teacher: 7,680 ÷ 1,344 = 5.7
+
+**To remember.** Calculate the break-even with the lowest and the highest plausible value of each of the three costs, and not with one number. In the TerraMind case, the result lies between less than one and about eight encoders.
 
 ### Two conditions on which the calculation rests
 
@@ -201,19 +212,21 @@ Calculate the break-even with the lowest and the highest plausible value of each
 
 The test has limits. It covers one size, the results are shown only in a figure, and the spread between runs is not given. According to the tables of the paper, the two networks also differ slightly in their construction, because the distilled one uses a simpler inner block [Oquab et al. 2023, Table 17]. For a smaller size, the study with satellite images in §6 points in the same direction. A distilled ViT-B was two points better than a published one of the same construction, which had been trained on the same images without a teacher. For photographs, we found no comparison at the smaller sizes.
 
-Ask two questions before using the formula: is the teacher already paid for, and could a network without a teacher become equally good? If the first answer is yes, the training of the teacher no longer counts, and distillation pays as soon as a student costs less than a training without a teacher. If the second is no, the formula does not apply.
+**To remember.** Ask two questions before using the formula: is the teacher already paid for, and could a network without a teacher become equally good? If the first answer is yes, the training of the teacher no longer counts, and distillation pays as soon as a student costs less than a training without a teacher. If the second is no, the formula does not apply.
 
 Storing the outputs of the teacher
 
 A finished teacher gives the same output for the same image in every pass, so its outputs could be computed once and stored. This box calculates when this pays.
 
-In the distillation from §4, transferred to the group with a ViT-L/16 as the teacher, the teacher causes 37% of the work. One pass of all photographs takes it 3.1 GPU-hours, and 38 passes 120.What storing saves \| Share of the teacher in the work: 123 ÷ 332 = 37% \| One pass of the teacher over all photographs: 3.1 GPU-hours \| 38 passes: 120 GPU-hours of 324 With stored outputs, one pass is enough. Three conditions limit the saving.
+In the distillation from §4, transferred to the group with a ViT-L/16 as the teacher, the teacher causes 37% of the work. One pass of all photographs takes it 3.1 GPU-hours, and 38 passes 120. With stored outputs, one pass is enough. Three conditions limit the saving.
+
+> **Calculation.** What storing saves: Share of the teacher in the work: 123 ÷ 332 = 37%; One pass of the teacher over all photographs: 3.1 GPU-hours; 38 passes: 120 GPU-hours of 324
 
 - **The image must not change.** If a different section is cut out in every pass, the stored output no longer fits. Theia, a model for robots, stored the outputs of its teachers and used no random changes of the images [Shang et al. 2024, Table 5].
-- **The storage must be large enough.** The outputs for all patches take 4.0 terabytes, those of the class token alone 20 gigabytes.Storage for the teacher’s outputs, 10 million photographs, 2 bytes for each number \| All patches: 10⁷ × 196 × 1,024 × 2 bytes = 4.0 terabytes \| Only the class token: 10⁷ × 1,024 × 2 bytes = 20 gigabytes
-- **The outputs must be read fast enough.** The faster student would need 1.7 gigabytes in each second.Reading speed if the outputs are stored \| Student alone, at 35% of the peak: 4,173 images per second on eight GPUs \| Each image: 196 × 1,024 × 2 bytes = 0.4 megabytes \| Together 1.7 gigabytes per second The authors of Theia name the transfer of these data [Shang et al. 2024, Appendix B Training] as one of the two main limits of their training.
+- **The storage must be large enough.** The outputs for all patches take 4.0 terabytes, those of the class token alone 20 gigabytes. [Calculation: Storage for the teacher’s outputs, 10 million photographs, 2 bytes for each number: All patches: 10⁷ × 196 × 1,024 × 2 bytes = 4.0 terabytes; Only the class token: 10⁷ × 1,024 × 2 bytes = 20 gigabytes]
+- **The outputs must be read fast enough.** The faster student would need 1.7 gigabytes in each second. [Calculation: Reading speed if the outputs are stored: Student alone, at 35% of the peak: 4,173 images per second on eight GPUs; Each image: 196 × 1,024 × 2 bytes = 0.4 megabytes; Together 1.7 gigabytes per second] The authors of Theia name the transfer of these data [Shang et al. 2024, Appendix B Training] as one of the two main limits of their training.
 
-Storing pays if the teacher is much larger than the student, if the images are used many times without random changes, and if the disks are fast. With one pass over the data, it saves nothing.
+**To remember.** Storing pays if the teacher is much larger than the student, if the images are used many times without random changes, and if the disks are fast. With one pass over the data, it saves nothing.
 
 Passes of the teacher, students of different size, and the family of DINOv3
 
@@ -227,11 +240,15 @@ $$
 
 Large students usually bring the largest savings, because they are expensive without a teacher.
 
-**An assumed family.** The makers of DINOv3 report 61,440 GPU-hours for the teacher and about 9 million for the whole project (see Lecture 1 §6), but no hours for the students. If a student cost 1,500 hours, and 15,000 without a teacher, both of which are invented, the break-even would be 4.55 for the final run and 667 for the whole project.Break-even for an assumed family of DINOv3 students \| Final run: 61,440 ÷ (15,000 − 1,500) = 4.55 \| Whole project: 9,000,000 ÷ 13,500 = 667 With nine students, the family would have paid for the first and not for the second.
+**An assumed family.** The makers of DINOv3 report 61,440 GPU-hours for the teacher and about 9 million for the whole project (see Lecture 1 §6), but no hours for the students. If a student cost 1,500 hours, and 15,000 without a teacher, both of which are invented, the break-even would be 4.55 for the final run and 667 for the whole project. With nine students, the family would have paid for the first and not for the second.
 
-**Passes of the teacher.** A very large teacher can need more work for its outputs than the student for its training. According to the makers of DINOv3, the difference can amount to orders of magnitude [Siméoni et al. 2025, Section 5.2 Model Distillation, ‘Efficient Multi-Student Distillation’]. They therefore train several students at the same time and compute the outputs only once for all [Siméoni et al. 2025, Section 5.2 Model Distillation, ‘Efficient Multi-Student Distillation’]. If these passes cost another 5,000 hours in the invented example, the break-even would be 7.23 if every student paid them, and 4.92 if they were paid once.Passes of the teacher in the assumed family, 5,000 GPU-hours \| Paid by each student: 61,440 ÷ (15,000 − 1,500 − 5,000) = 7.23 \| Paid once for all: (61,440 + 5,000) ÷ 13,500 = 4.92
+> **Calculation.** Break-even for an assumed family of DINOv3 students: Final run: 61,440 ÷ (15,000 − 1,500) = 4.55; Whole project: 9,000,000 ÷ 13,500 = 667
 
-With a very large teacher, distil all students in one run. The passes of the teacher are then paid once, like its training.
+**Passes of the teacher.** A very large teacher can need more work for its outputs than the student for its training. According to the makers of DINOv3, the difference can amount to orders of magnitude [Siméoni et al. 2025, Section 5.2 Model Distillation, ‘Efficient Multi-Student Distillation’]. They therefore train several students at the same time and compute the outputs only once for all [Siméoni et al. 2025, Section 5.2 Model Distillation, ‘Efficient Multi-Student Distillation’]. If these passes cost another 5,000 hours in the invented example, the break-even would be 7.23 if every student paid them, and 4.92 if they were paid once.
+
+> **Calculation.** Passes of the teacher in the assumed family, 5,000 GPU-hours: Paid by each student: 61,440 ÷ (15,000 − 1,500 − 5,000) = 7.23; Paid once for all: (61,440 + 5,000) ÷ 13,500 = 4.92
+
+**To remember.** With a very large teacher, distil all students in one run. The passes of the teacher are then paid once, like its training.
 
 ## 4. One teacher and a small collection
 
@@ -247,7 +264,7 @@ The labels of ImageNet are not used, although they exist. The authors argue that
 
 The training follows a common recipe: 300 epochs, eight A100 GPUs, and 1,024 images in each step [Zhang et al. 2024, Section 3.1 Experimental Setup], or 256 for the largest student [Zhang et al. 2024, Section 3.1 Experimental Setup]. One restriction matters for the choice of the teacher. Student and teacher must cut the image into patches of the same size [Zhang et al. 2024, Section 5 Discussion], because their outputs are compared patch by patch.
 
-Let the student imitate the embeddings and not the class scores if it is to be used for other tasks later. Choose a teacher with the same patch size, or plan for an interpolation of its outputs.
+**To remember.** Let the student imitate the embeddings and not the class scores if it is to be used for other tasks later. Choose a teacher with the same patch size, or plan for an interpolation of its outputs.
 
 ### What the students reach
 
@@ -268,7 +285,7 @@ The mean hides where the difference lies. The small student has 95.7 [Zhang et a
 
 The student also adopts what its teacher does badly. On photographs of traffic signs, DINOv2 is clearly weaker than CLIP, an encoder that was trained on images with captions. A ViT-B/14 that learned from DINOv2 reaches 76.4% [Zhang et al. 2024, Table 17], and one that learned from CLIP, with the same images, 87.6% [Zhang et al. 2024, Table 17]. The images cannot explain so large a difference, so the teacher must have caused most of it. A smaller part may come from the recipe, because for CLIP the losses for the patches were left out [Zhang et al. 2024, Section 3.4 Generalization to Other Approaches]. The student can be a little better than its teacher’s family, since DINOv2’s own ViT-B/14 reaches 73.5% [Zhang et al. 2024, Table 17], but the weakness remains.
 
-Judge a distilled network by collections that neither the student nor the teacher was trained on. Equality on ImageNet says little if the student learned from ImageNet.
+**To remember.** Judge a distilled network by collections that neither the student nor the teacher was trained on. Equality on ImageNet says little if the student learned from ImageNet.
 
 ### A larger teacher is not always a better one
 
@@ -282,19 +299,29 @@ It seems obvious to take the best available teacher. One comparison speaks again
 
 With the largest teacher, the student lost more than five points. The authors suspect that the difference in width [Zhang et al. 2024, A.7 Teacher Choice] between the outputs is the reason, but they did not test this. A rule for all recipes does not follow. DINOv2’s own ViT-S was distilled from the same largest network, with other losses and far more images, and it reaches 87.6 [Zhang et al. 2024, Table 18].
 
-In a recipe like Proteus, begin with a teacher one size larger than the student. It is cheaper for each image, and for the small student it was also better. Try a larger one only in a short comparison.
+**To remember.** In a recipe like Proteus, begin with a teacher one size larger than the student. It is cheaper for each image, and for the small student it was also better. Try a larger one only in a short comparison.
 
 ### Hours for the group
 
-The distillation of the ViT-S took 30 hours on eight A100 GPUs [Zhang et al. 2024, Table 19], or 240 GPU-hours. By the method of Lecture 1, one can calculate the share of the peak speed that this run used, which is about 17%.Used share of the peak in the Proteus run \| Student ViT-S/14, two passes forward and backward: 2 × 3 × 12.1 = 73 GFLOP \| Teacher ViT-B/14, forward: 46 GFLOP, together 119 \| 384 million images at 35% of the peak: 116 GPU-hours \| Reported: 240, so the share is 35% × 116 ÷ 240 = 17%
+The distillation of the ViT-S took 30 hours on eight A100 GPUs [Zhang et al. 2024, Table 19], or 240 GPU-hours. By the method of Lecture 1, one can calculate the share of the peak speed that this run used, which is about 17%.
 
-The group would distil a ViT-L/16 into a ViT-B/16, with its own photographs in place of ImageNet. It processes the same number of images, 384 million, which correspond to 38 passes over its collection.Epochs of the group that contain as many images \| 300 epochs × 1.28 million = 384 million images \| 384 ÷ 10 = 38 epochs of the group At 35% of the peak speed, this takes 324 GPU-hours.Distillation of a ViT-L/16 into a ViT-B/16 \| Student, two passes forward and backward: 2 × 3 × 34.9 = 209 GFLOP \| Teacher, one pass forward: 123 GFLOP \| Sum: 332 GFLOP for each image \| 384 million images at 35% of the peak: 324 GPU-hours At the share of the Proteus run, it would take 667, half of the week.Distillation at the share of the Proteus run \| 324 × 35 ÷ 17 = 667 GPU-hours \| 667 ÷ 1,344 = 50% of the week
+> **Calculation.** Used share of the peak in the Proteus run: Student ViT-S/14, two passes forward and backward: 2 × 3 × 12.1 = 73 GFLOP; Teacher ViT-B/14, forward: 46 GFLOP, together 119; 384 million images at 35% of the peak: 116 GPU-hours; Reported: 240, so the share is 35% × 116 ÷ 240 = 17%
 
-In hours, this is about as much as an own run of MAE with 300 epochs. Distillation processes an eighth of the images, but each image costs almost six times as much work. At an equal share of 35%, it needs 324 hours and MAE 438. With the two shares that follow from measured runs, 17% for Proteus and 33% for MAE (see Lecture 1 §4), it needs 667 hours and MAE 465, and the order turns around.Distillation and MAE at different shares of the peak \| Both at 35%: 324 and 438 GPU-hours \| Both at 17%: 667 and 438 × 35 ÷ 17 = 902 \| Distillation at 17%, MAE at 33%: 667 and 438 × 35 ÷ 33 = 465 Against MAE, a saving of hours is therefore uncertain, and the advantage to be expected from distillation is the quality that the teacher brings with it. The numbers of images are those of the two recipes and were not chosen for equal quality.
+The group would distil a ViT-L/16 into a ViT-B/16, with its own photographs in place of ImageNet. It processes the same number of images, 384 million, which correspond to 38 passes over its collection. At 35% of the peak speed, this takes 324 GPU-hours. At the share of the Proteus run, it would take 667, half of the week.
+
+> **Calculation.** Epochs of the group that contain as many images: 300 epochs × 1.28 million = 384 million images; 384 ÷ 10 = 38 epochs of the group
+
+> **Calculation.** Distillation of a ViT-L/16 into a ViT-B/16: Student, two passes forward and backward: 2 × 3 × 34.9 = 209 GFLOP; Teacher, one pass forward: 123 GFLOP; Sum: 332 GFLOP for each image; 384 million images at 35% of the peak: 324 GPU-hours
+
+> **Calculation.** Distillation at the share of the Proteus run: 324 × 35 ÷ 17 = 667 GPU-hours; 667 ÷ 1,344 = 50% of the week
+
+In hours, this is about as much as an own run of MAE with 300 epochs. Distillation processes an eighth of the images, but each image costs almost six times as much work. At an equal share of 35%, it needs 324 hours and MAE 438. With the two shares that follow from measured runs, 17% for Proteus and 33% for MAE (see Lecture 1 §4), it needs 667 hours and MAE 465, and the order turns around. Against MAE, a saving of hours is therefore uncertain, and the advantage to be expected from distillation is the quality that the teacher brings with it. The numbers of images are those of the two recipes and were not chosen for equal quality.
+
+> **Calculation.** Distillation and MAE at different shares of the peak: Both at 35%: 324 and 438 GPU-hours; Both at 17%: 667 and 438 × 35 ÷ 17 = 902; Distillation at 17%, MAE at 33%: 667 and 438 × 35 ÷ 33 = 465
 
 Whether the group’s nearly identical photographs are as suitable for distillation as the varied images of ImageNet is not known. The satellite study in §6 found that 1% of its images was too few, and saw no loss with 10%.
 
-Compare distillation with own pretraining by the quality at the same number of hours. For a network of ordinary size, the hours of the two can be similar.
+**To remember.** Compare distillation with own pretraining by the quality at the same number of hours. For a network of ordinary size, the hours of the two can be similar.
 
 The three losses of Proteus
 
@@ -312,7 +339,7 @@ $$
 
 Each layer $P$ consists of a normalisation and a linear map [Zhang et al. 2024, Section 2.2 Proxy Task]. The three losses are added with equal weights of 1 [Zhang et al. 2024, Section 2.2 Proxy Task], which were not tuned. The second version of the image requires a second pass of the student. This is why our calculation of the hours counts the student twice.
 
-If the student is later to mark regions or estimate depth, it has to match the patches of the teacher and not only the class token.
+**To remember.** If the student is later to mark regions or estimate depth, it has to match the patches of the teacher and not only the class token.
 
 Further results of Proteus: depth, fewer images, and training with labels
 
@@ -322,7 +349,7 @@ Further results of Proteus: depth, fewer images, and training with labels
 
 **Training with labels.** A ViT-S trained on the same images with labels and a teacher with convolutions needed the same 30 hours [Zhang et al. 2024, Table 19]. On ImageNet, the two networks were within one point. On the twelve other collections, Proteus reached 85.8 and the network trained with labels 77.8 [Zhang et al. 2024, Table 3]. At equal hours of training, Proteus was thus better on new tasks. The comparison changes three things at once, the teacher, the use of labels, and the size of the patches (14 pixels for Proteus, 16 for the other network), so the cause remains open.
 
-For distillation, choose the images by variety first and by number second.
+**To remember.** For distillation, choose the images by variety first and by number second.
 
 ## 5. Several teachers
 
@@ -336,7 +363,7 @@ AM-RADIO trains a student with CLIP, DINOv2, and SAM [Ranzinger et al. 2023, Sec
 
 The heads solve a problem of contradiction. The three teachers give different outputs for the same image, and one output cannot be equal to all of them. The common encoder only has to contain the information from which each head can compute its version. After the training, the heads can be kept. With the head for CLIP, for example, the student works together with CLIP’s text encoder.
 
-Consider several teachers if one application needs several abilities at the same time. If it needs only one, compare with the single teacher for this ability first.
+**To remember.** Consider several teachers if one application needs several abilities at the same time. If it needs only one, compare with the single teacher for this ability first.
 
 ### Every teacher at every image size
 
@@ -346,7 +373,7 @@ The teachers accept images of different sizes. In AM-RADIO, CLIP and DINOv2 supe
 
 The successor RADIOv2.5 filled the gaps, as Figure 3 shows. Where a teacher cannot process a size, the images or the outputs are adapted. DINOv2 accepts all sizes. For CLIP, the outputs of the student are reduced to the size of CLIP’s. For SAM, several small images are joined into a large one, and its output is cut apart again. According to the authors, this removed the change of behaviour [Heinrich et al. 2025 (RADIOv2.5), 1. Introduction].
 
-For several teachers, draw up a table of teachers and image sizes. For each empty field, test the student there, because its loss will not show an error.
+**To remember.** For several teachers, draw up a table of teachers and image sizes. For each empty field, test the student there, because its loss will not show an error.
 
 ### A newer family, and what a further teacher brings
 
@@ -365,7 +392,7 @@ The report states openly what the third teacher contributed. In the makers’ te
 
 For recognising species, the group needs one good embedding for each photograph and no text encoder. Several teachers would add hours and settings without a visible benefit. If it later wants to search the photographs with words or to outline the animals, a finished encoder of the C-RADIO type is a candidate for the first test in §7.
 
-Before adding a teacher, state the task that would become better through it, and test the student on this task with and without it.
+**To remember.** Before adding a teacher, state the task that would become better through it, and test the student on this task with and without it.
 
 Keeping the teachers in balance
 
@@ -375,19 +402,23 @@ The losses of several teachers are added. A teacher whose outputs vary with larg
 
 **The embedding of the whole image.** C-RADIOv4 found a similar imbalance between directions. The embeddings of DINOv3 are spread over a much wider range of angles than those of SigLIP2, 2.186 [Ranzinger et al. 2026, Table 3] against 0.694 [Ranzinger et al. 2026, Table 3] in the measure of the report. Without correction, DINOv3 would dominate the loss [Ranzinger et al. 2026, Section 2.5 Balanced Summary Loss]. The report therefore divides each angle by the spread of its teacher.
 
-**Small images for SAM.** SAM expects 1,024 pixels. For a student at 432 pixels, four images with a border [Heinrich et al. 2025 (RADIOv2.5), 4.3. Mosaic Augmentation] are joined into one.Mosaic for SAM at 432 pixels \| 1,024 ÷ 432 = 2.4, so 2 × 2 images \| 2 × (432 + 80) = 1,024 pixels This also saves work, because the teacher with the highest cost runs once for four images.
+**Small images for SAM.** SAM expects 1,024 pixels. For a student at 432 pixels, four images with a border [Heinrich et al. 2025 (RADIOv2.5), 4.3. Mosaic Augmentation] are joined into one. This also saves work, because the teacher with the highest cost runs once for four images.
 
-Measure the size of each teacher’s loss at the start of the training. If one is many times larger than the others, scale the outputs before changing the weights by trial.
+> **Calculation.** Mosaic for SAM at 432 pixels: 1,024 ÷ 432 = 2.4, so 2 × 2 images; 2 × (432 + 80) = 1,024 pixels
+
+**To remember.** Measure the size of each teacher’s loss at the start of the training. If one is many times larger than the others, scale the outputs before changing the weights by trial.
 
 A student with 98 million weights against DINOv2-g
 
-RADIOv2.5-B has 98 million weights and reaches 48.94 [Heinrich et al. 2025 (RADIOv2.5), 6. Related Work] mIoU on ADE20K. DINOv2-g with 1,137 million weights has 48.68 [Ranzinger et al. 2023, Table 1] in the table of the AM-RADIO paper. From this, one could conclude that a student 11.6 times smaller equals its teacher.Size of the students relative to DINOv2-g \| RADIOv2.5-B: 1,137 ÷ 98 = 11.6 times smaller \| E-RADIO-L: 48.22 − 48.68 = −0.46 points \| RADIO-ViT-H/16: 51.34 − 48.68 = +2.66 points
+RADIOv2.5-B has 98 million weights and reaches 48.94 [Heinrich et al. 2025 (RADIOv2.5), 6. Related Work] mIoU on ADE20K. DINOv2-g with 1,137 million weights has 48.68 [Ranzinger et al. 2023, Table 1] in the table of the AM-RADIO paper. From this, one could conclude that a student 11.6 times smaller equals its teacher.
+
+> **Calculation.** Size of the students relative to DINOv2-g: RADIOv2.5-B: 1,137 ÷ 98 = 11.6 times smaller; E-RADIO-L: 48.22 − 48.68 = −0.46 points; RADIO-ViT-H/16: 51.34 − 48.68 = +2.66 points
 
 The two numbers were not measured in the same way. For RADIOv2.5, the test was carried out at three image sizes, and the best result counts [Heinrich et al. 2025 (RADIOv2.5), 5.1. Evaluation Benchmarks]. DINOv2 was tested at 518 pixels [Ranzinger et al. 2023, Section 5.3 Semantic Segmentation Linear Probing]. The paper on DINOv3 gives DINOv2-g 49.5 [Siméoni et al. 2025, Table 3] for the same collection. The difference between two measurements of the same model is thus larger than the difference between the two models.
 
 Inside the AM-RADIO paper, where the procedure is the same, the picture is clearer. A student with 391 million weights is 0.46 points behind [Ranzinger et al. 2023, Table 1] DINOv2-g, which is undecided, and one with 653 million is 2.66 points ahead.
 
-Compare results on ADE20K only within one table with one procedure. Across papers, the same encoder can differ by about one point.
+**To remember.** Compare results on ADE20K only within one table with one procedure. Across papers, the same encoder can differ by about one point.
 
 Theia: choosing teachers for robots
 
@@ -397,7 +428,7 @@ The authors tested which teachers are useful. Five were available. A student of 
 
 On real robots, Theia with 86 million weights was compared with larger encoders, among them E-RADIO, a student with several teachers and 390 million weights. Theia had the highest success rate in all tasks except one [Shang et al. 2024, Section 4.3 Real World Robot Learning]. Each rate rests on 50 or 20 trials [Shang et al. 2024, Table 2]. With 20 trials, one more success changes the rate by five points.
 
-Choose the teachers by tests on the target task. A teacher with good general results can harm the student.
+**To remember.** Choose the teachers by tests on the target task. A teacher with good general results can harm the student.
 
 ## 6. Images far from ordinary photographs
 
@@ -414,7 +445,9 @@ Encoders for satellite images are often offered in several sizes, each trained f
 | TerraMind | ViT-S              | 56.23 [Hamon et al. 2026, Table 2] | 59.25 [Hamon et al. 2026, Table 2] |
 | CROMA     | ViT-B              | 55.83 [Hamon et al. 2026, Table 2] | 57.88 [Hamon et al. 2026, Table 2] |
 
-The distilled networks are two to three points better than the published ones of the same size. For the ViT-B of TerraMind, the distillation took less than 1% of the hours of the published model. The training of the teacher is not included, and the hours come from two types of GPU (§3).Student against the released TerraMind-Base \| Appendix: 43 ÷ 9,216 = 0.5% \| Main text: 43 ÷ 4,608 = 0.9% Such a result deserves three questions.
+The distilled networks are two to three points better than the published ones of the same size. For the ViT-B of TerraMind, the distillation took less than 1% of the hours of the published model. The training of the teacher is not included, and the hours come from two types of GPU (§3). Such a result deserves three questions.
+
+> **Calculation.** Student against the released TerraMind-Base: Appendix: 43 ÷ 9,216 = 0.5%; Main text: 43 ÷ 4,608 = 0.9%
 
 **Was everything else equal?** For TerraMind, no. The students have another construction, and they process only one kind of satellite image, whereas the published models process several. The authors say themselves that the gains cannot be attributed to distillation alone [Hamon et al. 2026, Section 6 Discussion and Limitations]. For the second family, CROMA, construction and images are the same, and the gain is of similar size.
 
@@ -422,7 +455,7 @@ The distilled networks are two to three points better than the published ones of
 
 **How many images were needed?** With 1% of the images and the same number of steps, the result was about one point lower [Hamon et al. 2026, Section 5.1 Training extent and data diversity] than with all of them, and with 10%, no difference could be found. The images were also among those from which the teacher had learned.
 
-If a strong specialised encoder exists in a large size only, distil it before training a smaller one from random weights. Check whether the comparison in the paper repeated the distillation or only the test.
+**To remember.** If a strong specialised encoder exists in a large size only, distil it before training a smaller one from random weights. Check whether the comparison in the paper repeated the distillation or only the test.
 
 ### One recipe, two collections
 
@@ -439,7 +472,7 @@ The authors conclude that the benefit of images from the own field depends on th
 
 The result weakens an obvious argument of the group, that wildlife photographs are special and therefore need an encoder of their own. Satellite images look less like web photographs than the group’s pictures do. Even so, hundreds of millions of them brought no advantage on average in naming what such images show, and naming species is what the group wants, with 10 million photographs. Both encoders learned from images in ordinary colours, however. Of the tests in the table, only the one for the height of trees added an infrared channel [Siméoni et al. 2025, Section 8.1 Pre-Training Data and Benchmarks], so the comparison says little about infrared photographs.
 
-Images from the own field are not an advantage in themselves. In this comparison, they helped where the task depended on a property that ordinary photographs do not contain, the height in metres. For naming objects, test a general encoder first.
+**To remember.** Images from the own field are not an advantage in themselves. In this comparison, they helped where the task depended on a property that ordinary photographs do not contain, the height in metres. For naming objects, test a general encoder first.
 
 ### X-ray images: the open encoder loses
 
@@ -458,7 +491,7 @@ The study does not show that DINOv3 fails on every X-ray image. It has one rando
 
 Together, the X-ray study and the study of §2 give a rule for the first test. A well-known model needs a competitor, and an old network trained with labels is one that costs almost nothing.
 
-Always test at least two open encoders of different origin, and one of them trained with labels. A ranking from the literature was usually measured on ordinary photographs and need not hold for other images.
+**To remember.** Always test at least two open encoders of different origin, and one of them trained with labels. A ranking from the literature was usually measured on ordinary photographs and need not hold for other images.
 
 ### Galaxies: a case for an own run
 
@@ -470,7 +503,7 @@ On ordinary photographs, the result was the reverse. The same study trained five
 
 For the group, the case is weaker than it looks, because photographs of animals are much closer to web images than galaxies are, and on ordinary photographs the open model was ahead, although there the own networks learned from far fewer images than the group has. We expect it to be strongest for the infrared photographs of the night, but this has not been tested.
 
-An own run is most promising for images that the web hardly contains. Compare it with a fine-tuned open encoder, because the lead can shrink there if many labels exist.
+**To remember.** An own run is most promising for images that the web hardly contains. Compare it with a fine-tuned open encoder, because the lead can shrink there if many labels exist.
 
 Two teachers for two kinds of satellite image
 
@@ -485,7 +518,7 @@ The study with TerraMind also joined two teachers in one student. TerraMind is s
 
 For each kind of image, the common student lies between its two teachers and close to the better one. On average over all nine collections, it is better than both. Sharing one network has a small price. With the second teacher, the results for images with many bands fell by 1.29 points [Hamon et al. 2026, Section 5.2 What does the second expert contribute?]. Two separate students are 0.36 points better overall, a difference that three runs of the test cannot decide, and they need twice the storage.
 
-One student for two kinds of image saves storage and administration. Compare it with two separate students, because each kind of image can lose a little.
+**To remember.** One student for two kinds of image saves storage and administration. Compare it with two separate students, because each kind of image can lose a little.
 
 ## 7. An order of tests for one week
 
@@ -500,7 +533,9 @@ One student for two kinds of image saves storage and administration. Compare it 
 | 5a   | distillation                                                                                  |                                                                                         324 to 667 | test as in step 2                        |
 | 5b   | own pretraining                                                                               | 438 with MAE, about 850 with the DINO type and small images first, by the estimate of Lecture 3 §3 | test as in step 2                        |
 
-The hours of steps 2 to 4 are our plan and contain a reserve.Tests as a share of the week \| 20 ÷ 1,344 = 1.5%
+The hours of steps 2 to 4 are our plan and contain a reserve.
+
+> **Calculation.** Tests as a share of the week: 20 ÷ 1,344 = 1.5%
 
 ### Step 1: the goal and the photographs
 
@@ -518,9 +553,13 @@ All photographs from the cameras of the two tests, also the unlabelled ones, sta
 
 The second test is necessary because the best of ten variants on the same photographs has also had luck. It loses this value if it is used often, so the number of its uses is noted.
 
-The size of the test decides which differences can be seen. At an accuracy near 80%, chance alone allows about 1.8 points in each direction for 2,000 photographs.Interval of an accuracy of 80% on 2,000 photographs \| 1.96 × √(0.8 × 0.2 ÷ 2,000) = 1.8 points in each direction For the 1,000 photographs of the night alone, it is 2.5 points.Interval of an accuracy of 80% on 1,000 photographs \| 1.96 × √(0.8 × 0.2 ÷ 1,000) = 2.5 points in each direction The true uncertainty is larger, because photographs from one camera resemble each other. This gives a rule with three outcomes. A result clearly above the goal passes, and one clearly below fails. A result closer to the goal than this uncertainty is undecided, and it calls for more labelled photographs or for a cheap improvement (step 3), and not for a long run.
+The size of the test decides which differences can be seen. At an accuracy near 80%, chance alone allows about 1.8 points in each direction for 2,000 photographs. For the 1,000 photographs of the night alone, it is 2.5 points. The true uncertainty is larger, because photographs from one camera resemble each other. This gives a rule with three outcomes. A result clearly above the goal passes, and one clearly below fails. A result closer to the goal than this uncertainty is undecided, and it calls for more labelled photographs or for a cheap improvement (step 3), and not for a long run.
 
-Write down the goal, the test photographs, and the rule for stopping before the first encoder is loaded. A rule that is chosen afterwards tends to fit the result that one already has.
+> **Calculation.** Interval of an accuracy of 80% on 2,000 photographs: 1.96 × √(0.8 × 0.2 ÷ 2,000) = 1.8 points in each direction
+
+> **Calculation.** Interval of an accuracy of 80% on 1,000 photographs: 1.96 × √(0.8 × 0.2 ÷ 1,000) = 2.5 points in each direction
+
+**To remember.** Write down the goal, the test photographs, and the rule for stopping before the first encoder is loaded. A rule that is chosen afterwards tends to fit the result that one already has.
 
 Comparing two encoders, and dividing by series instead of cameras
 
@@ -528,7 +567,7 @@ Comparing two encoders, and dividing by series instead of cameras
 
 **If only the present collection has to be sorted.** The division by camera asks whether the encoder works at new cameras. If the group only wants to sort the photographs that it has, all cameras are known. Then whole series are divided, and cameras may occur in several parts. The stricter division could make a sufficient encoder look insufficient.
 
-Divide the photographs in the way in which the encoder will meet new ones, by camera, by place, or by time.
+**To remember.** Divide the photographs in the way in which the encoder will meet new ones, by camera, by place, or by time.
 
 ### Step 2: open encoders without changes
 
@@ -536,7 +575,7 @@ The group tests three to five encoders: a DINOv3 of the size ViT-B/16, an encode
 
 If an encoder that the application can run passes, it is tested on the second test. If the result there is not clearly below the goal, the search is over, and the week is free for other work. The rule is milder than in the first test, because the second contains only 500 photographs from the night, for which chance alone allows about 3.5 points at an accuracy near 80%. If no such encoder passes, the best two of them go on to step 3.
 
-A success in this step saves the whole week. Finish it before the first training, also if the training seems more interesting.
+**To remember.** A success in this step saves the whole week. Finish it before the first training, also if the training seems more interesting.
 
 ### Step 3: cheap improvements
 
@@ -546,11 +585,13 @@ The best two encoders are improved in two ways, each repeated three times with o
 
 **Fine-tuning with labels.** The encoder is trained further together with the classifier, on the 1,000 labelled training photographs. This step must not be left out, because a failure of the fixed encoder does not yet mean that the encoder is unsuitable. On the X-ray images in §6, fine-tuning raised the score of DINOv3 from 7.9 to 27.8. The makers of DINOv3 recommend it only as a last resort [DINOv3 model card, You need to agree to share your Hugging Face information to access this model]. In our order it comes after the test of the fixed encoder, and before any long run.
 
-By our calculation, both together take about 3.5 of the five hours, if an A100 is three times slower than the H100 of the study.Hours of step 3, two encoders \| Continued training: 2 encoders × 3 repetitions × 10 minutes on an H100 = 1 hour, at most 3 hours if an A100 is three times slower \| One fine-tuning: 1,000 photographs × 100 epochs × 3 × 34.9 GFLOP = 1.05 × 10¹⁶ FLOP, 1.6 minutes at 35% of the peak \| 2 encoders × 3 learning rates × 3 repetitions = 18 runs: 0.5 hours \| Together: 3.5 GPU-hours The number of epochs and of learning rates is our assumption. Even at 13% of the peak, less than half of the 33% measured in one run on A100 GPUs (see Lecture 1 §4), the fine-tuning would take 1.3 hours, and the step would still fit.
+By our calculation, both together take about 3.5 of the five hours, if an A100 is three times slower than the H100 of the study. The number of epochs and of learning rates is our assumption. Even at 13% of the peak, less than half of the 33% measured in one run on A100 GPUs (see Lecture 1 §4), the fine-tuning would take 1.3 hours, and the step would still fit.
+
+> **Calculation.** Hours of step 3, two encoders: Continued training: 2 encoders × 3 repetitions × 10 minutes on an H100 = 1 hour, at most 3 hours if an A100 is three times slower; One fine-tuning: 1,000 photographs × 100 epochs × 3 × 34.9 GFLOP = 1.05 × 10¹⁶ FLOP, 1.6 minutes at 35% of the peak; 2 encoders × 3 learning rates × 3 repetitions = 18 runs: 0.5 hours; Together: 3.5 GPU-hours
 
 If one of the changed encoders passes both tests, the search is over.
 
-Start no long run before the best open encoder has also been fine-tuned. A test with fixed weights alone can reject an encoder that would have been sufficient.
+**To remember.** Start no long run before the best open encoder has also been fine-tuned. A test with fixed weights alone can reject an encoder that would have been sufficient.
 
 ### Step 4: the reason of the failure
 
@@ -569,7 +610,7 @@ Only the last row speaks for an own pretraining, and it does not promise success
 
 If the reason leads to a long run, its speed is measured first. A few hundred steps show how many images each GPU processes in a second, and thus the used share of the peak (see Lecture 1 §4). Ten GPU-hours are reserved for this and for one or two repairs.
 
-An own pretraining needs a reason that was observed in a test, such as a failure of all open encoders on night photographs that people recognise. That the own images are special is a supposition until then.
+**To remember.** An own pretraining needs a reason that was observed in a test, such as a failure of all open encoders on night photographs that people recognise. That the own images are special is a supposition until then.
 
 ### Step 5: the long run
 
@@ -577,11 +618,13 @@ An own pretraining needs a reason that was observed in a test, such as a failure
 
 **For an own pretraining,** the recipe has to suit the test. If the encoder will be used with fixed weights and few labels, the DINO type is the better candidate, because the outputs of MAE are at a disadvantage in a linear test (§1, and see Lecture 1 §2). If it will be fine-tuned, MAE is a cheaper choice, and it is then also judged after fine-tuning.
 
-After the first four steps, 1,324 GPU-hours remain. At the assumed share of 35%, this is enough for two runs of MAE with 300 epochs and a reserve, for three without one, or for one run of the DINO type with small images first.What remains after the tests \| 1,344 − 20 = 1,324 GPU-hours \| Two runs of MAE with 300 epochs: 2 × 438 = 876, so 448 remain \| Three runs: 3 × 438 = 1,314, so 10 remain \| One run of the DINO type with small images first: 850, so 474 remain At a lower measured share, less fits. The new encoder has to pass the same tests as the open ones. If it is worse than the best of them, a second run with the same recipe is hard to justify.
+After the first four steps, 1,324 GPU-hours remain. At the assumed share of 35%, this is enough for two runs of MAE with 300 epochs and a reserve, for three without one, or for one run of the DINO type with small images first. At a lower measured share, less fits. The new encoder has to pass the same tests as the open ones. If it is worse than the best of them, a second run with the same recipe is hard to justify.
+
+> **Calculation.** What remains after the tests: 1,344 − 20 = 1,324 GPU-hours; Two runs of MAE with 300 epochs: 2 × 438 = 876, so 448 remain; Three runs: 3 × 438 = 1,314, so 10 remain; One run of the DINO type with small images first: 850, so 474 remain
 
 The remaining lectures of the series assume that this point has been reached: the open encoders have failed for a reason of the last row, and an own run is needed. They ask how such a run becomes cheaper. They are also useful for judging the models of others, because every open encoder was made with the methods discussed there.
 
-Choose the recipe of a long run by the way in which the encoder will be used, and measure the result with the photographs on which the open encoders failed.
+**To remember.** Choose the recipe of a long run by the way in which the encoder will be used, and measure the result with the photographs on which the open encoders failed.
 
 ## 8. Summary
 
@@ -598,7 +641,7 @@ Choose the recipe of a long run by the way in which the encoder will be used, an
 
 **The group at the end of the lecture.** If an open ViT-B/16 names the species well enough, unchanged or after step 3, the group needs no run of its own. If all open encoders fail on photographs that people recognise at the same image size, and enough labels exist, it has a reason for a run, and a baseline that this run has to beat. Lecture 3 begins at that point, with the question of how many tokens the encoder has to process.
 
-Order the routes by cost, fix the goal beforehand, and stop at the first route that reaches it.
+**To remember.** Order the routes by cost, fix the goal beforehand, and stop at the first route that reaches it.
 
 ## 9. Open questions
 
@@ -608,7 +651,7 @@ Order the routes by cost, fix the goal beforehand, and stop at the first route t
 - **Would an equally good small network be possible without a teacher?** For photographs, the only direct comparison that we found concerns a ViT-L.
 - **How well do open encoders work on photographs from wildlife cameras,** by day and by night and at unknown cameras? None of the sources of this lecture measured this.
 
-Once its photographs are labelled, a group can answer the last question for its own case within a day, and no paper can do it for this case.
+**To remember.** Once its photographs are labelled, a group can answer the last question for its own case within a day, and no paper can do it for this case.
 
 ## 10. Check yourself
 
@@ -649,7 +692,7 @@ Answers
 10. The information is in the photographs, so an own training is a possible answer, but not yet the first one. The group checks whether the encoders fail on the same photographs, whether the classifier had enough labels from the night, and whether people recognise the animals also at the image size that the encoder receives. Then it tries the cheap steps again for the night photographs: continued training with 1,000 of them, or fine-tuning with labels. If this is not sufficient, it measures the speed and starts a run with the recipe that suits the later use. The new encoder has to be compared with the best open one, by day and by night (§7).
 11. Steps 1 to 3 need a single GPU. It tests a general open encoder, a network trained with labels, and, if one exists with a suitable licence, an encoder trained on medical images. After that, continued training and fine-tuning are worth an attempt. Most of the medical collections in the study of continued training gained, but one of nine lost (§2, §6). It should divide the images by patient. With 200 images for the test, chance allows 5.5 points in each direction at an accuracy of 80%, so a gain of a few points cannot be recognised in one division (§7).
 
-If you want to do only one exercise, take number 4 with the numbers of your own project. If one of the three hours is missing, you know what to measure.
+**To remember.** If you want to do only one exercise, take number 4 with the numbers of your own project. If one of the three hours is missing, you know what to measure.
 
 ## 11. Limits of the evidence
 
@@ -664,7 +707,7 @@ If you want to do only one exercise, take number 4 with the numbers of your own 
 - **The X-ray study has one seed** and one X-ray collection. For its collections of steel and rubber parts, the gains named in its text do not fit its table. We use the table only.
 - **Licences are reported here as the sources describe them,** and one of these sources is a company blog. We did not read the licences.
 
-Transfer the order of the tests and the questions to your own case. The size of the gains depends on images, networks, and recipes, and has to be measured again.
+**To remember.** Transfer the order of the tests and the questions to your own case. The size of the gains depends on images, networks, and recipes, and has to be measured again.
 
 Table of evidence
 
@@ -699,7 +742,9 @@ Papers read and notes
 
 **Where sources disagree with themselves.** TerraMind gives 6 days in the main text and 12 days in the appendix for the same network. The geospatial study uses the value of the appendix, from which its statement of about 0.5% follows. With the main text, it would be 0.9%. In the industrial study, the text names gains of more than ten points for DINOv3 after fine-tuning on steel and rubber parts, and its table shows 1.0 and 2.3 against the same network trained with labels, and 0.7 and 1.7 against an older one, a ResNet-50.
 
-**Comparison with a different type of GPU.** The hours on an RTX A6000 were not converted into hours on an A100, because the paper gives no measurement of the speed on both. This matters little here, because the hours of the student are so few. If it needed ten times as many, the break-even of §3 would rise only from 1.7 to 1.8.Break-even if a student needed ten times as many hours \| 7,680 ÷ (4,608 − 430) = 1.84 The authors call their comparison one of marginal cost [Hamon et al. 2026, Section 4.5 System cost], in which the teacher is assumed to exist.
+**Comparison with a different type of GPU.** The hours on an RTX A6000 were not converted into hours on an A100, because the paper gives no measurement of the speed on both. This matters little here, because the hours of the student are so few. If it needed ten times as many, the break-even of §3 would rise only from 1.7 to 1.8. The authors call their comparison one of marginal cost [Hamon et al. 2026, Section 4.5 System cost], in which the teacher is assumed to exist.
+
+> **Calculation.** Break-even if a student needed ten times as many hours: 7,680 ÷ (4,608 − 430) = 1.84
 
 **DINOv3 without gain.** In the geospatial study, students of DINOv3 only equalled the published models of the same size [Hamon et al. 2026, Section 4.3 Efficient model-family derivation]. These had already been distilled from the largest network. A gain by distillation can therefore be expected mainly where the published models were trained separately.
 
