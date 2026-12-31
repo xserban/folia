@@ -1,6 +1,6 @@
 # Learning from steps and from finished images
 
-Source: https://xserban.github.io/folia/rl-vision/posts/r2-methods-credit-control/ · Version 0.20 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/rl-vision/posts/r2-methods-credit-control/ · Version 0.21 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Xue et al. 2025b, Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -58,41 +58,59 @@ The observation in real generators is similar. The authors of TempFlow-GRPO adde
 
 **A branch at each step.** TempFlow-GRPO uses the measurement itself for the training. A path runs without noise up to one step, takes this step at random several times, and then continues without noise [He et al. 2025a, Section 4.1 Temporal Flow-GRPO, ‘4.1.1 Trajectory Branching for Process Rewards’]. The images differ only because of the one random step, so their rewards are compared for this step alone. A group consists of four starting noises with six branches each [He et al. 2025a, Section 5 Experiment].
 
-**A tree.** Separate branches at every step need many images. A tree shares the common beginnings. BranchGRPO splits the state at chosen steps into several children [Li et al. 2025c, Section 3.2 Branch Rollout Algorithm, ‘Branch sampling’], and TreeGRPO works in the same way inside a window of random steps [Ding and Ye 2025, Section 4 Method]. The finished images are scored, and each common part receives an average over the images that grew from it. BranchGRPO reports that early splits raise the reward faster than late ones [Li et al. 2025c, Section 4.4 Ablation Studies], in agreement with the small flow.
+**A tree.** Separate branches at every step need many images. A tree shares the common beginnings. A state is split at chosen steps into several children, the finished images are scored, and each common part receives an average over the images that grew from it. In a test of this kind, early splits raised the reward faster than late ones, in agreement with the small flow (box below).
 
-**An estimate for each step.** The network can guess the finished image from any intermediate state. Stepwise-Flow-GRPO improves this guess with five short deterministic steps [Savani et al. 2026, Section 5.1 Stepwise Rewards], scores it, and credits each step with the gain in this score from one step to the next [Savani et al. 2026, Section 5.2 Stepwise Policy Optimization]. No branches are needed. In its measurement the gains are large at first and shrink towards the end [Savani et al. 2026, Section 5.2 Stepwise Policy Optimization]. The estimate has a weakness. The reward model sees a predicted image, which may look unlike the finished one, and at the noisiest states this prediction is blurred.
+Two methods with trees: BranchGRPO and TreeGRPO
+
+BranchGRPO splits the state at chosen steps into several children [Li et al. 2025c, Section 3.2 Branch Rollout Algorithm, ‘Branch sampling’], and TreeGRPO works in the same way inside a window of random steps [Ding and Ye 2025, Section 4 Method]. BranchGRPO reports that early splits raise the reward faster than late ones [Li et al. 2025c, Section 4.4 Ablation Studies], in agreement with the small flow.
+
+**How the rewards are passed back.** Four images grow from one tree with two pairs, and their rewards are 1, 0 and 1, 1. Each image first receives its advantage within the four. TreeGRPO gives a common part the weighted average of the advantages of its children [Ding and Ye 2025, Section 4.6 Leaf-to-Root Advantage Propagation], and the weights follow the probabilities with which the children were drawn [Ding and Ye 2025, Section 4.6 Leaf-to-Root Advantage Propagation]. With equal weights, the common part of the first pair receives −0.58 and that of the second 0.58.
+
+> **Calculation.** Credits in a tree with the rewards 1, 0 and 1, 1: Mean of the four: 0.75. Standard deviation: square root of (0.25² × 3 + 0.75²)/4 = 0.433; Images: (1 − 0.75)/0.433 = 0.58 and (0 − 0.75)/0.433 = −1.73; Common part of the first pair: (0.58 − 1.73)/2 = −0.58, of the second pair: 0.58
+
+BranchGRPO forms a weighted average of the rewards below each branch [Li et al. 2025c, Section 3.3 Reward Fusion and Depth-wise Advantage Estimation, ‘Reward fusion’] and then standardises the averages among all branches of the same depth [Li et al. 2025c, Section 3.3 Reward Fusion and Depth-wise Advantage Estimation, ‘Depth-wise normalization’]. With equal weights, the averages 0.5 and 1 become −1 and 1. The order is the same, but the early parts of the tree receive more weight.
+
+In both cases the common beginning of the whole tree receives nothing, because the advantages of all its images add up to zero. Whether the beginning was good can only be seen by comparing several trees for the same prompt. TreeGRPO uses one tree for each prompt as its default, and a second one doubles the computation [Ding and Ye 2025, Section 6.3 Ablation Studies, ‘Tree Structure Analysis’].
+
+**The gain.** The gain of BranchGRPO in the table of the next part depends on the setting with which it is compared. On three further preference scores it lies slightly below DanceGRPO with every step trained [Li et al. 2025c, Table 1] and slightly above its usual setting [Li et al. 2025c, Table 1], which needs no more time for an iteration. A faster variant follows in §7.
+
+**To remember.** A tree compares only what grows from a common state. If the starting noise matters for your reward, use several trees for each prompt.
+
+**An estimate for each step.** The network can guess the finished image from any intermediate state. The guess is scored, and each step is credited with the gain in this score from one step to the next. No branches are needed. The estimate has a weakness. The reward model sees a predicted image, which may look unlike the finished one, and at the noisiest states this prediction is blurred.
+
+Credit from predicted images: Stepwise-Flow-GRPO
+
+Stepwise-Flow-GRPO improves the guess of the finished image with five additional deterministic steps [Savani et al. 2026, Section 5.1 Stepwise Rewards], scores the result, and credits each step with the gain in this score from one step to the next [Savani et al. 2026, Section 5.2 Stepwise Policy Optimization]. In its measurement the gains are large at first and shrink towards the end [Savani et al. 2026, Section 5.2 Stepwise Policy Optimization].
+
+The saving in the table of the next part already contains its additional work, since drawing the images takes 1.8 to 2.4 times as long [Savani et al. 2026, Appendix D Runtime Analysis]. Scoring the predicted images takes longer too, and with a large reward model this part dominates, 115 s instead of 49 s for each update [Savani et al. 2026, Appendix D Runtime Analysis] in one case.
+
+The small difference in the final score, which the table also shows, does not hold for every reward. With a reward that consisted mostly of legible text, Flow-GRPO became unstable after about 500 updates while the new method went on improving [Savani et al. 2026, E.1 OCR Text Rendering].
+
+**To remember.** An estimate for each step replaces the branches by additional work on each image. Count this work when you compare the times.
 
 ### What better credit is worth
 
 In the small flow the exact credit is known, so its value can be measured. We compared the update from groups of eight images in two versions, once with the common advantage and once with the exact credit of each step. The measure is the mean of the update divided by its spread between groups. If the update changes the share of right words, the exact credit improves this measure from 1.85 to 2.00, which saves about a seventh of the groups. If it pushes the velocity in one constant direction, the measure rises from 0.53 to 2.35, and one group does the work of 19.
 
-> **Calculation.** Groups needed for the same relative precision, common advantage against exact credit: Share of right words: (2.00/1.85)² = 1.16, so 1/1.16 = 86% of the groups suffice; Constant push: (2.345/0.534)² = 19
+> **Calculation.** Groups needed for the same relative precision, common advantage against exact credit: Share of right words: (1.998/1.855)² = 1.16, so 1/1.16 = 86% of the groups suffice; Constant push: (2.345/0.534)² = 19
 
 The difference has a simple cause. The share of right words influences the velocity only where the word is still open, and the late steps then contribute nothing, neither signal nor noise. A constant push acts at every step, and under the common advantage the late steps add much noise. A real network has millions of directions of both kinds, and nobody knows in advance to which kind the useful ones belong. The size of the gain can therefore only be measured in a training.
 
 The published measurements are mixed. In the table, HPS and PickScore are learned scores of human preference, and GenEval is the checked composition of Lecture 1.
 
-| Method                                  | Compared with                                  | Speed                                             | Final score                                                                                 |
-|:----------------------------------------|:-----------------------------------------------|:--------------------------------------------------|:--------------------------------------------------------------------------------------------|
-| TempFlow-GRPO (He et al. 2025a)         | Flow-GRPO, numbers partly taken from its paper | GenEval 0.95 after 2,000 instead of 5,600 updates | GenEval 0.97 after 3,800 updates, Flow-GRPO 0.95 after 5,600                                |
-| BranchGRPO (Li et al. 2025c)            | DanceGRPO, repeated by the authors             | 493 s instead of 698 s for one iteration          | HPS 0.363, DanceGRPO 0.360                                                                  |
-| Stepwise-Flow-GRPO (Savani et al. 2026) | Flow-GRPO, repeated by the authors             | 20% to 40% fewer hours                            | GenEval after training on PickScore: 0.71 against 0.68 with guidance, 0.60 for both without |
+| Method                                  | Compared with                                  | Speed                                                                                           | Final score                                                                                                                             |
+|:----------------------------------------|:-----------------------------------------------|:------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------|
+| TempFlow-GRPO (He et al. 2025a)         | Flow-GRPO, numbers partly taken from its paper | GenEval 0.95 after 2,000 instead of 5,600 updates                                               | GenEval 0.97 after 3,800 updates, Flow-GRPO 0.95 after 5,600                                                                            |
+| BranchGRPO (Li et al. 2025c)            | DanceGRPO, repeated by the authors             | 493 s for one iteration, DanceGRPO 698 s if it trains every step and 469 s in its usual setting | HPS 0.363, DanceGRPO 0.360 with every step and 0.353 in its usual setting                                                               |
+| Stepwise-Flow-GRPO (Savani et al. 2026) | Flow-GRPO, repeated by the authors             | 20% to 40% fewer hours                                                                          | GenEval after training on PickScore: 0.71 against 0.68 with guidance, 0.60 for both without. Untrained 0.63 with guidance, 0.28 without |
 
-The final scores differ far less than the speeds, as for TempFlow-GRPO [He et al. 2025a, Table 1], BranchGRPO [Li et al. 2025c, Table 1], and Stepwise-Flow-GRPO [Savani et al. 2026, Table 1]. All results come from the authors of the respective method, and we found no repeated trainings among them. The saving of Stepwise-Flow-GRPO already contains its additional work, since drawing the images takes 1.8 to 2.4 times as long [Savani et al. 2026, Appendix D Runtime Analysis]. The small difference in its final score does not hold for every reward. With a reward that consisted mostly of legible text, Flow-GRPO became unstable after about 500 updates while the new method went on improving [Savani et al. 2026, E.1 OCR Text Rendering]. TempFlow-GRPO also tested its parts separately. Its largest gain, from 0.82 to 0.92 after 1,200 updates [He et al. 2025a, Section 5.2 Analysis], came from another change, a weight for each step that §2 explains. The branches added about 5%.
+The final scores differ far less than the speeds, as in the first [He et al. 2025a, Table 1], the second [Li et al. 2025c, Table 1], and the third row [Savani et al. 2026, Table 1]. All results come from the authors of the respective method, and we found no repeated trainings among them.
 
-Two ways to pass rewards back through a tree
+The two boxes above give what has to be counted beside these values. The advantage of the tree depends on how many steps the baseline trains. The estimate for each step needs more time for each image, and the small difference in its final score does not hold for every reward.
 
-Four images grow from one tree with two pairs, and their rewards are 1, 0 and 1, 1. Each image first receives its advantage within the four. TreeGRPO gives a common part the weighted average of the advantages of its children [Ding and Ye 2025, Section 4.6 Leaf-to-Root Advantage Propagation], and the weights follow the probabilities with which the children were drawn [Ding and Ye 2025, Section 4.6 Leaf-to-Root Advantage Propagation]. With equal weights, the common part of the first pair receives −0.58 and that of the second 0.58.
+TempFlow-GRPO also tested its parts separately. Its largest gain, from 0.82 to 0.92 after 1,200 updates [He et al. 2025a, Section 5.2 Analysis], came from another change, a weight for each step that §2 explains. The branches added about 5%.
 
-> **Calculation.** Credits in a tree with the rewards 1, 0 and 1, 1: Mean of the four: 0.75. Standard deviation: square root of (0.25² × 3 + 0.75²)/4 = 0.433; Images: (1 − 0.75)/0.433 = 0.58 and (0 − 0.75)/0.433 = −1.73; Common part of the first pair: (0.58 − 1.73)/2 = −0.58, of the second pair: 0.58
-
-BranchGRPO averages the rewards below each branch [Li et al. 2025c, Section 3.3 Reward Fusion and Depth-wise Advantage Estimation, ‘Reward fusion’] and then standardises the averages among all branches of the same depth [Li et al. 2025c, Section 3.3 Reward Fusion and Depth-wise Advantage Estimation, ‘Depth-wise normalization’]. The averages 0.5 and 1 become −1 and 1. The order is the same, but the early parts of the tree receive more weight.
-
-In both cases the common beginning of the whole tree receives nothing, because the advantages of all its images add up to zero. Whether the beginning was good can only be seen by comparing several trees for the same prompt. TreeGRPO uses one tree for each prompt as its default, and a second one doubles the computation [Ding and Ye 2025, Section 6.3 Ablation Studies, ‘Tree Structure Analysis’].
-
-**To remember.** A tree compares only what grows from a common state. If the starting noise matters for your reward, use several trees for each prompt.
-
-Learned judges of intermediate states, and other rules
+How three other methods set the credit
 
 - **DeFlowCritic** trains a judge that scores noisy states directly [Khan et al. 2026, Abstract], built from the generator itself. It reports a tenfold speed-up [Khan et al. 2026, Section 4.2 Comparison with State-of-the-Art Methods, ‘Comparison with GRPO methods’], but the plain method in the same fast setting, without guidance and KL penalty, has the same relative time [Khan et al. 2026, Table 1]. The gain of the judge lies in unrewarded quality. The authors also find that it prefers images similar to its own training images [Khan et al. 2026, Section 4.3 Ablation Studies, ‘Critic’s preference on image quality’].
 - **D3PO** trains on preferences between pairs and credits every step of the preferred image [Yang et al. 2023, Section 4.3 Direct preference for Denoising Diffusion Policy Optimization]. The credit is as uniform as in Flow-GRPO.
@@ -102,9 +120,9 @@ Learned judges of intermediate states, and other rules
 
 #### Weights from probabilities in a large image (research level)
 
-TreeGRPO weights the children of a branch by their probabilities. For a random step with $d$ values, the logarithms of the probabilities of two children differ by $\tfrac12(\lVert z_1\rVert^2 - \lVert z_2\rVert^2)$, where $z_1$ and $z_2$ are their noise draws. The variance of $\lVert z\rVert^2$ is $2d$, so the difference has a standard deviation of $\sqrt{d}$. An image of 512 by 512 pixels in Stable Diffusion 3.5 Medium has 65,536 values in its compressed form, which gives a standard deviation of 256. With such a difference, nearly all weight falls on one child, for a reason that has nothing to do with its reward. If a program averages the logarithms over the values of the image instead of adding them, the difference is about 0.004, and the weights are nearly equal. The paper does not say which of the two was done, and this calculation is ours.
+One of the two tree methods (first box of this section) weights the children of a branch by their probabilities. For a random step with $d$ values, the logarithms of the probabilities of two children differ by $\tfrac12(\lVert z_1\rVert^2 - \lVert z_2\rVert^2)$, where $z_1$ and $z_2$ are their noise draws. The variance of $\lVert z\rVert^2$ is $2d$, so the difference has a standard deviation of $\sqrt{d}$. An image of 512 by 512 pixels in Stable Diffusion 3.5 Medium has 65,536 values in its compressed form, which gives a standard deviation of 256. With such a difference, nearly all weight falls on one child, for a reason that has nothing to do with its reward. If a program averages the logarithms over the values of the image instead of adding them, the difference is about 0.004, and the weights are nearly equal. The paper does not say which of the two was done, and this calculation is ours.
 
-In either case the weights do not help. The authors argue that weighting reduces the variance by a factor called the effective sample size [Ding and Ye 2025, Section 5.1 Variance Reduction via Weighted Aggregation]. This number is largest for equal weights. A plain average over the children is therefore the best choice by the same argument. The authors of BranchGRPO tested both and found the opposite, a higher and steadier reward with weights from the probabilities [Li et al. 2025c, Section 4.4 Ablation Studies]. How they added up the logarithms over the image is not stated, so the test does not decide the question.
+In either case the weights do not help. The authors of this method argue that weighting reduces the variance by a factor called the effective sample size [Ding and Ye 2025, Section 5.1 Variance Reduction via Weighted Aggregation]. This number is largest for equal weights. A plain average over the children is therefore the best choice by the same argument. The authors of the other tree method tested both and found the opposite, a higher and steadier reward with weights from the probabilities [Li et al. 2025c, Section 4.4 Ablation Studies]. How they added up the logarithms over the image is not stated, so the test does not decide the question.
 
 **To remember.** Probabilities of large images differ by enormous factors for reasons of chance. Do not use them as weights without checking how many samples keep a noticeable weight.
 
@@ -136,7 +154,7 @@ The clip has the same width at every step. In Figure 2, a change of the velocity
 
 The small flow adds a second influence. If an update raises the share of right words from 30% to 40%, the ratio leaves the range from 0.8 to 1.2 in about 13% of the steps at $t = 0.6$, and in fewer than 1% at the last step. The factor is largest at the end, but the word is settled there, and the velocity no longer changes. How far a step moves is the product of both, the sensitivity $f_t$ and the change of the velocity at this time.
 
-A network that is trained on millions of images also changes its velocity in the late steps. The authors of GRPO-Guard measured the gradients of Flow-GRPO and found them about 20 times larger at some steps than at others [Wang et al. 2025a, Figure 3]. In their measurement the clip cut only the final step, and only on one side [Wang et al. 2025a, Section 4.5 Analysis, ‘Clip Fraction’].
+A network that is trained on millions of images also changes its velocity in the late steps. One study measured the gradients of Flow-GRPO and found them about 20 times larger at some steps than at others [Wang et al. 2025a, Figure 3]. In their measurement the clip cut only the final step, and only on one side [Wang et al. 2025a, Section 4.5 Analysis, ‘Clip Fraction’].
 
 **To remember.** A setting that acts on all steps, such as a clip, a learning rate, or a penalty, acts on each of them with a different strength. Plot its effect step by step before you change it.
 
@@ -144,17 +162,29 @@ A network that is trained on millions of images also changes its velocity in the
 
 The remedies change the scale and leave the reward and its credit alone.
 
-| Method                                            | Change                                                                                                 | Effect on the factor of a step  |
-|:--------------------------------------------------|:-------------------------------------------------------------------------------------------------------|:--------------------------------|
-| TempFlow-GRPO (He et al. 2025a)                   | the loss of each step is multiplied by the spread of its noise                                         | equal for steps of equal length |
-| CPS, a sampler explained in §3 (Wang and Yu 2025) | the division by the variance of the noise is left out                                                  | the early steps weigh most      |
-| GRPO-Guard (Wang et al. 2025a)                    | the logarithm of the ratio is multiplied by the spread, and the loss divided by the length of the step | equal for all steps             |
+| Method                                                     | Change                                                                                                 | Effect on the factor of a step  |
+|:-----------------------------------------------------------|:-------------------------------------------------------------------------------------------------------|:--------------------------------|
+| TempFlow-GRPO (He et al. 2025a)                            | the loss of each step is multiplied by the spread of its noise                                         | equal for steps of equal length |
+| CPS, a sampler explained in a box of §3 (Wang and Yu 2025) | the division by the variance of the noise is left out                                                  | the early steps weigh most      |
+| GRPO-Guard (Wang et al. 2025a)                             | the logarithm of the ratio is multiplied by the spread, and the loss divided by the length of the step | equal for all steps             |
 
-The last column is our calculation from the formulas of the papers. It concerns the gradient. The weight of TempFlow-GRPO multiplies the finished loss [He et al. 2025a, Section 4.1 Temporal Flow-GRPO, ‘4.1.2 Noise-Aware Policy Weighting’] and stands outside the clip, so the ratios of its steps remain as unequal as before, and one clip still does not suit them all. The other two methods change the ratio itself. TempFlow-GRPO gives each step a weight in proportion to its noise [He et al. 2025a, Section 4.1 Temporal Flow-GRPO, ‘4.1.2 Noise-Aware Policy Weighting’], and this weight brought its largest gain (§1). The change in CPS made the training faster at first and led to a similar final result [Wang and Yu 2025, Appendix D Ablation on the logprob]. GRPO-Guard reduced the spread of the gradients from 20-fold to 2.5-fold [Wang et al. 2025a, Figure 3].
+The last column is our calculation from the formulas of the papers. It concerns the gradient.
 
-GRPO-Guard also examined what the training costs in unrewarded quality. It combined three preference scores into one, with the value 1.00 for the untrained model. After training on GenEval, Flow-GRPO stood at 0.84 and GRPO-Guard at 0.89 [Wang et al. 2025a, Table 1], at nearly the same rewarded score. The new method avoided about a third of the loss, and after this training both models are worse than the untrained one on these scores. Other rewards gave a better picture on the same generator. After training on legible text the value was 0.88 for Flow-GRPO and 0.99 for GRPO-Guard [Wang et al. 2025a, Table 1], and after training on PickScore, a relative of the three scores, both stood above the untrained model, at 1.16 and 1.20. The two runs also differed in the learning rate and in the width of the clip. The authors state that their method cannot remove exploitation that comes from the reward itself [Wang et al. 2025a, Section 5 Conclusion and Limitation, ‘Limitation’].
+TempFlow-GRPO gives each step a weight in proportion to its noise [He et al. 2025a, Section 4.1 Temporal Flow-GRPO, ‘4.1.2 Noise-Aware Policy Weighting’], and this weight brought its largest gain (§1). It multiplies the finished loss [He et al. 2025a, Section 4.1 Temporal Flow-GRPO, ‘4.1.2 Noise-Aware Policy Weighting’] and stands outside the clip, so the ratios of its steps remain as unequal as before, and one clip still does not suit them all. The other two methods change the ratio itself.
+
+The box describes what these two changes did in the trainings of their authors. The authors of the third method in the table also measured unrewarded quality. After training on composition, the new scale made the loss of this quality smaller and did not remove it. They state that the method cannot remove exploitation that comes from the reward itself [Wang et al. 2025a, Section 5 Conclusion and Limitation, ‘Limitation’].
+
+What a new scale did in the trainings: CPS and GRPO-Guard
+
+CPS, the second row of the table, does not converge without its change [Wang and Yu 2025, Figure 10]. Applied to Flow-GRPO, the same change made the training faster at first and led to a similar final result [Wang and Yu 2025, Appendix D Ablation on the logprob].
+
+GRPO-Guard reduced the spread of the gradients from 20-fold to 2.5-fold [Wang et al. 2025a, Figure 3].
+
+GRPO-Guard also examined what the training costs in unrewarded quality. It combined three preference scores into one, with the value 1.00 for the untrained model. After training on GenEval, Flow-GRPO stood at 0.84 and GRPO-Guard at 0.89 [Wang et al. 2025a, Table 1], at nearly the same rewarded score. The new method avoided about a third of the loss, and after this training both models are worse than the untrained one on these scores. Other rewards gave a better picture on the same generator. After training on legible text the value was 0.88 for Flow-GRPO and 0.99 for GRPO-Guard [Wang et al. 2025a, Table 1], and after training on PickScore, a relative of the three scores, both stood above the untrained model, at 1.16 and 1.20. The two runs also differed in the learning rate and in the width of the clip.
 
 > **Calculation.** How much of the loss was avoided: Loss of Flow-GRPO: 1.00 − 0.84 = 0.16. Loss of GRPO-Guard: 1.00 − 0.89 = 0.11; Avoided: 0.05/0.16 = 31%
+
+**To remember.** A common scale makes the updates more even. Whether unrewarded quality is kept has to be measured for each reward.
 
 ### Is the clip needed at all?
 
@@ -172,7 +202,7 @@ For a small shift the asymmetry is negligible, because $s^2/2$ is then much smal
 
 Lecture 1 gives the centre of a random step as $x_t - h\,[v_\theta + \tfrac{\sigma_t^2}{2t}(x_t + (1-t)v_\theta)]$. Its derivative with respect to $v_\theta$ is $-h\,(1 + \tfrac{\sigma_t^2(1-t)}{2t})$. Inserting $\sigma_t^2 = a^2 t/(1-t)$ makes the second term equal to $a^2/2$ at every time. Division by the spread $\sigma_t\sqrt{h}$ gives $f_t$. TempFlow-GRPO finds the same dependence on time [He et al. 2025a, Section 4.2 Policy Gradient-Based Theoretical Justification].
 
-For a clip with the half-width $\varepsilon$, the change of the velocity that is allowed at time $t$ is about $\varepsilon/f_t$. Multiplying the logarithm of the ratio by $\sigma_t\sqrt h$, as GRPO-Guard does, replaces $f_t$ by $h\,(1 + a^2/2)$. This is the same for all steps if they have the same length. The remaining $h$ is the reason for the division by the length of the step.
+For a clip with the half-width $\varepsilon$, the change of the velocity that is allowed at time $t$ is about $\varepsilon/f_t$. Multiplying the logarithm of the ratio by $\sigma_t\sqrt h$, as the last method of the table does, replaces $f_t$ by $h\,(1 + a^2/2)$. This is the same for all steps if they have the same length. The remaining $h$ is the reason for the division by the length of the step.
 
 **To remember.** Put the steps on one scale before you compare clip ranges or learning rates. This removes an accident of the noise schedule, and it cannot tell a good reward from a poor one.
 
@@ -182,7 +212,7 @@ For a clip with the half-width $\varepsilon$, the change of the velocity that is
 
 ### Two samplers
 
-Flow-GRPO trains with ten random steps and tests with 40 deterministic ones [Liu et al. 2025b, B.3 Hyperparameters Specification]. Lecture 1 showed that both samplers agree only for small steps. With ten steps there is a difference, and it can be seen. The authors of CPS describe visible noise in the training images [Wang and Yu 2025, Abstract]. The authors of LC-GRPO describe training images that become blurred when more noise is added [Guo et al. 2026b, Abstract]. The two groups disagree about the kind of fault, and both present a remedy of their own. They agree that the reward judges images that differ from those of the final use.
+Flow-GRPO trains with ten random steps and tests with 40 deterministic ones [Liu et al. 2025b, B.3 Hyperparameters Specification]. Lecture 1 showed that both samplers agree only for small steps. With ten steps there is a difference, and it can be seen. One group describes visible noise in the training images [Wang and Yu 2025, Abstract]. Another describes training images that become blurred when more noise is added [Guo et al. 2026b, Abstract]. The two groups disagree about the kind of fault, and both present a remedy of their own. They agree that the reward judges images that differ from those of the final use.
 
 The consequence is a reward for the wrong thing. The training can learn to compensate faults of the noisy sampler, which no user ever sees. A score that rises on the training images proves little, therefore, until it has been measured with the sampler of the final use.
 
@@ -194,25 +224,40 @@ The update needs random steps, but not all steps have to be random. MixGRPO uses
 
 The small flow shows why the place of the window matters. We trained it 100 times for each setting, with 60 updates of 24 images each, and averaged the contributions over the random steps. With noise in all ten steps the share of right words rises from 30% to 85%. With noise only in the first four steps it reaches 92%, in steps four to seven 94%, and in the last four 46%. The last steps can hardly learn, because the word is already decided when their noise arrives.
 
-The saving comes from the update. In MixGRPO, the whole path is still computed for each image, but only four steps are trained. One iteration took 149 s instead of 291 s [Li et al. 2025b, Table 1] with DanceGRPO in its usual setting. The same table contains DanceGRPO with only four trained steps, at 150 s [Li et al. 2025b, Table 1]. The time was thus saved by training fewer steps, whatever the method, as a comparison of the three values shows. At equal time, MixGRPO reached an HPS score of 0.369 and DanceGRPO 0.334, with the untrained model at 0.313. This is the real advantage of the method in this experiment, and it includes a changed sampler inside the window. Training fewer steps with the old method was not free. DanceGRPO reached 0.356 with 14 trained steps [Li et al. 2025b, Table 1], so about half of its gain was lost with four.
+The saving comes from the update. In MixGRPO, the whole path is still computed for each image, but only four steps are trained. One iteration took 149 s instead of 291 s [Li et al. 2025b, Table 1] with DanceGRPO in its usual setting. The same table contains DanceGRPO with only four trained steps, at 150 s [Li et al. 2025b, Table 1]. The time was thus saved by training fewer steps, whatever the method, as a comparison of the three values shows.
 
 > **Calculation.** Time for one iteration, divided by the 149 s of MixGRPO: DanceGRPO with 14 trained steps: 291/149 = 2.0; DanceGRPO with 4 trained steps: 150/149 = 1.0
 
+According to the paper, the trainings of this comparison used several preference scores together [Li et al. 2025b, Section 4.1 Experiment Setup], and HPS is one of them. At equal time, MixGRPO reached an HPS score of 0.369 and DanceGRPO 0.334, with the untrained model at 0.313. This is the real advantage of the method in this experiment, and it includes a changed sampler inside the window. Training fewer steps with the old method was not free. DanceGRPO reached 0.356 with 14 trained steps [Li et al. 2025b, Table 1], so about half of its gain was lost with four.
+
 > **Calculation.** Gain in HPS that is left with fewer trained steps: 14 steps: 0.356 − 0.313 = 0.043. 4 steps: 0.334 − 0.313 = 0.021; 0.021/0.043 = 49%
-
-### Samplers that keep the amount of noise
-
-A random step can also be built differently. CPS takes the present state apart into the predicted image and the predicted noise, replaces a part of this noise by a fresh draw, and puts both together again with exactly the amount of noise that the next step expects. The usual random step adds more than this amount when the step is long [Wang and Yu 2025, Section 4.2 Flow-SDE is not Coefficients-Preserving Sampling]. LC-GRPO first makes the ordinary deterministic step and then corrects the result with a small random movement towards more probable states [Guo et al. 2026b, Abstract]. This costs two evaluations of the network in each step.
-
-The gains in the rewarded score are small. For legible text, the study of LC-GRPO reports 0.914 for Flow-GRPO, 0.935 for CPS, and 0.960 for its own method [Guo et al. 2026b, Table 1], with a different noise level and penalty for each. The competitors were also trained with twice as many steps, and the better result was reported [Guo et al. 2026b, Section 5.1 Experimental Setup, ‘Fair Comparison on Computation’], so that the computation is comparable. The differences are larger in properties that were not rewarded. On the video generator HunyuanVideo, the reward was the visual quality, and the amount of motion was measured separately. It was 52.8 for the untrained model, 12.5 after DanceGRPO, 19.4 with CPS, and 45.8 with LC-GRPO [Guo et al. 2026b, Table 2]. The sampler of the training can apparently decide how much motion survives. This is one experiment by the authors of the best method.
 
 Further savings in the update
 
 - **JAGG** computes the exact gradient of the network only at the two ends of a group of steps and interpolates between them [Ding et al. 2026, Abstract]. The time for a training step fell by 17% to 18% [Ding et al. 2026, Conclusion].
 - **Faster samplers** become possible outside a window of random steps. A variant of MixGRPO draws its images in eight evaluations instead of 25 and needs 83 s for an iteration [Li et al. 2025b, Table 1]. Its HPS score of 0.357 is below the 0.369 of the slower version.
-- **A common code base.** Flow-Factory offers Flow-GRPO, DiffusionNFT, and AWM with the same models and rewards [Ping et al. 2026, Section 3 Supported Algorithms]. It reports curves of the reward and no comparison at equal cost. A fair comparison could be made with it.
 
 **To remember.** Before a new method is introduced to save time, train fewer steps with the old one and measure again. Every method of this section has to be compared with this. Compare the scores as well as the times, since fewer trained steps can also mean a smaller gain.
+
+### Samplers that keep the amount of noise
+
+The usual random step adds more noise than the next step expects when the step is long [Wang and Yu 2025, Section 4.2 Flow-SDE is not Coefficients-Preserving Sampling]. A random step can also be built differently, so that exactly the expected amount remains. Two such samplers are described in the box.
+
+In a comparison of both with the usual sampler, the gains in the rewarded score were small for legible text. The differences were larger in properties that were not rewarded. With the visual quality of videos as the reward, the amount of motion fell after every training, but by very different amounts. The sampler of the training can apparently decide how much motion survives. This is one experiment, by the authors of the method that kept the most motion.
+
+Two samplers that keep the amount of noise: CPS and LC-GRPO
+
+CPS takes the present state apart into the predicted image and the predicted noise, replaces a part of this noise by a fresh draw, and puts both together again with exactly the amount of noise that the next step expects (Wang and Yu 2025). LC-GRPO first makes the ordinary deterministic step and then corrects the result with a small random movement towards more probable states [Guo et al. 2026b, Abstract]. This costs two evaluations of the network in each step.
+
+For legible text, the gains in the rewarded score are small. The study of LC-GRPO reports 0.914 for Flow-GRPO, 0.935 for CPS, and 0.960 for its own method [Guo et al. 2026b, Table 1], with a different noise level and penalty for each. The competitors were also trained with twice as many steps, and the better result was reported [Guo et al. 2026b, Section 5.1 Experimental Setup, ‘Fair Comparison on Computation’], so that the computation is comparable.
+
+The differences are larger in properties that were not rewarded. In the same table, ImageReward was 0.83 for the untrained model, 0.94 after Flow-GRPO, 0.75 with CPS [Guo et al. 2026b, Table 1], and 1.00 with LC-GRPO.
+
+On the video generator HunyuanVideo, the reward was the visual quality. It rose from −0.368 [Guo et al. 2026b, Table 2] to −0.205 with DanceGRPO [Guo et al. 2026b, Table 2], −0.276 with CPS [Guo et al. 2026b, Table 2], and 0.063 with LC-GRPO. The amount of motion was measured separately. It was 52.8 for the untrained model, 12.5 after DanceGRPO, 19.4 with CPS, and 45.8 with LC-GRPO [Guo et al. 2026b, Table 2].
+
+LC-GRPO did not lead in every column. The agreement of the video with the text fell from 1.247 to 1.151, whereas it rose to 1.312 with DanceGRPO, and the learned score of motion quality was highest with CPS.
+
+**To remember.** Compare samplers by the properties that were not rewarded, and not only by the reward.
 
 ### No random steps at all
 
@@ -222,7 +267,7 @@ If the noise exists only for the sake of the probability of a step, a method tha
 
 ## 4. Learning from finished images only
 
-**In short.** A second family of methods never asks how an image was drawn. It adds noise to the finished image, as in the original training of the generator, and trains the network with the original loss, with a positive weight for good images and a negative one for poor ones. The images can then be drawn without noise. Whether this update is less noisy than the step-by-step one depends on the reward, on what the network has to learn, on the noise level and the choice of the steps, and on the number of noise draws for each image. In our small tests at equal cost, finished images lead for a reward of right or wrong if all steps are trained as they come, and the steps lead slightly for a reward on a detail at the noise levels 0.7 and 1.4, but not with little noise. Several studies report large savings in hours. The method needs care when the images were not drawn by the network that is trained.
+**In short.** A second family of methods never asks how an image was drawn. It adds noise to the finished image, as in the original training of the generator, and trains the network with the original loss, with a positive weight for good images and a negative one for poor ones. The images can then be drawn without noise. Whether this update is less noisy than the step-by-step one depends on the reward, on what the network has to learn, on the noise level and the choice of the steps, and on the number of noise draws for each image. In our small tests at equal cost, finished images lead for a reward of right or wrong, if all steps are trained as they come. For a reward on a detail, the steps lead slightly at the noise levels 0.7 and 1.4, but not with little noise. Several studies report large savings in hours. The method needs care when the images were not drawn by the network that is trained.
 
 ### The original loss with a sign
 
@@ -309,7 +354,9 @@ One study measured it there. For Stable Diffusion 3.5 Medium and a preference sc
 
 ### What saves the hours
 
-In a study by Choi and others, most of the saving appears only when finished images are drawn without noise. The study separated the parts that the methods change at once: the loss, the estimate of the probability, and the way of drawing images. In their table for GenEval, one and the same loss reached 0.92 with random steps and the step-by-step estimate [Choi et al. 2026, Table 1], 0.90 with random steps and the estimate from finished images [Choi et al. 2026, Table 1], and 0.96 with deterministic images and that estimate [Choi et al. 2026, Table 1]. For this loss, the change of the estimate alone did not raise the score. What helped was that it permits images without noise. For two other losses the two ways of drawing differed by 0 and by 0.02. The step-by-step version of the first loss reached 0.95 when it was trained with guidance [Choi et al. 2026, Table 1].
+In a study by Choi and others, most of the saving appears only when finished images are drawn without noise. The study separated the parts that the methods change at once: the loss, the estimate of the probability, and the way of drawing images. In their table for GenEval, one and the same loss reached 0.92 with random steps and the step-by-step estimate [Choi et al. 2026, Table 1], 0.90 with random steps and the estimate from finished images [Choi et al. 2026, Table 1], and 0.96 with deterministic images and that estimate [Choi et al. 2026, Table 1]. For this loss, the change of the estimate alone did not raise the score. What helped was that it permits images without noise.
+
+The result is not the same for every loss. For two other losses the two ways of drawing differed by 0 and by 0.02. Where the difference was 0, four of the five scores that were not rewarded were even higher with random steps, for example ImageReward with 1.35 [Choi et al. 2026, Table 1] compared with 1.26 [Choi et al. 2026, Table 1]. Guidance matters as well. The step-by-step version of the first loss reached 0.95 when it was trained with guidance [Choi et al. 2026, Table 1].
 
 The main result of the authors concerns the loss itself. With finished images drawn without noise, four different losses ended between 0.94 and 0.96, and the authors conclude that the choice of the loss matters little [Choi et al. 2026, Section 4.2 Main Results]. They name the estimate as the decisive factor [Choi et al. 2026, Abstract]. In their comparison of speed, most of the saving appears only together with the noiseless images: up to a score of 0.95, the new estimate was 4.68 times faster than Flow-GRPO with them and 1.24 times faster with random steps [Choi et al. 2026, Section 4.2 Main Results].
 
@@ -321,7 +368,7 @@ The hours differ more than the scores. The variant with finished, deterministic 
 
 ### A condition that is easily broken
 
-The advantage subtracts the mean of the group. For the step-by-step update this is always allowed, since the random draws of the steps have the mean zero. For finished images the argument needs one more condition. The velocity of the network that is trained must be the velocity of the images that were drawn. A recent analysis shows that otherwise subtracting the mean adds a drift that pushes the network away from these images [Luo 2026, Section 3.4 Theoretical Analysis].
+The advantage subtracts the mean of the group. For the step-by-step update this is allowed, since the random draws of the steps have the mean zero under the weights that drew them. If a group serves for several updates, the ratio of Lecture 1 §5 preserves this property, as long as the clip does not act. For finished images the argument needs one more condition. The velocity of the network that is trained must be the velocity of the images that were drawn. A recent analysis shows that otherwise subtracting the mean adds a drift that pushes the network away from these images [Luo 2026, Section 3.4 Theoretical Analysis].
 
 Three common situations break the condition. Images are drawn with guidance, while the network is trained without it. Images are collected once and used for a long time. Or they come from another model. In the experiments of this study, DiffusionNFT with a fixed set of images fell below the untrained model, to 0.52 against 0.63 on GenEval [Luo 2026, Section 4.3 Offline RL and Diagnostic Analysis]. With guided images the competing methods reached 0.70 to 0.76 for legible text [Luo 2026, Section 4.2 Online Reinforcement Post-Training] and the authors’ method 0.96. Without guidance the competing methods did learn the text, with an accuracy of 0.97 and a loss of image quality [Luo 2026, Section 4.2 Online Reinforcement Post-Training]. The method of the authors trains a second network that follows the velocity of the images actually drawn. All these experiments were made by the authors, who compare their own method with others, and the text available to us gives most values only in sentences.
 
@@ -369,7 +416,7 @@ Without random steps, each start of the small flow leads to one word. The starts
 
 > **Calculation.** Two starts, each trained to its own optimum: From −1: 0.17 × 7.39/(0.17 × 7.39 + 0.83) = 0.60; From 2: 0.60 × 7.39/(0.60 × 7.39 + 0.40) = 0.92
 
-For all starts together, the result is the average of these separate goals, and this average is lower than the common goal. In ten steps the small flow reaches 29% without noise, 51% with $a = 0.3$, and 73% with $a = 0.7$. The authors of Adjoint Matching described this effect as a bias that comes from the starting noise [Domingo-Enrich et al. 2024, Section 4.2 The initial value function bias problem] and noted that without random steps such a training has no effect at all [Domingo-Enrich et al. 2024, Section 4.2 The initial value function bias problem]. An earlier study solves the problem by training the distribution of the starting noise as well [Uehara et al. 2024, Section 5.1 Stochastic Control Formulation].
+For all starts together, the result is the average of these separate goals, and this average is lower than the common goal. In ten steps the small flow reaches 29% without noise (one point less than 30% because of the coarse steps), 51% with $a = 0.3$, and 73% with $a = 0.7$. The authors of Adjoint Matching described this effect as a bias that comes from the starting noise [Domingo-Enrich et al. 2024, Section 4.2 The initial value function bias problem] and noted that without random steps such a training has no effect at all [Domingo-Enrich et al. 2024, Section 4.2 The initial value function bias problem]. An earlier study solves the problem by training the distribution of the starting noise as well [Uehara et al. 2024, Section 5.1 Stochastic Control Formulation].
 
 A test on images shows that the effect can be large. With a constant and unsuitable noise schedule, the rewarded score after training was 0.009 [Domingo-Enrich et al. 2024, Table 7], against 0.882 with the memoryless schedule [Domingo-Enrich et al. 2024, Table 7], each with an uncertainty below 0.1 and in the random sampler of its training. In the deterministic sampler the paper gives 0.454 against 0.778. The row with 0.454 is identical in all its values with a row of another experiment in the same paper, so it may be a copying error.
 
@@ -428,7 +475,7 @@ The simplification has a price. A term that is hard to estimate is left out, and
 
 The same goal without a training
 
-A method called FK steering aims at the same distribution while images are drawn. It runs several paths at once, scores them on the way, and copies the promising ones in place of the others [Singhal et al. 2025, Abstract]. With four paths on Stable Diffusion 2.1, it reached a GenEval score of 0.629 [Singhal et al. 2025, Table 1], and the best of four finished images reached 0.617 [Singhal et al. 2025, Table 1]. Both cost four times the computation for each image, and nothing has to be trained. Lecture 4 compares training and choice (see Lecture 4 §5 and §6).
+A method called FK steering aims at the same distribution while images are drawn. It runs several paths at once, scores them on the way, and copies the promising ones in place of the others [Singhal et al. 2025, Abstract]. On Stable Diffusion 2.1, a single path has a GenEval score of 0.510 [Singhal et al. 2025, Table 1]. With four paths, FK steering reached a GenEval score of 0.629 [Singhal et al. 2025, Table 1], and the best of four finished images reached 0.617 [Singhal et al. 2025, Table 1]. Nearly the whole gain is thus obtained by simple choice. Both ways compute four paths for each image, FK steering also scores intermediate states, and nothing has to be trained. Lecture 4 compares training and choice (see Lecture 4 §5 and §6).
 
 **To remember.** A calculated goal can also be approached by selection. For a small number of images this is the cheaper way.
 
@@ -440,7 +487,7 @@ $$
 \exp\Big(-\frac{a^2}{2}\int_{h}\frac{ds}{s}\Big) \;\propto\; h^{\,a^2/2}, \qquad s = 1-t.
 $$
 
-For $a = 0.7$ and a hundredfold number of steps the influence should fall to $100^{-0.245} = 0.32$ of its value. The counted difference between the starts −1 and 2 falls from 43 to 14 points, to 0.33. For $a = \sqrt2$ the exact factor of the first step at $s = h$ is $1 - h/s = 0$. The start is removed in one step, and this explains the equal values with only ten steps.
+For $a = 0.7$ and a hundredfold number of steps the influence should fall to $100^{-0.245} = 0.32$ of its value. The counted difference between the starts −1 and 2 falls from 43 to 14 points, to 0.33. For $a = \sqrt2$ the first step uses the strength of the noise at $s = h$, $\sigma^2 = 2(1-h)/h$. With the shrinking by $v$ included, its exact factor is $1 - h - (1-h) = 0$. The start is removed in one step, and this explains the equal values with only ten steps.
 
 The paper describes the whole family of memoryless schedules by comparing each schedule with the special one. The difference of the squared noise strengths is called $\chi$. In our notation the special schedule has the square $2t/(1-t)$, and the schedule with the noise level $a$ has $a^2t/(1-t)$, so $\chi = (a^2-2)\,t/(1-t)$. The paper demands that a certain expression in $\chi$ vanishes, and with this $\chi$ it becomes $h^{1 + (a^2-2)/2} = h^{a^2/2}$. The condition is satisfied for every $a>0$, in agreement with our result.
 
@@ -456,7 +503,7 @@ where $p(x_t\mid x_0)$ belongs to the untrained random sampler. A velocity that 
 
 ## 6. Rewards with a gradient
 
-**In short.** If the reward is a neural network, its gradient tells each image how to become better, and far fewer images are needed. The methods differ in the steps through which the gradient passes and in the goal that they pursue. Adjoint Matching aims at the calculated goal of §5 and lost less variety than training through the last step. Newer versions cut its cost to a quarter or less. None of this helps with a reward that only counts or compares.
+**In short.** If the reward is a neural network, its gradient tells each image how to become better, and far fewer images are needed. The methods differ in the steps through which the gradient passes and in the goal that they pursue. Adjoint Matching aims at the calculated goal of §5 and lost less variety than training through the last step, which pursued the reward further. A newer version cut its cost to a quarter or less. None of this helps with a reward that only counts or compares.
 
 Lecture 1 §8 introduced the idea. The chain rule leads from the reward through the finished image back to the weights, and backpropagation through all steps is too expensive and unstable. Two questions remained open: through which steps the gradient should pass, and how variety can be kept.
 
@@ -464,7 +511,11 @@ Lecture 1 §8 introduced the idea. The chain rule leads from the reward through 
 
 DRaFT uses the last step alone, and ReFL one randomly chosen late step. Both therefore train mainly the end of the path, where the details are formed (§1). A recent study compared such choices with one another on the same generators (Wang et al. 2026e). It draws an image without storing the intermediate results, chooses three to five steps, and computes the gradient only through these. The reward is applied to the finished image. ReFL instead scores a prediction of the finished image from an intermediate state. When only this one point was changed, all five measured scores rose slightly [Wang et al. 2026e, Section 5.4 Ablation Studies].
 
-On Stable Diffusion 3.5 Medium the rewarded preference score was 0.288 for the untrained model with guidance, 0.387 after ReFL [Wang et al. 2026e, Table 2], and 0.400 for the best new variant [Wang et al. 2026e, Table 2]. For this rewarded score, the training itself explains nearly the whole gain, and the choice of the method little. On FLUX, prompt following on GenEval rose from 63% to 70% [Wang et al. 2026e, Table 3], although only preference was rewarded. ReFL reached 66% [Wang et al. 2026e, Table 3], so measured against ReFL, which gained least of the methods compared, the method accounts for more than half of the gain in this unrewarded score. In the study of DanceGRPO on the same generator, such a training had lowered it (see Lecture 1 §7). Training on preference can therefore move prompt following in either direction, and it has to be measured each time. The authors give no repeated trainings and no measurement of variety, which is the known weakness of this kind of training.
+On Stable Diffusion 3.5 Medium the rewarded preference score was 0.288 for the untrained model with guidance, 0.387 after ReFL [Wang et al. 2026e, Table 2], and 0.400 for the best new variant [Wang et al. 2026e, Table 2]. For this rewarded score, the training itself explains nearly the whole gain, and the choice of the method little.
+
+On FLUX, prompt following on GenEval rose from 63% to 70% [Wang et al. 2026e, Table 3], although only preference was rewarded. ReFL reached 66% [Wang et al. 2026e, Table 3], so measured against ReFL, which gained least of the methods compared, the method accounts for more than half of the gain in this unrewarded score. In the study of DanceGRPO on the same generator, such a training had lowered it (see Lecture 1 §7). Training on preference can therefore move prompt following in either direction, and it has to be measured each time.
+
+The authors of the study give no repeated trainings and no measurement of variety, which is the known weakness of this kind of training.
 
 **To remember.** Apply the reward to the image that a user would receive, and not to a predicted one. This removes one source of error, and in the test above it raised all measured scores.
 
@@ -476,33 +527,44 @@ The method estimates this direction in three steps. It draws a path with the mem
 
 The authors compared it with other methods at about the same computing time [Domingo-Enrich et al. 2024, Section 7 Experiments, ‘Evaluation results’], with three trainings each. The study used a generator of its own. Its reward was ImageReward, a learned score of preference and agreement with the prompt. The test images were drawn with the deterministic sampler.
 
-|                                        | Preference (HPS, not rewarded) | Agreement with the prompt | Variety |
-|:---------------------------------------|-------------------------------:|--------------------------:|--------:|
-| Untrained model                        |                           17.9 |                      28.3 |    56.5 |
-| Gradient through the last step (DRaFT) |                           24.4 |                      31.0 |    27.4 |
-| Adjoint Matching                       |                           24.5 |                      31.7 |    37.2 |
+|                                        | ImageReward (rewarded) | Preference (HPS, not rewarded) | Agreement with the prompt | Variety |
+|:---------------------------------------|-----------------------:|-------------------------------:|--------------------------:|--------:|
+| Untrained model                        |                  −0.92 |                           17.9 |                      28.3 |    56.5 |
+| Gradient through the last step (DRaFT) |                   1.25 |                           24.4 |                      31.0 |    27.4 |
+| Gradient through all 40 steps (DRaFT)  |                   0.42 |                           24.1 |                      30.1 |    36.5 |
+| Adjoint Matching                       |                   0.78 |                           24.5 |                      31.7 |    37.2 |
 
-Both methods reached the same preference score. Adjoint Matching [Domingo-Enrich et al. 2024, Table 7] kept more of the variety than training through the last step [Domingo-Enrich et al. 2024, Table 2], and both lost much of it. The goal of §5 itself favours images with a high reward, so some loss of variety is intended. Its amount is set by $\beta$.
+Adjoint Matching and training through the last step reached the same preference score, which neither was trained on. Adjoint Matching [Domingo-Enrich et al. 2024, Table 7] kept more of the variety than training through the last step [Domingo-Enrich et al. 2024, Table 2], and both lost much of it. The gradient through all steps kept as much variety as Adjoint Matching, but its rewarded score was lower [Domingo-Enrich et al. 2024, Table 3].
 
-The method is expensive in two places. The memoryless sampler needs many small steps [Shin et al. 2026, Section 3.1 Inefficiency of Adjoint Matching], and the gradient has to pass through the network once for each step of the path. A later version changes the reference process so that the path can be drawn without noise and the gradient can be carried back by a formula (Shin et al. 2026). The authors prove that its goal is the same [Shin et al. 2026, Section 1 Introduction] and add that the training need not reach it in every case [Shin et al. 2026, Section 3.2 Characterizing an Efficient Base Dynamic].
+The comparison is not one at equal reward. Training through the last step raised the rewarded score to 1.25 [Domingo-Enrich et al. 2024, Table 5], much further than Adjoint Matching with 0.78. After a quarter of its updates it stood at 0.63, with a variety of 38.5 [Domingo-Enrich et al. 2024, Table 5] and a lower preference score of 21.9. By our reading of the table, a large part of the difference in variety therefore comes from how far the reward was pursued. The advantage of Adjoint Matching that remains at equal variety lies in the scores that were not rewarded.
 
-**To remember.** A method with a stated goal can be judged by its distance from this goal. For all others only the scores remain. If you train through a reward, measure the variety at several times during the training, and stop by it.
+The goal of §5 itself favours images with a high reward, so some loss of variety is intended. Its amount is set by $\beta$.
 
-### Cost
+The method is expensive in two places. The memoryless sampler needs many small steps [Shin et al. 2026, Section 3.1 Inefficiency of Adjoint Matching], and the gradient has to pass through the network once for each step of the path. A later version, Efficient Adjoint Matching, avoids both costs. In the test of its authors it needed a quarter or a fifth of the hours, at nearly equal scores (box).
 
-The later version, Efficient Adjoint Matching, reached a PickScore of 23.16 in 16 processor hours. The original method needed 64 hours for 23.00 with 40 steps [Shin et al. 2026, Table 3] and 80 hours for 23.03 with ten [Shin et al. 2026, Table 3]. The factor is thus 4 or 5, at nearly equal scores. The agreement with the prompt was not rewarded, and it has to be compared at equal guidance. Without guidance it rose from 0.226 in the untrained model [Shin et al. 2026, Table 2] to 0.259 with the original method and 0.252 with the later one [Shin et al. 2026, Table 2]. With guidance in the test it hardly changed, from 0.275 [Shin et al. 2026, Table 5] to 0.275 and 0.273 [Shin et al. 2026, Table 5]. A comparison of the trained models without guidance and the untrained one with it would show a loss that the training did not cause (§7).
+A cheaper version: Efficient Adjoint Matching
+
+A later version changes the reference process so that the path can be drawn without noise and the gradient can be carried back by a formula (Shin et al. 2026). The authors prove that its goal is the same [Shin et al. 2026, Section 1 Introduction] and add that the training need not reach it in every case [Shin et al. 2026, Section 3.2 Characterizing an Efficient Base Dynamic].
+
+The later version, Efficient Adjoint Matching, reached a PickScore of 23.16 in 16 processor hours. The untrained model has 20.34, and 21.82 with guidance [Shin et al. 2026, Table 2], which needs no training. The original method needed 64 hours for 23.00 with 40 steps [Shin et al. 2026, Table 3] and 80 hours for 23.03 with ten [Shin et al. 2026, Table 3]. The factor is thus 4 or 5, at nearly equal scores.
 
 > **Calculation.** Efficient Adjoint Matching against Adjoint Matching: 64/16 = 4 against 40 steps, 80/16 = 5 against ten steps
 
+The agreement with the prompt was not rewarded, and it has to be compared at equal guidance. Without guidance it rose from 0.226 in the untrained model [Shin et al. 2026, Table 2] to 0.259 with the original method and 0.252 with the later one [Shin et al. 2026, Table 2]. With guidance in the test it hardly changed, from 0.275 [Shin et al. 2026, Table 5] to 0.275 and 0.273 [Shin et al. 2026, Table 5]. A comparison of the trained models without guidance and the untrained one with it would show a loss that the training did not cause (§7).
+
 These hours can be placed beside those of §4 only with care. They concern a smooth preference score, for which gradients are available, and a level of 23.0 to 23.2.
+
+**To remember.** Compare the hours at equal scores, and the scores that were not rewarded at equal guidance.
+
+**To remember.** A method with a stated goal can be judged by its distance from this goal. For all others only the scores remain. If you train through a reward, measure the variety at several times during the training, and stop by it.
 
 A reward learned from real images
 
 A reward can also say how much an image looks like a real one. The method DRL trains a small network to tell real images from those of the untrained generator [Beltran-Velez et al. 2026, Abstract], on the features of a pretrained image network, and uses its output as the reward. The formula of §5 explains why. If the reward is the logarithm of the ratio between the real and the generated distribution and $\beta = 1$, then $p_{\text{ref}}\exp(r)$ is the distribution of the real images [Beltran-Velez et al. 2026, Section 4 Method: Discriminator-Guided RL, ‘From samples to rewards’]. The training uses Adjoint Matching.
 
-For a generator of image classes without guidance, the distance between generated and real images, measured by the FID, fell from 9.38 to 2.62 [Beltran-Velez et al. 2026, Abstract]. With the best guidance weight, the untrained models are already much closer to the real images [Beltran-Velez et al. 2026, Section 5 Experiments, ‘DRL Reduces the Distributional Gap Along Semantically Meani…’], and the gain is smaller. For two of the generators it is slightly negative in one of the measures. Guidance is again the simpler way that covers a part of the gain.
+For a generator of image classes without guidance, the distance between generated and real images, measured by the FID, fell from 9.38 to 2.62 [Beltran-Velez et al. 2026, Abstract]. With the best guidance weight, the untrained models are already much closer to the real images [Beltran-Velez et al. 2026, Section 5 Experiments, ‘DRL Reduces the Distributional Gap Along Semantically Meani…’], and the gain is smaller. For two of the generators, among them the one with the values 9.38 and 2.62, the FID then becomes slightly worse [Beltran-Velez et al. 2026, Section 5 Experiments, ‘DRL Reduces the Distributional Gap Along Semantically Meani…’] than that of the untrained model. Guidance is again the simpler way that covers a part of the gain.
 
-DDO, a method without rewards, reaches a similar aim. It uses the ratio between the trained network and a frozen copy as the judge [Zheng et al. 2025b, Abstract], so that no second network is needed. For the token generators of Lecture 3 it lowered the FID without guidance from 4.74 to 1.79 [Zheng et al. 2025b, Section 5.3 Results on Autoregressive Models] for the larger of two models.
+DDO, a method without rewards, reaches a similar aim. It uses the ratio between the trained network and a frozen copy as the judge [Zheng et al. 2025b, Abstract], so that no second network is needed. For the token generators of Lecture 3 it lowered the FID without guidance from 4.74 to 1.79 [Zheng et al. 2025b, Section 5.3 Results on Autoregressive Models] for the larger of two models. The untrained model reaches 1.90 with guidance [Zheng et al. 2025b, Section 5.3 Results on Autoregressive Models], which costs twice the computation for each image.
 
 **To remember.** A judge that compares with real images rewards what the original training wanted all along. Compare such a gain with guidance first.
 
@@ -532,7 +594,7 @@ The table is our summary. No study compares all these methods with one reward an
 3.  **What is the baseline, and who ran it?** It may be an old setting, a copied number, or a repetition by a competitor.
 4.  **What else differs, and what was lost?** Guidance, the number of prompts, and additional rewards change the result as much as the method does.
 
-Figure 5 shows eight published factors, each with a second comparison from the same study. The table below it gives the unit and the baseline of each.
+Figure 5 shows eight published factors, each with a second comparison from the same study. The table below it gives the unit and the baseline of each. One of the methods, RAM, learns from finished images and is described in a box of §5.
 
 **Figure 5.** Several headline factors have a smaller companion in the same paper. The filled mark is the published factor, and the open mark is another comparison from the same study, with another baseline, another task, or another reading of the table. The colour gives the unit. *Try:* select a row to see what was compared with what. *Simplified:* one companion for each claim, chosen by us, and the axis multiplies.
 
@@ -547,11 +609,19 @@ Figure 5 shows eight published factors, each with a second comparison from the s
 | Choi and others: 4.6 times (Choi et al. 2026)          | processor hours to GenEval 0.95            | a single number for Flow-GRPO    | 2 against DiffusionNFT                                                                                                 |
 | Efficient Adjoint Matching: 4 times (Shin et al. 2026) | processor hours at nearly equal scores     | Adjoint Matching, repeated       | none, 5 against the variant with ten steps                                                                             |
 
-The factors for BranchGRPO show the mechanism. The abstract names 4.7 times [Li et al. 2025c, Abstract], and the table gives 148 s for one update [Li et al. 2025c, Table 1]. The baseline with 698 s trains all steps of the path. DanceGRPO itself recommends 60% of the steps [Xue et al. 2025a, Table 6], and the same table lists this setting with 469 s [Li et al. 2025c, Table 1]. The factor becomes 3.2. None of these times says how many updates are needed for a certain score. For RAM, the counts of updates in the table [Bergmeister et al. 2026, Table 2] give smaller factors than the text, because they were taken at another score. The factors 50, 48, and 34 hold at the best score of Flow-GRPO, and the counts in the table belong to the higher final scores of RAM, 0.97 for GenEval and for text. A lower threshold raises the factor. At a GenEval score of 0.90 the authors report 75 times [Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Training efficiency’]. An update costs about the same with both methods [Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Training efficiency’], so here the ratio of the updates is also that of the hours.
+Two rows show how such differences arise. In the row with 4.7 times, the baseline trains all steps of the path. Against the setting that the authors of the baseline themselves recommend, the factor becomes 3.2 (box).
+
+The other row is that of RAM. Here the counts of updates in the table [Bergmeister et al. 2026, Table 2] give smaller factors than the text, because they were taken at another score. The factors 50, 48, and 34 hold at the best score of Flow-GRPO, and the counts in the table belong to the higher final scores of RAM, 0.97 for GenEval and for text. A lower threshold raises the factor. At a GenEval score of 0.90 the authors report 75 times [Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Training efficiency’]. An update costs about the same with both methods [Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Training efficiency’], so here the ratio of the updates is also that of the hours.
+
+> **Calculation.** Updates in the table of the study, Flow-GRPO divided by RAM: GenEval: 5,000/270 = 18.5, a lower bound, since Flow-GRPO needed more than 5,000; Text: 1,200/60 = 20
+
+How the baseline changes a factor: BranchGRPO
+
+The abstract of BranchGRPO names 4.7 times [Li et al. 2025c, Abstract], and the table gives 148 s for one update [Li et al. 2025c, Table 1]. The baseline with 698 s trains all steps of the path. DanceGRPO itself recommends 60% of the steps [Xue et al. 2025a, Table 6], and the same table lists this setting with 469 s [Li et al. 2025c, Table 1]. The factor becomes 3.2. None of these times says how many updates are needed for a certain score.
 
 > **Calculation.** Time for one iteration, divided by the 148 s of BranchGRPO-Mix: DanceGRPO that trains all steps: 698/148 = 4.7; DanceGRPO that trains 60% of the steps: 469/148 = 3.2; MixGRPO: 289/148 = 2.0
 
-> **Calculation.** Updates in the table of the study, Flow-GRPO divided by RAM: GenEval: 5,000/270 = 18.5, a lower bound, since Flow-GRPO needed more than 5,000; Text: 1,200/60 = 20
+**To remember.** Look for the setting that the authors of the baseline recommend, and calculate the factor against it.
 
 **To remember.** Copy a factor only together with its unit, its score, and its baseline. If one of the three is missing in your notes, the number is useless.
 
@@ -591,7 +661,7 @@ Without guidance, the *untrained* model already has −0.58 [Zheng et al. 2025a,
 
 Flow-GRPO kept its value when it was trained with guidance and a KL penalty. Without the penalty it fell to 0.58 [Liu et al. 2025b, Table 2], and in a training that started without guidance to 0.31 [Zheng et al. 2025a, Table 2]. The recipe protected the quality, and not the family of the method.
 
-The choice of guidance in the study of RAM has a reason. According to its authors, guidance in the test lowers the rewarded score of the two others [Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Results’] and not that of RAM. RAM thus has its accuracy of 0.97 and its ImageReward of 0.44 in one setting, while a user of the two others has to choose. This is an advantage for the use, reported by the authors of RAM. The careful conclusion is that training on legible text alone costs image quality with all three methods, about 0.3 to 0.5 of ImageReward if the guidance is equal, and that the table does not show a collapse of two of them.
+The choice of guidance in the study of RAM has a reason. According to its authors, guidance in the test lowers the rewarded score of the two others [Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Results’] and not that of RAM. RAM thus has its accuracy of 0.97 and its ImageReward of 0.44 in one setting, while a user of the two others has to choose. This is an advantage for the use, reported by the authors of RAM. The conclusion from above remains. Training on legible text alone costs image quality with all three methods.
 
 Whether the loss can be avoided is a different question, and the last row suggests an answer. A second reward for the endangered quality protects it. Lecture 1 §7 describes how several rewards are combined.
 
@@ -606,9 +676,13 @@ Whether the loss can be avoided is a different question, and the last row sugges
 | AWM, GenEval                                   | 0.985 (Xue et al. 2025b) | 0.89 (Choi et al. 2026), 0.83 (Bergmeister et al. 2026)                                                                         |
 | AWM, text accuracy                             |  0.96 (Xue et al. 2025b) | 0.80 (Choi et al. 2026), 0.97 (Bergmeister et al. 2026)                                                                         |
 
-The same method with the same reward yields text accuracies from 0.89 to 0.97, depending on who trains it. Many papers claim a gain of 0.02 to 0.05 over such a baseline. The values differ for understandable reasons: the penalty, the number of prompts in each update, guidance, and the duration. The low values for AWM, for example, come from studies that used fewer prompts [Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Training efficiency’] or switched off guidance in the drawing of the images [Choi et al. 2026, Appendix C Implementation Details, ‘Other Benchmarks’]. One value for Flow-GRPO stands apart. The study with 0.72 after 400 hours did not train this baseline itself. It takes the number from the original paper [Savani et al. 2026, Figure 12] and compares its own 0.87 with it. The original paper shows the hours only in its learning curves [Liu et al. 2025b, B.4 Compute Resources Specification] and ends at 0.95, so 0.72 is probably a point on the way and not the final result. It does not fit the 423 hours that Choi and others give for 0.95 with the same method (§4).
+The same method with the same reward yields text accuracies from 0.89 to 0.97, depending on who trains it. Many papers claim a gain of 0.02 to 0.05 over such a baseline. Some of the differences have understandable reasons: the penalty, the number of prompts in each update, guidance, and the duration. The GenEval value of 0.83 for AWM, for example, comes from a study that used fewer prompts [Bergmeister et al. 2026, Section 6 Text-to-Image Experiments, ‘Training efficiency’]. Other low values remain unexplained. Choi and others report 0.89 on GenEval and a text accuracy of 0.80 for AWM. They state that they used the published settings and switched off guidance [Choi et al. 2026, Appendix C Implementation Details, ‘Other Benchmarks’], but the authors of AWM had also drawn their images without it [Xue et al. 2025b, Section 4 Experiments].
+
+One value for Flow-GRPO stands apart. The study with 0.72 after 400 hours did not train this baseline itself. It takes the number from the original paper [Savani et al. 2026, E.2 Extended GenEval Training] and compares its own 0.87 with it. The original paper shows the hours only in its learning curves [Liu et al. 2025b, B.4 Compute Resources Specification] and ends at 0.95, so 0.72 is probably a point on the way and not the final result. It does not fit the 423 hours that Choi and others give for 0.95 with the same method (§4).
 
 Repeated trainings are rare. Where they exist, the spread within one laboratory is small, about 0.01 on GenEval for one recipe in three runs [Choi et al. 2026, Table 8]. The differences between laboratories are several times larger. The setting matters more than chance, therefore, and repeating a run with another random start does not test it.
+
+At least one common code base exists. Flow-Factory offers Flow-GRPO, DiffusionNFT, and AWM with the same models and rewards [Ping et al. 2026, Section 3 Supported Algorithms]. It reports curves of the reward and no comparison at equal cost. A fair comparison could be made with it.
 
 **To remember.** Trust an ordering of methods only if an independent group obtained it with one code base, one budget, and settings tuned with equal effort for each method. For the methods of this lecture, such a comparison does not exist among the papers that we read.
 
@@ -621,16 +695,16 @@ Repeated trainings are rare. Where they exist, the spread within one laboratory 
 - **Training and use.** Noisy images in ten steps are scored, and noiseless images in 40 steps are used. Noise in a few deciding steps brings both closer together and saves time.
 - **Finished images.** The original loss with a signed weight needs no probability of a step. Which update is less noisy depends on the reward, the direction, the noise level, the choice and weights of the steps, and the number of draws. At equal cost, finished images gave the more precise update in our small flow for a reward of right or wrong, if all steps are trained as they come. For a reward on a detail they did not at noise levels of 0.7 and 1.4, and against well-chosen steps they did so only when their own times were chosen as well. The images have to come from the network that is trained.
 - **The goal.** With a KL penalty for the steps, a training reaches its calculated goal only if the starting noise is forgotten. Every noise level forgets it with sufficiently small steps. Only the memoryless level also makes the trained velocity valid in every other sampler, and this needs small steps as well.
-- **Gradients of the reward.** They save images when the reward is a smooth network. Adjoint Matching kept more variety than training through the last step at the same preference score.
+- **Gradients of the reward.** They save images when the reward is a smooth network. Adjoint Matching kept more variety than training through the last step at the same preference score, but it raised the rewarded score less.
 - **Speed-ups.** The factor 34.67 belongs to one threshold in one setting. The same table contains factors of 7 to 19, and a run to a higher score that took as long as the baseline.
 
 **The three questions of the series,** answered for three cases of this lecture:
 
-|                                        | AWM on PickScore                                                                                                                                                   | RAM on legible text                                                                                  | Adjoint Matching on ImageReward                             |
-|:---------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------|:------------------------------------------------------------|
-| What was rewarded?                     | a learned score of human preference                                                                                                                                | the letters that a program reads                                                                     | a learned score of preference and agreement with the prompt |
-| What was lost that nobody rewarded?    | for this reward no loss in the scores of a second study (Bergmeister et al. 2026), variety not measured                                                            | ImageReward from 0.82 to 0.44, the second with guidance and the first, judging by its value, as well | variety, 56.5 to 37.2                                       |
-| Would a simpler way have done as well? | guidance alone gives the untrained model 21.7 on the test prompts of this reward (Liu et al. 2025b), the training reached 23.1 to 24.0 there. Best of N not tested | guidance alone raises the accuracy from 0.12 to 0.59, the training reached 0.97                      | not tested                                                  |
+|                                        | AWM on PickScore                                                                                                                                                   | RAM on legible text                                                                                  | Adjoint Matching on ImageReward                                                                                                                                                                                       |
+|:---------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| What was rewarded?                     | a learned score of human preference                                                                                                                                | the letters that a program reads                                                                     | a learned score of preference and agreement with the prompt                                                                                                                                                           |
+| What was lost that nobody rewarded?    | for this reward no loss in the scores of a second study (Bergmeister et al. 2026), variety not measured                                                            | ImageReward from 0.82 to 0.44, the second with guidance and the first, judging by its value, as well | variety, 56.5 to 37.2                                                                                                                                                                                                 |
+| Would a simpler way have done as well? | guidance alone gives the untrained model 21.7 on the test prompts of this reward (Liu et al. 2025b), the training reached 23.1 to 24.0 there. Best of N not tested | guidance alone raises the accuracy from 0.12 to 0.59, the training reached 0.97                      | less well: strong guidance alone gives the untrained model a rewarded score of 0.21 and a variety of 32.1 [Domingo-Enrich et al. 2024, Table 5], compared with 0.78 and 37.2 after the training. Best of N not tested |
 
 For the sign, credit alone changes nothing about the main fault of Lecture 1. A better method reaches the maximum of the reward faster, and at this maximum the letters fill the picture. The choice of large letters earns 0.096, and the choice of letters that fill the picture earns 0.80 − 0.224 = 0.576. Exact credit points to the exploited outcome with less noise.
 
@@ -638,7 +712,7 @@ The last point holds for the whole lecture. Every method here pursues the given 
 
 ## 9. Open questions
 
-- **A comparison on equal terms.** No independent study trains the main methods with one code base, one budget, and the same effort of tuning. At least one shared code base exists (§3), so the obstacle is mainly the cost.
+- **A comparison on equal terms.** No independent study trains the main methods with one code base, one budget, and the same effort of tuning. At least one shared code base exists (§7), so the obstacle is mainly the cost.
 - **Learning with guidance.** Users draw images with guidance, and the methods for finished images are mostly trained without it. A correction exists that uses a second network (Luo 2026). It has been tested by its authors only.
 - **The size of the missed goal.** How far Flow-GRPO and similar methods end from the goal that their penalty defines has not been measured on an image generator, as far as we know. The test is simple in principle: draw several images from each of many starting noises with the random sampler of the training, and see whether the mean reward still differs between the starting noises.
 - **The use of credit.** In the small flow, exact credit saves a seventh of the images for one direction of the update and nearly all of them for another. Which case resembles a real generator is unknown. A measurement of the update with and without branches, on one generator and one reward, would show it.
@@ -678,7 +752,7 @@ The last point holds for the whole lecture. Every method here pursues the given 
 **Research**
 
 18. Derive the share $q\,e^{1/\beta}/\big(1 + (e^{1/\beta}-1)\,q\big)$ for a start with the probability $q$ of a right image, and show that the average over the starts never exceeds the common goal.
-19. The expected value of a ratio is 1 for the images of the old model. Show this for one random step, and explain why more than half of the ratios are nevertheless below 1.
+19. The expected value of a ratio is 1 for the images of the old model. Show this for one random step, and explain why more than half of the ratios are nevertheless below 1. The box in §2 on the average ratio helps.
 20. Suppose that all images of a group have the same reward and that the group mean is *not* subtracted. What does the signed loss of §4 then do, if the images come from the network itself, and if they come from another one?
 
 Answers
@@ -713,7 +787,7 @@ Answers
 - **Single trainings.** Repeated trainings are reported for Adjoint Matching, for two variants of Choi and others, and for one experiment of the study on the variance of the two updates. Differences of 0.01 to 0.03 between single runs are uncertain.
 - **Authors who test their own method.** This holds for every speed-up in §7. The competitors were repeated with settings that the authors chose, and in some cases their numbers were copied.
 - **Guidance.** It differs between the compared methods in most of the studies of §4 and §7. This alone can shift an unrewarded score by more than the training does.
-- **New papers.** Four studies of 2026 were used where they change a conclusion: on credit, on the condition for finished images, on the cost of Adjoint Matching, and on the steps for a reward gradient. No other group has confirmed them so far, as far as we know.
+- **New papers.** Many conclusions rest on studies of 2026: those on credit, on samplers that keep the amount of noise, on the hours and the variance of learning from finished images and on its condition, on RAM, on the cost of Adjoint Matching, and on the steps for a reward gradient. No other group has confirmed them so far, as far as we know.
 - **One generator.** Most numbers concern Stable Diffusion 3.5 Medium.
 
 **To remember.** The kind of an effect can be learned from this literature, such as which change saves time and which loss accompanies it. For the size of an effect in your own setting, plan a short test with your own baseline.
@@ -735,7 +809,7 @@ Table of evidence
 | Subtracting the mean needs a condition                                                       | Luo 2026                                                   | proof and authors’ own experiments                 | not repeated by others                                                            |
 | Kept starting noise stops short of the goal                                                  | Domingo-Enrich et al. 2024, ours                           | proof, one test on images, small flow              | the test with an estimate of its uncertainty                                      |
 | Only $a = \sqrt2$ fits all samplers, with small steps                                            | Domingo-Enrich et al. 2024, ours                           | proof, small flow                                  | 40,000 samples for each value with 200 steps, five sets of 10,000 for fewer steps |
-| Adjoint Matching keeps more variety than DRaFT                                               | Domingo-Enrich et al. 2024                                 | authors’ own method                                | three trainings                                                                   |
+| Adjoint Matching keeps more variety than DRaFT through the last step                         | Domingo-Enrich et al. 2024                                 | authors’ own method                                | three trainings, not at equal reward                                              |
 | Its cost can fall to a quarter                                                               | Shin et al. 2026                                           | authors’ own method                                | no repetition stated                                                              |
 | Speed-ups of 1.2 to 50                                                                       | many                                                       | authors’ own methods                               | mostly no repetition stated, mixed units                                          |
 
