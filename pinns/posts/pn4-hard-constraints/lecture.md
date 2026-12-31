@@ -1,6 +1,6 @@
 # Built-in constraints, conservation, and symmetry
 
-Source: https://xserban.github.io/folia/pinns/posts/pn4-hard-constraints/ · Version 0.28 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn4-hard-constraints/ · Version 0.29 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Sun et al. 2019, Section 2.3 Boundary Condition Enforcement], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -24,7 +24,7 @@ One calculation, on the conservation of mass in §3, is made in a plane channel,
 
 **In short.** Blood is at rest at a rigid wall. A penalty in the loss makes the velocity there small, and a construction makes it exactly zero by multiplying the output of the network by a factor that vanishes at the wall. In one published study of a narrowed vessel, by the authors of the method, networks with a penalty of fixed weight failed and networks with the built-in condition succeeded. In tests on other equations, a penalty with a well-chosen weight was a valid alternative.
 
-The no-slip condition belongs to the statement of the problem. Without it the equation of the artery has many solutions, and Lecture 1 §5 showed ten networks that satisfied the equation and were wrong by several times the mean velocity. The question here is only how the condition is given to the network.
+The no-slip condition belongs to the statement of the problem. Without it the equation of the artery has many solutions, and Lecture 1 §5 showed ten networks that satisfied the equation almost perfectly and were wrong by 13% to 68% of the mean velocity. The question here is only how the condition is given to the network.
 
 ### Penalty and construction
 
@@ -34,7 +34,7 @@ $$
 u_\theta(r) = \underbrace{\big(R^2 - r^2\big)}_{\text{wall factor}}\; z_\theta(r) .
 $$
 
-The *wall factor* is zero at $r=R$, so the velocity there is zero for every finite output $z_\theta$. No wall loss and no weight are needed. The equation loss is computed from $u_\theta$ as before, and automatic differentiation passes through the factor.
+The *wall factor* is zero at $r=R$, so the velocity there is zero for every finite output $z_\theta$. No wall loss and no weight are needed. The equation loss is computed from $u_\theta$ as before, and automatic differentiation passes through the factor. The factor settles only the wall: for a slope of zero on the axis, which the residual also requires (see Lecture 1 §5), the network should receive $r^2$ instead of $r$.
 
 A construction can also exclude the correct solution, and this has to be checked. Here it does not. The exact velocity is $\frac{G}{4\mu}(R^2-r^2)$, with the pressure gradient $G$ and the viscosity $\mu$, so the network only has to learn the constant $z_\theta = G/(4\mu)$. In general the velocity takes the form
 
@@ -148,7 +148,7 @@ Another possibility is a small network trained to approximate the distance [Berg
 
 ## 3. Conservation of mass
 
-**In short.** A field can satisfy the wall condition perfectly and still lose blood. In a channel narrowed to 60%, a field with a perfect wall, a parabolic profile, and an unchanged velocity on the centre line transports only 60% of the inflow through the narrowest place. A stream function prevents this by its structure, because it carries the same flow through every cross-section. It guarantees neither the correct velocity profile nor the correct wall shear stress.
+**In short.** A field can satisfy the wall condition perfectly and still lose blood. In a channel narrowed to 60%, a field with a perfect wall, a parabolic profile, and an unchanged velocity on the centre line transports only 60% of the inflow through the narrowest place. A stream function prevents this by its structure, because it carries the same flow through every cross-section if its values at the walls are fixed. It guarantees neither the correct velocity profile nor the correct wall shear stress.
 
 Blood is almost incompressible. In a rigid vessel the same volume therefore passes every cross-section per second, 6 mL in the artery. Locally, this means that the divergence of the velocity is zero (background module M5, S1). The wall condition of §1 says nothing about it.
 
@@ -246,7 +246,7 @@ A field that is not free of divergence can also be corrected afterwards by a pro
 
 Conservation in space and time
 
-If a density changes in time, for example the concentration of a contrast agent, conservation connects time and space: the density at a point can only change through the flux. Richter-Powell et al. observe that every solution of this law is a field without divergence [Richter-Powell et al. 2022, Abstract] if time is treated as one more coordinate. The field has the density as its component in the direction of time and the flux as its components in space. A network constructed in this way conserves the total amount exactly. The authors tested it on small fluid problems without walls at which the fluid is at rest and call them toy examples [Richter-Powell et al. 2022, Section 5 Neural approximations to PDE solutions].
+If a density changes in time, for example the concentration of a contrast agent, conservation connects time and space: the density at a point can only change through the flux. Richter-Powell et al. observe that every solution of this law is a field without divergence [Richter-Powell et al. 2022, Abstract] if time is treated as one more coordinate. The field has the density as its component in the direction of time and the flux as its components in space. In a network constructed in this way, the total amount changes only by what flows through the boundary. The authors tested it on small fluid problems without walls at which the fluid is at rest and call them toy examples [Richter-Powell et al. 2022, Section 5 Neural approximations to PDE solutions].
 
 **To remember.** A stream function conserves volume. For a transported substance, the density and its flux have to be constructed together.
 
@@ -382,6 +382,14 @@ Relative error on 100 simulated test flows whose problem is unchanged by a turn 
 
 The ordinary network predicting step by step more than doubled its error. The version predicting all times at once hardly changed when the cases were turned, but its error was large from the start.
 
+Equal errors do not yet prove the symmetry, because two predictions can be wrong by the same amount in different ways. A direct measure compares the network $N$ with itself, for an input $x$ and a turn $T$:
+
+$$
+\frac{\lVert N(Tx) - T N(x)\rVert}{\lVert N(x)\rVert} .
+$$
+
+It is zero for exact symmetry, also where the prediction is wrong.
+
 **To remember.** Test a model for many vessels with turned copies of its test cases. The correct answer is known without a new simulation, because it is the old one, turned.
 
 ### Three ways to obtain the symmetry
@@ -394,7 +402,7 @@ The ordinary network predicting step by step more than doubled its error. The ve
 
 The rule fails for shapes without a preferred direction. In the same study, the direction found for a circle was practically random [Gueyffier 2026, Section 7 Invariance, not capacity, governs cross-shape generalization, ‘Robustness of th…]. A vessel has a clear axis, but the axis alone does not distinguish inlet from outlet. If the two are exchanged, the predicted flow runs backwards. The rule therefore has to use the inlet.
 
-**To remember.** For single vessels, a frame along the centre line from the inlet to the outlet is the simplest solution. Test the rule on inputs that are nearly symmetric, and on small changes of the segmentation, because the frame can jump there.
+**To remember.** For single vessels, a frame along the centre line from the inlet to the outlet is the simplest solution. In three dimensions, the turn around this line has to be fixed as well, for example by the plane of a bend. Test the rule on inputs that are nearly symmetric, and on small changes of the segmentation, because the frame can jump there.
 
 ### When the symmetry is absent
 
@@ -432,7 +440,9 @@ The voltage error rose by 10% and 13%. The exchange, which should only redistrib
 
 > **Calculation.** Added and removed charge for a net charge of 47.6% and 42.5%: Net charge = (added − removed) ÷ (added + removed), taken as if calculated from the total charge; 0.476: added ÷ removed = 1.476 ÷ 0.524 = 2.8; 0.425: added ÷ removed = 1.425 ÷ 0.575 = 2.5
 
-The value of −7.5% is not zero although the exchange is balanced exactly between each pair of points. It decreased from −11.8% to −1.9% on finer meshes [Tran et al. 2026, Section 4.5 Ablation Study]. The balance that is built in belongs to the points of the mesh, and the evaluated one weights each point by its volume. The two agree only on a sufficiently fine mesh.
+The value of −7.5% is not zero although the exchange is balanced exactly between each pair of points. It decreased from −11.8% to −1.9% on finer meshes [Tran et al. 2026, Section 4.5 Ablation Study]. The balance that is built in belongs to the points of the mesh, and the evaluated one weights each point by its volume. The two can differ whenever neighbouring points have different volumes. In this study the difference was smaller on finer meshes.
+
+> **Calculation.** Two neighbouring points with unequal volumes, an example of ours: Volumes 1 and 2, changes of the voltage by the exchange +1 and −1 mV; Sum over the points: 1 − 1 = 0, so the exchange is balanced; Sum weighted by volume: 1 × 1 − 2 × 1 = −1, so charge seems to be lost
 
 **Figure 7.** Without the constraints the voltage error rises by about a tenth, but the charge is no longer conserved. Each row is one version of the network in the ablation of Tran et al. The first group of bars shows the voltage error, and the second the net charge, which is 0% for a balanced exchange. *Simplified:* only two of the measures in the study are shown, for the three versions that differ in the exchange of charge.
 
@@ -533,7 +543,7 @@ For an unknown share or radius, the most complete form is a prior distribution, 
 
 - **Wall.** The wall factor replaces a loss term and its weight. A penalty with a well-chosen weight remains a valid alternative.
 - **Corners.** The second derivatives of a wall factor that measures distance grow in proportion to one divided by the distance from the corner. A margin without points is the usual remedy.
-- **Mass.** A stream function carries the same flow through every cross-section. The profile, the wall shear stress, and the pressure remain to be learned.
+- **Mass.** A stream function with fixed values at the walls carries the same flow through every cross-section. The profile, the wall shear stress, and the pressure remain to be learned.
 - **Branching.** The sum of the flows is a law. The shares that follow from the radii are an assumption, and the flow of a small branch depends strongly on it.
 - **Wrong wall.** A radius 2.5% too small changes the pressure gradient by 11% if the flow is given, and the residual does not show it. The effect grows in narrow vessels.
 - **Symmetry.** A network for many vessels has to predict the same flow for a turned vessel. Layers or a frame taken from the vessel can ensure this if inlet and outlet turn as well.
@@ -588,7 +598,7 @@ Answers
 8.  The integral is proportional to the logarithm of the ratio of the distances. It covered one factor of ten and now covers three, so it is three times as large (§2, Research part).
 9.  A stream function or another construction can guarantee all three properties and leave the profile open. Inspect the equation loss for the balance of forces, in particular close to the wall, and the number of points there (§3).
 10. The wall was probably drawn too far inside the vessel, so that the prediction is forced to zero where blood still moves. Another possibility is an error of the measurement close to the wall, for example if the ultrasound beam averages over a region that is too large (§5).
-11. Horizontal vessels were probably missing or rare, and the network has learned a direction. Turning each vessel into the orientation of the training and turning the result back requires no new training. The frame has to be defined from the inlet to the outlet (§6).
+11. Horizontal vessels were probably missing or rare, and the network has learned a direction. Turning each vessel into the orientation of the training and turning the result back requires no new training. This is valid only if everything else that has a direction turns too, such as the inflow and gravity. The frame has to be defined from the inlet to the outlet (§6).
 12. The sum of the flows is physics and can be built in. Murray’s law assumes the same wall shear stress in all vessels, and this is doubtful in a narrowed branch. The shares should be unknowns, with the rule as a prior or penalty that measurements can override (§4).
 13. A stream function with the squared wall factor is suitable, because the walls are known and the problem is two-dimensional. The team has to watch the third derivatives. The wall shear stress is not guaranteed and has to be tested, for example against a solver in a simple case. If the training fails, a wall factor for the velocity with a penalty for the divergence is a simpler choice (§3, §8).
 14. It may be acceptable for predicting voltages in situations like those of the test. It is not suitable for conclusions about the exchange of charge itself, for example the conductance of tissue, and it is risky in new situations, because its small error may rest on errors that cancel (§7).

@@ -1,6 +1,6 @@
 # Neural operators
 
-Source: https://xserban.github.io/folia/pinns/posts/pn2-neural-operators/ · Version 0.23 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn2-neural-operators/ · Version 0.24 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Kovachki et al. 2021, Section 1.1 Our Approach, ‘Discretization-Invariant Models’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -100,7 +100,7 @@ A cardiac example of the third approach estimates the electrical activation of a
 
 ## 2. The Fourier layer
 
-**In short.** A Fourier layer transforms its input into harmonics, multiplies each of the lowest ones by a learned weight, discards the others, and transforms the result back. For linear pulsating flow at one heart rate, one such layer can represent the exact map, provided that enough harmonics are kept. The loss from discarded harmonics depends on the output: in our artery, keeping two harmonics leaves an error of 13% in the flow and 29% in the wall shear stress.
+**In short.** A Fourier layer transforms its input into harmonics, multiplies each of the lowest ones by a learned weight, discards the others, and transforms the result back. For linear pulsating flow at one heart rate, one such layer can represent the exact map, provided that enough harmonics are kept. The loss from discarded harmonics depends on the output: in our artery, keeping two harmonics leaves an error of 13% in the flow and 29% in the wall shear stress, even if the weights of the two are exact.
 
 The map from pressure gradient to flow consists of one weight for each harmonic. This suggests a design in which a network learns such weights from data. The Fourier neural operator (FNO) is built in this way, and it is one of the two designs on which most later operators are based. For the artery its central component can be compared with the exact answer, which shows both why the design suits this problem and what its main setting, the number of harmonics kept, costs.
 
@@ -205,7 +205,7 @@ For small $\mathrm{Wo}$ both weights approach 1, and the flow is quasi-steady. F
 
 ## 3. Grids and aliasing
 
-**In short.** An FNO can be evaluated on grids that it has not seen in training. This does not guarantee a correct result there. The nonlinear functions between the layers create rapid modes, and a grid that is too coarse represents these as slow ones, which the next layer then treats as genuine. Comparing the output on two grids reveals this error.
+**In short.** An FNO can be evaluated on grids that it has not seen in training. This does not guarantee a correct result there. The nonlinear functions between the layers create rapid modes, and a grid that is too coarse represents these as slow ones, which the next layer then treats as genuine. Comparing the output on two grids can reveal this error.
 
 Because the weights of a Fourier layer belong to modes and not to points, the network can be trained on a coarse grid and evaluated on a fine one. Li et al. demonstrated this on a simulated flow by training on a grid of 64 by 64 points in space and 20 in time and evaluating on one of 256 by 256 by 80 [Li et al. 2020, Section 5.4 Zero-shot super-resolution]. It is one of the main attractions of the design. That a network *runs* on every grid is, however, a weaker property than that it is *correct* on every grid. The difference arises from the sampling of rapid modes.
 
@@ -237,7 +237,7 @@ Two different faults produce a similar mean error. Either the network lacks the 
 | Location of the error in the spectrum   | mainly above $k_{\max}$                              | also in the low modes                         |
 | Remedy                                  | more modes, or an output with fewer rapid changes | finer grid, or a design that limits new modes |
 
-These statements concern a network with fixed weights. A network trained and tested on the same coarse grid may partly compensate for aliasing during training. Its test error is then small, and the fault appears only on another grid.
+A change between grids can also have other causes, such as the transfer of the input to the new grid or the treatment of the edges. Aliasing is the probable cause only if these are excluded. The statements concern a network with fixed weights. A network trained and tested on the same coarse grid may partly compensate for aliasing during training. Its test error is then small, and the fault appears only on another grid.
 
 Designs that reduce the problem evaluate the nonlinear function on a finer grid. The convolutional neural operator of Raonić et al. raises the resolution, applies the function, and lowers the resolution again [Raonić et al. 2023, Section 2 Convolutional Neural Operators, ‘Activation Layer’]. This reduces aliasing at the price of more computation. The mathematical conditions under which a network and its grid agree are discussed in M3 S3 of the background modules.
 
@@ -397,7 +397,7 @@ Most of the gain did not come from the earlier training, because the design alon
 
 The correction is particularly useful near the edge of the training range, because it requires no solved case. It relies entirely on the equation, however. If the real vessel has a moving wall and the equation assumes a rigid one, the correction moves the output towards the solution for the rigid wall. The residual becomes small, and the error against the real flow may remain. Lecture 1 §5 examines this distinction in detail.
 
-**To remember.** A small residual, together with the right values at the wall and at the start, shows that the output nearly solves the stated problem for the stated input. Whether the equation describes the vessel has to be judged by measurements.
+**To remember.** A small residual, together with the right values at the wall and at the start, shows that the output nearly satisfies the equation for the stated input. How close it is to the solution depends on the constant of the equation (see Lecture 1 §5). Whether the equation describes the vessel has to be judged by measurements.
 
 ## 7. Vessels and hearts of different shape
 
@@ -544,11 +544,11 @@ Answers
 4.  The lost harmonics are 4 and 6, now with 1.12 and 0.38 mL/s. Their root mean square is √((1.12² + 0.38²) ÷ 2) ≈ 0.84 mL/s. The entire flow is √(6² + (4.0² + 2.1² + 1.1² + 1.12² + 0.38²) ÷ 2) ≈ 6.9 mL/s. The error is about 12%, twice that of the original waveform (§2).
 5.  The square contains harmonics up to 16. On N points harmonic 16 is read as N − 16, which has to exceed 8, so more than 24 points are needed. The DeepONet needs 2 × 8 + 1 = 17 sensors (§3, §4).
 6.  8 ÷ 12.1² ≈ 0.055 and 2 ÷ 12.1 ≈ 0.165. The first is about 12% too large and the second about 3%, so the estimate is better for the wall shear stress (§2, Research part).
-7.  The first operator probably lacks the high modes, because its output does not depend on the grid: keep more modes, and check that the training cases contain the notch. The second suffers from aliasing: refine the grid, or use a design that limits new modes (§3).
+7.  The first operator probably lacks the high modes, because its output does not depend on the grid: keep more modes, and check that the training cases contain the notch. The second probably suffers from aliasing, provided that both grids received the same input: refine the grid, or use a design that limits new modes (§3).
 8.  The artery may differ from the assumptions of the equation, for example by a moving wall, a wrong radius, or another viscosity. The operator may violate the condition at the wall, because a constant offset of the velocity raises the flow and leaves no residual. The input waveform may be wrong, or the ultrasound measurement may have an error of its own. The small residual only excludes that the output clearly violates the stated equation for the stated input at the points tested (§6, and see Lecture 1 §5).
 9.  Probably not, although its heart rate, mean, and peak lie inside the range. A sharp notch contains fast harmonics that the training waveforms lacked. Compute the harmonics of the input and compare each amplitude with those of the training waveforms. The appearance of the output is no evidence. If the velocity field is available, its residual and its values at the wall can be checked as well. Do not use the result before the case has been computed by a solver, and add such waveforms to the training cases if they are to be expected (§5).
-10. A reduced basis method or a polynomial fit. Three smooth parameters, a known equation, and few solved cases favour it (§8). For a straight, rigid vessel the exact solution of the background section is even simpler and should at least serve as the reference.
-11. A solver for this one case. The training would not pay off for a single evaluation, and a complex vessel may lie outside the synthetic training shapes (§5, §7). If the same task is expected for many patients, the question has to be asked again (see Lecture 6).
+10. A reduced basis method or a polynomial fit. Three smooth parameters, a known equation, and few solved cases favour it (§8). For a straight, rigid vessel the exact solution of the background section is even simpler. To use it alone is an equally good answer, and in any case it should serve as the reference.
+11. A solver for this one case. The training would not pay off for a single evaluation, and a complex vessel may lie outside the synthetic training shapes (§5, §7). If an operator had already been trained and tested on vessels of this kind, using it would be defensible too, because its training would no longer count. If the same task is expected for many patients, the question has to be asked again (see Lecture 6).
 
 ## 12. Limits of the evidence
 

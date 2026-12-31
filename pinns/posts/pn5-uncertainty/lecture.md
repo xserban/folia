@@ -1,6 +1,6 @@
 # Uncertainty of physics-informed estimates
 
-Source: https://xserban.github.io/folia/pinns/posts/pn5-uncertainty/ · Version 0.32 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn5-uncertainty/ · Version 0.33 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [De Florio et al. 2024, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -128,7 +128,7 @@ Suppose that the parameters are identifiable and the model is right. What remain
 
 ### Counting instead of believing
 
-The word *interval* covers two ideas. A confidence interval belongs to a procedure that contains the true value in 90% of repetitions. A credible interval contains 90% of the probability that remains after prior knowledge and data have been combined. The second does not promise the first. If the assumed distributions are right, both agree on average, and Bayesian predictions are well calibrated [Fong and Holmes 2021, Abstract]. If they are wrong, the coverage can be poor [Fong and Holmes 2021, Abstract]. For both kinds, the test is to count.
+The word *interval* covers two ideas. A confidence interval belongs to a procedure that contains the true value in 90% of repetitions. A credible interval contains 90% of the probability that remains after prior knowledge and data have been combined. The second does not promise the first. If the assumed distributions are right, a credible interval also contains the true value in 90% of cases, on average over true values that follow the prior distribution, and Bayesian predictions are well calibrated [Fong and Holmes 2021, Abstract]. If they are wrong, the coverage can be poor [Fong and Holmes 2021, Abstract]. For both kinds, the test is to count.
 
 We repeat the measurement of one diastole 20,000 times with fresh noise, fit the time constant each time, and count how often the 90% interval contains the true value of 1.60 s. If the noise is as assumed, independent and of 2.06 mmHg, the count is 90%.
 
@@ -278,7 +278,9 @@ If flow and radius are both uncertain by 5%, the radius contributes about 94% of
 
 > **Calculation.** The same coverage for other uncertainties of the flow, flow given: Radius uncertain by 2.5%, flow by 2%, 5%, and 10%: 25%, 54%, and 76%; Radius uncertain by 5%: 13%, 31%, and 54%
 
-The calculation assumes that the drawn radius deviates by the same proportion along the whole vessel. Random deviations that point inwards at one place and outwards at another partly cancel. Lecture 4 §5 compares three studies of this question. One of them, by Colebank et al., segmented one image of an excised mouse lung 25 times, each time with other settings of the program. The standard deviation of the radius reached 21% of the mean in the most variable of 32 vessels [Colebank et al. 2019, 3.2. Inverse uncertainty quantification]. Such repeated segmentations show the scatter and not the common error. If every segmentation of an image is too narrow because the image is blurred, their agreement is as misleading as that of the ten networks in Lecture 1.
+The calculation assumes that the drawn radius deviates by the same proportion along the whole vessel. Random deviations that point inwards at one place and outwards at another partly cancel. A small systematic error remains, because a place drawn too narrow raises the pressure gradient more than a place drawn too wide by the same amount lowers it: if the local deviations have a standard deviation of 5%, the calculated fall in pressure along the vessel is on average 2.6% too large. Lecture 4 §5 compares three studies of uncertain walls. One of them, by Colebank et al., segmented one image of an excised mouse lung 25 times, each time with other settings of the program. The standard deviation of the radius reached 21% of the mean in the most variable of 32 vessels [Colebank et al. 2019, 3.2. Inverse uncertainty quantification]. Such repeated segmentations show the scatter and not the common error. If every segmentation of an image is too narrow because the image is blurred, their agreement is as misleading as that of the ten networks in Lecture 1.
+
+> **Calculation.** Mean effect of local deviations of the radius, flow given: Each short piece treated as a straight tube, deviations normally distributed with a standard deviation of 5%; A piece 5% narrower: 1 ÷ 0.95⁴ = 1.23, a piece 5% wider: 1 ÷ 1.05⁴ = 0.82; Average over all deviations: 1 + 10 × 0.05² + 105 × 0.05⁴ = 1.026
 
 The strong dependence can also be used in the opposite direction. If flow and pressure gradient are both measured, each to 5%, the formula yields the radius to about 2%. In a network with such measurements it can therefore be sensible to treat the radius as an unknown instead of fixing it.
 
@@ -361,7 +363,7 @@ The uncertainty of a physics-informed network concerns one vessel and its measur
 
 One approach gives the operator a second output. It predicts, for each point, either a standard deviation in addition to the mean, or a lower and an upper limit instead of a single value. Both are trained on the same cases as the prediction itself.
 
-Moya et al. counted how often such intervals contained the solution (Moya et al. 2024). The nominal value was 95%, and the test comprised 100 curves with 100 points each [Moya et al. 2024, Section 4 Numerical Experiments].
+Moya et al. counted how often such intervals contained the solution (Moya et al. 2024). The nominal value was 95%, and the test comprised 100 curves with 100 points each [Moya et al. 2024, Section 4 Numerical Experiments]. The table gives the share of covered points, averaged over all curves, and not the share of curves that were covered completely.
 
 | Problem                  |    Mean and standard deviation |           Lower and upper limit | After the correction of §7 |
 |:-------------------------|-------------------------------:|--------------------------------:|---------------------------:|
@@ -389,11 +391,11 @@ For blood flow, a warning can use what is known about the input: the range of ra
 
 The posterior distribution of a patient’s parameters, such as the stiffness of the vessels, is usually calculated by sampling (see M4, section S5). Every proposed set of parameters requires at least one new solution of the equations, and thousands of proposals are common. With a solver that takes minutes, this is hardly feasible. A trained operator can take its place, because one evaluation is fast (see Lecture 2).
 
-The samples then describe the parameters that suit the operator, not the solver. An error of the operator acts like a wrong model (§1): it shifts the estimate, and more samples do not reduce it. The interval therefore needs a term for this error, determined on solved cases that were not used in the training.
+The samples then describe the parameters that suit the operator, not the solver. An error of the operator acts like a wrong model (§1): it shifts the estimate, and more samples do not reduce it. The interval therefore needs a term for this error, determined on solved cases that were not used in the training. The samples also lie only where the operator found a good fit, so parameters that it wrongly rejected do not appear among them.
 
 Ryan et al. tested an operator of their own, trained for the one-dimensional flow equations in a network of 17 arteries [Ryan et al. 2026, Methods]. With it in place of the solver they estimated parameters for two patients, without calling the solver during the sampling [Ryan et al. 2026, Discussion]. Their analysis contains a term for persistent deviations between prediction and measurement [Ryan et al. 2026, Patient-Specific Physical Parameter Inference]. Its size and duration are estimated for each vessel, together with the parameters [Ryan et al. 2026, Patient-Specific Physical Parameter Inference], from the patient’s flow and not from solved cases. By our reading, this term takes up errors of the equations, of the operator, and of the measurement together and cannot separate them. It misses an error of the operator that the estimated parameters compensate. The authors also compared the operator with the solver on separate cases. We give no value, because the unit of these errors is not clear from the text that we hold (see the notes in Lecture 2). Two patients show that the method can be carried out, not that its intervals are correct.
 
-**To remember.** An operator makes sampling affordable, but its own error has to be part of the interval. Repeat some of the final samples with the solver, and compare the differences with the error that the interval allows for. This tests the operator, and not the equations or the wall.
+**To remember.** An operator makes sampling affordable, but its own error has to be part of the interval. Repeat some of the final samples and some rejected parameters with the solver, and compare the differences with the error that the interval allows for. This tests the operator, and not the equations or the wall.
 
 ## 7. Conformal prediction
 
@@ -487,9 +489,9 @@ A change in the error by a factor of two is not extreme. A radius that is uncert
 
 ### Counting again
 
-The most direct remedy is a new calibration with patients from the new hospital. The method of §7 needs at least 9 of them for a finite 90% interval, and considerably more if the coverage of this one calibration set is to be reliable. Fewer patients can still reveal a shift. If 5 of 10 new patients lie outside a 90% interval, bad luck is an unlikely explanation, with a probability of 0.2%.
+The most direct remedy is a new calibration with patients from the new hospital. The method of §7 needs at least 9 of them for a finite 90% interval, and considerably more if the coverage of this one calibration set is to be reliable. Fewer patients can still reveal a shift. If 5 of 10 new patients lie outside a 90% interval, bad luck is an unlikely explanation. Its probability is 0.2% if the interval covers exactly 90%, and 1% if it was calibrated with only 19 patients, because its actual coverage is then uncertain (§7).
 
-> **Calculation.** Five or more of ten new patients outside a 90% interval by chance: Each patient outside with probability 10%, independently; Sum over 5 to 10 patients: 0.16%
+> **Calculation.** Five or more of ten new patients outside a 90% interval by chance: Each patient outside with probability 10%, independently; Sum over 5 to 10 patients: 0.16%; Averaged over the coverage after calibration with 19 patients, Beta(18, 2): 1.05%
 
 Three other methods from statistics are available if new true values are scarce. None of them was tested for blood flow in the papers read.
 
@@ -499,7 +501,7 @@ Three other methods from statistics are available if new true values are scarce.
 
 #### The weights in the first method (research level)
 
-Let $p(x)$ be the distribution of the inputs in the first hospital and $\tilde p(x)$ that in the second, and assume that the distribution of the errors for a given input is the same in both. Each calibration case $i$ receives the weight $w_i = \tilde p(x_i)/p(x_i)$. The rank of §7 is replaced by a weighted one: the errors are sorted, and their weights are added until the sum, divided by the total weight including that of the new case, reaches 90%. If one case has a much larger weight than all others, the interval depends on this case alone. The effective number of cases, $(\sum_i w_i)^2/\sum_i w_i^2$, shows this. It falls quickly when the populations differ in many properties (see M4, section S6).
+Let $p(x)$ be the distribution of the inputs in the first hospital and $\tilde p(x)$ that in the second, and assume that the distribution of the errors for a given input is the same in both. Each calibration case $i$ receives the weight $w_i = \tilde p(x_i)/p(x_i)$. The rank of §7 is replaced by a weighted one: the errors are sorted, and their weights are added until the sum, divided by the total weight including that of the new case, reaches 90%. The error of the new case is unknown and counts as infinite. If the calibration cases alone do not reach 90%, the interval is therefore infinite. The method also requires that every kind of patient in the second hospital can occur in the first [Tibshirani et al. 2019, Section 2.1 Weighted conformal prediction]. If one case has a much larger weight than all others, the interval depends on this case alone. The effective number of cases, $(\sum_i w_i)^2/\sum_i w_i^2$, shows this. It falls quickly when the populations differ in many properties (see M4, section S6).
 
 **To remember.** Report the effective number of calibration cases together with a reweighted interval. If it is small, a few patients determine the interval, and new measurements are the better choice.
 
