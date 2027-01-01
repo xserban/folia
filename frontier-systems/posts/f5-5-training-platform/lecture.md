@@ -1,6 +1,6 @@
 # The training platform
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-5-training-platform/ · Version 0.12 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-5-training-platform/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Choudhury et al. 2024 (MAST), Section 5.2 Effectiveness of Global ML Scheduling], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -253,7 +253,7 @@ A test with 130,000 servers
 
 The limit of the state store has been moved by replacing it. In 2025 Google tested its managed Kubernetes with 130,000 servers, twice the officially supported number [Google Cloud 2025, 130,000-node cluster, How Google Does It: Building the largest known Kubernetes cluster, with 130,000 nodes, ‘M…].
 
-The state was kept in a store based on the company’s own database Spanner [Google Cloud 2025, 130,000-node cluster, An optimized distributed storage backend]. An empty cluster received 130,000 pods in 3 minutes and 40 seconds [Google Cloud 2025, 130,000-node cluster, Demonstrating GKE’s scalability across dimensions]. The pods stood in for a training job. The test therefore shows that so many programs can be placed, and not how long a real training program of this size would need to start. It was carried out by the vendor on its own product, in an experimental mode.
+The state was kept in a store based on the company’s own database Spanner [Google Cloud 2025, 130,000-node cluster, An optimized distributed storage backend]. An empty cluster needed 3 minutes and 40 seconds to reach 130,000 pods [Google Cloud 2025, 130,000-node cluster, Demonstrating GKE’s scalability across dimensions]. The pods stood in for a training job. The test therefore shows that so many programs can be placed, and not how long a real training program of this size would need to start. It was carried out by the vendor on its own product, in an experimental mode.
 
 **To remember.** A record for the number of placed programs is not a record for a training job, whose processes still have to find each other and load their state.
 

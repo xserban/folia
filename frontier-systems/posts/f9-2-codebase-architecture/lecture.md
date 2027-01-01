@@ -1,6 +1,6 @@
 # Codebase architecture
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-2-codebase-architecture/ · Version 0.14 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-2-codebase-architecture/ · Version 0.15 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Megatron-LM issue 7452, Summary], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -309,7 +309,7 @@ Sharing between models and between kinds of hardware
 
 The word “sharing” is also used for two other questions, and there several projects move towards more copies.
 
-*Between models.* The design rules of MaxText’s new structure say that some duplication is cheaper than a shared layer with 60 parameters [MaxText, m3 README, Architecture rules]. torchtitan prefers not to share modules among models, except for the most common and complicated ones [torchtitan, model guide, Adding the model].
+*Between models.* The design rules of MaxText’s new structure say that some duplication is cheaper than a shared layer with 60 parameters [MaxText, m3 README, Architecture rules]. torchtitan prefers separate modules for each model, and shares only the most common and complicated ones [torchtitan, model guide, Adding the model].
 
 *Between kinds of hardware.* The vLLM proposal of §2 also wants to separate the model code by hardware vendor [vLLM issue 42770, model proposal, 2. Hardware separation and model isolation], because a change for one kind can easily break another [vLLM issue 42770, model proposal, 2. Hardware separation and model isolation]. A contributor replied that agents lower the cost of writing code and not of maintaining it, and that copies will accumulate faults independently [vLLM issue 42770, model proposal, Comment (ProExpertProg, 2026-05-15)]. The discussion was closed by a program for inactivity [vLLM issue 42770, model proposal, Comment (github-actions\[bot\], 2026-12-10)] in December 2026, and we did not check how much of the proposal was carried out.
 
@@ -503,7 +503,7 @@ This is the idea of the declaration in §1, applied to an activation. PyTorch’
 
 ### Real cases
 
-The example follows a published report. Megatron-Core keeps the groups of a single, global grid [Megatron-LM, Deprecating parallel_state, Deprecating parallelstate] in one module and is moving away from it. Its guide explains that an encoder and a language model can need different groups on the same rank [Megatron-LM, Deprecating parallel_state, Why it matters], and that the caller should supply them [Megatron-LM, Deprecating parallel_state, Why it matters]. For new features it asks for no default that falls back to the global groups [Megatron-LM, Deprecating parallel_state, What this means for your change].
+The example follows a published report. Megatron-Core keeps the groups of a single, global grid [Megatron-LM, Deprecating parallel_state, Deprecating parallelstate] in one module and is moving away from it. Its guide explains that an encoder and a language model may each require their own groups, although they run on the same rank [Megatron-LM, Deprecating parallel_state, Why it matters], and that the caller should supply them [Megatron-LM, Deprecating parallel_state, Why it matters]. For new features it asks for no default that falls back to the global groups [Megatron-LM, Deprecating parallel_state, What this means for your change].
 
 In September 2026, while this migration was in progress, a developer published thirteen findings about Megatron-LM, collected with an AI system. The report adds that not every one was verified by hand [Megatron-LM issue 7452, Description (ezyang, 2026-09-17)], and that most are expected to be real [Megatron-LM issue 7452, Description (ezyang, 2026-09-17)]. Four of them, numbers 4 to 7, have the form of our example: a module was given its own groups, and an operation inside it used the global ones. For cross-attention, the report shows exactly the mixed values of Figure 3 [Megatron-LM issue 7452, 6. Cross-attention Q/KV projections omit the explicit TP group]. In one path of finding 4, the global group was even passed explicitly [Megatron-LM issue 7452, 4. MTP full recomputation uses the global TP group], so a required argument would not have helped. About all its findings the report says that none raises an error and that the shapes stay valid [Megatron-LM issue 7452, AI report].
 

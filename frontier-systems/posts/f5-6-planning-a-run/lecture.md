@@ -1,6 +1,6 @@
 # Planning a training run
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-6-planning-a-run/ · Version 0.12 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-6-planning-a-run/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 2 General Overview], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -536,7 +536,7 @@ A team that trains many models can buy its servers and spread their price over a
 
 The total cost of ownership includes the purchase price, the electricity, the building, the network, the maintenance, and the interest on the money that is tied up. Divided by all hours in which the server is installed, it gives a cost that can be compared with a rent.
 
-Epoch AI modelled this cost for a data centre with an IT power of 1 GW, which is filled with GB200 systems and owned by a large American cloud company. The result is \$8.5 million for each MW and year [Epoch AI, data centre cost, Learn more about this graph]. The authors call it a stylised model, not an estimate for any specific facility [Epoch AI, data centre cost, Learn more about this graph].
+Epoch AI modelled this cost for a data centre with an IT power of 1 GW, which is filled with GB200 systems and owned by a large American cloud company. The result is \$8.5 million for each MW and year [Epoch AI, data centre cost, Learn more about this graph]. The authors describe it as a simplified model that does not give the cost of a particular data centre [Epoch AI, data centre cost, Learn more about this graph].
 
 This value can be converted with the power of one GPU. A rack with 72 of them has a nominal power of 120 kW and is reported to draw 130 to 132 kW under full load [Spheron, GB200 NVL72 guide, GB200 NVL72 Power Consumption and Infrastructure Requirements], according to a marketplace for GPUs. With the other IT equipment this is between 1.9 and 2.1 kW for each GPU. One installed hour then costs between \$1.8 and \$2.0.
 

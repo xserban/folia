@@ -1,6 +1,6 @@
 # Moving to new hardware
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-6-new-hardware/ · Version 0.15 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-6-new-hardware/ · Version 0.16 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [MLPerf Training v6.1: Bigger Clusters, Broader Hardware, The complexity of Large Scale Training], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -183,7 +183,7 @@ Layer sizes, request lengths, and library settings that suit one chip can make a
 
 **Padded requests on a TPU.** One remedy is to pad each request to one of a few fixed lengths [TPU Model Design Considerations and Optimization Guide, ¶14]. An *attention mask* then indicates to the model which positions are only padding. This component requires a test of its own, because with an incorrect mask the padding influences the answer.
 
-**Library settings.** Communication libraries contain constants that were tuned on certain systems. The authors of HetCCL, a library for clusters with GPUs from two vendors, write that those of NVIDIA and AMD hard-code a number of parameters whose defaults are not optimal on every system [Kim et al. 2026d, C.3 Implementation Details, ‘Tunable Parameters in CCLs’]. On their own cluster, AMD’s library was slower than theirs until two such constants were changed. Then the gap closed entirely [Kim et al. 2026d, C.3 Implementation Details, ‘Tunable Parameters in CCLs’].
+**Library settings.** Communication libraries contain constants that were tuned on certain systems. The authors of HetCCL, a library for clusters with GPUs from two vendors, write that those of NVIDIA and AMD contain several fixed settings, whose preset values are not the best ones for every system [Kim et al. 2026d, C.3 Implementation Details, ‘Tunable Parameters in CCLs’]. On their own cluster, AMD’s library was slower than theirs until two such constants were changed. Then the gap closed entirely [Kim et al. 2026d, C.3 Implementation Details, ‘Tunable Parameters in CCLs’].
 
 **To remember.** Check layer sizes and library settings as well as the kernels, because both are often tuned for one chip.
 

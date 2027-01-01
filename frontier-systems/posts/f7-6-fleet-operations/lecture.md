@@ -1,6 +1,6 @@
 # Operating a serving fleet
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-6-fleet-operations/ · Version 0.23 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-6-fleet-operations/ · Version 0.24 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2026l, Section 2.4 Temporal Patterns], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -304,7 +304,7 @@ S-LoRA keeps all adapters in the memory of the host, and only those of the runni
 
 If one tenant suddenly sends a hundred times as many requests, a common queue passes the delay on to everyone. Two measures are common practice and limit this. The queue is divided by tenant and serves them in turn, so that a tenant waits mainly behind its own requests. And requests receive a priority: a person who waits for an answer comes before a nightly evaluation of documents.
 
-In the pilot at IBM and Red Hat, requests wait separately for each tenant within each priority, and those without urgency are held back as the capacity fills [Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills]. When one tenant with batch work went from 9 to 950 requests a minute for five hours, the 90th percentile of the time to the first token for interactive requests rose from 3.7 s to a median of 4.7 s [Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills].
+In the pilot at IBM and Red Hat, requests wait separately for each tenant within each priority, and those without urgency are held back as the capacity fills [Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills]. When one tenant with batch work went from 9 to 950 requests a minute for five hours, the 90th percentile of the time to the first token for interactive requests was 4.7 s in the median, compared with 3.7 s before [Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills].
 
 **To remember.** Queue by tenant and by priority. A burst of one customer then delays mainly this customer.
 

@@ -1,6 +1,6 @@
 # Evaluation infrastructure and continuous integration
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f9-3-evaluation-infrastructure/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f9-3-evaluation-infrastructure/ · Version 0.15 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Chen et al. 2026 (OSDI), Section 3 Cross-DCCompanion Evaluation], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -68,7 +68,7 @@ A comparison of numbers has no chance of its own. Other answers need more. Code 
 
 Grading in a sandbox
 
-Code that a model has written is executed in isolation (see Lecture 6.4 §4). Amazon describes the practice of its service for training coding agents: the result of the agent is taken out and applied in a separate grading sandbox from the same image [Yan et al. 2026b, Section 2.1 Rollouts and sandboxes in agentic RL], so that what the agent left behind does not reach the grader. Before a job, a test checks that the reference solution of each task passes and an empty one fails [Yan et al. 2026b, Section 4.5 Execution conditions for grading], in the configuration of the job. Such a test is called a preflight check. In one benchmark the empty solution passed for two tasks, and the check rejected them [Yan et al. 2026b, Section 4.5 Execution conditions for grading].
+Code that a model has written is executed in isolation (see Lecture 6.4 §4). Amazon describes the practice of its service for training coding agents: the result of the agent is taken out and applied in a second sandbox, which is made from the same image and used only for grading [Yan et al. 2026b, Section 2.1 Rollouts and sandboxes in agentic RL], so that what the agent left behind does not reach the grader. Before a job, a test checks that the reference solution of each task passes and an empty one fails [Yan et al. 2026b, Section 4.5 Execution conditions for grading], in the configuration of the job. Such a test is called a preflight check. In one benchmark the empty solution passed for two tasks, and the check rejected them [Yan et al. 2026b, Section 4.5 Execution conditions for grading].
 
 Sandboxes also add chance. Poolside writes that agentic evaluations “contain significant noise due to infrastructure limitations” [Abadji et al. 2026, Section 6.2 Agentic Evaluations, ‘Settings’] and therefore runs each benchmark four times and reports the mean [Abadji et al. 2026, Section 6.2 Agentic Evaluations, ‘Settings’].
 

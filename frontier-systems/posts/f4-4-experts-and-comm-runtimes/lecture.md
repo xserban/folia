@@ -1,6 +1,6 @@
 # Expert parallelism and communication
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-4-experts-and-comm-runtimes/ · Version 0.24 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-4-experts-and-comm-runtimes/ · Version 0.25 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Yan et al. 2026a, 4.2. Breaking the Communication Wall], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -649,7 +649,7 @@ The numbers of the third step in §1 are the cause. In the usual design, the mem
 
 In addition, layers with experts consist of many small kernels besides the matrix products [Yan et al. 2026a, 4.3. Breaking the Compute Efficiency Wall, ‘4.3.6. CUDA Graphs: Eliminating Host Overhead’], for the router, the sorting, and the exchange, and each has to be launched. In racks with fast links, where the bytes cost little, Megatron-Core reports that, once the experts compute in 8 bits, the CPU often becomes the main bottleneck [Yan et al. 2026a, 9.1. A Systematic Optimization Workflow, ‘Computation Bottleneck (Compute Efficiency Wall…].
 
-As the authors of Olmo-core write, the router does not require a synchronisation; an interface that asks the CPU to interpret a result of the GPU does [Tao et al. 2026, Section 8.4 Device-to-Host Synchronization Drains the Queue]. The counts are needed by the GPU, and they are already there. If transfers are started by a kernel (§5), and the matrix product reads the sizes from the memory of the GPU, the CPU can launch everything in advance.
+As the authors of Olmo-core write, the router itself does not require a synchronisation; the need for one comes from an interface in which the CPU has to read a result of the GPU [Tao et al. 2026, Section 8.4 Device-to-Host Synchronization Drains the Queue]. The counts are needed by the GPU, and they are already there. If transfers are started by a kernel (§5), and the matrix product reads the sizes from the memory of the GPU, the CPU can launch everything in advance.
 
 The start by the GPU alone is not sufficient. For DeepEP, which starts transfers from kernels, the documentation describes a mode in which the CPU waits for the sizes as common in training [deepseek-ai/DeepEP, Example use in model training and inference]. Without this wait, the CPU must decide beforehand how much memory the received tokens may occupy.
 

@@ -1,6 +1,6 @@
 # Silent data corruption
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f5-4-silent-data-corruption/ · Version 0.19 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f5-4-silent-data-corruption/ · Version 0.20 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.3 Infrastructure, Scaling, and Efficiency, ‘3.3.4 Reliability and Operational C…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -305,7 +305,7 @@ Meta reported 6 cases for this run, but these are interruptions, whereas the est
 
 ### When defects appear
 
-If all defects existed at delivery, a thorough test of new hardware would suffice. The ByteDance study recorded when its silent errors were found. 25% were found in the test before use, 25% in the first two months, 10% within six months, and 40% after about a year [Zheng et al. 2026 (SDCs in the Wild), Section 3 Characterizing SDC-defective GPUs]. The authors conclude that the hardware degrades gradually [Zheng et al. 2026 (SDCs in the Wild), Section 3 Characterizing SDC-defective GPUs], and that a GPU, once affected, usually fails more often over time [Zheng et al. 2026 (SDCs in the Wild), Section 3 Characterizing SDC-defective GPUs].
+If all defects existed at delivery, a thorough test of new hardware would suffice. The ByteDance study recorded when its silent errors were found. 25% were found in the test before use, a further 25% by the end of the second month, 10% by the sixth month, and 40% after about a year [Zheng et al. 2026 (SDCs in the Wild), Section 3 Characterizing SDC-defective GPUs]. The authors conclude that the hardware degrades gradually [Zheng et al. 2026 (SDCs in the Wild), Section 3 Characterizing SDC-defective GPUs], and that a GPU, once affected, usually fails more often over time [Zheng et al. 2026 (SDCs in the Wild), Section 3 Characterizing SDC-defective GPUs].
 
 Google also found most defects late. On one server platform, tests before use detected 12% of the defective machines [Mitra et al. 2025, Observation 5: Most test escapes are detected after deployment in data centers], a count that is not limited to silent errors. It explains them differently, however, by defects from manufacturing that the tests there missed. Some cause errors from the beginning, others only after they have become worse in use [Mitra et al. 2025, 1. Introduction], but not through ageing at the end of a chip’s life [Mitra et al. 2025, 1. Introduction].
 

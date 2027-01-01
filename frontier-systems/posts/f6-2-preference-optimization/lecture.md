@@ -1,6 +1,6 @@
 # Preference optimisation
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-2-preference-optimization/ · Version 0.21 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-2-preference-optimization/ · Version 0.22 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Lambert et al. 2024a, Table 15], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -381,7 +381,7 @@ ORPO combines fine-tuning and preference training in one stage without a referen
 
 ### What the comparisons show
 
-Most authors report gains over DPO. RPO was only applied after it, so its gain is not a comparison of the two. SimPO’s paper gives up to 6.4 points on AlpacaEval 2 and up to 7.5 points on Arena-Hard [Meng et al. 2024, Abstract], two tests in which a language model is the judge. “Up to” refers to the best of several settings. For the paper’s strongest model, Gemma-2-9B-it, the difference is 4.6 points on the first test and 0.2 on the second, from 67.8 and 58.9 for DPO [Meng et al. 2024, Table 17] to 72.4 and 59.1 [Meng et al. 2024, Abstract]. Such numbers have different models, data, and baselines and cannot be placed in one ranking.
+Most authors report gains over DPO. RPO was only applied after it, so its gain is not a comparison of the two. On AlpacaEval 2 and Arena-Hard, two tests in which a language model is the judge, SimPO’s paper gives gains of up to 6.4 and 7.5 points [Meng et al. 2024, Abstract]. “Up to” refers to the best of several settings. For the paper’s strongest model, Gemma-2-9B-it, the difference is 4.6 points on the first test and 0.2 on the second, from 67.8 and 58.9 for DPO [Meng et al. 2024, Table 17] to 72.4 and 59.1 [Meng et al. 2024, Abstract]. Such numbers have different models, data, and baselines and cannot be placed in one ranking.
 
 Two studies compared several methods in one framework.
 

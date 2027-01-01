@@ -1,6 +1,6 @@
 # The serving engine
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/ · Version 0.25 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/ · Version 0.26 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Patel et al. 2023, III Characterization], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -382,7 +382,7 @@ Whole prompts give the shortest wait for the first token and the longest pauses.
 
 If the layers of a model are divided into stages of a pipeline (see Lecture 4.3 §1), steps of unequal duration leave stages idle. For Falcon-180B, the authors of Sarathi-Serve give about 1,150 ms for a prompt of 4K tokens and 200 ms for a decode step, which can leave a gap of 950 ms [Agrawal et al. 2024b, Section 3.3 Pipeline Bubbles waste GPU Cycles]. Pieces of equal size make the steps equally long. With two stages, the capacity compared with vLLM rose by a factor of 3.6 under the strict objective, but only 1.48 under the relaxed one [Agrawal et al. 2024b, Section 5.3 Making Pipeline Parallel Viable].
 
-The authors of DistServe object that pieces exchange TTFT for TPOT and cannot eliminate the interference [Zhong et al. 2024, Section 2.2 LLM Serving Optimization] between the two phases. Our table agrees with this for budgets above the balance point. The prompt needs the same arithmetic in every schedule, and the budget only determines how it is distributed over time. Below the balance point, the table shows almost no interference (13.9 ms and not 13.7 ms), but such a small budget is sufficient only for light traffic. DistServe therefore gives each phase its own GPUs and transfers the cache between them. Lecture 7.3 examines when this is worth its cost.
+The authors of DistServe object that pieces improve TPOT at the expense of TTFT, and that some interference remains [Zhong et al. 2024, Section 2.2 LLM Serving Optimization] between the two phases. Our table agrees with this for budgets above the balance point. The prompt needs the same arithmetic in every schedule, and the budget only determines how it is distributed over time. Below the balance point, the table shows almost no interference (13.9 ms and not 13.7 ms), but such a small budget is sufficient only for light traffic. DistServe therefore gives each phase its own GPUs and transfers the cache between them. Lecture 7.3 examines when this is worth its cost.
 
 **To remember.** Pieces of prompts distribute the interference between the phases more evenly. They avoid it only while the prompts fit into the idle arithmetic of the decode steps. Separate GPUs remove it at any load, at the price of moving the cache and of giving up this idle arithmetic.
 

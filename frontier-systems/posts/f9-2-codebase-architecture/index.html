@@ -588,7 +588,7 @@ button.pl-c[aria-pressed=true] { outline: 2px solid var(--ink); }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.14"><meta name="date" content="2026-12-26"><style>
+<meta name="version" content="0.15"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1714,9 +1714,8 @@ src="url_github-com-ai-hypercomputer-maxtext-blob-main-src-maxtext-m3-readme-md-
 duplication is cheaper than a shared layer with 60
 parameters</span><label id="note-53" for="sn-81" class="margin-toggle sidenote-number" data-n="8b"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence" data-n="8b"> <span class="src"><a href="https://github.com/AI-Hypercomputer/maxtext/blob/main/src/maxtext/m3/README.md" target="_blank" rel="noopener" title="paragraph p6">MaxText, m3 README, Architecture rules</a></span></span>.
 torchtitan prefers <span class="claim"
-src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-models-readme-md-a2df3aaf#p5">not
-to share modules among models, except for the most common and
-complicated
+src="url_github-com-pytorch-torchtitan-blob-main-torchtitan-models-readme-md-a2df3aaf#p5">separate
+modules for each model, and shares only the most common and complicated
 ones</span><sup class="sn-ref"><a href="#note-19" title="torchtitan, model guide, Adding the model">15</a></sup>.</p>
 <p><em>Between kinds of hardware.</em> The vLLM proposal of
 <a class="lec self" href="#published-codebases">§2</a> also wants <span
@@ -2210,7 +2209,8 @@ grid</span><label id="note-73" for="sn-113" class="margin-toggle sidenote-number
 in one module and is moving away from it. Its guide explains that <span
 class="claim"
 src="url_github-com-nvidia-megatron--docs-developer-parallel-state-deprecation-md-1c91a775#p2">an
-encoder and a language model can need different groups on the same
+encoder and a language model may each require their own groups, although
+they run on the same
 rank</span><sup class="sn-ref"><a href="#note-13" title="Megatron-LM, Deprecating parallel_state, Why it matters">12a</a></sup>,
 and that <span class="claim"
 src="url_github-com-nvidia-megatron--docs-developer-parallel-state-deprecation-md-1c91a775#p3">the
@@ -3678,7 +3678,7 @@ comments<label id="note-105" for="sn-187" class="margin-toggle sidenote-number" 
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.14 · 2026-12-26 · 142 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.15 · 2027-01-01 · 142 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

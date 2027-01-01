@@ -556,7 +556,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.23"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.24"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1249,9 +1249,9 @@ recorded number. The Miles team measured both parts in two asynchronous
 runs of one experiment, the numerical part with ordinary programs and
 the lag with identical ones. <span class="claim"
 src="url_lmsys-org-blog-2026-11-23-miles-true-on-policy-86918372#p11">The
-numerical part was 0.006 to 0.0095 for each token, about a tenth to a
-half of the part due to
-lag</span><label id="note-10" for="sn-14" class="margin-toggle sidenote-number" data-n="8a"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence" data-n="8a"> <span class="src"><a href="https://www.lmsys.org/blog/2026-11-23-miles-true-on-policy" target="_blank" rel="noopener" title="paragraph p11">Miles 2026, true on-policy RL, Staleness: separating weight lag from kernel mismatch</a></span></span>.</p>
+numerical part was 0.006 to 0.0095 for each token, and the part due to
+lag was about two to ten times as
+large</span><label id="note-10" for="sn-14" class="margin-toggle sidenote-number" data-n="8a"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence" data-n="8a"> <span class="src"><a href="https://www.lmsys.org/blog/2026-11-23-miles-true-on-policy" target="_blank" rel="noopener" title="paragraph p11">Miles 2026, true on-policy RL, Staleness: separating weight lag from kernel mismatch</a></span></span>.</p>
 <h3 id="kernels-batches-and-layouts">Kernels, batches, and layouts</h3>
 <p>A <span class="term"
 data-def="A program that runs on the accelerator (GPU or TPU) to carry out one operator or a fused group of operators."
@@ -1275,8 +1275,9 @@ difference</span><label id="note-11" for="sn-15" class="margin-toggle sidenote-n
 with the same configuration also differed by 95 to
 97%</span><sup class="sn-ref"><a href="#note-11" title="Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short">3d</a></sup>.
 The authors then altered one input number of one token by a single
-rounding step. <span class="claim" src="2611.37869v1#S3.SS4.p4">On the
-tokens after it, the two replays differed by 69 to 91% of the full
+rounding step. <span class="claim" src="2611.37869v1#S3.SS4.p4">In the
+following tokens, the replays with and without this step differed by 69
+to 91% of the full
 difference</span><sup class="sn-ref"><a href="#note-11" title="Zhu et al. 2026b, Section 3.4 Why Algorithmic Mitigations Fall Short">3e</a></sup>.</p>
 <p>In this model the final size of the difference therefore depended
 little on which source of rounding remained. The authors explain that a
@@ -3665,7 +3666,7 @@ optimisation<label id="note-80" for="sn-136" class="margin-toggle sidenote-numbe
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.23 · 2027-01-01 · 127 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.24 · 2027-01-01 · 127 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

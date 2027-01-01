@@ -1,6 +1,6 @@
 # Cost and energy of a deployment
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-6-deployment-accounting/ · Version 0.23 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-6-deployment-accounting/ · Version 0.24 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [AI FinOps Overview: Managing AI Cost and Usage, t5], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -445,7 +445,7 @@ Duties to record and to report in the AI Act, selected from the consolidated tex
 
 **Providers of general-purpose models** have to keep technical documentation of the model up to date [AI Act, consolidated text of 27 July 2026, ¶1017] and give it to the authorities on request. It contains the training compute [AI Act, consolidated text of 27 July 2026, ¶2277] and the known or estimated energy consumption [AI Act, consolidated text of 27 July 2026, ¶2278]. If the energy is not known, it may be based on the compute [AI Act, consolidated text of 27 July 2026, ¶2279]. A second set of documents goes to companies that build on the model [AI Act, consolidated text of 27 July 2026, ¶1019], and a summary of the training content [AI Act, consolidated text of 27 July 2026, ¶1027] is public.
 
-**Providers of models with systemic risk** also have to notify the Commission within two weeks after the threshold is met, or after it becomes known that it will be met [AI Act, consolidated text of 27 July 2026, ¶1005], and to record serious incidents and report them without undue delay [AI Act, consolidated text of 27 July 2026, ¶1059].
+**Providers of models with systemic risk** also have to notify the Commission within two weeks of reaching the threshold, or of learning that they will reach it [AI Act, consolidated text of 27 July 2026, ¶1005], and to record serious incidents and report them without undue delay [AI Act, consolidated text of 27 July 2026, ¶1059].
 
 **High-risk systems** are those that the Act classifies as such by Article 6 with its Annexes I and III, for example for recruitment [AI Act, consolidated text of 27 July 2026, ¶2090]. Their providers have to report a serious incident as soon as a causal link to the system, or its reasonable likelihood, is established, and at the latest 15 days after they or, where applicable, the deployer become aware of it [AI Act, consolidated text of 27 July 2026, ¶1432]. This outer limit falls to two days [AI Act, consolidated text of 27 July 2026, ¶1434] for a widespread infringement or a serious and irreversible disruption of critical infrastructure, and to ten days for a death, where a suspected link suffices [AI Act, consolidated text of 27 July 2026, ¶1435]. Their deployers have to keep the automatic logs that are under their control for a period that suits the purpose of the system, and at least six months, unless Union or national law, in particular on personal data, provides otherwise [AI Act, consolidated text of 27 July 2026, ¶701].
 

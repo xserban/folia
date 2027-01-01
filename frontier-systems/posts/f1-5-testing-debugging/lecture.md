@@ -1,6 +1,6 @@
 # Testing and debugging machine-learning systems code
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-5-testing-debugging/ · Version 0.15 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-5-testing-debugging/ · Version 0.16 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [CaMFuzz paper, Section 3.1 Symptoms of DTBs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -374,7 +374,7 @@ In 16 bits the outcome depends strongly on chance. The value of 2.1 in our figur
 
 A reference for a model that fits no single device
 
-When a model is too large for one device, another reference has to be found. A complete result from a single device cannot be obtained [TrainVerify paper (SOSP 2025), Section 2.3 The Need for Rigorous Parallelization] for the largest models. Besides the smaller model and the second split of the open text, a part of the real model can be used. Plumbline takes the first layers of the released model, chosen so that every type of layer occurs [Wen et al. 2026a, Section 3.2 Modular Checks and Diagnosis Tools, ‘3.2.2 Architecture Correctness’], and compares them with the model’s own released implementation, run in 32 bits on a CPU [Wen et al. 2026a, Section 3.2 Modular Checks and Diagnosis Tools, ‘3.2.2 Architecture Correctness’].
+When a model is too large for one device, another reference has to be found. A complete result from a single device cannot be obtained [TrainVerify paper (SOSP 2025), Section 2.3 The Need for Rigorous Parallelization] for the largest models. Besides the smaller model and the second split of the open text, a part of the real model can be used. Plumbline takes only the beginning of the released model, with enough layers that every type occurs [Wen et al. 2026a, Section 3.2 Modular Checks and Diagnosis Tools, ‘3.2.2 Architecture Correctness’], and compares them with the model’s own released implementation, run in 32 bits on a CPU [Wen et al. 2026a, Section 3.2 Modular Checks and Diagnosis Tools, ‘3.2.2 Architecture Correctness’].
 
 If several splits have to be checked, each should be compared with the same reference and not with the previous one, since small acceptable differences can accumulate along a series of comparisons [torchtitan debugging guide, Convergence comparison].
 
