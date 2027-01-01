@@ -1,6 +1,6 @@
 # Flow and transport of blood
 
-Source: https://xserban.github.io/folia/background/posts/m5-blood-flow-transport/ · Version 0.12 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m5-blood-flow-transport/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Nader et al. 2019, Blood is Not a Simple Fluid], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -201,7 +201,7 @@ A real artery is elastic. It stores blood while the pressure rises, so the flow 
 
 Volume of a moving portion, and the link to solid mechanics
 
-This box connects the divergence with the factor $J$ of solid mechanics, for readers who know the deformation of solids (**M6**, section 1). Follow a small portion of blood from its place $\mathbf X$ at the start to its place $\mathbf x$ now. The matrix of the derivatives $\partial\mathbf x/\partial\mathbf X$ has a determinant $J$, the present volume divided by the volume at the start. For a short time $dt$, the portion is mapped by $\mathbf x + \mathbf u\,dt$, whose matrix is $I + \nabla\mathbf u\,dt$. Its determinant is $1 + (\nabla\cdot\mathbf u)\,dt$, apart from terms with $dt^2$. Therefore
+This box connects the divergence with the factor $J$ of solid mechanics, for readers who know the deformation of solids (M6 §1). Follow a small portion of blood from its place $\mathbf X$ at the start to its place $\mathbf x$ now. The matrix of the derivatives $\partial\mathbf x/\partial\mathbf X$ has a determinant $J$, the present volume divided by the volume at the start. For a short time $dt$, the portion is mapped by $\mathbf x + \mathbf u\,dt$, whose matrix is $I + \nabla\mathbf u\,dt$. Its determinant is $1 + (\nabla\cdot\mathbf u)\,dt$, apart from terms with $dt^2$. Therefore
 
 $$
 \frac{DJ}{Dt} = J\,\nabla\cdot\mathbf u .
@@ -997,13 +997,13 @@ A network has to resolve the layer as well. Its training points take the place o
 
 Numerical diffusion, and the step in time
 
-**Numerical diffusion.** The simplest stable scheme looks only upstream for its slopes. Its error acts like an additional diffusion with the coefficient $U h/2$, where $h$ is the size of a cell (**M2**, section 3). With cells of 0.1 mm and the mean speed of our artery, the artificial diffusion is 60,000 times the real one. The program solves a flow with a Péclet number of about 160 in place of 9.5 million.
+**Numerical diffusion.** The simplest stable scheme looks only upstream for its slopes. Its error acts like an additional diffusion with the coefficient $U h/2$, where $h$ is the size of a cell (M2 §3). With cells of 0.1 mm and the mean speed of our artery, the artificial diffusion is 60,000 times the real one. The program solves a flow with a Péclet number of about 160 in place of 9.5 million.
 
 > **Calculation.** Artificial diffusion of a simple scheme, cells of 0.1 mm: Half of speed × cell: 0.119 × 0.0001 ÷ 2 = 6 × 10⁻⁶ m²/s; Against 10⁻¹⁰ m²/s: 60,000 times as large; Péclet number that the program really solves: 0.119 × 0.008 ÷ (6 × 10⁻⁶) = 160
 
 The ratio of artificial to real diffusion is the cell Péclet number $U h/(2D_c)$. The speed to insert is the one along the direction in which the concentration changes. In a wall layer this is the direction across the layer, and the flow has hardly any speed in it. The estimate above is therefore the worst case, for a sharp front that the flow crosses. At the wall itself, with cells aligned to it, the error comes mainly from a slope that no cell resolves. Schemes of higher order reduce the artificial diffusion, but they produce waves beside steep fronts if the cells are too large.
 
-**Step in time.** In the simplest programs blood must not cross more than one cell in a step, so cells of 0.1 mm on the axis allow steps of at most 0.4 ms. Programs that solve for all cells at once avoid this limit, but each of their steps costs more. **M2**, section 4, derives both limits, for transport and for diffusion.
+**Step in time.** In the simplest programs blood must not cross more than one cell in a step, so cells of 0.1 mm on the axis allow steps of at most 0.4 ms. Programs that solve for all cells at once avoid this limit, but each of their steps costs more. M2 §4 derives both limits, for transport and for diffusion.
 
 > **Calculation.** Longest step in time: 0.1 mm ÷ 0.24 m/s = 0.42 ms
 
@@ -1253,7 +1253,7 @@ Building in has its own costs. In a plane the velocity can be written as the cur
 
 ### The pressure and the openings
 
-If no opening fixes a value, the pressure is known only up to a constant (Section 4). A network trained without a pressure value may return a field that is right in every force and shifted by any number. In a study that inferred the flow around a cylinder from a transported substance, the authors note that their pressure is shifted by a constant, as is natural for such a flow [Raissi et al. 2018, Figure 3]. Such a shift is no error. An error measure that does not remove it reports one, and a relative error of the pressure depends on the chosen zero, as the background module on evaluation shows (M8, section 1).
+If no opening fixes a value, the pressure is known only up to a constant (Section 4). A network trained without a pressure value may return a field that is right in every force and shifted by any number. In a study that inferred the flow around a cylinder from a transported substance, the authors note that their pressure is shifted by a constant, as is natural for such a flow [Raissi et al. 2018, Figure 3]. Such a shift is no error. An error measure that does not remove it reports one, and a relative error of the pressure depends on the chosen zero, as M8 §1 shows.
 
 The conditions at the openings are more than a technical detail. Without them the equations have many solutions. Measured points inside the vessel can replace them, but only in the region that they determine. Arzani and others left inlet and outlet open and gave five measured points in a plane model of a narrowed artery [Arzani et al. 2021, Section 2.3 Blood flow problems, ‘2.3.2 Test case 2: 2D blood flow in a stenosis’]. The network did not recover the flow at the inlet, whereas the flow near the points agreed with the simulation [Arzani et al. 2021, Section 3.2 Test case 2: 2D blood flow in a stenosis]. The test used simulated data without noise, steady flow, and constant viscosity.
 

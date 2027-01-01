@@ -562,9 +562,8 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .figure[data-widget="scan"] .slice, .figure[data-widget="scan"] .slice canvas, .figure[data-widget="attention"] .slices canvas { width: 100%; min-width: 0; } .att-panels { margin-top: 0.8rem; }
 </style>
 <style>body{margin:0}</style>
-<style>/* numbers written by js/notenums.js from the notes shown at the current depth; module.css's counter rules are the fallback without script */
+<style id="notenums">/* the number of the cited paper, written into the page by papernumbers.py; module.css's counter rules are the fallback for older pages */
 .sidenote-number[data-n]::after { content: attr(data-n); }
-.sidenote-number.merged[data-n]::after { content: attr(data-n) "a"; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
@@ -856,9 +855,9 @@ contained a small convolution.</p>
 recurrence and ran it more than once. Vision Mamba processes the tokens
 <span class="claim" src="2401.09417v3#S3.SS3.p2">forwards and backwards
 and adds the two
-results</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09417v3#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Zhu et al. 2024, Section 3.3 Vim Block</a></span></span>.
+results</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number" data-n="1a"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence" data-n="1a"> <span class="src"><a href="https://arxiv.org/html/2401.09417v3#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Zhu et al. 2024, Section 3.3 Vim Block</a></span></span>.
 VMamba uses <span class="claim" src="2401.10166v4#S4.SS2.p2">four
-paths</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10166v4#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Liu et al. 2024, Section 4.2 2D-Selective-Scan for Vision Data (SS2D)</a></span></span>,
+paths</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number" data-n="2a"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence" data-n="2a"> <span class="src"><a href="https://arxiv.org/html/2401.10166v4#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">Liu et al. 2024, Section 4.2 2D-Selective-Scan for Vision Data (SS2D)</a></span></span>,
 along the rows and along the columns, each in both directions.</p>
 <p>The two designs repair different things. In the grid with 32 columns,
 the backward scan makes the patch to the right a direct neighbour, with
@@ -914,10 +913,10 @@ scan and with two. VMamba did so with and without a convolution, and
 Vision Mamba tried two forms of the second scan. The versions of Vision
 Mamba were compared <span class="claim" src="2401.09417v3#S4.T4">without
 the class
-token</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhu et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2401.09417v3#S4.T4" target="_blank" rel="noopener" title="Zhu et al. 2024, Table 4">Table 4 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2401.09417v3#S4.T5" target="_blank" rel="noopener" title="Zhu et al. 2024, Table 5">Table 5 (§4)</a></span></span>,
+token</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number" data-n="1b"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence" data-n="1"><span class="src"><span class="cite-name">Zhu et al. 2024</span>, <span class="pl">b</span> <a href="https://arxiv.org/html/2401.09417v3#S4.T4" target="_blank" rel="noopener" title="Zhu et al. 2024, Table 4">Table 4 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2401.09417v3#S4.T5" target="_blank" rel="noopener" title="Zhu et al. 2024, Table 5">Table 5 (§4)</a></span></span>,
 an additional token from which the finished model reads the label. This
 is one reason why their accuracy lies below the <span class="claim"
-src="2401.09417v3#S4.T5">76.1%</span><sup class="sn-ref"><a href="#note-3" title="Zhu et al. 2024, Table 5">3b</a></sup>
+src="2401.09417v3#S4.T5">76.1%</span><sup class="sn-ref"><a href="#note-3" title="Zhu et al. 2024, Table 5">1c</a></sup>
 of the finished model in
 <a class="lec" href="../la-primitives/index.html" title="Linear attention for vision, Lecture 1">Lecture 1</a>
 <a class="lec" href="../la-primitives/index.html#evidence-from-retrieval" title="Linear attention and its update rules, section 10">§10</a>.
@@ -949,36 +948,36 @@ its published equations, from which its implementation departs in part
 <td style="text-align: left;">VMamba, with a depthwise convolution</td>
 <td style="text-align: left;">one direction to two</td>
 <td style="text-align: left;"><span class="claim"
-src="2401.10166v4#A8.T10">82.26</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10166v4#A8.T10" target="_blank" rel="noopener" title="paragraph A8.T10">Liu et al. 2024, Table 10</a></span></span>
+src="2401.10166v4#A8.T10">82.26</span><label id="note-4" for="sn-5" class="margin-toggle sidenote-number" data-n="2b"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence" data-n="2b"> <span class="src"><a href="https://arxiv.org/html/2401.10166v4#A8.T10" target="_blank" rel="noopener" title="paragraph A8.T10">Liu et al. 2024, Table 10</a></span></span>
 to <span class="claim"
-src="2401.10166v4#A8.T10">82.49</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup></td>
+src="2401.10166v4#A8.T10">82.49</span><sup class="sn-ref"><a href="#note-4" title="Liu et al. 2024, Table 10">2b</a></sup></td>
 <td style="text-align: left;">not reported</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">VMamba, without it</td>
 <td style="text-align: left;">one direction to two</td>
 <td style="text-align: left;"><span class="claim"
-src="2401.10166v4#A8.T10">80.88</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>
+src="2401.10166v4#A8.T10">80.88</span><sup class="sn-ref"><a href="#note-4" title="Liu et al. 2024, Table 10">2b</a></sup>
 to <span class="claim"
-src="2401.10166v4#A8.T10">81.80</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup></td>
+src="2401.10166v4#A8.T10">81.80</span><sup class="sn-ref"><a href="#note-4" title="Liu et al. 2024, Table 10">2b</a></sup></td>
 <td style="text-align: left;">not reported</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">ViG, gated linear attention</td>
 <td style="text-align: left;">one direction to two</td>
 <td style="text-align: left;"><span class="claim"
-src="2405.18425v2#S5.T3">73.8</span><label id="note-5" for="sn-9" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.18425v2#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Liao et al. 2024, Table 3</a></span></span>
+src="2405.18425v2#S5.T3">73.8</span><label id="note-5" for="sn-9" class="margin-toggle sidenote-number" data-n="3a"></label><input type="checkbox" id="sn-9" class="margin-toggle"/><span class="sidenote evidence" data-n="3a"> <span class="src"><a href="https://arxiv.org/html/2405.18425v2#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Liao et al. 2024, Table 3</a></span></span>
 to <span class="claim"
-src="2405.18425v2#S5.T3">75.2</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup></td>
+src="2405.18425v2#S5.T3">75.2</span><sup class="sn-ref"><a href="#note-5" title="Liao et al. 2024, Table 3">3a</a></sup></td>
 <td style="text-align: left;">not reported</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Vision-TTT, delta rule</td>
 <td style="text-align: left;">one direction to two</td>
 <td style="text-align: left;"><span class="claim"
-src="2603.00518v2#S5.T3">75.6</span><label id="note-6" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.00518v2#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Kong et al. 2026, Table 3</a></span></span>
+src="2603.00518v2#S5.T3">75.6</span><label id="note-6" for="sn-11" class="margin-toggle sidenote-number" data-n="4a"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence" data-n="4a"> <span class="src"><a href="https://arxiv.org/html/2603.00518v2#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">Kong et al. 2026, Table 3</a></span></span>
 to <span class="claim"
-src="2603.00518v2#S5.T3">77.5</span><sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6</a></sup></td>
+src="2603.00518v2#S5.T3">77.5</span><sup class="sn-ref"><a href="#note-6" title="Kong et al. 2026, Table 3">4a</a></sup></td>
 <td style="text-align: left;">mIoU 42.6 to 44.1, box AP 41.6 to
 42.7</td>
 </tr>
@@ -986,9 +985,9 @@ src="2603.00518v2#S5.T3">77.5</span><sup class="sn-ref"><a href="#note-6" title=
 <td style="text-align: left;">Vision Mamba</td>
 <td style="text-align: left;">a backward scan</td>
 <td style="text-align: left;"><span class="claim"
-src="2401.09417v3#S4.T4">73.2</span><sup class="sn-ref"><a href="#note-3" title="Zhu et al. 2024, Table 4">3a</a></sup>
+src="2401.09417v3#S4.T4">73.2</span><sup class="sn-ref"><a href="#note-3" title="Zhu et al. 2024, Table 4">1b</a></sup>
 to <span class="claim"
-src="2401.09417v3#S4.T4">72.8</span><sup class="sn-ref"><a href="#note-3" title="Zhu et al. 2024, Table 4">3a</a></sup></td>
+src="2401.09417v3#S4.T4">72.8</span><sup class="sn-ref"><a href="#note-3" title="Zhu et al. 2024, Table 4">1b</a></sup></td>
 <td style="text-align: left;">mIoU 32.3 to 33.2</td>
 </tr>
 <tr class="even">
@@ -996,7 +995,7 @@ src="2401.09417v3#S4.T4">72.8</span><sup class="sn-ref"><a href="#note-3" title=
 <td style="text-align: left;">a backward scan with its own
 convolution</td>
 <td style="text-align: left;">73.2 to <span class="claim"
-src="2401.09417v3#S4.T4">73.9</span><sup class="sn-ref"><a href="#note-3" title="Zhu et al. 2024, Table 4">3a</a></sup></td>
+src="2401.09417v3#S4.T4">73.9</span><sup class="sn-ref"><a href="#note-3" title="Zhu et al. 2024, Table 4">1b</a></sup></td>
 <td style="text-align: left;">mIoU 32.3 to 35.9</td>
 </tr>
 </tbody>
@@ -1039,16 +1038,16 @@ operations.</p>
 its speed, which its authors explain by <span class="claim"
 src="2401.10166v4#A8.SS1.p1">writing these scans in the same language
 for GPU code,
-Triton</span><label id="note-7" for="sn-16" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10166v4#A8.SS1.p1" target="_blank" rel="noopener" title="paragraph A8.SS1.p1">Liu et al. 2024, H.1 Influence of the Scanning Pattern</a></span></span>.
+Triton</span><label id="note-7" for="sn-16" class="margin-toggle sidenote-number" data-n="2c"></label><input type="checkbox" id="sn-16" class="margin-toggle"/><span class="sidenote evidence" data-n="2c"> <span class="src"><a href="https://arxiv.org/html/2401.10166v4#A8.SS1.p1" target="_blank" rel="noopener" title="paragraph A8.SS1.p1">Liu et al. 2024, H.1 Influence of the Scanning Pattern</a></span></span>.
 ViG lost about a third of its throughput, the number of images processed
 per second.<span class="calc">Throughput of ViG with a second direction
 | 4,564 ÷ 6,634 = 0.69, which is 31% lower</span> A later
 implementation, which computes both directions together, raised the
 finished ViG again <span class="claim" src="2405.18425v2#S5.T3">from
 3,812 to 4,645 images per
-second</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>.
+second</span><sup class="sn-ref"><a href="#note-5" title="Liao et al. 2024, Table 3">3a</a></sup>.
 Vision-TTT reports a loss of <span class="claim"
-src="2603.00518v2#S5.SS4.p2">38.2%</span><label id="note-8" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.00518v2#S5.SS4.p2" target="_blank" rel="noopener" title="paragraph S5.SS4.p2">Kong et al. 2026, Section 5.4 Ablation Study</a></span></span>.</p>
+src="2603.00518v2#S5.SS4.p2">38.2%</span><label id="note-8" for="sn-18" class="margin-toggle sidenote-number" data-n="4b"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence" data-n="4b"> <span class="src"><a href="https://arxiv.org/html/2603.00518v2#S5.SS4.p2" target="_blank" rel="noopener" title="paragraph S5.SS4.p2">Kong et al. 2026, Section 5.4 Ablation Study</a></span></span>.</p>
 <div class="take">
 <p>Before comparing the gain from a further scan, check whether the
 model contains a convolution, and what the scan costs in measured
@@ -1075,15 +1074,15 @@ opposite corners.</p>
 </div>
 <p>Several scans approximate a two-dimensional neighbourhood with
 one-dimensional paths. Mamba2D changes the recurrence
-instead<label id="note-9" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2412.16146" target="_blank" rel="noopener" data-title="Mamba2D">Mamba2D</a></span></span>.
+instead<label id="note-9" for="sn-19" class="margin-toggle sidenote-number" data-n="5"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote cite-note" data-n="5a"><span class="src"><span class="cite-name">Mamba2D</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.16146v4#S3.SS3.p2" target="_blank" rel="noopener" title="Mamba2D, Section 3.3 CUDA 2D Wavefront Scan">§3.3, ¶2</a></span></span>.
 Each patch of the grid has its own state, and this state is computed
 <span class="claim" src="2412.16146v4#S3.SS3.p2">from the states above
 and to the
-left</span><label id="note-10" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS3.p2" target="_blank" rel="noopener" title="paragraph S3.SS3.p2">Mamba2D, Section 3.3 CUDA 2D Wavefront Scan</a></span></span>.</p>
+left</span><sup class="sn-ref"><a href="#note-9" title="Mamba2D, Section 3.3 CUDA 2D Wavefront Scan">5a</a></sup>.</p>
 <h3 id="two-neighbours-one-step">Two neighbours, one step</h3>
 <p>The two incoming states are combined <span class="claim"
 src="2412.16146v4#S3.SS2.p4">with a fixed factor of one
-half</span><label id="note-11" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Mamba2D, Section 3.2 Methodology</a></span></span>.
+half</span><label id="note-10" for="sn-21" class="margin-toggle sidenote-number" data-n="5b"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence" data-n="5b"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p4" target="_blank" rel="noopener" title="paragraph S3.SS2.p4">Mamba2D, Section 3.2 Methodology</a></span></span>.
 With a decay of 0.9, the left and the upper neighbour both arrive with a
 weight of 0.45. For the grid with 32 columns this compares with 0.9 and
 0.034 in a raster scan. The preference for the left neighbour over the
@@ -1109,12 +1108,12 @@ the state before the patch writes, and the second adds the patch:</p>
 <p>This is a simplified form. In the paper the decays are computed from
 the input, <span class="claim" src="2412.16146v4#S3.SS2.p1">separately
 for the two
-axes</span><label id="note-12" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Mamba2D, Section 3.2 Methodology</a></span></span>.</p>
+axes</span><label id="note-11" for="sn-22" class="margin-toggle sidenote-number" data-n="5c"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence" data-n="5c"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.p1">Mamba2D, Section 3.2 Methodology</a></span></span>.</p>
 <p>A recurrence with two predecessors looks slower than a scan, but it
 allows more parallel work. All patches on one diagonal, from the lower
 left to the upper right, depend only on the diagonal before it and <span
 class="claim" src="2412.16146v4#S3.SS3.p2">can be computed at the same
-time</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.
+time</span><sup class="sn-ref"><a href="#note-9" title="Mamba2D, Section 3.3 CUDA 2D Wavefront Scan">5a</a></sup>.
 The computation passes over the image like a wave from one corner. A
 grid with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
@@ -1132,12 +1131,12 @@ once.</p>
 operator was <span class="claim" src="2412.16146v4#S4.SS2.p1">about 50
 times faster than softmax attention computed with FlashAttention, and
 2.5 times faster than the four scans of
-VMamba</span><label id="note-13" for="sn-24" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mamba2D</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.16146v4#S4.SS2.p1" target="_blank" rel="noopener" title="Mamba2D, Section 4.2 Computational Efficiency and Scalability">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.16146v4#S6.p2" target="_blank" rel="noopener" title="Mamba2D, Section 6 Conclusion">§6, ¶2</a></span></span>.
+VMamba</span><label id="note-12" for="sn-24" class="margin-toggle sidenote-number" data-n="5d"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence" data-n="5"><span class="src"><span class="cite-name">Mamba2D</span>, <span class="pl">d</span> <a href="https://arxiv.org/html/2412.16146v4#S4.SS2.p1" target="_blank" rel="noopener" title="Mamba2D, Section 4.2 Computational Efficiency and Scalability">§4.2, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2412.16146v4#S6.p2" target="_blank" rel="noopener" title="Mamba2D, Section 6 Conclusion">§6, ¶2</a></span></span>.
 This grid has about a million tokens, sixteen times as many as our large
 image. For small grids they report <span class="claim"
 src="2412.16146v4#S6.p2">a higher fixed cost than that of
 one-dimensional
-scans</span><sup class="sn-ref"><a href="#note-13" title="Mamba2D, Section 6 Conclusion">13b</a></sup>.</p>
+scans</span><sup class="sn-ref"><a href="#note-12" title="Mamba2D, Section 6 Conclusion">5e</a></sup>.</p>
 <div class="take">
 <p>To judge the speed of a recurrence, count the steps that have to
 follow one another, and not only the operations. On the grid there are
@@ -1150,7 +1149,7 @@ above it and to its left. The patches below and to the right are as
 invisible as in a single raster scan. Mamba2D therefore lets <span
 class="claim" src="2412.16146v4#S3.SS2.p6">consecutive blocks start from
 opposite
-corners</span><label id="note-14" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p6" target="_blank" rel="noopener" title="paragraph S3.SS2.p6">Mamba2D, Section 3.2 Methodology</a></span></span>.
+corners</span><label id="note-13" for="sn-26" class="margin-toggle sidenote-number" data-n="5f"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence" data-n="5f"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p6" target="_blank" rel="noopener" title="paragraph S3.SS2.p6">Mamba2D, Section 3.2 Methodology</a></span></span>.
 No block does more work, and after two blocks information has travelled
 both ways. The patches to the upper right and to the lower left lie in
 neither rectangle, so they are reached only through a patch in
@@ -1158,34 +1157,34 @@ between.</p>
 <p>The authors compared this with a single corner. With one corner only,
 accuracy on ImageNet was <span class="claim"
 src="2412.16146v4#S5.T8">79.8%, against 79.6% with alternating
-corners</span><label id="note-15" for="sn-27" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Mamba2D</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.16146v4#S5.T8" target="_blank" rel="noopener" title="Mamba2D, Table 8">Table 8 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.16146v4#S5.SS1.p2" target="_blank" rel="noopener" title="Mamba2D, Section 5.1 Stage-wise Token Mixer Selection">§5.1, ¶2</a></span></span>.
+corners</span><label id="note-14" for="sn-27" class="margin-toggle sidenote-number" data-n="5g"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence" data-n="5"><span class="src"><span class="cite-name">Mamba2D</span>, <span class="pl">g</span> <a href="https://arxiv.org/html/2412.16146v4#S5.T8" target="_blank" rel="noopener" title="Mamba2D, Table 8">Table 8 (§5)</a>; <span class="pl">h</span> <a href="https://arxiv.org/html/2412.16146v4#S5.SS1.p2" target="_blank" rel="noopener" title="Mamba2D, Section 5.1 Stage-wise Token Mixer Selection">§5.1, ¶2</a></span></span>.
 Detection, however, was one point of box AP worse, 41.8 against 42.8.
 Segmentation differed by only 0.2 points of mIoU. A model tested on
 classification alone would have looked complete. All these versions keep
 softmax attention <span class="claim" src="2412.16146v4#S5.SS1.p2">in
 the last two
-stages</span><sup class="sn-ref"><a href="#note-15" title="Mamba2D, Section 5.1 Stage-wise Token Mixer Selection">15b</a></sup>
+stages</span><sup class="sn-ref"><a href="#note-14" title="Mamba2D, Section 5.1 Stage-wise Token Mixer Selection">5h</a></sup>
 (<a class="lec self" href="#hybrid-models">§8</a>). It sees all tokens
 and may hide part of the effect.</p>
 <p>Two directions within every block brought no clear further gain and
 <span class="claim" src="2412.16146v4#S5.T8">reduced the throughput to
 0.65 of the
-baseline</span><sup class="sn-ref"><a href="#note-15" title="Mamba2D, Table 8">15a</a></sup>.
+baseline</span><sup class="sn-ref"><a href="#note-14" title="Mamba2D, Table 8">5g</a></sup>.
 Four directions within every block gave the highest scores in
 classification and segmentation, <span class="claim"
 src="2412.16146v4#S5.T8">80.0 and 43.9, at 0.38 of the
-throughput</span><sup class="sn-ref"><a href="#note-15" title="Mamba2D, Table 8">15a</a></sup>.</p>
+throughput</span><sup class="sn-ref"><a href="#note-14" title="Mamba2D, Table 8">5g</a></sup>.</p>
 <p>Vision Mamba tested the alternation with its one-dimensional scan,
 and the result was mixed. When the layers alternated between forwards
 and backwards, classification fell <span class="claim"
 src="2401.09417v3#S4.T4">from 73.2% to 70.9%, whereas segmentation rose
 from 32.3 to
-33.6</span><sup class="sn-ref"><a href="#note-3" title="Zhu et al. 2024, Table 4">3a</a></sup>.<span
+33.6</span><sup class="sn-ref"><a href="#note-3" title="Zhu et al. 2024, Table 4">1b</a></sup>.<span
 class="calc">Vision Mamba with alternating layers, against one direction
 | Classification: 70.9 − 73.2 = −2.3 | Segmentation: 33.6 − 32.3 =
 1.3</span> These values come from the paper’s table, whereas its text
 speaks of <span class="claim" src="2401.09417v3#S4.SS4.p2">7
-points</span><label id="note-16" for="sn-32" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09417v3#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Zhu et al. 2024, Section 4.4 Ablation Study</a></span></span>
+points</span><label id="note-15" for="sn-32" class="margin-toggle sidenote-number" data-n="1d"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence" data-n="1d"> <span class="src"><a href="https://arxiv.org/html/2401.09417v3#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Zhu et al. 2024, Section 4.4 Ablation Study</a></span></span>
 in classification, which no two rows of the table give.</p>
 <div class="take">
 <p>Alternating the direction from block to block needs no additional
@@ -1197,7 +1196,7 @@ task, because one of them alone may not show the effect.</p>
 <p>The authors write that the influence between two points is <span
 class="claim" src="2412.16146v4#S3.SS2.p5">determined solely by their
 Manhattan
-distance</span><label id="note-17" for="sn-33" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS2.p5">Mamba2D, Section 3.2 Methodology</a></span></span>,
+distance</span><label id="note-16" for="sn-33" class="margin-toggle sidenote-number" data-n="5i"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence" data-n="5i"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S3.SS2.p5" target="_blank" rel="noopener" title="paragraph S3.SS2.p5">Mamba2D, Section 3.2 Methodology</a></span></span>,
 the number of row and column steps between them. With constant decays,
 unrolling the recurrence gives a slightly different result. Information
 can take every path that goes only down and to the right, and the number
@@ -1293,7 +1292,7 @@ place of decay</h3>
 data-def="A Vision Transformer that computes attention inside local windows that shift between layers, and merges patches between stages (Liu et al. 2021)."
 tabindex="0">Swin</span> model whose softmax attention had been replaced
 with plain linear
-attention<label id="note-18" for="sn-34" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.16605" target="_blank" rel="noopener" data-title="Demystify Mamba in Vision">Han et al. 2024</a>, <em>Demystify Mamba in Vision</em></span></span>.
+attention<label id="note-17" for="sn-34" class="margin-toggle sidenote-number" data-n="6"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote cite-note" data-n="6"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.16605" target="_blank" rel="noopener" data-title="Demystify Mamba in Vision">Han et al. 2024</a>, <em>Demystify Mamba in Vision</em></span></span>.
 The authors added the parts of Mamba one at a time. One of these is the
 <em>forget gate</em>, their name for the decay together with the scan it
 requires. They then tried <span class="term"
@@ -1319,39 +1318,39 @@ convolutions, so they also bring in the direct neighbours.</p>
 <tr class="odd">
 <td style="text-align: left;">Linear attention, all tokens at once</td>
 <td style="text-align: right;"><span class="claim"
-src="2405.16605v2#S5.T2">77.6</span><label id="note-19" for="sn-35" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">Han et al. 2024, Table 2</a></span></span></td>
+src="2405.16605v2#S5.T2">77.6</span><label id="note-18" for="sn-35" class="margin-toggle sidenote-number" data-n="6a"></label><input type="checkbox" id="sn-35" class="margin-toggle"/><span class="sidenote evidence" data-n="6a"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">Han et al. 2024, Table 2</a></span></span></td>
 <td style="text-align: right;">1,152</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">with decay, in a scan</td>
 <td style="text-align: right;"><span class="claim"
-src="2405.16605v2#S5.T2">78.4</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup></td>
+src="2405.16605v2#S5.T2">78.4</span><sup class="sn-ref"><a href="#note-18" title="Han et al. 2024, Table 2">6a</a></sup></td>
 <td style="text-align: right;">743</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">with an absolute position encoding
 (APE)</td>
 <td style="text-align: right;"><span class="claim"
-src="2405.16605v2#S5.T2">80.0</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup></td>
+src="2405.16605v2#S5.T2">80.0</span><sup class="sn-ref"><a href="#note-18" title="Han et al. 2024, Table 2">6a</a></sup></td>
 <td style="text-align: right;">1,132</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">with a rotary position encoding
 (RoPE)</td>
 <td style="text-align: right;"><span class="claim"
-src="2405.16605v2#S5.T2">80.0</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup></td>
+src="2405.16605v2#S5.T2">80.0</span><sup class="sn-ref"><a href="#note-18" title="Han et al. 2024, Table 2">6a</a></sup></td>
 <td style="text-align: right;">1,113</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">with LePE</td>
 <td style="text-align: right;"><span class="claim"
-src="2405.16605v2#S5.T2">81.6</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup></td>
+src="2405.16605v2#S5.T2">81.6</span><sup class="sn-ref"><a href="#note-18" title="Han et al. 2024, Table 2">6a</a></sup></td>
 <td style="text-align: right;">1,074</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">with CPE</td>
 <td style="text-align: right;"><span class="claim"
-src="2405.16605v2#S5.T2">81.7</span><sup class="sn-ref"><a href="#note-19" title="Same paper as note 19">19</a></sup></td>
+src="2405.16605v2#S5.T2">81.7</span><sup class="sn-ref"><a href="#note-18" title="Han et al. 2024, Table 2">6a</a></sup></td>
 <td style="text-align: right;">1,099</td>
 </tr>
 </tbody>
@@ -1362,16 +1361,16 @@ gate | 743 ÷ 1,152 = 0.645, which is 36% lower</span> The encodings
 helped more and were almost free. The learned decays give a hint as to
 why. In the first layers they were about 0.2, so <span class="claim"
 src="2405.16605v2#S5.SS2.p4">a token took in little beyond its two
-predecessors</span><label id="note-20" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p4" target="_blank" rel="noopener" title="paragraph S5.SS2.p4">Han et al. 2024, Section 5.2 Empirical Analysis of the Differences</a></span></span>.
+predecessors</span><label id="note-19" for="sn-41" class="margin-toggle sidenote-number" data-n="6b"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence" data-n="6b"> <span class="src"><a href="https://arxiv.org/html/2405.16605v2#S5.SS2.p4" target="_blank" rel="noopener" title="paragraph S5.SS2.p4">Han et al. 2024, Section 5.2 Empirical Analysis of the Differences</a></span></span>.
 In these layers the scan served as a very local filter, and a
 convolution can do the same in both dimensions of the image. In the
 deeper layers the decays were <span class="claim"
 src="2405.16605v2#S5.SS2.p4">about 0.6 to
-0.8</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>,
+0.8</span><sup class="sn-ref"><a href="#note-19" title="Han et al. 2024, Section 5.2 Empirical Analysis of the Differences">6b</a></sup>,
 which the authors read as a wide view.</p>
 <p>The authors explain the gain by <span class="claim"
 src="2405.16605v2#S5.SS2.p4">the wider view of each
-token</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>,
+token</span><sup class="sn-ref"><a href="#note-19" title="Han et al. 2024, Section 5.2 Empirical Analysis of the Differences">6b</a></sup>,
 since without the gate no patch is limited to its predecessors. The
 experiment does not separate this from the local filter. The first two
 rows differ in decay and in order together, and the best encodings add a
@@ -1388,16 +1387,16 @@ and without an order</h3>
 called a state-space layer, which is a linear memory with one decay for
 the whole state (see
 <a class="lec" href="../la-primitives/index.html" title="Linear attention for vision, Lecture 1">Lecture 1</a>
-<a class="lec" href="../la-primitives/index.html#decay" title="Linear attention and its update rules, section 7">§7</a>)<label id="note-21" for="sn-44" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.18559" target="_blank" rel="noopener" data-title="VSSD: Vision Mamba with Non-Causal State Space Duality" data-authors="Yuheng Shi, Minjing Dong, Mingjia Li, Chang Xu">Shi et al. 2024</a>, <em>VSSD: Vision Mamba with Non-Causal State Space Duality</em></span></span>.
+<a class="lec" href="../la-primitives/index.html#decay" title="Linear attention and its update rules, section 7">§7</a>)<label id="note-20" for="sn-44" class="margin-toggle sidenote-number" data-n="7"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote cite-note" data-n="7"><span class="src"><span class="cite-name">Shi et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.18559v2#S3.SS2.p3" target="_blank" rel="noopener" title="Shi et al. 2024, Section 3.2 Non-Causal State Space Duality">§3.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.18559v2#S3.SS2.p6" target="_blank" rel="noopener" title="Shi et al. 2024, Section 3.2 Non-Causal State Space Duality">§3.2, ¶6</a></span></span>.
 The decay between tokens is replaced with a weight for each token,
 computed from that token alone. A token’s contribution then no longer
 depends on how long ago it was read. The forward and the backward sum
 can be merged, and <span class="claim" src="2407.18559v2#S3.SS2.p3">all
 tokens share one
-state</span><label id="note-22" for="sn-45" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-45" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shi et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.18559v2#S3.SS2.p3" target="_blank" rel="noopener" title="Shi et al. 2024, Section 3.2 Non-Causal State Space Duality">§3.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.18559v2#S3.SS2.p6" target="_blank" rel="noopener" title="Shi et al. 2024, Section 3.2 Non-Causal State Space Duality">§3.2, ¶6</a></span></span>.
+state</span><sup class="sn-ref"><a href="#note-20" title="Shi et al. 2024, Section 3.2 Non-Causal State Space Duality">7a</a></sup>.
 The authors note that the result <span class="claim"
 src="2407.18559v2#S3.SS2.p6">is a form of linear
-attention</span><sup class="sn-ref"><a href="#note-22" title="Shi et al. 2024, Section 3.2 Non-Causal State Space Duality">22b</a></sup>.
+attention</span><sup class="sn-ref"><a href="#note-20" title="Shi et al. 2024, Section 3.2 Non-Causal State Space Duality">7b</a></sup>.
 What remains of the decay is this one weight for each token. It decides
 how strongly a patch enters the state, whatever the distance to the
 patch that reads.</p>
@@ -1421,21 +1420,21 @@ patch that reads.</p>
 <tr class="odd">
 <td style="text-align: left;">One scan</td>
 <td style="text-align: right;"><span class="claim"
-src="2407.18559v2#S4.T5">81.0</span><label id="note-23" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.18559v2#S4.T5" target="_blank" rel="noopener" title="paragraph S4.T5">Shi et al. 2024, Table 5</a></span></span></td>
+src="2407.18559v2#S4.T5">81.0</span><label id="note-21" for="sn-47" class="margin-toggle sidenote-number" data-n="7c"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence" data-n="7c"> <span class="src"><a href="https://arxiv.org/html/2407.18559v2#S4.T5" target="_blank" rel="noopener" title="paragraph S4.T5">Shi et al. 2024, Table 5</a></span></span></td>
 <td style="text-align: right;">1,818</td>
 <td style="text-align: right;">523</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Two scans, half of the channels each</td>
 <td style="text-align: right;"><span class="claim"
-src="2407.18559v2#S4.T5">81.4</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup></td>
+src="2407.18559v2#S4.T5">81.4</span><sup class="sn-ref"><a href="#note-21" title="Shi et al. 2024, Table 5">7c</a></sup></td>
 <td style="text-align: right;">1,741</td>
 <td style="text-align: right;">399</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">No order</td>
 <td style="text-align: right;"><span class="claim"
-src="2407.18559v2#S4.T5">81.6</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup></td>
+src="2407.18559v2#S4.T5">81.6</span><sup class="sn-ref"><a href="#note-21" title="Shi et al. 2024, Table 5">7c</a></sup></td>
 <td style="text-align: right;">1,843</td>
 <td style="text-align: right;">606</td>
 </tr>
@@ -1449,7 +1448,7 @@ only about order, because without a scan the decay became a weight that
 no longer depends on distance. Dense tasks were not part of this
 comparison, and for them the authors describe the advantage of their
 final model over other state-space models as <span class="claim"
-src="2407.18559v2#S5.p1">marginal</span><label id="note-24" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.18559v2#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Shi et al. 2024, Section 5 Limitations</a></span></span>.</p>
+src="2407.18559v2#S5.p1">marginal</span><label id="note-22" for="sn-50" class="margin-toggle sidenote-number" data-n="7d"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence" data-n="7d"> <span class="src"><a href="https://arxiv.org/html/2407.18559v2#S5.p1" target="_blank" rel="noopener" title="paragraph S5.p1">Shi et al. 2024, Section 5 Limitations</a></span></span>.</p>
 <p>The finished MILA models have no scan either. On dense tasks they
 were ahead of VMamba in the largest size and, in detection, level with
 it in the smallest, but whole models differ in more than the order.</p>
@@ -1459,13 +1458,13 @@ Dense tasks: the finished MILA models against VMamba
 </summary>
 <p>In the largest size, the MILA models were ahead of VMamba, with a box
 AP of <span class="claim" src="2405.16605v2#S5.T4">50.5 against
-49.2</span><label id="note-25" for="sn-51" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Han et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.16605v2#S5.T4" target="_blank" rel="noopener" title="Han et al. 2024, Table 4">Table 4 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.16605v2#S5.T5" target="_blank" rel="noopener" title="Han et al. 2024, Table 5">Table 5 (§5)</a></span></span>
+49.2</span><label id="note-23" for="sn-51" class="margin-toggle sidenote-number" data-n="6c"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence" data-n="6"><span class="src"><span class="cite-name">Han et al. 2024</span>, <span class="pl">c</span> <a href="https://arxiv.org/html/2405.16605v2#S5.T4" target="_blank" rel="noopener" title="Han et al. 2024, Table 4">Table 4 (§5)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2405.16605v2#S5.T5" target="_blank" rel="noopener" title="Han et al. 2024, Table 5">Table 5 (§5)</a></span></span>
 after the short training schedule and a mIoU of <span class="claim"
 src="2405.16605v2#S5.T5">51.9 against
-51.0</span><sup class="sn-ref"><a href="#note-25" title="Han et al. 2024, Table 5">25b</a></sup>.
+51.0</span><sup class="sn-ref"><a href="#note-23" title="Han et al. 2024, Table 5">6d</a></sup>.
 In the smallest size, after the longer schedule, they were level in box
 AP, <span class="claim" src="2405.16605v2#S5.T4">48.8 against
-48.9</span><sup class="sn-ref"><a href="#note-25" title="Han et al. 2024, Table 4">25a</a></sup>.
+48.9</span><sup class="sn-ref"><a href="#note-23" title="Han et al. 2024, Table 4">6c</a></sup>.
 These are comparisons of whole models, which differ in more than the
 order.</p>
 <div class="take">
@@ -1503,21 +1502,21 @@ but makes the view complete.</p>
 <p>The one paper read here that compares the two favours the ordered
 steps. The model ViT3 <span class="claim"
 src="2603.00518v2#S5.SS1.p2">makes a single step for the whole
-image</span><label id="note-26" for="sn-54" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kong et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.00518v2#S5.SS1.p2" target="_blank" rel="noopener" title="Kong et al. 2026, Section 5.1 Image Classification">§5.1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.00518v2#S5.T2" target="_blank" rel="noopener" title="Kong et al. 2026, Table 2">Table 2 (§5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.00518v2#S5.T1" target="_blank" rel="noopener" title="Kong et al. 2026, Table 1">Table 1 (§5)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.00518v2#S5.SS2.p2" target="_blank" rel="noopener" title="Kong et al. 2026, Section 5.2 Downstream Tasks">§5.2, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2603.00518v2#S5.SS4.p4" target="_blank" rel="noopener" title="Kong et al. 2026, Section 5.4 Ablation Study">§5.4, ¶4</a></span></span>:
+image</span><label id="note-24" for="sn-54" class="margin-toggle sidenote-number" data-n="4c"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence" data-n="4"><span class="src"><span class="cite-name">Kong et al. 2026</span>, <span class="pl">c</span> <a href="https://arxiv.org/html/2603.00518v2#S5.SS1.p2" target="_blank" rel="noopener" title="Kong et al. 2026, Section 5.1 Image Classification">§5.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.00518v2#S5.T2" target="_blank" rel="noopener" title="Kong et al. 2026, Table 2">Table 2 (§5)</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2603.00518v2#S5.T1" target="_blank" rel="noopener" title="Kong et al. 2026, Table 1">Table 1 (§5)</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2603.00518v2#S5.SS2.p2" target="_blank" rel="noopener" title="Kong et al. 2026, Section 5.2 Downstream Tasks">§5.2, ¶2</a>; <span class="pl">g</span> <a href="https://arxiv.org/html/2603.00518v2#S5.SS4.p4" target="_blank" rel="noopener" title="Kong et al. 2026, Section 5.4 Ablation Study">§5.4, ¶4</a></span></span>:
 all errors are computed from the initial state, so no token corrects
 another and the order has no effect. In the smallest size, the authors
 of Vision-TTT report <span class="claim" src="2603.00518v2#S5.T2">42.9
 against 42.0 in box
-AP</span><sup class="sn-ref"><a href="#note-26" title="Kong et al. 2026, Table 2">26b</a></sup>
+AP</span><sup class="sn-ref"><a href="#note-24" title="Kong et al. 2026, Table 2">4d</a></sup>
 and <span class="claim" src="2603.00518v2#S5.T2">44.3 against 43.6 in
-mIoU</span><sup class="sn-ref"><a href="#note-26" title="Kong et al. 2026, Table 2">26b</a></sup>
+mIoU</span><sup class="sn-ref"><a href="#note-24" title="Kong et al. 2026, Table 2">4d</a></sup>
 in favour of their own model. It was also ahead in the two larger sizes
 and in classification, there by only <span class="claim"
 src="2603.00518v2#S5.T1">0.1 points in the
-largest</span><sup class="sn-ref"><a href="#note-26" title="Kong et al. 2026, Table 1">26c</a></sup>.
+largest</span><sup class="sn-ref"><a href="#note-24" title="Kong et al. 2026, Table 1">4e</a></sup>.
 The authors attribute the difference on dense tasks to <span
 class="claim" src="2603.00518v2#S5.SS2.p2">the number of
-steps</span><sup class="sn-ref"><a href="#note-26" title="Kong et al. 2026, Section 5.2 Downstream Tasks">26d</a></sup>.
+steps</span><sup class="sn-ref"><a href="#note-24" title="Kong et al. 2026, Section 5.2 Downstream Tasks">4f</a></sup>.
 The two models differ in size and in other parts as well, so the
 comparison does not isolate this cause. A second test in the same paper
 is closer to it. The authors varied the size of the groups in which
@@ -1527,7 +1526,7 @@ their own model processes the tokens (see
 from 4 tokens to all 196 in a single group. The accuracy on ImageNet
 <span class="claim" src="2603.00518v2#S5.SS4.p4">fell sharply at first
 and then rose a
-little</span><sup class="sn-ref"><a href="#note-26" title="Kong et al. 2026, Section 5.4 Ablation Study">26e</a></sup>,
+little</span><sup class="sn-ref"><a href="#note-24" title="Kong et al. 2026, Section 5.4 Ablation Study">4g</a></sup>,
 with the lowest value at 64 tokens. Many ordered steps were thus better
 than a single one here as well, but more steps were not better
 throughout. This test covers classification only.</p>
@@ -1580,7 +1579,7 @@ predecessors, and the wave passes through
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>d</mi></msub><mo>+</mo><mi>h</mi><mo>+</mo><mi>w</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n_d + h + w - 2</annotation></semantics></math>
 diagonal layers, 46 for this volume instead of 4,096 steps. The authors
 of Mamba2D <span class="claim" src="2412.16146v4#S6.p2">suggest the
-extension</span><sup class="sn-ref"><a href="#note-13" title="Mamba2D, Section 6 Conclusion">13b</a></sup>
+extension</span><sup class="sn-ref"><a href="#note-12" title="Mamba2D, Section 6 Conclusion">5e</a></sup>
 but did not test it.</li>
 <li><strong>No order.</strong> The sum over all tokens does not change.
 The positional encoding has to cover the third axis, for example with a
@@ -1589,14 +1588,14 @@ convolution over cubes.</li>
 <a class="lec self" href="#summaries-for-blocks">§7</a> can belong to
 blocks in space and time. MHLA used such blocks <span class="claim"
 src="2601.07832v2#S4.SS1.p2">for
-video</span><label id="note-27" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">MHLA, 2026, Section 4.1 Overview</a></span></span>
+video</span><label id="note-25" for="sn-61" class="margin-toggle sidenote-number" data-n="8a"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence" data-n="8a"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">MHLA, 2026, Section 4.1 Overview</a></span></span>
 (<a class="lec self" href="#summaries-for-blocks">§7</a>).</li>
 </ul>
 <p>One study with results on volumes was read for this lecture, and it
 concerns medical imaging only. The authors of nnU-Net Revisited, who
 also <span class="claim" src="2404.09556v2#S3.SS1.p1">introduce new
 configurations of
-nnU-Net</span><label id="note-28" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.09556v2#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Isensee et al. 2024, Section 3.1 Compared Methods</a></span></span>,
+nnU-Net</span><label id="note-26" for="sn-62" class="margin-toggle sidenote-number" data-n="9a"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence" data-n="9a"> <span class="src"><a href="https://arxiv.org/html/2404.09556v2#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Isensee et al. 2024, Section 3.1 Compared Methods</a></span></span>,
 compare networks for the segmentation of 3D medical scans on six data
 sets, in a benchmark of their own. One of these networks, U-Mamba,
 contains Mamba layers, which are linear mixers with decay (see
@@ -1605,22 +1604,22 @@ contains Mamba layers, which are linear mixers with decay (see
 For it they added a control: <span class="claim"
 src="2404.09556v2#S3.SS1.p1">the same setting with the Mamba layers
 switched
-off</span><sup class="sn-ref"><a href="#note-28" title="Same paper as note 28">28</a></sup>.</p>
+off</span><sup class="sn-ref"><a href="#note-26" title="Isensee et al. 2024, Section 3.1 Compared Methods">9a</a></sup>.</p>
 <p>The score is the Dice coefficient, the overlap with the reference
 segmentation in per cent. When the Mamba layers stood only at the
 narrowest point of the network, it differed from the control <span
 class="claim" src="2404.09556v2#S4.T1">by at most 0.24
-points</span><label id="note-29" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Isensee et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2404.09556v2#S4.T1" target="_blank" rel="noopener" title="Isensee et al. 2024, Table 1">Table 1 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2404.09556v2#S4.p2" target="_blank" rel="noopener" title="Isensee et al. 2024, Section 4 Results and Discussion">§4, ¶2</a></span></span>.
+points</span><label id="note-27" for="sn-64" class="margin-toggle sidenote-number" data-n="9b"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence" data-n="9"><span class="src"><span class="cite-name">Isensee et al. 2024</span>, <span class="pl">b</span> <a href="https://arxiv.org/html/2404.09556v2#S4.T1" target="_blank" rel="noopener" title="Isensee et al. 2024, Table 1">Table 1 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2404.09556v2#S4.p2" target="_blank" rel="noopener" title="Isensee et al. 2024, Section 4 Results and Discussion">§4, ¶2</a></span></span>.
 With Mamba layers in the encoder, it was <span class="claim"
 src="2404.09556v2#S4.T1">lower on five of the six data sets, by up to
 1.28
-points</span><sup class="sn-ref"><a href="#note-29" title="Isensee et al. 2024, Table 1">29a</a></sup>.<span
+points</span><sup class="sn-ref"><a href="#note-27" title="Isensee et al. 2024, Table 1">9b</a></sup>.<span
 class="calc">Dice score of U-Mamba minus the control, in points | Layers
 at the narrowest point: −0.18, −0.10, −0.17, 0.00, 0.24, 0.09 | Layers
 in the encoder: −1.28, −0.67, −0.30, −0.35, 0.36, −0.66</span> The
 authors conclude that the layers <span class="claim"
 src="2404.09556v2#S4.p2">had no effect on
-performance</span><sup class="sn-ref"><a href="#note-29" title="Isensee et al. 2024, Section 4 Results and Discussion">29b</a></sup>.</p>
+performance</span><sup class="sn-ref"><a href="#note-27" title="Isensee et al. 2024, Section 4 Results and Discussion">9c</a></sup>.</p>
 <p>The scores also vary with the division of the cases into training and
 test data. Our own comparison shows that on several data sets this
 variation is as large as the losses or larger. The scores therefore do
@@ -1632,10 +1631,10 @@ Variation of the scores in nnU-Net Revisited
 <p>The scores are means over the five folds of a cross-validation, in
 which each fifth of the cases is held out once. <span class="claim"
 src="2404.09556v2#S3.SS2.p1">All networks used the same
-folds</span><label id="note-30" for="sn-67" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Isensee et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2404.09556v2#S3.SS2.p1" target="_blank" rel="noopener" title="Isensee et al. 2024, Section 3.2 Utilized Datasets">§3.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2404.09556v2#Pt0.A0.T3" target="_blank" rel="noopener" title="Isensee et al. 2024, Table 3">Table 3</a></span></span>.
+folds</span><label id="note-28" for="sn-67" class="margin-toggle sidenote-number" data-n="9d"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence" data-n="9"><span class="src"><span class="cite-name">Isensee et al. 2024</span>, <span class="pl">d</span> <a href="https://arxiv.org/html/2404.09556v2#S3.SS2.p1" target="_blank" rel="noopener" title="Isensee et al. 2024, Section 3.2 Utilized Datasets">§3.2, ¶1</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2404.09556v2#Pt0.A0.T3" target="_blank" rel="noopener" title="Isensee et al. 2024, Table 3">Table 3</a></span></span>.
 For the control, the scores varied between the folds <span class="claim"
 src="2404.09556v2#Pt0.A0.T3">by a standard deviation of 0.3 to 2.9
-points</span><sup class="sn-ref"><a href="#note-30" title="Isensee et al. 2024, Table 3">30b</a></sup>,
+points</span><sup class="sn-ref"><a href="#note-28" title="Isensee et al. 2024, Table 3">9e</a></sup>,
 depending on the data set. Three of the five losses, among them the
 largest, 1.28 points, are smaller than this spread on their data sets.
 The other two, of about 0.7 points on ACDC and AMOS, are larger. This
@@ -1654,7 +1653,7 @@ is only a rough measure.</p>
 scratch on medical scans. The authors themselves regard <span
 class="claim" src="2404.09556v2#S4.p1">three of the six data sets as
 less
-suitable</span><label id="note-31" for="sn-69" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2404.09556v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Isensee et al. 2024, Section 4 Results and Discussion</a></span></span>
+suitable</span><label id="note-29" for="sn-69" class="margin-toggle sidenote-number" data-n="9f"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence" data-n="9f"> <span class="src"><a href="https://arxiv.org/html/2404.09556v2#S4.p1" target="_blank" rel="noopener" title="paragraph S4.p1">Isensee et al. 2024, Section 4 Results and Discussion</a></span></span>
 for comparing methods. The study does not compare reading orders, and it
 says nothing about other linear mixers or about video.</p>
 <div class="take">
@@ -1739,7 +1738,7 @@ freedom to choose, for each query, which patches to average.</p>
 <p>The authors of MHLA measured the rank in trained models with linear
 attention. It was <span class="claim"
 src="2601.07832v2#S3.SS2.SSS0.Px1.p3">capped by the head
-size</span><label id="note-32" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px1.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p3">MHLA, 2026, Section 3.2 Global Context Collapse, ‘Rank limitation’</a></span></span>,
+size</span><label id="note-30" for="sn-70" class="margin-toggle sidenote-number" data-n="8b"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence" data-n="8b"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px1.p3" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS0.Px1.p3">MHLA, 2026, Section 3.2 Global Context Collapse, ‘Rank limitation’</a></span></span>,
 which is at most about 72 in such models.</p>
 <div class="take">
 <p>A larger head raises the limit on the number of patterns, and more
@@ -1759,11 +1758,11 @@ class="calc">Entropy of two rows with four weights | 0.97, 0.01, 0.01,
 0.01: 0.17 | 0.25, 0.25, 0.25, 0.25: ln 4 = 1.39</span> The authors of
 MHLA averaged the entropy <span class="claim"
 src="2601.07832v2#S3.SS2.SSS0.Px2.p3">over 500 random
-samples</span><label id="note-33" for="sn-71" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MHLA</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px2.p3" target="_blank" rel="noopener" title="MHLA, 2026, Section 3.2 Global Context Collapse, ‘Loss of sparsity’">§3.2 (paragraph heading 2), ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px2.p4" target="_blank" rel="noopener" title="MHLA, 2026, Section 3.2 Global Context Collapse, ‘Loss of sparsity’">§3.2 (paragraph heading 2), ¶4</a></span></span>
+samples</span><label id="note-31" for="sn-71" class="margin-toggle sidenote-number" data-n="8c"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence" data-n="8"><span class="src"><span class="cite-name">MHLA, 2026</span>, <span class="pl">c</span> <a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px2.p3" target="_blank" rel="noopener" title="MHLA, 2026, Section 3.2 Global Context Collapse, ‘Loss of sparsity’">§3.2 (paragraph heading 2), ¶3</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2601.07832v2#S3.SS2.SSS0.Px2.p4" target="_blank" rel="noopener" title="MHLA, 2026, Section 3.2 Global Context Collapse, ‘Loss of sparsity’">§3.2 (paragraph heading 2), ¶4</a></span></span>
 and found it to be much higher for linear than for softmax attention.
 They call the two findings together <span class="claim"
 src="2601.07832v2#S3.SS2.SSS0.Px2.p4"><em>global context
-collapse</em></span><sup class="sn-ref"><a href="#note-33" title="MHLA, 2026, Section 3.2 Global Context Collapse, ‘Loss of sparsity’">33b</a></sup>.</p>
+collapse</em></span><sup class="sn-ref"><a href="#note-31" title="MHLA, 2026, Section 3.2 Global Context Collapse, ‘Loss of sparsity’">8d</a></sup>.</p>
 <p>The two should not be confused. A low rank says that the rows are
 similar to each other, and a high entropy says that each row is diffuse.
 If all rows placed their entire weight on the same single patch, the
@@ -1798,7 +1797,7 @@ remedy. MHLA, multi-head linear attention, divides the image into
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
 blocks of neighbouring tokens and <span class="claim"
 src="2601.07832v2#S4.SS1.p2">writes a separate summary for
-each</span><sup class="sn-ref"><a href="#note-27" title="Same paper as note 27">27</a></sup>.
+each</span><sup class="sn-ref"><a href="#note-25" title="MHLA, 2026, Section 4.1 Overview">8a</a></sup>.
 Despite the name, this is different from the usual heads, which divide
 the channels of all tokens. Here the tokens themselves are divided.</p>
 <h3 id="a-mixture-of-summaries">A mixture of summaries</h3>
@@ -1826,7 +1825,7 @@ for the readers in block
 The shares are the same for all tokens of a block. In training they
 <span class="claim" src="2601.07832v2#S4.SS2.p2">start from values that
 decrease with the distance between the
-blocks</span><label id="note-34" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">MHLA, 2026, Section 4.2 Multi-Head Mixing</a></span></span>
+blocks</span><label id="note-32" for="sn-74" class="margin-toggle sidenote-number" data-n="8e"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote evidence" data-n="8e"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS2.p2" target="_blank" rel="noopener" title="paragraph S4.SS2.p2">MHLA, 2026, Section 4.2 Multi-Head Mixing</a></span></span>
 and are then learned. If all shares are equal, the result is plain
 linear attention again.</p>
 <p>Consider an image of 64 × 64 = 4,096 tokens and a head of size 64.
@@ -1840,7 +1839,7 @@ paper gives the general form for blocks of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>b</mi></msub><annotation encoding="application/x-tex">N_b</annotation></semantics></math>
 tokens, <span class="claim" src="2601.07832v2#S4.SS3.SSS0.Px1.p1">a
 bound of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>N</mi><mo>,</mo><msubsup><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></msubsup><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>N</mi><mi>b</mi></msub><mo>,</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min\big(N, \sum_{b=1}^{M}\min(N_b, d)\big)</annotation></semantics></math></span><label id="note-35" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px1.p1">MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Rank analysis’</a></span></span>.</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>N</mi><mo>,</mo><msubsup><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></msubsup><mo>min</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>N</mi><mi>b</mi></msub><mo>,</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\min\big(N, \sum_{b=1}^{M}\min(N_b, d)\big)</annotation></semantics></math></span><label id="note-33" for="sn-75" class="margin-toggle sidenote-number" data-n="8f"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence" data-n="8f"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px1.p1">MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Rank analysis’</a></span></span>.</p>
 <p>The additional cost is small. Mixing the summaries takes about
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>M</mi><mn>2</mn></msup><msup><mi>d</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">M^2 d^2</annotation></semantics></math>
 operations, which for 16 blocks and 4,096 tokens is about 6% of the work
@@ -1850,7 +1849,7 @@ against building them | Mixing: 16² × 64² multiplications | Building:
 class="claim"
 src="2601.07832v2#S4.SS3.SSS0.Px3.p1"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>M</mi><mn>2</mn></msup><annotation encoding="application/x-tex">M^2</annotation></semantics></math>
 does not exceed
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span><label id="note-36" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px3.p1">MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Efficiency analysis’</a></span></span>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math></span><label id="note-34" for="sn-76" class="margin-toggle sidenote-number" data-n="8g"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence" data-n="8g"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS0.Px3.p1">MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Efficiency analysis’</a></span></span>,
 the total remains proportional to the number of tokens.</p>
 <div class="take">
 <p>A summary for each block raises the bound on the rank, from 64 to
@@ -1880,23 +1879,23 @@ accuracy on ImageNet.</p>
 <tr class="odd">
 <td style="text-align: left;">Linear attention</td>
 <td style="text-align: right;"><span class="claim"
-src="2601.07832v2#S5.T2">69.8</span><label id="note-37" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">MHLA, 2026, Table 2</a></span></span></td>
+src="2601.07832v2#S5.T2">69.8</span><label id="note-35" for="sn-77" class="margin-toggle sidenote-number" data-n="8h"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence" data-n="8h"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.T2" target="_blank" rel="noopener" title="paragraph S5.T2">MHLA, 2026, Table 2</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
-src="2601.07832v2#S5.T2">77.6</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup></td>
+src="2601.07832v2#S5.T2">77.6</span><sup class="sn-ref"><a href="#note-35" title="MHLA, 2026, Table 2">8h</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Softmax attention</td>
 <td style="text-align: right;"><span class="claim"
-src="2601.07832v2#S5.T2">72.2</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup></td>
+src="2601.07832v2#S5.T2">72.2</span><sup class="sn-ref"><a href="#note-35" title="MHLA, 2026, Table 2">8h</a></sup></td>
 <td style="text-align: right;"><span class="claim"
-src="2601.07832v2#S5.T2">79.8</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup></td>
+src="2601.07832v2#S5.T2">79.8</span><sup class="sn-ref"><a href="#note-35" title="MHLA, 2026, Table 2">8h</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">MHLA</td>
 <td style="text-align: right;"><span class="claim"
-src="2601.07832v2#S5.T2">75.8</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup></td>
+src="2601.07832v2#S5.T2">75.8</span><sup class="sn-ref"><a href="#note-35" title="MHLA, 2026, Table 2">8h</a></sup></td>
 <td style="text-align: right;"><span class="claim"
-src="2601.07832v2#S5.T2">81.0</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup></td>
+src="2601.07832v2#S5.T2">81.0</span><sup class="sn-ref"><a href="#note-35" title="MHLA, 2026, Table 2">8h</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -1905,10 +1904,10 @@ and operations. Blocks are not the only way to achieve this. In the same
 table, other linear variants were also ahead of softmax attention, with
 somewhat more parameters: <span class="claim"
 src="2601.07832v2#S5.T2">three in the smaller size, at 74.1 to
-75.1%</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>,
+75.1%</span><sup class="sn-ref"><a href="#note-35" title="MHLA, 2026, Table 2">8h</a></sup>,
 and <span class="claim" src="2601.07832v2#S5.T2">two in the larger, at
 80.4 and
-80.3%</span><sup class="sn-ref"><a href="#note-37" title="Same paper as note 37">37</a></sup>.
+80.3%</span><sup class="sn-ref"><a href="#note-35" title="MHLA, 2026, Table 2">8h</a></sup>.
 MHLA was the most accurate in both.</p>
 <p>It would be wrong to credit the blocks with the whole gain, however,
 because these models also contain a positional encoding by convolution.
@@ -1918,24 +1917,24 @@ this.</p>
 of the argument above. They report <span class="claim"
 src="2601.07832v2#S4.SS3.SSS0.Px1.p2">a higher rank than for the other
 linear
-variants</span><label id="note-38" for="sn-85" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MHLA</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px1.p2" target="_blank" rel="noopener" title="MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Rank analysis’">§4.3 (paragraph heading 1), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Sparsity analysis’">§4.3 (paragraph heading 2), ¶1</a></span></span>
+variants</span><label id="note-36" for="sn-85" class="margin-toggle sidenote-number" data-n="8i"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence" data-n="8"><span class="src"><span class="cite-name">MHLA, 2026</span>, <span class="pl">i</span> <a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px1.p2" target="_blank" rel="noopener" title="MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Rank analysis’">§4.3 (paragraph heading 1), ¶2</a>; <span class="pl">j</span> <a href="https://arxiv.org/html/2601.07832v2#S4.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Sparsity analysis’">§4.3 (paragraph heading 2), ¶1</a></span></span>
 and <span class="claim" src="2601.07832v2#S4.SS3.SSS0.Px2.p1">an entropy
 below even that of softmax
-attention</span><sup class="sn-ref"><a href="#note-38" title="MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Sparsity analysis’">38b</a></sup>.</p>
+attention</span><sup class="sn-ref"><a href="#note-36" title="MHLA, 2026, Section 4.3 Analysis of Multi-Head Linear Attention, ‘Sparsity analysis’">8j</a></sup>.</p>
 <p>A further experiment used much longer inputs. In a video generator
 with 31,500 tokens, the authors <span class="claim"
 src="2601.07832v2#S5.SS3.p1">replaced the attention layers of a trained
 model and trained it
-further</span><label id="note-39" for="sn-87" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">MHLA</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.07832v2#S5.SS3.p1" target="_blank" rel="noopener" title="MHLA, 2026, Section 5.3 Video Generation">§5.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.07832v2#S5.SS3.tab2" target="_blank" rel="noopener" title="MHLA, 2026, Section 5.3 Video Generation">2026, Section 5.3 Video Generation</a></span></span>.
+further</span><label id="note-37" for="sn-87" class="margin-toggle sidenote-number" data-n="8k"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence" data-n="8"><span class="src"><span class="cite-name">MHLA, 2026</span>, <span class="pl">k</span> <a href="https://arxiv.org/html/2601.07832v2#S5.SS3.p1" target="_blank" rel="noopener" title="MHLA, 2026, Section 5.3 Video Generation">§5.3, ¶1</a>; <span class="pl">l</span> <a href="https://arxiv.org/html/2601.07832v2#S5.SS3.tab2" target="_blank" rel="noopener" title="MHLA, 2026, Section 5.3 Video Generation">Section 5.3 Video Generation</a></span></span>.
 On <span class="term"
 data-def="A benchmark suite for video generation that scores generated videos on quality and semantic dimensions; higher is better."
 tabindex="0">VBench</span>, a score for generated videos, the original
 with softmax attention reached <span class="claim"
-src="2601.07832v2#S5.SS3.tab2">83.3</span><sup class="sn-ref"><a href="#note-39" title="MHLA, 2026, Section 5.3 Video Generation">39b</a></sup>,
+src="2601.07832v2#S5.SS3.tab2">83.3</span><sup class="sn-ref"><a href="#note-37" title="MHLA, 2026, Section 5.3 Video Generation">8l</a></sup>,
 plain linear attention <span class="claim"
-src="2601.07832v2#S5.SS3.tab2">58.2</span><sup class="sn-ref"><a href="#note-39" title="MHLA, 2026, Section 5.3 Video Generation">39b</a></sup>,
+src="2601.07832v2#S5.SS3.tab2">58.2</span><sup class="sn-ref"><a href="#note-37" title="MHLA, 2026, Section 5.3 Video Generation">8l</a></sup>,
 and MHLA <span class="claim"
-src="2601.07832v2#S5.SS3.tab2">82.6</span><sup class="sn-ref"><a href="#note-39" title="MHLA, 2026, Section 5.3 Video Generation">39b</a></sup>,
+src="2601.07832v2#S5.SS3.tab2">82.6</span><sup class="sn-ref"><a href="#note-37" title="MHLA, 2026, Section 5.3 Video Generation">8l</a></sup>,
 in half the time of the original. The two linear models started from the
 weights of the softmax model, so this shows how well a trained model can
 be converted, not how the mixers compare when trained from the
@@ -2043,7 +2042,7 @@ linear mixer in the first two stages removes nearly the entire quadratic
 cost. Whether the model also becomes faster has to be measured.</p>
 </div>
 <p>The authors of Mamba2D tested all divisions of the four
-stages<sup class="sn-ref"><a href="#note-9" title="Same paper as note 9">9</a></sup>.
+stages<sup class="sn-ref"><a href="#note-9" title="Mamba2D">5</a></sup>.
 The table gives the accuracy on ImageNet and the images per second for
 inputs of three sizes.</p>
 <table>
@@ -2067,7 +2066,7 @@ inputs of three sizes.</p>
 <tr class="odd">
 <td style="text-align: left;">4 and 0</td>
 <td style="text-align: right;"><span class="claim"
-src="2412.16146v4#S5.T6">78.6</span><label id="note-40" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Mamba2D, Table 6</a></span></span></td>
+src="2412.16146v4#S5.T6">78.6</span><label id="note-38" for="sn-92" class="margin-toggle sidenote-number" data-n="5j"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence" data-n="5j"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Mamba2D, Table 6</a></span></span></td>
 <td style="text-align: right;">92.2</td>
 <td style="text-align: right;">49.7</td>
 <td style="text-align: right;">20.3</td>
@@ -2075,7 +2074,7 @@ src="2412.16146v4#S5.T6">78.6</span><label id="note-40" for="sn-92" class="margi
 <tr class="even">
 <td style="text-align: left;">3 and 1</td>
 <td style="text-align: right;"><span class="claim"
-src="2412.16146v4#S5.T6">78.9</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup></td>
+src="2412.16146v4#S5.T6">78.9</span><sup class="sn-ref"><a href="#note-38" title="Mamba2D, Table 6">5j</a></sup></td>
 <td style="text-align: right;">86.2</td>
 <td style="text-align: right;">51.0</td>
 <td style="text-align: right;">20.7</td>
@@ -2083,7 +2082,7 @@ src="2412.16146v4#S5.T6">78.9</span><sup class="sn-ref"><a href="#note-40" title
 <tr class="odd">
 <td style="text-align: left;">2 and 2</td>
 <td style="text-align: right;"><span class="claim"
-src="2412.16146v4#S5.T6">79.6</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup></td>
+src="2412.16146v4#S5.T6">79.6</span><sup class="sn-ref"><a href="#note-38" title="Mamba2D, Table 6">5j</a></sup></td>
 <td style="text-align: right;">95.5</td>
 <td style="text-align: right;">62.9</td>
 <td style="text-align: right;">22.5</td>
@@ -2091,7 +2090,7 @@ src="2412.16146v4#S5.T6">79.6</span><sup class="sn-ref"><a href="#note-40" title
 <tr class="even">
 <td style="text-align: left;">1 and 3</td>
 <td style="text-align: right;"><span class="claim"
-src="2412.16146v4#S5.T6">79.7</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup></td>
+src="2412.16146v4#S5.T6">79.7</span><sup class="sn-ref"><a href="#note-38" title="Mamba2D, Table 6">5j</a></sup></td>
 <td style="text-align: right;">102.8</td>
 <td style="text-align: right;">70.8</td>
 <td style="text-align: right;">18.6</td>
@@ -2099,7 +2098,7 @@ src="2412.16146v4#S5.T6">79.7</span><sup class="sn-ref"><a href="#note-40" title
 <tr class="odd">
 <td style="text-align: left;">0 and 4</td>
 <td style="text-align: right;"><span class="claim"
-src="2412.16146v4#S5.T6">79.4</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup></td>
+src="2412.16146v4#S5.T6">79.4</span><sup class="sn-ref"><a href="#note-38" title="Mamba2D, Table 6">5j</a></sup></td>
 <td style="text-align: right;">123.0</td>
 <td style="text-align: right;">56.9</td>
 <td style="text-align: right;">6.0</td>
@@ -2117,7 +2116,7 @@ At 2048 × 2048 pixels it was the slowest by far. The quadratic cost in
 operations thus became visible in the time only for large images.</p>
 <p>In VSSD, softmax attention in the last stage gained <span
 class="claim" src="2407.18559v2#S4.T5">0.2
-points</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>
+points</span><sup class="sn-ref"><a href="#note-21" title="Shi et al. 2024, Table 5">7c</a></sup>
 on ImageNet with fewer parameters.</p>
 <div class="take">
 <p>In a model with stages, place the linear mixer in the early stages,
@@ -2147,29 +2146,29 @@ two of them on text.</p>
 <tbody>
 <tr class="odd">
 <td
-style="text-align: left;">Mamba-2<label id="note-41" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.21060" target="_blank" rel="noopener" data-title="Transformers are SSMs" data-authors="Tri Dao, Albert Gu">Dao and Gu 2024</a>, <em>Transformers are SSMs</em></span></span></td>
+style="text-align: left;">Mamba-2<label id="note-39" for="sn-98" class="margin-toggle sidenote-number" data-n="10"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note" data-n="10"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.21060" target="_blank" rel="noopener" data-title="Transformers are SSMs" data-authors="Tri Dao, Albert Gu">Dao and Gu 2024</a>, <em>Transformers are SSMs</em></span></span></td>
 <td style="text-align: left;">text</td>
 <td style="text-align: left;"><span class="claim"
 src="2405.21060v1#S9.T2">about 10%, perplexity
-8.26</span><label id="note-42" for="sn-99" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S9.T2" target="_blank" rel="noopener" title="paragraph S9.T2">Dao and Gu 2024, Table 2</a></span></span></td>
+8.26</span><label id="note-40" for="sn-99" class="margin-toggle sidenote-number" data-n="10"></label><input type="checkbox" id="sn-99" class="margin-toggle"/><span class="sidenote evidence" data-n="10"> <span class="src"><a href="https://arxiv.org/html/2405.21060v1#S9.T2" target="_blank" rel="noopener" title="paragraph S9.T2">Dao and Gu 2024, Table 2</a></span></span></td>
 <td style="text-align: left;">none: 8.60, a transformer: 8.68</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Kimi
-Linear<label id="note-43" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener" data-title="Kimi Linear" data-authors="Kimi Team, Yu Zhang, Zongyu Lin, and 57 others">Kimi Team 2025</a>, <em>Kimi Linear</em></span></span></td>
+Linear<label id="note-41" for="sn-100" class="margin-toggle sidenote-number" data-n="11"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note" data-n="11"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener" data-title="Kimi Linear" data-authors="Kimi Team, Yu Zhang, Zongyu Lin, and 57 others">Kimi Team 2025</a>, <em>Kimi Linear</em></span></span></td>
 <td style="text-align: left;">text</td>
 <td style="text-align: left;"><span class="claim"
 src="2510.26692v2#S5.T1">25%, validation perplexity
-5.65</span><label id="note-44" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Kimi Team 2025, Table 1</a></span></span></td>
+5.65</span><label id="note-42" for="sn-101" class="margin-toggle sidenote-number" data-n="11a"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence" data-n="11a"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S5.T1" target="_blank" rel="noopener" title="paragraph S5.T1">Kimi Team 2025, Table 1</a></span></span></td>
 <td style="text-align: left;">all: 5.77, no model without</td>
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">MHLA<label id="note-45" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.07832" target="_blank" rel="noopener" data-title="MHLA">MHLA, 2026</a>, <em>MHLA</em></span></span></td>
+style="text-align: left;">MHLA<label id="note-43" for="sn-102" class="margin-toggle sidenote-number" data-n="8"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note" data-n="8"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.07832" target="_blank" rel="noopener" data-title="MHLA">MHLA, 2026</a>, <em>MHLA</em></span></span></td>
 <td style="text-align: left;">video</td>
 <td style="text-align: left;"><span class="claim"
 src="2601.07832v2#S5.SS3.tab2">33%, score 83.8 in 103
-s</span><sup class="sn-ref"><a href="#note-39" title="MHLA, 2026, Section 5.3 Video Generation">39b</a></sup></td>
+s</span><sup class="sn-ref"><a href="#note-37" title="MHLA, 2026, Section 5.3 Video Generation">8l</a></sup></td>
 <td style="text-align: left;">none: 82.6 in 81 s, all: 83.3 in 166
 s</td>
 </tr>
@@ -2183,14 +2182,14 @@ proportion differs, and near the optimum the results differ little. Too
 few softmax layers can be worse than softmax attention alone: in Kimi
 Linear, one layer in sixteen gave a validation perplexity of <span
 class="claim"
-src="2510.26692v2#S5.T1">5.82</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+src="2510.26692v2#S5.T1">5.82</span><sup class="sn-ref"><a href="#note-42" title="Kimi Team 2025, Table 1">11a</a></sup>.
 On the training data, however, the same model was slightly better than
 softmax attention alone, with <span class="claim"
 src="2510.26692v2#S5.T1">9.34 against
-9.45</span><sup class="sn-ref"><a href="#note-44" title="Same paper as note 44">44</a></sup>.
+9.45</span><sup class="sn-ref"><a href="#note-42" title="Kimi Team 2025, Table 1">11a</a></sup>.
 The two kinds of data <span class="claim"
 src="2510.26692v2#S5.SS2.p1">differ clearly in their
-distribution</span><label id="note-46" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Kimi Team 2025, Section 5.2 Ablation on Key Components of Kimi Linear</a></span></span>,
+distribution</span><label id="note-44" for="sn-106" class="margin-toggle sidenote-number" data-n="11b"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence" data-n="11b"> <span class="src"><a href="https://arxiv.org/html/2510.26692v2#S5.SS2.p1" target="_blank" rel="noopener" title="paragraph S5.SS2.p1">Kimi Team 2025, Section 5.2 Ablation on Key Components of Kimi Linear</a></span></span>,
 so the order of these two models depends on the data on which they are
 measured. The authors of MHLA tested only this one mixture, in which
 layers of a trained softmax model were replaced
@@ -2207,15 +2206,15 @@ tokens, which keeps the cost linear. This changes what they can do. The
 authors of Gated DeltaNet-2 trained language models with and without
 such layers, with a window of <span class="claim"
 src="2605.22791v2#S4.SS0.SSS0.Px1.p1">2,000
-tokens</span><label id="note-47" for="sn-107" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Gated DeltaNet-2</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.22791v2#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gated DeltaNet-2, 2026, Section 4 Experiments, ‘Setup’">§4 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.22791v2#S4.T3" target="_blank" rel="noopener" title="Gated DeltaNet-2, 2026, Table 3">Table 3 (§4)</a></span></span>.
+tokens</span><label id="note-45" for="sn-107" class="margin-toggle sidenote-number" data-n="12a"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote evidence" data-n="12"><span class="src"><span class="cite-name">Gated DeltaNet-2, 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.22791v2#S4.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="Gated DeltaNet-2, 2026, Section 4 Experiments, ‘Setup’">§4 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.22791v2#S4.T3" target="_blank" rel="noopener" title="Gated DeltaNet-2, 2026, Table 3">Table 3 (§4)</a></span></span>.
 For a passkey hidden in 8,000 tokens of filler text, the test S-NIAH-1
 of
 <a class="lec" href="../la-primitives/index.html" title="Linear attention for vision, Lecture 1">Lecture 1</a>
 <a class="lec" href="../la-primitives/index.html#evidence-from-retrieval" title="Linear attention and its update rules, section 10">§10</a>,
 the model with windows found <span class="claim"
-src="2605.22791v2#S4.T3">27%</span><sup class="sn-ref"><a href="#note-47" title="Gated DeltaNet-2, 2026, Table 3">47b</a></sup>
+src="2605.22791v2#S4.T3">27%</span><sup class="sn-ref"><a href="#note-45" title="Gated DeltaNet-2, 2026, Table 3">12b</a></sup>
 and the model with the memory alone <span class="claim"
-src="2605.22791v2#S4.T3">98%</span><sup class="sn-ref"><a href="#note-47" title="Gated DeltaNet-2, 2026, Table 3">47b</a></sup>.
+src="2605.22791v2#S4.T3">98%</span><sup class="sn-ref"><a href="#note-45" title="Gated DeltaNet-2, 2026, Table 3">12b</a></sup>.
 At 4,000 tokens the hybrid was behind in two tests and ahead in two
 others, those with a long identifier and with several facts.</p>
 <p>On the six tasks with real documents of
@@ -2223,24 +2222,24 @@ others, those with a long identifier and with several facts.</p>
 <a class="lec" href="../la-primitives/index.html#evidence-from-retrieval" title="Linear attention and its update rules, section 10">§10</a>,
 the order was the reverse of that for the passkey. The model with
 windows reached an average accuracy of <span class="claim"
-src="2605.22791v2#S4.T4">42.3%</span><label id="note-48" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Gated DeltaNet-2, 2026, Table 4</a></span></span>,
+src="2605.22791v2#S4.T4">42.3%</span><label id="note-46" for="sn-110" class="margin-toggle sidenote-number" data-n="12c"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence" data-n="12c"> <span class="src"><a href="https://arxiv.org/html/2605.22791v2#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Gated DeltaNet-2, 2026, Table 4</a></span></span>,
 against <span class="claim"
-src="2605.22791v2#S4.T4">29.9%</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>
+src="2605.22791v2#S4.T4">29.9%</span><sup class="sn-ref"><a href="#note-46" title="Gated DeltaNet-2, 2026, Table 4">12c</a></sup>
 for the memory alone and <span class="claim"
-src="2605.22791v2#S4.T4">38.1%</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>
+src="2605.22791v2#S4.T4">38.1%</span><sup class="sn-ref"><a href="#note-46" title="Gated DeltaNet-2, 2026, Table 4">12c</a></sup>
 for a transformer. These texts, however, were <span class="claim"
 src="2605.22791v2#S4.T4">cut to 2,000
-tokens</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup>,
+tokens</span><sup class="sn-ref"><a href="#note-46" title="Gated DeltaNet-2, 2026, Table 4">12c</a></sup>,
 the length of the window, so the window reached nearly everything.</p>
 <p>The test with the passkey does not show that the window is the cause
 of the loss. The models were <span class="claim"
 src="2605.22791v2#S4.SS0.SSS0.Px1.p1">trained on 4,000
-tokens</span><sup class="sn-ref"><a href="#note-47" title="Gated DeltaNet-2, 2026, Section 4 Experiments, ‘Setup’">47a</a></sup>,
+tokens</span><sup class="sn-ref"><a href="#note-45" title="Gated DeltaNet-2, 2026, Section 4 Experiments, ‘Setup’">12a</a></sup>,
 so 8,000 is beyond their training length. In the same table a
 transformer, whose softmax layers see all tokens, found the passkey
 <span class="claim" src="2605.22791v2#S4.T3">in 51% of the cases at
 4,000 tokens and never at
-8,000</span><sup class="sn-ref"><a href="#note-47" title="Gated DeltaNet-2, 2026, Table 3">47b</a></sup>.
+8,000</span><sup class="sn-ref"><a href="#note-45" title="Gated DeltaNet-2, 2026, Table 3">12b</a></sup>.
 Access to all tokens was therefore not sufficient either. A second
 possible cause is that the hybrid gives part of its layers to the
 window, so that fewer layers carry the memory.</p>
@@ -2269,33 +2268,33 @@ else was changed.</p>
 the sources to show what can make a comparison misleading.</p>
 <p><strong>Parts that only one side has.</strong> ViG publishes the
 steps that led to its
-model<label id="note-49" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.18425" target="_blank" rel="noopener" data-title="ViG: Linear-complexity Visual Sequence Learning with Gated Linear Attention" data-authors="Bencheng Liao, Xinggang Wang, Lianghui Zhu, and 2 others">Liao et al. 2024</a>, <em>ViG: Linear-complexity Visual Sequence Learning with Gated Linear Attention</em></span></span>.
+model<label id="note-47" for="sn-116" class="margin-toggle sidenote-number" data-n="3"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote cite-note" data-n="3"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.18425" target="_blank" rel="noopener" data-title="ViG: Linear-complexity Visual Sequence Learning with Gated Linear Attention" data-authors="Bencheng Liao, Xinggang Wang, Lianghui Zhu, and 2 others">Liao et al. 2024</a>, <em>ViG: Linear-complexity Visual Sequence Learning with Gated Linear Attention</em></span></span>.
 It starts from gated linear attention in place of softmax attention in
 DeiT, at 66.1% on ImageNet. The first change was <span class="claim"
 src="2405.18425v2#S5.T3">a better patch
-embedding</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>,
+embedding</span><sup class="sn-ref"><a href="#note-5" title="Liao et al. 2024, Table 3">3a</a></sup>,
 the layer that turns pixels into tokens. It has nothing to do with
 attention, and it gained 7.7 points. All later steps together, including
 the second direction, gained 3.4.<span class="calc">What ViG gained
 before its own steps | New patch embedding: 73.8 − 66.1 = 7.7 points |
 All later steps: 77.2 − 73.8 = 3.4 points</span> The finished model is
 compared with DeiT at <span class="claim"
-src="2405.18425v2#S5.T3">72.2%</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>,
+src="2405.18425v2#S5.T3">72.2%</span><sup class="sn-ref"><a href="#note-5" title="Liao et al. 2024, Table 3">3a</a></sup>,
 which as published does not have the new embedding. The difference of 5
 points between the two therefore says little about the mixers.</p>
 <p><strong>Added convolutions.</strong> MHLA adds a positional encoding
 by <span class="claim" src="2601.07832v2#A5.SS0.SSS0.Px1.p1">a
 convolution over 3 × 3
-tokens</span><label id="note-50" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#A5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A5.SS0.SSS0.Px1.p1">MHLA, 2026, Appendix E Extra Implementation Details, ‘Image Classification’</a></span></span>
+tokens</span><label id="note-48" for="sn-119" class="margin-toggle sidenote-number" data-n="8m"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence" data-n="8m"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#A5.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph A5.SS0.SSS0.Px1.p1">MHLA, 2026, Appendix E Extra Implementation Details, ‘Image Classification’</a></span></span>
 to its classification models. The paper says that <span class="claim"
 src="2601.07832v2#A5.SS0.SSS0.Px1.p1">all baselines were trained in the
 same
-way</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>.
+way</span><sup class="sn-ref"><a href="#note-48" title="MHLA, 2026, Appendix E Extra Implementation Details, ‘Image Classification’">8m</a></sup>.
 The two scores for softmax attention, however, are identical to those
 that other papers list for DeiT, <span class="claim"
-src="2405.07992v3#S4.T1">72.2</span><label id="note-51" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.07992v3#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Yu and Wang 2024, Table 1</a></span></span>
+src="2405.07992v3#S4.T1">72.2</span><label id="note-49" for="sn-121" class="margin-toggle sidenote-number" data-n="13a"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote evidence" data-n="13a"> <span class="src"><a href="https://arxiv.org/html/2405.07992v3#S4.T1" target="_blank" rel="noopener" title="paragraph S4.T1">Yu and Wang 2024, Table 1</a></span></span>
 and <span class="claim"
-src="2405.07992v3#S4.T1">79.8</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup>,
+src="2405.07992v3#S4.T1">79.8</span><sup class="sn-ref"><a href="#note-49" title="Yu and Wang 2024, Table 1">13a</a></sup>,
 so it is not clear that these models had the encoding too. How much it
 can matter is shown by the authors’ own test on small models that
 generate images. The score, FID, compares generated with real images,
@@ -2315,28 +2314,28 @@ and lower is better.</p>
 <tr class="odd">
 <td style="text-align: left;">Linear attention</td>
 <td style="text-align: right;"><span class="claim"
-src="2601.07832v2#A6.T12">89.7</span><label id="note-52" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#A6.T12" target="_blank" rel="noopener" title="paragraph A6.T12">MHLA, 2026, Table 12</a></span></span></td>
+src="2601.07832v2#A6.T12">89.7</span><label id="note-50" for="sn-123" class="margin-toggle sidenote-number" data-n="8n"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote evidence" data-n="8n"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#A6.T12" target="_blank" rel="noopener" title="paragraph A6.T12">MHLA, 2026, Table 12</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">MHLA alone</td>
 <td style="text-align: right;"><span class="claim"
-src="2601.07832v2#A6.T12">76.4</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup></td>
+src="2601.07832v2#A6.T12">76.4</span><sup class="sn-ref"><a href="#note-50" title="MHLA, 2026, Table 12">8n</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Softmax attention</td>
 <td style="text-align: right;"><span class="claim"
-src="2601.07832v2#S5.T3">68.4</span><label id="note-53" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">MHLA, 2026, Table 3</a></span></span></td>
+src="2601.07832v2#S5.T3">68.4</span><label id="note-51" for="sn-125" class="margin-toggle sidenote-number" data-n="8o"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence" data-n="8o"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#S5.T3" target="_blank" rel="noopener" title="paragraph S5.T3">MHLA, 2026, Table 3</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">MHLA with the convolution</td>
 <td style="text-align: right;"><span class="claim"
-src="2601.07832v2#A6.T12">64.0</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup></td>
+src="2601.07832v2#A6.T12">64.0</span><sup class="sn-ref"><a href="#note-50" title="MHLA, 2026, Table 12">8n</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">MHLA with the convolution and an output
 gate</td>
 <td style="text-align: right;"><span class="claim"
-src="2601.07832v2#A6.T12">59.8</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup></td>
+src="2601.07832v2#A6.T12">59.8</span><sup class="sn-ref"><a href="#note-50" title="MHLA, 2026, Table 12">8n</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2345,10 +2344,10 @@ attention. Without the added parts, MHLA was behind softmax attention
 here. In the largest generator the picture was different: MHLA alone
 came close to softmax attention, and <span class="claim"
 src="2601.07832v2#S5.T3">the convolution alone made it
-worse</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.
+worse</span><sup class="sn-ref"><a href="#note-51" title="MHLA, 2026, Table 3">8o</a></sup>.
 With the convolution and the gate together, it was <span class="claim"
 src="2601.07832v2#S5.T3">slightly
-ahead</span><sup class="sn-ref"><a href="#note-53" title="Same paper as note 53">53</a></sup>.</p>
+ahead</span><sup class="sn-ref"><a href="#note-51" title="MHLA, 2026, Table 3">8o</a></sup>.</p>
 <p><strong>Different measures of cost.</strong> In MILA’s experiment,
 decay in a scan raised the number of operations only from 4.5 to 4.8
 billion for each image, but lowered the throughput by about a third
@@ -2365,7 +2364,7 @@ repeated runs. The authors of MHLA are an exception. They report the FID
 of their finished image generators over three runs, without saying
 whether the training was repeated as well. It varied <span class="claim"
 src="2601.07832v2#A6.T11">by a standard deviation of 0.1 or
-less</span><label id="note-54" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#A6.T11" target="_blank" rel="noopener" title="paragraph A6.T11">MHLA, 2026, Table 11</a></span></span>.
+less</span><label id="note-52" for="sn-130" class="margin-toggle sidenote-number" data-n="8p"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence" data-n="8p"> <span class="src"><a href="https://arxiv.org/html/2601.07832v2#A6.T11" target="_blank" rel="noopener" title="paragraph A6.T11">MHLA, 2026, Table 11</a></span></span>.
 This spread is small beside the differences in the table above, but it
 holds only for these models and this score. nnU-Net Revisited, which
 concerns medical imaging only, gives a variation between folds, that is,
@@ -2373,10 +2372,10 @@ between divisions of the data and not between repeated runs
 (<a class="lec self" href="#volumes">§5</a>). The authors of VMamba say
 that they <span class="claim" src="2401.10166v4#Ax1.p1">did not analyse
 the statistical
-significance</span><label id="note-55" for="sn-131" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.10166v4#Ax1.p1" target="_blank" rel="noopener" title="paragraph Ax1.p1">Liu et al. 2024, NeurIPS Paper Checklist</a></span></span>
+significance</span><label id="note-53" for="sn-131" class="margin-toggle sidenote-number" data-n="2d"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence" data-n="2d"> <span class="src"><a href="https://arxiv.org/html/2401.10166v4#Ax1.p1" target="_blank" rel="noopener" title="paragraph Ax1.p1">Liu et al. 2024, NeurIPS Paper Checklist</a></span></span>
 because training is too expensive, and that they <span class="claim"
 src="2401.10166v4#Ax1.p1">expect the pattern to hold in repeated
-runs</span><sup class="sn-ref"><a href="#note-55" title="Same paper as note 55">55</a></sup>.
+runs</span><sup class="sn-ref"><a href="#note-53" title="Liu et al. 2024, NeurIPS Paper Checklist">2d</a></sup>.
 A difference of 0.2 points in one paper should not decide anything. It
 gains weight when several groups find the same direction.</p>
 <div class="take">
@@ -2411,7 +2410,7 @@ models against DeiT, with patches of 16 pixels and without stages. The
 factors are those of the smallest models. Speed is measured in images
 per second, except for ViG at 1024 × 1024 pixels, where the paper refers
 to <span class="claim"
-src="2405.18425v2#S5.SS4.p3">latency</span><label id="note-56" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.18425v2#S5.SS4.p3" target="_blank" rel="noopener" title="paragraph S5.SS4.p3">Liao et al. 2024, Section 5.4 Ablation Study</a></span></span>.</p>
+src="2405.18425v2#S5.SS4.p3">latency</span><label id="note-54" for="sn-133" class="margin-toggle sidenote-number" data-n="3b"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence" data-n="3b"> <span class="src"><a href="https://arxiv.org/html/2405.18425v2#S5.SS4.p3" target="_blank" rel="noopener" title="paragraph S5.SS4.p3">Liao et al. 2024, Section 5.4 Ablation Study</a></span></span>.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -2434,9 +2433,9 @@ src="2405.18425v2#S5.SS4.p3">latency</span><label id="note-56" for="sn-133" clas
 <td style="text-align: right;">3</td>
 <td style="text-align: left;">ViG <span class="claim"
 src="2405.18425v2#S6.p2">somewhat
-slower</span><label id="note-57" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.18425v2#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Liao et al. 2024, Section 6 Conclusion</a></span></span>,
+slower</span><label id="note-55" for="sn-134" class="margin-toggle sidenote-number" data-n="3c"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence" data-n="3c"> <span class="src"><a href="https://arxiv.org/html/2405.18425v2#S6.p2" target="_blank" rel="noopener" title="paragraph S6.p2">Liao et al. 2024, Section 6 Conclusion</a></span></span>,
 Vision-TTT <span class="claim" src="2603.00518v2#S5.SS3.p2">slightly
-slower</span><label id="note-58" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2603.00518v2#S5.SS3.p2" target="_blank" rel="noopener" title="paragraph S5.SS3.p2">Kong et al. 2026, Section 5.3 Efficiency Analysis</a></span></span></td>
+slower</span><label id="note-56" for="sn-135" class="margin-toggle sidenote-number" data-n="4h"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence" data-n="4h"> <span class="src"><a href="https://arxiv.org/html/2603.00518v2#S5.SS3.p2" target="_blank" rel="noopener" title="paragraph S5.SS3.p2">Kong et al. 2026, Section 5.3 Efficiency Analysis</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">512 × 512</td>
@@ -2444,7 +2443,7 @@ slower</span><label id="note-58" for="sn-135" class="margin-toggle sidenote-numb
 <td style="text-align: right;">16</td>
 <td style="text-align: left;">Vision Mamba <span class="claim"
 src="2401.09417v3#S4.SS1.p4">about
-equal</span><label id="note-59" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09417v3#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Zhu et al. 2024, Section 4.1 Image Classification</a></span></span></td>
+equal</span><label id="note-57" for="sn-136" class="margin-toggle sidenote-number" data-n="1e"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence" data-n="1e"> <span class="src"><a href="https://arxiv.org/html/2401.09417v3#S4.SS1.p4" target="_blank" rel="noopener" title="paragraph S4.SS1.p4">Zhu et al. 2024, Section 4.1 Image Classification</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1024 × 1024</td>
@@ -2452,7 +2451,7 @@ equal</span><label id="note-59" for="sn-136" class="margin-toggle sidenote-numbe
 <td style="text-align: right;">64</td>
 <td style="text-align: left;">ViG <span class="claim"
 src="2405.18425v2#S5.SS4.p3">4.8 times as
-fast</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup></td>
+fast</span><sup class="sn-ref"><a href="#note-54" title="Liao et al. 2024, Section 5.4 Ablation Study">3b</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">1248 × 1248</td>
@@ -2460,7 +2459,7 @@ fast</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">
 <td style="text-align: right;">95</td>
 <td style="text-align: left;">Vision Mamba <span class="claim"
 src="2401.09417v3#S4.SS1.p4">2.8 times as
-fast</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">59</a></sup></td>
+fast</span><sup class="sn-ref"><a href="#note-57" title="Zhu et al. 2024, Section 4.1 Image Classification">1e</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">1280 × 1280</td>
@@ -2468,7 +2467,7 @@ fast</span><sup class="sn-ref"><a href="#note-59" title="Same paper as note 59">
 <td style="text-align: right;">100</td>
 <td style="text-align: left;">Vision-TTT <span class="claim"
 src="2603.00518v2#S5.SS3.p2">4.7 times as
-fast</span><sup class="sn-ref"><a href="#note-58" title="Same paper as note 58">58</a></sup></td>
+fast</span><sup class="sn-ref"><a href="#note-56" title="Kong et al. 2026, Section 5.3 Efficiency Analysis">4h</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2483,10 +2482,10 @@ GPU more fully than a scan does. The second direction is part of the
 price: with one direction, the starting point of ViG still processed
 <span class="claim" src="2405.18425v2#S5.T3">6,662 images per second at
 196 tokens, against 5,761 for
-DeiT</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>,
+DeiT</span><sup class="sn-ref"><a href="#note-5" title="Liao et al. 2024, Table 3">3a</a></sup>,
 although its accuracy was then only <span class="claim"
 src="2405.18425v2#S5.T3">66.1%, against
-72.2%</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>.
+72.2%</span><sup class="sn-ref"><a href="#note-5" title="Liao et al. 2024, Table 3">3a</a></sup>.
 In these measurements the linear models began to pay between about 1,000
 and 4,000 tokens.</p>
 <p>This range does not hold for every architecture. In Mamba2D, which
@@ -2494,11 +2493,11 @@ has stages, softmax attention throughout was still faster than no
 softmax attention at 1024 × 1024 pixels, with 65,536 tokens in the first
 stage (<a class="lec self" href="#hybrid-models">§8</a>). At <span
 class="claim" src="2412.16146v4#S5.T6">1536 × 1536
-pixels</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>
+pixels</span><sup class="sn-ref"><a href="#note-38" title="Mamba2D, Table 6">5j</a></sup>
 the order had changed, with 17.7 against 30.8 images per second. Memory
 follows a similar course, in the plain models, with savings of <span
 class="claim" src="2405.18425v2#S5.SS4.p3">about
-90%</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>
+90%</span><sup class="sn-ref"><a href="#note-54" title="Liao et al. 2024, Section 5.4 Ablation Study">3b</a></sup>
 for ViG at 4,096 tokens. The exact point also depends on the hardware
 and the implementation.</p>
 <div class="take">
@@ -2512,7 +2511,7 @@ measure your own.</p>
 <h3 id="what-the-task-needs">What the task needs</h3>
 <p>MambaOut examines a more basic matter, whether vision needs a
 recurrence at
-all<label id="note-60" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.07992" target="_blank" rel="noopener" data-title="MambaOut: Do We Really Need Mamba for Vision?" data-authors="Weihao Yu, Xinchao Wang">Yu and Wang 2024</a>, <em>MambaOut: Do We Really Need Mamba for Vision?</em></span></span>.
+all<label id="note-58" for="sn-144" class="margin-toggle sidenote-number" data-n="13"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote cite-note" data-n="13"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2405.07992" target="_blank" rel="noopener" data-title="MambaOut: Do We Really Need Mamba for Vision?" data-authors="Weihao Yu, Xinchao Wang">Yu and Wang 2024</a>, <em>MambaOut: Do We Really Need Mamba for Vision?</em></span></span>.
 Its authors removed the state-space part from a Mamba block, so that
 only a convolution over 7 × 7 tokens mixes them, and compared the result
 with published Mamba models of similar size.</p>
@@ -2535,29 +2534,29 @@ with published Mamba models of similar size.</p>
 <tr class="odd">
 <td style="text-align: left;">Classification, top-1</td>
 <td style="text-align: right;"><span class="claim"
-src="2405.07992v3#S4.T1">82.7</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup></td>
+src="2405.07992v3#S4.T1">82.7</span><sup class="sn-ref"><a href="#note-49" title="Yu and Wang 2024, Table 1">13a</a></sup></td>
 <td style="text-align: right;"><span class="claim"
-src="2405.07992v3#S4.T1">82.5</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup></td>
+src="2405.07992v3#S4.T1">82.5</span><sup class="sn-ref"><a href="#note-49" title="Yu and Wang 2024, Table 1">13a</a></sup></td>
 <td style="text-align: right;"><span class="claim"
-src="2405.07992v3#S4.T1">82.7</span><sup class="sn-ref"><a href="#note-51" title="Same paper as note 51">51</a></sup></td>
+src="2405.07992v3#S4.T1">82.7</span><sup class="sn-ref"><a href="#note-49" title="Yu and Wang 2024, Table 1">13a</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Detection, box AP</td>
 <td style="text-align: right;"><span class="claim"
-src="2405.07992v3#S4.T2">45.1</span><label id="note-61" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.07992v3#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Yu and Wang 2024, Table 2</a></span></span></td>
+src="2405.07992v3#S4.T2">45.1</span><label id="note-59" for="sn-148" class="margin-toggle sidenote-number" data-n="13b"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote evidence" data-n="13b"> <span class="src"><a href="https://arxiv.org/html/2405.07992v3#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Yu and Wang 2024, Table 2</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
-src="2405.07992v3#S4.T2">47.4</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup></td>
+src="2405.07992v3#S4.T2">47.4</span><sup class="sn-ref"><a href="#note-59" title="Yu and Wang 2024, Table 2">13b</a></sup></td>
 <td style="text-align: right;"><span class="claim"
-src="2405.07992v3#S4.T2">46.7</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup></td>
+src="2405.07992v3#S4.T2">46.7</span><sup class="sn-ref"><a href="#note-59" title="Yu and Wang 2024, Table 2">13b</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Segmentation, mIoU</td>
 <td style="text-align: right;"><span class="claim"
-src="2405.07992v3#S4.T3">47.4</span><label id="note-62" for="sn-151" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2405.07992v3#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Yu and Wang 2024, Table 3</a></span></span></td>
+src="2405.07992v3#S4.T3">47.4</span><label id="note-60" for="sn-151" class="margin-toggle sidenote-number" data-n="13c"></label><input type="checkbox" id="sn-151" class="margin-toggle"/><span class="sidenote evidence" data-n="13c"> <span class="src"><a href="https://arxiv.org/html/2405.07992v3#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Yu and Wang 2024, Table 3</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
-src="2405.07992v3#S4.T3">48.3</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup></td>
+src="2405.07992v3#S4.T3">48.3</span><sup class="sn-ref"><a href="#note-60" title="Yu and Wang 2024, Table 3">13c</a></sup></td>
 <td style="text-align: right;"><span class="claim"
-src="2405.07992v3#S4.T3">47.9</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup></td>
+src="2405.07992v3#S4.T3">47.9</span><sup class="sn-ref"><a href="#note-60" title="Yu and Wang 2024, Table 3">13c</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -2566,41 +2565,41 @@ the dense tasks the model without it fell behind, by 0.5 to 2.3 points
 against these two models, which have the highest box AP among the Mamba
 models of this size in the paper’s table. <span class="claim"
 src="2405.07992v3#S4.SS3.p2">Some weaker ones it
-surpassed</span><label id="note-63" for="sn-154" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yu and Wang 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2405.07992v3#S4.SS3.p2" target="_blank" rel="noopener" title="Yu and Wang 2024, Section 4.3 Object detection &amp;amp; instance segmentation on COCO">§4.3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2405.07992v3#S3.SS4.p1" target="_blank" rel="noopener" title="Yu and Wang 2024, Section 3.4 Hypotheses regarding the necessity of Mamba for vision">§3.4, ¶1</a></span></span>.
+surpassed</span><label id="note-61" for="sn-154" class="margin-toggle sidenote-number" data-n="13d"></label><input type="checkbox" id="sn-154" class="margin-toggle"/><span class="sidenote evidence" data-n="13"><span class="src"><span class="cite-name">Yu and Wang 2024</span>, <span class="pl">d</span> <a href="https://arxiv.org/html/2405.07992v3#S4.SS3.p2" target="_blank" rel="noopener" title="Yu and Wang 2024, Section 4.3 Object detection &amp; instance segmentation on COCO">§4.3, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2405.07992v3#S3.SS4.p1" target="_blank" rel="noopener" title="Yu and Wang 2024, Section 3.4 Hypotheses regarding the necessity of Mamba for vision">§3.4, ¶1</a></span></span>.
 The authors conclude that a state-space layer is <span class="claim"
 src="2405.07992v3#S3.SS4.p1">not necessary for classification on
-ImageNet</span><sup class="sn-ref"><a href="#note-63" title="Yu and Wang 2024, Section 3.4 Hypotheses regarding the necessity of Mamba for vision">63b</a></sup>
+ImageNet</span><sup class="sn-ref"><a href="#note-61" title="Yu and Wang 2024, Section 3.4 Hypotheses regarding the necessity of Mamba for vision">13e</a></sup>
 but still <span class="claim" src="2405.07992v3#S3.SS4.p1">worth
 exploring for detection and
-segmentation</span><sup class="sn-ref"><a href="#note-63" title="Yu and Wang 2024, Section 3.4 Hypotheses regarding the necessity of Mamba for vision">63b</a></sup>.</p>
+segmentation</span><sup class="sn-ref"><a href="#note-61" title="Yu and Wang 2024, Section 3.4 Hypotheses regarding the necessity of Mamba for vision">13e</a></sup>.</p>
 <p>This does not mean that a convolution alone gives the highest
 accuracy on classification. The authors of VSSD list their own model of
 about the same size beside MambaOut-Tiny, with <span class="claim"
 src="2407.18559v2#S4.SS1.p1">83.7 for
-VSSD-T</span><label id="note-64" for="sn-157" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shi et al. 2024</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2407.18559v2#S4.SS1.p1" target="_blank" rel="noopener" title="Shi et al. 2024, Section 4.1 Classification">§4.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2407.18559v2#S3.SS3.p2" target="_blank" rel="noopener" title="Shi et al. 2024, Section 3.3 Vision State Space Duality Model">§3.3, ¶2</a></span></span>
+VSSD-T</span><label id="note-62" for="sn-157" class="margin-toggle sidenote-number" data-n="7e"></label><input type="checkbox" id="sn-157" class="margin-toggle"/><span class="sidenote evidence" data-n="7"><span class="src"><span class="cite-name">Shi et al. 2024</span>, <span class="pl">e</span> <a href="https://arxiv.org/html/2407.18559v2#S4.SS1.p1" target="_blank" rel="noopener" title="Shi et al. 2024, Section 4.1 Classification">§4.1, ¶1</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2407.18559v2#S3.SS3.p2" target="_blank" rel="noopener" title="Shi et al. 2024, Section 3.3 Vision State Space Duality Model">§3.3, ¶2</a></span></span>
 against <span class="claim"
-src="2407.18559v2#S4.SS1.p1">82.7</span><sup class="sn-ref"><a href="#note-64" title="Shi et al. 2024, Section 4.1 Classification">64a</a></sup>.
+src="2407.18559v2#S4.SS1.p1">82.7</span><sup class="sn-ref"><a href="#note-62" title="Shi et al. 2024, Section 4.1 Classification">7e</a></sup>.
 The lead does not hold in every size. In the next larger one, <span
 class="claim"
-src="2407.18559v2#S4.SS1.p1">VSSD-S</span><sup class="sn-ref"><a href="#note-64" title="Shi et al. 2024, Section 4.1 Classification">64a</a></sup>
+src="2407.18559v2#S4.SS1.p1">VSSD-S</span><sup class="sn-ref"><a href="#note-62" title="Shi et al. 2024, Section 4.1 Classification">7e</a></sup>
 and <span class="claim"
-src="2407.18559v2#S4.SS1.p1">MambaOut-S</span><sup class="sn-ref"><a href="#note-64" title="Shi et al. 2024, Section 4.1 Classification">64a</a></sup>
+src="2407.18559v2#S4.SS1.p1">MambaOut-S</span><sup class="sn-ref"><a href="#note-62" title="Shi et al. 2024, Section 4.1 Classification">7e</a></sup>
 are level at 84.1, and in the largest VSSD has <span class="claim"
-src="2407.18559v2#S4.SS1.p1">84.7</span><sup class="sn-ref"><a href="#note-64" title="Shi et al. 2024, Section 4.1 Classification">64a</a></sup>
+src="2407.18559v2#S4.SS1.p1">84.7</span><sup class="sn-ref"><a href="#note-62" title="Shi et al. 2024, Section 4.1 Classification">7e</a></sup>
 against <span class="claim"
-src="2407.18559v2#S4.SS1.p1">84.2</span><sup class="sn-ref"><a href="#note-64" title="Shi et al. 2024, Section 4.1 Classification">64a</a></sup>.
+src="2407.18559v2#S4.SS1.p1">84.2</span><sup class="sn-ref"><a href="#note-62" title="Shi et al. 2024, Section 4.1 Classification">7e</a></sup>.
 The differences are no evidence for a recurrence, because the
 state-space layer of VSSD reads without an order
 (<a class="lec self" href="#reading-without-an-order">§4</a>). They
 cannot be credited to this layer alone either, because the models also
 have <span class="claim" src="2407.18559v2#S3.SS3.p2">softmax attention
 in the last
-stage</span><sup class="sn-ref"><a href="#note-64" title="Shi et al. 2024, Section 3.3 Vision State Space Duality Model">64b</a></sup>
+stage</span><sup class="sn-ref"><a href="#note-62" title="Shi et al. 2024, Section 3.3 Vision State Space Duality Model">7f</a></sup>
 and other additions.</p>
 <p>Mamba2D’s ablation tests the scan within a single model. Without it,
 classification was unchanged, and detection fell <span class="claim"
 src="2412.16146v4#S5.T7">from 42.8 to
-41.1</span><label id="note-65" for="sn-164" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.T7" target="_blank" rel="noopener" title="paragraph S5.T7">Mamba2D, Table 7</a></span></span>.
+41.1</span><label id="note-63" for="sn-164" class="margin-toggle sidenote-number" data-n="5k"></label><input type="checkbox" id="sn-164" class="margin-toggle"/><span class="sidenote evidence" data-n="5k"> <span class="src"><a href="https://arxiv.org/html/2412.16146v4#S5.T7" target="_blank" rel="noopener" title="paragraph S5.T7">Mamba2D, Table 7</a></span></span>.
 Segmentation hardly depended on the scan, with 42.8 instead of 43.1, and
 lost more when the convolution was removed, with 41.8. The model has
 softmax attention in its last two stages, with or without the scan.</p>
@@ -2613,7 +2612,7 @@ VMamba in both dense tasks
 wide view may matter more than the recurrence. In MambaOut’s own tables,
 the best models that combine convolution with softmax attention <span
 class="claim" src="2405.07992v3#S4.SS3.p2">were ahead of all Mamba
-models</span><sup class="sn-ref"><a href="#note-63" title="Yu and Wang 2024, Section 4.3 Object detection &amp;amp; instance segmentation on COCO">63a</a></sup>.</p>
+models</span><sup class="sn-ref"><a href="#note-61" title="Yu and Wang 2024, Section 4.3 Object detection &amp; instance segmentation on COCO">13d</a></sup>.</p>
 <div class="take">
 <p>Ask of a result on dense tasks which part produced it: the scan, the
 convolution, or softmax attention in the late stages. In Mamba2D,
@@ -3133,30 +3132,30 @@ from real documents</td>
 <a class="lec self" href="#reading-without-an-order">§4</a> and
 <a class="lec self" href="#volumes">§5</a>: Mamba and linear attention
 in one form, and the experiment that exchanges one part at a
-time<sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup>.</li>
+time<sup class="sn-ref"><a href="#note-17" title="Han et al. 2024">6</a></sup>.</li>
 <li>Yu and Wang, <em>MambaOut</em> (2024),
 <a class="lec self" href="#a-recurrence-on-the-grid">§3</a>: a short
 argument about which vision tasks need a recurrence, with a test of
-it<sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup>.</li>
+it<sup class="sn-ref"><a href="#note-58" title="Yu and Wang 2024">13</a></sup>.</li>
 <li>Liu et al., <em>VMamba</em> (2024),
 <a class="lec self" href="#reading-without-an-order">§4</a> and the
 appendix on scanning patterns: the most controlled comparison of
 directions in this
-lecture<label id="note-66" for="sn-168" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2401.10166" target="_blank" rel="noopener" data-title="VMamba: Visual State Space Model" data-authors="Yue Liu, Yunjie Tian, Yuzhong Zhao, and 6 others">Liu et al. 2024</a>, <em>VMamba: Visual State Space Model</em></span></span>.</li>
+lecture<label id="note-64" for="sn-168" class="margin-toggle sidenote-number" data-n="2"></label><input type="checkbox" id="sn-168" class="margin-toggle"/><span class="sidenote cite-note" data-n="2"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2401.10166" target="_blank" rel="noopener" data-title="VMamba: Visual State Space Model" data-authors="Yue Liu, Yunjie Tian, Yuzhong Zhao, and 6 others">Liu et al. 2024</a>, <em>VMamba: Visual State Space Model</em></span></span>.</li>
 <li><em>Mamba2D</em> (2024),
 <a class="lec self" href="#a-recurrence-on-the-grid">§3</a> and
 <a class="lec self" href="#volumes">§5</a>: the recurrence on the grid
 and careful ablations on three
-tasks<sup class="sn-ref"><a href="#note-9" title="Same paper as note 9">9</a></sup>.</li>
+tasks<sup class="sn-ref"><a href="#note-9" title="Mamba2D">5</a></sup>.</li>
 <li><em>MHLA</em> (2026),
 <a class="lec self" href="#a-recurrence-on-the-grid">§3</a> and
 <a class="lec self" href="#reading-without-an-order">§4</a>: rank,
 entropy, and the summaries for
-blocks<sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.</li>
+blocks<sup class="sn-ref"><a href="#note-43" title="MHLA, 2026">8</a></sup>.</li>
 <li>Shi et al., <em>VSSD</em> (2024),
 <a class="lec self" href="#a-recurrence-on-the-grid">§3</a>: how a
 state-space layer loses its order step by
-step<sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup>.</li>
+step<sup class="sn-ref"><a href="#note-20" title="Shi et al. 2024">7</a></sup>.</li>
 </ul>
 <details class="box">
 <summary>
@@ -3174,7 +3173,7 @@ sections that use them.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Vision
-Mamba<label id="note-67" for="sn-172" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2401.09417" target="_blank" rel="noopener" data-title="Vision Mamba: Efficient Visual Representation Learning with Bidirectional State Space Model" data-authors="Lianghui Zhu, Bencheng Liao, Qian Zhang, and 3 others">Zhu et al. 2024</a>, <em>Vision Mamba: Efficient Visual Representation Learning with Bidirectional State Space Model</em></span></span></td>
+Mamba<label id="note-65" for="sn-172" class="margin-toggle sidenote-number" data-n="1"></label><input type="checkbox" id="sn-172" class="margin-toggle"/><span class="sidenote cite-note" data-n="1"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2401.09417" target="_blank" rel="noopener" data-title="Vision Mamba: Efficient Visual Representation Learning with Bidirectional State Space Model" data-authors="Lianghui Zhu, Bencheng Liao, Qian Zhang, and 3 others">Zhu et al. 2024</a>, <em>Vision Mamba: Efficient Visual Representation Learning with Bidirectional State Space Model</em></span></span></td>
 <td
 style="text-align: left;"><a class="lec self" href="#several-scans">§2</a>,
 <a class="lec self" href="#a-recurrence-on-the-grid">§3</a>,
@@ -3182,14 +3181,14 @@ style="text-align: left;"><a class="lec self" href="#several-scans">§2</a>,
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">VMamba<sup class="sn-ref"><a href="#note-66" title="Same paper as note 66">66</a></sup></td>
+style="text-align: left;">VMamba<sup class="sn-ref"><a href="#note-64" title="Liu et al. 2024">2</a></sup></td>
 <td
 style="text-align: left;"><a class="lec self" href="#several-scans">§2</a>,
 <a class="lec self" href="#reading-the-comparisons">§9</a></td>
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">ViG<sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup></td>
+style="text-align: left;">ViG<sup class="sn-ref"><a href="#note-47" title="Liao et al. 2024">3</a></sup></td>
 <td
 style="text-align: left;"><a class="lec self" href="#several-scans">§2</a>,
 <a class="lec self" href="#reading-the-comparisons">§9</a>,
@@ -3197,7 +3196,7 @@ style="text-align: left;"><a class="lec self" href="#several-scans">§2</a>,
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">Vision-TTT<label id="note-68" for="sn-175" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.00518" target="_blank" rel="noopener" data-title="Vision-TTT: Efficient and Expressive Visual Representation Learning with Test-Time Training" data-authors="Quan Kong, Yanru Xiao, Yuhao Shen, Cong Wang">Kong et al. 2026</a>, <em>Vision-TTT: Efficient and Expressive Visual Representation Learning with Test-Time Training</em></span></span></td>
+style="text-align: left;">Vision-TTT<label id="note-66" for="sn-175" class="margin-toggle sidenote-number" data-n="4"></label><input type="checkbox" id="sn-175" class="margin-toggle"/><span class="sidenote cite-note" data-n="4"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.00518" target="_blank" rel="noopener" data-title="Vision-TTT: Efficient and Expressive Visual Representation Learning with Test-Time Training" data-authors="Quan Kong, Yanru Xiao, Yuhao Shen, Cong Wang">Kong et al. 2026</a>, <em>Vision-TTT: Efficient and Expressive Visual Representation Learning with Test-Time Training</em></span></span></td>
 <td
 style="text-align: left;"><a class="lec self" href="#several-scans">§2</a>,
 <a class="lec self" href="#reading-without-an-order">§4</a>,
@@ -3205,7 +3204,7 @@ style="text-align: left;"><a class="lec self" href="#several-scans">§2</a>,
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">Mamba2D<sup class="sn-ref"><a href="#note-9" title="Same paper as note 9">9</a></sup></td>
+style="text-align: left;">Mamba2D<sup class="sn-ref"><a href="#note-9" title="Mamba2D">5</a></sup></td>
 <td
 style="text-align: left;"><a class="lec self" href="#a-recurrence-on-the-grid">§3</a>,
 <a class="lec self" href="#volumes">§5</a>,
@@ -3214,7 +3213,7 @@ style="text-align: left;"><a class="lec self" href="#a-recurrence-on-the-grid">�
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">MILA<sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup></td>
+style="text-align: left;">MILA<sup class="sn-ref"><a href="#note-17" title="Han et al. 2024">6</a></sup></td>
 <td
 style="text-align: left;"><a class="lec self" href="#reading-without-an-order">§4</a>,
 <a class="lec self" href="#reading-the-comparisons">§9</a>,
@@ -3222,7 +3221,7 @@ style="text-align: left;"><a class="lec self" href="#reading-without-an-order">�
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">VSSD<sup class="sn-ref"><a href="#note-21" title="Same paper as note 21">21</a></sup></td>
+style="text-align: left;">VSSD<sup class="sn-ref"><a href="#note-20" title="Shi et al. 2024">7</a></sup></td>
 <td
 style="text-align: left;"><a class="lec self" href="#reading-without-an-order">§4</a>,
 <a class="lec self" href="#hybrid-models">§8</a>,
@@ -3230,37 +3229,37 @@ style="text-align: left;"><a class="lec self" href="#reading-without-an-order">�
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">MHLA<sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup></td>
+style="text-align: left;">MHLA<sup class="sn-ref"><a href="#note-43" title="MHLA, 2026">8</a></sup></td>
 <td style="text-align: left;"><a class="lec self" href="#volumes">§5</a>
 to <a class="lec self" href="#reading-the-comparisons">§9</a></td>
 </tr>
 <tr class="odd">
 <td
-style="text-align: left;">MambaOut<sup class="sn-ref"><a href="#note-60" title="Same paper as note 60">60</a></sup></td>
+style="text-align: left;">MambaOut<sup class="sn-ref"><a href="#note-58" title="Yu and Wang 2024">13</a></sup></td>
 <td
 style="text-align: left;"><a class="lec self" href="#choosing-a-mixer">§10</a></td>
 </tr>
 <tr class="even">
 <td
-style="text-align: left;">Mamba-2<sup class="sn-ref"><a href="#note-41" title="Same paper as note 41">41</a></sup></td>
+style="text-align: left;">Mamba-2<sup class="sn-ref"><a href="#note-39" title="Dao and Gu 2024">10</a></sup></td>
 <td
 style="text-align: left;"><a class="lec self" href="#hybrid-models">§8</a></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Kimi
-Linear<sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup></td>
+Linear<sup class="sn-ref"><a href="#note-41" title="Kimi Team 2025">11</a></sup></td>
 <td
 style="text-align: left;"><a class="lec self" href="#hybrid-models">§8</a></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Gated
-DeltaNet-2<label id="note-69" for="sn-183" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.22791" target="_blank" rel="noopener" data-title="Gated DeltaNet-2">Gated DeltaNet-2, 2026</a>, <em>Gated DeltaNet-2</em></span></span></td>
+DeltaNet-2<label id="note-67" for="sn-183" class="margin-toggle sidenote-number" data-n="12"></label><input type="checkbox" id="sn-183" class="margin-toggle"/><span class="sidenote cite-note" data-n="12"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.22791" target="_blank" rel="noopener" data-title="Gated DeltaNet-2">Gated DeltaNet-2, 2026</a>, <em>Gated DeltaNet-2</em></span></span></td>
 <td
 style="text-align: left;"><a class="lec self" href="#hybrid-models">§8</a></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">nnU-Net
-Revisited<label id="note-70" for="sn-184" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2404.09556" target="_blank" rel="noopener" data-title="nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation">Isensee et al. 2024</a>, <em>nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation</em></span></span>,
+Revisited<label id="note-68" for="sn-184" class="margin-toggle sidenote-number" data-n="9"></label><input type="checkbox" id="sn-184" class="margin-toggle"/><span class="sidenote cite-note" data-n="9"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2404.09556" target="_blank" rel="noopener" data-title="nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation">Isensee et al. 2024</a>, <em>nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation</em></span></span>,
 medical imaging only</td>
 <td
 style="text-align: left;"><a class="lec self" href="#volumes">§5</a></td>
@@ -3275,7 +3274,7 @@ state-space layers. We treat them as linear attention with decay, as in
 </details>
 
 <nav class="lecnav"><span class="prev"><a class="lec" href="../la-primitives/index.html">← Lecture 1: Linear attention and its update rules</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"></span></nav>
-<section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Dao and Gu 2024.</b> Transformers are SSMs. Tri Dao, Albert Gu. <a href="https://arxiv.org/abs/2405.21060" rel="noopener">arXiv:2405.21060</a></li><li><b>Gated DeltaNet-2, 2026.</b> Gated DeltaNet-2. <a href="https://arxiv.org/abs/2605.22791" rel="noopener">arXiv:2605.22791</a></li><li><b>Han et al. 2024.</b> Demystify Mamba in Vision. <a href="https://arxiv.org/abs/2405.16605" rel="noopener">arXiv:2405.16605</a></li><li><b>Isensee et al. 2024.</b> nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation. <a href="https://arxiv.org/abs/2404.09556" rel="noopener">arXiv:2404.09556</a></li><li><b>Kimi Team 2025.</b> Kimi Linear. Kimi Team, Yu Zhang, Zongyu Lin, and 57 others. <a href="https://arxiv.org/abs/2510.26692" rel="noopener">arXiv:2510.26692</a></li><li><b>Kong et al. 2026.</b> Vision-TTT: Efficient and Expressive Visual Representation Learning with Test-Time Training. Quan Kong, Yanru Xiao, Yuhao Shen, Cong Wang. <a href="https://arxiv.org/abs/2603.00518" rel="noopener">arXiv:2603.00518</a></li><li><b>Liao et al. 2024.</b> ViG: Linear-complexity Visual Sequence Learning with Gated Linear Attention. Bencheng Liao, Xinggang Wang, Lianghui Zhu, and 2 others. <a href="https://arxiv.org/abs/2405.18425" rel="noopener">arXiv:2405.18425</a></li><li><b>Liu et al. 2024.</b> VMamba: Visual State Space Model. Yue Liu, Yunjie Tian, Yuzhong Zhao, and 6 others. <a href="https://arxiv.org/abs/2401.10166" rel="noopener">arXiv:2401.10166</a></li><li><b>Mamba2D.</b> <a href="https://arxiv.org/abs/2412.16146" rel="noopener">arXiv:2412.16146</a></li><li><b>MHLA, 2026.</b> MHLA. <a href="https://arxiv.org/abs/2601.07832" rel="noopener">arXiv:2601.07832</a></li><li><b>Shi et al. 2024.</b> VSSD: Vision Mamba with Non-Causal State Space Duality. Yuheng Shi, Minjing Dong, Mingjia Li, Chang Xu. <a href="https://arxiv.org/abs/2407.18559" rel="noopener">arXiv:2407.18559</a></li><li><b>Yu and Wang 2024.</b> MambaOut: Do We Really Need Mamba for Vision?. Weihao Yu, Xinchao Wang. <a href="https://arxiv.org/abs/2405.07992" rel="noopener">arXiv:2405.07992</a></li><li><b>Zhu et al. 2024.</b> Vision Mamba: Efficient Visual Representation Learning with Bidirectional State Space Model. Lianghui Zhu, Bencheng Liao, Qian Zhang, and 3 others. <a href="https://arxiv.org/abs/2401.09417" rel="noopener">arXiv:2401.09417</a></li></ol></section></article></main>
+<section id="references" class="core"><h2>References</h2><ol class="reflist"><li id="ref-1" value="1"><b>Zhu et al. 2024.</b> Vision Mamba: Efficient Visual Representation Learning with Bidirectional State Space Model. Lianghui Zhu, Bencheng Liao, Qian Zhang, and 3 others. <a href="https://arxiv.org/abs/2401.09417" rel="noopener">arXiv:2401.09417</a></li><li id="ref-2" value="2"><b>Liu et al. 2024.</b> VMamba: Visual State Space Model. Yue Liu, Yunjie Tian, Yuzhong Zhao, and 6 others. <a href="https://arxiv.org/abs/2401.10166" rel="noopener">arXiv:2401.10166</a></li><li id="ref-3" value="3"><b>Liao et al. 2024.</b> ViG: Linear-complexity Visual Sequence Learning with Gated Linear Attention. Bencheng Liao, Xinggang Wang, Lianghui Zhu, and 2 others. <a href="https://arxiv.org/abs/2405.18425" rel="noopener">arXiv:2405.18425</a></li><li id="ref-4" value="4"><b>Kong et al. 2026.</b> Vision-TTT: Efficient and Expressive Visual Representation Learning with Test-Time Training. Quan Kong, Yanru Xiao, Yuhao Shen, Cong Wang. <a href="https://arxiv.org/abs/2603.00518" rel="noopener">arXiv:2603.00518</a></li><li id="ref-5" value="5"><b>Mamba2D.</b> <a href="https://arxiv.org/abs/2412.16146" rel="noopener">arXiv:2412.16146</a></li><li id="ref-6" value="6"><b>Han et al. 2024.</b> Demystify Mamba in Vision. <a href="https://arxiv.org/abs/2405.16605" rel="noopener">arXiv:2405.16605</a></li><li id="ref-7" value="7"><b>Shi et al. 2024.</b> VSSD: Vision Mamba with Non-Causal State Space Duality. Yuheng Shi, Minjing Dong, Mingjia Li, Chang Xu. <a href="https://arxiv.org/abs/2407.18559" rel="noopener">arXiv:2407.18559</a></li><li id="ref-8" value="8"><b>MHLA, 2026.</b> MHLA. <a href="https://arxiv.org/abs/2601.07832" rel="noopener">arXiv:2601.07832</a></li><li id="ref-9" value="9"><b>Isensee et al. 2024.</b> nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation. <a href="https://arxiv.org/abs/2404.09556" rel="noopener">arXiv:2404.09556</a></li><li id="ref-10" value="10"><b>Dao and Gu 2024.</b> Transformers are SSMs. Tri Dao, Albert Gu. <a href="https://arxiv.org/abs/2405.21060" rel="noopener">arXiv:2405.21060</a></li><li id="ref-11" value="11"><b>Kimi Team 2025.</b> Kimi Linear. Kimi Team, Yu Zhang, Zongyu Lin, and 57 others. <a href="https://arxiv.org/abs/2510.26692" rel="noopener">arXiv:2510.26692</a></li><li id="ref-12" value="12"><b>Gated DeltaNet-2, 2026.</b> Gated DeltaNet-2. <a href="https://arxiv.org/abs/2605.22791" rel="noopener">arXiv:2605.22791</a></li><li id="ref-13" value="13"><b>Yu and Wang 2024.</b> MambaOut: Do We Really Need Mamba for Vision?. Weihao Yu, Xinchao Wang. <a href="https://arxiv.org/abs/2405.07992" rel="noopener">arXiv:2405.07992</a></li></ol></section></article></main>
 <nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision" data-cur="1"><div data-g="Module"><a class="lec" href="../la-primitives/index.html">Linear attention and its update rules</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and three shear regimes</a></div><div data-g="Methods"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html">Learning on vessel geometries</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Using a known law to infer what cannot be measured</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Material laws for clots and vessel walls</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Cheap models, and how far to trust them</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled models</a></div><div data-g="Applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">The risk of a patient</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">The design and choice of a device</a><a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html">The dose of a drug</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility, rules, and open problems</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering"><div data-g="Part 0: Overview"><a class="lec" href="../../../frontier-systems/posts/f0-1-model-lifecycle/index.html">Lifecycle and scale</a><a class="lec" href="../../../frontier-systems/posts/f0-2-reference-architecture/index.html">Reference architecture</a></div><div data-g="Part 1: Foundations"><a class="lec" href="../../../frontier-systems/posts/f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../../../frontier-systems/posts/f1-2-machine-model/index.html">Accelerators and networks</a><a class="lec" href="../../../frontier-systems/posts/f1-3-software-stack/index.html">Software stack</a><a class="lec" href="../../../frontier-systems/posts/f1-4-delivered-performance/index.html">Delivered performance</a><a class="lec" href="../../../frontier-systems/posts/f1-5-testing-debugging/index.html">Testing and debugging</a><a class="lec" href="../../../frontier-systems/posts/f1-6-new-hardware/index.html">Moving to new hardware</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../../../frontier-systems/posts/f2-crawl-to-documents/index.html">From web crawl to documents</a><a class="lec" href="../../../frontier-systems/posts/f2-2-matching-text/index.html">Deduplication and decontamination</a><a class="lec" href="../../../frontier-systems/posts/f2-3-token-budget/index.html">Data mixtures and the token budget</a><a class="lec" href="../../../frontier-systems/posts/f2-4-documents-to-batches/index.html">Tokenisation and data loading</a><a class="lec" href="../../../frontier-systems/posts/f2-5-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics, and kernels"><a class="lec" href="../../../frontier-systems/posts/f3-0-scaling-laws/index.html">Scaling laws</a><a class="lec" href="../../../frontier-systems/posts/f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../../../frontier-systems/posts/f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../../../frontier-systems/posts/f3-3-experts-and-optimizers/index.html">Mixture of experts and optimisers</a><a class="lec" href="../../../frontier-systems/posts/f3-4-low-precision-kernels/index.html">Low-precision training</a><a class="lec" href="../../../frontier-systems/posts/f3-5-multimodal/index.html">Multimodal models</a><a class="lec" href="../../../frontier-systems/posts/f3-6-training-step/index.html">Optimisers and the training step</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../../../frontier-systems/posts/f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-2-tensor-sequence-context/index.html">Tensor, sequence, and context parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../../../frontier-systems/posts/f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and communication</a><a class="lec" href="../../../frontier-systems/posts/f4-5-composing-parallelism/index.html">Combining forms of parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../../../frontier-systems/posts/f5-failure-at-scale/index.html">Failures at scale</a><a class="lec" href="../../../frontier-systems/posts/f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../../../frontier-systems/posts/f5-3-detection-recovery/index.html">Failure detection and recovery</a><a class="lec" href="../../../frontier-systems/posts/f5-4-silent-data-corruption/index.html">Silent data corruption</a><a class="lec" href="../../../frontier-systems/posts/f5-5-training-platform/index.html">The training platform</a><a class="lec" href="../../../frontier-systems/posts/f5-6-planning-a-run/index.html">Planning a run</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../../../frontier-systems/posts/f6-0-sft-data/index.html">Fine-tuning: data and loss</a><a class="lec" href="../../../frontier-systems/posts/f6-midtraining-context/index.html">Mid-training and long context</a><a class="lec" href="../../../frontier-systems/posts/f6-2-preference-optimization/index.html">Preference optimisation</a><a class="lec" href="../../../frontier-systems/posts/f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../../../frontier-systems/posts/f6-4-agentic-rl/index.html">RL for agents</a><a class="lec" href="../../../frontier-systems/posts/f6-5-distributed-rl/index.html">Distributed reinforcement learning</a><a class="lec" href="../../../frontier-systems/posts/f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../../../frontier-systems/posts/f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../../../frontier-systems/posts/f7-2-kv-cache/index.html">The key-value cache</a><a class="lec" href="../../../frontier-systems/posts/f7-3-disaggregated-serving/index.html">Disaggregated serving</a><a class="lec" href="../../../frontier-systems/posts/f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../../../frontier-systems/posts/f7-5-inference-quantization/index.html">Quantisation for inference</a><a class="lec" href="../../../frontier-systems/posts/f7-6-fleet-operations/index.html">Operating a serving fleet</a><a class="lec" href="../../../frontier-systems/posts/f7-7-distillation/index.html">Distillation and small models</a><a class="lec" href="../../../frontier-systems/posts/f7-8-compute-at-inference/index.html">Compute at inference</a></div><div data-g="Part 8: Evaluation, observability, cost, and governance"><a class="lec" href="../../../frontier-systems/posts/f8-score-statistics/index.html">Statistics of evaluation scores</a><a class="lec" href="../../../frontier-systems/posts/f8-2-judges-and-leaderboards/index.html">Leaderboards and LLM judges</a><a class="lec" href="../../../frontier-systems/posts/f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../../../frontier-systems/posts/f8-4-production-monitoring/index.html">Monitoring in production</a><a class="lec" href="../../../frontier-systems/posts/f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../../../frontier-systems/posts/f8-6-deployment-accounting/index.html">Cost and energy of a deployment</a><a class="lec" href="../../../frontier-systems/posts/f8-7-interpretability-tooling/index.html">Interpretability tools</a></div><div data-g="Part 9: Infrastructure, governance, and teams"><a class="lec" href="../../../frontier-systems/posts/f9-1-research-infrastructure/index.html">Research infrastructure</a><a class="lec" href="../../../frontier-systems/posts/f9-2-codebase-architecture/index.html">Codebase architecture</a><a class="lec" href="../../../frontier-systems/posts/f9-3-evaluation-infrastructure/index.html">Evaluation infrastructure</a><a class="lec" href="../../../frontier-systems/posts/f9-4-shipping-a-model/index.html">Releasing a model</a><a class="lec" href="../../../frontier-systems/posts/f9-5-incidents/index.html">Incidents and postmortems</a><a class="lec" href="../../../frontier-systems/posts/f9-6-securing-weights/index.html">Security of weights</a><a class="lec" href="../../../frontier-systems/posts/f9-7-data-governance/index.html">Data governance</a><a class="lec" href="../../../frontier-systems/posts/f9-8-teams/index.html">Organisation of teams</a><a class="lec" href="../../../frontier-systems/posts/f9-9-research-agents/index.html">Research agents</a></div><div data-g="Part 10: Capstone"><a class="lec" href="../../../frontier-systems/posts/f10-1-capstone/index.html">Capstone: one model run</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Orientation"><a class="lec" href="../../../pinn-cardio/posts/hc1-clinical-questions/index.html">Clinical questions and the roles of learned models</a></div><div data-g="The heart"><a class="lec" href="../../../pinn-cardio/posts/hc2-activation-arrhythmia/index.html">Electrical activation and arrhythmia</a><a class="lec" href="../../../pinn-cardio/posts/hc3-muscle-valves-pump/index.html">Heart muscle, valves, and the pumping heart</a></div><div data-g="The arteries"><a class="lec" href="../../../pinn-cardio/posts/hc4-coronary/index.html">Coronary arteries: pressure ratio and wall shear</a><a class="lec" href="../../../pinn-cardio/posts/hc5-aorta-arterial-tree/index.html">The aorta and the arterial tree</a><a class="lec" href="../../../pinn-cardio/posts/hc6-neck-brain-arteries/index.html">Neck and brain arteries</a></div><div data-g="Other circulations"><a class="lec" href="../../../pinn-cardio/posts/hc7-lung-congenital-venous/index.html">Lung, congenital, and venous circulations</a></div><div data-g="Measurement and the patient"><a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html">Cardiovascular imaging</a><a class="lec" href="../../../pinn-cardio/posts/hc9-wearables-twins/index.html">Wearables, patient parameters, and digital twins</a></div><div data-g="Evidence and outlook"><a class="lec" href="../../../pinn-cardio/posts/hc10-evidence-outlook/index.html">Clinical evidence, regulation, and outlook</a></div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics"><a class="lec" href="../../../background/posts/m1-analysis/index.html">M1 Analysis for residual-based learning</a><a class="lec" href="../../../background/posts/m2-numerics/index.html">M2 Numerical analysis for learned solvers</a><a class="lec" href="../../../background/posts/m3-signals-operators-geometry/index.html">M3 Signals, operators, geometry and imaging</a></div><div data-g="Probability and evaluation"><a class="lec" href="../../../background/posts/m4-probability-uq/index.html">M4 Probability, inference and uncertainty</a><a class="lec" href="../../../background/posts/m8-evaluation-statistics/index.html">M8 Evaluation, error budgets and clinical statistics</a></div><div data-g="Continuum physics of blood and tissue"><a class="lec" href="../../../background/posts/m5-blood-flow-transport/index.html">M5 Flow and transport of blood</a><a class="lec" href="../../../background/posts/m6-solid-mechanics/index.html">M6 Solid mechanics and constitutive models</a><a class="lec" href="../../../background/posts/m7-coagulation/index.html">M7 Coagulation and thrombosis</a></div></div><div data-s="2D-to-3D angiographic reconstruction"><div data-g="Foundations"><a class="lec" href="../../../angio-recon/posts/ar1-acquisition-physics/index.html">Acquisition physics and the sparse-view inverse problem</a><a class="lec" href="../../../angio-recon/posts/ar2-classical-registration/index.html">Classical reconstruction and differentiable 2D/3D registration</a></div><div data-g="Learned reconstruction"><a class="lec" href="../../../angio-recon/posts/ar3-supervised-unrolled/index.html">Supervised, unrolled, and parametric networks</a><a class="lec" href="../../../angio-recon/posts/ar4-neural-fields/index.html">Neural attenuation fields</a><a class="lec" href="../../../angio-recon/posts/ar5-gaussian-splatting/index.html">Radiative Gaussian splatting</a><a class="lec" href="../../../angio-recon/posts/ar6-generative-kinetics/index.html">Generative priors, flow matching, and contrast kinetics</a></div><div data-g="Evaluation and translation"><a class="lec" href="../../../angio-recon/posts/ar7-benchmarks-evaluation/index.html">Metrics, topology losses, datasets, and simulators</a><a class="lec" href="../../../angio-recon/posts/ar8-clinical-translation/index.html">Angiography-derived physiology and clinical trials</a></div></div></nav>
 <script>(()=>{var Gt=Object.defineProperty;var K=(t,e)=>{for(var n in e)Gt(t,n,{get:e[n],enumerable:!0})};var ut={};K(ut,{SCAN_CHOICES:()=>$t,mount:()=>Zt,neighbours:()=>It,rasterTrail:()=>Tt});function Bt(t,e){let n=[.55+.25*(e/40),.72+.18*(e/40),.93],o=(s,a,c,r,i,h,m,l)=>{let f=(c-m)*(a-l)-(r-l)*(s-m),d=(i-c)*(a-r)-(h-r)*(s-c),u=(m-i)*(a-h)-(l-h)*(s-i);return f>=0&&d>=0&&u>=0||f<=0&&d<=0&&u<=0};return e>=48?[.33+.04*Math.sin(t*1.7+e),.6+.05*Math.sin(t*.9-e*1.3),.26]:(t-50)**2+(e-12)**2<=100?[.98,.83,.25]:t>=27&&t<33&&e>=38&&e<48?[.36,.22,.14]:t>=12&&t<37&&e>=29&&e<48?[.9,.82,.66]:o(t+.5,e+.5,8,30,24.5,15,41,30)?[.72,.2,.17]:n}function _(){return Array.from({length:64},(t,e)=>Array.from({length:64},(n,o)=>Bt(o,e)))}function wt(t=_()){let e=[];for(let n=0;n<8;n++)for(let o=0;o<8;o++){let s=[0,0,0];for(let a=0;a<8;a++)for(let c=0;c<8;c++)for(let r=0;r<3;r++)s[r]+=t[n*8+a][o*8+c][r];e.push({r:n,c:o,colour:s.map(a=>a/(8*8))})}return e}var kt=t=>1/t.reduce((e,n)=>e+n*n,0),zt=t=>t>0?t+1:Math.exp(t);function yt(t,{colour:e=8,position:n=2,freqs:o=[1,2]}={}){let s=[0,1,2].map(a=>t.reduce((c,r)=>c+r.colour[a],0)/t.length);return t.map(a=>{let c=a.colour.map((r,i)=>e*(r-s[i]));for(let r of o)for(let i of[a.r,a.c]){let h=Math.PI*r*i/8;c.push(n*Math.sin(h),n*Math.cos(h))}return c})}var At=t=>t.map(zt),rt=(t,e)=>t.reduce((n,o,s)=>n+o*e[s],0);function St(t,e){let n=t.map(At),o=n.map(a=>rt(n[e],a)),s=o.reduce((a,c)=>a+c,0);return o.map(a=>a/s)}function Et(t,e,n,o=2){let s=8/o,a=d=>Math.floor(d.r/o)*s+Math.floor(d.c/o),c=d=>[Math.floor(d/s),d%s],r=(d,u)=>Math.hypot(c(d)[0]-c(u)[0],c(d)[1]-c(u)[1]),i=a(e[n]),h=0;for(let d=0;d<s*s;d++)h=Math.max(h,r(i,d));let m=t.map(At),l=m.map((d,u)=>Math.min(1,Math.max(0,1-r(i,a(e[u]))/h))*rt(m[n],d)),f=l.reduce((d,u)=>d+u,0);return l.map(d=>d/f)}function Rt(t){let e=t.length,n=t[0].map((o,s)=>t.reduce((a,c)=>a+c[s],0)/e);return t.map(o=>o.reduce((s,a,c)=>s+Math.abs(a-n[c]),0)/2)}function qt(t,e,n=1){let o=t.map(r=>rt(t[e],r)/n),s=Math.max(...o),a=o.map(r=>Math.exp(r-s)),c=a.reduce((r,i)=>r+i,0);return a.map(r=>r/c)}var L=(t,e)=>{let n=new Array(e.length);for(let o=e.length-1;o>=0;o--)n[o]=t%e[o],t=Math.floor(t/e[o]);return n},C=(t,e)=>t.reduce((n,o,s)=>n*e[s]+o,0),j=t=>t.reduce((e,n)=>e*n,1);function at(t,e,n=!1){let o=j(t),s=new Int32Array(o),a=e.map(c=>t[c]);for(let c=0;c<o;c++){let r=L(c,t),i=C(e.map(h=>r[h]),a);s[c]=n?o-1-i:i}return s}function st(t,e,n,o){let s=t[e];for(let a=0;a<t.length;a++){let c=s-t[a];c>=0&&(o[a]=Math.max(o[a],Math.pow(n,c)))}}function _t(t,e,n,o,s){let a=j(t),c=t.length,r=new Float64Array(a),i=L(e,t);r[e]=1;let h=[...Array(a).keys()].sort((m,l)=>{let f=L(m,t),d=L(l,t),u=f.reduce((g,w,x)=>g+(o[x]?-w:w),0);return d.reduce((g,w,x)=>g+(o[x]?-w:w),0)-u});for(let m of h){if(m===e)continue;let l=L(m,t);if(l.some((d,u)=>o[u]?d<i[u]:d>i[u]))continue;let f=0;for(let d=0;d<c;d++){let u=l.slice();u[d]+=o[d]?-1:1,!(u[d]<0||u[d]>=t[d])&&((o[d]?u[d]<i[d]:u[d]>i[d])||(f+=r[C(u,t)]))}r[m]=f*n/c}for(let m=0;m<a;m++)s[m]=Math.max(s[m],r[m])}var V={raster:{label:"Rows, forwards",note:"One raster scan"},bidir:{label:"Rows, both directions",note:"As in Vision Mamba"},cross:{label:"Every axis, both directions",note:"As in VMamba for images. Six scans in a volume are our extension"},wave:{label:"On the grid, one corner",note:"One block of Mamba2D. In a volume, our extension"},wave2:{label:"On the grid, two corners",note:"Opposite corners, which Mamba2D uses in alternating blocks"},full:{label:"No order",note:"All tokens at once, without decay"}};function D(t,e,n,o){let s=j(e),a=e.length,c=new Float64Array(s),r=[...Array(a).keys()];if(t==="full")c.fill(1);else if(t==="raster")st(at(e,r),n,o,c);else if(t==="bidir")for(let i of[!1,!0])st(at(e,r,i),n,o,c);else if(t==="cross")for(let i of r)for(let h of[!1,!0])st(at(e,[...r.filter(m=>m!==i),i],h),n,o,c);else if(t==="wave"||t==="wave2")for(let i of t==="wave"?[!1]:[!1,!0])_t(e,n,o,new Array(a).fill(i),c);else throw new Error(`unknown scan ${t}`);return c}function ct(t,e,n,o){let s=D(t,e,n,o),a=L(n,e);return(e.length===2?[["above","below"],["left","right"]]:[["previous slice","next slice"],["above","below"],["left","right"]]).flatMap((r,i)=>[-1,1].map((h,m)=>{let l=a.slice();return l[i]+=h,{axis:r[m],weight:l[i]<0||l[i]>=e[i]?null:s[C(l,e)]}}))}var lt=t=>t.reduce((e,n)=>e+(n>0?1:0),0)/t.length;function R(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function it(t){t=t.replace("#",""),t.length===3&&(t=t.split("").map(n=>n+n).join(""));let e=parseInt(t,16);return[e>>16&255,e>>8&255,e&255]}var Ct=(t,e,n)=>t.map((o,s)=>Math.round(o+(e[s]-o)*n));function Z(){let t=it(R("--seq-lo")),e=it(R("--seq-mid")),n=it(R("--seq-hi"));return o=>(o=Math.max(0,Math.min(1,o)),o<.5?Ct(t,e,o*2):Ct(e,n,(o-.5)*2))}function G(t,e,n,o,{gap:s=0,marks:a=[]}={}){let c=window.devicePixelRatio||1,r=t.clientWidth||240,i=r/n,h=i*e;t.style.height=h+"px",t.width=Math.round(r*c),t.height=Math.round(h*c);let m=t.getContext("2d");m.setTransform(c,0,0,c,0,0),m.clearRect(0,0,r,h);for(let l=0;l<e;l++)for(let f=0;f<n;f++){let[d,u,b]=o(l,f);m.fillStyle=`rgb(${d},${u},${b})`,m.fillRect(f*i,l*i,Math.ceil(i-s),Math.ceil(i-s))}for(let l of a)m.strokeStyle=l.colour||R("--ink"),m.lineWidth=l.width||2,m.strokeRect(l.c*i+1,l.r*i+1,i-2,i-2);return{cell:i,wCss:r,hCss:h}}function B(t,e,n,o){let s=t.getBoundingClientRect(),a=Math.floor((e.clientX-s.left)/s.width*o),c=Math.floor((e.clientY-s.top)/s.height*n);return[Math.max(0,Math.min(n-1,c)),Math.max(0,Math.min(o-1,a))]}function P(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let n;window.addEventListener("resize",()=>{clearTimeout(n),n=setTimeout(t,120)})}function p(t,e={},...n){let o=document.createElement(t);for(let[s,a]of Object.entries(e))s==="class"?o.className=a:s.startsWith("on")?o.addEventListener(s.slice(2),a):a!==!1&&a!=null&&o.setAttribute(s,a===!0?"":a);for(let s of n.flat())s!=null&&o.append(s.nodeType?s:document.createTextNode(s));return o}function H(t,e,{min:n,max:o,step:s,value:a,fmt:c=i=>i},r){let i=p("output",{for:t},c(a)),h=p("input",{type:"range",id:t,min:n,max:o,step:s,value:a});return h.addEventListener("input",()=>{i.textContent=c(+h.value),r(+h.value)}),{el:p("label",{class:"ctl",for:t},p("span",{class:"ctl-name"},e),h,i),input:h,value:()=>+h.value}}function z(t,e,n,o,s){let a=p("select",{id:t},n.map(([c,r])=>p("option",{value:c,selected:c===o},r)));return a.addEventListener("change",()=>s(a.value)),{el:p("label",{class:"ctl",for:t},p("span",{class:"ctl-name"},e),a),input:a}}function U(t,e,n,o){let s=p("div",{class:"seg",role:"radiogroup"});for(let[a,c]of e){let r=`${t}-${a}`,i=p("input",{type:"radio",name:t,id:r,value:a,checked:a===n});i.addEventListener("change",()=>i.checked&&o(a)),s.append(i,p("label",{for:r},c))}return s}var J=t=>t.toFixed(2),Q=t=>{let[e,n]=t.toExponential(1).split("e");return`${e} \xD7 10${String(+n).split("").map(o=>o==="-"?"\u207B":"\u2070\xB9\xB2\xB3\u2074\u2075\u2076\u2077\u2078\u2079"[+o]).join("")}`};function Lt({id:t,max:e,value:n,label:o="write",onChange:s}){let a=n,c=null,r=e,i=p("input",{type:"range",id:`${t}-t`,min:0,max:r,step:1,value:a,"aria-label":`Step (${o})`}),h=p("output",{for:`${t}-t`,class:"step-readout"}),m=p("button",{type:"button",class:"step-btn play","aria-label":"Play"},"Play"),l=p("button",{type:"button",class:"step-btn","aria-label":"Step back"},"\u2039"),f=p("button",{type:"button",class:"step-btn","aria-label":"Step forward"},"\u203A"),d=p("div",{class:"stepper",role:"group","aria-label":"Step controls"},l,m,f,i,h),u=()=>{i.value=a,h.textContent=`t = ${a} / ${r}`},b=(x,v)=>{a=Math.max(0,Math.min(r,x)),u(),s(a,v)},g=()=>{clearInterval(c),c=null,m.textContent="Play",m.setAttribute("aria-label","Play")},w=()=>{a>=r&&b(0,"play"),m.textContent="Pause",m.setAttribute("aria-label","Pause"),c=setInterval(()=>{a>=r?g():b(a+1,"play")},450)};return m.addEventListener("click",()=>c?g():w()),l.addEventListener("click",()=>{g(),b(a-1,"step")}),f.addEventListener("click",()=>{g(),b(a+1,"step")}),i.addEventListener("input",()=>{g(),b(+i.value,"scrub")}),d.addEventListener("keydown",x=>{x.target!==i&&(x.key==="ArrowLeft"&&(g(),b(a-1,"step"),x.preventDefault()),x.key==="ArrowRight"&&(g(),b(a+1,"step"),x.preventDefault()))}),u(),{el:d,get t(){return a},setMax(x,v=!0){g(),r=x,i.max=x,a=v?x:Math.min(a,x),u()},set:x=>{g(),b(x,"api")}}}var Vt=[8,8],$t=[["raster","Rows, forwards (raster scan)"],["bidir","Rows, both directions"],["cross","Rows and columns, both directions"],["wave","On the grid, one corner"],["wave2","On the grid, two corners"],["full","No order"]];function Tt(t,e){return Array.from({length:8*8},(n,o)=>o<t?e**(t-1-o):0)}function It(t,e){let n=Math.floor(e/8),o=e%8,s=(a,c)=>a<0||c<0||a>=8||c>=8?null:t[a*8+c];return{above:s(n-1,o),below:s(n+1,o),left:s(n,o-1),right:s(n,o+1)}}function Zt(t){let e=_(),n={alpha:.7,kind:"raster",target:4*8+4},o=p("canvas",{class:"scene small",role:"img","aria-label":"Raster scan in progress; brightness shows what the memory still holds"}),s=p("canvas",{class:"scene small",tabindex:"0",role:"img","aria-label":"What reaches the chosen patch; click to choose another patch"}),a=p("p",{class:"fig-readout"}),c=p("table",{class:"mini"}),r=Lt({id:"scan4",max:8*8,value:n.target+1,label:"patch read",onChange:()=>l()}),i=z("scan4-kind","scan",$t,n.kind,f=>{n.kind=f,l()}),h=H("scan4-alpha","decay \u03B1 per step",{min:.3,max:.98,step:.02,value:n.alpha,fmt:J},f=>{n.alpha=f,l()});t.append(p("div",{class:"fig-body two-col even"},p("div",{class:"fig-panel"},p("p",{class:"panel-label"},"What the memory holds during a raster scan"),o,a,r.el),p("div",{class:"fig-panel"},p("p",{class:"panel-label"},"What reaches the outlined patch"),s,i.el,c)),p("div",{class:"controls"},h.el)),s.addEventListener("click",f=>{let d=s.getBoundingClientRect(),u=Math.floor((f.clientX-d.left)/d.width*8),b=Math.floor((f.clientY-d.top)/d.height*8);n.target=Math.max(0,Math.min(7,b))*8+Math.max(0,Math.min(7,u)),r.set(n.target+1)});function m(f,d,u,b){let g=window.devicePixelRatio||1,w=f.clientWidth||280,x=w/64,v=8*x;f.width=Math.round(w*g),f.height=Math.round(w*g),f.style.height=w+"px";let M=f.getContext("2d");M.setTransform(g,0,0,g,0,0);for(let A=0;A<64;A++)for(let S=0;S<64;S++){let E=e[A][S];M.fillStyle=`rgb(${E.map(F=>Math.round(F*255)).join(",")})`,M.fillRect(S*x,A*x,x+.5,x+.5)}M.fillStyle=R("--bg");for(let A=0;A<d.length;A++)M.globalAlpha=.92*(1-Math.sqrt(Math.max(0,Math.min(1,d[A])))),M.fillRect(A%8*v,Math.floor(A/8)*v,v,v);if(M.globalAlpha=1,b!=null){M.strokeStyle=R("--ink-3"),M.lineWidth=1,M.setLineDash([3,3]),M.beginPath();for(let A=0;A<=b;A++){let S=(A%8+.5)*v,E=(Math.floor(A/8)+.5)*v;A?M.lineTo(S,E):M.moveTo(S,E)}M.stroke(),M.setLineDash([])}for(let[A,S,E]of u)M.strokeStyle=S,M.lineWidth=E,M.strokeRect(A%8*v+E/2,Math.floor(A/8)*v+E/2,v-E,v-E)}function l(){let f=r.t,d=Tt(f,n.alpha),u=f-1;if(m(o,d,u>=0?[[u,R("--read"),2.5]]:[],u>=0?u:null),u<0)a.textContent="Nothing has been read yet.";else{let x=Math.floor(u/8),v=u%8,M=v>0?n.alpha.toFixed(2):"none (start of the row)",A=x>0?(n.alpha**8).toFixed(3):"none (first row)";a.textContent=`Reading row ${x+1}, column ${v+1}. Weight of the patch to the left: ${M}. Of the patch above: ${A}, which is \u03B1 to the power ${8}. The patch below has not been read.`}let b=D(n.kind,Vt,n.target,n.alpha);m(s,Array.from(b),[[n.target,R("--read"),2.5]],null);let g=It(b,n.target),w=x=>x==null?"edge":x<.001?x===0?"0":Q(x):x.toFixed(3);c.replaceChildren(p("tr",{},p("th",{},""),p("th",{},"above"),p("th",{},"below"),p("th",{},"left"),p("th",{},"right")),p("tr",{},p("td",{},"weight"),p("td",{},w(g.above)),p("td",{},w(g.below)),p("td",{},w(g.left)),p("td",{},w(g.right))))}l(),P(l)}var pt={};K(pt,{mount:()=>Xt});var ft={"2d":[16,16],"3d":[6,10,10]};function Xt(t){let e={dim:"2d",kind:"raster",alpha:.9,log:!0,target:{"2d":C([8,7],ft["2d"]),"3d":C([3,5,4],ft["3d"])}},n=p("div",{class:"scan-view"}),o=p("div",{class:"scan-table"}),s=p("p",{class:"fig-readout"});t.append(p("div",{class:"controls"},U("scan-dim",[["2d","Image, 16 \xD7 16"],["3d","Volume, 6 \xD7 10 \xD7 10"]],e.dim,r=>{e.dim=r,c()}),z("scan-kind","Scan",Object.entries(V).map(([r,i])=>[r,i.label]),e.kind,r=>{e.kind=r,c()}).el,H("scan-alpha","decay \u03B1 per step",{min:.5,max:.999,step:.001,value:e.alpha,fmt:r=>r.toFixed(3)},r=>{e.alpha=r,c()}).el,p("label",{class:"ctl check",for:"scan-log"},p("input",{type:"checkbox",id:"scan-log",checked:!0,onchange:r=>{e.log=r.target.checked,c()}}),p("span",{class:"ctl-name"},"logarithmic colours"))),n,s,o);function a(r,i){if(r<=1e-12)return i(0);let h=e.log?Math.max(0,1+Math.log10(r)/8):r;return i(.08+.92*h)}function c(){let r=ft[e.dim],i=e.target[e.dim],h=D(e.kind,r,i,e.alpha),m=Z(),l=L(i,r);if(n.replaceChildren(),r.length===2){let u=p("canvas",{class:"grid-canvas square","aria-label":"Influence map; click a token to choose it"});n.append(u),G(u,r[0],r[1],(b,g)=>a(h[C([b,g],r)],m),{gap:1,marks:[{r:l[0],c:l[1],colour:R("--read"),width:2.5}]}),u.addEventListener("click",b=>{let[g,w]=B(u,b,r[0],r[1]);e.target[e.dim]=C([g,w],r),c()})}else{let u=p("div",{class:"slices"});n.append(u);let b=[];for(let g=0;g<r[0];g++){let w=p("canvas",{class:"grid-canvas","aria-label":`Slice ${g+1}`});u.append(p("figure",{class:"slice"},w,p("figcaption",{},`slice ${g+1}`))),b.push(()=>G(w,r[1],r[2],(x,v)=>a(h[C([g,x,v],r)],m),{gap:1,marks:g===l[0]?[{r:l[1],c:l[2],colour:R("--read"),width:2}]:[]})),w.addEventListener("click",x=>{let[v,M]=B(w,x,r[1],r[2]);e.target[e.dim]=C([g,v,M],r),c()})}for(let g of b)g()}let f=ct(e.kind,r,i,e.alpha);s.textContent=`${V[e.kind].note}. It reaches ${(100*lt(h)).toFixed(0)}% of the tokens.`;let d=Object.keys(V).map(u=>{let b=D(u,r,i,e.alpha),g=ct(u,r,i,e.alpha);return p("tr",{class:u===e.kind?"on":""},p("th",{scope:"row"},V[u].label),...g.map(w=>p("td",{},Yt(w.weight))),p("td",{},(100*lt(b)).toFixed(0)+"%"))});o.replaceChildren(p("div",{class:"table-wrap"},p("table",{},p("thead",{},p("tr",{},p("th",{},"Scan"),...f.map(u=>p("th",{},u.axis)),p("th",{},"tokens reached"))),p("tbody",{},d))))}c(),P(c)}var Yt=t=>t==null?"edge":t===0?"0":t<.001?Q(t):t.toFixed(3);var ht={};K(ht,{mount:()=>Kt});function Kt(t){let e=_(),n=wt(e),o=yt(n),s=[...n.keys()],a={softmax:s.map(l=>qt(o,l,Math.sqrt(o[0].length))),linear:s.map(l=>St(o,l)),mhla:s.map(l=>Et(o,n,l))},c=Object.fromEntries(Object.entries(a).map(([l,f])=>[l,Rt(f)])),r={q:2*8+3},i={softmax:"Softmax attention",linear:"Linear attention",mhla:"Summaries for blocks (MHLA)"},h=Object.keys(a).map(l=>{let f=p("canvas",{class:"scene tiny",tabindex:"0",role:"img","aria-label":`${i[l]} weights of the query; click to choose another query`}),d=p("p",{class:"fig-readout"});return f.addEventListener("click",u=>{let b=f.getBoundingClientRect(),g=Math.floor((u.clientX-b.left)/b.width*8),w=Math.floor((u.clientY-b.top)/b.height*8);r.q=Math.max(0,Math.min(7,w))*8+Math.max(0,Math.min(7,g)),m()}),{k:l,canvas:f,out:d,el:p("figure",{class:"att-panel"},p("figcaption",{},i[l]),f,d)}});t.append(p("div",{class:"att-panels"},...h.map(l=>l.el)),p("p",{class:"fig-readout"},"Click a patch in any picture to choose the query."));function m(){for(let{k:l,canvas:f,out:d}of h){let u=a[l][r.q],b=Math.max(...u),g=window.devicePixelRatio||1,w=f.clientWidth||200,x=w/64,v=8*x;f.width=Math.round(w*g),f.height=Math.round(w*g),f.style.height=w+"px";let M=f.getContext("2d");M.setTransform(g,0,0,g,0,0);for(let S=0;S<64;S++)for(let E=0;E<64;E++){let F=e[S][E];M.fillStyle=`rgb(${F.map(q=>Math.round(q*255)).join(",")})`,M.fillRect(E*x,S*x,x+.5,x+.5)}M.fillStyle=R("--bg");for(let S=0;S<u.length;S++)M.globalAlpha=.92*(1-Math.sqrt(u[S]/b)),M.fillRect(n[S].c*v,n[S].r*v,v,v);M.globalAlpha=1,M.strokeStyle=R("--read"),M.lineWidth=2.5,M.strokeRect(n[r.q].c*v+1.25,n[r.q].r*v+1.25,v-2.5,v-2.5);let A=kt(u);d.textContent=`Weight spread over about ${Math.round(A)} of 64 patches. Difference from the average map: ${Math.round(c[l][r.q]*100)}%.`}}m(),P(m)}var vt={};K(vt,{mount:()=>ne});var Ut=(t,e)=>Array.from({length:t},()=>new Array(e).fill(0)),tt=(t,e)=>t.reduce((n,o,s)=>n+o*e[s],0);function Ft(t=1){let e=t>>>0,n=()=>{e=e+1831565813>>>0;let o=e;return o=Math.imul(o^o>>>15,o|1),o^=o+Math.imul(o^o>>>7,o|61),((o^o>>>14)>>>0)/4294967296};return n.normal=()=>{let o=Math.max(n(),1e-12),s=n();return Math.sqrt(-2*Math.log(o))*Math.cos(2*Math.PI*s)},n}function Wt(t){let e=t.length,n=t[0].length,o=Ut(n,n);for(let a=0;a<n;a++)for(let c=a;c<n;c++){let r=0;for(let i=0;i<e;i++)r+=t[i][a]*t[i][c];o[a][c]=o[c][a]=r}return Jt(o).map(a=>Math.sqrt(Math.max(a,0))).sort((a,c)=>c-a)}function Jt(t,e=60){let n=t.length,o=t.map(s=>s.slice());for(let s=0;s<e;s++){let a=0;for(let c=0;c<n;c++)for(let r=c+1;r<n;r++)a+=o[c][r]**2;if(a<1e-20)break;for(let c=0;c<n;c++)for(let r=c+1;r<n;r++){if(Math.abs(o[c][r])<1e-15)continue;let i=(o[r][r]-o[c][c])/(2*o[c][r]),h=Math.sign(i||1)/(Math.abs(i)+Math.sqrt(i*i+1)),m=1/Math.sqrt(h*h+1),l=h*m;for(let f=0;f<n;f++){let d=o[f][c],u=o[f][r];o[f][c]=m*d-l*u,o[f][r]=l*d+m*u}for(let f=0;f<n;f++){let d=o[c][f],u=o[r][f];o[c][f]=m*d-l*u,o[r][f]=l*d+m*u}}}return o.map((s,a)=>s[a])}function mt(t,e=7){let n=Ft(e),o=j(t),s=t.length,a=new Float64Array(o),c=t.map(i=>i/2),r=t.map((i,h)=>i*(h===s-1?.62:.42));for(let i=0;i<o;i++){let h=L(i,t),m=Math.sqrt(h.reduce((d,u,b)=>d+((u+.5-c[b])/(t[b]*.36))**2,0)),l=Math.sqrt(h.reduce((d,u,b)=>d+((u+.5-r[b])/(t[b]*.12))**2,0)),f=.1;m<1&&(f=.45),l<1&&(f=.75),l>=.8&&l<1.05&&(f=1),a[i]=Math.min(1,Math.max(0,f+.04*n.normal()))}return a}function gt(t,e,{content:n=3,position:o=1.5,nFreq:s=3}={}){let a=t.length,c=[];for(let r=0;r<a;r++){let i=L(r,e),h=[n*t[r],n*t[r]**2];i.forEach((m,l)=>{for(let f=1;f<=s;f++){let d=Math.PI*f*(m+.5)/e[l];h.push(o*Math.cos(d),o*Math.sin(d))}}),c.push(h)}return c}var et={"elu+1":t=>t.map(e=>e>0?e+1:Math.exp(e)),relu:t=>t.map(e=>Math.max(e,0)),exp:t=>t.map(e=>Math.exp(e))},nt=t=>{let e=t.reduce((n,o)=>n+o,0)||1;for(let n=0;n<t.length;n++)t[n]/=e;return t};function xt(t,e,n=1){let o=t.map(a=>tt(t[e],a)/n),s=Math.max(...o);return nt(Float64Array.from(o,a=>Math.exp(a-s)))}function bt(t,e,n="elu+1"){let o=et[n],s=t.map(o);return nt(Float64Array.from(s,a=>Math.max(tt(s[e],a),0)))}function Qt(t,e){let n=t.map(r=>Math.ceil(r/e)),o=j(t),s=new Int32Array(o);for(let r=0;r<o;r++){let i=L(r,t);s[r]=i.reduce((h,m,l)=>h*n[l]+Math.floor(m/e),0)}let a=n.reduce((r,i)=>r*i,1),c=Array.from({length:a},(r,i)=>L(i,n).map(h=>(h+.5)*e));return{id:s,M:a,centre:c}}function te(t,e,n=1){let o=t.length,s=t.map(r=>Math.sqrt(r.reduce((i,h,m)=>i+(h-t[e][m])**2,0))),a=Math.max(...s)||1,c=Float64Array.from(s,r=>n===0?1:Math.pow(Math.max(1-r/a,0),n));return o===1&&(c[0]=1),nt(c)}function Mt(t,e,n,{b:o=4,sharp:s=1,phiName:a="elu+1"}={}){let c=et[a],r=t.map(c),{id:i,centre:h}=Qt(e,o),m=te(h,i[n],s);return nt(Float64Array.from(r,(l,f)=>m[i[f]]*Math.max(tt(r[n],l),0)))}function Nt(t){let e=0;for(let n of t)n>0&&(e-=n*Math.log(n));return{nats:e,frac:e/Math.log(t.length)}}function ot(t,e){return Array.from({length:t},(n,o)=>Array.from(e(o)))}function Pt(t){let e=Wt(t),n=e.reduce((s,a)=>s+a,0)||1,o=0;for(let s of e){let a=s/n;a>0&&(o-=a*Math.log(a))}return{s:e.map(s=>s/(e[0]||1)),effRank:Math.exp(o)}}var X={"2d":[24,24],"3d":[8,16,16]},ee=[12,12];function ne(t){let e={dim:"2d",tau:.5,phi:"elu+1",b:6,sharp:1,q:{"2d":C([13,15],X["2d"]),"3d":C([4,7,10],X["3d"])}},n={},o=l=>{if(!n[l]){let f=X[l],d=mt(f);n[l]={img:d,F:gt(d,f)}}return n[l]},s=p("div",{class:"att-panels"}),a=p("div",{class:"spec"});t.append(p("div",{class:"controls"},U("att-dim",[["2d","Image, 24 \xD7 24"],["3d","Volume, 8 \xD7 16 \xD7 16"]],e.dim,l=>{e.dim=l,r()}),H("att-tau","softmax temperature",{min:.1,max:3,step:.05,value:e.tau,fmt:J},l=>{e.tau=l,r()}).el,z("att-phi","feature map \u03C6",Object.keys(et).map(l=>[l,l]),e.phi,l=>{e.phi=l,r()}).el,H("att-b","side of a block",{min:2,max:12,step:1,value:e.b},l=>{e.b=l,r()}).el),s,p("p",{class:"panel-label"},"Singular values of the whole map, for an image of 12 \xD7 12 tokens"),a);function c(l,f,d){return[["Input",null],["Softmax",xt(l,d,e.tau)],[`Linear, \u03C6 = ${e.phi}`,bt(l,d,e.phi)],[`Blocks of ${Array(f.length).fill(e.b).join(" \xD7 ")} (MHLA)`,Mt(l,f,d,{b:e.b,sharp:e.sharp,phiName:e.phi})]]}function r(){let l=X[e.dim],{img:f,F:d}=o(e.dim),u=e.q[e.dim],b=L(u,l),g=Z(),w=v=>Z()(v*.9);s.replaceChildren();let x=[];for(let[v,M]of c(d,l,u)){let A=M?Math.max(...M):1,S=q=>M?g(Math.sqrt(M[q]/A)):w(f[q]),E=p("div",{class:"att-body"}),F=p("figure",{class:"att-panel"},p("figcaption",{},v),E);if(M){let q=Nt(M);F.append(p("p",{class:"fig-readout"},`Entropy ${(100*q.frac).toFixed(0)}% of the largest possible. Highest weight ${(A*100).toFixed(1)}%.`))}if(s.append(F),l.length===2){let q=p("canvas",{class:"grid-canvas square"});E.append(q),x.push(()=>G(q,l[0],l[1],($,N)=>S(C([$,N],l)),{marks:[{r:b[0],c:b[1],colour:R("--read")}]})),q.addEventListener("click",$=>{let[N,y]=B(q,$,l[0],l[1]);e.q[e.dim]=C([N,y],l),r()})}else{E.classList.add("slices","tight");for(let q=0;q<l[0];q++){let $=p("canvas",{class:"grid-canvas"});E.append($),x.push(()=>G($,l[1],l[2],(N,y)=>S(C([q,N,y],l)),{marks:q===b[0]?[{r:b[1],c:b[2],colour:R("--read"),width:1.5}]:[]})),$.addEventListener("click",N=>{let[y,T]=B($,N,l[1],l[2]);e.q[e.dim]=C([q,y,T],l),r()})}}}for(let v of x)v();h()}let i;function h(){clearTimeout(i),a.textContent="Computing",i=setTimeout(()=>{let l=ee,f=mt(l),d=gt(f,l),u=d.length,b=d[0].length,g=Math.max(2,Math.round(e.b*l[0]/X["2d"][0])),w=[["Softmax",ot(u,x=>xt(d,x,e.tau)),"--read"],["Linear",ot(u,x=>bt(d,x,e.phi)),"--decay"],["Blocks",ot(u,x=>Mt(d,l,x,{b:g,sharp:e.sharp,phiName:e.phi})),"--ink"]].map(([x,v,M])=>({name:x,tok:M,...Pt(v)}));a.replaceChildren(m(w,b,u))},60)}function m(l,f,d){let u=Math.max(280,Math.min(656,a.clientWidth||656)),b=260,g=44,w=12,x=u<560?76:32,v=40,M=40,A=7,S=y=>g+y/(M-1)*(u-g-w),E=y=>x+-Math.log10(Math.max(y,10**-A))/A*(b-x-v),F=document.createElementNS("http://www.w3.org/2000/svg","svg"),q=(y,T,I)=>{let W=document.createElementNS("http://www.w3.org/2000/svg",y);for(let Y in T)W.setAttribute(Y,T[Y]);return I!=null&&(W.textContent=I),F.append(W),W},$=(y,T,I,W={})=>q("text",{x:y,y:T,"font-size":12,fill:R("--ink-2"),...W},I);for(let[y,T]of Object.entries({viewBox:`0 0 ${u} ${b}`,width:u,height:b,role:"img","aria-label":"Singular values of the three attention maps, relative to the largest. Effective rank: "+l.map(I=>`${I.name} ${I.effRank.toFixed(1)}`).join(", ")}))F.setAttribute(y,T);let N=["1","","10\u207B\xB2","","10\u207B\u2074","","10\u207B\u2076"];for(let y of[0,2,4,6])q("line",{x1:g,x2:u-w,y1:E(10**-y),y2:E(10**-y),stroke:R("--rule")}),$(g-6,E(10**-y)+4,N[y],{"text-anchor":"end"});q("line",{x1:S(f-1),x2:S(f-1),y1:x,y2:b-v,stroke:R("--ink-3"),"stroke-dasharray":"4 4"}),$(S(f-1)-6,b-v-8,`${f} features`,{"text-anchor":"end"});for(let y of[1,10,20,30,40])$(S(y-1),b-v+16,String(y),{"text-anchor":y===40?"end":"middle"});return $((g+u-w)/2,b-6,`number of the singular value, of ${d}`,{"text-anchor":"middle"}),l.forEach((y,T)=>{q("polyline",{points:y.s.slice(0,M).map((Y,Dt)=>`${S(Dt)},${E(Y)}`).join(" "),fill:"none",stroke:R(y.tok),"stroke-width":2.2});let[I,W]=u<560?[g,14+T*20]:[g+T*((u-g-w)/3),14];q("line",{x1:I,x2:I+16,y1:W-4,y2:W-4,stroke:R(y.tok),"stroke-width":3}),$(I+22,W,`${y.name}, effective rank ${y.effRank.toFixed(y.effRank<10?1:0)}`,{fill:R("--ink")})}),F}r(),P(r)}var oe={scantrail:ut,scan:pt,collapse:ht,attention:vt},re={1:"Intuition",2:"Mechanism",3:"Research"},jt="lecture-level";function Ht(t,e=!0){document.documentElement.dataset.level=t;for(let n of document.querySelectorAll(".depth button"))n.setAttribute("aria-pressed",String(n.dataset.level===String(t)));for(let n of document.querySelectorAll("details.deep"))n.open=t===3;if(e)try{localStorage.setItem(jt,String(t))}catch{}}function ae(){let t=2;try{let e=+localStorage.getItem(jt);re[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>Ht(+e.dataset.level));Ht(t,!1)}function se(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=oe[t.dataset.widget];if(!e)continue;let n=document.createElement("div");n.className="widget",t.prepend(n);try{e.mount(n,{variant:t.dataset.variant})}catch(o){n.textContent="This figure could not be drawn.",console.error(o)}}}function ce(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,n=s=>{t.textContent=s.dataset.def,t.hidden=!1;let a=s.getBoundingClientRect(),c=Math.min(320,window.innerWidth-32);t.style.width=c+"px",t.style.left=Math.max(16,Math.min(a.left+window.scrollX,window.scrollX+window.innerWidth-c-16))+"px",t.style.top=a.bottom+window.scrollY+6+"px",s.setAttribute("aria-describedby","term-pop")},o=s=>{e||(t.hidden=!0,s?.removeAttribute("aria-describedby"))};for(let s of document.querySelectorAll(".term"))s.addEventListener("mouseenter",()=>n(s)),s.addEventListener("mouseleave",()=>o(s)),s.addEventListener("focus",()=>n(s)),s.addEventListener("blur",()=>{e=null,o(s)}),s.addEventListener("click",a=>{a.stopPropagation(),e=e===s?null:s,e?n(s):o(s)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",s=>{s.key==="Escape"&&(e=null,t.hidden=!0)})}var Ot='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';function le(){for(let t of document.querySelectorAll(".take")){t.setAttribute("role","note"),t.setAttribute("aria-label","To remember"),t.title="To remember";let e=document.createElement("div");e.append(...t.childNodes),t.innerHTML=Ot,t.append(e)}for(let t of document.querySelectorAll(".calc")){let e=t.textContent.split(/\s+\|\s+/).map(s=>s.trim()),n=document.createElement("span");n.className="calc-n",n.hidden=!0,e.forEach((s,a)=>{let c=document.createElement(a?"span":"b");c.textContent=s,n.append(c)});let o=document.createElement("button");o.className="calc-b",o.type="button",o.textContent="=",o.title="Our calculation",o.setAttribute("aria-label","Calculation: "+e[0]),o.setAttribute("aria-expanded","false"),o.addEventListener("click",()=>{n.hidden=!n.hidden,o.setAttribute("aria-expanded",String(!n.hidden))}),t.replaceWith(o,n)}for(let t of document.querySelectorAll(".sign-take"))t.innerHTML=Ot;for(let t of document.querySelectorAll(".sign-calc"))t.innerHTML='<span class="calc-b" style="display:inline-block;text-align:center;line-height:1.2rem">=</span>'}ae();le();ce();se();document.fonts?.ready.then(()=>window.dispatchEvent(new Event("resize")));})();
 </script>
@@ -3459,38 +3458,6 @@ state-space layers. We treat them as linear attention with decay, as in
   window.addEventListener("hashchange", function () { open(location.hash); });
   new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["data-level"] });
   label();
-})();
-</script>
-<script id="notenums">/* Note numbers. The CSS counter numbers every margin-note label, but a label hidden at the current depth (or in a closed
-   block) is not counted, while the small repeat markers (sup.sn-ref, "27a") were numbered at export over ALL notes. Below a
-   hidden research block the two disagreed, so a marker named a note the reader could not find. This numbers the notes
-   shown now, writes the same number on the repeat markers, and redoes it when the depth or an open block changes.
-   Without script the CSS counter stays as the fallback. */
-(function () {
-  var root = document.documentElement, busy = false;
-  function shown(el) { return el.getClientRects().length > 0; }
-  function renumber() {
-    busy = true;
-    var n = 0, num = {};
-    document.querySelectorAll("label.sidenote-number").forEach(function (lab) {
-      var note = lab.nextElementSibling && lab.nextElementSibling.nextElementSibling;
-      if (shown(lab)) { n += 1; num[lab.id] = n; lab.setAttribute("data-n", n); if (note && note.classList.contains("sidenote")) note.setAttribute("data-n", n); }
-      else { lab.removeAttribute("data-n"); if (note) note.removeAttribute("data-n"); }
-    });
-    document.querySelectorAll("sup.sn-ref a").forEach(function (a) {
-      if (!a.hasAttribute("data-k")) a.setAttribute("data-k", a.textContent);
-      var m = /^(\d+)([a-z]?)$/.exec(a.getAttribute("data-k")), id = (a.getAttribute("href") || "").slice(1);
-      if (!m) return;
-      a.textContent = num[id] ? num[id] + m[2] : "\u2191" + m[2];  // the note is hidden at this depth: an arrow, and the link reveals it
-    });
-    busy = false;
-  }
-  var t = null;
-  function soon() { if (!busy) { clearTimeout(t); t = setTimeout(renumber, 30); } }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renumber); else renumber();
-  window.addEventListener("load", soon);
-  document.addEventListener("toggle", soon, true);
-  new MutationObserver(soon).observe(root, { attributes: true, subtree: true, attributeFilter: ["data-level", "data-open", "open", "hidden", "class"] });
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
@@ -4032,7 +3999,7 @@ state-space layers. We treat them as linear attention with decay, as in
         sig = now;
         col.replaceChildren(...list.map(x => {
           const c = x.e.cloneNode(true); c.classList.remove('nc-moved'); c.classList.add('sidenote'); c.removeAttribute('id');
-          c.querySelectorAll('[id]').forEach(k => k.removeAttribute('id')); c.dataset.n = num.get(x.l); return c;
+          c.querySelectorAll('[id]').forEach(k => k.removeAttribute('id')); if (!c.dataset.n) c.dataset.n = num.get(x.l); return c;
         }));
       }
       col.style.paddingTop = Math.max(0, y(list[0].l) - TOP) + 'px'; col.style.paddingBottom = '60vh';

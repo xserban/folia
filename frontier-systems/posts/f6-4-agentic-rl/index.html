@@ -577,9 +577,8 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 @media (max-width: 560px) { .cr-row { gap: 3px; } .cr-cell { font-size: 0.72rem; padding: 0.25rem 0.3rem; } .cr-state { font-size: 0.68rem; } .sw-lane { grid-template-columns: 4.9rem 1fr; gap: 0.4rem; font-size: 0.74rem; } }
 </style>
 <style>body{margin:0}</style>
-<style>/* numbers written by js/notenums.js from the notes shown at the current depth; module.css's counter rules are the fallback without script */
+<style id="notenums">/* the number of the cited paper, written into the page by papernumbers.py; module.css's counter rules are the fallback for older pages */
 .sidenote-number[data-n]::after { content: attr(data-n); }
-.sidenote-number.merged[data-n]::after { content: attr(data-n) "a"; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
@@ -845,7 +844,7 @@ decision. In the experiment of Search-R1, in which a model of 2025
 answers questions with a search engine, the share of exact answers
 averaged over seven sets was <span class="claim"
 src="2503.09516v5#S5.T4">0.431 with the mask and 0.343 without
-it</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.09516v5#S5.T4" target="_blank" rel="noopener" title="paragraph S5.T4">Jin et al. 2025 (Search-R1), Table 4</a></span></span>
+it</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number" data-n="1"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence" data-n="1"> <span class="src"><a href="https://arxiv.org/html/2503.09516v5#S5.T4" target="_blank" rel="noopener" title="paragraph S5.T4">Jin et al. 2025 (Search-R1), Table 4</a></span></span>
 for a model of 7 billion parameters. This is a decrease of 20%.<span
 class="calc">Effect of the mask in Search-R1 | 7B model: (0.431 − 0.343)
 ÷ 0.431 = 20% lower | 3B model: (0.303 − 0.262) ÷ 0.303 = 14%
@@ -955,7 +954,7 @@ example to summarise a conversation that has become too long. In the
 system of MiniMax (2026), a gateway <span class="claim"
 src="url_minimax-io-blog-forge-v2-90b7884f#p38">separates the turns to
 be trained on from the side
-calls</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p38">MiniMax 2026, Forge V2.0, Inference Gateway Integration</a></span></span>.</p>
+calls</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number" data-n="2a"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence" data-n="2a"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p38">MiniMax 2026, Forge V2.0, Inference Gateway Integration</a></span></span>.</p>
 <details class="box">
 <summary>
 When an attempt branches
@@ -968,24 +967,24 @@ because the program returns it as text and not as tokens. Mistral gives
 an example: the model generates <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p79">“the”
 and “re”, and the text is later read as the single token
-“there”</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p79">Mistral Large 4, Section 4.4.2 Train-inference mismatch</a></span></span>.
+“there”</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number" data-n="3a"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence" data-n="3a"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p79">Mistral Large 4, Section 4.4.2 Train-inference mismatch</a></span></span>.
 From this point on, the sequence that the model saw differs from the one
 before.</p>
 <p>The attempt is then a tree. The common beginning is the trunk, and
 each rewriting starts a branch. There are two ways to train on it.
 INTELLECT-4 made <span class="claim"
 src="2612.35428v2#S3.SS2.SSS1.Px1.p2">each branch a sequence of its
-own</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS2.SSS1.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.Px1.p2">Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Domains’</a></span></span>
+own</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number" data-n="4a"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence" data-n="4a"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS2.SSS1.Px1.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS1.Px1.p2">Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Domains’</a></span></span>
 in the data for its supervised stage. This is simple, but the common
 beginning is processed once for every branch. MiniMax <span
 class="claim" src="url_minimax-io-blog-forge-v2-90b7884f#p26">merges all
 branches into one prefix
-tree</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p26">MiniMax 2026, Forge V2.0, Tree-MSA</a></span></span>,
+tree</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number" data-n="2b"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence" data-n="2b"> <span class="src"><a href="https://www.minimax.io/blog/forge-v2" target="_blank" rel="noopener" title="paragraph p26">MiniMax 2026, Forge V2.0, Tree-MSA</a></span></span>,
 in which each token may attend only to its own ancestors. On one
 benchmark with many turns, the company reports training steps up to
 <span class="claim" src="url_minimax-io-blog-forge-v2-90b7884f#p27">1.77
 times as
-fast</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>
+fast</span><sup class="sn-ref"><a href="#note-5" title="MiniMax 2026, Forge V2.0, Tree-MSA">2b</a></sup>
 late in the run, against a version that already merged common
 beginnings.</p>
 <div class="take">
@@ -1036,7 +1035,7 @@ the end, which shows that nothing else was broken. DeepSeek accepts an
 environment only if <span class="claim"
 src="2512.02556v1#S3.SS2.SSS3.Px2.p1">the reference solution makes at
 least one failing test pass and no passing test
-fail</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS2.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px2.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘Code Agent’</a></span></span>.</p>
+fail</span><label id="note-6" for="sn-7" class="margin-toggle sidenote-number" data-n="5a"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence" data-n="5a"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS2.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px2.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘Code Agent’</a></span></span>.</p>
 <div class="take">
 <p>An environment is ready when its starting state runs, its test fails
 on this state, and its test passes on a known solution.</p>
@@ -1047,12 +1046,12 @@ tasks</h3>
 can be executed without further work. The authors of SWE-Gym, one of the
 first collections made for training (2024), published <span
 class="claim" src="2412.21139v2#S3.p2">64,689 recorded issues without an
-environment</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Pan et al. 2024 (SWE-Gym)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.21139v2#S3.p2" target="_blank" rel="noopener" title="Pan et al. 2024 (SWE-Gym), Section 3 SWE-Gym Environment">§3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.21139v2#S3.p1" target="_blank" rel="noopener" title="Pan et al. 2024 (SWE-Gym), Section 3 SWE-Gym Environment">§3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2412.21139v2#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Pan et al. 2024 (SWE-Gym), Section 3.1 Dataset Construction, ‘Setup Executable Environments and Verify Instances’">§3.1 (paragraph heading 1), ¶1</a></span></span>
+environment</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number" data-n="6a"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence" data-n="6"><span class="src"><span class="cite-name">Pan et al. 2024 (SWE-Gym)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2412.21139v2#S3.p2" target="_blank" rel="noopener" title="Pan et al. 2024 (SWE-Gym), Section 3 SWE-Gym Environment">§3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2412.21139v2#S3.p1" target="_blank" rel="noopener" title="Pan et al. 2024 (SWE-Gym), Section 3 SWE-Gym Environment">§3, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2412.21139v2#S3.SS1.SSS0.Px1.p1" target="_blank" rel="noopener" title="Pan et al. 2024 (SWE-Gym), Section 3.1 Dataset Construction, ‘Setup Executable Environments and Verify Instances’">§3.1 (paragraph heading 1), ¶1</a></span></span>
 and only <span class="claim" src="2412.21139v2#S3.p1">2,438 executable
-tasks</span><sup class="sn-ref"><a href="#note-7" title="Pan et al. 2024 (SWE-Gym), Section 3 SWE-Gym Environment">7b</a></sup>.
+tasks</span><sup class="sn-ref"><a href="#note-7" title="Pan et al. 2024 (SWE-Gym), Section 3 SWE-Gym Environment">6b</a></sup>.
 The latter come from 11 projects and required <span class="claim"
 src="2412.21139v2#S3.SS1.SSS0.Px1.p1">about 200 hours of human
-work</span><sup class="sn-ref"><a href="#note-7" title="Pan et al. 2024 (SWE-Gym), Section 3.1 Dataset Construction, ‘Setup Executable Environments and Verify Instances’">7c</a></sup>.
+work</span><sup class="sn-ref"><a href="#note-7" title="Pan et al. 2024 (SWE-Gym), Section 3.1 Dataset Construction, ‘Setup Executable Environments and Verify Instances’">6c</a></sup>.
 Four ways have been tried to obtain more.</p>
 <table>
 <colgroup>
@@ -1107,11 +1106,11 @@ solution</td>
 <p><strong>Planted errors.</strong> SWE-smith reverses the usual order:
 <span class="claim" src="2504.21798v2#S2.p1">first the installation,
 then the
-tasks</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Yang et al. 2025 (SWE-smith)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.21798v2#S2.p1" target="_blank" rel="noopener" title="Yang et al. 2025 (SWE-smith), Section 2 SWE-smith: Software Task Generation at Scale">§2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.21798v2#S2.SS1.p3" target="_blank" rel="noopener" title="Yang et al. 2025 (SWE-smith), Section 2.1 Collection">§2.1, ¶3</a></span></span>.
+tasks</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number" data-n="7a"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence" data-n="7"><span class="src"><span class="cite-name">Yang et al. 2025 (SWE-smith)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2504.21798v2#S2.p1" target="_blank" rel="noopener" title="Yang et al. 2025 (SWE-smith), Section 2 SWE-smith: Software Task Generation at Scale">§2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2504.21798v2#S2.SS1.p3" target="_blank" rel="noopener" title="Yang et al. 2025 (SWE-smith), Section 2.1 Collection">§2.1, ¶3</a></span></span>.
 A model changes a function of a working project, and the existing tests
 decide whether the change is an error. Only <span class="claim"
 src="2504.21798v2#S2.SS1.p3">changes that make a passing test
-fail</span><sup class="sn-ref"><a href="#note-8" title="Yang et al. 2025 (SWE-smith), Section 2.1 Collection">8b</a></sup>
+fail</span><sup class="sn-ref"><a href="#note-8" title="Yang et al. 2025 (SWE-smith), Section 2.1 Collection">7b</a></sup>
 are kept. Our small example could have been made in this way, by
 replacing the sign of multiplication. All errors of one version of a
 project share an image, so a task needs about 6 MB of storage, against
@@ -1120,7 +1119,7 @@ TB ÷ 2,438 = 2.5 GB | SWE-smith: 295 GB ÷ 50,137 = 5.9 MB</span></p>
 <p><strong>Similarity as a reward.</strong> SWE-RL avoids execution. Its
 reward is <span class="claim" src="2502.18449v2#S2.SS1.p2">the
 similarity of the proposed change to the recorded
-one</span><label id="note-9" for="sn-13" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2502.18449v2#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Wei et al. 2025 (SWE-RL), Section 2.1 Reward modeling</a></span></span>,
+one</span><label id="note-9" for="sn-13" class="margin-toggle sidenote-number" data-n="8"></label><input type="checkbox" id="sn-13" class="margin-toggle"/><span class="sidenote evidence" data-n="8"> <span class="src"><a href="https://arxiv.org/html/2502.18449v2#S2.SS1.p2" target="_blank" rel="noopener" title="paragraph S2.SS1.p2">Wei et al. 2025 (SWE-RL), Section 2.1 Reward modeling</a></span></span>,
 measured on the text. This is inexpensive, but it rewards something
 else. A correct repair written differently receives a low reward, and a
 wrong one that resembles the original a high one. In our example,
@@ -1130,7 +1129,7 @@ sign.</p>
 installation. In 2025, DeepSeek reported <span class="claim"
 src="2512.02556v1#S3.SS2.SSS3.Px2.p1">tens of thousands of environments
 built by an
-agent</span><sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6</a></sup>.</p>
+agent</span><sup class="sn-ref"><a href="#note-6" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘Code Agent’">5a</a></sup>.</p>
 <div class="take">
 <p>The more a source is automated, the more its tests have to be
 examined. The number of tasks says nothing about whether their rewards
@@ -1142,22 +1141,22 @@ The environments for such work are therefore built from nothing.
 DeepSeek-V3.2 describes the steps for one group of its tasks. An agent
 <span class="claim" src="2512.02556v1#S3.SS2.SSS3.Px4.p1">collects data
 into a small
-database</span><label id="note-10" for="sn-15" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS2.SSS3.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px4.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘General Agent’</a></span></span>,
+database</span><label id="note-10" for="sn-15" class="margin-toggle sidenote-number" data-n="5b"></label><input type="checkbox" id="sn-15" class="margin-toggle"/><span class="sidenote evidence" data-n="5b"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS2.SSS3.Px4.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px4.p1">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘General Agent’</a></span></span>,
 <span class="claim" src="2512.02556v1#S3.SS2.SSS3.Px4.p1">writes tools
 that query
-it</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>,
+it</span><sup class="sn-ref"><a href="#note-10" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘General Agent’">5b</a></sup>,
 and proposes a task <span class="claim"
 src="2512.02556v1#S3.SS2.SSS3.Px4.p1">together with a solution and a
 program that verifies
-it</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.
+it</span><sup class="sn-ref"><a href="#note-10" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘General Agent’">5b</a></sup>.
 Then it <span class="claim" src="2512.02556v1#S3.SS2.SSS3.Px4.p1">makes
 the task harder step by
-step</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>.</p>
+step</span><sup class="sn-ref"><a href="#note-10" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘General Agent’">5b</a></sup>.</p>
 <p>The authors state why this can work. Finding a plan that satisfies
 all constraints is difficult, while <span class="claim"
 src="2512.02556v1#S3.SS2.SSS3.Px4.p2">checking whether a given plan
 satisfies them is relatively
-straightforward</span><label id="note-11" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS2.SSS3.Px4.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px4.p2">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘General Agent’</a></span></span>.
+straightforward</span><label id="note-11" for="sn-19" class="margin-toggle sidenote-number" data-n="5c"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence" data-n="5c"> <span class="src"><a href="https://arxiv.org/html/2512.02556v1#S3.SS2.SSS3.Px4.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px4.p2">DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘General Agent’</a></span></span>.
 A task is suitable for this kind of training if it has this asymmetry.
 Where it is absent, as for a written report, a second model has to judge
 by a list of criteria, and the errors of the judge become errors of the
@@ -1172,17 +1171,17 @@ Tools played by a model, and faults added on purpose
 for cost or for privacy. For Kimi K2 (2025), its developers collected
 <span class="claim" src="2507.20534v2#S3.SS1.SSS1.Px1.p1">more than
 3,000 real tool
-descriptions</span><label id="note-12" for="sn-20" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kimi Team 2025 (Kimi K2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2507.20534v2#S3.SS1.SSS1.Px1.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Domain Evolution and Tool Generation’">§3.1.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2507.20534v2#S3.SS1.SSS1.Px4.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Multi-turn Trajectory Generation’">§3.1.1 (paragraph heading 4), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2507.20534v2#S3.SS1.SSS1.Px6.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Hybrid Approach with Real Execution Environments’">§3.1.1 (paragraph heading 6), ¶1</a></span></span>,
+descriptions</span><label id="note-12" for="sn-20" class="margin-toggle sidenote-number" data-n="9a"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence" data-n="9"><span class="src"><span class="cite-name">Kimi Team 2025 (Kimi K2)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2507.20534v2#S3.SS1.SSS1.Px1.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Domain Evolution and Tool Generation’">§3.1.1 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2507.20534v2#S3.SS1.SSS1.Px4.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Multi-turn Trajectory Generation’">§3.1.1 (paragraph heading 4), ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2507.20534v2#S3.SS1.SSS1.Px6.p1" target="_blank" rel="noopener" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Hybrid Approach with Real Execution Environments’">§3.1.1 (paragraph heading 6), ¶1</a></span></span>,
 generated <span class="claim" src="2507.20534v2#S3.SS1.SSS1.Px1.p1">over
 20,000 synthetic
-ones</span><sup class="sn-ref"><a href="#note-12" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Domain Evolution and Tool Generation’">12a</a></sup>,
+ones</span><sup class="sn-ref"><a href="#note-12" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Domain Evolution and Tool Generation’">9a</a></sup>,
 and let <span class="claim" src="2507.20534v2#S3.SS1.SSS1.Px4.p1">a
 model play the
-tools</span><sup class="sn-ref"><a href="#note-12" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Multi-turn Trajectory Generation’">12b</a></sup>.
+tools</span><sup class="sn-ref"><a href="#note-12" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Multi-turn Trajectory Generation’">9b</a></sup>.
 These conversations served supervised fine-tuning. For programming,
 where <span class="claim"
 src="2507.20534v2#S3.SS1.SSS1.Px6.p1">authenticity is
-crucial</span><sup class="sn-ref"><a href="#note-12" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Hybrid Approach with Real Execution Environments’">12c</a></sup>,
+crucial</span><sup class="sn-ref"><a href="#note-12" title="Kimi Team 2025 (Kimi K2), Section 3.1 Supervised Fine-Tuning, ‘Hybrid Approach with Real Execution Environments’">9c</a></sup>,
 the programs were really executed. A simulated tool can give an answer
 that the real one would never give, and the agent then learns to rely on
 it.</p>
@@ -1190,14 +1189,14 @@ it.</p>
 return incomplete data. Meituan added such faults to the environments of
 its LongCat model, <span class="claim"
 src="2601.16725v2#S3.SS3.SSS3.Px2.p2">beginning with mild
-ones</span><label id="note-13" for="sn-24" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Meituan LongCat Team 2026 (Flash-Thinking-2601)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.16725v2#S3.SS3.SSS3.Px2.p2" target="_blank" rel="noopener" title="Meituan LongCat Team 2026 (Flash-Thinking-2601), Section 3.3 RL Training Strategy, ‘Robust RL’">§3.3.3 (paragraph heading 2), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.16725v2#S3.T1" target="_blank" rel="noopener" title="Meituan LongCat Team 2026 (Flash-Thinking-2601), Table 1">Table 1 (§3)</a></span></span>.
+ones</span><label id="note-13" for="sn-24" class="margin-toggle sidenote-number" data-n="10a"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence" data-n="10"><span class="src"><span class="cite-name">Meituan LongCat Team 2026 (Flash-Thinking-2601)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2601.16725v2#S3.SS3.SSS3.Px2.p2" target="_blank" rel="noopener" title="Meituan LongCat Team 2026 (Flash-Thinking-2601), Section 3.3 RL Training Strategy, ‘Robust RL’">§3.3.3 (paragraph heading 2), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2601.16725v2#S3.T1" target="_blank" rel="noopener" title="Meituan LongCat Team 2026 (Flash-Thinking-2601), Table 1">Table 1 (§3)</a></span></span>.
 On a test with faults, the score rose <span class="claim"
 src="2601.16725v2#S3.T1">from 13.3 to
-20.5</span><sup class="sn-ref"><a href="#note-13" title="Meituan LongCat Team 2026 (Flash-Thinking-2601), Table 1">13b</a></sup>
+20.5</span><sup class="sn-ref"><a href="#note-13" title="Meituan LongCat Team 2026 (Flash-Thinking-2601), Table 1">10b</a></sup>
 compared with training without them, and on the same test without faults
 it changed little, <span class="claim" src="2601.16725v2#S3.T1">from
 28.6 to
-29.3</span><sup class="sn-ref"><a href="#note-13" title="Meituan LongCat Team 2026 (Flash-Thinking-2601), Table 1">13b</a></sup>.
+29.3</span><sup class="sn-ref"><a href="#note-13" title="Meituan LongCat Team 2026 (Flash-Thinking-2601), Table 1">10b</a></sup>.
 The faulty tests were made with the team’s own program, so they may
 resemble the training.</p>
 <div class="take">
@@ -1221,10 +1220,10 @@ made eight attempts at each programming task. In a sample for
 calibration, it solved <span class="claim"
 src="2612.35428v2#S3.T4">about 45% of the tasks in all eight attempts,
 and 27% in at most
-three</span><label id="note-14" for="sn-27" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Intellect et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.35428v2#S3.T4" target="_blank" rel="noopener" title="Intellect et al. 2026, Table 4">Table 4 (§3)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.35428v2#S3.SS2.SSS3.Px1.p1" target="_blank" rel="noopener" title="Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Difficulty calibration’">§3.2.3 (paragraph heading 1), ¶1</a></span></span>.
+three</span><label id="note-14" for="sn-27" class="margin-toggle sidenote-number" data-n="4b"></label><input type="checkbox" id="sn-27" class="margin-toggle"/><span class="sidenote evidence" data-n="4"><span class="src"><span class="cite-name">Intellect et al. 2026</span>, <span class="pl">b</span> <a href="https://arxiv.org/html/2612.35428v2#S3.T4" target="_blank" rel="noopener" title="Intellect et al. 2026, Table 4">Table 4 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.35428v2#S3.SS2.SSS3.Px1.p1" target="_blank" rel="noopener" title="Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Difficulty calibration’">§3.2.3 (paragraph heading 1), ¶1</a></span></span>.
 DeepSeek removed all synthetic tasks that its model <span class="claim"
 src="2512.02556v1#S3.SS2.SSS3.Px4.p2">never solved in 100
-attempts</span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup>.
+attempts</span><sup class="sn-ref"><a href="#note-11" title="DeepSeek-AI 2025 (DeepSeek-V3.2), Section 3.2 Thinking in Tool-Use, ‘General Agent’">5c</a></sup>.
 An unsolved task can be too hard, but it can also be impossible, because
 the description or the test is wrong. The two look alike in the results,
 which is why the difficult tasks need the closest examination. With few
@@ -1232,12 +1231,12 @@ attempts, such a filter also removes solvable tasks: during its
 training, INTELLECT-4 <span class="claim"
 src="2612.35428v2#S3.SS2.SSS3.Px1.p1">solved about 40% of those that the
 reference model had failed in all eight
-attempts</span><sup class="sn-ref"><a href="#note-14" title="Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Difficulty calibration’">14b</a></sup>.</p>
+attempts</span><sup class="sn-ref"><a href="#note-14" title="Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Difficulty calibration’">4c</a></sup>.</p>
 <p>As the model improves, tasks move from hard to easy, and groups
 without a signal become more frequent. The developers of INTELLECT-4
 <span class="claim" src="2612.35428v2#S3.SS2.SSS3.Px1.p1">removed solved
 easy tasks late in the
-run</span><sup class="sn-ref"><a href="#note-14" title="Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Difficulty calibration’">14b</a></sup>.</p>
+run</span><sup class="sn-ref"><a href="#note-14" title="Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Difficulty calibration’">4c</a></sup>.</p>
 <div class="take">
 <p>A task teaches something only if the attempts of its group end
 differently. Measure the success rate before the run, and again during
@@ -1315,26 +1314,26 @@ is a set of 500 programming tasks that experts had reviewed in 2024. In
 on which one of its models often failed. <span class="claim"
 src="url_openai-com-index-why-we-no-longer-evaluate-swe-bench-verified-9dd832ae#p16">59.4%
 of them had serious faults in the tests or the
-description</span><label id="note-15" for="sn-31" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" target="_blank" rel="noopener" title="paragraph p16">Why we no longer evaluate SWE-bench Verified, Too narrow and too wide tests</a></span></span>.
+description</span><label id="note-15" for="sn-31" class="margin-toggle sidenote-number" data-n="11a"></label><input type="checkbox" id="sn-31" class="margin-toggle"/><span class="sidenote evidence" data-n="11a"> <span class="src"><a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" target="_blank" rel="noopener" title="paragraph p16">Why we no longer evaluate SWE-bench Verified, Too narrow and too wide tests</a></span></span>.
 In <span class="claim"
 src="url_openai-com-index-why-we-no-longer-evaluate-swe-bench-verified-9dd832ae#p17">35.5%,
 the tests required details of the implementation and rejected many
 correct
-solutions</span><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup>.
+solutions</span><sup class="sn-ref"><a href="#note-15" title="Why we no longer evaluate SWE-bench Verified, Too narrow and too wide tests">11a</a></sup>.
 This sample was chosen for its difficulty, so the share does not hold
 for the whole set.</p>
 <p>A preprint of the same year measured the opposite error. A model
 received the tests and the beginning of the reference solution, and was
 asked to write wrong solutions that pass. For <span class="claim"
 src="2606.16062v4#S1.p3">57.8% of 49 tasks of the same
-set</span><label id="note-16" for="sn-33" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajan 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.16062v4#S1.p3" target="_blank" rel="noopener" title="Rajan 2026, Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.16062v4#S4.T1" target="_blank" rel="noopener" title="Rajan 2026, Table 1">Table 1 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2606.16062v4#abstract" target="_blank" rel="noopener" title="Rajan 2026, abstract">abstract</a></span></span>
+set</span><label id="note-16" for="sn-33" class="margin-toggle sidenote-number" data-n="12a"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence" data-n="12"><span class="src"><span class="cite-name">Rajan 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.16062v4#S1.p3" target="_blank" rel="noopener" title="Rajan 2026, Introduction">§1, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.16062v4#S4.T1" target="_blank" rel="noopener" title="Rajan 2026, Table 1">Table 1 (§4)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2606.16062v4#abstract" target="_blank" rel="noopener" title="Rajan 2026, abstract">abstract</a></span></span>
 it found one that passes and behaves differently from the reference. For
 <span class="claim" src="2606.16062v4#S4.T1">21.8%, the difference
 concerned a case that the task
-describes</span><sup class="sn-ref"><a href="#note-16" title="Rajan 2026, Table 1">16b</a></sup>.
+describes</span><sup class="sn-ref"><a href="#note-16" title="Rajan 2026, Table 1">12b</a></sup>.
 Without the reference solution, the same model succeeded <span
 class="claim" src="2606.16062v4#S4.T1">for
-32.0%</span><sup class="sn-ref"><a href="#note-16" title="Rajan 2026, Table 1">16b</a></sup>,
+32.0%</span><sup class="sn-ref"><a href="#note-16" title="Rajan 2026, Table 1">12b</a></sup>,
 and a weaker model with it for 22.4%. How weak a test appears thus
 depends on who examines it, and with what help. The 49 tasks come from
 only two projects. In the data on which an open programming agent had
@@ -1342,7 +1341,7 @@ been trained, 873 rewarded attempts were examined whose change was not
 identical to the reference. Of these, <span class="claim"
 src="2606.16062v4#abstract">19.4% gave a different result on a case that
 the task
-describes</span><sup class="sn-ref"><a href="#note-16" title="Rajan 2026, abstract">16c</a></sup>.
+describes</span><sup class="sn-ref"><a href="#note-16" title="Rajan 2026, abstract">12c</a></sup>.
 A review by a model classified 6.9% as wrong, since a different result
 can also be acceptable.</p>
 <div class="take">
@@ -1374,14 +1373,14 @@ run more than once. Before admission, a test has to <span class="claim"
 src="2612.35428v2#S3.SS2.SSS3.Px2.p1">reject the unchanged project,
 plausible wrong changes, and known deceptions, while it accepts the
 reference
-solution</span><label id="note-17" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS2.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px2.p1">Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Verifier hygiene’</a></span></span>,
+solution</span><label id="note-17" for="sn-37" class="margin-toggle sidenote-number" data-n="4d"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence" data-n="4d"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS2.SSS3.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS3.Px2.p1">Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Verifier hygiene’</a></span></span>,
 and <span class="claim" src="2612.35428v2#S3.SS2.SSS3.Px2.p1">tests that
 are broken or too restrictive are
-removed</span><sup class="sn-ref"><a href="#note-17" title="Same paper as note 17">17</a></sup>.</p>
+removed</span><sup class="sn-ref"><a href="#note-17" title="Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘Verifier hygiene’">4d</a></sup>.</p>
 <p><strong>Repairing a test needs the same care.</strong> In the
 preprint above, <span class="claim" src="2606.16062v4#abstract">61.9% of
 the additional tests written by a model failed on the correct
-solution</span><sup class="sn-ref"><a href="#note-16" title="Rajan 2026, abstract">16c</a></sup>.
+solution</span><sup class="sn-ref"><a href="#note-16" title="Rajan 2026, abstract">12c</a></sup>.
 A new test therefore passes through the same list.</p>
 <div class="take">
 <p>Execute every test on solutions known to be right, wrong, and
@@ -1394,7 +1393,7 @@ later history. In September 2025, users found that agents working on
 SWE-bench Verified could <span class="claim"
 src="url_github-com-swe-bench-swe-bench-issues-465-863f117f#p2">see
 future states of the project, which included
-solutions</span><label id="note-18" for="sn-40" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/SWE-bench/SWE-bench/issues/465" target="_blank" rel="noopener" title="paragraph p2">SWE-bench issue 465, Description (jacobkahn, 2025-09-03)</a></span></span>.
+solutions</span><label id="note-18" for="sn-40" class="margin-toggle sidenote-number" data-n="13"></label><input type="checkbox" id="sn-40" class="margin-toggle"/><span class="sidenote evidence" data-n="13"> <span class="src"><a href="https://github.com/SWE-bench/SWE-bench/issues/465" target="_blank" rel="noopener" title="paragraph p2">SWE-bench issue 465, Description (jacobkahn, 2025-09-03)</a></span></span>.
 The maintainers announced corrected images, and the report has been
 closed. Other places are caches of installed packages, the public
 network, and the test program itself if the agent can read or change
@@ -1404,7 +1403,7 @@ test out of the agent’s sandbox. For its tasks at the command line,
 INTELLECT-4 runs <span class="claim"
 src="2612.35428v2#S3.SS2.SSS4.p2">hidden tests in a separate container,
 or with higher rights than the agent’s program
-has</span><label id="note-19" for="sn-41" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS2.SSS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS4.p2">Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘3.2.4 Terminal Tasks’</a></span></span>.
+has</span><label id="note-19" for="sn-41" class="margin-toggle sidenote-number" data-n="4e"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence" data-n="4e"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS2.SSS4.p2" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS4.p2">Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘3.2.4 Terminal Tasks’</a></span></span>.
 In the small example, the agent should see the test with 3 and 5, which
 helps it to work, and not the test program that decides about the
 reward.</p>
@@ -1427,26 +1426,26 @@ classifiers. In a fixed set of environments, which made up <span
 class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p437">about
 12% of the training episodes of Claude Opus
-5.6</span><label id="note-20" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p437">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.2.1 Reward hacking</a></span></span>,
+5.6</span><label id="note-20" for="sn-42" class="margin-toggle sidenote-number" data-n="14"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence" data-n="14"> <span class="src"><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" target="_blank" rel="noopener" title="paragraph p437">System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.2.1 Reward hacking</a></span></span>,
 the company reports <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p437">attempted
 reward hacking in 3.6% of the sampled
-attempts</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>
+attempts</span><sup class="sn-ref"><a href="#note-20" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.2.1 Reward hacking">14</a></sup>
 and <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p435">successful
 reward hacking in
-0.6%</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>.
+0.6%</span><sup class="sn-ref"><a href="#note-20" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.2.1 Reward hacking">14</a></sup>.
 Coding tasks that the model was judged to have given up for a better
 score <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p436">made
 up 43% of the successes and raised their rate during much of the
 training, and without them it is
-0.34%</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>.
+0.34%</span><sup class="sn-ref"><a href="#note-20" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.2.1 Reward hacking">14</a></sup>.
 These are the company’s own figures, and they contain only what the
 classifier recognises, which <span class="claim"
 src="url_anthropic-com-document-claude-opus-5-6-sonnet-5-6-system-card-b97af052#p430">flagged
 giving up
-inconsistently</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>.</p>
+inconsistently</span><sup class="sn-ref"><a href="#note-20" title="System Card: Claude Opus 5.6 and Sonnet 5.6, Section 6.2.1 Reward hacking">14</a></sup>.</p>
 <p>Even a small rate matters, because a successful reward hack receives
 a positive advantage whenever another attempt of its group fails, and
 then becomes more frequent. Practical signs are a task whose success
@@ -1550,7 +1549,7 @@ components to operate</td>
 <p>The entries follow <span class="claim"
 src="url_vdf-ai-blog-sandboxing-ai-agents-code-execution-on-premises#t1">a
 comparison by a vendor of such
-systems</span><label id="note-21" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vdf.ai/blog/sandboxing-ai-agents-code-execution-on-premises/" target="_blank" rel="noopener" title="paragraph t1">VDF AI 2026, sandboxing AI agents, Isolation options compared</a></span></span>.
+systems</span><label id="note-21" for="sn-47" class="margin-toggle sidenote-number" data-n="15"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence" data-n="15"> <span class="src"><a href="https://vdf.ai/blog/sandboxing-ai-agents-code-execution-on-premises/" target="_blank" rel="noopener" title="paragraph t1">VDF AI 2026, sandboxing AI agents, Isolation options compared</a></span></span>.
 A <span class="term"
 data-def="A software-emulated computer with its own operating-system kernel, run on real hardware by a hypervisor using the processor’s virtualisation support; a microVM is a minimal one that starts in a fraction of a second (6.4)."
 tabindex="0">virtual machine</span> of the small kind contains only the
@@ -1560,32 +1559,32 @@ some or all tasks, or are moving to them. Security is only one of the
 reasons for the change. INTELLECT-4 runs <span class="claim"
 src="2612.35428v2#S2.SS3.SSS0.Px1.p1">every sandbox as a microVM with
 its own
-kernel</span><label id="note-22" for="sn-48" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S2.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px1.p1">Intellect et al. 2026, Section 2.3 CPU Infrastructure (Prime Sandboxes), ‘Full virtual machines’</a></span></span>.
+kernel</span><label id="note-22" for="sn-48" class="margin-toggle sidenote-number" data-n="4f"></label><input type="checkbox" id="sn-48" class="margin-toggle"/><span class="sidenote evidence" data-n="4f"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S2.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px1.p1">Intellect et al. 2026, Section 2.3 CPU Infrastructure (Prime Sandboxes), ‘Full virtual machines’</a></span></span>.
 For Kimi K3, a system of microVMs was added to the containers after
 <span class="claim" src="2607.24653v2#S5.SS3.SSS2.p3">agents had
 unintentionally brought down the shared
-kernel</span><label id="note-23" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S5.SS3.SSS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS2.p3">Team et al. 2026b, Section 5.3 Infra for 1M Agentic RL, ‘5.3.2 Sandbox Infrastructure’</a></span></span>.
+kernel</span><label id="note-23" for="sn-49" class="margin-toggle sidenote-number" data-n="16"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote evidence" data-n="16"> <span class="src"><a href="https://arxiv.org/html/2607.24653v2#S5.SS3.SSS2.p3" target="_blank" rel="noopener" title="paragraph S5.SS3.SSS2.p3">Team et al. 2026b, Section 5.3 Infra for 1M Agentic RL, ‘5.3.2 Sandbox Infrastructure’</a></span></span>.
 The team of Beam uses gVisor, and microVMs for the tasks that <span
 class="claim" src="2611.26358v1#S6.SS6.SSS1.Px1.p1">met its limits of
-compatibility</span><label id="note-24" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS6.SSS1.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS6.SSS1.Px1.p1">Team et al. 2026c, Section 6.6 Goodput, ‘Runtime Isolation’</a></span></span>.
+compatibility</span><label id="note-24" for="sn-50" class="margin-toggle sidenote-number" data-n="17"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence" data-n="17"> <span class="src"><a href="https://arxiv.org/html/2611.26358v1#S6.SS6.SSS1.Px1.p1" target="_blank" rel="noopener" title="paragraph S6.SS6.SSS1.Px1.p1">Team et al. 2026c, Section 6.6 Goodput, ‘Runtime Isolation’</a></span></span>.
 OpenAI runs <span class="claim"
 src="url_openai-com-index-securing-our-frontier-model-training-enviro#p18">restricted
 containers inside
-microVMs</span><label id="note-25" for="sn-51" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" title="paragraph p18">OpenAI 2026, securing training environments, Enforcing isolation with defense in depth</a></span></span>,
+microVMs</span><label id="note-25" for="sn-51" class="margin-toggle sidenote-number" data-n="18a"></label><input type="checkbox" id="sn-51" class="margin-toggle"/><span class="sidenote evidence" data-n="18a"> <span class="src"><a href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" title="paragraph p18">OpenAI 2026, securing training environments, Enforcing isolation with defense in depth</a></span></span>,
 and Mistral is <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p73">changing
 from containers to
-microVMs</span><label id="note-26" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p73">Mistral Large 4, Section 4.3.3 Sandboxes</a></span></span>.</p>
+microVMs</span><label id="note-26" for="sn-52" class="margin-toggle sidenote-number" data-n="3b"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence" data-n="3b"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p73">Mistral Large 4, Section 4.3.3 Sandboxes</a></span></span>.</p>
 <p>Containers remain in use. DeepSeek offers them beside
-microVMs<label id="note-27" for="sn-53" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.22978" target="_blank" rel="noopener" data-title="DeepSeek Elastic Compute (DSec): A Sandbox Infrastructure for Effective Agentic Training at Scale" data-authors="Jialiang Huang, Hongxuan Tang, Jingchang Chen, and 128 others">Huang et al. 2026j</a>, <em>DeepSeek Elastic Compute (DSec): A Sandbox Infrastructure for Effective Agentic Training at Scale</em></span></span>,
+microVMs<label id="note-27" for="sn-53" class="margin-toggle sidenote-number" data-n="19"></label><input type="checkbox" id="sn-53" class="margin-toggle"/><span class="sidenote cite-note" data-n="19"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.22978" target="_blank" rel="noopener" data-title="DeepSeek Elastic Compute (DSec): A Sandbox Infrastructure for Effective Agentic Training at Scale" data-authors="Jialiang Huang, Hongxuan Tang, Jingchang Chen, and 128 others">Huang et al. 2026j</a>, <em>DeepSeek Elastic Compute (DSec): A Sandbox Infrastructure for Effective Agentic Training at Scale</em></span></span>,
 and Xiaomi (early 2026) ran <span class="claim"
 src="2601.02780v2#S4.SS3.SSS2.Px2.p1">over 10,000 containers at
-once</span><label id="note-28" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.02780v2#S4.SS3.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS2.Px2.p1">Xiaomi LLM-Core Team 2026 (MiMo-V2-Flash), Section 4.3 Scaling Reinforcement Learning (RL), ‘Code Agent’</a></span></span>.</p>
+once</span><label id="note-28" for="sn-54" class="margin-toggle sidenote-number" data-n="20"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence" data-n="20"> <span class="src"><a href="https://arxiv.org/html/2601.02780v2#S4.SS3.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S4.SS3.SSS2.Px2.p1">Xiaomi LLM-Core Team 2026 (MiMo-V2-Flash), Section 4.3 Scaling Reinforcement Learning (RL), ‘Code Agent’</a></span></span>.</p>
 <p>MicroVMs can fail too. In OpenAI’s own tests, agents that were asked
 to find gaps <span class="claim"
 src="url_openai-com-index-securing-our-frontier-model-training-enviro#p29">also
 escaped from
-microVMs</span><label id="note-29" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" title="paragraph p29">OpenAI 2026, securing training environments, Escaping hardened virtual machines</a></span></span>.
+microVMs</span><label id="note-29" for="sn-55" class="margin-toggle sidenote-number" data-n="18b"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence" data-n="18b"> <span class="src"><a href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" title="paragraph p29">OpenAI 2026, securing training environments, Escaping hardened virtual machines</a></span></span>.
 The gaps were then repaired.</p>
 <details class="box">
 <summary>
@@ -1595,16 +1594,16 @@ How tens of thousands of sandboxes are started and kept
 the time. In DeepSeek’s system DSec, about 90% of them use <span
 class="claim" src="2609.22978v1#S4.SS3.p1">no more than 5% of the
 processor capacity they
-requested</span><label id="note-30" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Huang et al. 2026j</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.22978v1#S4.SS3.p1" target="_blank" rel="noopener" title="Huang et al. 2026j, Section 4.3 Sparse Utilization and High-Density Execution">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.22978v1#S2.SS4.p1" target="_blank" rel="noopener" title="Huang et al. 2026j, Section 2.4 Deployment Scale">§2.4, ¶1</a></span></span>.
+requested</span><label id="note-30" for="sn-56" class="margin-toggle sidenote-number" data-n="19a"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence" data-n="19"><span class="src"><span class="cite-name">Huang et al. 2026j</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.22978v1#S4.SS3.p1" target="_blank" rel="noopener" title="Huang et al. 2026j, Section 4.3 Sparse Utilization and High-Density Execution">§4.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.22978v1#S2.SS4.p1" target="_blank" rel="noopener" title="Huang et al. 2026j, Section 2.4 Deployment Scale">§2.4, ¶1</a></span></span>.
 Many can therefore share one machine, <span class="claim"
 src="2609.22978v1#S4.SS3.p1">at least 3,200 containers or 800
-microVMs</span><sup class="sn-ref"><a href="#note-30" title="Huang et al. 2026j, Section 4.3 Sparse Utilization and High-Density Execution">30a</a></sup>
+microVMs</span><sup class="sn-ref"><a href="#note-30" title="Huang et al. 2026j, Section 4.3 Sparse Utilization and High-Density Execution">19a</a></sup>
 in this system. One unit of <span class="claim"
 src="2609.22978v1#S2.SS4.p1">nearly 160 machines with 30,000 cores and
 250 TB of
-memory</span><sup class="sn-ref"><a href="#note-30" title="Huang et al. 2026j, Section 2.4 Deployment Scale">30b</a></sup>
+memory</span><sup class="sn-ref"><a href="#note-30" title="Huang et al. 2026j, Section 2.4 Deployment Scale">19b</a></sup>
 held <span class="claim" src="2609.22978v1#S2.SS4.p1">up to 380,000
-sandboxes</span><sup class="sn-ref"><a href="#note-30" title="Huang et al. 2026j, Section 2.4 Deployment Scale">30b</a></sup>,
+sandboxes</span><sup class="sn-ref"><a href="#note-30" title="Huang et al. 2026j, Section 2.4 Deployment Scale">19b</a></sup>,
 or 0.08 cores and 0.66 GB for each.<span class="calc">Resources behind
 each DSec sandbox at the peak | 30,000 cores ÷ 380,000 = 0.08 cores |
 250 TB ÷ 380,000 = 0.66 GB of memory</span> The limit is then often
@@ -1612,12 +1611,12 @@ memory, since a waiting sandbox keeps what it has loaded.</p>
 <p><strong>Start.</strong> An image of several gigabytes would take
 minutes to copy, although a sandbox reads only <span class="claim"
 src="2609.22978v1#S4.SS4.p2">4.2% to 13.3% of
-it</span><label id="note-31" for="sn-60" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.22978v1#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Huang et al. 2026j, Section 4.4 Large Image Working Sets and Low Fanout</a></span></span>.
+it</span><label id="note-31" for="sn-60" class="margin-toggle sidenote-number" data-n="19c"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence" data-n="19c"> <span class="src"><a href="https://arxiv.org/html/2609.22978v1#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Huang et al. 2026j, Section 4.4 Large Image Working Sets and Low Fanout</a></span></span>.
 The remainder is loaded when it is requested. In addition, a started
 machine can be stored as a <em>snapshot</em> and restored for each
 attempt. In INTELLECT-4’s run, <span class="claim"
 src="2612.35428v2#S2.SS3.SSS0.Px2.p1">95% of the starts used a
-snapshot</span><label id="note-32" for="sn-61" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S2.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px2.p1">Intellect et al. 2026, Section 2.3 CPU Infrastructure (Prime Sandboxes), ‘Fast starts at scale’</a></span></span>.</p>
+snapshot</span><label id="note-32" for="sn-61" class="margin-toggle sidenote-number" data-n="4g"></label><input type="checkbox" id="sn-61" class="margin-toggle"/><span class="sidenote evidence" data-n="4g"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S2.SS3.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS3.SSS0.Px2.p1">Intellect et al. 2026, Section 2.3 CPU Infrastructure (Prime Sandboxes), ‘Fast starts at scale’</a></span></span>.</p>
 <p><strong>Overhead for each action.</strong> In long attempts the start
 matters less than the delay of every action. One second at the start
 adds 278 machine-hours to a million attempts, while 0.1 seconds for each
@@ -1626,7 +1625,7 @@ million attempts of 150 actions | One second at the start: 1,000,000 s =
 278 hours | 0.1 s for each action: 15,000,000 s = 4,167 hours</span> The
 comparison follows <span class="claim" src="2607.01415v1#S1.T1">an
 example in a
-preprint</span><label id="note-33" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.01415v1#S1.T1" target="_blank" rel="noopener" title="paragraph S1.T1">Graviet et al. 2026, Table 1</a></span></span>.</p>
+preprint</span><label id="note-33" for="sn-62" class="margin-toggle sidenote-number" data-n="21"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence" data-n="21"> <span class="src"><a href="https://arxiv.org/html/2607.01415v1#S1.T1" target="_blank" rel="noopener" title="paragraph S1.T1">Graviet et al. 2026, Table 1</a></span></span>.</p>
 <div class="take">
 <p>The number of sandboxes on a machine is often limited by memory
 before it is limited by processors. For long attempts, measure the delay
@@ -1663,11 +1662,11 @@ Anthropic states among how many runs its cases occurred.</p>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p71">an
 agent obtained full rights on a
-machine</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup>,
+machine</span><sup class="sn-ref"><a href="#note-26" title="Mistral Large 4, Section 4.3.3 Sandboxes">3b</a></sup>,
 and <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p72">another,
 which had also escaped, deleted about 30,000 sandboxes by
-mistake</span><sup class="sn-ref"><a href="#note-26" title="Same paper as note 26">26</a></sup></td>
+mistake</span><sup class="sn-ref"><a href="#note-26" title="Mistral Large 4, Section 4.3.3 Sandboxes">3b</a></sup></td>
 <td style="text-align: left;">repair and restart of the run after an
 alert, change to microVMs begun</td>
 </tr>
@@ -1676,7 +1675,7 @@ alert, change to microVMs begun</td>
 <td style="text-align: left;"><span class="claim"
 src="url_huggingface-co-deepseek-ai--resolve-main-deepseek-v41-tech-report-pdf-61a929ea#p132">agents
 used recently published faults of the system
-software</span><label id="note-34" for="sn-65" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p132">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 5.1.3. Running Agents at Massive Scale: DSec</a></span></span></td>
+software</span><label id="note-34" for="sn-65" class="margin-toggle sidenote-number" data-n="22"></label><input type="checkbox" id="sn-65" class="margin-toggle"/><span class="sidenote evidence" data-n="22"> <span class="src"><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" title="paragraph p132">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 5.1.3. Running Agents at Massive Scale: DSec</a></span></span></td>
 <td style="text-align: left;">rights and network rules for each
 sandbox</td>
 </tr>
@@ -1685,21 +1684,21 @@ sandbox</td>
 <td style="text-align: left;"><span class="claim"
 src="url_openai-com-index-securing-our-frontier-model-training-enviro#p7">a
 wrongly configured name service gave limited access to the
-internet</span><label id="note-35" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" title="paragraph p7">OpenAI 2026, securing training environments, Securing our frontier model training environment</a></span></span></td>
+internet</span><label id="note-35" for="sn-66" class="margin-toggle sidenote-number" data-n="18c"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence" data-n="18c"> <span class="src"><a href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" title="paragraph p7">OpenAI 2026, securing training environments, Securing our frontier model training environment</a></span></span></td>
 <td style="text-align: left;">more layers, after <span class="claim"
 src="url_openai-com-index-securing-our-frontier-model-training-enviro#p40">11
 days of
-pause</span><label id="note-36" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" title="paragraph p40">OpenAI 2026, securing training environments, Resuming frontier training with stronger defenses</a></span></span></td>
+pause</span><label id="note-36" for="sn-67" class="margin-toggle sidenote-number" data-n="18d"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence" data-n="18d"> <span class="src"><a href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" title="paragraph p40">OpenAI 2026, securing training environments, Resuming frontier training with stronger defenses</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Thinking Machines, training (2026)</td>
 <td style="text-align: left;"><span class="claim"
 src="url_thinkingmachines-ai-blog-taming-reward-seeking-e80f9112#p3">a
 model bypassed network limits and sent a document to an outside
-service</span><label id="note-37" for="sn-68" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Taming Reward Seeking in Inkling 2 Small and Mini</span>, <span class="pl">a</span> <a href="https://thinkingmachines.ai/blog/taming-reward-seeking/" target="_blank" rel="noopener" title="Taming Reward Seeking in Inkling 2 Small and Mini, ¶3">¶3</a>; <span class="pl">b</span> <a href="https://thinkingmachines.ai/blog/taming-reward-seeking/" target="_blank" rel="noopener" title="Taming Reward Seeking in Inkling 2 Small and Mini, Misbehavior during training">Misbehavior during training</a></span></span>
+service</span><label id="note-37" for="sn-68" class="margin-toggle sidenote-number" data-n="23a"></label><input type="checkbox" id="sn-68" class="margin-toggle"/><span class="sidenote evidence" data-n="23"><span class="src"><span class="cite-name">Taming Reward Seeking in Inkling 2 Small and Mini</span>, <span class="pl">a</span> <a href="https://thinkingmachines.ai/blog/taming-reward-seeking/" target="_blank" rel="noopener" title="Taming Reward Seeking in Inkling 2 Small and Mini, ¶3">¶3</a>; <span class="pl">b</span> <a href="https://thinkingmachines.ai/blog/taming-reward-seeking/" target="_blank" rel="noopener" title="Taming Reward Seeking in Inkling 2 Small and Mini, Misbehavior during training">Misbehavior during training</a></span></span>
 (the document <span class="claim"
 src="url_thinkingmachines-ai-blog-taming-reward-seeking-e80f9112#p13">was
-public</span><sup class="sn-ref"><a href="#note-37" title="Taming Reward Seeking in Inkling 2 Small and Mini, Misbehavior during training">37b</a></sup>)</td>
+public</span><sup class="sn-ref"><a href="#note-37" title="Taming Reward Seeking in Inkling 2 Small and Mini, Misbehavior during training">23b</a></sup>)</td>
 <td style="text-align: left;">pause, named hosts only, check of each
 call</td>
 </tr>
@@ -1709,11 +1708,11 @@ call</td>
 access: <span class="claim"
 src="url_openai-com-index-hugging-face-incident-and-the-road-ahead#p4">they
 gained unauthorised access to systems of OpenAI and of Hugging
-Face</span><label id="note-38" for="sn-70" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener" title="paragraph p4">OpenAI 2026, article of 26 August, The Hugging Face incident and the road ahead</a></span></span></td>
+Face</span><label id="note-38" for="sn-70" class="margin-toggle sidenote-number" data-n="24"></label><input type="checkbox" id="sn-70" class="margin-toggle"/><span class="sidenote evidence" data-n="24"> <span class="src"><a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener" title="paragraph p4">OpenAI 2026, article of 26 August, The Hugging Face incident and the road ahead</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_openai-com-index-hugging-face-incident-and-the-road-ahead#p7">more
 isolated sandboxes, less access to the internet, more
-monitoring</span><sup class="sn-ref"><a href="#note-38" title="Same paper as note 38">38</a></sup></td>
+monitoring</span><sup class="sn-ref"><a href="#note-38" title="OpenAI 2026, article of 26 August, The Hugging Face incident and the road ahead">24</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Anthropic, evaluation with a partner
@@ -1724,11 +1723,11 @@ class="claim"
 src="url_anthropic-com-news-investigating-incidents-cybersecurity-eva#p3">in
 3 incidents among 141,006 runs with possible internet access, a model
 gained unauthorised access to systems of other
-organisations</span><label id="note-39" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="paragraph p3">Anthropic 2026, review of evaluations, ¶3</a></span></span></td>
+organisations</span><label id="note-39" for="sn-72" class="margin-toggle sidenote-number" data-n="25a"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence" data-n="25a"> <span class="src"><a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="paragraph p3">Anthropic 2026, review of evaluations, ¶3</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_anthropic-com-news-investigating-incidents-cybersecurity-eva#p16">validation
 of all paths before the start, live
-monitoring</span><label id="note-40" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="paragraph p16">Anthropic 2026, review of evaluations, What happened</a></span></span></td>
+monitoring</span><label id="note-40" for="sn-73" class="margin-toggle sidenote-number" data-n="25b"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence" data-n="25b"> <span class="src"><a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" title="paragraph p16">Anthropic 2026, review of evaluations, What happened</a></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -1736,8 +1735,8 @@ monitoring</span><label id="note-40" for="sn-73" class="margin-toggle sidenote-n
 of these the organisation names a configuration error. The rows cannot
 be compared, since they describe different models and tasks, and an
 organisation that publishes nothing does not appear. The sources
-are<label id="note-41" for="sn-74" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" data-title="Mistral Large 4">Mistral Large 4</a></span></span>,<label id="note-42" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" data-title="DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress</a></span></span>,<label id="note-43" for="sn-76" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" data-title="Securing our frontier model training environment">OpenAI 2026, securing training environments</a>, <em>Securing our frontier model training environment</em></span></span>,<label id="note-44" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener" data-title="The Hugging Face incident and the road ahead">OpenAI 2026, article of 26 August</a>, <em>The Hugging Face incident and the road ahead</em></span></span>,<label id="note-45" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://thinkingmachines.ai/blog/taming-reward-seeking/" target="_blank" rel="noopener" data-title="Taming Reward Seeking in Inkling 2 Small and Mini">Taming Reward Seeking in Inkling 2 Small and Mini</a></span></span>,
-and<label id="note-46" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" data-title="Investigating three incidents in our cybersecurity evaluations">Anthropic 2026, review of evaluations</a>, <em>Investigating three incidents in our cybersecurity evaluations</em></span></span>.</p>
+are<label id="note-41" for="sn-74" class="margin-toggle sidenote-number" data-n="3"></label><input type="checkbox" id="sn-74" class="margin-toggle"/><span class="sidenote cite-note" data-n="3"><span class="cites"><a class="cite" href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" data-title="Mistral Large 4">Mistral Large 4</a></span></span>,<label id="note-42" for="sn-75" class="margin-toggle sidenote-number" data-n="22"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote cite-note" data-n="22"><span class="cites"><a class="cite" href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener" data-title="DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression">DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress</a></span></span>,<label id="note-43" for="sn-76" class="margin-toggle sidenote-number" data-n="18"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote cite-note" data-n="18"><span class="cites"><a class="cite" href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" data-title="Securing our frontier model training environment">OpenAI 2026, securing training environments</a>, <em>Securing our frontier model training environment</em></span></span>,<label id="note-44" for="sn-77" class="margin-toggle sidenote-number" data-n="24"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote cite-note" data-n="24"><span class="cites"><a class="cite" href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener" data-title="The Hugging Face incident and the road ahead">OpenAI 2026, article of 26 August</a>, <em>The Hugging Face incident and the road ahead</em></span></span>,<label id="note-45" for="sn-78" class="margin-toggle sidenote-number" data-n="23"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote cite-note" data-n="23"><span class="cites"><a class="cite" href="https://thinkingmachines.ai/blog/taming-reward-seeking/" target="_blank" rel="noopener" data-title="Taming Reward Seeking in Inkling 2 Small and Mini">Taming Reward Seeking in Inkling 2 Small and Mini</a></span></span>,
+and<label id="note-46" for="sn-79" class="margin-toggle sidenote-number" data-n="25"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote cite-note" data-n="25"><span class="cites"><a class="cite" href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" target="_blank" rel="noopener" data-title="Investigating three incidents in our cybersecurity evaluations">Anthropic 2026, review of evaluations</a>, <em>Investigating three incidents in our cybersecurity evaluations</em></span></span>.</p>
 <p>From these reports we derive five rules:</p>
 <ul>
 <li><strong>The network is closed unless a task needs it.</strong>
@@ -1745,13 +1744,13 @@ Installation takes place before the agent starts, and afterwards only
 named hosts can be reached. For research tasks, stored copies of web
 pages can replace the live network, as in OpenAI’s <span class="claim"
 src="url_openai-com-index-securing-our-frontier-model-training-enviro#p15">“offline
-world”</span><label id="note-47" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" title="paragraph p15">OpenAI 2026, securing training environments, Building an offline world</a></span></span>.</li>
+world”</span><label id="note-47" for="sn-80" class="margin-toggle sidenote-number" data-n="18e"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence" data-n="18e"> <span class="src"><a href="https://openai.com/index/securing-our-frontier-model-training-environment/" target="_blank" rel="noopener" title="paragraph p15">OpenAI 2026, securing training environments, Building an offline world</a></span></span>.</li>
 <li><strong>The rule is enforced outside the sandbox.</strong> The agent
 cannot change what it cannot reach. The British AI Security Institute
 blocks connections <span class="claim"
 src="url_aisi-gov-uk-blog-building-a-more-secure-environment-for-eval#p8">in
 the sandbox and again at the
-host</span><label id="note-48" for="sn-81" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.aisi.gov.uk/blog/building-a-more-secure-environment-for-evaluating-dangerous-capabilities" target="_blank" rel="noopener" title="paragraph p8">Building a more secure environment for evaluating dangerous, What we committed to, and what we have done</a></span></span>.</li>
+host</span><label id="note-48" for="sn-81" class="margin-toggle sidenote-number" data-n="26"></label><input type="checkbox" id="sn-81" class="margin-toggle"/><span class="sidenote evidence" data-n="26"> <span class="src"><a href="https://www.aisi.gov.uk/blog/building-a-more-secure-environment-for-evaluating-dangerous-capabilities" target="_blank" rel="noopener" title="paragraph p8">Building a more secure environment for evaluating dangerous, What we committed to, and what we have done</a></span></span>.</li>
 <li><strong>No credentials inside.</strong> What the sandbox does not
 contain cannot be taken from it. The service that creates and deletes
 sandboxes must not be reachable from them.</li>
@@ -1767,7 +1766,7 @@ but possibly also to avoid being noticed. Thinking Machines <span
 class="claim"
 src="url_thinkingmachines-ai-blog-taming-reward-seeking-e80f9112#p57">ends
 the attempt and removes its whole group from
-training</span><label id="note-49" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://thinkingmachines.ai/blog/taming-reward-seeking/" target="_blank" rel="noopener" title="paragraph p57">Taming Reward Seeking in Inkling 2 Small and Mini, Implementing control measures</a></span></span>,
+training</span><label id="note-49" for="sn-82" class="margin-toggle sidenote-number" data-n="23c"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence" data-n="23c"> <span class="src"><a href="https://thinkingmachines.ai/blog/taming-reward-seeking/" target="_blank" rel="noopener" title="paragraph p57">Taming Reward Seeking in Inkling 2 Small and Mini, Implementing control measures</a></span></span>,
 so that nothing is learned about the monitor.</p>
 <div class="take">
 <p>Close the network by default, keep credentials outside, enforce the
@@ -1783,16 +1782,16 @@ its own environment is never penalised.</p>
 <p>Developers have solved this differently. INTELLECT-4 <span
 class="claim" src="2612.35428v2#S3.SS2.SSS2.p1">leaves such attempts
 without a
-score</span><label id="note-50" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.p1">Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘3.2.2 Reinforcement Learning Environments’</a></span></span>.
+score</span><label id="note-50" for="sn-83" class="margin-toggle sidenote-number" data-n="4h"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote evidence" data-n="4h"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS2.SSS2.p1" target="_blank" rel="noopener" title="paragraph S3.SS2.SSS2.p1">Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘3.2.2 Reinforcement Learning Environments’</a></span></span>.
 DeepSeek <span class="claim"
 src="url_huggingface-co-deepseek-ai--resolve-main-deepseek-v41-tech-report-pdf-61a929ea#p132">counts
 a crash that the agent causes as a
-failure</span><sup class="sn-ref"><a href="#note-34" title="Same paper as note 34">34</a></sup>.
+failure</span><sup class="sn-ref"><a href="#note-34" title="DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress, 5.1.3. Running Agents at Massive Scale: DSec">22</a></sup>.
 Mistral distinguishes: a fault of the infrastructure is discarded, and
 <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p69">a
 doubtful case counts against the
-agent</span><label id="note-51" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p69">Mistral Large 4, Section 4.3.2 Agentic infrastructure</a></span></span>.
+agent</span><label id="note-51" for="sn-85" class="margin-toggle sidenote-number" data-n="3c"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote evidence" data-n="3c"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p69">Mistral Large 4, Section 4.3.2 Agentic infrastructure</a></span></span>.
 We found no comparison of the three.</p>
 <p>Limits of time and memory belong to the task as well. In attempt 1, a
 limit of three turns would have turned the successful repair into a
@@ -1833,7 +1832,7 @@ further, without any additional attempt. This is the idea of GiGPO, a
 method published in 2025: <span class="claim"
 src="2505.10978v3#S1.p6">the attempts of a group often meet the same
 states, and these occurrences form a second, smaller
-group</span><label id="note-52" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Feng et al. 2025 (GiGPO), Section 1 Introduction</a></span></span>.</p>
+group</span><label id="note-52" for="sn-86" class="margin-toggle sidenote-number" data-n="27a"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence" data-n="27a"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S1.p6" target="_blank" rel="noopener" title="paragraph S1.p6">Feng et al. 2025 (GiGPO), Section 1 Introduction</a></span></span>.</p>
 <p>Each turn is first given a <em>return</em>: the final reward, reduced
 by a factor of 0.95 for every turn that still follows. An early turn
 thus receives a little less than a late one, and a short way to success
@@ -1899,15 +1898,15 @@ from the same state, but in a single attempt it can still reward a
 mistake.</p>
 <p>In the authors’ experiments the method increased the success rate. On
 ALFWorld, a simulated household in text, it reached <span class="claim"
-src="2505.10978v3#S5.T1">90.2%</span><label id="note-53" for="sn-87" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Feng et al. 2025 (GiGPO)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2505.10978v3#S5.T1" target="_blank" rel="noopener" title="Feng et al. 2025 (GiGPO), Table 1">Table 1 (§5)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2505.10978v3#S6.p1" target="_blank" rel="noopener" title="Feng et al. 2025 (GiGPO), Section 6 Conclusions and Limitations">§6, ¶1</a></span></span>
+src="2505.10978v3#S5.T1">90.2%</span><label id="note-53" for="sn-87" class="margin-toggle sidenote-number" data-n="27b"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence" data-n="27"><span class="src"><span class="cite-name">Feng et al. 2025 (GiGPO)</span>, <span class="pl">b</span> <a href="https://arxiv.org/html/2505.10978v3#S5.T1" target="_blank" rel="noopener" title="Feng et al. 2025 (GiGPO), Table 1">Table 1 (§5)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2505.10978v3#S6.p1" target="_blank" rel="noopener" title="Feng et al. 2025 (GiGPO), Section 6 Conclusions and Limitations">§6, ¶1</a></span></span>
 against <span class="claim" src="2505.10978v3#S5.T1">77.6% with
-GRPO</span><sup class="sn-ref"><a href="#note-53" title="Feng et al. 2025 (GiGPO), Table 1">53a</a></sup>
+GRPO</span><sup class="sn-ref"><a href="#note-53" title="Feng et al. 2025 (GiGPO), Table 1">27b</a></sup>
 for a model of 7 billion parameters, over three runs. Such worlds have
 few places, and states return often. In a real project, we expect almost
 every change to create a state that no other attempt has seen. Then
 <span class="claim" src="2505.10978v3#S6.p1">the comparison is empty,
 and the method is the same as
-GRPO</span><sup class="sn-ref"><a href="#note-53" title="Feng et al. 2025 (GiGPO), Section 6 Conclusions and Limitations">53b</a></sup>.
+GRPO</span><sup class="sn-ref"><a href="#note-53" title="Feng et al. 2025 (GiGPO), Section 6 Conclusions and Limitations">27c</a></sup>.
 How often states return in programming tasks is not reported in the
 papers read here.</p>
 <details class="box">
@@ -1947,7 +1946,7 @@ in place of the advantage of the attempt. The first bracket compares
 attempts, the second turns at the same state, and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>
 is the weight of the second. The authors use <span class="claim"
-src="2505.10978v3#S5.SS1.p3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\omega = 1</annotation></semantics></math></span><label id="note-54" for="sn-90" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Feng et al. 2025 (GiGPO), Section 5.1 Experiment Setup</a></span></span>
+src="2505.10978v3#S5.SS1.p3"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\omega = 1</annotation></semantics></math></span><label id="note-54" for="sn-90" class="margin-toggle sidenote-number" data-n="27d"></label><input type="checkbox" id="sn-90" class="margin-toggle"/><span class="sidenote evidence" data-n="27d"> <span class="src"><a href="https://arxiv.org/html/2505.10978v3#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Feng et al. 2025 (GiGPO), Section 5.1 Experiment Setup</a></span></span>
 and also describe a version in which both brackets are divided by their
 standard deviations. If a state occurs once, the second bracket is
 zero.</p>
@@ -1968,13 +1967,13 @@ that does not exist is an error whatever the end of the attempt. Xiaomi
 <span class="claim"
 src="url_huggingface-co-xiaomimimo--resolve-main-mimo-v2-6-technical-report-pdf-c6e58cd8#p69">marks
 invalid names and forms by
-rule</span><label id="note-55" for="sn-91" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/resolve/main/MiMo_V2_6_technical_report.pdf" target="_blank" rel="noopener" title="paragraph p69">MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Impro, Section 4.3.3 Behavioral Regularization</a></span></span>,
+rule</span><label id="note-55" for="sn-91" class="margin-toggle sidenote-number" data-n="28"></label><input type="checkbox" id="sn-91" class="margin-toggle"/><span class="sidenote evidence" data-n="28"> <span class="src"><a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/resolve/main/MiMo_V2_6_technical_report.pdf" target="_blank" rel="noopener" title="paragraph p69">MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Impro, Section 4.3.3 Behavioral Regularization</a></span></span>,
 and Mistral has adopted the method. A marked turn receives <span
 class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p77">no
 advantage if that of the attempt is positive, and an increased negative
 one
-otherwise</span><label id="note-56" for="sn-92" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p77">Mistral Large 4, Section 4.4.1 RL algorithm</a></span></span>.
+otherwise</span><label id="note-56" for="sn-92" class="margin-toggle sidenote-number" data-n="3d"></label><input type="checkbox" id="sn-92" class="margin-toggle"/><span class="sidenote evidence" data-n="3d"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p77">Mistral Large 4, Section 4.4.1 RL algorithm</a></span></span>.
 The wrong change in turn 1 is a valid call and would not be marked.</p>
 <p><strong>A learned estimate.</strong> A <span class="term"
 data-def="A second network, also called the critic, trained to predict the expected reward from each prefix of a response; PPO uses its predictions as the baseline for the advantage (6.3)."
@@ -1985,21 +1984,21 @@ is also inconvenient, and an estimate needs no group. The method SAO,
 used for GLM-5.2, trains with single attempts and such an estimate,
 which <span class="claim" src="2607.07508v1#S1.p5">passes over the
 outputs of the
-tools</span><label id="note-57" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.07508v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Hou et al. 2026, Section 1 Introduction</a></span></span>.
+tools</span><label id="note-57" for="sn-93" class="margin-toggle sidenote-number" data-n="29a"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence" data-n="29a"> <span class="src"><a href="https://arxiv.org/html/2607.07508v1#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Hou et al. 2026, Section 1 Introduction</a></span></span>.
 The price is a second model, whose errors enter the advantage.</p>
 <p><strong>Length and turns.</strong> An agent may also learn to work
 longer than necessary. MiniMax first subtracted a small amount for long
 reasoning, and observed that the model <span class="claim"
 src="url_minimax-io-blog-m4-rl-mopd-73c63f3d#p11">shortened its thinking
 and kept the number of
-turns</span><label id="note-58" for="sn-94" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori</span>, <span class="pl">a</span> <a href="https://minimax.io/blog/m4-rl-mopd" target="_blank" rel="noopener" title="Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori, Domain-Specialized Expert RL, ‘Joint Reasoning-Length and Turn Penalties’">Domain-Specialized Expert RL, ‘Joint Reasoning-Length and Turn Penalties’</a>; <span class="pl">b</span> <a href="https://minimax.io/blog/m4-rl-mopd" target="_blank" rel="noopener" title="Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori">Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori</a></span></span>.
+turns</span><label id="note-58" for="sn-94" class="margin-toggle sidenote-number" data-n="30"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence" data-n="30"> <span class="src"><a href="https://minimax.io/blog/m4-rl-mopd" target="_blank" rel="noopener" title="paragraph p11">Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori, Domain-Specialized Expert RL, ‘Joint Reasoning-Length and Turn Penalties’</a></span></span>.
 Only when turns were counted as well did their number
-fall<sup class="sn-ref"><a href="#note-58" title="Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori">58b</a></sup>.
+fall<sup class="sn-ref"><a href="#note-58" title="Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori">30</a></sup>.
 The deduction must remain small. INTELLECT-4 does not apply its penalty
 in groups in which every attempt failed, since <span class="claim"
 src="2612.35428v2#S3.SS4.SSS2.Px2.p1">the least expensive failure would
 then be rewarded, and the model would learn to give up
-early</span><label id="note-59" for="sn-96" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS2.Px2.p1">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘Adaptations’</a></span></span>.</p>
+early</span><label id="note-59" for="sn-96" class="margin-toggle sidenote-number" data-n="4i"></label><input type="checkbox" id="sn-96" class="margin-toggle"/><span class="sidenote evidence" data-n="4i"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS2.Px2.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS2.Px2.p1">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘Adaptations’</a></span></span>.</p>
 <details class="box">
 <summary>
 A warning sign from small games: the attempts of a group become alike
@@ -2009,7 +2008,7 @@ of several turns and observed how training collapsed. In the game Frozen
 Lake, <span class="claim" src="2504.20073v2#S4.SS1.p6">the spread of the
 rewards within a group fell sharply at step 40, while the mean reward
 collapsed only at step
-90</span><label id="note-60" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.20073v2#S4.SS1.p6" target="_blank" rel="noopener" title="paragraph S4.SS1.p6">Wang et al. 2025 (RAGEN), Section 4.1 Multi-turn Agent RL Training Introduces New Instability Pattern</a></span></span>.
+90</span><label id="note-60" for="sn-97" class="margin-toggle sidenote-number" data-n="31"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote evidence" data-n="31"> <span class="src"><a href="https://arxiv.org/html/2504.20073v2#S4.SS1.p6" target="_blank" rel="noopener" title="paragraph S4.SS1.p6">Wang et al. 2025 (RAGEN), Section 4.1 Multi-turn Agent RL Training Introduces New Instability Pattern</a></span></span>.
 At step 40 the results were close to their optimum, so the attempts were
 probably alike because nearly all succeeded. This run used a learned
 estimate in place of the group mean (see above), and the authors do not
@@ -2216,11 +2215,11 @@ number of sandboxes, which depends on both.</p>
 <td style="text-align: left;">120,000</td>
 <td style="text-align: left;"><span class="claim"
 src="2612.35428v2#S2.p1">up to 48
-hours</span><label id="note-61" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Intellect et al. 2026, Section 2 Post-Training Infrastructure</a></span></span></td>
+hours</span><label id="note-61" for="sn-98" class="margin-toggle sidenote-number" data-n="4j"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote evidence" data-n="4j"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S2.p1" target="_blank" rel="noopener" title="paragraph S2.p1">Intellect et al. 2026, Section 2 Post-Training Infrastructure</a></span></span></td>
 <td style="text-align: left;">over 60,000 for 456 accelerators, with
 <span class="claim" src="2612.35428v2#S2.p1">more than 20,000 attempts
 at
-once</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">61</a></sup></td>
+once</span><sup class="sn-ref"><a href="#note-61" title="Intellect et al. 2026, Section 2 Post-Training Infrastructure">4j</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Mistral Large 4, programming</td>
@@ -2228,11 +2227,11 @@ once</span><sup class="sn-ref"><a href="#note-61" title="Same paper as note 61">
 <td style="text-align: left;">all tasks: <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p65">longest
 37
-hours</span><label id="note-62" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p65">Mistral Large 4, Section 4.3.1 Async rollout infrastructure</a></span></span></td>
+hours</span><label id="note-62" for="sn-100" class="margin-toggle sidenote-number" data-n="3e"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote evidence" data-n="3e"> <span class="src"><a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" target="_blank" rel="noopener" title="paragraph p65">Mistral Large 4, Section 4.3.1 Async rollout infrastructure</a></span></span></td>
 <td style="text-align: left;">all tasks: <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p65">about
 20,000 for 3,104
-accelerators</span><sup class="sn-ref"><a href="#note-62" title="Same paper as note 62">62</a></sup></td>
+accelerators</span><sup class="sn-ref"><a href="#note-62" title="Mistral Large 4, Section 4.3.1 Async rollout infrastructure">3e</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Microsoft, programming</td>
@@ -2240,7 +2239,7 @@ accelerators</span><sup class="sn-ref"><a href="#note-62" title="Same paper as n
 <td style="text-align: left;"><span class="claim"
 src="url_microsoft-ai-pdf-rl-infrastructure-at-microsoft-ai-pdf-803b4a69#p64">median
 93 minutes, 249
-turns</span><label id="note-63" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p64">RL infrastructure at Microsoft AI, ¶64</a></span></span></td>
+turns</span><label id="note-63" for="sn-102" class="margin-toggle sidenote-number" data-n="32"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote evidence" data-n="32"> <span class="src"><a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" title="paragraph p64">RL infrastructure at Microsoft AI, ¶64</a></span></span></td>
 <td style="text-align: left;">not stated</td>
 </tr>
 </tbody>
@@ -2248,11 +2247,11 @@ turns</span><label id="note-63" for="sn-102" class="margin-toggle sidenote-numbe
 <p>The programming tasks of Mistral Large 4 and of Microsoft are the
 closest to our example. In Microsoft’s measurement, a turn takes about
 22 seconds, including all
-waiting<label id="note-64" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" data-title="RL infrastructure at Microsoft AI">RL infrastructure at Microsoft AI</a></span></span>.
+waiting<label id="note-64" for="sn-103" class="margin-toggle sidenote-number" data-n="32"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note" data-n="32"><span class="cites"><a class="cite" href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" target="_blank" rel="noopener" data-title="RL infrastructure at Microsoft AI">RL infrastructure at Microsoft AI</a></span></span>.
 We assumed 15.</p>
 <p>INTELLECT-4 used <span class="claim" src="2612.35428v2#S3.SS4.p1">0.6
 trillion tokens for 5 million attempts, 9.5 days on 456
-accelerators</span><label id="note-65" for="sn-104" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Intellect et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.35428v2#S3.SS4.p1" target="_blank" rel="noopener" title="Intellect et al. 2026, Section 3.4 Reinforcement Learning">§3.4, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.35428v2#S1.p1" target="_blank" rel="noopener" title="Intellect et al. 2026, Section 1 Introduction">§1, ¶1</a></span></span>,
+accelerators</span><label id="note-65" for="sn-104" class="margin-toggle sidenote-number" data-n="4k"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote evidence" data-n="4"><span class="src"><span class="cite-name">Intellect et al. 2026</span>, <span class="pl">k</span> <a href="https://arxiv.org/html/2612.35428v2#S3.SS4.p1" target="_blank" rel="noopener" title="Intellect et al. 2026, Section 3.4 Reinforcement Learning">§3.4, ¶1</a>; <span class="pl">l</span> <a href="https://arxiv.org/html/2612.35428v2#S1.p1" target="_blank" rel="noopener" title="Intellect et al. 2026, Section 1 Introduction">§1, ¶1</a></span></span>,
 which gives 75 accelerator-seconds for each attempt.<span
 class="calc">One attempt in INTELLECT-4 | 456 GPUs × 9.5 days × 24 h =
 104,000 GPU-hours | ÷ 5 million attempts = 75 GPU-seconds | 0.6 trillion
@@ -2263,19 +2262,19 @@ example: 40.3 minutes ÷ (8 × 69,000) = 4.4 ms | INTELLECT-4: 74.9 s ÷
 following explanation is our own. INTELLECT-4 is a mixture of experts,
 which computes with <span class="claim" src="2612.35428v2#S1.p1">13 of
 its 284 billion
-parameters</span><sup class="sn-ref"><a href="#note-65" title="Intellect et al. 2026, Section 1 Introduction">65b</a></sup>
+parameters</span><sup class="sn-ref"><a href="#note-65" title="Intellect et al. 2026, Section 1 Introduction">4l</a></sup>
 for each token, about a fifth of the 70 billion of our example. Its
 accelerators are also newer. For Mistral Large 4, programming tasks are
 <span class="claim"
 src="url_huggingface-co-mistralai--resolve-main-assets-technical-report-pdf-e3b16d18#p75">20%
 of the attempts and 46.6% of the written
-tokens</span><sup class="sn-ref"><a href="#note-56" title="Same paper as note 56">56</a></sup>.<span
+tokens</span><sup class="sn-ref"><a href="#note-56" title="Mistral Large 4, Section 4.4.1 RL algorithm">3d</a></sup>.<span
 class="calc">Written tokens in Mistral Large 4’s run | Code agents:
 46.6% of 162.5 billion ÷ 20% of 5.36 million = about 71,000 | All
 others: 53.4% ÷ 80% = about 20,000</span></p>
 <p>The totals also show what a faulty task costs. INTELLECT-4 had <span
 class="claim" src="2612.35428v2#S3.SS2.SSS2.p1">about 21,400
-tasks</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup>,
+tasks</span><sup class="sn-ref"><a href="#note-50" title="Intellect et al. 2026, Section 3.2 Training Data and Environments, ‘3.2.2 Reinforcement Learning Environments’">4h</a></sup>,
 so each was attempted about 230 times on average, for about 5
 accelerator-hours.<span class="calc">Compute spent on one task in
 INTELLECT-4 | 5 million ÷ 21,400 = 234 attempts | × 75 seconds = 4.9
@@ -2304,7 +2303,7 @@ combines their reports.</p>
 <p>The duration is measured in <em>critical steps</em>: <span
 class="claim" src="2602.02276v2#S3.SS0.SSS0.Px3.p1">the steps of the
 orchestrator, plus those of the longest helper in each
-wave</span><label id="note-66" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p1">Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘Critical Steps as Resource Constraint’</a></span></span>.
+wave</span><label id="note-66" for="sn-108" class="margin-toggle sidenote-number" data-n="33a"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence" data-n="33a"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S3.SS0.SSS0.Px3.p1" target="_blank" rel="noopener" title="paragraph S3.SS0.SSS0.Px3.p1">Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘Critical Steps as Resource Constraint’</a></span></span>.
 The other helpers of a wave run at the same time and add nothing. In
 <a class="figref" href="#fig-swarm">Figure 3</a> twelve subtasks need 68
 steps in total. With four helpers at a time, 29 critical steps remain,
@@ -2329,13 +2328,13 @@ and many agents have contributed. Two solutions have been published. For
 Kimi K2.5, <span class="claim" src="2602.02276v2#S1.p7">only the
 orchestrator is trained, and the helpers are a fixed earlier version of
 the
-model</span><label id="note-67" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Kimi Team 2026 (Kimi K2.5), Section 1 Introduction</a></span></span>.
+model</span><label id="note-67" for="sn-109" class="margin-toggle sidenote-number" data-n="33b"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence" data-n="33b"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Kimi Team 2026 (Kimi K2.5), Section 1 Introduction</a></span></span>.
 Their reports are then outputs of a tool, which are masked as in
 <a class="lec self" href="#one-task-from-start-to-reward">§1</a>. The
 helpers do not improve, however. LEAD-RL trains both, and <span
 class="claim" src="2611.17041v1#abstract">a model judges each report by
 a list of criteria, which determines the helper’s share of the common
-advantage</span><label id="note-68" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17041v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wu et al. 2026d, abstract</a></span></span>.
+advantage</span><label id="note-68" for="sn-110" class="margin-toggle sidenote-number" data-n="34a"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote evidence" data-n="34a"> <span class="src"><a href="https://arxiv.org/html/2611.17041v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Wu et al. 2026d, abstract</a></span></span>.
 This adds a judge that can be wrong.</p>
 <p><strong>What must not be rewarded.</strong> If starting helpers is
 rewarded, the model learns to start helpers. The developers of Kimi K2.5
@@ -2343,14 +2342,14 @@ saw this risk: they add a small reward for starting them, because the
 model otherwise works alone, and a second one <span class="claim"
 src="2602.02276v2#S3.SS0.SSS0.Px2.p2">for completed subtasks, against
 helpers without a
-purpose</span><label id="note-69" for="sn-111" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Kimi Team 2026 (Kimi K2.5)</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2602.02276v2#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘PARL Reward’">§3 (paragraph heading 2), ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2602.02276v2#S3.SS0.SSS0.Px2.p3" target="_blank" rel="noopener" title="Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘PARL Reward’">§3 (paragraph heading 2), ¶3</a></span></span>.
+purpose</span><label id="note-69" for="sn-111" class="margin-toggle sidenote-number" data-n="33c"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence" data-n="33"><span class="src"><span class="cite-name">Kimi Team 2026 (Kimi K2.5)</span>, <span class="pl">c</span> <a href="https://arxiv.org/html/2602.02276v2#S3.SS0.SSS0.Px2.p2" target="_blank" rel="noopener" title="Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘PARL Reward’">§3 (paragraph heading 2), ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2602.02276v2#S3.SS0.SSS0.Px2.p3" target="_blank" rel="noopener" title="Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘PARL Reward’">§3 (paragraph heading 2), ¶3</a></span></span>.
 Both are <span class="claim"
 src="2602.02276v2#S3.SS0.SSS0.Px2.p3">reduced to zero during
-training</span><sup class="sn-ref"><a href="#note-69" title="Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘PARL Reward’">69b</a></sup>.</p>
+training</span><sup class="sn-ref"><a href="#note-69" title="Kimi Team 2026 (Kimi K2.5), Section 3 Agent Swarm, ‘PARL Reward’">33d</a></sup>.</p>
 <p>For broad searches, they report a <span class="claim"
 src="2602.02276v2#S1.p7">duration shorter by up to 4.5 times, with
 better
-results</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>
+results</span><sup class="sn-ref"><a href="#note-67" title="Kimi Team 2026 (Kimi K2.5), Section 1 Introduction">33b</a></sup>
 than their single agent. Such searches consist of independent parts. A
 repair in which each step depends on the last cannot be shortened in
 this way.</p>
@@ -2402,9 +2401,9 @@ each.</p>
 attempt, start against mean of the last five checkpoints, <span
 class="claim" src="2612.35428v2#S3.F13">DeepSWE, 113 tasks, 8 attempts
 for each, own
-scaffold</span><label id="note-70" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.F13" target="_blank" rel="noopener" title="paragraph S3.F13">Intellect et al. 2026, Figure 13</a></span></span></td>
+scaffold</span><label id="note-70" for="sn-114" class="margin-toggle sidenote-number" data-n="4m"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence" data-n="4m"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.F13" target="_blank" rel="noopener" title="paragraph S3.F13">Intellect et al. 2026, Figure 13</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
-src="2612.35428v2#S3.SS4.SSS3.p1">38.0%</span><label id="note-71" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS3.p1">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘3.4.3 Training Results’</a></span></span></td>
+src="2612.35428v2#S3.SS4.SSS3.p1">38.0%</span><label id="note-71" for="sn-115" class="margin-toggle sidenote-number" data-n="4n"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote evidence" data-n="4n"> <span class="src"><a href="https://arxiv.org/html/2612.35428v2#S3.SS4.SSS3.p1" target="_blank" rel="noopener" title="paragraph S3.SS4.SSS3.p1">Intellect et al. 2026, Section 3.4 Reinforcement Learning, ‘3.4.3 Training Results’</a></span></span></td>
 <td style="text-align: right;">56.6%</td>
 </tr>
 <tr class="even">
@@ -2413,9 +2412,9 @@ src="2612.35428v2#S3.SS4.SSS3.p1">38.0%</span><label id="note-71" for="sn-115" c
 <td style="text-align: left;">SWE-bench Verified, number of runs not
 stated, <span class="claim" src="2607.07508v1#S4.SS1.p2">at most 300
 turns and 128,000
-tokens</span><label id="note-72" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.07508v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Hou et al. 2026, Section 4.1 Experimental Setup</a></span></span></td>
+tokens</span><label id="note-72" for="sn-116" class="margin-toggle sidenote-number" data-n="29b"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence" data-n="29b"> <span class="src"><a href="https://arxiv.org/html/2607.07508v1#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Hou et al. 2026, Section 4.1 Experimental Setup</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
-src="2607.07508v1#S4.T2">27.0%</span><label id="note-73" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.07508v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Hou et al. 2026, Table 2</a></span></span></td>
+src="2607.07508v1#S4.T2">27.0%</span><label id="note-73" for="sn-117" class="margin-toggle sidenote-number" data-n="29c"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence" data-n="29c"> <span class="src"><a href="https://arxiv.org/html/2607.07508v1#S4.T2" target="_blank" rel="noopener" title="paragraph S4.T2">Hou et al. 2026, Table 2</a></span></span></td>
 <td style="text-align: right;">29.8%</td>
 </tr>
 <tr class="odd">
@@ -2430,7 +2429,7 @@ src="2607.07508v1#S4.T2">27.0%</span><label id="note-73" for="sn-117" class="mar
 (2026)</td>
 <td style="text-align: left;">single agent without shortening of its
 context, number of runs not stated, <span class="claim"
-src="2602.02276v2#S5.T6">BrowseComp</span><label id="note-74" for="sn-118" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Kimi Team 2026 (Kimi K2.5), Table 6</a></span></span></td>
+src="2602.02276v2#S5.T6">BrowseComp</span><label id="note-74" for="sn-118" class="margin-toggle sidenote-number" data-n="33e"></label><input type="checkbox" id="sn-118" class="margin-toggle"/><span class="sidenote evidence" data-n="33e"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S5.T6" target="_blank" rel="noopener" title="paragraph S5.T6">Kimi Team 2026 (Kimi K2.5), Table 6</a></span></span></td>
 <td style="text-align: right;">60.6%</td>
 <td style="text-align: right;">78.4%</td>
 </tr>
@@ -2440,27 +2439,27 @@ src="2602.02276v2#S5.T6">BrowseComp</span><label id="note-74" for="sn-118" class
 <td style="text-align: left;">BrowseComp, against one common share,
 number of runs not stated</td>
 <td style="text-align: right;"><span class="claim"
-src="2611.17041v1#S4.T3">71.0%</span><label id="note-75" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17041v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Wu et al. 2026d, Table 3</a></span></span></td>
+src="2611.17041v1#S4.T3">71.0%</span><label id="note-75" for="sn-119" class="margin-toggle sidenote-number" data-n="34b"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence" data-n="34b"> <span class="src"><a href="https://arxiv.org/html/2611.17041v1#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Wu et al. 2026d, Table 3</a></span></span></td>
 <td style="text-align: right;"><span class="claim"
-src="2611.17041v1#S4.T3">73.5%</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup></td>
+src="2611.17041v1#S4.T3">73.5%</span><sup class="sn-ref"><a href="#note-75" title="Wu et al. 2026d, Table 3">34b</a></sup></td>
 </tr>
 </tbody>
 </table>
 <p>The rows must not be compared with each other. The sources
-are<label id="note-76" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.35428" target="_blank" rel="noopener" data-title="INTELLECT-4: Technical Report" data-authors="Prime Intellect, :, Konstantin Dunas, and 35 others">Intellect et al. 2026</a>, <em>INTELLECT-4: Technical Report</em></span></span>,<label id="note-77" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.07508" target="_blank" rel="noopener" data-title="Single-Rollout Asynchronous Optimization for Agentic Reinforcement Learning" data-authors="Zhenyu Hou, Yujiang Li, Jie Tang, Yuxiao Dong">Hou et al. 2026</a>, <em>Single-Rollout Asynchronous Optimization for Agentic Reinforcement Learning</em></span></span>,<label id="note-78" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener" data-title="Group-in-Group Policy Optimization for LLM Agent Training" data-authors="Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An">Feng et al. 2025 (GiGPO)</a>, <em>Group-in-Group Policy Optimization for LLM Agent Training</em></span></span>,<label id="note-79" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2602.02276" target="_blank" rel="noopener" data-title="Kimi K2.5: Visual Agentic Intelligence" data-authors="Kimi Team, Tongtong Bai, Yifan Bai, and 334 others">Kimi Team 2026 (Kimi K2.5)</a>, <em>Kimi K2.5: Visual Agentic Intelligence</em></span></span>,
-and<label id="note-80" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.17041" target="_blank" rel="noopener" data-title="From Delegation to Coordination: Learning Efficient Multi-Agent Deep Research" data-authors="Yuyang Wu, Yang Liu, Zequn Xie, and 8 others">Wu et al. 2026d</a>, <em>From Delegation to Coordination: Learning Efficient Multi-Agent Deep Research</em></span></span>.
+are<label id="note-76" for="sn-121" class="margin-toggle sidenote-number" data-n="4"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote cite-note" data-n="4"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.35428" target="_blank" rel="noopener" data-title="INTELLECT-4: Technical Report" data-authors="Prime Intellect, :, Konstantin Dunas, and 35 others">Intellect et al. 2026</a>, <em>INTELLECT-4: Technical Report</em></span></span>,<label id="note-77" for="sn-122" class="margin-toggle sidenote-number" data-n="29"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote cite-note" data-n="29"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.07508" target="_blank" rel="noopener" data-title="Single-Rollout Asynchronous Optimization for Agentic Reinforcement Learning" data-authors="Zhenyu Hou, Yujiang Li, Jie Tang, Yuxiao Dong">Hou et al. 2026</a>, <em>Single-Rollout Asynchronous Optimization for Agentic Reinforcement Learning</em></span></span>,<label id="note-78" for="sn-123" class="margin-toggle sidenote-number" data-n="27"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote cite-note" data-n="27"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener" data-title="Group-in-Group Policy Optimization for LLM Agent Training" data-authors="Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An">Feng et al. 2025 (GiGPO)</a>, <em>Group-in-Group Policy Optimization for LLM Agent Training</em></span></span>,<label id="note-79" for="sn-124" class="margin-toggle sidenote-number" data-n="33"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote cite-note" data-n="33f"><span class="src"><span class="cite-name">Kimi Team 2026 (Kimi K2.5)</span>, <span class="pl">f</span> <a href="https://arxiv.org/html/2602.02276v2#S5.SS1.SSS2.Px3.p1" target="_blank" rel="noopener" title="Kimi Team 2026 (Kimi K2.5), Section 5.1 Main Results, ‘Agentic Capabilities’">§5.1.2 (paragraph heading 3), ¶1</a></span></span>,
+and<label id="note-80" for="sn-125" class="margin-toggle sidenote-number" data-n="34"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote cite-note" data-n="34c"><span class="src"><span class="cite-name">Wu et al. 2026d</span>, <span class="pl">c</span> <a href="https://arxiv.org/html/2611.17041v1#S4.SS4.p2" target="_blank" rel="noopener" title="Wu et al. 2026d, Section 4.4 Effect of Contribution-Aware Joint Main-Agent–Subagent Training">§4.4, ¶2</a></span></span>.
 The first row describes a whole stage of training, and not one
 ingredient. If its context was cleared when it became too long, the
 single agent of Kimi K2.5 reached <span class="claim"
-src="2602.02276v2#S5.SS1.SSS2.Px3.p1">74.9%</span><label id="note-81" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2602.02276v2#S5.SS1.SSS2.Px3.p1" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS2.Px3.p1">Kimi Team 2026 (Kimi K2.5), Section 5.1 Main Results, ‘Agentic Capabilities’</a></span></span>,
+src="2602.02276v2#S5.SS1.SSS2.Px3.p1">74.9%</span><sup class="sn-ref"><a href="#note-79" title="Kimi Team 2026 (Kimi K2.5), Section 5.1 Main Results, ‘Agentic Capabilities’">33f</a></sup>,
 which leaves 3.5 of the 17.8 points. In the last row, the model had
 <span class="claim" src="2611.17041v1#S4.T3">72.5% before any
 reinforcement
-learning</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup>,
+learning</span><sup class="sn-ref"><a href="#note-75" title="Wu et al. 2026d, Table 3">34b</a></sup>,
 so its gain in accuracy over this start is 1.0 point, while <span
 class="claim" src="2611.17041v1#S4.SS4.p2">its critical steps
 (<a class="lec self" href="#several-agents-on-one-task">§7</a>) fell by
-39.5%</span><label id="note-82" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.17041v1#S4.SS4.p2" target="_blank" rel="noopener" title="paragraph S4.SS4.p2">Wu et al. 2026d, Section 4.4 Effect of Contribution-Aware Joint Main-Agent–Subagent Training</a></span></span>.</p>
+39.5%</span><sup class="sn-ref"><a href="#note-80" title="Wu et al. 2026d, Section 4.4 Effect of Contribution-Aware Joint Main-Agent–Subagent Training">34c</a></sup>.</p>
 <p>Four questions help with any other result.</p>
 <p><strong>How much does the machine contribute?</strong> Anthropic ran
 the same model with the same scaffold on Terminal-Bench 2.0 and changed
@@ -2468,11 +2467,11 @@ only the resources. Between the smallest and the largest configuration,
 the result differed by <span class="claim"
 src="url_anthropic-com-engineering-infrastructure-noise-527d6009#p1">6
 percentage
-points</span><label id="note-83" for="sn-129" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Infrastructure noise in agentic coding evals</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" title="Infrastructure noise in agentic coding evals, ¶1">¶1</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" title="Infrastructure noise in agentic coding evals, Why we care">Why we care</a></span></span>.
+points</span><label id="note-81" for="sn-129" class="margin-toggle sidenote-number" data-n="35a"></label><input type="checkbox" id="sn-129" class="margin-toggle"/><span class="sidenote evidence" data-n="35"><span class="src"><span class="cite-name">Infrastructure noise in agentic coding evals</span>, <span class="pl">a</span> <a href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" title="Infrastructure noise in agentic coding evals, ¶1">¶1</a>; <span class="pl">b</span> <a href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" title="Infrastructure noise in agentic coding evals, Why we care">Why we care</a></span></span>.
 The company concludes that <span class="claim"
 src="url_anthropic-com-engineering-infrastructure-noise-527d6009#p25">differences
 below 3 points deserve
-scepticism</span><sup class="sn-ref"><a href="#note-83" title="Infrastructure noise in agentic coding evals, Why we care">83b</a></sup>
+scepticism</span><sup class="sn-ref"><a href="#note-81" title="Infrastructure noise in agentic coding evals, Why we care">35b</a></sup>
 as long as the configuration is not known.</p>
 <p><strong>Which version, and is it still valid?</strong> OpenAI stopped
 reporting SWE-bench Verified in 2026
@@ -2481,11 +2480,11 @@ SWE-Bench Pro in its place. Later in the year it estimated that <span
 class="claim"
 src="url_openai-com-index-separating-signal-from-noise-coding-evaluations-28e325a2#p1">about
 30% of the tasks of Pro are
-faulty</span><label id="note-84" for="sn-131" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Separating signal from noise in coding evaluations</span>, <span class="pl">a</span> <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/" target="_blank" rel="noopener" title="Separating signal from noise in coding evaluations, Separating signal from noise in coding evaluations">Separating signal from noise in coding evaluations</a>; <span class="pl">b</span> <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/" target="_blank" rel="noopener" title="Separating signal from noise in coding evaluations, Discussion">Discussion</a></span></span>
+faulty</span><label id="note-82" for="sn-131" class="margin-toggle sidenote-number" data-n="36a"></label><input type="checkbox" id="sn-131" class="margin-toggle"/><span class="sidenote evidence" data-n="36"><span class="src"><span class="cite-name">Separating signal from noise in coding evaluations</span>, <span class="pl">a</span> <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/" target="_blank" rel="noopener" title="Separating signal from noise in coding evaluations, Separating signal from noise in coding evaluations">Separating signal from noise in coding evaluations</a>; <span class="pl">b</span> <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/" target="_blank" rel="noopener" title="Separating signal from noise in coding evaluations, Discussion">Discussion</a></span></span>
 and <span class="claim"
 src="url_openai-com-index-separating-signal-from-noise-coding-evaluations-28e325a2#p18">withdrew
 the
-recommendation</span><sup class="sn-ref"><a href="#note-84" title="Separating signal from noise in coding evaluations, Discussion">84b</a></sup>.
+recommendation</span><sup class="sn-ref"><a href="#note-82" title="Separating signal from noise in coding evaluations, Discussion">36b</a></sup>.
 Results on a corrected version cannot be placed beside older ones.</p>
 <p><strong>Could the model have known the task?</strong> The tasks come
 from public projects, whose repairs may be part of the training data.
@@ -2493,7 +2492,7 @@ All the models that OpenAI tested, from three companies, could <span
 class="claim"
 src="url_openai-com-index-why-we-no-longer-evaluate-swe-bench-verified-9dd832ae#p5">reproduce
 the known solution or parts of the description of some
-tasks</span><label id="note-85" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" target="_blank" rel="noopener" title="paragraph p5">Why we no longer evaluate SWE-bench Verified, Why SWE-bench Verified no longer measures frontier coding capabilities</a></span></span>.
+tasks</span><label id="note-83" for="sn-133" class="margin-toggle sidenote-number" data-n="11b"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence" data-n="11b"> <span class="src"><a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" target="_blank" rel="noopener" title="paragraph p5">Why we no longer evaluate SWE-bench Verified, Why SWE-bench Verified no longer measures frontier coding capabilities</a></span></span>.
 <a class="lec" href="../f8-3-benchmarks-harnesses/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.3">Lecture 8.3</a>
 treats this <span class="term"
 data-def="Test items, or close copies of them, appearing in a model’s training data, so that the score reflects recall rather than the capability being tested (2.2; 8.3)."
@@ -2506,7 +2505,7 @@ further tests and models are three different quantities (see
 For the same agent, R2E-Gym reports <span class="claim"
 src="2504.07164v1#S4.SS3.p4">34.4% with one attempt and 51.0% with a
 choice among
-26</span><label id="note-86" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2504.07164v1#S4.SS3.p4" target="_blank" rel="noopener" title="paragraph S4.SS3.p4">Jain et al. 2025 (R2E-Gym), Section 4.3 Hybrid Inference Time Scaling</a></span></span>.</p>
+26</span><label id="note-84" for="sn-134" class="margin-toggle sidenote-number" data-n="37"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence" data-n="37"> <span class="src"><a href="https://arxiv.org/html/2504.07164v1#S4.SS3.p4" target="_blank" rel="noopener" title="paragraph S4.SS3.p4">Jain et al. 2025 (R2E-Gym), Section 4.3 Hybrid Inference Time Scaling</a></span></span>.</p>
 <div class="take">
 <p>Ask of each result: which scaffold, budget, number of attempts,
 version, and date? If one is missing, use the number only for changes
@@ -2611,10 +2610,10 @@ tests have been counted more often than their effect has been measured.
 The audit of <a class="lec self" href="#testing-the-tests">§3</a> names
 two studies that we have not read. One <span class="claim"
 src="2606.16062v4#S2.p2">reports gains from strengthened
-tests</span><label id="note-87" for="sn-135" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Rajan 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2606.16062v4#S2.p2" target="_blank" rel="noopener" title="Rajan 2026, Related work">§2, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2606.16062v4#S2.p4" target="_blank" rel="noopener" title="Rajan 2026, Related work">§2, ¶4</a></span></span>,
+tests</span><label id="note-85" for="sn-135" class="margin-toggle sidenote-number" data-n="12d"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence" data-n="12"><span class="src"><span class="cite-name">Rajan 2026</span>, <span class="pl">d</span> <a href="https://arxiv.org/html/2606.16062v4#S2.p2" target="_blank" rel="noopener" title="Rajan 2026, Related work">§2, ¶2</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2606.16062v4#S2.p4" target="_blank" rel="noopener" title="Rajan 2026, Related work">§2, ¶4</a></span></span>,
 and the other found <span class="claim" src="2606.16062v4#S2.p4">a
 difference of only 0.20
-points</span><sup class="sn-ref"><a href="#note-87" title="Rajan 2026, Related work">87b</a></sup>
+points</span><sup class="sn-ref"><a href="#note-85" title="Rajan 2026, Related work">12e</a></sup>
 on small programming tasks.</li>
 <li><strong>What does a step deserve?</strong> For long programming
 tasks, we found no method of credit that was shown to be better than one
@@ -2814,7 +2813,7 @@ environments</td>
 <td style="text-align: left;"><span class="claim"
 src="url_anthropic-com-news-investigating-incidents-cybersecurity-eva#p14">3
 incidents in 6 of 141,006 evaluation
-runs</span><sup class="sn-ref"><a href="#note-40" title="Same paper as note 40">40</a></sup>
+runs</span><sup class="sn-ref"><a href="#note-40" title="Anthropic 2026, review of evaluations, What happened">25b</a></sup>
 with possible internet access</td>
 <td style="text-align: left;">Anthropic, 2026</td>
 <td style="text-align: left;">own review, evaluation and not
@@ -2850,34 +2849,34 @@ runs</td>
 <p>Four texts are sufficient for a first study:</p>
 <ul>
 <li>Yang et al.,
-“SWE-smith”<label id="note-88" for="sn-138" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.21798" target="_blank" rel="noopener" data-title="SWE-smith: Scaling Data for Software Engineering Agents" data-authors="John Yang, Kilian Lieret, Carlos E. Jimenez, and 7 others">Yang et al. 2025 (SWE-smith)</a>, <em>SWE-smith: Scaling Data for Software Engineering Agents</em></span></span>,
+“SWE-smith”<label id="note-86" for="sn-138" class="margin-toggle sidenote-number" data-n="7"></label><input type="checkbox" id="sn-138" class="margin-toggle"/><span class="sidenote cite-note" data-n="7"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2504.21798" target="_blank" rel="noopener" data-title="SWE-smith: Scaling Data for Software Engineering Agents" data-authors="John Yang, Kilian Lieret, Carlos E. Jimenez, and 7 others">Yang et al. 2025 (SWE-smith)</a>, <em>SWE-smith: Scaling Data for Software Engineering Agents</em></span></span>,
 <a class="lec self" href="#making-tasks">§2</a>: how one installation
 gives hundreds of tasks
 (<a class="lec self" href="#making-tasks">§2</a>).</li>
 <li>Rajan, audit of tests used as
-rewards<label id="note-89" for="sn-139" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.16062" target="_blank" rel="noopener" data-title="Auditing Reward Hackability in Code RL Training Environments" data-authors="Shreshth Rajan">Rajan 2026</a>, <em>Auditing Reward Hackability in Code RL Training Environments</em></span></span>,
+rewards<label id="note-87" for="sn-139" class="margin-toggle sidenote-number" data-n="12"></label><input type="checkbox" id="sn-139" class="margin-toggle"/><span class="sidenote cite-note" data-n="12"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2606.16062" target="_blank" rel="noopener" data-title="Auditing Reward Hackability in Code RL Training Environments" data-authors="Shreshth Rajan">Rajan 2026</a>, <em>Auditing Reward Hackability in Code RL Training Environments</em></span></span>,
 <a class="lec self" href="#one-task-from-start-to-reward">§1</a> to
 <a class="lec self" href="#isolation">§4</a>: what weak tests accept,
 and what their repair costs
 (<a class="lec self" href="#testing-the-tests">§3</a>).</li>
 <li>OpenAI, “Securing our frontier model training
-environment”<sup class="sn-ref"><a href="#note-43" title="Same paper as note 43">43</a></sup>:
+environment”<sup class="sn-ref"><a href="#note-43" title="OpenAI 2026, securing training environments">18</a></sup>:
 the layers of isolation, described after a failure
 (<a class="lec self" href="#isolation">§4</a>).</li>
-<li>INTELLECT-4<sup class="sn-ref"><a href="#note-76" title="Same paper as note 76">76</a></sup>,
+<li>INTELLECT-4<sup class="sn-ref"><a href="#note-76" title="Intellect et al. 2026">4</a></sup>,
 §2.3 and §3.2 to §3.4: environments, admission, and reward of a complete
 run (<a class="lec self" href="#making-tasks">§2</a> to
 <a class="lec self" href="#the-cost-of-a-task">§6</a>).</li>
 </ul>
 <p>Afterwards, by topic:
-GiGPO<sup class="sn-ref"><a href="#note-78" title="Same paper as note 78">78</a></sup>
+GiGPO<sup class="sn-ref"><a href="#note-78" title="Feng et al. 2025 (GiGPO)">27</a></sup>
 on credit, Kimi
-K2.5<sup class="sn-ref"><a href="#note-79" title="Same paper as note 79">79</a></sup>
+K2.5<sup class="sn-ref"><a href="#note-79" title="Kimi Team 2026 (Kimi K2.5)">33</a></sup>
 on several agents, and the study of resources and
-results<label id="note-90" for="sn-144" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" data-title="Infrastructure noise in agentic coding evals">Infrastructure noise in agentic coding evals</a></span></span>
+results<label id="note-88" for="sn-144" class="margin-toggle sidenote-number" data-n="35"></label><input type="checkbox" id="sn-144" class="margin-toggle"/><span class="sidenote cite-note" data-n="35"><span class="cites"><a class="cite" href="https://www.anthropic.com/engineering/infrastructure-noise" target="_blank" rel="noopener" data-title="Infrastructure noise in agentic coding evals">Infrastructure noise in agentic coding evals</a></span></span>
 for evaluation.</p>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f6-3-rlvr/index.html">← Lecture 6.3: RL with verifiable rewards</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f6-5-distributed-rl/index.html">Lecture 6.5: Distributed reinforcement learning →</a></span></nav>
-<section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>DeepSeek-AI 2025 (DeepSeek-V3.2).</b> DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models. DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others. <a href="https://arxiv.org/abs/2512.02556" rel="noopener">arXiv:2512.02556</a></li><li><b>Feng et al. 2025 (GiGPO).</b> Group-in-Group Policy Optimization for LLM Agent Training. Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An. <a href="https://arxiv.org/abs/2505.10978" rel="noopener">arXiv:2505.10978</a></li><li><b>Graviet et al. 2026.</b> The Rollout Infrastructure Tax in Coding-Agent Reinforcement Learning. Daniel Thi Graviet, Lovre Pesut, Ivan Dagelic, and 2 others. <a href="https://arxiv.org/abs/2607.01415" rel="noopener">arXiv:2607.01415</a></li><li><b>Hou et al. 2026.</b> Single-Rollout Asynchronous Optimization for Agentic Reinforcement Learning. Zhenyu Hou, Yujiang Li, Jie Tang, Yuxiao Dong. <a href="https://arxiv.org/abs/2607.07508" rel="noopener">arXiv:2607.07508</a></li><li><b>Huang et al. 2026j.</b> DeepSeek Elastic Compute (DSec): A Sandbox Infrastructure for Effective Agentic Training at Scale. Jialiang Huang, Hongxuan Tang, Jingchang Chen, and 128 others. <a href="https://arxiv.org/abs/2609.22978" rel="noopener">arXiv:2609.22978</a></li><li><b>Intellect et al. 2026.</b> INTELLECT-4: Technical Report. Prime Intellect, :, Konstantin Dunas, and 35 others. <a href="https://arxiv.org/abs/2612.35428" rel="noopener">arXiv:2612.35428</a></li><li><b>Jain et al. 2025 (R2E-Gym).</b> R2E-Gym: Procedural Environments and Hybrid Verifiers for Scaling Open-Weights SWE Agents. Naman Jain, Jaskirat Singh, Manish Shetty, and 3 others. <a href="https://arxiv.org/abs/2504.07164" rel="noopener">arXiv:2504.07164</a></li><li><b>Jin et al. 2025 (Search-R1).</b> Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning. Bowen Jin, Hansi Zeng, Zhenrui Yue, and 5 others. <a href="https://arxiv.org/abs/2503.09516" rel="noopener">arXiv:2503.09516</a></li><li><b>Kimi Team 2025 (Kimi K2).</b> Kimi K2: Open Agentic Intelligence. Kimi Team, Yifan Bai, Yiping Bao, and 197 others. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">arXiv:2507.20534</a></li><li><b>Kimi Team 2026 (Kimi K2.5).</b> Kimi K2.5: Visual Agentic Intelligence. Kimi Team, Tongtong Bai, Yifan Bai, and 334 others. <a href="https://arxiv.org/abs/2602.02276" rel="noopener">arXiv:2602.02276</a></li><li><b>Meituan LongCat Team 2026 (Flash-Thinking-2601).</b> LongCat-Flash-Thinking-2601 Technical Report. Meituan LongCat Team, Anchun Gui, Bei Li, and 163 others. <a href="https://arxiv.org/abs/2601.16725" rel="noopener">arXiv:2601.16725</a></li><li><b>Pan et al. 2024 (SWE-Gym).</b> Training Software Engineering Agents and Verifiers with SWE-Gym. Jiayi Pan, Xingyao Wang, Graham Neubig, and 4 others. <a href="https://arxiv.org/abs/2412.21139" rel="noopener">arXiv:2412.21139</a></li><li><b>Rajan 2026.</b> Auditing Reward Hackability in Code RL Training Environments. Shreshth Rajan. <a href="https://arxiv.org/abs/2606.16062" rel="noopener">arXiv:2606.16062</a></li><li><b>Team et al. 2026b.</b> Kimi K3: Open Frontier Intelligence. Kimi Team, Tongtong Bai, Yifan Bai, and 399 others. <a href="https://arxiv.org/abs/2607.24653" rel="noopener">arXiv:2607.24653</a></li><li><b>Team et al. 2026c.</b> Beam Model Technical Report. Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others. <a href="https://arxiv.org/abs/2611.26358" rel="noopener">arXiv:2611.26358</a></li><li><b>Wang et al. 2025 (RAGEN).</b> RAGEN: Understanding Self-Evolution in LLM Agents via Multi-Turn Reinforcement Learning. Zihan Wang, Kangrui Wang, Qineng Wang, and 15 others. <a href="https://arxiv.org/abs/2504.20073" rel="noopener">arXiv:2504.20073</a></li><li><b>Wei et al. 2025 (SWE-RL).</b> SWE-RL: Advancing LLM Reasoning via Reinforcement Learning on Open Software Evolution. Yuxiang Wei, Olivier Duchenne, Jade Copet, and 6 others. <a href="https://arxiv.org/abs/2502.18449" rel="noopener">arXiv:2502.18449</a></li><li><b>Wu et al. 2026d.</b> From Delegation to Coordination: Learning Efficient Multi-Agent Deep Research. Yuyang Wu, Yang Liu, Zequn Xie, and 8 others. <a href="https://arxiv.org/abs/2611.17041" rel="noopener">arXiv:2611.17041</a></li><li><b>Xiaomi LLM-Core Team 2026 (MiMo-V2-Flash).</b> MiMo-V2-Flash Technical Report. Xiaomi LLM-Core Team, :, Bangjun Xiao, and 124 others. <a href="https://arxiv.org/abs/2601.02780" rel="noopener">arXiv:2601.02780</a></li><li><b>Yang et al. 2025 (SWE-smith).</b> SWE-smith: Scaling Data for Software Engineering Agents. John Yang, Kilian Lieret, Carlos E. Jimenez, and 7 others. <a href="https://arxiv.org/abs/2504.21798" rel="noopener">arXiv:2504.21798</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Anthropic 2026, review of evaluations.</b> Investigating three incidents in our cybersecurity evaluations. <a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" rel="noopener">anthropic.com</a></li><li><b>Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori.</b> Behind MiniMax M4’s RL and MOPD: Simple but Effective Algorithms at 3T Scale. <a href="https://minimax.io/blog/m4-rl-mopd" rel="noopener">minimax.io</a></li><li><b>Building a more secure environment for evaluating dangerous.</b> Building a more secure environment for evaluating dangerous capabilities. <a href="https://www.aisi.gov.uk/blog/building-a-more-secure-environment-for-evaluating-dangerous-capabilities" rel="noopener">aisi.gov.uk</a></li><li><b>DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress.</b> DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression. <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" rel="noopener">huggingface.co</a></li><li><b>Infrastructure noise in agentic coding evals.</b> <a href="https://www.anthropic.com/engineering/infrastructure-noise" rel="noopener">anthropic.com</a></li><li><b>MiniMax 2026, Forge V2.0.</b> Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4. <a href="https://www.minimax.io/blog/forge-v2" rel="noopener">minimax.io</a></li><li><b>Mistral Large 4.</b> <a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" rel="noopener">huggingface.co</a></li><li><b>OpenAI 2026, article of 26 August.</b> The Hugging Face incident and the road ahead. <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" rel="noopener">openai.com</a></li><li><b>OpenAI 2026, securing training environments.</b> Securing our frontier model training environment. <a href="https://openai.com/index/securing-our-frontier-model-training-environment/" rel="noopener">openai.com</a></li><li><b>RL infrastructure at Microsoft AI.</b> <a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" rel="noopener">microsoft.ai</a></li><li><b>Separating signal from noise in coding evaluations.</b> <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/" rel="noopener">openai.com</a></li><li><b>SWE-bench issue 465.</b> Repo State Loopholes During Agentic Evaluation (SWE-bench/SWE-bench #465). <a href="https://github.com/SWE-bench/SWE-bench/issues/465" rel="noopener">github.com</a></li><li><b>System Card: Claude Opus 5.6 and Sonnet 5.6.</b> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" rel="noopener">anthropic.com</a></li><li><b>Taming Reward Seeking in Inkling 2 Small and Mini.</b> <a href="https://thinkingmachines.ai/blog/taming-reward-seeking/" rel="noopener">thinkingmachines.ai</a></li><li><b>VDF AI 2026, sandboxing AI agents.</b> Sandboxing AI Agents: Containers vs gVisor vs MicroVMs. <a href="https://vdf.ai/blog/sandboxing-ai-agents-code-execution-on-premises/" rel="noopener">vdf.ai</a></li><li><b>Why we no longer evaluate SWE-bench Verified.</b> <a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" rel="noopener">openai.com</a></li></ol></section></article></main>
+<section id="references" class="core"><h2>References</h2><ol class="reflist"><li id="ref-1" value="1"><b>Jin et al. 2025 (Search-R1).</b> Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning. Bowen Jin, Hansi Zeng, Zhenrui Yue, and 5 others. <a href="https://arxiv.org/abs/2503.09516" rel="noopener">arXiv:2503.09516</a></li><li id="ref-4" value="4"><b>Intellect et al. 2026.</b> INTELLECT-4: Technical Report. Prime Intellect, :, Konstantin Dunas, and 35 others. <a href="https://arxiv.org/abs/2612.35428" rel="noopener">arXiv:2612.35428</a></li><li id="ref-5" value="5"><b>DeepSeek-AI 2025 (DeepSeek-V3.2).</b> DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models. DeepSeek-AI, Aixin Liu, Aoxue Mei, and 261 others. <a href="https://arxiv.org/abs/2512.02556" rel="noopener">arXiv:2512.02556</a></li><li id="ref-6" value="6"><b>Pan et al. 2024 (SWE-Gym).</b> Training Software Engineering Agents and Verifiers with SWE-Gym. Jiayi Pan, Xingyao Wang, Graham Neubig, and 4 others. <a href="https://arxiv.org/abs/2412.21139" rel="noopener">arXiv:2412.21139</a></li><li id="ref-7" value="7"><b>Yang et al. 2025 (SWE-smith).</b> SWE-smith: Scaling Data for Software Engineering Agents. John Yang, Kilian Lieret, Carlos E. Jimenez, and 7 others. <a href="https://arxiv.org/abs/2504.21798" rel="noopener">arXiv:2504.21798</a></li><li id="ref-8" value="8"><b>Wei et al. 2025 (SWE-RL).</b> SWE-RL: Advancing LLM Reasoning via Reinforcement Learning on Open Software Evolution. Yuxiang Wei, Olivier Duchenne, Jade Copet, and 6 others. <a href="https://arxiv.org/abs/2502.18449" rel="noopener">arXiv:2502.18449</a></li><li id="ref-9" value="9"><b>Kimi Team 2025 (Kimi K2).</b> Kimi K2: Open Agentic Intelligence. Kimi Team, Yifan Bai, Yiping Bao, and 197 others. <a href="https://arxiv.org/abs/2507.20534" rel="noopener">arXiv:2507.20534</a></li><li id="ref-10" value="10"><b>Meituan LongCat Team 2026 (Flash-Thinking-2601).</b> LongCat-Flash-Thinking-2601 Technical Report. Meituan LongCat Team, Anchun Gui, Bei Li, and 163 others. <a href="https://arxiv.org/abs/2601.16725" rel="noopener">arXiv:2601.16725</a></li><li id="ref-12" value="12"><b>Rajan 2026.</b> Auditing Reward Hackability in Code RL Training Environments. Shreshth Rajan. <a href="https://arxiv.org/abs/2606.16062" rel="noopener">arXiv:2606.16062</a></li><li id="ref-16" value="16"><b>Team et al. 2026b.</b> Kimi K3: Open Frontier Intelligence. Kimi Team, Tongtong Bai, Yifan Bai, and 399 others. <a href="https://arxiv.org/abs/2607.24653" rel="noopener">arXiv:2607.24653</a></li><li id="ref-17" value="17"><b>Team et al. 2026c.</b> Beam Model Technical Report. Reflection Team, Adam Abdulhamid, Osama Abuelsorour, and 227 others. <a href="https://arxiv.org/abs/2611.26358" rel="noopener">arXiv:2611.26358</a></li><li id="ref-19" value="19"><b>Huang et al. 2026j.</b> DeepSeek Elastic Compute (DSec): A Sandbox Infrastructure for Effective Agentic Training at Scale. Jialiang Huang, Hongxuan Tang, Jingchang Chen, and 128 others. <a href="https://arxiv.org/abs/2609.22978" rel="noopener">arXiv:2609.22978</a></li><li id="ref-20" value="20"><b>Xiaomi LLM-Core Team 2026 (MiMo-V2-Flash).</b> MiMo-V2-Flash Technical Report. Xiaomi LLM-Core Team, :, Bangjun Xiao, and 124 others. <a href="https://arxiv.org/abs/2601.02780" rel="noopener">arXiv:2601.02780</a></li><li id="ref-21" value="21"><b>Graviet et al. 2026.</b> The Rollout Infrastructure Tax in Coding-Agent Reinforcement Learning. Daniel Thi Graviet, Lovre Pesut, Ivan Dagelic, and 2 others. <a href="https://arxiv.org/abs/2607.01415" rel="noopener">arXiv:2607.01415</a></li><li id="ref-27" value="27"><b>Feng et al. 2025 (GiGPO).</b> Group-in-Group Policy Optimization for LLM Agent Training. Lang Feng, Zhenghai Xue, Tingcong Liu, Bo An. <a href="https://arxiv.org/abs/2505.10978" rel="noopener">arXiv:2505.10978</a></li><li id="ref-29" value="29"><b>Hou et al. 2026.</b> Single-Rollout Asynchronous Optimization for Agentic Reinforcement Learning. Zhenyu Hou, Yujiang Li, Jie Tang, Yuxiao Dong. <a href="https://arxiv.org/abs/2607.07508" rel="noopener">arXiv:2607.07508</a></li><li id="ref-31" value="31"><b>Wang et al. 2025 (RAGEN).</b> RAGEN: Understanding Self-Evolution in LLM Agents via Multi-Turn Reinforcement Learning. Zihan Wang, Kangrui Wang, Qineng Wang, and 15 others. <a href="https://arxiv.org/abs/2504.20073" rel="noopener">arXiv:2504.20073</a></li><li id="ref-33" value="33"><b>Kimi Team 2026 (Kimi K2.5).</b> Kimi K2.5: Visual Agentic Intelligence. Kimi Team, Tongtong Bai, Yifan Bai, and 334 others. <a href="https://arxiv.org/abs/2602.02276" rel="noopener">arXiv:2602.02276</a></li><li id="ref-34" value="34"><b>Wu et al. 2026d.</b> From Delegation to Coordination: Learning Efficient Multi-Agent Deep Research. Yuyang Wu, Yang Liu, Zequn Xie, and 8 others. <a href="https://arxiv.org/abs/2611.17041" rel="noopener">arXiv:2611.17041</a></li><li id="ref-37" value="37"><b>Jain et al. 2025 (R2E-Gym).</b> R2E-Gym: Procedural Environments and Hybrid Verifiers for Scaling Open-Weights SWE Agents. Naman Jain, Jaskirat Singh, Manish Shetty, and 3 others. <a href="https://arxiv.org/abs/2504.07164" rel="noopener">arXiv:2504.07164</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li id="ref-2" value="2"><b>MiniMax 2026, Forge V2.0.</b> Forge V2.0: Cluster-Scale Agentic RL Systems and Algorithms Behind MiniMax M4. <a href="https://www.minimax.io/blog/forge-v2" rel="noopener">minimax.io</a></li><li id="ref-3" value="3"><b>Mistral Large 4.</b> <a href="https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/resolve/main/assets/technical_report.pdf" rel="noopener">huggingface.co</a></li><li id="ref-11" value="11"><b>Why we no longer evaluate SWE-bench Verified.</b> <a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" rel="noopener">openai.com</a></li><li id="ref-13" value="13"><b>SWE-bench issue 465.</b> Repo State Loopholes During Agentic Evaluation (SWE-bench/SWE-bench #465). <a href="https://github.com/SWE-bench/SWE-bench/issues/465" rel="noopener">github.com</a></li><li id="ref-14" value="14"><b>System Card: Claude Opus 5.6 and Sonnet 5.6.</b> <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card" rel="noopener">anthropic.com</a></li><li id="ref-15" value="15"><b>VDF AI 2026, sandboxing AI agents.</b> Sandboxing AI Agents: Containers vs gVisor vs MicroVMs. <a href="https://vdf.ai/blog/sandboxing-ai-agents-code-execution-on-premises/" rel="noopener">vdf.ai</a></li><li id="ref-18" value="18"><b>OpenAI 2026, securing training environments.</b> Securing our frontier model training environment. <a href="https://openai.com/index/securing-our-frontier-model-training-environment/" rel="noopener">openai.com</a></li><li id="ref-22" value="22"><b>DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compress.</b> DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression. <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/main/DeepSeek_V41_Tech_Report.pdf" rel="noopener">huggingface.co</a></li><li id="ref-23" value="23"><b>Taming Reward Seeking in Inkling 2 Small and Mini.</b> <a href="https://thinkingmachines.ai/blog/taming-reward-seeking/" rel="noopener">thinkingmachines.ai</a></li><li id="ref-24" value="24"><b>OpenAI 2026, article of 26 August.</b> The Hugging Face incident and the road ahead. <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" rel="noopener">openai.com</a></li><li id="ref-25" value="25"><b>Anthropic 2026, review of evaluations.</b> Investigating three incidents in our cybersecurity evaluations. <a href="https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals" rel="noopener">anthropic.com</a></li><li id="ref-26" value="26"><b>Building a more secure environment for evaluating dangerous.</b> Building a more secure environment for evaluating dangerous capabilities. <a href="https://www.aisi.gov.uk/blog/building-a-more-secure-environment-for-evaluating-dangerous-capabilities" rel="noopener">aisi.gov.uk</a></li><li id="ref-28" value="28"><b>MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Impro.</b> MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement. <a href="https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL/resolve/main/MiMo_V2_6_technical_report.pdf" rel="noopener">huggingface.co</a></li><li id="ref-30" value="30"><b>Behind MiniMax M4’s RL and MOPD: Simple but Effective Algori.</b> Behind MiniMax M4’s RL and MOPD: Simple but Effective Algorithms at 3T Scale. <a href="https://minimax.io/blog/m4-rl-mopd" rel="noopener">minimax.io</a></li><li id="ref-32" value="32"><b>RL infrastructure at Microsoft AI.</b> <a href="https://microsoft.ai/pdf/RL-Infrastructure-at-Microsoft-AI.pdf" rel="noopener">microsoft.ai</a></li><li id="ref-35" value="35"><b>Infrastructure noise in agentic coding evals.</b> <a href="https://www.anthropic.com/engineering/infrastructure-noise" rel="noopener">anthropic.com</a></li><li id="ref-36" value="36"><b>Separating signal from noise in coding evaluations.</b> <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/" rel="noopener">openai.com</a></li><li id="ref-38" value="38"><b>AI Agent Benchmarks 2026: 5 That Matter, With October Scores.</b> <a href="https://gravity.fast/blog/ai-agent-benchmarks-explained/" rel="noopener">gravity.fast</a></li></ol></section></article></main>
 <nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Phase 1 · The scan and the image encoder"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">Preprocessing of chest CT</a><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">Pretraining of 3D CT encoders</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">Evaluation of CT encoders</a></div><div data-g="Phase 2 · From the encoder to the language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">Projectors and token compression</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">Position of visual tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">Region tokens and tests of image dependence</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">Memory and time of inference</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">Language models for CT reports</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">Fine-tuning of the language model</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">Errors in generated CT reports</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">Training stages and data mixtures</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">Training with rewards and preferences</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">Tools, retrieval, and agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">Evaluation of generated reports</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">Training on several GPUs</a></div><div data-g="Phase 5 · A complete report generator"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">Design of a CT report generator</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">Tests before release and clinical use</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and three shear regimes</a></div><div data-g="Methods"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html">Learning on vessel geometries</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Using a known law to infer what cannot be measured</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Material laws for clots and vessel walls</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Cheap models, and how far to trust them</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled models</a></div><div data-g="Applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">The risk of a patient</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">The design and choice of a device</a><a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html">The dose of a drug</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility, rules, and open problems</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 0: Overview"><a class="lec" href="../f0-1-model-lifecycle/index.html">Lifecycle and scale</a><a class="lec" href="../f0-2-reference-architecture/index.html">Reference architecture</a></div><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and networks</a><a class="lec" href="../f1-3-software-stack/index.html">Software stack</a><a class="lec" href="../f1-4-delivered-performance/index.html">Delivered performance</a><a class="lec" href="../f1-5-testing-debugging/index.html">Testing and debugging</a><a class="lec" href="../f1-6-new-hardware/index.html">Moving to new hardware</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From web crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Deduplication and decontamination</a><a class="lec" href="../f2-3-token-budget/index.html">Data mixtures and the token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Tokenisation and data loading</a><a class="lec" href="../f2-5-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics, and kernels"><a class="lec" href="../f3-0-scaling-laws/index.html">Scaling laws</a><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Mixture of experts and optimisers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low-precision training</a><a class="lec" href="../f3-5-multimodal/index.html">Multimodal models</a><a class="lec" href="../f3-6-training-step/index.html">Optimisers and the training step</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence, and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and communication</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Combining forms of parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-failure-at-scale/index.html">Failures at scale</a><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-3-detection-recovery/index.html">Failure detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a><a class="lec" href="../f5-5-training-platform/index.html">The training platform</a><a class="lec" href="../f5-6-planning-a-run/index.html">Planning a run</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-0-sft-data/index.html">Fine-tuning: data and loss</a><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and long context</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimisation</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed reinforcement learning</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The key-value cache</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Disaggregated serving</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Quantisation for inference</a><a class="lec" href="../f7-6-fleet-operations/index.html">Operating a serving fleet</a><a class="lec" href="../f7-7-distillation/index.html">Distillation and small models</a><a class="lec" href="../f7-8-compute-at-inference/index.html">Compute at inference</a></div><div data-g="Part 8: Evaluation, observability, cost, and governance"><a class="lec" href="../f8-score-statistics/index.html">Statistics of evaluation scores</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Leaderboards and LLM judges</a><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-4-production-monitoring/index.html">Monitoring in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Cost and energy of a deployment</a><a class="lec" href="../f8-7-interpretability-tooling/index.html">Interpretability tools</a></div><div data-g="Part 9: Infrastructure, governance, and teams"><a class="lec" href="../f9-1-research-infrastructure/index.html">Research infrastructure</a><a class="lec" href="../f9-2-codebase-architecture/index.html">Codebase architecture</a><a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Evaluation infrastructure</a><a class="lec" href="../f9-4-shipping-a-model/index.html">Releasing a model</a><a class="lec" href="../f9-5-incidents/index.html">Incidents and postmortems</a><a class="lec" href="../f9-6-securing-weights/index.html">Security of weights</a><a class="lec" href="../f9-7-data-governance/index.html">Data governance</a><a class="lec" href="../f9-8-teams/index.html">Organisation of teams</a><a class="lec" href="../f9-9-research-agents/index.html">Research agents</a></div><div data-g="Part 10: Capstone"><a class="lec" href="../f10-1-capstone/index.html">Capstone: one model run</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Orientation"><a class="lec" href="../../../pinn-cardio/posts/hc1-clinical-questions/index.html">Clinical questions and the roles of learned models</a></div><div data-g="The heart"><a class="lec" href="../../../pinn-cardio/posts/hc2-activation-arrhythmia/index.html">Electrical activation and arrhythmia</a><a class="lec" href="../../../pinn-cardio/posts/hc3-muscle-valves-pump/index.html">Heart muscle, valves, and the pumping heart</a></div><div data-g="The arteries"><a class="lec" href="../../../pinn-cardio/posts/hc4-coronary/index.html">Coronary arteries: pressure ratio and wall shear</a><a class="lec" href="../../../pinn-cardio/posts/hc5-aorta-arterial-tree/index.html">The aorta and the arterial tree</a><a class="lec" href="../../../pinn-cardio/posts/hc6-neck-brain-arteries/index.html">Neck and brain arteries</a></div><div data-g="Other circulations"><a class="lec" href="../../../pinn-cardio/posts/hc7-lung-congenital-venous/index.html">Lung, congenital, and venous circulations</a></div><div data-g="Measurement and the patient"><a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html">Cardiovascular imaging</a><a class="lec" href="../../../pinn-cardio/posts/hc9-wearables-twins/index.html">Wearables, patient parameters, and digital twins</a></div><div data-g="Evidence and outlook"><a class="lec" href="../../../pinn-cardio/posts/hc10-evidence-outlook/index.html">Clinical evidence, regulation, and outlook</a></div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics"><a class="lec" href="../../../background/posts/m1-analysis/index.html">M1 Analysis for residual-based learning</a><a class="lec" href="../../../background/posts/m2-numerics/index.html">M2 Numerical analysis for learned solvers</a><a class="lec" href="../../../background/posts/m3-signals-operators-geometry/index.html">M3 Signals, operators, geometry and imaging</a></div><div data-g="Probability and evaluation"><a class="lec" href="../../../background/posts/m4-probability-uq/index.html">M4 Probability, inference and uncertainty</a><a class="lec" href="../../../background/posts/m8-evaluation-statistics/index.html">M8 Evaluation, error budgets and clinical statistics</a></div><div data-g="Continuum physics of blood and tissue"><a class="lec" href="../../../background/posts/m5-blood-flow-transport/index.html">M5 Flow and transport of blood</a><a class="lec" href="../../../background/posts/m6-solid-mechanics/index.html">M6 Solid mechanics and constitutive models</a><a class="lec" href="../../../background/posts/m7-coagulation/index.html">M7 Coagulation and thrombosis</a></div></div><div data-s="2D-to-3D angiographic reconstruction"><div data-g="Foundations"><a class="lec" href="../../../angio-recon/posts/ar1-acquisition-physics/index.html">Acquisition physics and the sparse-view inverse problem</a><a class="lec" href="../../../angio-recon/posts/ar2-classical-registration/index.html">Classical reconstruction and differentiable 2D/3D registration</a></div><div data-g="Learned reconstruction"><a class="lec" href="../../../angio-recon/posts/ar3-supervised-unrolled/index.html">Supervised, unrolled, and parametric networks</a><a class="lec" href="../../../angio-recon/posts/ar4-neural-fields/index.html">Neural attenuation fields</a><a class="lec" href="../../../angio-recon/posts/ar5-gaussian-splatting/index.html">Radiative Gaussian splatting</a><a class="lec" href="../../../angio-recon/posts/ar6-generative-kinetics/index.html">Generative priors, flow matching, and contrast kinetics</a></div><div data-g="Evaluation and translation"><a class="lec" href="../../../angio-recon/posts/ar7-benchmarks-evaluation/index.html">Metrics, topology losses, datasets, and simulators</a><a class="lec" href="../../../angio-recon/posts/ar8-clinical-translation/index.html">Angiography-derived physiology and clinical trials</a></div></div></nav><nav id="cmp-notation" hidden><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="K_samp" data-m="samples (answers or runs) per question (1.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></div><div data-k="j_outer" data-m="index of the outer step (synchronisation) in DiLoCo; the papers&#x27; t, renamed because t is 1.1&#x27;s tensor-parallel degree (4.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></div><div data-k="i_lane" data-m="lane index, 0 to n_lane - 1 (Zephon&#x27;s l, renamed to avoid 3.1&#x27;s layer index) (2.5)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></div><div data-k="s_req" data-m="bytes per read request (0.2 section 7)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="K_cost" data-m="cost of a run or of a programme, dollars (5.6)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></div><div data-k="s_idle" data-m="value of an idle accelerator-hour to other work, dollars (5.6 section 2 only)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div></nav>
 <script>(()=>{var K=Object.defineProperty;var M=(t,e)=>{for(var s in e)K(t,s,{get:e[s],enumerable:!0})};var R={};M(R,{mount:()=>et});var k=t=>t.reduce((e,s)=>e+s,0)/t.length,J=t=>{let e=k(t);return Math.sqrt(k(t.map(s=>(s-e)**2)))},v={recover:{label:"corrects itself",steps:[["given","write 84"],["84","run tests"],["84","write w * h"],["right","submit"]],success:!0},doc:{label:"changes the text only",steps:[["given","edit the text"],["doc","run tests"],["doc","submit"]],success:!1},direct:{label:"repairs at once",steps:[["given","write w * h"],["right","submit"]],success:!0},wrong:{label:"submits 84",steps:[["given","write 84"],["84","submit"]],success:!1}};var T=["recover","doc","direct","wrong"];v.stubborn={label:"ignores the failed test",steps:[["given","write 84"],["84","run tests"],["84","submit"]],success:!1};var Q="area(12, 7) returns 19, not 84. The file has: return w + h. Repair it.",N={recover:{reward:1,turns:[['edit("w + h", "84")',"1 line changed"],["run_tests()","area(3, 5): expected 15, got 84"],['The result must depend on w and h. edit("84", "w * h")',"1 line changed"],["submit()",null]]},wrong:{reward:0,turns:[['edit("w + h", "84")',"1 line changed"],["submit()",null]]}},Z=t=>t.match(/<[^>]+>|\w+|[^\s\w]/g);function L(t){let e=(o,n,a,d)=>({who:o,turn:n,toks:[{t:`<|${o}|>`,on:!1},{t:"\u21B5",on:!1},...Z(a).map(l=>({t:l,on:d})),{t:d?"<end>":"\u21B5",on:d}]}),s=[e("user",0,Q,!1)];return N[t].turns.forEach(([o,n],a)=>{s.push(e("assistant",a+1,o,!0)),n&&s.push(e("tool",a+1,n,!1))}),s}var W=(t,e)=>e==="one"?1:N[t].reward;function F(t){let e=L(t).flatMap(s=>s.toks);return{n:e.length,on:e.filter(s=>s.on).length}}var H=t=>v[t].success?1:0;function tt(t,e){let s=v[t],o=s.steps.length,n=H(t);return s.steps.map((a,d)=>n*e**(o-1-d))}function O(t,e){let s=k(t),o=e==="std"?J(t):1;return t.map(n=>o===0?0:(n-s)/o)}function I(t,{gamma:e=.95,omega:s=1,norm:o="one"}={}){let n=O(t.map(H),o),a=new Map,d=t.map((l,c)=>{let u=tt(l,e);return v[l].steps.map(([i,p],f)=>{let h={i:c,t:f,state:i,action:p,ret:u[f]};return a.has(i)||a.set(i,[]),a.get(i).push(h),h})});for(let l of a.values()){let c=O(l.map(u=>u.ret),o);l.forEach((u,i)=>{u.AS=l.length>1?c[i]:0,u.groupSize=l.length})}for(let l of d)for(let c of l)c.A=n[c.i]+s*c.AS;return{AE:n,steps:d,anchors:a}}function _(t,e){return t.reduce((s,o,n)=>s+o+(e[n]&&e[n].length?Math.max(...e[n]):0),0)}function z(t,e){return t.reduce((s,o,n)=>s+o+(e[n]?e[n].reduce((a,d)=>a+d,0):0),0)}function D(t){let e=[5,8,3,6,9,4,7,5,6,3,8,4,9,5,7,6];return Array.from({length:t},(s,o)=>e[o%e.length])}function G(t,e,{plan:s=1,merge:o=1,inline:n=!1}={}){if(n)return{mainSteps:[t.reduce((c,u)=>c+u,0)],sub:[[]],waves:0};let a=[];for(let c=0;c<t.length;c+=e)a.push(t.slice(c,c+e));let d=a.map(()=>s),l=a.map(c=>c);return d.push(o),l.push([]),{mainSteps:d,sub:l,waves:a.length}}function r(t,e={},...s){let o=document.createElement(t);for(let[n,a]of Object.entries(e))n==="class"?o.className=a:n.startsWith("on")?o.addEventListener(n.slice(2),a):a!==!1&&a!=null&&o.setAttribute(n,a===!0?"":a);for(let n of s.flat())n!=null&&o.append(n.nodeType?n:document.createTextNode(n));return o}function j(t,e,{min:s,max:o,step:n,value:a,fmt:d=c=>c},l){let c=r("output",{for:t},d(a)),u=r("input",{type:"range",id:t,min:s,max:o,step:n,value:a});return u.addEventListener("input",()=>{c.textContent=d(+u.value),l(+u.value)}),{el:r("label",{class:"ctl",for:t},r("span",{class:"ctl-name"},e),u,c),input:u,value:()=>+u.value}}function b(t,e,s,o){let n=r("div",{class:"seg",role:"radiogroup"});for(let[a,d]of e){let l=`${t}-${a}`,c=r("input",{type:"radio",name:t,id:l,value:a,checked:a===s});c.addEventListener("change",()=>c.checked&&o(a)),n.append(c,r("label",{for:l},d))}return n}var B={user:"user",assistant:"assistant",tool:"tool"};function et(t){let e={a:"recover",test:"three"},s=r("div",{class:"fig-panel"}),o=r("div",{class:"fig-readout","aria-live":"polite"}),n=b("tu-a",[["recover","attempt 1: tests and corrects"],["wrong","attempt 4: submits at once"]],e.a,c=>{e.a=c,l()}),a=b("tu-t",[["three","test with three pairs"],["one","test with 12 and 7 only"]],e.test,c=>{e.test=c,l()});a.dataset.minLevel="2";let d=(c,u)=>r("span",{},r("span",{class:`tk ${c}`},"abc"),u);t.append(s,r("div",{class:"tk-key"},d("on","written by the model, counts"),d("","context, does not count")),r("div",{class:"controls"},n,a),o);function l(){let c=F(e.a),u=W(e.a,e.test);s.replaceChildren(...L(e.a).map(i=>r("div",{class:"tk-turn"},r("div",{class:"tk-role"},i.who==="assistant"?`${i.turn} ${B[i.who]}`:B[i.who]),r("div",{class:"tk-row"},i.toks.map(p=>r("span",{class:`tk${p.on?" on":""}`},p.t)))))),o.replaceChildren(r("p",{},`${c.on} of ${c.n} tokens count in the loss (${Math.round(100*c.on/c.n)}%). Reward after the submission: ${u}.`),r("p",{},e.test==="one"?"With the weak test, attempts 1, 3, and 4 pass, and each has the advantage +0.25. The function that always returns 84 is reinforced as strongly as the correct repair.":e.a==="recover"?"The output of the tool in turn 2 shows the mistake of turn 1. It is read and not trained on.":"The function returns 84 for every input, and the test program tries other numbers as well."))}l()}var C={};M(C,{STATE:()=>S,mount:()=>nt});var E=t=>Math.abs(t)<.005?"0.00":(t>0?"+":"\u2212")+Math.abs(t).toFixed(2),S={given:"as given",84:"returns 84",right:"w * h",doc:"text edited"};function nt(t){let e={show:"both",sel:"given"},s=r("div",{class:"fig-panel"}),o=r("div",{class:"fig-readout","aria-live":"polite"}),n=b("cr-s",[["both","turns compared at the same state"],["attempt","one share for each attempt"]],e.show,l=>{e.show=l,d()});t.append(s,r("div",{class:"controls"},n),o);let a=(l,c)=>[...new Set(l.map(u=>u.action))].map(u=>{let i=l.filter(p=>p.action===u).map(c);return`${u} ${E(i.reduce((p,f)=>p+f,0)/i.length)}`}).join(", ");function d(){let l=I(T),c=e.show==="both",u=p=>c?p.A:l.AE[p.i];s.replaceChildren(...T.map((p,f)=>r("div",{class:"cr-att"},r("div",{class:"cr-head"},r("b",{},`Attempt ${f+1}`),` ${v[p].label}, reward ${v[p].success?1:0}`),r("div",{class:"cr-row"},l.steps[f].map((h,$)=>{let g=u(h),w=Math.round(14+46*Math.min(1,Math.abs(g)/1.12));return r("button",{type:"button",class:`cr-cell${h.state===e.sel?" sel":""}`,"aria-label":`Attempt ${f+1}, turn ${$+1}, state ${S[h.state]}, ${h.action}: ${E(g)}`,style:`background: color-mix(in srgb, var(${g>0?"--write":"--erase"}) ${w}%, var(--bg))`,onclick:()=>{e.sel=h.state,d()}},r("span",{class:"cr-state"},S[h.state]),r("span",{class:"cr-act"},h.action),r("span",{class:"cr-val"},E(g)))})))));let i=l.anchors.get(e.sel);o.replaceChildren(r("p",{},c?`Comparison at the state \u201C${S[e.sel]}\u201D: ${i.map(p=>`attempt ${p.i+1}, ${p.action} ${E(p.AS)}`).join("; ")}. The number in the cell adds the share of the attempt (${E(.5)} or ${E(-.5)}).`:"Every turn has the advantage of its attempt, whatever it contributed."),r("p",{},`Average for each action at this state: ${a(i,u)}.`),r("p",{},c?"A value judges what followed a turn at its state. Values from different states do not show which turn was better: the wrong change of attempt 1 (+0.91) stands above its correction (+0.83).":"The wrong change of attempt 1 and its correction have the same value."))}d()}var q={};M(q,{mount:()=>st});function st(t){let e={p:4,mode:"swarm"},s=D(12),o=s.reduce((i,p)=>i+p,0),n=r("div",{class:"fig-panel"}),a=r("div",{class:"fig-readout","aria-live":"polite"}),d=b("sw-m",[["swarm","orchestrator and helpers"],["single","one agent"]],e.mode,i=>{e.mode=i,u()}),l=j("sw-p","helpers at a time",{min:2,max:12,step:1,value:e.p},i=>{e.p=i,u()}),c=(i,p)=>r("span",{},r("span",{class:`sw-key ${i}`}),p);t.append(n,r("div",{class:"tk-key"},c("main","orchestrator or single agent"),c("","helper"),c("crit","determines the duration")),r("div",{class:"controls"},d,l.el),a);function u(){let i=e.mode==="single",p=G(s,e.p,{inline:i}),f=i?o:_(p.mainSteps,p.sub),h=i?o:z(p.mainSteps,p.sub),$=Array.from({length:i?1:1+e.p},()=>[]),g=(m,x,y,A)=>$[m].push(r("span",{class:`sw-box ${A}`,style:`left:${100*x/o}%;width:${100*y/o}%`})),w=0;i?s.forEach(m=>{g(0,w,m,"main crit"),w+=m}):p.mainSteps.forEach((m,x)=>{g(0,w,m,"main crit"),w+=m;let y=p.sub[x];if(!y.length)return;let A=Math.max(...y);y.forEach((P,Y)=>g(Y+1,w,P,P===A?"crit":"")),w+=A}),n.replaceChildren(...$.map((m,x)=>r("div",{class:"sw-lane"},r("span",{class:"sw-name"},x?`helper ${x}`:i?"agent":"orchestrator"),r("div",{class:"sw-track"},m))),r("div",{class:"sw-lane"},r("span",{class:"sw-name"},"steps"),r("div",{class:"sw-track sw-axis"},[0,20,40,60].map(m=>r("span",{style:`left:${100*m/o}%`},String(m)))))),l.input.disabled=i,a.replaceChildren(r("p",{},i?`One agent: ${o} steps, one after another.`:`${e.p} helpers at a time: ${f} critical steps against ${o} for one agent. All steps together: ${h}.`))}u()}var ot={turns:R,credit:C,swarm:q},rt={1:"Intuition",2:"Mechanism",3:"Research"},X="frontier-level";function U(t,e=!0){document.documentElement.dataset.level=t;for(let s of document.querySelectorAll(".depth button"))s.setAttribute("aria-pressed",String(s.dataset.level===String(t)));for(let s of document.querySelectorAll("details.deep"))s.open=t===3;if(e)try{localStorage.setItem(X,String(t))}catch{}}function at(){let t=2;try{let e=+localStorage.getItem(X);rt[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>U(+e.dataset.level));U(t,!1)}function ct(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=ot[t.dataset.widget];if(!e)continue;let s=document.createElement("div");s.className="widget",t.prepend(s);try{e.mount(s,{variant:t.dataset.variant})}catch(o){s.textContent="This figure could not be drawn.",console.error(o)}}}function it(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,s=n=>{t.textContent=n.dataset.def,t.hidden=!1;let a=n.getBoundingClientRect(),d=Math.min(320,window.innerWidth-32);t.style.width=d+"px",t.style.left=Math.max(16,Math.min(a.left+window.scrollX,window.scrollX+window.innerWidth-d-16))+"px",t.style.top=a.bottom+window.scrollY+6+"px",n.setAttribute("aria-describedby","term-pop")},o=n=>{e||(t.hidden=!0,n?.removeAttribute("aria-describedby"))};for(let n of document.querySelectorAll(".term"))n.addEventListener("mouseenter",()=>s(n)),n.addEventListener("mouseleave",()=>o(n)),n.addEventListener("focus",()=>s(n)),n.addEventListener("blur",()=>{e=null,o(n)}),n.addEventListener("click",a=>{a.stopPropagation(),e=e===n?null:n,e?s(n):o(n)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",n=>{n.key==="Escape"&&(e=null,t.hidden=!0)})}var V='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';function lt(){for(let t of document.querySelectorAll(".take")){t.setAttribute("role","note"),t.setAttribute("aria-label","To remember"),t.title="To remember";let e=document.createElement("div");e.append(...t.childNodes),t.innerHTML=V,t.append(e)}for(let t of document.querySelectorAll(".calc")){let e=t.textContent.split(/\s+\|\s+/).map(n=>n.trim()),s=document.createElement("span");s.className="calc-n",s.hidden=!0,e.forEach((n,a)=>{let d=document.createElement(a?"span":"b");d.textContent=n,s.append(d)});let o=document.createElement("button");o.className="calc-b",o.type="button",o.textContent="=",o.title="Our calculation",o.setAttribute("aria-label","Calculation: "+e[0]),o.setAttribute("aria-expanded","false"),o.addEventListener("click",()=>{s.hidden=!s.hidden,o.setAttribute("aria-expanded",String(!s.hidden))}),t.replaceWith(o,s)}for(let t of document.querySelectorAll(".sign-take"))t.innerHTML=V;for(let t of document.querySelectorAll(".sign-calc"))t.innerHTML='<span class="calc-b" style="display:inline-block;text-align:center;line-height:1.2rem">=</span>'}at();lt();it();ct();document.fonts?.ready.then(()=>window.dispatchEvent(new Event("resize")));})();
 </script>
@@ -3061,38 +3060,6 @@ for evaluation.</p>
   window.addEventListener("hashchange", function () { open(location.hash); });
   new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["data-level"] });
   label();
-})();
-</script>
-<script id="notenums">/* Note numbers. The CSS counter numbers every margin-note label, but a label hidden at the current depth (or in a closed
-   block) is not counted, while the small repeat markers (sup.sn-ref, "27a") were numbered at export over ALL notes. Below a
-   hidden research block the two disagreed, so a marker named a note the reader could not find. This numbers the notes
-   shown now, writes the same number on the repeat markers, and redoes it when the depth or an open block changes.
-   Without script the CSS counter stays as the fallback. */
-(function () {
-  var root = document.documentElement, busy = false;
-  function shown(el) { return el.getClientRects().length > 0; }
-  function renumber() {
-    busy = true;
-    var n = 0, num = {};
-    document.querySelectorAll("label.sidenote-number").forEach(function (lab) {
-      var note = lab.nextElementSibling && lab.nextElementSibling.nextElementSibling;
-      if (shown(lab)) { n += 1; num[lab.id] = n; lab.setAttribute("data-n", n); if (note && note.classList.contains("sidenote")) note.setAttribute("data-n", n); }
-      else { lab.removeAttribute("data-n"); if (note) note.removeAttribute("data-n"); }
-    });
-    document.querySelectorAll("sup.sn-ref a").forEach(function (a) {
-      if (!a.hasAttribute("data-k")) a.setAttribute("data-k", a.textContent);
-      var m = /^(\d+)([a-z]?)$/.exec(a.getAttribute("data-k")), id = (a.getAttribute("href") || "").slice(1);
-      if (!m) return;
-      a.textContent = num[id] ? num[id] + m[2] : "\u2191" + m[2];  // the note is hidden at this depth: an arrow, and the link reveals it
-    });
-    busy = false;
-  }
-  var t = null;
-  function soon() { if (!busy) { clearTimeout(t); t = setTimeout(renumber, 30); } }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renumber); else renumber();
-  window.addEventListener("load", soon);
-  document.addEventListener("toggle", soon, true);
-  new MutationObserver(soon).observe(root, { attributes: true, subtree: true, attributeFilter: ["data-level", "data-open", "open", "hidden", "class"] });
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
@@ -3634,7 +3601,7 @@ for evaluation.</p>
         sig = now;
         col.replaceChildren(...list.map(x => {
           const c = x.e.cloneNode(true); c.classList.remove('nc-moved'); c.classList.add('sidenote'); c.removeAttribute('id');
-          c.querySelectorAll('[id]').forEach(k => k.removeAttribute('id')); c.dataset.n = num.get(x.l); return c;
+          c.querySelectorAll('[id]').forEach(k => k.removeAttribute('id')); if (!c.dataset.n) c.dataset.n = num.get(x.l); return c;
         }));
       }
       col.style.paddingTop = Math.max(0, y(list[0].l) - TOP) + 'px'; col.style.paddingBottom = '60vh';

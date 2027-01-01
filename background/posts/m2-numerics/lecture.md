@@ -1,6 +1,6 @@
 # From equation to numbers
 
-Source: https://xserban.github.io/folia/background/posts/m2-numerics/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m2-numerics/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Oberkampf and Trucano 2002, Section 3.3.2 A priori Error Information], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -107,7 +107,7 @@ $$
 \frac{u(x-h) - 2u(x) + u(x+h)}{h^2} = u''(x) + \frac{h^2}{12}\,u''''(x) + \dots
 $$
 
-The extra term is the truncation error. It is a small source of heat that the program adds without being asked, and it falls with $h^2$. The equation then turns this false source into an error of the temperature, in the way that the lecture on residuals and errors (**M1**, Section 2) describes for the residual. For the rod, a source is never amplified, so the error of the temperature falls with $h^2$ as well.
+The extra term is the truncation error. It is a small source of heat that the program adds without being asked, and it falls with $h^2$. The equation then turns this false source into an error of the temperature, in the way that the lecture on residuals and errors (M1 §2) describes for the residual. For the rod, a source is never amplified, so the error of the temperature falls with $h^2$ as well.
 
 An error that is proportional to $h^p$ for small $h$ belongs to a method of order $p$. Central differences for a second derivative are of order two if the solution is smooth, which here means that four derivatives exist and are bounded. The order promises a ratio. How large the error is depends on the fourth derivative of the solution, which for the rod is 81 times the temperature itself.
 
@@ -187,13 +187,13 @@ For the rod with equal cells this gives the same equations as the differences in
 
 > **Calculation.** The heat balance of eight cells, in °C per length: From the water: (80 − 54.95) × 8 + 9 × 80 ÷ 16 = 245.4; To the air, all cells added: 220.6; At the far end: 3.10 × 8 = 24.8; 245.4 − 220.6 − 24.8 = 0; Exact: 241.2, 217.2, and 24.0
 
-An exact balance is thus no sign of an accurate solution. It is still valuable, because an amount that leaks away in every step would falsify a long calculation completely. For transport with sharp fronts it is essential: a method that does not conserve can move a front at a wrong speed, as the lecture **m9**, section 7, explains. The finite volume method is therefore the common choice for flow.
+An exact balance is thus no sign of an accurate solution. It is still valuable, because an amount that leaks away in every step would falsify a long calculation completely. For transport with sharp fronts it is essential: a method that does not conserve can move a front at a wrong speed, as M9 §7 explains. The finite volume method is therefore the common choice for flow.
 
 ### Finite elements: the best of the simple pieces
 
 The third method describes the temperature as a whole function. Let it be a straight line within each cell, without jumps. Such a function is a sum of hat functions, each with the value 1 at one grid point and 0 at all others, multiplied by the temperatures at the points.
 
-A function with kinks has no second derivative in the ordinary sense, so it cannot be inserted into the equation directly. It can be inserted into the weak form (**M1**, Section 3): the equation is multiplied by a test function $v$ and integrated, and one derivative moves to the test function,
+A function with kinks has no second derivative in the ordinary sense, so it cannot be inserted into the equation directly. It can be inserted into the weak form (M1 §3): the equation is multiplied by a test function $v$ and integrated, and one derivative moves to the test function,
 
 $$
 \int_0^1 \big(u'v' + 9\,u\,v\big)\,dx = 0 \qquad\text{for every test function } v \text{ that is zero at the ends.}
@@ -240,7 +240,7 @@ Spectral methods and learned solvers on waves
 
 If the solution is smooth, a sum of few waves can be more accurate than any of the three methods with the same number of unknowns.
 
-A periodic function with infinitely many bounded derivatives has waves whose heights fall faster than any power of their number. A spectral method keeps the first $K$ waves and takes the derivative of each exactly. For an analytic function, its error falls exponentially with $K$, and no fixed order describes it. The price is that every unknown is connected with every other, and that a jump spoils the accuracy everywhere. Neural operators that multiply waves by learned factors inherit both sides, and the lecture **m3** treats them.
+A periodic function with infinitely many bounded derivatives has waves whose heights fall faster than any power of their number. A spectral method keeps the first $K$ waves and takes the derivative of each exactly. For an analytic function, its error falls exponentially with $K$, and no fixed order describes it. The price is that every unknown is connected with every other, and that a jump spoils the accuracy everywhere. Neural operators that multiply waves by learned factors inherit both sides, and M3 §9 treats them.
 
 Spectral methods in this form suit simple domains and smooth solutions. A vessel with branches is no simple domain. Spectral elements, which use polynomials of high degree within each of many elements, are a way around this.
 
@@ -510,7 +510,7 @@ $$
 \frac{\|\mathbf u - \mathbf u_{\text{exact}}\|}{\|\mathbf u_{\text{exact}}\|} \;\le\; \kappa\,\frac{\|\mathbf b - A\mathbf u\|}{\|\mathbf b\|} .
 $$
 
-For the matrices of this section, which are symmetric with positive eigenvalues, $\kappa$ is the ratio of the largest to the smallest factor of the waves of the grid. This is the ratio that measured the stiffness in Section 5, and it is 85 for the rod on 20 cells. For the plate it is 71, 285, and 1,140 on the three grids. It grows by a factor of four with each halving of the cells. A relative residual of 0.1% therefore allows, on the finest grid, a relative error of up to 114%, in the root mean square over the whole plate. The inequality is the discrete form of the constant between residual and error in **M1**, Section 4. It describes the worst case. Here the error of the whole plate is 5.7%. The inequality does not hold for a single point, and in the middle the error is 24%.
+For the matrices of this section, which are symmetric with positive eigenvalues, $\kappa$ is the ratio of the largest to the smallest factor of the waves of the grid. This is the ratio that measured the stiffness in Section 5, and it is 85 for the rod on 20 cells. For the plate it is 71, 285, and 1,140 on the three grids. It grows by a factor of four with each halving of the cells. A relative residual of 0.1% therefore allows, on the finest grid, a relative error of up to 114%, in the root mean square over the whole plate. The inequality is the discrete form of the constant between residual and error in M1 §4. It describes the worst case. Here the error of the whole plate is 5.7%. The inequality does not hold for a single point, and in the middle the error is 24%.
 
 > **Calculation.** Condition number of the plate: Largest factor ÷ smallest factor: (8N² cos²(π/2N) + 9) ÷ (8N² sin²(π/2N) + 9); 16 cells: 71; 32 cells: 285; 64 cells: 1,140; Rod on 20 cells: 85, and its square 7,198
 
@@ -569,7 +569,7 @@ The Jacobi method has one talent if it is damped, which means that each round go
 
 **Figure 7.** Damped rounds remove the short waves of the error at once and the long ones hardly. The error along the rod on 32 cells, which at the start consists of a long and a short wave. *Try:* add single rounds and watch which wave disappears. Then switch on the correction from the coarse grid, with no round before it and with two. *Simplified:* one dimension, two waves, and the damped Jacobi method.
 
-What is long on a fine grid is short on a coarse one. Multigrid uses this. After two or three damped rounds, the remaining smooth error is calculated on a grid with cells twice as long, where it solves the equation of the error (**M1**, Section 2), and the result is added as a correction. On the coarse grid the same procedure is used again, down to a grid with one unknown. For the plate, one such cycle reduces the error by a factor of about six on every grid. The whole calculation then costs an amount of work proportional to the number of unknowns.
+What is long on a fine grid is short on a coarse one. Multigrid uses this. After two or three damped rounds, the remaining smooth error is calculated on a grid with cells twice as long, where it solves the equation of the error (M1 §2), and the result is added as a correction. On the coarse grid the same procedure is used again, down to a grid with one unknown. For the plate, one such cycle reduces the error by a factor of about six on every grid. The whole calculation then costs an amount of work proportional to the number of unknowns.
 
 The gain appears only on fine grids. One cycle costs about as much as eight simple rounds, so eight cycles cost as much as 64 of them. Conjugate gradients, whose rounds cost about as much as simple ones, need 34 of them on 16 by 16 cells and 143 on 64 by 64.
 
@@ -649,7 +649,7 @@ With a wrong derivative the method can fail as well, even close to the solution.
 
 > **Calculation.** A term forgotten in the derivative: F(u) = 17u + 1.125u² − 320, solution 10.925; Derivative 17 instead of 17 + 2.25u: each round multiplies a small error by 1 − 41.6 ÷ 17 = −1.4, so the rounds move away; With the right derivative, from 0: 18.8, 12.1, 10.96, 10.925
 
-There can also be several solutions, or none. Newton’s method then finds at most one of them, which need not be the one closest to the start, and it gives no hint of the others (**M1**, Section 7).
+There can also be several solutions, or none. Newton’s method then finds at most one of them, which need not be the one closest to the start, and it gives no hint of the others (M1 §7).
 
 ### Inside a step in time
 
@@ -801,7 +801,7 @@ Instead of the exact derivatives, one may take differences of the network’s ou
 
 ### Through a solver
 
-A program that solves $A\mathbf u = \mathbf b$ can also be differentiated, and here the structure helps. **M1**, Sections 8 and 9, introduces the influence function, which tells how much each place contributes to one wanted quantity. For a system of equations it is a vector $\boldsymbol\Psi$ with one number for each equation.
+A program that solves $A\mathbf u = \mathbf b$ can also be differentiated, and here the structure helps. M1 §8 and §9 introduce the influence function, which tells how much each place contributes to one wanted quantity. For a system of equations it is a vector $\boldsymbol\Psi$ with one number for each equation.
 
 **Two unknowns.** With 3 cells, the equations of the rod are $27u_1 - 9u_2 = 720$ and $-9u_1 + 27u_2 = 0$, and their solution is $u_1 = 30$ °C and $u_2 = 10$ °C. The wanted quantity is $u_1$. We ask how it changes if the cooling number grows at one of the two points only.
 
@@ -975,7 +975,7 @@ If the cooling number is now adjusted until the middle agrees, the same measurem
 
 > **Calculation.** Two versions that agree in the middle: Even cooling with the cooling number 10.26, and stronger cooling with 7.69, both 15.5 °C in the middle, 40 cells; Middle after two minutes: 4.1 and 4.2 °C, 0.10 °C apart; At one eighth of the length, steady: 53.5 and 51.9 °C; Largest difference in the right half, steady: 0.3 °C
 
-The numerical error belongs into such a comparison, and it is not the whole uncertainty. The editorial policy quoted in Section 11 says of its own index that it does not include errors of the model [Celik et al., JFE policy statement, Recommended Procedure for estimation of discretization error]. **M4**, section 3, explains how the spread of an input is carried through a formula, **t5**, section 4, carries uncertain inputs through a clotting model, and **cm10** what a validation of heart and vessel models requires.
+The numerical error belongs into such a comparison, and it is not the whole uncertainty. The editorial policy quoted in Section 11 says of its own index that it does not include errors of the model [Celik et al., JFE policy statement, Recommended Procedure for estimation of discretization error]. M4 §3 explains how the spread of an input is carried through a formula, **t5**, section 4, carries uncertain inputs through a clotting model, and **cm10** what a validation of heart and vessel models requires.
 
 **To remember.** Write all errors in the unit of the quantity you need, side by side. Work on the largest. Further digits add little if a coefficient that matters as much as the cooling of this rod is known only to 20%. A comparison of two variants can be an exception, because this uncertainty then largely cancels.
 
@@ -1014,7 +1014,7 @@ Three rows deserve a remark.
 
 > **Calculation.** How far heat acts in 60 s: √(4 × 0.0000125 m²/s × 60 s) = 0.055 m; Cells of 1 cm: 5.5
 
-**Many steps.** A learned step that amplifies a single wave by 1% per step multiplies it by 145 after 500 steps. A small error per step does not exclude this, because it averages over waves and because the training has seen only few steps. **M1**, Section 5, derives how such errors add up.
+**Many steps.** A learned step that amplifies a single wave by 1% per step multiplies it by 145 after 500 steps. A small error per step does not exclude this, because it averages over waves and because the training has seen only few steps. M1 §5 derives how such errors add up.
 
 > **Calculation.** A wave that grows by 1% per step: 1.01⁵⁰⁰ = 145
 
@@ -1124,7 +1124,7 @@ The sources behind the statements with a note in the margin.
 - **Precision**: the review by Higham and Mary (Higham and Mary 2022).
 - **Derivatives by programs**: the survey by Baydin et al. (Baydin et al. 2015) as a start, and the book by Blondel and Roulet (Blondel and Roulet 2024) for details.
 - **Trust in calculations**: the report by Oberkampf and Trucano (Oberkampf and Trucano 2002), and the two-page policy by Celik et al. for the practical procedure (Celik et al., JFE policy statement).
-- **In this course**: **M1** treats residual and error, and the adjoint. The lecture **m9** treats the theory of the equations. In the series on cardiovascular modelling, **cm8** applies this lecture to blood flow and the heart, **cm7** to coupled models, and **cm10** to verification and validation. In the series on physics-informed networks, **pn1** and **pn3** treat networks as solvers and their training, **pn6** the fair comparison, and **fm4** learned parts inside solvers.
+- **In this course**: M1 treats residual and error, and the adjoint. M9 treats the theory of the equations. In the series on cardiovascular modelling, **cm8** applies this lecture to blood flow and the heart, **cm7** to coupled models, and **cm10** to verification and validation. In the series on physics-informed networks, **pn1** and **pn3** treat networks as solvers and their training, **pn6** the fair comparison, and **fm4** learned parts inside solvers.
 
 ## References
 

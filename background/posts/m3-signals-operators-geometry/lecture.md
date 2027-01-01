@@ -1,6 +1,6 @@
 # Signals, operators, symmetry, and imaging
 
-Source: https://xserban.github.io/folia/background/posts/m3-signals-operators-geometry/ · Version 0.11 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m3-signals-operators-geometry/ · Version 0.12 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Trefethen, FD and spectral methods ch. 2, PROPERTIES OF THE DISCRETE FOURIER TRANSFORM], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -34,7 +34,7 @@ The first term is the mean. The next two go up and down once per turn, and the l
 
 **Figure 1.** Eight temperatures and a handful of waves are two descriptions of the same signal. On the left, the ring with its thermometers (the stronger the shade, the warmer). On the right, the temperature along the unrolled ring. *Try:* switch the waves on one after the other, and watch the sum approach the eight readings. *Simplified:* real temperatures contain more waves, and thermometers have errors.
 
-Later sections let the ring cool. By this we mean that its temperatures even out, because heat flows along the steel from warm to cold places. We assume that the ring is insulated against the air, so that no heat is lost and the mean stays the same, and we use the same round values for steel as **M1** and its heated rod. Two other simplifications hold everywhere: the ring is so thin that only the angle matters, and the thermometers are exact unless noise is mentioned.
+Later sections let the ring cool. By this we mean that its temperatures even out, because heat flows along the steel from warm to cold places. We assume that the ring is insulated against the air, so that no heat is lost and the mean stays the same, and we use the same round values for steel as M1 and its heated rod. Two other simplifications hold everywhere: the ring is so thin that only the angle matters, and the thermometers are exact unless noise is mentioned.
 
 The ring is special in three ways. It is periodic, its points have equal distances, and its temperature has only a few waves. Each of these properties will be given up at some point, and the text says what then changes.
 
@@ -162,7 +162,7 @@ Wavenumbers are counted in four ways in this field, and confusing them is a comm
 | Periods per turn, or per record: $k$, a whole number                          | $e^{\mathrm{i}k\theta}$, or $e^{2\pi\mathrm{i}kx}$ on a record of length 1 | Sections 1 to 10, **pn2**, **t2**                                              |
 | Periods (cycles) per metre, or per second: $k_x = k/L$ for a record of length $L$ | $e^{2\pi\mathrm{i}k_xx}$                                     | Sections 6, 11, and 12, scanners                                               |
 | Radians per metre, or per second: $2\pi k_x$                                         | $e^{\mathrm{i}\kappa x}$ with $\kappa = 2\pi k_x$                        | textbooks on physics, and the angular frequency $\omega$ in **cm1** and **cm4** |
-| Half-waves on a rod                                                               | $\sin(k\pi x)$                                     | **M1**, **M2**, **M9**                                                         |
+| Half-waves on a rod                                                               | $\sin(k\pi x)$                                     | M1, M2, M9                                                                     |
 
 A half-wave on a rod is half a period. A wave that is called $k = 10$ in M1 has five periods on the rod.
 
@@ -182,7 +182,7 @@ For samples, the way back is exact. For functions, “the series converges” ha
 
 If the function is continuous and the sizes $|c_k|$ have a finite sum, the largest difference tends to zero as well, since it is at most the sum of the sizes that were left out. The sum is finite, for instance, if the slope of the continuous function has finite energy. At a jump it fails: the largest difference never becomes small, as Section 5 shows. For functions that are merely continuous, there are examples whose series does not converge at some points.
 
-The energy identity for functions reads $\frac{1}{2\pi}\int|f|^2 = \sum_k|c_k|^2$, with all whole numbers $k$. It links the smoothness of a function with its coefficients. The slope has the coefficients $\mathrm{i}kc_k$, so the mean square of the slope is $\sum k^2|c_k|^2$, and each further derivative adds another factor $k^2$. The measures of size in **M1** weight the waves in this way.
+The energy identity for functions reads $\frac{1}{2\pi}\int|f|^2 = \sum_k|c_k|^2$, with all whole numbers $k$. It links the smoothness of a function with its coefficients. The slope has the coefficients $\mathrm{i}kc_k$, so the mean square of the slope is $\sum k^2|c_k|^2$, and each further derivative adds another factor $k^2$. The measures of size in M1 §4 weight the waves in this way.
 
 ## 3. Too few samples
 
@@ -299,7 +299,7 @@ $$
 
 The statement that a convolution of places is a multiplication of waves is the convolution theorem. It has two practical sides. First, a wide average over thousands of points becomes cheap: transform, multiply, and transform back. Second, one sees what a layer does. The numbers $G_k$ tell which waves it removes, strengthens, or delays.
 
-They also tell which averages can be undone. Dividing by $G_k$ would restore each wave, but it multiplies the noise at $k = 3$ by 6.8, and the wave $k = 4$ is lost, since its factor is zero. **M1**, section 6, treats the same difficulty for heat that is calculated backwards.
+They also tell which averages can be undone. Dividing by $G_k$ would restore each wave, but it multiplies the noise at $k = 3$ by 6.8, and the wave $k = 4$ is lost, since its factor is zero. M1 §6 treats the same difficulty for heat that is calculated backwards.
 
 > **Calculation.** Undoing the average: k = 3: 1 ÷ 0.146 = 6.8; k = 4: the factor is 0, and no division is possible
 
@@ -337,7 +337,7 @@ When the grid has ends
 
 A multiplication of waves always continues the grid periodically, so that the right end becomes the neighbour of the left one. For a ring this is correct. On a stretch of an artery, the blood at the outlet then influences the inlet.
 
-Two remedies are common. One adds points with the value zero behind the end, at least as many as the average reaches, and discards them afterwards. The average is then the same as a sum that treats everything outside as zero. This is called zero padding. The other uses another family of waves that fits the ends: sines if the value at both ends is zero, and cosines if the slope is zero. **M9**, section 9, treats such families.
+Two remedies are common. One adds points with the value zero behind the end, at least as many as the average reaches, and discards them afterwards. The average is then the same as a sum that treats everything outside as zero. This is called zero padding. The other uses another family of waves that fits the ends: sines if the value at both ends is zero, and cosines if the slope is zero. M9 §9 treats such families.
 
 Zero padding removes the false neighbours. It does not make the record periodic, and the step from the last value to zero is a new edge.
 
@@ -477,7 +477,7 @@ Here $r$ is the radius, and $a$ is the diffusivity of the steel, the rate at whi
 
 > **Calculation.** The ring 139 seconds later: 200 s × ln 2 = 139 s; k = 1: 5 × ½ = 2.5 °C; k = 2: exp(−4 × ln 2) = 1/16, so 2 ÷ 16 = 0.125 °C
 
-Two kinds of waves have now appeared, and the equation decides between them. In transport and in elastic walls, patterns travel. In conduction and diffusion, they fade, the fine ones first. Blood flow contains both. Close to the wall of an artery, a wave in time is joined to a layer in space whose thickness depends on the frequency. **M5**, section 7, derives it with the complex numbers of Section 1.
+Two kinds of waves have now appeared, and the equation decides between them. In transport and in elastic walls, patterns travel. In conduction and diffusion, they fade, the fine ones first. Blood flow contains both. Close to the wall of an artery, a wave in time is joined to a layer in space whose thickness depends on the frequency. M5 §7 derives it with the complex numbers of Section 1.
 
 **To remember.** Conduction fades fine waves much faster than coarse ones, by the factor $k^2$ in the exponent. This is why it blurs, and why running it backwards fails.
 
@@ -487,7 +487,7 @@ A pulse consists of many waves, and it keeps its shape only if all of them trave
 
 In an equation where the speed depends on the wavelength, the waves of a pulse separate on the way, and the pulse spreads. This is called dispersion. Waves on deep water behave in this way, and so does, to some degree, the pulse in an artery, where friction at the wall delays the low harmonics more than the high ones. The relation between the frequency and the wavenumber of an equation is called its dispersion relation. For transport with the speed $c$ it is $\nu = ck_x$. For conduction the frequency is imaginary, which stands for a wave that fades.
 
-A grid can create false dispersion. The central difference of Section 4 makes fine waves too slow, because it underestimates their slope. A transported edge then leaves ripples behind it that the equation does not contain. Central differences have a second fault, a zigzag that appears also in a steady flow (**M2**, section 3, and **cm8**, section 1).
+A grid can create false dispersion. The central difference of Section 4 makes fine waves too slow, because it underestimates their slope. A transported edge then leaves ripples behind it that the equation does not contain. Central differences have a second fault, a zigzag that appears also in a steady flow (M2 §3, and **cm8**, section 1).
 
 ## 7. Networks of points
 
@@ -625,7 +625,7 @@ Steps without a limit
 
 An implicit step calculates the exchange with the new, still unknown values, and creates no new extremes for any length of the step.
 
-The equation is $u^\text{new} + \alpha Lu^\text{new} = u$. Consider the point where $u^\text{new}$ is largest. There, $Lu^\text{new}$ is not negative, so $u^\text{new} \le u$ at this point. The largest new value is at most the largest old one, and the same argument holds for the smallest. The sum is conserved too. With $\alpha = 1$, twice the explicit limit, the hot point of the example falls from 10 to 4.5 °C, and its neighbours reach 1.7 °C. The price is a system of equations in each step, which **M2**, section 4, explains. The result is stable and free of new extremes, and for long steps it is not accurate.
+The equation is $u^\text{new} + \alpha Lu^\text{new} = u$. Consider the point where $u^\text{new}$ is largest. There, $Lu^\text{new}$ is not negative, so $u^\text{new} \le u$ at this point. The largest new value is at most the largest old one, and the same argument holds for the smallest. The sum is conserved too. With $\alpha = 1$, twice the explicit limit, the hot point of the example falls from 10 to 4.5 °C, and its neighbours reach 1.7 °C. The price is a system of equations in each step, which M2 §4 explains. The result is stable and free of new extremes, and for long steps it is not accurate.
 
 > **Calculation.** An implicit step with α = 1: Each wave is divided by 1 + 2 − 2 cos(k × 45°); Factors: 1.000, 0.631, 0.333, 0.227, 0.200; Hot point: 4.5 °C, neighbours 1.7 °C, and the smallest value is 0.19 °C; Sum: 10 °C
 
@@ -708,7 +708,7 @@ The solution of an equation as a weighted sum
 
 For a linear equation with fixed coefficients and a fixed boundary, the map from the source to the solution is a weighted sum, and its kernel has a name: the Green’s function.
 
-The value $\kappa(x, y)$ is the solution at $x$ for a source concentrated at $y$. For the rod of **M1**, it is a tent with its top at $y$. Every source is a sum of concentrated ones, and since the equation is linear, the solutions may be added with the same weights. The influence function in M1, section 8, is the same kernel, read with $x$ fixed and $y$ running.
+The value $\kappa(x, y)$ is the solution at $x$ for a source concentrated at $y$. For the rod of M1, it is a tent with its top at $y$. Every source is a sum of concentrated ones, and since the equation is linear, the solutions may be added with the same weights. The influence function in M1 §8 is the same kernel, read with $x$ fixed and $y$ running.
 
 This explains why networks that are built from kernels are a plausible choice for equations. It does not show that the learned kernel resembles the true one. If the coefficients belong to the input, as in a flow through a material with changing permeability, the map is no longer linear in them, and no single kernel exists.
 
@@ -864,7 +864,7 @@ Stress and strain under a turn
 
 A stress or a strain at a point is a matrix $A$, and a turn acts on it from both sides.
 
-The rule is $A' = RAR^\top$ at the moved place, where $R^\top$ is the transposed matrix. An example is a shear, $A = \begin{pmatrix}0&1\\1&0\end{pmatrix}$. Turned by 45°, it becomes $\begin{pmatrix}-1&0\\0&1\end{pmatrix}$, a compression in one direction and a stretch in the other. It is the same state in the material, seen from other axes. Quantities such as the eigenvalues are unchanged, and the stored energy of a material without preferred directions may depend only on them (**M6**).
+The rule is $A' = RAR^\top$ at the moved place, where $R^\top$ is the transposed matrix. An example is a shear, $A = \begin{pmatrix}0&1\\1&0\end{pmatrix}$. Turned by 45°, it becomes $\begin{pmatrix}-1&0\\0&1\end{pmatrix}$, a compression in one direction and a stretch in the other. It is the same state in the material, seen from other axes. Quantities such as the eigenvalues are unchanged, and the stored energy of a material without preferred directions may depend only on them (M6 §5).
 
 > **Calculation.** A shear seen after a turn by 45°: R has the rows (0.707, −0.707) and (0.707, 0.707); R A Rᵀ has the rows (−1, 0) and (0, 1); The eigenvalues are −1 and 1 before and after
 
@@ -1259,7 +1259,7 @@ These lectures build on the present one:
 - **t10** works on meshes of arteries, where messages, turns, and density of points matter together.
 - **hc8** treats learned images of the heart, and **fm2** (section 3) uses the recorded waves of a scan to correct the estimate of a network.
 - **cm1**, **cm3**, and **cm4** use waves in time for the pressure and the flow in arteries.
-- **M2** uses the waves of a grid to explain the limits of time steps, and **M9** the standing waves of a rod.
+- M2 §4 uses the waves of a grid to explain the limits of time steps, and M9 §9 explains the standing waves of a rod.
 
 ## References
 

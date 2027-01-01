@@ -1,6 +1,6 @@
 # Coagulation and thrombosis
 
-Source: https://xserban.github.io/folia/background/posts/m7-coagulation/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m7-coagulation/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Fogelson and Neeves 2015, 2. PLATELET MARGINATION IN FLOWING BLOOD], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -68,7 +68,7 @@ The factors concerned are II, VII, IX, and X. Two proteins that restrain clottin
 
 A receptor is a protein on the surface of a cell that binds one particular partner. The partner is called its ligand. A substance that activates a platelet through a receptor is an agonist.
 
-The amount of a protein is given as a concentration. One mole is about $6 \times 10^{23}$ molecules, and a concentration of one nanomolar, 1 nM, means $10^{-9}$ moles in a litre. The mass of a protein is given in kilodaltons. One kilodalton corresponds to 1,000 grams per mole. A shear rate, written $\dot\gamma$ and measured in s⁻¹, describes how fast the velocity of the blood rises with the distance from the wall. **M5**, section 1, introduces it, together with the shear stress $\tau$, the force of the flow per area. The first lecture of the thrombosis series recalls both (**t1**, Background).
+The amount of a protein is given as a concentration. One mole is about $6 \times 10^{23}$ molecules, and a concentration of one nanomolar, 1 nM, means $10^{-9}$ moles in a litre. The mass of a protein is given in kilodaltons. One kilodalton corresponds to 1,000 grams per mole. A shear rate, written $\dot\gamma$ and measured in s⁻¹, describes how fast the velocity of the blood rises with the distance from the wall. M5 §1 introduces it, together with the shear stress $\tau$, the force of the flow per area. The first lecture of the thrombosis series recalls both (**t1**, Background).
 
 **To remember.** Read an active factor by its “a” before you read a reaction scheme. Xa and X are two species with two concentrations, and a scheme that contains only one symbol for both has left out the step that makes the enzyme.
 
@@ -239,7 +239,7 @@ where the brackets stand for concentrations and $k$ is the rate constant. The ra
 
 For every substance one then adds up what the reactions produce and what they consume. The rate of change of an amount equals the sum of the rates of all events in which it takes part, including transport [Leiderman et al. 2021, How Is the Model Built?]. This gives one ordinary differential equation for each substance. One published model of clotting under flow has 86 such equations and computes 20 minutes of clotting within seconds on an ordinary computer [Leiderman et al. 2021, How Is the Model Built?].
 
-Rate constants of clotting differ by many powers of ten. Such a system is called stiff, and simple methods then need very small time steps. **M2**, section 5, explains why, and the thrombosis series shows the consequence with an example (**t1**, section 5).
+Rate constants of clotting differ by many powers of ten. Such a system is called stiff, and simple methods then need very small time steps. M2 §5 explains why, and the thrombosis series shows the consequence with an example (**t1**, section 5).
 
 **To remember.** Check the units of the rate constants first. In a law of mass action, a constant in $\mathrm{s^{-1}}$ for a step that needs two partners means that the concentration of one partner has been fixed and hidden in the constant, and the model is valid only as long as this concentration does not change. A $k_{cat}$ carries the same unit for a different reason, since it counts the conversions of one occupied enzyme, and the partner stands in $K_M + S$.
 
@@ -301,7 +301,7 @@ What happens depends on which of the two terms is larger. For very small $u$, th
 
 Three lessons can be transferred to larger models.
 
-**Washout raises the threshold.** With an additional loss of 0.05 per second, the threshold rises from 0.5 to 0.63, and a start at 0.51 now dies out. This is the pattern of the experiment in §2, where faster blood needed more tissue factor. At a total loss of 0.5 per second, the threshold and the high level meet, and above it no burst is possible. A point at which two such levels merge and vanish is called a saddle-node bifurcation. The ratio $a/k_{out}$ compares the speed of the reaction with the speed of the transport. Such a ratio is called a Damköhler number, and here, with a washout of 0.05, it is 20. **M5**, section 10, forms the same number as the rate of the reaction times the time that the blood stays, which is $1/k_{out}$ here.
+**Washout raises the threshold.** With an additional loss of 0.05 per second, the threshold rises from 0.5 to 0.63, and a start at 0.51 now dies out. This is the pattern of the experiment in §2, where faster blood needed more tissue factor. At a total loss of 0.5 per second, the threshold and the high level meet, and above it no burst is possible. A point at which two such levels merge and vanish is called a saddle-node bifurcation. The ratio $a/k_{out}$ compares the speed of the reaction with the speed of the transport. Such a ratio is called a Damköhler number, and here, with a washout of 0.05, it is 20. M5 §10 forms the same number as the rate of the reaction times the time that the blood stays, which is $1/k_{out}$ here.
 
 **A curve in one of the two terms is necessary.** If both the production and the loss rose in proportion to $u$ at small levels, then either every trace of thrombin would grow or none would. A threshold needs the production to overtake the loss somewhere above zero. A production that rises faster than in proportion can do this, and so can a loss that saturates, for example because antithrombin is used up. Whether the crossing exists depends on the rates, as the first lesson shows. With a production of $0.5\,u$ and a loss of $u/(1+u)$, the threshold lies at $u = 1$ . Our model uses the first way.
 
@@ -402,7 +402,7 @@ The three numbers $t_{lag}$, $t_{peak}$, and $c_{peak}$ have their usual meaning
 
 **Figure 5.** Two curves can agree in lag time, time to peak, and height, and still contain different total amounts of thrombin activity. The grey curve stays fixed. The coloured curve has the same three numbers, and its shaded area is the endogenous thrombin potential. *Try:* change the shape and follow the area, while the lag time and the peak stay where they are. *Simplified:* both curves come from a formula of ours and not from blood. The shape number has no biological meaning.
 
-For a model of reactions the consequence reaches further. Such a model has dozens of rate constants, and one curve cannot fix them all. Several sets of constants then reproduce the same curve and differ in their prediction for another sample. The constants are not identifiable from this measurement (**M4**, section 11). The thrombosis series discusses a learned model that takes these numbers as its input (**t2**, section 3).
+For a model of reactions the consequence reaches further. Such a model has dozens of rate constants, and one curve cannot fix them all. Several sets of constants then reproduce the same curve and differ in their prediction for another sample. The constants are not identifiable from this measurement (M4 §11). The thrombosis series discusses a learned model that takes these numbers as its input (**t2**, section 3).
 
 **To remember.** Ask for the whole curve or at least for its area when a model was adjusted to thrombin generation. A fit to lag time and peak alone leaves the fall of the curve open, and the fall is where the inhibitors act.
 
@@ -527,7 +527,7 @@ At this stage the mesh could still come apart. Thrombin also activates factor XI
 
 The amount of thrombin decides more than the speed. The concentration at the moment when the gel forms shapes the mesh [Memtsas et al. 2021, 1.1. Physiological Role of Fibrin]. Little thrombin gives thick fibres in a coarse mesh, which are dissolved easily [Memtsas et al. 2021, 1.1. Physiological Role of Fibrin]. Much thrombin gives thin, branched fibres in a dense mesh, which resist [Memtsas et al. 2021, 1.1. Physiological Role of Fibrin]. These observations come from laboratory clots.
 
-How open the mesh is can be measured. A liquid is pressed through a clot of plasma, and the amount that passes gives the permeability [Memtsas et al. 2021, 1.2. Assessment of Fibrin Clot Structure and Permeability]. Models use the same quantity. They treat the clot as a porous medium, like a sponge. Its porosity is the share of empty space, and its permeability says how easily liquid passes. The background module on the flow and transport of blood (M5) explains the equations.
+How open the mesh is can be measured. A liquid is pressed through a clot of plasma, and the amount that passes gives the permeability [Memtsas et al. 2021, 1.2. Assessment of Fibrin Clot Structure and Permeability]. Models use the same quantity. They treat the clot as a porous medium, like a sponge. Its porosity is the share of empty space, and its permeability says how easily liquid passes. M5 §12 explains the equations.
 
 **To remember.** Ask what a model says about the mesh and not only about its amount. Two clots with the same mass of fibrin can differ in how fast an enzyme gets into them, and so in how long they last.
 
@@ -591,7 +591,7 @@ Healthy persons have a little D-dimer too [Wauthier et al. 2022, 1. Introduction
 
 The test is therefore used for exclusion, together with an estimate of the probability from signs and risk factors. Tests of high sensitivity are recommended for this purpose [Wauthier et al. 2022, 6. Conclusions]. In patients with a low or intermediate probability of an acute clot in the lung, a normal result then excludes it safely enough that no image is needed [Wauthier et al. 2022, 6. Conclusions]. “Safely” refers to a limit that such a strategy has to keep: the combination of score and D-dimer counts as safe when fewer than 1 to 2% of those in whom a clot was excluded without an image have one within three months [Wauthier et al. 2022, 2. Interest in D-dimer Testing in PE]. In patients with a high probability the test is not needed, because they receive an image in any case [Wauthier et al. 2022, 2. Interest in D-dimer Testing in PE].
 
-A constructed example shows the difference between the two results. Of 1,000 patients, 100 have a clot in the lung. The test finds 97 of them, and it is also raised in 60% of the others. Then 637 patients have a raised value, and only 15% of these have a clot. Of the 363 with a normal value, 3 have one, which is less than 1% . The background module on clinical statistics (M8, section 3) treats this relation, and the thrombosis series applies it to learned models for clots in the veins (**t6**, section 6).
+A constructed example shows the difference between the two results. Of 1,000 patients, 100 have a clot in the lung. The test finds 97 of them, and it is also raised in 60% of the others. Then 637 patients have a raised value, and only 15% of these have a clot. Of the 363 with a normal value, 3 have one, which is less than 1% . M8 §3 treats this relation, and the thrombosis series applies it to learned models for clots in the veins (**t6**, section 6).
 
 > **Calculation.** Raised and normal results in 1,000 constructed patients: With a clot 100: 97 raised, 3 normal; Without a clot 900: 540 raised, 360 normal; Clot if raised: 97 ÷ 637 = 15%; Clot if normal: 3 ÷ 363 = 0.8%
 
@@ -658,7 +658,7 @@ A survey sorts the models of clotting into four families, by the way in which th
 
 A system of reactions treats the blood as if everything were mixed at once [Leiderman et al. 2021, What Kind of Model should be Built?]. In a continuum model, the clot is a porous region that resists the flow [Yesudasan and Averett 2018, Continuum Methods]. In a model of particles, platelets are beads, and fibrin is a chain of beads [Yesudasan and Averett 2018, Discrete Particles Methods]. The last family joins methods for different lengths or times [Yesudasan and Averett 2018, Multiscale Methods]. The families come from Yesudasan and Averett, an article that was not peer reviewed in the version read. The last column of the table is ours.
 
-A model in space usually solves an advection-diffusion-reaction equation for each substance: the flow carries it, it spreads by itself, and it reacts (**M5**, section 10). A shorter way follows the age of the blood, that is the time since it entered a region, which is related to the residence time. The reactions then run along this age. The thrombosis series explains this method (**t5**, section 2), and it divides models by layers instead of families (**t1**, section 4).
+A model in space usually solves an advection-diffusion-reaction equation for each substance: the flow carries it, it spreads by itself, and it reacts (M5 §10). A shorter way follows the age of the blood, that is the time since it entered a region, which is related to the residence time. The reactions then run along this age. The thrombosis series explains this method (**t5**, section 2), and it divides models by layers instead of families (**t1**, section 4).
 
 Space has a price. Computing the differences from place to place costs much more [Leiderman et al. 2021, What Kind of Model should be Built?] than one well-mixed volume. A well-mixed model can still contain flow in a simple form, as extra terms that bring fresh material and remove products [Leiderman et al. 2021, What Kind of Model should be Built?], like $k_{out}$ in §3.
 
@@ -841,8 +841,8 @@ Within the courses, the next steps are these.
 - **t5** uses the age of the blood in place of a full transport equation.
 - **t6** and **t7** apply models to veins, arteries, and devices.
 - **t11** treats the drugs, with doses and tests.
-- **M5** (flow and transport), **M2**, section 5 (stiff equations), **M4**, section 11 (what data determine), and **M8**, section 3 (right and wrong alarms) contain the methods that are used here in passing.
-- How a clot deforms under load is a subject of solid mechanics: **M6**, section 9, for its behaviour over time, and the lecture **t4** of the thrombosis series, sections 1, 4, and 5, for laws of clots and fibrin. None of the background modules explains when a clot tears or comes off the wall.
+- M5 (flow and transport), M2 §5 (stiff equations), M4 §11 (what data determine), and M8 §3 (right and wrong alarms) contain the methods that are used here in passing.
+- How a clot deforms under load is a subject of solid mechanics: M6 §9, for its behaviour over time, and the lecture **t4** of the thrombosis series, sections 1, 4, and 5, for laws of clots and fibrin. None of the background modules explains when a clot tears or comes off the wall.
 
 ## References
 

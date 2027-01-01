@@ -1,6 +1,6 @@
 # Probability and uncertainty
 
-Source: https://xserban.github.io/folia/background/posts/m4-probability-uq/ · Version 0.12 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m4-probability-uq/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Daxberger et al. 2021, Section 2 The Laplace Approximation in Deep Learning], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -169,7 +169,7 @@ A “neutral” prior that says nothing does not exist in general. A prior that 
 
 ### A penalty is a prior
 
-Training a network or solving an inverse problem (**M9**) often means minimising a misfit plus a penalty. Taking the logarithm of Bayes’ rule shows what this does. With a normal prior of mean $m$ and standard deviation $s$,
+Training a network or solving an inverse problem (M9 §3) often means minimising a misfit plus a penalty. Taking the logarithm of Bayes’ rule shows what this does. With a normal prior of mean $m$ and standard deviation $s$,
 
 $$
 -2\log p(\theta \mid \text{data}) = M(\theta) + \frac{(\theta - m)^2}{s^2} + \text{constant}.
@@ -319,7 +319,7 @@ What helps depends on the case:
 
 - **More independent records.** The noise of another beat or another day is a fresh draw, if its cause does not last that long. The spread of the estimates from several records shows the real standard error without any formula for the noise.
 - **A model of the noise.** If the correlation $\rho_{ij}$ is known, the misfit uses the inverse of the full covariance matrix instead of $1/\sigma^2$. The error bar then becomes honest, and the estimate can improve. The correlation time has to be known or estimated, which is difficult if the record is not much longer than it.
-- **Resampling in blocks.** The bootstrap, which **M8** explains in Section 6, has to draw whole blocks of neighbouring residuals, or whole records. Drawing single residuals destroys the correlation and repeats the error.
+- **Resampling in blocks.** The bootstrap, which M8 §6 explains, has to draw whole blocks of neighbouring residuals, or whole records. Drawing single residuals destroys the correlation and repeats the error.
 
 Persistent noise hardly shifts the estimate to one side: in our simulation, least squares still gave 1.62 s on average. A single estimate is nevertheless worse, since its standard error is 0.16 s and not 0.058 s. It misses the truth by more than 0.1 s in about 53% of the records, against 8% for independent noise. The usual bar hides this loss.
 
@@ -350,7 +350,7 @@ The third kind is often confused with the first. At 0.28 s, the fitted curve has
 
 ### Coverage, and how to count it
 
-The coverage of a procedure is the share of cases in which its intervals contain their target. If it agrees with the stated level, the procedure is called *calibrated*. (**M8** uses the same word for a stated risk that agrees with the observed frequency.) Coverage cannot be seen in one interval. It needs many cases in which the truth is known or becomes known later.
+The coverage of a procedure is the share of cases in which its intervals contain their target. If it agrees with the stated level, the procedure is called *calibrated*. (M8 §4 uses the same word for a stated risk that agrees with the observed frequency.) Coverage cannot be seen in one interval. It needs many cases in which the truth is known or becomes known later.
 
 If such cases are missing, a computer can supply them. One chooses a truth, draws data with a noise model, calculates the interval, and repeats this many times.
 
@@ -788,7 +788,7 @@ $$
 
 With unequal samples a constant factor is added, which cancels in weighted means. Tibshirani and colleagues obtain the weights for conformal prediction in this way [Tibshirani et al. 2019, Section 2.3 Airfoil data example, ‘Coverage of weighted conformal with estimated weights’].
 
-The ratio is as good as the stated probabilities. A classifier that ranks patients well but states 0.99 instead of 0.90 makes the weight eleven times too large. (**M8**, section 4, separates ranking and calibration.) If the classifier tells the hospitals apart without error, also for patients it was not trained on, the two groups hardly overlap, if at all, and weights cannot carry a conclusion from one to the other.
+The ratio is as good as the stated probabilities. A classifier that ranks patients well but states 0.99 instead of 0.90 makes the weight eleven times too large. (M8 §4 separates ranking and calibration.) If the classifier tells the hospitals apart without error, also for patients it was not trained on, the two groups hardly overlap, if at all, and weights cannot carry a conclusion from one to the other.
 
 > **Calculation.** Weight from a stated probability of 0.99 instead of 0.90: (0.99/0.01) / (0.90/0.10) = 99 / 9 = 11
 
@@ -892,7 +892,7 @@ The calculation assumes independent noise and the right curve. If the noise pers
 
 **To remember.** Where and what one measures can matter more than how many samples one takes, and this can be calculated before the measurement.
 
-Two lectures ask the same questions of other models. **t3** treats measurements near a vessel wall (section 1) and the choice of the next clotting test (section 7), and **cm9** treats resistance and compliance (section 1) and sensitivity (section 4). **M9** treats unknowns that are whole functions, where noise is amplified without limit if nothing else is known.
+Two lectures ask the same questions of other models. **t3** treats measurements near a vessel wall (section 1) and the choice of the next clotting test (section 7), and **cm9** treats resistance and compliance (section 1) and sensitivity (section 4). M9 §3 treats unknowns that are whole functions, where noise is amplified without limit if nothing else is known.
 
 #### Rank, null directions, and the limit 2.7 (research level)
 
@@ -1028,7 +1028,7 @@ The record, the patients, the errors of the network, and the two hospitals are i
 
 The basic results on likelihood, least squares, Bayes’ rule, the delta method, the Metropolis rule, and the Wilson interval are standard statistics. They are derived or explained here without a source. The notes name sources for statements that go beyond this. We have no source at hand for the history of these methods, for the original definition of $\hat R$, for the Wilson interval, for resampling in blocks, for the Cramér-Rao bound, or for the limits 2.7, 4.6, and 67.7 of the misfit.
 
-The lecture does not treat hypothesis tests (**M8**), processes that change at random in time, hierarchical models of many patients, Gaussian processes, or conformal prediction for time series. The numbers say nothing about the measurement or treatment of real patients.
+The lecture does not treat hypothesis tests (M8 §7), processes that change at random in time, hierarchical models of many patients, Gaussian processes, or conformal prediction for time series. The numbers say nothing about the measurement or treatment of real patients.
 
 Sources and what they support
 
@@ -1057,7 +1057,7 @@ Sources and what they support
 - **Wieland and colleagues** (Wieland et al. 2021) show identifiability on small biological models.
 - **Psaros and colleagues** (Psaros et al. 2022) compare methods for networks that solve equations.
 
-Lectures that build on this one: **pn1**, **pn5**, and **fm3** (learned models with physics), **hc1** (networks for the circulation), **t3**, **t5**, and **t11** (clotting), and **cm9** (models of the circulation with measured data). The neighbouring lecture **M8** judges the results of whole studies, and **M9** treats problems whose solution reacts too strongly to noise.
+Lectures that build on this one: **pn1**, **pn5**, and **fm3** (learned models with physics), **hc1** (networks for the circulation), **t3**, **t5**, and **t11** (clotting), and **cm9** (models of the circulation with measured data). The neighbouring lecture M8 judges the results of whole studies, and M9 §3 treats problems whose solution reacts too strongly to noise.
 
 ## References
 

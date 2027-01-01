@@ -1,6 +1,6 @@
 # Evaluation and clinical statistics
 
-Source: https://xserban.github.io/folia/background/posts/m8-evaluation-statistics/ · Version 0.12 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m8-evaluation-statistics/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Giavarina 2015, Correlation and linear regression], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -648,7 +648,7 @@ The network of our study is compared with the solver, but the patient does not h
 A budget names each error of one number and states its size in the same unit. Three forms of statement have to be brought together.
 
 - A *spread* is a standard deviation, usually obtained by counting. It says how far the value typically lies from the truth.
-- A *limit* says that the error is not larger than a certain amount. A cautious estimate from a study with finer and finer meshes is usually entered as a limit. It is not a strict one (**M2**, section 11).
+- A *limit* says that the error is not larger than a certain amount. A cautious estimate from a study with finer and finer meshes is usually entered as a limit. It is not a strict one (M2 §11).
 - A *bias* always goes in the same direction. If it is known, it is corrected. If it is only suspected, it stands on a separate line and does not enter a sum of spreads.
 
 We make the budget for one patient of our study.
@@ -688,7 +688,7 @@ This is the answer to the question of when an error is small enough. The same er
 
 ### Testing a stated interval
 
-Some models give an interval for each patient. The claim that 95% of the true values lie inside can be tested by counting. The share is called the coverage. **M4**, section 5, explains what such an interval promises, and **M4**, section 6, how its width can be chosen.
+Some models give an interval for each patient. The claim that 95% of the true values lie inside can be tested by counting. The share is called the coverage. M4 §5 explains what such an interval promises, and M4 §6 how its width can be chosen.
 
 Suppose the authors give an interval that contains only the error of the network, ± 1.96 × 0.17 s. Compared with the solver it is right in 95% of the patients. Compared with the true values in the patients, it is right in 90%, because the other two errors are missing.
 

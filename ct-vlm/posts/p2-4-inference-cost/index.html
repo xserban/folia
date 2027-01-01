@@ -576,9 +576,8 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 details.box[open]:has(table) { clear: both; }
 </style>
 <style>body{margin:0}</style>
-<style>/* numbers written by js/notenums.js from the notes shown at the current depth; module.css's counter rules are the fallback without script */
+<style id="notenums">/* the number of the cited paper, written into the page by papernumbers.py; module.css's counter rules are the fallback for older pages */
 .sidenote-number[data-n]::after { content: attr(data-n); }
-.sidenote-number.merged[data-n]::after { content: attr(data-n) "a"; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
@@ -688,14 +687,14 @@ whose structure is published, together with 64 tokens of text. As in
 follow it. The report is assumed to have 250 tokens, which is close to
 <span class="claim" src="2510.15042v3#S3.SS1.p1">the mean of 243 for the
 findings sections of
-CT-RATE</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Wald et al. 2025b, Section 3.1 Report preprocessing</a></span></span>,
+CT-RATE</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number" data-n="1"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence" data-n="1"> <span class="src"><a href="https://arxiv.org/html/2510.15042v3#S3.SS1.p1" target="_blank" rel="noopener" title="paragraph S3.SS1.p1">Wald et al. 2025b, Section 3.1 Report preprocessing</a></span></span>,
 counted with another tokeniser.</p>
 <p>This combination was chosen because a measurement exists for it. The
 authors of ORCA, the compression method of
 <a class="lec" href="../p2-1-projectors/index.html" title="3D chest CT vision–language models, Lecture 2.1">Lecture 2.1</a>,
 ran <span class="claim" src="2608.00345v1#Sx4.T8">the same language
 model with 13,824 and with 216 visual
-tokens</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx4.T8" target="_blank" rel="noopener" title="paragraph Sx4.T8">Liang et al. 2026c, Table 8</a></span></span>
+tokens</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number" data-n="2a"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence" data-n="2a"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx4.T8" target="_blank" rel="noopener" title="paragraph Sx4.T8">Liang et al. 2026c, Table 8</a></span></span>
 and published memory and time. The calculation can therefore be compared
 with a real system.</p>
 </div>
@@ -747,7 +746,7 @@ answer is known. In the usual way of decoding, the rest of the answer
 cannot be processed in parallel, because each token depends on the one
 before. <span class="claim" src="2211.05102v1#S2.SS2.p2">Each further
 token requires a pass of its
-own</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Pope et al. 2022, Section 2.2 Inference Setup</a></span></span>.
+own</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number" data-n="3a"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence" data-n="3a"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS2.p2" target="_blank" rel="noopener" title="paragraph S2.SS2.p2">Pope et al. 2022, Section 2.2 Inference Setup</a></span></span>.
 This phase is called <span class="term"
 data-def="The second phase of generation: one new token per forward pass, each reading all weights and the cached state of earlier tokens (all of them in full-attention layers, a recent window in sliding-window layers, a fixed-size state in linear-attention layers)."
 tabindex="0">decoding</span>.</p>
@@ -755,7 +754,7 @@ tabindex="0">decoding</span>.</p>
 describes the wait before the answer begins, and <span class="claim"
 src="2401.09670v3#S1.p2">the time for each output token describes the
 speed of
-writing</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhong et al. 2024, Section 1 Introduction</a></span></span>.
+writing</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number" data-n="4a"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence" data-n="4a"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Zhong et al. 2024, Section 1 Introduction</a></span></span>.
 Which one matters depends on the use. A radiologist who asks a short
 question at the screen notices the first. For a report that is prepared
 before the radiologist opens the case, only the sum counts, and often
@@ -793,11 +792,11 @@ memory, which stays occupied for as long as the answer is written.</p>
 are parts of the attention layer that work side by side. In many recent
 models, several heads for queries <span class="claim"
 src="2305.13245v3#abstract">share one head for keys and
-values</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2305.13245v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Ainslie et al. 2023, abstract</a></span></span>.
+values</span><label id="note-5" for="sn-5" class="margin-toggle sidenote-number" data-n="5"></label><input type="checkbox" id="sn-5" class="margin-toggle"/><span class="sidenote evidence" data-n="5"> <span class="src"><a href="https://arxiv.org/html/2305.13245v3#abstract" target="_blank" rel="noopener" title="paragraph abstract">Ainslie et al. 2023, abstract</a></span></span>.
 This is called <span class="term"
 data-def="Attention in which several query heads share one key head and one value head, so fewer keys and values are cached. Multi-query attention is the extreme of one shared key/value head."
 tabindex="0">grouped-query attention</span>, and it makes the cache
-smaller<label id="note-6" for="sn-6" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-6" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener" data-title="GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints" data-authors="Joshua Ainslie, James Lee-Thorp, Michiel de Jong, and 3 others">Ainslie et al. 2023</a>, <em>GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints</em></span></span>.</p>
+smaller<sup class="sn-ref"><a href="#note-5" title="Ainslie et al. 2023">5</a></sup>.</p>
 <div class="take">
 <p>Plan memory for the cache for the whole time in which an answer is
 written. In return, the model does not have to process the scan again
@@ -848,29 +847,29 @@ and it can be repeated with the numbers of a newer GPU.</p>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">L4,
-small<label id="note-7" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.nvidia.com/en-us/data-center/l4/" target="_blank" rel="noopener" data-title="NVIDIA L4 Tensor Core GPU">NVIDIA L4 Tensor Core GPU</a></span></span></td>
+small<label id="note-6" for="sn-7" class="margin-toggle sidenote-number" data-n="6"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote cite-note" data-n="6"><span class="cites"><a class="cite" href="https://www.nvidia.com/en-us/data-center/l4/" target="_blank" rel="noopener" data-title="NVIDIA L4 Tensor Core GPU">NVIDIA L4 Tensor Core GPU</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_nvidia-com-en-us-data-center-l4#t1">24
-GB</span><label id="note-8" for="sn-8" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/l4/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA L4 Tensor Core GPU, Product Specifications</a></span></span></td>
+GB</span><label id="note-7" for="sn-8" class="margin-toggle sidenote-number" data-n="6"></label><input type="checkbox" id="sn-8" class="margin-toggle"/><span class="sidenote evidence" data-n="6"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/l4/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA L4 Tensor Core GPU, Product Specifications</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_nvidia-com-en-us-data-center-l4#t1">300
-GB/s</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup></td>
+GB/s</span><sup class="sn-ref"><a href="#note-7" title="NVIDIA L4 Tensor Core GPU, Product Specifications">6</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_nvidia-com-en-us-data-center-l4#t1">121
-TFLOP/s</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup></td>
+TFLOP/s</span><sup class="sn-ref"><a href="#note-7" title="NVIDIA L4 Tensor Core GPU, Product Specifications">6</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">H100 in the form SXM,
-large<label id="note-9" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener" data-title="NVIDIA H100 GPU">NVIDIA H100 GPU</a></span></span></td>
+large<label id="note-8" for="sn-11" class="margin-toggle sidenote-number" data-n="7"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote cite-note" data-n="7"><span class="cites"><a class="cite" href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener" data-title="NVIDIA H100 GPU">NVIDIA H100 GPU</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_nvidia-com-en-us-data-center-h100#t1">80
-GB</span><label id="note-10" for="sn-12" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA H100 GPU, Product Specifications</a></span></span></td>
+GB</span><label id="note-9" for="sn-12" class="margin-toggle sidenote-number" data-n="7"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence" data-n="7"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/h100/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA H100 GPU, Product Specifications</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_nvidia-com-en-us-data-center-h100#t1">3,350
-GB/s</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup></td>
+GB/s</span><sup class="sn-ref"><a href="#note-9" title="NVIDIA H100 GPU, Product Specifications">7</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_nvidia-com-en-us-data-center-h100#t1">990
-TFLOP/s</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup></td>
+TFLOP/s</span><sup class="sn-ref"><a href="#note-9" title="NVIDIA H100 GPU, Product Specifications">7</a></sup></td>
 </tr>
 </tbody>
 </table>
@@ -878,15 +877,15 @@ TFLOP/s</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 1
 models in which many weights are zero in a pattern that the GPU
 prescribes, and for others <span class="claim"
 src="url_nvidia-com-en-us-data-center-l4#p20">they have to be
-halved</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>.
+halved</span><sup class="sn-ref"><a href="#note-7" title="NVIDIA L4 Tensor Core GPU, Product Specifications">6</a></sup>.
 The page of the L4 says so. The page of the H100 marks its values <span
 class="claim" src="url_nvidia-com-en-us-data-center-h100#p23">in the
 same
-way</span><sup class="sn-ref"><a href="#note-10" title="Same paper as note 10">10</a></sup>,
+way</span><sup class="sn-ref"><a href="#note-9" title="NVIDIA H100 GPU, Product Specifications">7</a></sup>,
 without the factor. The report on Llama 3 confirms the half for this
 GPU. In training, <span class="claim" src="2407.21783v3#S3.T4">400
 trillion operations per second were 41% of the
-peak</span><label id="note-11" for="sn-17" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Grattafiori et al. 2024, Table 4</a></span></span>,
+peak</span><label id="note-10" for="sn-17" class="margin-toggle sidenote-number" data-n="8a"></label><input type="checkbox" id="sn-17" class="margin-toggle"/><span class="sidenote evidence" data-n="8a"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T4" target="_blank" rel="noopener" title="paragraph S3.T4">Grattafiori et al. 2024, Table 4</a></span></span>,
 so the peak is close to 1,000 trillion <span class="calc">Peak of the
 H100 from the report on Llama 3 | 400 ÷ 0.41 = 976, 430 ÷ 0.43 = 1,000,
 and 380 ÷ 0.38 = 1,000 trillion operations per second</span>. The
@@ -920,7 +919,7 @@ bytes.</p>
 <p>Llama 3.1 8B has <span class="claim" src="2407.21783v3#S3.T3">32
 layers, vectors of 4,096 numbers, 32 heads for queries, and 8 for keys
 and
-values</span><label id="note-12" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Grattafiori et al. 2024, Table 3</a></span></span>.
+values</span><label id="note-11" for="sn-18" class="margin-toggle sidenote-number" data-n="8b"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence" data-n="8b"> <span class="src"><a href="https://arxiv.org/html/2407.21783v3#S3.T3" target="_blank" rel="noopener" title="paragraph S3.T3">Grattafiori et al. 2024, Table 3</a></span></span>.
 From this structure follow 8.03 billion parameters, or 16.06 GB <span
 class="calc">Weights of Llama 3.1 8B | One layer: 4 matrices of
 attention and 3 of the feed-forward part = 218.1 million | 32 layers:
@@ -964,7 +963,7 @@ tokens | 13,888 × 131,072 bytes = 1.82 GB</span>.</p>
 <p>The measurement agrees. The authors of ORCA report <span
 class="claim" src="2608.00345v1#Sx4.T8">1,820 MB for 13,824 visual
 tokens and 36.7 MB for
-216</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
+216</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup>.
 They do not state how much text was in the input. Our 64 tokens were
 chosen because they reproduce both numbers, and the three other sizes of
 the cache in the same table as well <span class="calc">Text tokens in
@@ -1004,10 +1003,10 @@ keys and values × numbers for each head × bytes × tokens. For Llama 3.1
 <p>Weights and cache of the example need 17.9 GB together. This would
 fit into the 24 GB of the small GPU, and yet <span class="claim"
 src="2608.00345v1#Sx4.SSx5.p1">the model did not run there without
-compression</span><label id="note-13" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx4.SSx5.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx5.p1">Liang et al. 2026c, Efficiency</a></span></span>.
+compression</span><label id="note-12" for="sn-20" class="margin-toggle sidenote-number" data-n="2b"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence" data-n="2b"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx4.SSx5.p1" target="_blank" rel="noopener" title="paragraph Sx4.SSx5.p1">Liang et al. 2026c, Efficiency</a></span></span>.
 The largest amount of memory in use was <span class="claim"
 src="2608.00345v1#Sx4.T8">27.1
-GB</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
+GB</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup>.
 The difference of 9.2 GB <span class="calc">Memory at the peak beyond
 weights and cache | Weights and cache: 16.06 + 1.82 = 17.88 GB | 27.1 −
 17.9 = 9.2 GB</span> is not divided further in the paper. Temporary
@@ -1026,13 +1025,13 @@ GB</span>. This is our conjecture and explains at most a part.</p>
 <p>The temporary values can be limited. The input is then read <span
 class="claim" src="2310.06825v1#S2.p4">in several pieces, each of which
 adds its part to the
-cache</span><label id="note-14" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2310.06825v1#S2.p4" target="_blank" rel="noopener" title="paragraph S2.p4">Jiang et al. 2023b, Section 2 Architectural details</a></span></span>.
+cache</span><label id="note-13" for="sn-22" class="margin-toggle sidenote-number" data-n="9"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence" data-n="9"> <span class="src"><a href="https://arxiv.org/html/2310.06825v1#S2.p4" target="_blank" rel="noopener" title="paragraph S2.p4">Jiang et al. 2023b, Section 2 Architectural details</a></span></span>.
 This is known as <span class="term"
 data-def="Reading a long prompt in several pieces, each appending to the KV cache, so that temporary activations are bounded by the chunk size rather than by the prompt length."
 tabindex="0">chunked prefill</span>. Whether it would have made the
 example fit on the small GPU was not tested. With 216 visual tokens the
 largest amount was <span class="claim" src="2608.00345v1#Sx4.T8">16.3
-GB</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
+GB</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup>,
 hardly more than the weights.</p>
 <div class="take">
 <p>A model that should fit by its weights and cache can still run out of
@@ -1056,7 +1055,7 @@ tokens.</p>
 one addition. This gives <span class="claim"
 src="2211.05102v1#S2.SS0.SSS0.Px2.p1">two operations for each parameter
 and
-token</span><label id="note-15" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px2.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’</a></span></span>.
+token</span><label id="note-14" for="sn-24" class="margin-toggle sidenote-number" data-n="3b"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence" data-n="3b"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px2.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px2.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’</a></span></span>.
 The 32 layers of the example contain 6.98 of the 8.03 billion
 parameters. The rest are the input table, in which a token is only
 looked up, and the output matrix, which is needed for the last position
@@ -1107,7 +1106,7 @@ exercise 5 returns.</p>
 different things. The authors of ORCA report <span class="claim"
 src="2608.00345v1#Sx4.T8">324 trillion operations for the uncompressed
 scan and 4.5 trillion for 216
-tokens</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup>.
 They do not say how they counted. Both numbers result if every parameter
 is counted for every token, including the input table and the output
 matrix, and if attention is counted over all pairs, including those with
@@ -1175,7 +1174,7 @@ operations divided by the speed of computing, and the other is the
 number of bytes divided by the speed of reading. Weights and cache <span
 class="claim" src="2211.05102v1#S2.SS0.SSS0.Px1.p1">have to be moved to
 the computing units once for each
-pass</span><label id="note-16" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Memory costs’</a></span></span>.
+pass</span><label id="note-15" for="sn-26" class="margin-toggle sidenote-number" data-n="3c"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence" data-n="3c"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S2.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S2.SS0.SSS0.Px1.p1">Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Memory costs’</a></span></span>.
 Both can go on at the same time, so the longer of the two decides.</p>
 <p>The phases differ in how often a weight is used after it has been
 read. In the prefill, a weight is read once and applied to all 13,888
@@ -1188,21 +1187,21 @@ calculation we assume that the prefill reaches 40% of the speed of
 computing, and that decoding reaches 50% of the speed of reading. The
 first value has some support. The training of the largest Llama 3 model
 reached <span class="claim" src="2407.21783v3#S3.T4">38 to
-43%</span><sup class="sn-ref"><a href="#note-11" title="Same paper as note 11">11</a></sup>,
+43%</span><sup class="sn-ref"><a href="#note-10" title="Grattafiori et al. 2024, Table 4">8a</a></sup>,
 and a prefill of large batches on other processors <span class="claim"
-src="2211.05102v1#S1.p7">76%</span><label id="note-17" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Pope et al. 2022, Section 1 Introduction</a></span></span>.
+src="2211.05102v1#S1.p7">76%</span><label id="note-16" for="sn-28" class="margin-toggle sidenote-number" data-n="3d"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence" data-n="3d"> <span class="src"><a href="https://arxiv.org/html/2211.05102v1#S1.p7" target="_blank" rel="noopener" title="paragraph S1.p7">Pope et al. 2022, Section 1 Introduction</a></span></span>.
 The second is an assumption.</p>
 <p>The measurement of ORCA on the small L4 allows a check of both. The
 prefill of a scan with 8 visual tokens and the text <span class="claim"
 src="2608.00345v1#Sx4.T8">took 77.0
-milliseconds</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
+milliseconds</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup>.
 In this time all weights had to be read once, which requires at least
 65% of the speed of the data sheet <span class="calc">Share of the speed
 of reading on the L4 | Weights without the input table: 15.01 GB ÷
 0.0770 s = 195 GB per second | 195 ÷ 300 = 65%</span>. The prefill with
 216 visual tokens took <span class="claim"
 src="2608.00345v1#Sx4.T8">132.9
-milliseconds</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
+milliseconds</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup>.
 By our count of operations this is 24% of the speed of computing <span
 class="calc">Share of the speed of computing on the L4 | 216 visual
 tokens: 3.93 trillion operations ÷ 0.1329 s = 30 trillion per second |
@@ -1342,7 +1341,7 @@ for long ones.</p>
 <p>The authors of ORCA measured the same language model on a B200. Each
 value is <span class="claim" src="2608.00345v1#Sx4.T8">the median of
 three
-runs</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.</p>
+runs</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup>.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -1363,7 +1362,7 @@ runs</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2<
 <td style="text-align: right;">13,824</td>
 <td style="text-align: right;"><span class="claim"
 src="2608.00345v1#Sx4.T8">371.5
-ms</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup></td>
+ms</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup></td>
 <td style="text-align: right;">1.84 s</td>
 <td style="text-align: right;">27.1 GB</td>
 </tr>
@@ -1371,7 +1370,7 @@ ms</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a
 <td style="text-align: right;">216</td>
 <td style="text-align: right;"><span class="claim"
 src="2608.00345v1#Sx4.T8">11.8
-ms</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup></td>
+ms</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup></td>
 <td style="text-align: right;">1.43 s</td>
 <td style="text-align: right;">16.3 GB</td>
 </tr>
@@ -1379,7 +1378,7 @@ ms</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a
 <td style="text-align: right;">64</td>
 <td style="text-align: right;"><span class="claim"
 src="2608.00345v1#Sx4.T8">11.5
-ms</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup></td>
+ms</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup></td>
 <td style="text-align: right;">1.43 s</td>
 <td style="text-align: right;">16.2 GB</td>
 </tr>
@@ -1387,7 +1386,7 @@ ms</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a
 <td style="text-align: right;">8</td>
 <td style="text-align: right;"><span class="claim"
 src="2608.00345v1#Sx4.T8">11.6
-ms</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup></td>
+ms</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup></td>
 <td style="text-align: right;">1.43 s</td>
 <td style="text-align: right;">16.1 GB</td>
 </tr>
@@ -1402,7 +1401,7 @@ All tokens: 1.84 − 0.37 = 1.47 s | 216 tokens: 1.43 − 0.01 = 1.42
 s</span>. The authors give the same explanation, namely that <span
 class="claim" src="2608.00345v1#Sx4.SSx5.p1">decoding dominates these
 short
-runs</span><sup class="sn-ref"><a href="#note-13" title="Same paper as note 13">13</a></sup>.
+runs</span><sup class="sn-ref"><a href="#note-12" title="Liang et al. 2026c, Efficiency">2b</a></sup>.
 The measurement thus confirms the direction of our calculation, on
 another GPU: the prefill almost disappears, and most of the report
 remains.</p>
@@ -1433,7 +1432,7 @@ are already close to this point, with 10 milliseconds for computing and
 9 for reading the weights.</p>
 <p>The abstract of the paper says that the method is <span class="claim"
 src="2608.00345v1#abstract">31 times
-faster</span><label id="note-18" for="sn-37" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liang et al. 2026c, abstract</a></span></span>
+faster</span><label id="note-17" for="sn-37" class="margin-toggle sidenote-number" data-n="2c"></label><input type="checkbox" id="sn-37" class="margin-toggle"/><span class="sidenote evidence" data-n="2c"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Liang et al. 2026c, abstract</a></span></span>
 for each scan. The table shows that this factor belongs to the prefill.
 For the report as a whole it is 1.3 <span class="calc">The two factors |
 Prefill: 371.5 ÷ 11.8 = 31 | Report: 1.84 ÷ 1.43 = 1.3</span>.</p>
@@ -1455,18 +1454,18 @@ billion parameters, the tokens fell <span class="claim"
 src="2603.25155v1#S4.T4">from 7,000 to about 390 for each case, a mean
 that is given for the training, and the speed of the answers rose from
 2.30 to 4.12 tokens per
-second</span><label id="note-19" for="sn-38" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Fang et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.25155v1#S4.T4" target="_blank" rel="noopener" title="Fang et al. 2026, Table 4">Table 4 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.25155v1#S4.SS3.p2" target="_blank" rel="noopener" title="Fang et al. 2026, Section 4.3 Ablation Study">§4.3, ¶2</a></span></span>.
+second</span><label id="note-18" for="sn-38" class="margin-toggle sidenote-number" data-n="10a"></label><input type="checkbox" id="sn-38" class="margin-toggle"/><span class="sidenote evidence" data-n="10"><span class="src"><span class="cite-name">Fang et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.25155v1#S4.T4" target="_blank" rel="noopener" title="Fang et al. 2026, Table 4">Table 4 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.25155v1#S4.SS3.p2" target="_blank" rel="noopener" title="Fang et al. 2026, Section 4.3 Ablation Study">§4.3, ¶2</a></span></span>.
 With 18 times fewer tokens the speed was 1.8 times higher <span
 class="calc">Photon against the full sequence | Tokens: 7,000 ÷ 390 = 18
 times fewer | Speed: 4.12 ÷ 2.30 = 1.8 times higher</span>. The authors
 call the gain in speed <span class="claim"
 src="2603.25155v1#S4.SS3.p2">modest, because the cache is in
-use</span><sup class="sn-ref"><a href="#note-19" title="Fang et al. 2026, Section 4.3 Ablation Study">19b</a></sup>.
+use</span><sup class="sn-ref"><a href="#note-18" title="Fang et al. 2026, Section 4.3 Ablation Study">10b</a></sup>.
 The larger gain was in memory. The largest amount in use fell from <span
 class="claim" src="2603.25155v1#S4.T4">26.0 GiB with all
-tokens</span><sup class="sn-ref"><a href="#note-19" title="Fang et al. 2026, Table 4">19a</a></sup>
+tokens</span><sup class="sn-ref"><a href="#note-18" title="Fang et al. 2026, Table 4">10a</a></sup>
 to <span class="claim" src="2603.25155v1#S4.T4">9.2
-GiB</span><sup class="sn-ref"><a href="#note-19" title="Fang et al. 2026, Table 4">19a</a></sup>.
+GiB</span><sup class="sn-ref"><a href="#note-18" title="Fang et al. 2026, Table 4">10a</a></sup>.
 As in <a class="lec self" href="#memory">§1</a>, the maximum with all
 tokens was far above the size of the weights, which are about 6 GB for 3
 billion parameters in 16 bits.</p>
@@ -1474,23 +1473,23 @@ billion parameters in 16 bits.</p>
 reports for CT-RATE, with a language model of 4 billion parameters.
 Keeping 80% of the tokens reduced the time <span class="claim"
 src="2607.26554v1#Sx2.T1">from 11.31 to 7.18
-seconds</span><label id="note-20" for="sn-42" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2607.26554v1#Sx2.T1" target="_blank" rel="noopener" title="paragraph Sx2.T1">Zhu et al. 2026a, Table 1</a></span></span>.
+seconds</span><label id="note-19" for="sn-42" class="margin-toggle sidenote-number" data-n="11"></label><input type="checkbox" id="sn-42" class="margin-toggle"/><span class="sidenote evidence" data-n="11"> <span class="src"><a href="https://arxiv.org/html/2607.26554v1#Sx2.T1" target="_blank" rel="noopener" title="paragraph Sx2.T1">Zhu et al. 2026a, Table 1</a></span></span>.
 HiPrune kept only 33% and needed <span class="claim"
 src="2607.26554v1#Sx2.T1">6.81
-seconds</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>.
+seconds</span><sup class="sn-ref"><a href="#note-19" title="Zhu et al. 2026a, Table 1">11</a></sup>.
 Without a fifth of the tokens the time was thus 37% shorter, and without
 two thirds of them only 40% <span class="calc">Time for a report after
 pruning | MedARC, 80% of the tokens: 1 − 7.18 ÷ 11.31 = 37% saved |
 HiPrune, 33% of the tokens: 1 − 6.81 ÷ 11.31 = 40% saved</span>. A third
 method kept 71% and needed <span class="claim"
 src="2607.26554v1#Sx2.T1">4.58
-seconds</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>,
+seconds</span><sup class="sn-ref"><a href="#note-19" title="Zhu et al. 2026a, Table 1">11</a></sup>,
 but its reports resembled the references much less. For short answers to
 questions, where our calculation expects the largest saving, the methods
 saved between <span class="claim"
-src="2607.26554v1#Sx2.T1">3%</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>
+src="2607.26554v1#Sx2.T1">3%</span><sup class="sn-ref"><a href="#note-19" title="Zhu et al. 2026a, Table 1">11</a></sup>
 and <span class="claim"
-src="2607.26554v1#Sx2.T1">43%</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>
+src="2607.26554v1#Sx2.T1">43%</span><sup class="sn-ref"><a href="#note-19" title="Zhu et al. 2026a, Table 1">11</a></sup>
 <span class="calc">Time for an answer to a question after pruning |
 HiPrune: 1 − 1.25 ÷ 1.39 = 10% saved | MedARC, 79% of the tokens: 1 −
 0.90 ÷ 1.39 = 35% saved | MedPruner: 1 − 0.79 ÷ 1.39 = 43% saved |
@@ -1503,40 +1502,40 @@ comparison by the authors of MedARC, HiPrune shortened a report by 40%.
 In the comparison by the authors of Photon, it slowed the answers down,
 <span class="claim" src="2603.25155v1#S4.T3">from 2.30 to 0.76 tokens
 per
-second</span><label id="note-21" for="sn-47" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Fang et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.25155v1#S4.T3" target="_blank" rel="noopener" title="Fang et al. 2026, Table 3">Table 3 (§4)</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.25155v1#S4.SS1.SSS1.p3" target="_blank" rel="noopener" title="Fang et al. 2026, Section 4.1 Comparative Evaluation, ’4.1.1 Comparative Evaluation with Token Pruning Meth…">§4.1.1, ¶3</a></span></span>,
+second</span><label id="note-20" for="sn-47" class="margin-toggle sidenote-number" data-n="10c"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence" data-n="10"><span class="src"><span class="cite-name">Fang et al. 2026</span>, <span class="pl">c</span> <a href="https://arxiv.org/html/2603.25155v1#S4.T3" target="_blank" rel="noopener" title="Fang et al. 2026, Table 3">Table 3 (§4)</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2603.25155v1#S4.SS1.SSS1.p3" target="_blank" rel="noopener" title="Fang et al. 2026, Section 4.1 Comparative Evaluation, ’4.1.1 Comparative Evaluation with Token Pruning Meth…">§4.1.1, ¶3</a></span></span>,
 although it kept fewer tokens. VisionZip, another method, saved time in
 the first comparison and <span class="claim" src="2603.25155v1#S4.T3">at
 best almost none in the
-second</span><sup class="sn-ref"><a href="#note-21" title="Fang et al. 2026, Table 3">21a</a></sup>.
+second</span><sup class="sn-ref"><a href="#note-20" title="Fang et al. 2026, Table 3">10c</a></sup>.
 The authors of Photon give two reasons. Such methods are <span
 class="claim" src="2603.25155v1#S4.SS1.SSS1.p3">not adapted to a fast
 program for attention in the
-encoder</span><sup class="sn-ref"><a href="#note-21" title="Fang et al. 2026, Section 4.1 Comparative Evaluation, ’4.1.1 Comparative Evaluation with Token Pruning Meth…">21b</a></sup>,
+encoder</span><sup class="sn-ref"><a href="#note-20" title="Fang et al. 2026, Section 4.1 Comparative Evaluation, ’4.1.1 Comparative Evaluation with Token Pruning Meth…">10d</a></sup>,
 or they need <span class="claim"
 src="2603.25155v1#S4.SS1.SSS1.p3">additional calculations in all of its
-layers</span><sup class="sn-ref"><a href="#note-21" title="Fang et al. 2026, Section 4.1 Comparative Evaluation, ’4.1.1 Comparative Evaluation with Token Pruning Meth…">21b</a></sup>.
+layers</span><sup class="sn-ref"><a href="#note-20" title="Fang et al. 2026, Section 4.1 Comparative Evaluation, ’4.1.1 Comparative Evaluation with Token Pruning Meth…">10d</a></sup>.
 The two comparisons also differ in the language model and in the
 measure, since one gives seconds for a whole output and the other tokens
 per second. The kind of output alone does not explain the contradiction,
 because HiPrune also saved time on <span class="claim"
 src="2607.26554v1#Sx2.T1">short answers in the first
-comparison</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>,
+comparison</span><sup class="sn-ref"><a href="#note-19" title="Zhu et al. 2026a, Table 1">11</a></sup>,
 with 1.25 in place of 1.39 seconds. Which of the differences decides was
 not tested.</p>
 <p><strong>MedPruner</strong> also has two results. Its authors measured
 reports on the AMOS-MM data, which <span class="claim"
 src="2603.11625v2#S3.SS1.p1">contain abdominal CT and
-MRI</span><label id="note-22" for="sn-52" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liu et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.11625v2#S3.SS1.p1" target="_blank" rel="noopener" title="Liu et al. 2026c, Section 3.1 Experiment Setting">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.11625v2#S3.T3" target="_blank" rel="noopener" title="Liu et al. 2026c, Table 3">Table 3 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.11625v2#S3.SS3.p1" target="_blank" rel="noopener" title="Liu et al. 2026c, Section 3.3 Ablation Study">§3.3, ¶1</a></span></span>,
+MRI</span><label id="note-21" for="sn-52" class="margin-toggle sidenote-number" data-n="12a"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence" data-n="12"><span class="src"><span class="cite-name">Liu et al. 2026c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2603.11625v2#S3.SS1.p1" target="_blank" rel="noopener" title="Liu et al. 2026c, Section 3.1 Experiment Setting">§3.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2603.11625v2#S3.T3" target="_blank" rel="noopener" title="Liu et al. 2026c, Table 3">Table 3 (§3)</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2603.11625v2#S3.SS3.p1" target="_blank" rel="noopener" title="Liu et al. 2026c, Section 3.3 Ablation Study">§3.3, ¶1</a></span></span>,
 with a language model of <span class="claim" src="2603.11625v2#S3.T3">7
 billion
-parameters</span><sup class="sn-ref"><a href="#note-22" title="Liu et al. 2026c, Table 3">22b</a></sup>.
+parameters</span><sup class="sn-ref"><a href="#note-21" title="Liu et al. 2026c, Table 3">12b</a></sup>.
 With 54% of the tokens, the time fell <span class="claim"
 src="2603.11625v2#S3.SS3.p1">from 9.21 to 7.93
-seconds</span><sup class="sn-ref"><a href="#note-22" title="Liu et al. 2026c, Section 3.3 Ablation Study">22c</a></sup>,
+seconds</span><sup class="sn-ref"><a href="#note-21" title="Liu et al. 2026c, Section 3.3 Ablation Study">12c</a></sup>,
 by 14%. In the comparison of MedARC on CT-RATE, it kept 79% of the
 tokens and <span class="claim" src="2607.26554v1#Sx2.T1">the time fell
 to 7.43
-seconds</span><sup class="sn-ref"><a href="#note-20" title="Same paper as note 20">20</a></sup>,
+seconds</span><sup class="sn-ref"><a href="#note-19" title="Zhu et al. 2026a, Table 1">11</a></sup>,
 by 34% <span class="calc">MedPruner in two papers | Its own, 54% of the
 tokens: 1 − 7.93 ÷ 9.21 = 14% saved | That on MedARC, 79% of the tokens:
 1 − 7.43 ÷ 11.31 = 34% saved</span>. The saving therefore depends on
@@ -1545,12 +1544,12 @@ more than the method.</p>
 its authors with other systems on an H100. It needed <span class="claim"
 src="2605.01779v1#Sx1.T9">17.57 seconds for each scan, without the time
 for the outlines of the
-organs</span><label id="note-23" for="sn-56" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2605.01779v1#Sx1.T9" target="_blank" rel="noopener" title="paragraph Sx1.T9">Orlando et al. 2026, Table 9</a></span></span>.
+organs</span><label id="note-22" for="sn-56" class="margin-toggle sidenote-number" data-n="13"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence" data-n="13"> <span class="src"><a href="https://arxiv.org/html/2605.01779v1#Sx1.T9" target="_blank" rel="noopener" title="paragraph Sx1.T9">Orlando et al. 2026, Table 9</a></span></span>.
 MedGemma 1.5 with 4 billion parameters needed <span class="claim"
 src="2605.01779v1#Sx1.T9">19.36 seconds for each scan, with 33,776
-tokens</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>,
+tokens</span><sup class="sn-ref"><a href="#note-22" title="Orlando et al. 2026, Table 9">13</a></sup>,
 and CT-CHAT <span class="claim" src="2605.01779v1#Sx1.T9">7.62
-seconds</span><sup class="sn-ref"><a href="#note-23" title="Same paper as note 23">23</a></sup>.
+seconds</span><sup class="sn-ref"><a href="#note-22" title="Orlando et al. 2026, Table 9">13</a></sup>.
 For MedGemma, the limits of the data sheet would allow about 2.5
 seconds, even if all text was output <span class="calc">Least time for
 MedGemma 1.5 with 4 billion parameters on an H100, at the full peak |
@@ -1559,7 +1558,7 @@ Visual tokens: 128 slices × about 256 = 32,768 | Text: 33,776 − 32,768 =
 billion × 32,768 ÷ 990 trillion per second = 0.2 s | Output, weights
 only: 1,008 × 2 bytes × 3.88 billion ÷ 3.35 TB per second = 2.3
 s</span>. The number of its parameters comes from the report on Gemma
-3<label id="note-24" for="sn-59" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.19786" target="_blank" rel="noopener" data-title="Gemma 3 Technical Report" data-authors="Gemma Team, Aishwarya Kamath, Johan Ferret, and 213 others">Team et al. 2025</a>, <em>Gemma 3 Technical Report</em></span></span>,
+3<label id="note-23" for="sn-59" class="margin-toggle sidenote-number" data-n="14"></label><input type="checkbox" id="sn-59" class="margin-toggle"/><span class="sidenote cite-note" data-n="14"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2503.19786" target="_blank" rel="noopener" data-title="Gemma 3 Technical Report" data-authors="Gemma Team, Aishwarya Kamath, Johan Ferret, and 213 others">Team et al. 2025</a>, <em>Gemma 3 Technical Report</em></span></span>,
 on which it is based. The estimate leaves out the attention, the cache,
 and the encoder, and the paper does not say where the remaining time
 went.</p>
@@ -1579,12 +1578,12 @@ authors of CARE, an encoder with classifiers for head, chest, and
 abdomen, measured the steps before a language model would begin. They
 started from a file that had already been <span class="claim"
 src="2612.02207v1#Ax1.T41">converted from the format of the
-scanner</span><label id="note-25" for="sn-60" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Zhuang et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.02207v1#Ax1.T41" target="_blank" rel="noopener" title="Zhuang et al. 2026, Table 41">Table 41</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.02207v1#Ax1.T42" target="_blank" rel="noopener" title="Zhuang et al. 2026, Table 42">Table 42</a></span></span>.
+scanner</span><label id="note-24" for="sn-60" class="margin-toggle sidenote-number" data-n="15a"></label><input type="checkbox" id="sn-60" class="margin-toggle"/><span class="sidenote evidence" data-n="15"><span class="src"><span class="cite-name">Zhuang et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.02207v1#Ax1.T41" target="_blank" rel="noopener" title="Zhuang et al. 2026, Table 41">Table 41</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.02207v1#Ax1.T42" target="_blank" rel="noopener" title="Zhuang et al. 2026, Table 42">Table 42</a></span></span>.
 On a GPU with 24 GB and with an input of 112 × 336 × 336 voxels, a chest
 CT needed a median of <span class="claim"
 src="2612.02207v1#Ax1.T42">7.60 seconds for loading, resampling, and
 cropping, and 0.18 seconds for the
-encoder</span><sup class="sn-ref"><a href="#note-25" title="Zhuang et al. 2026, Table 42">25b</a></sup>.
+encoder</span><sup class="sn-ref"><a href="#note-24" title="Zhuang et al. 2026, Table 42">15b</a></sup>.
 In our example, the whole report takes 3.13 seconds, or between 1.5 and
 5.6 with the other shares.</p>
 <p>The encoder itself can also be slow. The authors of Pillar-0, another
@@ -1592,21 +1591,21 @@ In our example, the whole report takes 3.13 seconds, or between 1.5 and
 inputs of 384 × 384 × 384 voxels and patches of 6 voxels. The
 transformer needed <span class="claim" src="2511.17803v1#S2.SS6.p3">38.8
 seconds for each scan and their own network
-0.2</span><label id="note-26" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#S2.SS6.p3" target="_blank" rel="noopener" title="paragraph S2.SS6.p3">Agrawal et al. 2025b, Section 2.6 Ablation Study</a></span></span>.
+0.2</span><label id="note-25" for="sn-62" class="margin-toggle sidenote-number" data-n="16"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence" data-n="16"> <span class="src"><a href="https://arxiv.org/html/2511.17803v1#S2.SS6.p3" target="_blank" rel="noopener" title="paragraph S2.SS6.p3">Agrawal et al. 2025b, Section 2.6 Ablation Study</a></span></span>.
 This grid has 64 × 64 × 64 patches, 19 times as many as the constructed
 scan, so the first number is not to be expected at 13,824 tokens.</p>
 <p>Outlines of organs cost time too. ORCA needs them <span class="claim"
 src="2608.00345v1#Sx3.SSx2.SSSx2.p1">in order to decide which tokens to
-merge</span><label id="note-27" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx3.SSx2.SSSx2.p1" target="_blank" rel="noopener" title="paragraph Sx3.SSx2.SSSx2.p1">Liang et al. 2026c, ORCA: ORgan-Centroid Aggregation, ‘Organ guidance’</a></span></span>.
+merge</span><label id="note-26" for="sn-63" class="margin-toggle sidenote-number" data-n="2d"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence" data-n="2d"> <span class="src"><a href="https://arxiv.org/html/2608.00345v1#Sx3.SSx2.SSSx2.p1" target="_blank" rel="noopener" title="paragraph Sx3.SSx2.SSSx2.p1">Liang et al. 2026c, ORCA: ORgan-Centroid Aggregation, ‘Organ guidance’</a></span></span>.
 The program that makes them took <span class="claim"
 src="2208.05868v2#t2">34 seconds for an examination of the
-abdomen</span><label id="note-28" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wasserthal et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2208.05868v2#t2" target="_blank" rel="noopener" title="Wasserthal et al. 2022, Runtime">Runtime</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2208.05868v2#p38" target="_blank" rel="noopener" title="Wasserthal et al. 2022, Runtime">¶38</a></span></span>
+abdomen</span><label id="note-27" for="sn-64" class="margin-toggle sidenote-number" data-n="17a"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence" data-n="17"><span class="src"><span class="cite-name">Wasserthal et al. 2022</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2208.05868v2#t2" target="_blank" rel="noopener" title="Wasserthal et al. 2022, Runtime">Runtime</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2208.05868v2#p38" target="_blank" rel="noopener" title="Wasserthal et al. 2022, Runtime">¶38</a></span></span>
 and <span class="claim" src="2208.05868v2#t2">53 seconds for chest and
 abdomen
-together</span><sup class="sn-ref"><a href="#note-28" title="Wasserthal et al. 2022, Runtime">28a</a></sup>
+together</span><sup class="sn-ref"><a href="#note-27" title="Wasserthal et al. 2022, Runtime">17a</a></sup>
 in its fast version, on the computer of its developers <span
 class="claim" src="2208.05868v2#p38">with an RTX
-3090</span><sup class="sn-ref"><a href="#note-28" title="Wasserthal et al. 2022, Runtime">28b</a></sup>.
+3090</span><sup class="sn-ref"><a href="#note-27" title="Wasserthal et al. 2022, Runtime">17b</a></sup>.
 The compression that follows saved 0.41 seconds for each report on a
 B200, which is a larger GPU. If the outlines are not needed for another
 purpose, a method that depends on them can cost far more time than it
@@ -1637,7 +1636,7 @@ change only if they moved about twelve times as much.</p>
 <p>One way in which they once did was to write down the whole matrix of
 comparisons between tokens. FlashAttention <span class="claim"
 src="2205.14135v2#abstract">avoids this by working on small tiles of the
-matrix</span><label id="note-29" for="sn-67" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dao et al. 2022, abstract</a></span></span>,
+matrix</span><label id="note-28" for="sn-67" class="margin-toggle sidenote-number" data-n="18"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence" data-n="18"> <span class="src"><a href="https://arxiv.org/html/2205.14135v2#abstract" target="_blank" rel="noopener" title="paragraph abstract">Dao et al. 2022, abstract</a></span></span>,
 with the same result up to rounding. It leaves the number of operations
 unchanged and lowers the traffic.</p>
 <div class="take">
@@ -1651,7 +1650,7 @@ margin, because real programs move more than this minimum.</p>
 The second GPU gives a hint. On the L4, a report with 216 visual tokens
 took <span class="claim" src="2608.00345v1#Sx4.T8">8.06 seconds, of
 which 132.9 milliseconds were the
-prefill</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.
+prefill</span><sup class="sn-ref"><a href="#note-2" title="Liang et al. 2026c, Table 8">2a</a></sup>.
 The L4 needs at least 50 milliseconds to read the weights once. If the
 scans were processed one at a time, a report had at most 158 tokens. On
 the B200 this means at least 9 milliseconds for each token <span
@@ -1688,10 +1687,10 @@ has 18 findings (see
 <a class="lec" href="../p1-3-benchmarks/index.html#data-sets-and-their-labels" title="Evaluation of CT encoders, section 1">§1</a>).
 The authors of MedGemma 1.5 <span class="claim"
 src="2604.05081v2#S3.SS2.SSS1.p4">asked about each of them
-separately</span><label id="note-30" for="sn-69" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sellergren et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.05081v2#S3.SS2.SSS1.p4" target="_blank" rel="noopener" title="Sellergren et al. 2026, Section 3.2 New Multi-Modal Evaluations, ’3.2.1 Condition Classification from 3D CT and M…">§3.2.1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.05081v2#A1.p1" target="_blank" rel="noopener" title="Sellergren et al. 2026, Appendix A CT-RATE Evaluation">Appendix 1, ¶1</a></span></span>,
+separately</span><label id="note-29" for="sn-69" class="margin-toggle sidenote-number" data-n="19a"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence" data-n="19"><span class="src"><span class="cite-name">Sellergren et al. 2026</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2604.05081v2#S3.SS2.SSS1.p4" target="_blank" rel="noopener" title="Sellergren et al. 2026, Section 3.2 New Multi-Modal Evaluations, ’3.2.1 Condition Classification from 3D CT and M…">§3.2.1, ¶4</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2604.05081v2#A1.p1" target="_blank" rel="noopener" title="Sellergren et al. 2026, Appendix A CT-RATE Evaluation">Appendix 1, ¶1</a></span></span>,
 and because of the time that this took they <span class="claim"
 src="2604.05081v2#A1.p1">tested only some of their models on this data
-set</span><sup class="sn-ref"><a href="#note-30" title="Sellergren et al. 2026, Appendix A CT-RATE Evaluation">30b</a></sup>.
+set</span><sup class="sn-ref"><a href="#note-29" title="Sellergren et al. 2026, Appendix A CT-RATE Evaluation">19b</a></sup>.
 The paper does not say whether the scan was processed anew for each
 question.</p>
 <div class="runex">
@@ -1715,7 +1714,7 @@ have the same cache up to the first token that differs. A server can
 keep this common part and <span class="claim"
 src="2312.07104v2#S3.p1">reuse it for every input that begins in the
 same
-way</span><label id="note-31" for="sn-71" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Zheng et al. 2023a, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>.
+way</span><label id="note-30" for="sn-71" class="margin-toggle sidenote-number" data-n="20a"></label><input type="checkbox" id="sn-71" class="margin-toggle"/><span class="sidenote evidence" data-n="20a"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p1" target="_blank" rel="noopener" title="paragraph S3.p1">Zheng et al. 2023a, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>.
 This is called <span class="term"
 data-def="Sharing one stored KV cache of a common prefix among sequences, at once (a GRPO group sampled for the same CT) or across later requests that start with the same tokens, which saves its memory and its prefill."
 tabindex="0">prefix caching</span>.</p>
@@ -1751,7 +1750,7 @@ the answers. The order has to be the same in training and in use.</p>
 <p>The saving is smaller when the answers are long. NV-Reason-CT, for
 example, writes <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p5">reasoning before its “yes” or
-“no”</span><label id="note-32" for="sn-72" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p5" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p5">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>.
+“no”</span><label id="note-31" for="sn-72" class="margin-toggle sidenote-number" data-n="21a"></label><input type="checkbox" id="sn-72" class="margin-toggle"/><span class="sidenote evidence" data-n="21a"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p5" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p5">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>.
 If this took 200 tokens for each finding, a number chosen by us, the 18
 answers would need 36 seconds of decoding <span class="calc">Eighteen
 questions with written reasoning | 18 × 200 tokens × 10 ms = 36 s</span>
@@ -1773,17 +1772,17 @@ there. In vLLM, a widely used program, the cache is divided into blocks
 of a fixed number of tokens, and <span class="claim"
 src="url_docs-vllm-ai-en-latest-design-prefix-caching-html#p6">only full
 blocks are
-kept</span><label id="note-33" for="sn-73" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html" target="_blank" rel="noopener" title="paragraph p6">Automatic Prefix Caching¶, Automatic Prefix Caching</a></span></span>.
+kept</span><label id="note-32" for="sn-73" class="margin-toggle sidenote-number" data-n="22"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence" data-n="22"> <span class="src"><a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html" target="_blank" rel="noopener" title="paragraph p6">Automatic Prefix Caching¶, Automatic Prefix Caching</a></span></span>.
 In the sequence of tokens, an image appears as a row of equal
 placeholders. The program therefore <span class="claim"
 src="url_docs-vllm-ai-en-latest-design-prefix-caching-html#p13">adds a
 code calculated from the
-image</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>,
+image</span><sup class="sn-ref"><a href="#note-32" title="Automatic Prefix Caching¶, Automatic Prefix Caching">22</a></sup>,
 so that the caches of two patients are not confused.</p>
 <p>When memory becomes scarce, a part of the stored caches has to give
 way. In SGLang, another server program, the part that was used <span
 class="claim" src="2312.07104v2#S3.p4">least recently is removed
-first</span><label id="note-34" for="sn-75" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Zheng et al. 2023a, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>.
+first</span><label id="note-33" for="sn-75" class="margin-toggle sidenote-number" data-n="20b"></label><input type="checkbox" id="sn-75" class="margin-toggle"/><span class="sidenote evidence" data-n="20b"> <span class="src"><a href="https://arxiv.org/html/2312.07104v2#S3.p4" target="_blank" rel="noopener" title="paragraph S3.p4">Zheng et al. 2023a, Section 3 Efficient KV Cache Reuse with RadixAttention</a></span></span>.
 If the questions on one scan are spread over an hour, its cache may be
 gone in between. Processing the scan again then costs 0.6 seconds in the
 example, which is acceptable for a person at the screen.</p>
@@ -1792,7 +1791,7 @@ From the waiting time, a user could infer whether an input had been read
 before. vLLM allows the reuse <span class="claim"
 src="url_docs-vllm-ai-en-latest-design-prefix-caching-html#p16">to be
 restricted to one group of
-users</span><sup class="sn-ref"><a href="#note-33" title="Same paper as note 33">33</a></sup>.</p>
+users</span><sup class="sn-ref"><a href="#note-32" title="Automatic Prefix Caching¶, Automatic Prefix Caching">22</a></sup>.</p>
 <div class="take">
 <p>Test the reuse on your own server: send two questions on the same
 scan and compare the times to the first token. If the scan has thousands
@@ -1810,7 +1809,7 @@ their own model on the 3,002 scans of the CT-RATE validation set. The
 macro F1 was <span class="claim"
 src="2609.27511v2#S5.SS1.SSS1.Px1.p7">0.6100 for the single question and
 0.6140 for separate
-ones</span><label id="note-35" for="sn-77" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p7" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p7">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>.
+ones</span><label id="note-34" for="sn-77" class="margin-toggle sidenote-number" data-n="21b"></label><input type="checkbox" id="sn-77" class="margin-toggle"/><span class="sidenote evidence" data-n="21b"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S5.SS1.SSS1.Px1.p7" target="_blank" rel="noopener" title="paragraph S5.SS1.SSS1.Px1.p7">Myronenko et al. 2026, Section 5.1 CT-RATE evaluation, ‘Unified evaluation strategy’</a></span></span>.
 No uncertainty is given for the difference of 0.004, and
 <a class="lec" href="../p1-3-benchmarks/index.html" title="3D chest CT vision–language models, Lecture 1.3">Lecture 1.3</a>
 <a class="lec" href="../p1-3-benchmarks/index.html#uncertainty-and-comparison" title="Evaluation of CT encoders, section 4">§4</a>
@@ -1854,16 +1853,16 @@ already uses 8 in place of 32. With 32 heads, one CT would need 7.28 GB
 tokens, and older ones leave their cache. The layers of Gemma 3, for
 example, keep <span class="claim" src="2503.19786v1#S1.p3">1,024 tokens,
 except for one layer in
-six</span><label id="note-36" for="sn-78" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Team et al. 2025, Section 1 Introduction</a></span></span>
+six</span><label id="note-35" for="sn-78" class="margin-toggle sidenote-number" data-n="14"></label><input type="checkbox" id="sn-78" class="margin-toggle"/><span class="sidenote evidence" data-n="14"> <span class="src"><a href="https://arxiv.org/html/2503.19786v1#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Team et al. 2025, Section 1 Introduction</a></span></span>
 that sees the whole input.</li>
 <li><strong>Layers with a fixed state.</strong> Some layers do not store
 single tokens at all. They keep <span class="claim"
 src="2412.06464v3#S1.p2">a matrix of constant
-size</span><label id="note-37" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Yang et al. 2024, Section 1 Introduction</a></span></span>
+size</span><label id="note-36" for="sn-79" class="margin-toggle sidenote-number" data-n="23"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence" data-n="23"> <span class="src"><a href="https://arxiv.org/html/2412.06464v3#S1.p2" target="_blank" rel="noopener" title="paragraph S1.p2">Yang et al. 2024, Section 1 Introduction</a></span></span>
 that is updated by each token. In Qwen3.5-4B, the language model of
 NV-Reason-CT, <span class="claim" src="hf_Qwen_Qwen3.5-4B#p12">24 of 32
 layers are of this
-kind</span><label id="note-38" for="sn-80" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p12">Qwen/Qwen3.5-4B, Model Overview</a></span></span>.</li>
+kind</span><label id="note-37" for="sn-80" class="margin-toggle sidenote-number" data-n="24"></label><input type="checkbox" id="sn-80" class="margin-toggle"/><span class="sidenote evidence" data-n="24"> <span class="src"><a href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" target="_blank" rel="noopener" title="paragraph p12">Qwen/Qwen3.5-4B, Model Overview</a></span></span>.</li>
 </ul>
 <div id="fig-kv" class="figure" data-widget="kv">
 <p><strong>Figure 3.</strong> Size of the cache for three layouts. All
@@ -1938,7 +1937,7 @@ with fewer bits only if the GPU also multiplies in the small format. The
 two GPUs of our table do this <span class="claim"
 src="url_nvidia-com-en-us-data-center-l4#t1">twice as fast in 8 bits as
 in
-16</span><sup class="sn-ref"><a href="#note-8" title="Same paper as note 8">8</a></sup>,
+16</span><sup class="sn-ref"><a href="#note-7" title="NVIDIA L4 Tensor Core GPU, Product Specifications">6</a></sup>,
 according to the maker.</p>
 <p>Rounding changes the model, and its effect on the answers has to be
 measured. Tests with medical text exist, and
@@ -1961,15 +1960,15 @@ KIVI stored the cache of Llama 2 with 7 billion parameters in 2 bits and
 tested it with questions on text. Simple rounding reduced the share of
 right answers in one test <span class="claim"
 src="2402.02750v2#S4.T3">from 63.88 to
-39.88%</span><label id="note-39" for="sn-82" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Liu et al. 2024a, Table 3</a></span></span>.
+39.88%</span><label id="note-38" for="sn-82" class="margin-toggle sidenote-number" data-n="25"></label><input type="checkbox" id="sn-82" class="margin-toggle"/><span class="sidenote evidence" data-n="25"> <span class="src"><a href="https://arxiv.org/html/2402.02750v2#S4.T3" target="_blank" rel="noopener" title="paragraph S4.T3">Liu et al. 2024a, Table 3</a></span></span>.
 Another grouping of keys and values, again with 2 bits for all tokens,
 <span class="claim" src="2402.02750v2#S4.T3">reached
-59.08%</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
+59.08%</span><sup class="sn-ref"><a href="#note-38" title="Liu et al. 2024a, Table 3">25</a></sup>.
 Their own method, which uses this grouping and <span class="claim"
 src="2402.02750v2#S4.T3">keeps a small part of the cache in full
-precision</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>,
+precision</span><sup class="sn-ref"><a href="#note-38" title="Liu et al. 2024a, Table 3">25</a></sup>,
 <span class="claim" src="2402.02750v2#S4.T3">reached
-63.05%</span><sup class="sn-ref"><a href="#note-39" title="Same paper as note 39">39</a></sup>.
+63.05%</span><sup class="sn-ref"><a href="#note-38" title="Liu et al. 2024a, Table 3">25</a></sup>.
 On a test with calculations it lost a little as well, 12.74 against
 13.50%, whereas the grouping alone fell to 5.76%. Nothing of this was
 tested with visual tokens.</p>
@@ -2015,7 +2014,7 @@ tabindex="0">latency</span>, now includes the work for the others.</p>
 <p>Every scan in the batch needs a cache of its own, because <span
 class="claim" src="2211.05102v1#S2.SS0.SSS0.Px2.p1">the cache, unlike
 the weights, belongs to one
-sequence</span><sup class="sn-ref"><a href="#note-15" title="Same paper as note 15">15</a></sup>.
+sequence</span><sup class="sn-ref"><a href="#note-14" title="Pope et al. 2022, Section 2 Inference Cost Tradeoffs, ‘Compute costs’">3b</a></sup>.
 The memory that the weights leave free, divided by the cache of one
 scan, is thus the largest possible batch. For the three GPUs that matter
 in this series it is 4, 17, and 34 scans, if temporary values are
@@ -2024,7 +2023,7 @@ temporary values | Cache at the end of a report: (13,888 + 250) tokens =
 1.85 GB | L4: (24 − 16.06) ÷ 1.85 = 4 | L40S: (48 − 16.06) ÷ 1.85 = 17 |
 H100: (80 − 16.06) ÷ 1.85 = 34</span>. The middle one is the L40S with
 <span class="claim" src="url_nvidia-com-en-us-data-center-l40s#p1">48
-GB</span><label id="note-40" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/l40s/" target="_blank" rel="noopener" title="paragraph p1">NVIDIA L40S GPU, ¶1</a></span></span>,
+GB</span><label id="note-39" for="sn-87" class="margin-toggle sidenote-number" data-n="26"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence" data-n="26"> <span class="src"><a href="https://www.nvidia.com/en-us/data-center/l40s/" target="_blank" rel="noopener" title="paragraph p1">NVIDIA L40S GPU, ¶1</a></span></span>,
 the size of the GPU in the constructed hospital of Phase 5. Its page was
 read on 2 December 2026 as well. The first number shows how little such
 an estimate guarantees. In the measurement of
@@ -2117,24 +2116,24 @@ treats, had reports written for the 1,564 scans that represent the
 CT-RATE validation set. A version of their model that decodes in the
 usual way <span class="claim" src="2609.31788v1#S5.SS2.p5">needed 71
 seconds for all of
-them</span><label id="note-41" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S5.SS2.p5" target="_blank" rel="noopener" title="paragraph S5.SS2.p5">Liang et al. 2026d, Section 5.2 Main results</a></span></span>
+them</span><label id="note-40" for="sn-88" class="margin-toggle sidenote-number" data-n="27a"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence" data-n="27a"> <span class="src"><a href="https://arxiv.org/html/2609.31788v1#S5.SS2.p5" target="_blank" rel="noopener" title="paragraph S5.SS2.p5">Liang et al. 2026d, Section 5.2 Main results</a></span></span>
 on one B200, with the server program vLLM. This is 22 reports per second
 <span class="calc">Reports per second | 1,564 ÷ 71 = 22, or 79,000 per
 hour</span>.</p>
 <p>The conditions decide what the number says. The 1,564 scans belong to
 <span class="claim" src="2609.31788v1#S5.SS1.p1">the encoder
-COLIPRI</span><label id="note-42" for="sn-89" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2609.31788v1#S5.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.1 Setup">§5.1, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2609.31788v1#S5.SS1.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.1 Setup">§5.1, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.31788v1#A3.T8" target="_blank" rel="noopener" title="Liang et al. 2026d, Table 8">Table 8 (Appendix 3)</a></span></span>,
+COLIPRI</span><label id="note-41" for="sn-89" class="margin-toggle sidenote-number" data-n="27b"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence" data-n="27"><span class="src"><span class="cite-name">Liang et al. 2026d</span>, <span class="pl">b</span> <a href="https://arxiv.org/html/2609.31788v1#S5.SS1.p1" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.1 Setup">§5.1, ¶1</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2609.31788v1#S5.SS1.p2" target="_blank" rel="noopener" title="Liang et al. 2026d, Section 5.1 Setup">§5.1, ¶2</a>; <span class="pl">d</span> <a href="https://arxiv.org/html/2609.31788v1#A3.T8" target="_blank" rel="noopener" title="Liang et al. 2026d, Table 8">Table 8 (Appendix 3)</a></span></span>,
 whose output had been <span class="claim"
 src="2609.31788v1#S5.SS1.p2">compressed by ORCA to 216 visual
-tokens</span><sup class="sn-ref"><a href="#note-42" title="Liang et al. 2026d, Section 5.1 Setup">42b</a></sup>.
+tokens</span><sup class="sn-ref"><a href="#note-41" title="Liang et al. 2026d, Section 5.1 Setup">27c</a></sup>.
 The paper does not say whether the time includes loading the scans and
 the encoder. It does not name the language model for this time, which
 was one with 8 or one with 27 billion parameters, and it does not give
 the size of the batch. Its reports had a mean of <span class="claim"
 src="2609.31788v1#A3.T8">172 words with the smaller language
-model</span><sup class="sn-ref"><a href="#note-42" title="Liang et al. 2026d, Table 8">42c</a></sup>
+model</span><sup class="sn-ref"><a href="#note-41" title="Liang et al. 2026d, Table 8">27d</a></sup>
 and <span class="claim" src="2609.31788v1#A3.T8">302 with the larger
-one</span><sup class="sn-ref"><a href="#note-42" title="Liang et al. 2026d, Table 8">42c</a></sup>,
+one</span><sup class="sn-ref"><a href="#note-41" title="Liang et al. 2026d, Table 8">27d</a></sup>,
 counted without the few reports that could not be scored. All scans were
 available from the start, unlike in a hospital. No time with all visual
 tokens is given. The measurement thus shows what a large GPU can reach
@@ -2219,7 +2218,7 @@ cache</td>
 <p>Separate GPUs are mentioned because the phases disturb each other. A
 long prefill <span class="claim" src="2401.09670v3#S1.p5">delays the
 output tokens of all other reports on the same
-GPU</span><label id="note-43" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Zhong et al. 2024, Section 1 Introduction</a></span></span>.
+GPU</span><label id="note-42" for="sn-93" class="margin-toggle sidenote-number" data-n="4b"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence" data-n="4b"> <span class="src"><a href="https://arxiv.org/html/2401.09670v3#S1.p5" target="_blank" rel="noopener" title="paragraph S1.p5">Zhong et al. 2024, Section 1 Introduction</a></span></span>.
 The study that proposed the separation used text and not scans.</p>
 <p>Begin with the third column, because its measures lose nothing of the
 scan. This concerns the calculation up to rounding. A different order of
@@ -2528,16 +2527,16 @@ Table of evidence
 <td style="text-align: left;">16.06 GB of weights, 1.82 GB of cache for
 one CT</td>
 <td style="text-align: left;">our calculation
-from<label id="note-44" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span></td>
+from<label id="note-43" for="sn-94" class="margin-toggle sidenote-number" data-n="8"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote cite-note" data-n="8"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener" data-title="The Llama 3 Herd of Models" data-authors="Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others">Grattafiori et al. 2024</a>, <em>The Llama 3 Herd of Models</em></span></span></td>
 <td style="text-align: left;">calculated, the cache agrees
-with<label id="note-45" for="sn-95" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.00345" target="_blank" rel="noopener" data-title="ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026c</a>, <em>ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression</em></span></span></td>
+with<label id="note-44" for="sn-95" class="margin-toggle sidenote-number" data-n="2"></label><input type="checkbox" id="sn-95" class="margin-toggle"/><span class="sidenote cite-note" data-n="2"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2608.00345" target="_blank" rel="noopener" data-title="ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression" data-authors="Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others">Liang et al. 2026c</a>, <em>ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression</em></span></span></td>
 <td style="text-align: left;">Llama 3.1 8B, 16 bits, 13,888 tokens</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">371.5 to 11.8 ms, 1.84 to 1.43 s, 27.1 to
 16.3 GB</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-44" title="Liang et al. 2026c">2</a></sup></td>
 <td style="text-align: left;">preprint, authors of the method, median of
 three runs</td>
 <td style="text-align: left;">one B200, reports of unknown length</td>
@@ -2555,7 +2554,7 @@ time</td>
 <td style="text-align: left;">18 times fewer tokens, speed 1.8 times
 higher, largest memory 9.2 against 26.0 GiB</td>
 <td
-style="text-align: left;"><label id="note-46" for="sn-97" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.25155" target="_blank" rel="noopener" data-title="Photon: Speedup Volume Understanding with Efficient Multimodal Large Language Models" data-authors="Chengyu Fang, Heng Guo, Zheng Jiang, and 3 others">Fang et al. 2026</a>, <em>Photon: Speedup Volume Understanding with Efficient Multimodal Large Language Models</em></span></span></td>
+style="text-align: left;"><label id="note-45" for="sn-97" class="margin-toggle sidenote-number" data-n="10"></label><input type="checkbox" id="sn-97" class="margin-toggle"/><span class="sidenote cite-note" data-n="10"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.25155" target="_blank" rel="noopener" data-title="Photon: Speedup Volume Understanding with Efficient Multimodal Large Language Models" data-authors="Chengyu Fang, Heng Guo, Zheng Jiang, and 3 others">Fang et al. 2026</a>, <em>Photon: Speedup Volume Understanding with Efficient Multimodal Large Language Models</em></span></span></td>
 <td style="text-align: left;">preprint, authors of the method</td>
 <td style="text-align: left;">questions of 3D-RAD on chest CT, model
 with 3 billion parameters</td>
@@ -2564,7 +2563,7 @@ with 3 billion parameters</td>
 <td style="text-align: left;">80% of the tokens, 37% less time. HiPrune:
 33% of the tokens, 40% less time</td>
 <td
-style="text-align: left;"><label id="note-47" for="sn-98" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.26554" target="_blank" rel="noopener" data-title="MedARC: Training-Free Adaptive Redundancy Compression of Visual Tokens for 3D Medical Vision-Language Models" data-authors="Yitao Zhu, Mengjun Liu, Yingji Fu, and 2 others">Zhu et al. 2026a</a>, <em>MedARC: Training-Free Adaptive Redundancy Compression of Visual Tokens for 3D Medical Vision-Language Models</em></span></span></td>
+style="text-align: left;"><label id="note-46" for="sn-98" class="margin-toggle sidenote-number" data-n="11"></label><input type="checkbox" id="sn-98" class="margin-toggle"/><span class="sidenote cite-note" data-n="11"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2607.26554" target="_blank" rel="noopener" data-title="MedARC: Training-Free Adaptive Redundancy Compression of Visual Tokens for 3D Medical Vision-Language Models" data-authors="Yitao Zhu, Mengjun Liu, Yingji Fu, and 2 others">Zhu et al. 2026a</a>, <em>MedARC: Training-Free Adaptive Redundancy Compression of Visual Tokens for 3D Medical Vision-Language Models</em></span></span></td>
 <td style="text-align: left;">preprint, authors of MedARC, five
 repetitions</td>
 <td style="text-align: left;">reports, CT-RATE validation set, model
@@ -2574,7 +2573,7 @@ with 4 billion parameters</td>
 <td style="text-align: left;">HiPrune: 0.76 against 2.30 tokens per
 second</td>
 <td
-style="text-align: left;"><sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup></td>
+style="text-align: left;"><sup class="sn-ref"><a href="#note-45" title="Fang et al. 2026">10</a></sup></td>
 <td style="text-align: left;">preprint, authors of Photon</td>
 <td style="text-align: left;">short answers, 3D-RAD, model with 3
 billion parameters</td>
@@ -2583,7 +2582,7 @@ billion parameters</td>
 <td style="text-align: left;">MedPruner: 54% of the tokens, 14% less
 time</td>
 <td
-style="text-align: left;"><label id="note-48" for="sn-100" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.11625" target="_blank" rel="noopener" data-title="MedPruner: Training-Free Hierarchical Token Pruning for Efficient 3D Medical Image Understanding in Vision-Language Models" data-authors="Shengyuan Liu, Zanting Ye, Yunrui Lin, and 6 others">Liu et al. 2026c</a>, <em>MedPruner: Training-Free Hierarchical Token Pruning for Efficient 3D Medical Image Understanding in Vision-Language Models</em></span></span></td>
+style="text-align: left;"><label id="note-47" for="sn-100" class="margin-toggle sidenote-number" data-n="12"></label><input type="checkbox" id="sn-100" class="margin-toggle"/><span class="sidenote cite-note" data-n="12"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2603.11625" target="_blank" rel="noopener" data-title="MedPruner: Training-Free Hierarchical Token Pruning for Efficient 3D Medical Image Understanding in Vision-Language Models" data-authors="Shengyuan Liu, Zanting Ye, Yunrui Lin, and 6 others">Liu et al. 2026c</a>, <em>MedPruner: Training-Free Hierarchical Token Pruning for Efficient 3D Medical Image Understanding in Vision-Language Models</em></span></span></td>
 <td style="text-align: left;">preprint, authors of the method</td>
 <td style="text-align: left;">reports, AMOS-MM (abdomen), model with 7
 billion parameters</td>
@@ -2592,7 +2591,7 @@ billion parameters</td>
 <td style="text-align: left;">17.57 (without outlines), 19.36, and 7.62
 s for each scan</td>
 <td
-style="text-align: left;"><label id="note-49" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.01779" target="_blank" rel="noopener" data-title="MedScribe: Clinically Grounded CT Reporting through Agentic Workflows" data-authors="Giuseppe A. Orlando, Paolo Papotti, Maria A. Zuluaga, and 2 others">Orlando et al. 2026</a>, <em>MedScribe: Clinically Grounded CT Reporting through Agentic Workflows</em></span></span></td>
+style="text-align: left;"><label id="note-48" for="sn-101" class="margin-toggle sidenote-number" data-n="13"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote cite-note" data-n="13"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2605.01779" target="_blank" rel="noopener" data-title="MedScribe: Clinically Grounded CT Reporting through Agentic Workflows" data-authors="Giuseppe A. Orlando, Paolo Papotti, Maria A. Zuluaga, and 2 others">Orlando et al. 2026</a>, <em>MedScribe: Clinically Grounded CT Reporting through Agentic Workflows</em></span></span></td>
 <td style="text-align: left;">preprint, authors of a competing
 system</td>
 <td style="text-align: left;">CT-RATE, sample of unstated size, one
@@ -2602,7 +2601,7 @@ H100</td>
 <td style="text-align: left;">Preparation of a chest CT 7.60 s, encoder
 0.18 s</td>
 <td
-style="text-align: left;"><label id="note-50" for="sn-102" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.02207" target="_blank" rel="noopener" data-title="A generalizable vision-language CT foundation model for real-world clinical utility" data-authors="Jiaxin Zhuang, Tao Li, Linshan Wu, and 38 others">Zhuang et al. 2026</a>, <em>A generalizable vision-language CT foundation model for real-world clinical utility</em></span></span></td>
+style="text-align: left;"><label id="note-49" for="sn-102" class="margin-toggle sidenote-number" data-n="15"></label><input type="checkbox" id="sn-102" class="margin-toggle"/><span class="sidenote cite-note" data-n="15"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.02207" target="_blank" rel="noopener" data-title="A generalizable vision-language CT foundation model for real-world clinical utility" data-authors="Jiaxin Zhuang, Tao Li, Linshan Wu, and 38 others">Zhuang et al. 2026</a>, <em>A generalizable vision-language CT foundation model for real-world clinical utility</em></span></span></td>
 <td style="text-align: left;">preprint, authors of the encoder,
 median</td>
 <td style="text-align: left;">prospective scans of one centre, one GPU
@@ -2611,7 +2610,7 @@ with 24 GB, no language model</td>
 <tr class="even">
 <td style="text-align: left;">Encoder 38.8 against 0.2 s</td>
 <td
-style="text-align: left;"><label id="note-51" for="sn-103" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.17803" target="_blank" rel="noopener" data-title="Pillar-0: A New Frontier for Radiology Foundation Models" data-authors="Kumar Krishna Agrawal, Longchao Liu, Long Lian, and 11 others">Agrawal et al. 2025b</a>, <em>Pillar-0: A New Frontier for Radiology Foundation Models</em></span></span></td>
+style="text-align: left;"><label id="note-50" for="sn-103" class="margin-toggle sidenote-number" data-n="16"></label><input type="checkbox" id="sn-103" class="margin-toggle"/><span class="sidenote cite-note" data-n="16"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.17803" target="_blank" rel="noopener" data-title="Pillar-0: A New Frontier for Radiology Foundation Models" data-authors="Kumar Krishna Agrawal, Longchao Liu, Long Lian, and 11 others">Agrawal et al. 2025b</a>, <em>Pillar-0: A New Frontier for Radiology Foundation Models</em></span></span></td>
 <td style="text-align: left;">preprint, authors of the faster
 encoder</td>
 <td style="text-align: left;">input of 384³ voxels, patches of 6
@@ -2620,7 +2619,7 @@ voxels</td>
 <tr class="odd">
 <td style="text-align: left;">Outline of the organs in 34 s</td>
 <td
-style="text-align: left;"><label id="note-52" for="sn-104" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2208.05868" target="_blank" rel="noopener" data-title="TotalSegmentator: robust segmentation of 104 anatomical structures in CT images" data-authors="Jakob Wasserthal, Hanns-Christian Breit, Manfred T. Meyer, and 9 others">Wasserthal et al. 2022</a>, <em>TotalSegmentator: robust segmentation of 104 anatomical structures in CT images</em></span></span></td>
+style="text-align: left;"><label id="note-51" for="sn-104" class="margin-toggle sidenote-number" data-n="17"></label><input type="checkbox" id="sn-104" class="margin-toggle"/><span class="sidenote cite-note" data-n="17"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2208.05868" target="_blank" rel="noopener" data-title="TotalSegmentator: robust segmentation of 104 anatomical structures in CT images" data-authors="Jakob Wasserthal, Hanns-Christian Breit, Manfred T. Meyer, and 9 others">Wasserthal et al. 2022</a>, <em>TotalSegmentator: robust segmentation of 104 anatomical structures in CT images</em></span></span></td>
 <td style="text-align: left;">journal article, the developers’ own
 computer</td>
 <td style="text-align: left;">one examination of the abdomen, fast
@@ -2630,12 +2629,12 @@ version. Chest and abdomen: 53 s</td>
 <td style="text-align: left;">One question 0.610, separate questions
 0.614</td>
 <td
-style="text-align: left;"><label id="note-53" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>, <em>NV-Reason-CT: 3D Visual Language Model for CT Analysis</em></span></span></td>
+style="text-align: left;"><label id="note-52" for="sn-105" class="margin-toggle sidenote-number" data-n="21"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote cite-note" data-n="21"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.27511" target="_blank" rel="noopener" data-title="NV-Reason-CT: 3D Visual Language Model for CT Analysis" data-authors="Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others">Myronenko et al. 2026</a>, <em>NV-Reason-CT: 3D Visual Language Model for CT Analysis</em></span></span></td>
 <td style="text-align: left;">preprint, authors of the model</td>
 <td style="text-align: left;">3,002 scans, CT-RATE validation set, macro
 F1 against <span class="claim" src="2609.27511v2#S4.SS1.p2">labels
 derived from the
-reports</span><label id="note-54" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Myronenko et al. 2026, Section 4.1 Datasets</a></span></span></td>
+reports</span><label id="note-53" for="sn-106" class="margin-toggle sidenote-number" data-n="21c"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence" data-n="21c"> <span class="src"><a href="https://arxiv.org/html/2609.27511v2#S4.SS1.p2" target="_blank" rel="noopener" title="paragraph S4.SS1.p2">Myronenko et al. 2026, Section 4.1 Datasets</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">11 times as many reports in a batch of
@@ -2649,7 +2648,7 @@ included</td>
 <tr class="even">
 <td style="text-align: left;">1,564 reports in 71 s</td>
 <td
-style="text-align: left;"><label id="note-55" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.31788" target="_blank" rel="noopener" data-title="SelfCue: Making a 3D CT Report Generator Say What It Already Knows" data-authors="Renjie Liang, Yang Yang, Jinqian Pan, and 3 others">Liang et al. 2026d</a>, <em>SelfCue: Making a 3D CT Report Generator Say What It Already Knows</em></span></span></td>
+style="text-align: left;"><label id="note-54" for="sn-107" class="margin-toggle sidenote-number" data-n="27"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote cite-note" data-n="27"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2609.31788" target="_blank" rel="noopener" data-title="SelfCue: Making a 3D CT Report Generator Say What It Already Knows" data-authors="Renjie Liang, Yang Yang, Jinqian Pan, and 3 others">Liang et al. 2026d</a>, <em>SelfCue: Making a 3D CT Report Generator Say What It Already Knows</em></span></span></td>
 <td style="text-align: left;">preprint, authors of the method, one
 time</td>
 <td style="text-align: left;">one B200, 216 visual tokens, language
@@ -2668,28 +2667,28 @@ one case on your own system.</p>
 <ul>
 <li>Pope et al. (2022): <em>Efficiently Scaling Transformer
 Inference</em>, the clearest derivation of the two limits and of
-batches<label id="note-56" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>, <em>Efficiently Scaling Transformer Inference</em></span></span>.</li>
+batches<label id="note-55" for="sn-108" class="margin-toggle sidenote-number" data-n="3"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote cite-note" data-n="3"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2211.05102" target="_blank" rel="noopener" data-title="Efficiently Scaling Transformer Inference" data-authors="Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others">Pope et al. 2022</a>, <em>Efficiently Scaling Transformer Inference</em></span></span>.</li>
 <li>Liang et al. (2026): ORCA. Table 8 contains the measurement of this
-lecture<sup class="sn-ref"><a href="#note-45" title="Same paper as note 45">45</a></sup>.</li>
+lecture<sup class="sn-ref"><a href="#note-44" title="Liang et al. 2026c">2</a></sup>.</li>
 <li>Kwon et al. (2023): vLLM, on the management of the cache in
-memory<label id="note-57" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener" data-title="Efficient Memory Management for Large Language Model Serving with PagedAttention" data-authors="Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, and 6 others">Kwon et al. 2023</a>, <em>Efficient Memory Management for Large Language Model Serving with PagedAttention</em></span></span>.</li>
+memory<label id="note-56" for="sn-110" class="margin-toggle sidenote-number" data-n="28"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote cite-note" data-n="28"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener" data-title="Efficient Memory Management for Large Language Model Serving with PagedAttention" data-authors="Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, and 6 others">Kwon et al. 2023</a>, <em>Efficient Memory Management for Large Language Model Serving with PagedAttention</em></span></span>.</li>
 <li>Zheng et al. (2023): SGLang, on the reuse of a common
-beginning<label id="note-58" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023a</a>, <em>SGLang: Efficient Execution of Structured Language Model Programs</em></span></span>.</li>
+beginning<label id="note-57" for="sn-111" class="margin-toggle sidenote-number" data-n="20"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote cite-note" data-n="20"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2312.07104" target="_blank" rel="noopener" data-title="SGLang: Efficient Execution of Structured Language Model Programs" data-authors="Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others">Zheng et al. 2023a</a>, <em>SGLang: Efficient Execution of Structured Language Model Programs</em></span></span>.</li>
 <li>Zhong et al. (2024): DistServe, on separate GPUs for the two
-phases<label id="note-59" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener" data-title="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving" data-authors="Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others">Zhong et al. 2024</a>, <em>DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving</em></span></span>.</li>
+phases<label id="note-58" for="sn-112" class="margin-toggle sidenote-number" data-n="4"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote cite-note" data-n="4"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener" data-title="DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving" data-authors="Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others">Zhong et al. 2024</a>, <em>DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving</em></span></span>.</li>
 <li>Ainslie et al. (2023): grouped-query
-attention<sup class="sn-ref"><a href="#note-6" title="Same paper as note 6">6</a></sup>,
+attention<sup class="sn-ref"><a href="#note-5" title="Ainslie et al. 2023">5</a></sup>,
 and the report on Gemma 3 for local
-layers<sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>.</li>
+layers<sup class="sn-ref"><a href="#note-23" title="Team et al. 2025">14</a></sup>.</li>
 <li>Dao et al. (2022): FlashAttention, on moving less
-data<label id="note-60" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener" data-title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness" data-authors="Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others">Dao et al. 2022</a>, <em>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</em></span></span>.</li>
+data<label id="note-59" for="sn-115" class="margin-toggle sidenote-number" data-n="18"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote cite-note" data-n="18"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2205.14135" target="_blank" rel="noopener" data-title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness" data-authors="Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others">Dao et al. 2022</a>, <em>FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness</em></span></span>.</li>
 <li>Fang et al. (2026): Photon, with memory, speed, and answers after
 pruning on
-CT<sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></sup>.</li>
+CT<sup class="sn-ref"><a href="#note-45" title="Fang et al. 2026">10</a></sup>.</li>
 </ul>
 
 <nav class="lecnav"><span class="prev"><a class="lec" href="../p2-3-region-tokens/index.html">← Lecture 2.3: Region tokens and tests of image dependence</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../p3-1-backbones/index.html">Lecture 3.1: Language models for CT reports →</a></span></nav>
-<section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Agrawal et al. 2025b.</b> Pillar-0: A New Frontier for Radiology Foundation Models. Kumar Krishna Agrawal, Longchao Liu, Long Lian, and 11 others. <a href="https://arxiv.org/abs/2511.17803" rel="noopener">arXiv:2511.17803</a></li><li><b>Ainslie et al. 2023.</b> GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. Joshua Ainslie, James Lee-Thorp, Michiel de Jong, and 3 others. <a href="https://arxiv.org/abs/2305.13245" rel="noopener">arXiv:2305.13245</a></li><li><b>Dao et al. 2022.</b> FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others. <a href="https://arxiv.org/abs/2205.14135" rel="noopener">arXiv:2205.14135</a></li><li><b>Fang et al. 2026.</b> Photon: Speedup Volume Understanding with Efficient Multimodal Large Language Models. Chengyu Fang, Heng Guo, Zheng Jiang, and 3 others. <a href="https://arxiv.org/abs/2603.25155" rel="noopener">arXiv:2603.25155</a></li><li><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li><b>Jiang et al. 2023b.</b> Mistral 7B. Albert Q. Jiang, Alexandre Sablayrolles, Arthur Mensch, and 15 others. <a href="https://arxiv.org/abs/2310.06825" rel="noopener">arXiv:2310.06825</a></li><li><b>Kwon et al. 2023.</b> Efficient Memory Management for Large Language Model Serving with PagedAttention. Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, and 6 others. <a href="https://arxiv.org/abs/2309.06180" rel="noopener">arXiv:2309.06180</a></li><li><b>Liang et al. 2026c.</b> ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression. Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others. <a href="https://arxiv.org/abs/2608.00345" rel="noopener">arXiv:2608.00345</a></li><li><b>Liang et al. 2026d.</b> SelfCue: Making a 3D CT Report Generator Say What It Already Knows. Renjie Liang, Yang Yang, Jinqian Pan, and 3 others. <a href="https://arxiv.org/abs/2609.31788" rel="noopener">arXiv:2609.31788</a></li><li><b>Liu et al. 2024a.</b> KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache. Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others. <a href="https://arxiv.org/abs/2402.02750" rel="noopener">arXiv:2402.02750</a></li><li><b>Liu et al. 2026c.</b> MedPruner: Training-Free Hierarchical Token Pruning for Efficient 3D Medical Image Understanding in Vision-Language Models. Shengyuan Liu, Zanting Ye, Yunrui Lin, and 6 others. <a href="https://arxiv.org/abs/2603.11625" rel="noopener">arXiv:2603.11625</a></li><li><b>Myronenko et al. 2026.</b> NV-Reason-CT: 3D Visual Language Model for CT Analysis. Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others. <a href="https://arxiv.org/abs/2609.27511" rel="noopener">arXiv:2609.27511</a></li><li><b>Orlando et al. 2026.</b> MedScribe: Clinically Grounded CT Reporting through Agentic Workflows. Giuseppe A. Orlando, Paolo Papotti, Maria A. Zuluaga, and 2 others. <a href="https://arxiv.org/abs/2605.01779" rel="noopener">arXiv:2605.01779</a></li><li><b>Pope et al. 2022.</b> Efficiently Scaling Transformer Inference. Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others. <a href="https://arxiv.org/abs/2211.05102" rel="noopener">arXiv:2211.05102</a></li><li><b>Sellergren et al. 2026.</b> MedGemma 1.5 Technical Report. Andrew Sellergren, Chufan Gao, Fereshteh Mahvar, and 39 others. <a href="https://arxiv.org/abs/2604.05081" rel="noopener">arXiv:2604.05081</a></li><li><b>Team et al. 2025.</b> Gemma 3 Technical Report. Gemma Team, Aishwarya Kamath, Johan Ferret, and 213 others. <a href="https://arxiv.org/abs/2503.19786" rel="noopener">arXiv:2503.19786</a></li><li><b>Wald et al. 2025b.</b> Comprehensive language-image pre-training for 3D medical image understanding. Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others. <a href="https://arxiv.org/abs/2510.15042" rel="noopener">arXiv:2510.15042</a></li><li><b>Wasserthal et al. 2022.</b> TotalSegmentator: robust segmentation of 104 anatomical structures in CT images. Jakob Wasserthal, Hanns-Christian Breit, Manfred T. Meyer, and 9 others. <a href="https://arxiv.org/abs/2208.05868" rel="noopener">arXiv:2208.05868</a></li><li><b>Yang et al. 2024.</b> Gated Delta Networks: Improving Mamba2 with Delta Rule. Songlin Yang, Jan Kautz, Ali Hatamizadeh. <a href="https://arxiv.org/abs/2412.06464" rel="noopener">arXiv:2412.06464</a></li><li><b>Zheng et al. 2023a.</b> SGLang: Efficient Execution of Structured Language Model Programs. Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others. <a href="https://arxiv.org/abs/2312.07104" rel="noopener">arXiv:2312.07104</a></li><li><b>Zhong et al. 2024.</b> DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving. Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others. <a href="https://arxiv.org/abs/2401.09670" rel="noopener">arXiv:2401.09670</a></li><li><b>Zhu et al. 2026a.</b> MedARC: Training-Free Adaptive Redundancy Compression of Visual Tokens for 3D Medical Vision-Language Models. Yitao Zhu, Mengjun Liu, Yingji Fu, and 2 others. <a href="https://arxiv.org/abs/2607.26554" rel="noopener">arXiv:2607.26554</a></li><li><b>Zhuang et al. 2026.</b> A generalizable vision-language CT foundation model for real-world clinical utility. Jiaxin Zhuang, Tao Li, Linshan Wu, and 38 others. <a href="https://arxiv.org/abs/2612.02207" rel="noopener">arXiv:2612.02207</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Automatic Prefix Caching¶.</b> <a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html" rel="noopener">docs.vllm.ai</a></li><li><b>NVIDIA H100 GPU.</b> <a href="https://www.nvidia.com/en-us/data-center/h100/" rel="noopener">nvidia.com</a></li><li><b>NVIDIA L4 Tensor Core GPU.</b> <a href="https://www.nvidia.com/en-us/data-center/l4/" rel="noopener">nvidia.com</a></li><li><b>NVIDIA L40S GPU.</b> <a href="https://www.nvidia.com/en-us/data-center/l40s/" rel="noopener">nvidia.com</a></li><li><b>Qwen/Qwen3.5-4B.</b> <a href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" rel="noopener">huggingface.co</a></li></ol></section></article></main>
+<section id="references" class="core"><h2>References</h2><ol class="reflist"><li id="ref-1" value="1"><b>Wald et al. 2025b.</b> Comprehensive language-image pre-training for 3D medical image understanding. Tassilo Wald, Ibrahim Ethem Hamamci, Yuan Gao, and 13 others. <a href="https://arxiv.org/abs/2510.15042" rel="noopener">arXiv:2510.15042</a></li><li id="ref-2" value="2"><b>Liang et al. 2026c.</b> ORCA: ORgan-Centroid Aggregation for Training-Free 3D CT Visual Token Compression. Renjie Liang, Zijian Xu, Jinqian Pan, and 6 others. <a href="https://arxiv.org/abs/2608.00345" rel="noopener">arXiv:2608.00345</a></li><li id="ref-3" value="3"><b>Pope et al. 2022.</b> Efficiently Scaling Transformer Inference. Reiner Pope, Sholto Douglas, Aakanksha Chowdhery, and 7 others. <a href="https://arxiv.org/abs/2211.05102" rel="noopener">arXiv:2211.05102</a></li><li id="ref-4" value="4"><b>Zhong et al. 2024.</b> DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving. Yinmin Zhong, Shengyu Liu, Junda Chen, and 5 others. <a href="https://arxiv.org/abs/2401.09670" rel="noopener">arXiv:2401.09670</a></li><li id="ref-5" value="5"><b>Ainslie et al. 2023.</b> GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. Joshua Ainslie, James Lee-Thorp, Michiel de Jong, and 3 others. <a href="https://arxiv.org/abs/2305.13245" rel="noopener">arXiv:2305.13245</a></li><li id="ref-8" value="8"><b>Grattafiori et al. 2024.</b> The Llama 3 Herd of Models. Aaron Grattafiori, Abhimanyu Dubey, Abhinav Jauhri, and 558 others. <a href="https://arxiv.org/abs/2407.21783" rel="noopener">arXiv:2407.21783</a></li><li id="ref-9" value="9"><b>Jiang et al. 2023b.</b> Mistral 7B. Albert Q. Jiang, Alexandre Sablayrolles, Arthur Mensch, and 15 others. <a href="https://arxiv.org/abs/2310.06825" rel="noopener">arXiv:2310.06825</a></li><li id="ref-10" value="10"><b>Fang et al. 2026.</b> Photon: Speedup Volume Understanding with Efficient Multimodal Large Language Models. Chengyu Fang, Heng Guo, Zheng Jiang, and 3 others. <a href="https://arxiv.org/abs/2603.25155" rel="noopener">arXiv:2603.25155</a></li><li id="ref-11" value="11"><b>Zhu et al. 2026a.</b> MedARC: Training-Free Adaptive Redundancy Compression of Visual Tokens for 3D Medical Vision-Language Models. Yitao Zhu, Mengjun Liu, Yingji Fu, and 2 others. <a href="https://arxiv.org/abs/2607.26554" rel="noopener">arXiv:2607.26554</a></li><li id="ref-12" value="12"><b>Liu et al. 2026c.</b> MedPruner: Training-Free Hierarchical Token Pruning for Efficient 3D Medical Image Understanding in Vision-Language Models. Shengyuan Liu, Zanting Ye, Yunrui Lin, and 6 others. <a href="https://arxiv.org/abs/2603.11625" rel="noopener">arXiv:2603.11625</a></li><li id="ref-13" value="13"><b>Orlando et al. 2026.</b> MedScribe: Clinically Grounded CT Reporting through Agentic Workflows. Giuseppe A. Orlando, Paolo Papotti, Maria A. Zuluaga, and 2 others. <a href="https://arxiv.org/abs/2605.01779" rel="noopener">arXiv:2605.01779</a></li><li id="ref-14" value="14"><b>Team et al. 2025.</b> Gemma 3 Technical Report. Gemma Team, Aishwarya Kamath, Johan Ferret, and 213 others. <a href="https://arxiv.org/abs/2503.19786" rel="noopener">arXiv:2503.19786</a></li><li id="ref-15" value="15"><b>Zhuang et al. 2026.</b> A generalizable vision-language CT foundation model for real-world clinical utility. Jiaxin Zhuang, Tao Li, Linshan Wu, and 38 others. <a href="https://arxiv.org/abs/2612.02207" rel="noopener">arXiv:2612.02207</a></li><li id="ref-16" value="16"><b>Agrawal et al. 2025b.</b> Pillar-0: A New Frontier for Radiology Foundation Models. Kumar Krishna Agrawal, Longchao Liu, Long Lian, and 11 others. <a href="https://arxiv.org/abs/2511.17803" rel="noopener">arXiv:2511.17803</a></li><li id="ref-17" value="17"><b>Wasserthal et al. 2022.</b> TotalSegmentator: robust segmentation of 104 anatomical structures in CT images. Jakob Wasserthal, Hanns-Christian Breit, Manfred T. Meyer, and 9 others. <a href="https://arxiv.org/abs/2208.05868" rel="noopener">arXiv:2208.05868</a></li><li id="ref-18" value="18"><b>Dao et al. 2022.</b> FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness. Tri Dao, Daniel Y. Fu, Stefano Ermon, and 2 others. <a href="https://arxiv.org/abs/2205.14135" rel="noopener">arXiv:2205.14135</a></li><li id="ref-19" value="19"><b>Sellergren et al. 2026.</b> MedGemma 1.5 Technical Report. Andrew Sellergren, Chufan Gao, Fereshteh Mahvar, and 39 others. <a href="https://arxiv.org/abs/2604.05081" rel="noopener">arXiv:2604.05081</a></li><li id="ref-20" value="20"><b>Zheng et al. 2023a.</b> SGLang: Efficient Execution of Structured Language Model Programs. Lianmin Zheng, Liangsheng Yin, Zhiqiang Xie, and 9 others. <a href="https://arxiv.org/abs/2312.07104" rel="noopener">arXiv:2312.07104</a></li><li id="ref-21" value="21"><b>Myronenko et al. 2026.</b> NV-Reason-CT: 3D Visual Language Model for CT Analysis. Andriy Myronenko, Dong Yang, Yucheng Tang, and 15 others. <a href="https://arxiv.org/abs/2609.27511" rel="noopener">arXiv:2609.27511</a></li><li id="ref-23" value="23"><b>Yang et al. 2024.</b> Gated Delta Networks: Improving Mamba2 with Delta Rule. Songlin Yang, Jan Kautz, Ali Hatamizadeh. <a href="https://arxiv.org/abs/2412.06464" rel="noopener">arXiv:2412.06464</a></li><li id="ref-25" value="25"><b>Liu et al. 2024a.</b> KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache. Zirui Liu, Jiayi Yuan, Hongye Jin, and 5 others. <a href="https://arxiv.org/abs/2402.02750" rel="noopener">arXiv:2402.02750</a></li><li id="ref-27" value="27"><b>Liang et al. 2026d.</b> SelfCue: Making a 3D CT Report Generator Say What It Already Knows. Renjie Liang, Yang Yang, Jinqian Pan, and 3 others. <a href="https://arxiv.org/abs/2609.31788" rel="noopener">arXiv:2609.31788</a></li><li id="ref-28" value="28"><b>Kwon et al. 2023.</b> Efficient Memory Management for Large Language Model Serving with PagedAttention. Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, and 6 others. <a href="https://arxiv.org/abs/2309.06180" rel="noopener">arXiv:2309.06180</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li id="ref-6" value="6"><b>NVIDIA L4 Tensor Core GPU.</b> <a href="https://www.nvidia.com/en-us/data-center/l4/" rel="noopener">nvidia.com</a></li><li id="ref-7" value="7"><b>NVIDIA H100 GPU.</b> <a href="https://www.nvidia.com/en-us/data-center/h100/" rel="noopener">nvidia.com</a></li><li id="ref-22" value="22"><b>Automatic Prefix Caching¶.</b> <a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html" rel="noopener">docs.vllm.ai</a></li><li id="ref-24" value="24"><b>Qwen/Qwen3.5-4B.</b> <a href="https://huggingface.co/Qwen/Qwen3.5-4B/raw/main/README.md" rel="noopener">huggingface.co</a></li><li id="ref-26" value="26"><b>NVIDIA L40S GPU.</b> <a href="https://www.nvidia.com/en-us/data-center/l40s/" rel="noopener">nvidia.com</a></li></ol></section></article></main>
 <nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models" data-cur="1"><div data-g="Phase 1 · The scan and the image encoder"><a class="lec" href="../p1-preprocessing/index.html">Preprocessing of chest CT</a><a class="lec" href="../p1-2-pretraining/index.html">Pretraining of 3D CT encoders</a><a class="lec" href="../p1-3-benchmarks/index.html">Evaluation of CT encoders</a></div><div data-g="Phase 2 · From the encoder to the language model"><a class="lec" href="../p2-1-projectors/index.html">Projectors and token compression</a><a class="lec" href="../p2-2-position/index.html">Position of visual tokens</a><a class="lec" href="../p2-3-region-tokens/index.html">Region tokens and tests of image dependence</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../p3-1-backbones/index.html">Language models for CT reports</a><a class="lec" href="../p3-2-adaptation/index.html">Fine-tuning of the language model</a><a class="lec" href="../p3-3-failure-modes/index.html">Errors in generated CT reports</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../p4-1-curricula/index.html">Training stages and data mixtures</a><a class="lec" href="../p4-2-rl/index.html">Training with rewards and preferences</a><a class="lec" href="../p4-3-agents/index.html">Tools, retrieval, and agents</a><a class="lec" href="../p4-4-evaluation/index.html">Evaluation of generated reports</a><a class="lec" href="../p4-5-production/index.html">Training on several GPUs</a></div><div data-g="Phase 5 · A complete report generator"><a class="lec" href="../p5-1-capstone-data-encoders/index.html">Design of a CT report generator</a><a class="lec" href="../p5-3-capstone-training-serving/index.html">Tests before release and clinical use</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Linear attention and its update rules</a><a class="lec" href="../../../linear-attention/posts/la-vision/index.html">Linear attention on images and volumes</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and three shear regimes</a></div><div data-g="Methods"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html">Learning on vessel geometries</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Using a known law to infer what cannot be measured</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Material laws for clots and vessel walls</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Cheap models, and how far to trust them</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled models</a></div><div data-g="Applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">The risk of a patient</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">The design and choice of a device</a><a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html">The dose of a drug</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility, rules, and open problems</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering"><div data-g="Part 0: Overview"><a class="lec" href="../../../frontier-systems/posts/f0-1-model-lifecycle/index.html">Lifecycle and scale</a><a class="lec" href="../../../frontier-systems/posts/f0-2-reference-architecture/index.html">Reference architecture</a></div><div data-g="Part 1: Foundations"><a class="lec" href="../../../frontier-systems/posts/f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../../../frontier-systems/posts/f1-2-machine-model/index.html">Accelerators and networks</a><a class="lec" href="../../../frontier-systems/posts/f1-3-software-stack/index.html">Software stack</a><a class="lec" href="../../../frontier-systems/posts/f1-4-delivered-performance/index.html">Delivered performance</a><a class="lec" href="../../../frontier-systems/posts/f1-5-testing-debugging/index.html">Testing and debugging</a><a class="lec" href="../../../frontier-systems/posts/f1-6-new-hardware/index.html">Moving to new hardware</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../../../frontier-systems/posts/f2-crawl-to-documents/index.html">From web crawl to documents</a><a class="lec" href="../../../frontier-systems/posts/f2-2-matching-text/index.html">Deduplication and decontamination</a><a class="lec" href="../../../frontier-systems/posts/f2-3-token-budget/index.html">Data mixtures and the token budget</a><a class="lec" href="../../../frontier-systems/posts/f2-4-documents-to-batches/index.html">Tokenisation</a><a class="lec" href="../../../frontier-systems/posts/f2-5-batches/index.html">Documents to batches</a></div><div data-g="Part 3: Architectures, numerics, and kernels"><a class="lec" href="../../../frontier-systems/posts/f3-0-scaling-laws/index.html">Scaling laws</a><a class="lec" href="../../../frontier-systems/posts/f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../../../frontier-systems/posts/f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../../../frontier-systems/posts/f3-3-experts-and-optimizers/index.html">Mixture of experts</a><a class="lec" href="../../../frontier-systems/posts/f3-4-low-precision-kernels/index.html">Low-precision training</a><a class="lec" href="../../../frontier-systems/posts/f3-5-multimodal/index.html">Multimodal models</a><a class="lec" href="../../../frontier-systems/posts/f3-6-training-step/index.html">Optimisers and the training step</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../../../frontier-systems/posts/f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-2-tensor-sequence-context/index.html">Tensor, sequence, and context parallelism</a><a class="lec" href="../../../frontier-systems/posts/f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../../../frontier-systems/posts/f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and communication</a><a class="lec" href="../../../frontier-systems/posts/f4-5-composing-parallelism/index.html">Combining forms of parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../../../frontier-systems/posts/f5-failure-at-scale/index.html">Failures at scale</a><a class="lec" href="../../../frontier-systems/posts/f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../../../frontier-systems/posts/f5-3-detection-recovery/index.html">Failure detection and recovery</a><a class="lec" href="../../../frontier-systems/posts/f5-4-silent-data-corruption/index.html">Silent data corruption</a><a class="lec" href="../../../frontier-systems/posts/f5-5-training-platform/index.html">The training platform</a><a class="lec" href="../../../frontier-systems/posts/f5-6-planning-a-run/index.html">Planning a run</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../../../frontier-systems/posts/f6-0-sft-data/index.html">Fine-tuning: data and loss</a><a class="lec" href="../../../frontier-systems/posts/f6-midtraining-context/index.html">Mid-training and long context</a><a class="lec" href="../../../frontier-systems/posts/f6-2-preference-optimization/index.html">Preference optimisation</a><a class="lec" href="../../../frontier-systems/posts/f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../../../frontier-systems/posts/f6-4-agentic-rl/index.html">RL for agents</a><a class="lec" href="../../../frontier-systems/posts/f6-5-distributed-rl/index.html">Distributed reinforcement learning</a><a class="lec" href="../../../frontier-systems/posts/f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../../../frontier-systems/posts/f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../../../frontier-systems/posts/f7-2-kv-cache/index.html">The key-value cache</a><a class="lec" href="../../../frontier-systems/posts/f7-3-disaggregated-serving/index.html">Disaggregated serving</a><a class="lec" href="../../../frontier-systems/posts/f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../../../frontier-systems/posts/f7-5-inference-quantization/index.html">Quantisation for inference</a><a class="lec" href="../../../frontier-systems/posts/f7-6-fleet-operations/index.html">Operating a serving fleet</a><a class="lec" href="../../../frontier-systems/posts/f7-7-distillation/index.html">Distillation and small models</a><a class="lec" href="../../../frontier-systems/posts/f7-8-compute-at-inference/index.html">Compute at inference</a></div><div data-g="Part 8: Evaluation, observability, cost, and governance"><a class="lec" href="../../../frontier-systems/posts/f8-score-statistics/index.html">Statistics of evaluation scores</a><a class="lec" href="../../../frontier-systems/posts/f8-2-judges-and-leaderboards/index.html">Leaderboards and LLM judges</a><a class="lec" href="../../../frontier-systems/posts/f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../../../frontier-systems/posts/f8-4-production-monitoring/index.html">Monitoring in production</a><a class="lec" href="../../../frontier-systems/posts/f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../../../frontier-systems/posts/f8-6-deployment-accounting/index.html">Cost and energy of a deployment</a><a class="lec" href="../../../frontier-systems/posts/f8-7-interpretability-tooling/index.html">Interpretability tools</a></div><div data-g="Part 9: Infrastructure, governance, and teams"><a class="lec" href="../../../frontier-systems/posts/f9-1-research-infrastructure/index.html">Research infrastructure</a><a class="lec" href="../../../frontier-systems/posts/f9-2-codebase-architecture/index.html">Codebase architecture</a><a class="lec" href="../../../frontier-systems/posts/f9-3-evaluation-infrastructure/index.html">Evaluation infrastructure</a><a class="lec" href="../../../frontier-systems/posts/f9-4-shipping-a-model/index.html">Releasing a model</a><a class="lec" href="../../../frontier-systems/posts/f9-5-incidents/index.html">Incidents and postmortems</a><a class="lec" href="../../../frontier-systems/posts/f9-6-securing-weights/index.html">Security of weights</a><a class="lec" href="../../../frontier-systems/posts/f9-7-data-governance/index.html">Data governance</a><a class="lec" href="../../../frontier-systems/posts/f9-8-teams/index.html">Organisation of teams</a><a class="lec" href="../../../frontier-systems/posts/f9-9-research-agents/index.html">Research agents</a></div><div data-g="Part 10: Capstone"><a class="lec" href="../../../frontier-systems/posts/f10-1-capstone/index.html">Capstone: one model run</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Orientation"><a class="lec" href="../../../pinn-cardio/posts/hc1-clinical-questions/index.html">Clinical questions and the roles of learned models</a></div><div data-g="The heart"><a class="lec" href="../../../pinn-cardio/posts/hc2-activation-arrhythmia/index.html">Electrical activation and arrhythmia</a><a class="lec" href="../../../pinn-cardio/posts/hc3-muscle-valves-pump/index.html">Heart muscle, valves, and the pumping heart</a></div><div data-g="The arteries"><a class="lec" href="../../../pinn-cardio/posts/hc4-coronary/index.html">Coronary arteries: pressure ratio and wall shear</a><a class="lec" href="../../../pinn-cardio/posts/hc5-aorta-arterial-tree/index.html">The aorta and the arterial tree</a><a class="lec" href="../../../pinn-cardio/posts/hc6-neck-brain-arteries/index.html">Neck and brain arteries</a></div><div data-g="Other circulations"><a class="lec" href="../../../pinn-cardio/posts/hc7-lung-congenital-venous/index.html">Lung, congenital, and venous circulations</a></div><div data-g="Measurement and the patient"><a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html">Cardiovascular imaging</a><a class="lec" href="../../../pinn-cardio/posts/hc9-wearables-twins/index.html">Wearables, patient parameters, and digital twins</a></div><div data-g="Evidence and outlook"><a class="lec" href="../../../pinn-cardio/posts/hc10-evidence-outlook/index.html">Clinical evidence, regulation, and outlook</a></div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics"><a class="lec" href="../../../background/posts/m1-analysis/index.html">M1 Analysis for residual-based learning</a><a class="lec" href="../../../background/posts/m2-numerics/index.html">M2 Numerical analysis for learned solvers</a><a class="lec" href="../../../background/posts/m3-signals-operators-geometry/index.html">M3 Signals, operators, geometry and imaging</a></div><div data-g="Probability and evaluation"><a class="lec" href="../../../background/posts/m4-probability-uq/index.html">M4 Probability, inference and uncertainty</a><a class="lec" href="../../../background/posts/m8-evaluation-statistics/index.html">M8 Evaluation, error budgets and clinical statistics</a></div><div data-g="Continuum physics of blood and tissue"><a class="lec" href="../../../background/posts/m5-blood-flow-transport/index.html">M5 Flow and transport of blood</a><a class="lec" href="../../../background/posts/m6-solid-mechanics/index.html">M6 Solid mechanics and constitutive models</a><a class="lec" href="../../../background/posts/m7-coagulation/index.html">M7 Coagulation and thrombosis</a></div></div><div data-s="2D-to-3D angiographic reconstruction"><div data-g="Foundations"><a class="lec" href="../../../angio-recon/posts/ar1-acquisition-physics/index.html">Projection geometry and missing information</a><a class="lec" href="../../../angio-recon/posts/ar2-classical-registration/index.html">Reconstruction from two and from few views</a><a class="lec" href="../../../angio-recon/posts/ar7-benchmarks-evaluation/index.html">Measuring a reconstructed vessel tree</a></div><div data-g="Learned reconstruction"><a class="lec" href="../../../angio-recon/posts/ar3-supervised-unrolled/index.html">Reconstruction with trained networks</a><a class="lec" href="../../../angio-recon/posts/ar4-neural-fields/index.html">Neural fields for X-ray images</a><a class="lec" href="../../../angio-recon/posts/ar5-gaussian-splatting/index.html">Gaussian splatting for X-ray images</a><a class="lec" href="../../../angio-recon/posts/ar6-generative-kinetics/index.html">Learned priors for reconstruction</a></div><div data-g="From images to patients"><a class="lec" href="../../../angio-recon/posts/ar9-ct-alignment/index.html">Alignment of a CT volume with X-ray images</a><a class="lec" href="../../../angio-recon/posts/ar8-clinical-translation/index.html">From the lumen to FFR and clinical trials</a></div></div></nav><nav id="cmp-notation" hidden><div data-k="mu" data-m="linear X-ray attenuation coefficient of a material (per cm)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></div><div data-k="HU" data-m="Hounsfield unit: 1000 (mu - mu_water) / (mu_water - mu_air)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">H</mi><mi mathvariant="normal">U</mi></mrow><annotation encoding="application/x-tex">\mathrm{HU}</annotation></semantics></math></div><div data-k="s_stored" data-m="stored pixel value in a DICOM file (integer)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="m_slope" data-m="RescaleSlope"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math></div><div data-k="b_icpt" data-m="RescaleIntercept"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></div><div data-k="WL" data-m="window level (centre), in HU"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">W</mi><mi mathvariant="normal">L</mi></mrow><annotation encoding="application/x-tex">\mathrm{WL}</annotation></semantics></math></div><div data-k="WW" data-m="window width, in HU"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">W</mi><mi mathvariant="normal">W</mi></mrow><annotation encoding="application/x-tex">\mathrm{WW}</annotation></semantics></math></div><div data-k="shape" data-m="input volume shape in voxels: depth (z, slices), height (y), width (x)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>×</mo><mi>H</mi><mo>×</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">D \times H \times W</annotation></semantics></math></div><div data-k="spacing" data-m="voxel spacing in mm; s_z is the slice spacing"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>z</mi></msub><mo>,</mo><msub><mi>s</mi><mi>y</mi></msub><mo>,</mo><msub><mi>s</mi><mi>x</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(s_z, s_y, s_x)</annotation></semantics></math></div><div data-k="patch" data-m="patch size in voxels"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>d</mi></msub><mo>×</mo><msub><mi>p</mi><mi>h</mi></msub><mo>×</mo><msub><mi>p</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">p_d \times p_h \times p_w</annotation></semantics></math></div><div data-k="N_v" data-m="number of visual tokens before any projector: (D/p_d)(H/p_h)(W/p_w)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>v</mi></msub><annotation encoding="application/x-tex">N_v</annotation></semantics></math></div><div data-k="A" data-m="4x4 affine from voxel index (i, j, k, 1) to patient coordinates in mm"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐀</mi><annotation encoding="application/x-tex">\mathbf{A}</annotation></semantics></math></div><div data-k="d_nod" data-m="nodule diameter in mm"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math></div><div data-k="T" data-m="slice thickness in mm"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></div><div data-k="c_best" data-m="share of the contrast of a nodule kept in the brightest slice, best position of the slices"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mtext mathvariant="normal">best</mtext></msub><annotation encoding="application/x-tex">c_{\text{best}}</annotation></semantics></math></div><div data-k="c_worst" data-m="the same share, worst position of the slices"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mtext mathvariant="normal">worst</mtext></msub><annotation encoding="application/x-tex">c_{\text{worst}}</annotation></semantics></math></div><div data-k="r" data-m="compression factor: visual tokens before the projector over tokens after it"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math></div><div data-k="r_LoRA" data-m="rank of a low-rank update"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">R</mi><mi mathvariant="normal">A</mi></mrow></msub><annotation encoding="application/x-tex">r_{\mathrm{LoRA}}</annotation></semantics></math></div><div data-k="d_model" data-m="width of the language model"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow></msub><annotation encoding="application/x-tex">d_{\mathrm{model}}</annotation></semantics></math></div><div data-k="tau" data-m="temperature of a contrastive loss; in Lecture 3.3 a limit of probability"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></div><div data-k="tau_K" data-m="Kendall&#x27;s rank correlation"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>K</mi></msub><annotation encoding="application/x-tex">\tau_K</annotation></semantics></math></div><div data-k="pi" data-m="prevalence of a finding; the policy is pi_theta"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math></div><div data-k="M_tok" data-m="number of visual tokens after the projector (2.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math></div><div data-k="L_q" data-m="number of learned queries (2.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></div><div data-k="margin" data-m="margin of a query: score of the wanted tokens minus that of the others (2.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math></div><div data-k="rho" data-m="correlation (2.1, 4.3); ratio of probabilities in the training with rewards (4.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math></div><div data-k="S_seq" data-m="number of tokens in the sequence (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></div><div data-k="n_KV" data-m="number of heads for keys and values (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">V</mi></mrow></msub><annotation encoding="application/x-tex">n_{\mathrm{KV}}</annotation></semantics></math></div><div data-k="d_h" data-m="numbers for each head (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>h</mi></msub><annotation encoding="application/x-tex">d_h</annotation></semantics></math></div><div data-k="b_byte" data-m="bytes for each number (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math></div><div data-k="alpha_LoRA" data-m="strength of LoRA (3.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></div><div data-k="threshold" data-m="threshold of a decision (3.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math></div><div data-k="c_miss" data-m="weight of a missed finding against a false one (3.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math></div><div data-k="lambda" data-m="strength of a penalty in the training (4.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></div><div data-k="theta_star" data-m="weights before a stage of training (4.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>θ</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\theta^{*}</annotation></semantics></math></div><div data-k="R_i" data-m="reward of a sample (4.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>i</mi></msub><annotation encoding="application/x-tex">R_i</annotation></semantics></math></div><div data-k="A_i" data-m="advantage of a sample: its reward compared with the group (4.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math></div><div data-k="G_group" data-m="number of samples in a group (4.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math></div><div data-k="beta" data-m="weight of the distance from the old model (4.2)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></div><div data-k="f_alarm" data-m="share of false alarms (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math></div><div data-k="v_prec" data-m="precision (4.3)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math></div></nav>
 <script>(()=>{var ht=Object.defineProperty;var W=(t,e)=>{for(var o in e)ht(t,o,{get:e[o],enumerable:!0})};var Y={};W(Y,{mount:()=>Mt,ms:()=>$});var N={llama8b:{name:"Llama-3.1-8B",kind:"full",L:32,d:4096,Hq:32,Hkv:8,dh:128,dff:14336,vocab:128256,tied:!1,src:"Llama 3 paper Table 3 (layers, model dimension, FFN dimension, heads, KV heads); head dim = 4096/32; vocabulary 128,256 as released (Table 3 rounds to 128,000)"},qwen35_4b:{name:"Qwen3.5-4B",kind:"hybrid",L:32,d:2560,Hq:16,Hkv:4,dh:256,dff:9216,vocab:248320,tied:!0,fullEvery:4,outGate:!0,lin:{Hk:16,Hv:32,dk:128,dv:128,stateBytes:4},src:"Qwen3.5-4B model card: 32 layers, layout 8 \xD7 (3 \xD7 Gated DeltaNet + 1 \xD7 Gated Attention), 16 Q / 4 KV heads of 256, DeltaNet 32 V / 16 QK heads of 128, FFN 9216, tied 248,320 vocabulary; state stored at 4 bytes is our assumption"},llama8b_mha:{name:"Llama-3.1-8B with 32 KV heads (MHA)",kind:"full",L:32,d:4096,Hq:32,Hkv:32,dh:128,dff:14336,vocab:128256,tied:!1,variant:!0},llama8b_mqa:{name:"Llama-3.1-8B with 1 KV head (MQA)",kind:"full",L:32,d:4096,Hq:32,Hkv:1,dh:128,dff:14336,vocab:128256,tied:!1,variant:!0},llama8b_lg:{name:"Llama-3.1-8B with Gemma 3's 5:1 local\u2013global layout",kind:"localGlobal",L:32,d:4096,Hq:32,Hkv:8,dh:128,dff:14336,vocab:128256,tied:!1,globalEvery:6,window:1024,variant:!0}},J={l4:{name:"L4",mem:24e9,bw:3e11,flops:121e12,src:"NVIDIA L4 page: 24 GB, 300 GB/s, 242 TFLOPS BF16 with sparsity"},h100:{name:"H100 SXM",mem:8e10,bw:335e10,flops:9895e11,src:"NVIDIA H100 page: 80 GB, 3.35 TB/s, 1,979 TFLOPS BF16 with sparsity"}};function D(t,e){return t.kind==="hybrid"?(e+1)%t.fullEvery===0?"full":"linear":t.kind==="localGlobal"?(e+1)%t.globalEvery===0?"full":"local":"full"}function Z(t){let e={full:0,local:0,linear:0};for(let o=0;o<t.L;o++)e[D(t,o)]++;return e}function xt(t){return t.d*t.Hq*t.dh*(t.outGate?2:1)+2*t.d*t.Hkv*t.dh+t.Hq*t.dh*t.d}function gt(t){let{Hk:e,Hv:o,dk:i,dv:l}=t.lin;return t.d*(2*e*i+2*o*l+2*o)+o*l*t.d}var vt=t=>3*t.d*t.dff;function tt(t,e){return(e==="linear"?gt(t):xt(t))+vt(t)}function I(t){let e=0;for(let o=0;o<t.L;o++)e+=tt(t,D(t,o));return e}var O=t=>t.vocab*t.d;function P(t){return I(t)+O(t)}var bt=(t,e)=>2*t.Hkv*t.dh*e;function V(t,e,o=2){let i=Z(t),l=bt(t,o),a=i.full*l*e+i.local*l*Math.min(e,t.window??e),n=t.kind==="hybrid"?i.linear*t.lin.Hv*t.lin.dk*t.lin.dv*t.lin.stateBytes:0;return{growing:a,state:n,total:a+n}}function et(t,e,{causal:o=!0,embedding:i=!1,logits:l="last"}={}){let a=0,n=0,x=0;for(let b=0;b<t.L;b++){let r=D(t,b);if(a+=2*tt(t,r)*e,r==="full")n+=o?2*t.Hq*t.dh*e*(e+1):4*t.Hq*t.dh*e*e;else if(r==="local"){let u=t.window,p=Math.min(e,u),g=o?p*(p+1)/2+Math.max(0,e-u)*u:e*Math.min(e,u);n+=4*t.Hq*t.dh*g}else x+=6*t.lin.Hv*t.lin.dk*t.lin.dv*e}let d=2*O(t)*(l==="all"?e:1),f=i?2*O(t)*e:0;return{linear:a,attn:n,mix:x,head:d,emb:f,total:a+n+x+d+f}}var L=N.llama8b,nt=J.h100,yt=.4,kt=.5,ot=64,wt={all:13824,few:216},lt=t=>wt[t]+ot,at=t=>t/(yt*nt.flops),X=t=>t/(kt*nt.bw);function Tt(t,e=L){let o=e.Hq*e.dh,i=e.Hkv*e.dh,l=e.d+o+2*(e.d+i)+(o+e.d)+3*(e.d+e.dff);return 2*t*l*e.L+2*I(e)}function K(t){let e=lt(t),o=at(et(L,e).total),i=X(Tt(e));return{compute:o,read:i,t:Math.max(o,X(2*P(L)))}}function Q(t,e=1){let o=lt(t),i=at(e*(2*P(L)+4*L.L*L.Hq*L.dh*o)),l=X(2*P(L)+e*V(L,o).total);return{compute:i,read:l,t:Math.max(i,l)}}function q(t,e){let o=K(t).t,i=Q(t).t;return{prefill:o,step:i,writing:e*i,total:o+e*i}}var it=t=>1-q("few",t).total/q("all",t).total,C=[["llama8b","Llama 3.1 8B, all layers","--erase"],["llama8b_lg","the same with local layers","--read"],["qwen35_4b","Qwen3.5-4B, 8 of 32 layers","--write"]],G=(t,e,o=16)=>V(N[t],e+ot,o/8).total/1e9;function m(t){return getComputedStyle(document.documentElement).getPropertyValue(t).trim()}function E(t){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",t),new MutationObserver(t).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let o;window.addEventListener("resize",()=>{clearTimeout(o),o=setTimeout(t,120)})}function s(t,e={},...o){let i=document.createElement(t);for(let[l,a]of Object.entries(e))l==="class"?i.className=a:l.startsWith("on")?i.addEventListener(l.slice(2),a):a!==!1&&a!=null&&i.setAttribute(l,a===!0?"":a);for(let l of o.flat())l!=null&&i.append(l.nodeType?l:document.createTextNode(l));return i}function B(t,e,o,i){let l=s("div",{class:"seg",role:"radiogroup"});for(let[a,n]of e){let x=`${t}-${a}`,d=s("input",{type:"radio",name:t,id:x,value:a,checked:a===o});d.addEventListener("change",()=>d.checked&&i(a)),l.append(d,s("label",{for:x},n))}return l}function H(t,{aspect:e=.6,height:o=null}={}){let i=window.devicePixelRatio||1,l=t.clientWidth||300,a=o??Math.round(l*e);t.style.height=a+"px",t.width=Math.round(l*i),t.height=Math.round(a*i);let n=t.getContext("2d");return n.setTransform(i,0,0,i,0,0),n.clearRect(0,0,l,a),{ctx:n,W:l,H:a}}var T=(t=11,e=400)=>`${e} ${t}px ${m("--sans")||"sans-serif"}`;function rt(t,e,{x0:o,x1:i,y0:l,y1:a,xticks:n=[],yticks:x=[],xlabel:d="",ylabel:f="",fmt:b=r=>r.toFixed(1)}){let{l:r,t:u,w:p,h:g}=e,w=v=>r+(v-o)/(i-o)*p,h=v=>u+g-(v-l)/(a-l)*g;t.strokeStyle=m("--rule"),t.lineWidth=1,t.beginPath(),t.moveTo(r,u),t.lineTo(r,u+g),t.lineTo(r+p,u+g),t.stroke(),t.fillStyle=m("--muted"),t.font=T(12),t.textAlign="center",t.textBaseline="top";for(let v of n)t.fillText(b(v),w(v),u+g+4);t.textAlign="right",t.textBaseline="middle";for(let v of x)t.fillText(b(v),r-4,h(v));return t.font=T(12),t.textAlign="center",t.textBaseline="top",d&&t.fillText(d,r+p/2,u+g+18),f&&(t.save(),t.translate(r-38,u+g/2),t.rotate(-Math.PI/2),t.textBaseline="middle",t.fillText(f,0,0),t.restore()),{X:w,Y:h}}function st(t,e,o,i,l,a=2,n=[]){t.strokeStyle=l,t.lineWidth=a,t.setLineDash(n),t.beginPath(),e.forEach(([x,d],f)=>f?t.lineTo(o(x),i(d)):t.moveTo(o(x),i(d))),t.stroke(),t.setLineDash([])}function ct(t,e,o,i,l,a=!0){t.beginPath(),t.arc(e,o,i,0,2*Math.PI),a&&(t.fillStyle=l,t.fill()),t.lineWidth=2,t.strokeStyle=l,t.stroke()}var dt=(t,e)=>s("div",{class:"ctl-grp"},s("span",{class:"ctl-name"},t),e),$=t=>{let e=1e3*t;return`${e>=100?Math.round(e):e>=20?e.toFixed(0):e>=1?e.toFixed(1):e.toFixed(2)} ms`};function Mt(t){let e={k:"all",B:1},o=s("canvas",{class:"plot",role:"img"}),i=s("p",{class:"fig-readout","aria-live":"polite"}),l=(n,x)=>s("span",{class:"key"},s("span",{class:"sw",style:`background: var(${n}); border-radius: 2px`}),x);t.append(s("div",{class:"fig-panel"},o,s("p",{class:"fig-legend"},l("--decay","computing"),l("--read","reading from memory")),i),s("div",{class:"controls"},dt("Visual tokens",B("lim-k",[["all","13,824"],["few","216"]],e.k,n=>{e.k=n,a()})),dt("Scans in one step",B("lim-b",[["1","1"],["8","8"],["32","32"]],"1",n=>{e.B=+n,a()}))));function a(){let{ctx:n,W:x,H:d}=H(o,{height:262}),f=10,b=x-84,r=-2,u=3,p=c=>f+(Math.log10(1e3*c)-r)/(u-r)*b,g=K(e.k),w=Q(e.k,e.B);n.font=T(12),n.textBaseline="top",n.lineWidth=1;for(let c=r;c<=u;c++){let k=f+(c-r)/(u-r)*b;n.strokeStyle=m("--rule"),n.beginPath(),n.moveTo(k,8),n.lineTo(k,d-42),n.stroke(),n.fillStyle=m("--muted"),n.textAlign=c===r?"left":"center",n.fillText(c<0?String(10**c):(10**c).toLocaleString("en"),k,d-37)}n.textAlign="center",n.fillText("milliseconds",f+b/2,d-18);let h=(c,k,y)=>{n.fillStyle=m("--bg"),n.font=T(13,600),n.textAlign="left",n.textBaseline="top",n.fillRect(f+1,c-2,Math.min(b,n.measureText(k).width+6),18),n.fillStyle=m("--ink"),n.fillText(k,f+2,c),[["--decay",y.compute],["--read",y.read]].forEach(([A,M],R)=>{let S=c+22+28*R,j=M===Math.max(y.compute,y.read);n.fillStyle=m(A),n.globalAlpha=j?1:.45,n.fillRect(f,S,Math.max(2,p(M)-f),20),n.globalAlpha=1,n.fillStyle=m("--ink"),n.font=T(12,j?600:400),n.textBaseline="middle",n.fillText($(M),Math.max(p(M),f+2)+6,S+10)})};h(10,"Prefill of one CT",g),h(116,e.B===1?"One output token":`One step for ${e.B} scans`,w);let v=c=>{let k=c.compute>c.read,y=Math.max(c.compute,c.read)/Math.min(c.compute,c.read),A=k?"computing":"reading",M=k?"reading":"computing";return y<1.5?"computing and reading take almost the same time":`${A} takes ${y>=20?Math.round(y):y.toFixed(y<3?1:0)} times as long as ${M}`};i.textContent=`Prefill of one CT: ${v(g)}. ${e.B===1?"One output token":`One step for ${e.B} scans`}: ${v(w)}.`,o.setAttribute("aria-label",`Prefill of one CT: computing ${$(g.compute)}, reading ${$(g.read)}. Decoding step: computing ${$(w.compute)}, reading ${$(w.read)}. `+i.textContent)}a(),E(a)}var U={};W(U,{LENGTHS:()=>ft,mount:()=>Lt});var ft=[["5","a word, 5 tokens"],["250","a report, 250"],["1000","a long text, 1,000"]],F=t=>`${t<1?t.toFixed(2):t<10?t.toFixed(1):t.toFixed(0)} s`;function Lt(t){let e={n:250},o=s("canvas",{class:"plot",role:"img"}),i=s("p",{class:"fig-readout","aria-live":"polite"}),l=(n,x)=>s("span",{class:"key"},s("span",{class:"sw",style:`background: var(${n}); border-radius: 2px`}),x);t.append(s("div",{class:"fig-panel"},o,s("p",{class:"fig-legend"},l("--decay","prefill, until the first word"),l("--read","output tokens")),i),s("div",{class:"controls"},s("div",{class:"ctl-grp"},s("span",{class:"ctl-name"},"Answer"),B("time-n",ft,"250",n=>{e.n=+n,a()}))));function a(){let{ctx:n,W:x,H:d}=H(o,{height:200}),f=10,b=x-74,r=q("all",e.n),u=q("few",e.n),p=h=>f+h/r.total*b;n.font=T(12),n.textBaseline="top",n.lineWidth=1;let g=[.1,.2,.5,1,2,5].find(h=>r.total/h<=(x<420?4:7))??5;for(let h=0;h*g<=r.total;h++){let v=p(h*g);n.strokeStyle=m("--rule"),n.beginPath(),n.moveTo(v,8),n.lineTo(v,d-42),n.stroke(),n.fillStyle=m("--muted"),n.textAlign="center",n.fillText(String(+(h*g).toFixed(1)),Math.max(v,14),d-37)}n.textAlign="center",n.fillText("seconds",f+b/2,d-18);let w=(h,v,c)=>{n.font=T(13,600),n.textAlign="left",n.textBaseline="top",n.fillStyle=m("--bg"),n.fillRect(f+1,h-2,n.measureText(v).width+6,18),n.fillStyle=m("--ink"),n.fillText(v,f+2,h);let k=h+21,y=32,A=c.step/r.total*b,M=Math.max(1,Math.ceil(2.4/A));n.fillStyle=m("--read"),n.globalAlpha=.28,n.fillRect(p(c.prefill),k,p(c.total)-p(c.prefill),y),n.globalAlpha=1;let R=Math.min(6,Math.max(1,A*M*.45));for(let S=0;S<e.n;S+=M)n.fillRect(p(c.prefill+S*c.step),k,R,y);n.fillStyle=m("--decay"),n.fillRect(f,k,Math.max(2,p(c.prefill)-f),y),n.fillStyle=m("--ink"),n.font=T(12,600),n.textBaseline="middle",n.fillText(F(c.total),p(c.total)+7,k+y/2)};w(12,"All 13,824 visual tokens",r),w(82,"216 visual tokens",u),i.textContent=`The first word appears after ${F(r.prefill)} or ${F(u.prefill)}, and each further token takes ${(1e3*r.step).toFixed(1)} or ${(1e3*u.step).toFixed(1)} ms. Compression saves ${Math.round(100*it(e.n))}% of this answer.`,o.setAttribute("aria-label",`All visual tokens: ${F(r.total)}. 216 visual tokens: ${F(u.total)}. `+i.textContent)}a(),E(a)}var z={};W(z,{XMAX:()=>_,mount:()=>Bt});var _=3e4;function Bt(t){let e={bits:16},o=s("canvas",{class:"plot",role:"img"}),i=s("p",{class:"fig-readout","aria-live":"polite"});t.append(s("div",{class:"fig-panel"},o,s("p",{class:"fig-legend"},...C.map(([,a,n])=>s("span",{class:"key"},s("span",{class:"sw",style:`background: var(${n})`}),a))),i),s("div",{class:"controls"},s("div",{class:"ctl-grp"},s("span",{class:"ctl-name"},"Bits for each stored number"),B("kv-bits",[["16","16"],["8","8"],["4","4"]],"16",a=>{e.bits=+a,l()}))));function l(){let{ctx:a,W:n,H:x}=H(o,{height:300}),d={l:34,t:26,w:n-64,h:x-72},{X:f,Y:b}=rt(a,d,{x0:0,x1:_,y0:0,y1:4,xticks:[0,1e4,2e4,3e4],yticks:[0,1,2,3,4],xlabel:"visual tokens",fmt:p=>p.toLocaleString("en")});a.fillStyle=m("--muted"),a.font=T(12),a.textAlign="left",a.textBaseline="top",a.fillText("GB",4,2);let r=f(13824);a.strokeStyle=m("--muted"),a.lineWidth=1,a.setLineDash([3,3]),a.beginPath(),a.moveTo(r,d.t),a.lineTo(r,d.t+d.h),a.stroke(),a.setLineDash([]),a.textAlign="center",a.textBaseline="bottom",a.fillText("one CT, 13,824",r,d.t-3),C.forEach(([p,,g])=>{let w=[];for(let h=0;h<=_;h+=250)w.push([h,G(p,h,e.bits)]);st(a,w,f,b,m(g),2.4),ct(a,r,b(G(p,13824,e.bits)),4,m(g))});let u=C.map(([p])=>G(p,13824,e.bits).toFixed(2));i.textContent=`One CT with ${e.bits} bits: ${u[0]} GB if all layers store every token, ${u[1]} GB with local layers, and ${u[2]} GB for Qwen3.5-4B, its fixed state included.`,o.setAttribute("aria-label",i.textContent)}l(),E(l)}var At={limits:Y,time:U,kv:z},St={1:"Intuition",2:"Mechanism",3:"Research"},mt="ctvlm-level";function ut(t,e=!0){document.documentElement.dataset.level=t;for(let o of document.querySelectorAll(".depth button"))o.setAttribute("aria-pressed",String(o.dataset.level===String(t)));for(let o of document.querySelectorAll("details.deep"))o.open=t===3;if(e)try{localStorage.setItem(mt,String(t))}catch{}}function Et(){let t=2;try{let e=+localStorage.getItem(mt);St[e]&&(t=e)}catch{}for(let e of document.querySelectorAll(".depth button"))e.addEventListener("click",()=>ut(+e.dataset.level));ut(t,!1)}function Ht(){for(let t of document.querySelectorAll(".figure[data-widget]")){let e=At[t.dataset.widget];if(!e)continue;let o=document.createElement("div");o.className="widget",t.prepend(o);try{e.mount(o,{variant:t.dataset.variant})}catch(i){o.textContent="This figure could not be drawn.",console.error(i)}}}function $t(){let t=document.createElement("div");t.className="term-pop",t.setAttribute("role","tooltip"),t.id="term-pop",t.hidden=!0,document.body.append(t);let e=null,o=l=>{t.textContent=l.dataset.def,t.hidden=!1;let a=l.getBoundingClientRect(),n=Math.min(320,window.innerWidth-32);t.style.width=n+"px",t.style.left=Math.max(16,Math.min(a.left+window.scrollX,window.scrollX+window.innerWidth-n-16))+"px",t.style.top=a.bottom+window.scrollY+6+"px",l.setAttribute("aria-describedby","term-pop")},i=l=>{e||(t.hidden=!0,l?.removeAttribute("aria-describedby"))};for(let l of document.querySelectorAll(".term"))l.addEventListener("mouseenter",()=>o(l)),l.addEventListener("mouseleave",()=>i(l)),l.addEventListener("focus",()=>o(l)),l.addEventListener("blur",()=>{e=null,i(l)}),l.addEventListener("click",a=>{a.stopPropagation(),e=e===l?null:l,e?o(l):i(l)});document.addEventListener("click",()=>{e=null,t.hidden=!0}),document.addEventListener("keydown",l=>{l.key==="Escape"&&(e=null,t.hidden=!0)})}var pt='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';function qt(){for(let t of document.querySelectorAll(".take")){t.setAttribute("role","note"),t.setAttribute("aria-label","To remember"),t.title="To remember";let e=document.createElement("div");e.append(...t.childNodes),t.innerHTML=pt,t.append(e)}for(let t of document.querySelectorAll(".calc")){let e=t.textContent.split(/\s+\|\s+/).map(l=>l.trim()),o=document.createElement("span");o.className="calc-n",o.hidden=!0,e.forEach((l,a)=>{let n=document.createElement(a?"span":"b");n.textContent=l,o.append(n)});let i=document.createElement("button");i.className="calc-b",i.type="button",i.textContent="=",i.title="Our calculation",i.setAttribute("aria-label","Calculation: "+e[0]),i.setAttribute("aria-expanded","false"),i.addEventListener("click",()=>{o.hidden=!o.hidden,i.setAttribute("aria-expanded",String(!o.hidden))}),t.replaceWith(i,o)}for(let t of document.querySelectorAll(".sign-take"))t.innerHTML=pt;for(let t of document.querySelectorAll(".sign-calc"))t.innerHTML='<span class="calc-b" style="display:inline-block;text-align:center;line-height:1.2rem">=</span>'}Et();qt();$t();Ht();document.fonts?.ready.then(()=>window.dispatchEvent(new Event("resize")));})();
 </script>
@@ -2873,38 +2872,6 @@ CT<sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></s
   window.addEventListener("hashchange", function () { open(location.hash); });
   new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["data-level"] });
   label();
-})();
-</script>
-<script id="notenums">/* Note numbers. The CSS counter numbers every margin-note label, but a label hidden at the current depth (or in a closed
-   block) is not counted, while the small repeat markers (sup.sn-ref, "27a") were numbered at export over ALL notes. Below a
-   hidden research block the two disagreed, so a marker named a note the reader could not find. This numbers the notes
-   shown now, writes the same number on the repeat markers, and redoes it when the depth or an open block changes.
-   Without script the CSS counter stays as the fallback. */
-(function () {
-  var root = document.documentElement, busy = false;
-  function shown(el) { return el.getClientRects().length > 0; }
-  function renumber() {
-    busy = true;
-    var n = 0, num = {};
-    document.querySelectorAll("label.sidenote-number").forEach(function (lab) {
-      var note = lab.nextElementSibling && lab.nextElementSibling.nextElementSibling;
-      if (shown(lab)) { n += 1; num[lab.id] = n; lab.setAttribute("data-n", n); if (note && note.classList.contains("sidenote")) note.setAttribute("data-n", n); }
-      else { lab.removeAttribute("data-n"); if (note) note.removeAttribute("data-n"); }
-    });
-    document.querySelectorAll("sup.sn-ref a").forEach(function (a) {
-      if (!a.hasAttribute("data-k")) a.setAttribute("data-k", a.textContent);
-      var m = /^(\d+)([a-z]?)$/.exec(a.getAttribute("data-k")), id = (a.getAttribute("href") || "").slice(1);
-      if (!m) return;
-      a.textContent = num[id] ? num[id] + m[2] : "\u2191" + m[2];  // the note is hidden at this depth: an arrow, and the link reveals it
-    });
-    busy = false;
-  }
-  var t = null;
-  function soon() { if (!busy) { clearTimeout(t); t = setTimeout(renumber, 30); } }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renumber); else renumber();
-  window.addEventListener("load", soon);
-  document.addEventListener("toggle", soon, true);
-  new MutationObserver(soon).observe(root, { attributes: true, subtree: true, attributeFilter: ["data-level", "data-open", "open", "hidden", "class"] });
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
@@ -3446,7 +3413,7 @@ CT<sup class="sn-ref"><a href="#note-46" title="Same paper as note 46">46</a></s
         sig = now;
         col.replaceChildren(...list.map(x => {
           const c = x.e.cloneNode(true); c.classList.remove('nc-moved'); c.classList.add('sidenote'); c.removeAttribute('id');
-          c.querySelectorAll('[id]').forEach(k => k.removeAttribute('id')); c.dataset.n = num.get(x.l); return c;
+          c.querySelectorAll('[id]').forEach(k => k.removeAttribute('id')); if (!c.dataset.n) c.dataset.n = num.get(x.l); return c;
         }));
       }
       col.style.paddingTop = Math.max(0, y(list[0].l) - TOP) + 'px'; col.style.paddingBottom = '60vh';

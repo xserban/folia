@@ -1,6 +1,6 @@
 # Theory of the equations
 
-Source: https://xserban.github.io/folia/background/posts/m9-theory-of-equations/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m9-theory-of-equations/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Mishra and Molinaro 2020b, Section 2.1 The underlying abstract PDE, ‘2.1.1 The Forward problem’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -10,7 +10,7 @@ Text in square brackets, such as [Mishra and Molinaro 2020b, Section 2.1 The und
 
 A neural network can be trained to satisfy an equation. The training reduces the residual, which is what is left over when the output of the network is inserted into the equation, and it also reduces the distance from the values that are prescribed at the boundary. Such a network always returns something. The equation, however, may have no solution, or many of them, or one that changes completely with the last digit of the data. Its solution may also contain a jump, where the residual is not even defined. The training does not report any of this. It ends with a number for the loss and a smooth curve.
 
-The first lecture on this subject, **M1**, follows one question: if the residual is small, how wrong is the solution? It assumes that there is *the* solution. This lecture explains when that is so, and what a trained network returns when it is not. It needs first-year mathematics only.
+The first lecture on this subject, M1, follows one question: if the residual is small, how wrong is the solution? It assumes that there is *the* solution. This lecture explains when that is so, and what a trained network returns when it is not. It needs first-year mathematics only.
 
 **Two running examples.** The first is the steel rod of M1. It is 10 cm long and heated evenly by an electric current. With both ends held at 0 °C, it reaches 10 °C in the middle. Now one thing is changed at a time. One end is left without any statement about it, or both ends are packed in perfect insulation, or a third condition is added. In each case we trained ten small networks on the equation and on the conditions that remained. One of the changes gives ten different temperatures, all with a loss close to zero. Two others leave a loss that no training can remove.
 
@@ -32,7 +32,7 @@ $$
 -u''(x) = f, \qquad f = 80\ \text{°C},
 $$
 
-where $u$ is the temperature, $x$ the position from 0 to 1, and $f$ the heating in a scaled form. **M1** derives it in its background section, and nothing more of it is needed here than one sentence: the curvature of the temperature is fixed by the heating. Curves with this curvature are easy to find. One is $40\,x(1-x)$. Every other one differs from it by a straight line,
+where $u$ is the temperature, $x$ the position from 0 to 1, and $f$ the heating in a scaled form. M1 derives it in its background section, and nothing more of it is needed here than one sentence: the curvature of the temperature is fixed by the heating. Curves with this curvature are easy to find. One is $40\,x(1-x)$. Every other one differs from it by a straight line,
 
 $$
 u(x) = 40\,x(1-x) + a + b\,x ,
@@ -107,11 +107,11 @@ Hold the left end at 0 °C and say nothing about the right end. Every curve $40\
 
 > **Calculation.** The rod without a condition at the right end: All curves 40x(1 − x) + bx; Right end at 100 °C: b = 100, and the middle has 10 + 50 = 60 °C
 
-Something similar happens if the equation is complete but nonlinear. **M1** describes a rod in which the heating grows with the cube of the temperature and which has two steady states, a cold one and a hot one. There no statement is missing. The equation itself allows both.
+Something similar happens if the equation is complete but nonlinear. M1 §7 describes a rod in which the heating grows with the cube of the temperature and which has two steady states, a cold one and a hot one. There no statement is missing. The equation itself allows both.
 
 ### An unstable solution
 
-Hold both ends at 0 °C, switch the current off, and measure the temperature after a while. The question is what it was 80 seconds earlier. There is at most one answer. But a pattern with five half-waves fades within these 80 seconds by a factor of 50 billion, and going backwards multiplies by this factor. An error of one hundred-millionth of a degree in the measurement becomes an error of 520 °C in the answer. M1 follows this example in the section “Equations without a constant”.
+Hold both ends at 0 °C, switch the current off, and measure the temperature after a while. The question is what it was 80 seconds earlier. There is at most one answer. But a pattern with five half-waves fades within these 80 seconds by a factor of 50 billion, and going backwards multiplies by this factor. An error of one hundred-millionth of a degree in the measurement becomes an error of 520 °C in the answer. M1 §6 follows this example.
 
 > **Calculation.** Heat run backwards by 80 s, wave with five half-waves: Rate: (5π)² = 246.7 per unit of 800 s, so 24.67 in 80 s; Factor: exp(24.67) = 5.2 × 10¹⁰; 10⁻⁸ °C × 5.2 × 10¹⁰ = 520 °C
 
@@ -153,7 +153,7 @@ For linear problems, two conditions imply the third
 
 If a linear problem has exactly one solution for *all* data of a suitable space, stability follows.
 
-Let $A$ be a bounded linear map from one complete space onto another, and let it be one to one. The bounded inverse theorem says that $A^{-1}$ is bounded too: there is a number $C$ with $\|u\| \le C\,\|Au\|$. This is the constant between residual and error that M1 uses, and the theorem says that it exists without giving its value.
+Let $A$ be a bounded linear map from one complete space onto another, and let it be one to one. The bounded inverse theorem says that $A^{-1}$ is bounded too: there is a number $C$ with $\|u\| \le C\,\|Au\|$. This is the constant between residual and error of M1 §4, and the theorem says that it exists without giving its value.
 
 Heat run backwards does not contradict the theorem. There the solution is unique, and existence is what fails: most temperature profiles are not the late state of any rod. A profile whose waves have the heights $1/k$ would need a start with the heights $\exp(k^2\pi^2 t)/k$, which is not a function of finite size. So for this problem the first and the third condition fail together.
 
@@ -245,7 +245,7 @@ A network usually fixes the free constant by accident. If only the slope, the he
 
 #### Research: the same statements in the weak form (research level)
 
-The weak form, explained in **M1**, does not demand the equation at every point. The equation is multiplied by a test function $v$, integrated over the rod, and integrated by parts once, and the result has to hold for every admitted $v$. This form also shows how each condition enters, and when exactly one solution exists. With the heat flow through the ends written out, it reads
+The weak form, explained in M1 §3, does not demand the equation at every point. The equation is multiplied by a test function $v$, integrated over the rod, and integrated by parts once, and the result has to hold for every admitted $v$. This form also shows how each condition enters, and when exactly one solution exists. With the heat flow through the ends written out, it reads
 
 $$
 \int_0^1 u'v'\,dx \;-\; \big[u'v\big]_0^1 = \int_0^1 f\,v\,dx .
@@ -331,7 +331,7 @@ If the data cannot decide, something else has to. All remedies add knowledge abo
 
 **A penalty.** The answer is the heating for which the misfit to the data plus a penalty is smallest. A penalty on the size of the heating is called Tikhonov regularisation. It damps the waves whose trace in the data is weak and leaves the others almost unchanged. Nolte and Bertoglio write in a review on blood flow that regularisation is crucial if a problem is ill-posed, for example with noisy data [Nolte and Bertoglio 2022, General mathematical formulation].
 
-**A limit.** The cause is known to lie between two values. **M1** shows for the heat problem how such a limit gives a bound for the error, which becomes weak far from the data.
+**A limit.** The cause is known to lie between two values. M1 §6 shows for the heat problem how such a limit gives a bound for the error, which becomes weak far from the data.
 
 A network brings a fourth form, often without a statement. Networks learn smooth functions before rough ones, which **pn3** explains under the name of spectral bias. A network that is trained on noisy data and an equation, and is stopped after some time, often returns a smooth cause. This may be a good choice. But the smoothness comes from the architecture, the optimiser, and the number of steps, and not from the data. If these are changed, the answer can change too.
 
@@ -363,7 +363,7 @@ For growing $k$ the data approach zero, and the solution at $y = 1$ grows withou
 
 Existence fails as well. Let the data contain all waves with the heights $\exp(-\sqrt k)/k$. This function has derivatives of every order. The solution would contain the waves with the heights $\exp(-\sqrt k)\sinh(ky)/k^2$, which grow without limit at every depth $y > 0$. So there is no solution, however thin the layer is.
 
-Uniqueness holds: data that are exactly zero continue as zero. This property is called unique continuation, and it holds also if the data are given only on a part of the edge. If a limit for the solution on the far side is known, a bound follows, and M1 calculates it in the box on a wall that is accessible from one side.
+Uniqueness holds: data that are exactly zero continue as zero. This property is called unique continuation, and it holds also if the data are given only on a part of the edge. If a limit for the solution on the far side is known, a bound follows, and M1 §6 calculates it in the box on a wall that is accessible from one side.
 
 If, in contrast, the value is given on each of the edges $y = 0$ and $y = 1$, each wave is at most as high inside as at the edges, and the problem is well posed. The place of the conditions matters, and not only their number.
 
@@ -383,11 +383,11 @@ $$
 
 Without the penalty this is $\lambda_k d_k$, the unstable formula. With it, waves with $\lambda_k \ll 1/\sqrt\alpha$ pass unchanged, and those with $\lambda_k \gg 1/\sqrt\alpha$ are suppressed. The amplification has a largest value, $1/(2\sqrt\alpha)$. The third condition of Section 1 is thus restored, for a different problem. Its solution with perfect data is no longer the true heating, and $\alpha$ balances the two errors. A usual rule is to increase $\alpha$ until the misfit has the size of the noise.
 
-In the language of probability, the same formula gives the most probable heating if the measurement errors of all waves are independent and normally distributed with one variance, and the heights $g_k$ with another, all with the mean zero. Then $\alpha$ is the variance of the errors divided by the variance of the heights. **M4**, section 2, derives such a penalty from a prior.
+In the language of probability, the same formula gives the most probable heating if the measurement errors of all waves are independent and normally distributed with one variance, and the heights $g_k$ with another, all with the mean zero. Then $\alpha$ is the variance of the errors divided by the variance of the heights. M4 §2 derives such a penalty from a prior.
 
 Problems that are well posed in one direction of time only
 
-The adjoint equation of M1 runs backwards in time and is nevertheless stable.
+The adjoint equation of M1 §9 runs backwards in time and is nevertheless stable.
 
 For the heat equation $u_t = u_{xx}$, the adjoint equation is $-\Psi_t = \Psi_{xx}$ with a condition at the *final* time. Substituting $s = T - t$ gives $\Psi_s = \Psi_{xx}$ with a condition at $s = 0$, which is an ordinary heat problem. The same equation with a condition at the initial time would be ill-posed.
 
@@ -633,7 +633,7 @@ $$
 E(t) \;\le\; E(0) + \int_0^t \|\mathcal R(s)\|\,ds, \qquad E = \sqrt{\|e_t\|^2 + c^2\|e_x\|^2} ,
 $$
 
-for correct conditions at the ends. This lies between the two cases of **M1**. The plain rod forgets its errors, a self-heating rod above its critical value multiplies them, and a wave keeps their energy. The bound is reached, up to a factor, if the residual swings with one of the string’s own frequencies. Then its contributions add up, and the error grows in proportion to the time. Section 9 treats this resonance.
+for correct conditions at the ends. This lies between the two cases of M1 §5. The plain rod forgets its errors, a self-heating rod above its critical value multiplies them, and a wave keeps their energy. The bound is reached, up to a factor, if the residual swings with one of the string’s own frequencies. Then its contributions add up, and the error grows in proportion to the time. Section 9 treats this resonance.
 
 Mishra and Molinaro state for the wave equation the condition that is used here: the problem is well posed only if the starting values are known [Mishra and Molinaro 2020b, Section 5.1 The underlying inverse problem], both displacement and velocity, and they study what can be recovered from measurements in a part of the region over some time. Since a wave carries its information along, such a recovery is possible if the time of observation is long enough for every wave to pass the observed part.
 
@@ -731,7 +731,7 @@ The formula is called the Rankine–Hugoniot condition. The speed of a jump is t
 
 > **Calculation.** The end of the queue: Arriving 2,400, leaving 0 cars per hour, densities 30 and 150 cars per km; (0 − 2,400) ÷ (150 − 30) = −20 km/h; After 3 minutes: 20 × 0.05 h = 1 km
 
-A function that satisfies the count on every stretch and during every interval of time is called a weak solution. Smooth solutions are weak solutions, and jumps are allowed if they move with the right speed. The name comes from the weak form, in which an equation is multiplied by smooth weights, the test functions, and integrated. **M1** explains it for the rod. Here the integral runs over space and time together, all derivatives are moved to the test function, and the solution itself may jump.
+A function that satisfies the count on every stretch and during every interval of time is called a weak solution. Smooth solutions are weak solutions, and jumps are allowed if they move with the right speed. The name comes from the weak form, in which an equation is multiplied by smooth weights, the test functions, and integrated. M1 §3 explains it for the rod. Here the integral runs over space and time together, all derivatives are moved to the test function, and the solution itself may jump.
 
 **To remember.** At the jump of a conserved quantity, the equation with derivatives has no meaning, and the balance over a stretch is still valid. It gives the speed of the jump as the jump of the flow divided by the jump of the density.
 
@@ -920,7 +920,7 @@ What is left of the residual at a wrong jump
 
 For a function that is constant on both sides of a jump with the speed $\tilde s$, the residual is zero everywhere except on the path of the jump.
 
-There it is a point source that moves, with the strength $q_R - q_L - \tilde s\,(n_R - n_L)$. Collocation points hit the path with probability zero. A network with output units that jump would thus have the loss zero with any speed. This is the cold rod with the heating wire of **M1** in another form.
+There it is a point source that moves, with the strength $q_R - q_L - \tilde s\,(n_R - n_L)$. Collocation points hit the path with probability zero. A network with output units that jump would thus have the loss zero with any speed. This is the cold rod with the heating wire of M1 §3 in another form.
 
 In the weak form, the residual of such a function is the integral of this strength times the test function along the path. It vanishes for all test functions only if the speed is right.
 
@@ -946,7 +946,7 @@ $$
 \|e\| \;\le\; \frac{1}{\pi^2}\,\|\mathcal R\| .
 $$
 
-This is the constant 0.101 of **M1**. The functions that solve $-\phi'' = \lambda\,\phi$ together with the conditions at the ends are called eigenfunctions, and the numbers $\lambda$ are the eigenvalues. For the rod they are the waves and the numbers $(k\pi)^2$. Everything in this section depends on the smallest eigenvalue $\lambda_1$.
+This is the constant 0.101 of M1 §4. The functions that solve $-\phi'' = \lambda\,\phi$ together with the conditions at the ends are called eigenfunctions, and the numbers $\lambda$ are the eigenvalues. For the rod they are the waves and the numbers $(k\pi)^2$. Everything in this section depends on the smallest eigenvalue $\lambda_1$.
 
 **To remember.** For steady heat conduction with correct boundary values, the constant between residual and error is one divided by the smallest eigenvalue of the region.
 
@@ -999,7 +999,7 @@ The list $\pi^2, 4\pi^2, 9\pi^2, \ldots$, in numbers 9.87, 39.5, 88.8, and so on
 
 **Time.** Without heating, the longest wave decays like $\exp(-\lambda_1 t)$, and all others faster. For the rod this is a time of 81 seconds. After a few multiples of it, the start is forgotten. With insulated ends the mean temperature remains.
 
-**Self-heating.** If the rod produces additional heat $\gamma u$, the equation is $-u'' - \gamma u = f$. Two derivatives still multiply each wave by its number, and the new term subtracts $\gamma$. For $\gamma = 9$ the list becomes 0.87, 30.5, 79.8, and so on. The constant is one divided by the smallest distance from zero, here $1/0.87 = 1.15$ instead of 0.101. At $\gamma = \pi^2$ the first number is zero. Then the longest wave can be added to any solution, and the problem has no solution or infinitely many. This is the critical value of M1, and it belongs to the first two conditions of Section 1. Close to it the constant is large in every measure of the error, because the longest wave itself is amplified.
+**Self-heating.** If the rod produces additional heat $\gamma u$, the equation is $-u'' - \gamma u = f$. Two derivatives still multiply each wave by its number, and the new term subtracts $\gamma$. For $\gamma = 9$ the list becomes 0.87, 30.5, 79.8, and so on. The constant is one divided by the smallest distance from zero, here $1/0.87 = 1.15$ instead of 0.101. At $\gamma = \pi^2$ the first number is zero. Then the longest wave can be added to any solution, and the problem has no solution or infinitely many. This is the critical value of M1 §4, and it belongs to the first two conditions of Section 1. Close to it the constant is large in every measure of the error, because the longest wave itself is amplified.
 
 **Vibration.** A string that is driven with a fixed frequency and responds with the same frequency satisfies the same equation, after scaling. Now $\gamma$ is the square of a number that belongs to the frequency, and it can be large. Then some numbers of the list become negative. Only the distance from zero counts.
 
@@ -1080,7 +1080,7 @@ The slope of the error, and residuals that are measured differently
 
 The same expansion bounds the slope: $\|e'\| \le \|\mathcal R\|/\pi$ for the plain rod, and $\|\nabla e\| \le \|\mathcal R\|/\sqrt{\lambda_1}$ in general, for held edges with correct values.
 
-In the measure $\|\mathcal R\|_{-1}$ of M1, each wave of the residual is divided by $\sqrt{\lambda_i}$. Then $\|\nabla e\| = \|\mathcal R\|_{-1}$ exactly, and the eigenvalue enters only through $\|\mathcal R\|_{-1} \le \|\mathcal R\|/\sqrt{\lambda_1}$. The constant for the mean square of the residual thus consists of two factors $1/\sqrt{\lambda_1}$, one for each step from a function to its slope.
+In the measure $\|\mathcal R\|_{-1}$ of M1 §4, each wave of the residual is divided by $\sqrt{\lambda_i}$. Then $\|\nabla e\| = \|\mathcal R\|_{-1}$ exactly, and the eigenvalue enters only through $\|\mathcal R\|_{-1} \le \|\mathcal R\|/\sqrt{\lambda_1}$. The constant for the mean square of the residual thus consists of two factors $1/\sqrt{\lambda_1}$, one for each step from a function to its slope.
 
 ## 10. The spaces behind the theory
 
@@ -1168,7 +1168,7 @@ $$
 \int_\Omega \nabla u\cdot\nabla v\,dx = F(v) \quad\text{for all } v, \qquad \|\nabla u\| = \|F\|_{-1} .
 $$
 
-This *is* the existence of a steady temperature with held edges for every admissible heating, in any bounded region, in one line. It is enough that the region is bounded, or narrow in one direction. Then the Poincaré inequality holds, and $\|\nabla v\|$ is a size in which the space is complete. It also gives the dual measure a picture. The size of a source in $H^{-1}$ is the size of the slopes of the temperature that it causes. Since the error is caused by the residual, $\|\nabla e\| = \|\mathcal R\|_{-1}$, as used in **M1**.
+This *is* the existence of a steady temperature with held edges for every admissible heating, in any bounded region, in one line. It is enough that the region is bounded, or narrow in one direction. Then the Poincaré inequality holds, and $\|\nabla v\|$ is a size in which the space is complete. It also gives the dual measure a picture. The size of a source in $H^{-1}$ is the size of the slopes of the temperature that it causes. Since the error is caused by the residual, $\|\nabla e\| = \|\mathcal R\|_{-1}$, as used in M1 §4.
 
 For ordinary functions, $\|f\|_{-1} \le \|f\|/\sqrt{\lambda_1}$. The opposite inequality does not exist: a source of the height 1 with $k$ half-waves has the size $1/(\sqrt2\,k\pi)$ in $H^{-1}$, which becomes as small as desired.
 
@@ -1218,13 +1218,13 @@ since $\int (c\cdot\nabla u)\,u = \tfrac12\int c\cdot\nabla(u^2) = -\tfrac12\int
 
 If the bracket is negative, with a smallest value $-\gamma$, the Poincaré inequality helps: $\int K|\nabla u|^2 - \gamma\int u^2 \ge (K_{\min} - \gamma/\lambda_1)\,\|\nabla u\|^2$. This is positive as long as $\gamma < K_{\min}\lambda_1$, which is the critical self-heating again.
 
-Beyond that the theorem does not apply. The problem can still be well posed, if zero is not an eigenvalue. The general tool for such cases is the inf-sup condition, which M1 explains in the Research part on the constant between residual and error.
+Beyond that the theorem does not apply. The problem can still be well posed, if zero is not an eigenvalue. The general tool for such cases is the inf-sup condition, which M1 §4 explains in its Research part.
 
 #### Research: other equations, other spaces (research level)
 
 **Transport.** For $\beta\cdot\nabla u + \mu u = f$ no energy of the slopes exists. The solution is sought in the functions of $L^2$ whose derivative along the flow also lies in $L^2$, with zero values on the inflow boundary. The test functions come from all of $L^2$. Candidates and test functions thus lie in different spaces, and the theorem of Lax and Milgram does not apply. Clason calls the space of the candidates the graph space [Clason 2017, Section 21 Weak formulation of advection-reaction equations] and obtains the well-posedness from a theorem for two different spaces [Clason 2017, Section 21 Weak formulation of advection-reaction equations]. He assumes that inflow and outflow boundaries have a distance from each other. For this equation the mean square of the residual is a suitable loss, because its natural space for sources is $L^2$ itself.
 
-**Spreading.** In the heat equation with held edges, $u$ has finite slopes for almost every time, and $u_t$ lies in $H^{-1}$. In addition, the squares of both sizes, $\|\nabla u\|^2$ and $\|u_t\|_{-1}^2$, have a finite integral over time. Together this is sufficient for $u$ to be continuous in time with values in $L^2$, so that a start in $L^2$ makes sense. The starting temperature may have jumps. The box on semigroups in M1 treats the same equation as a family of maps $S(t)$ that take a start to a later temperature. Its generator, $u''$ for the rod, is not defined for all functions of $L^2$. Its domain consists of the functions of $H^1_0$ whose second derivative lies in $L^2$, and for every start and every $t > 0$, $S(t)$ leads into this domain.
+**Spreading.** In the heat equation with held edges, $u$ has finite slopes for almost every time, and $u_t$ lies in $H^{-1}$. In addition, the squares of both sizes, $\|\nabla u\|^2$ and $\|u_t\|_{-1}^2$, have a finite integral over time. Together this is sufficient for $u$ to be continuous in time with values in $L^2$, so that a start in $L^2$ makes sense. The starting temperature may have jumps. The box on semigroups in M1 §5 treats the same equation as a family of maps $S(t)$ that take a start to a later temperature. Its generator, $u''$ for the rod, is not defined for all functions of $L^2$. Its domain consists of the functions of $H^1_0$ whose second derivative lies in $L^2$, and for every start and every $t > 0$, $S(t)$ leads into this domain.
 
 **Conservation laws.** For jumps, neither $H^1$ nor $L^2$ is a good choice. The theory of Section 8 uses $L^1$ and functions whose total rise and fall is finite.
 
@@ -1294,11 +1294,11 @@ Navier–Stokes: exact solutions for tests, and what is known
 
 Two flows are common as tests, because their solution or their forcing is known.
 
-*Taylor–Green vortex* (see also **M5**, section 4). In two dimensions, $u = \big(\sin x\cos y,\,-\cos x\sin y\big)\,e^{-2\nu t}$ with the pressure $p = \tfrac{\rho}{4}\big(\cos 2x + \cos 2y\big)\,e^{-4\nu t}$ is an exact solution with periodic data. Its convective term is balanced by the pressure, and so the velocity decays like heat. The decaying vortex in **pn1** and **pn6** is of this kind. A network that is accurate here has not been tested on a flow in which convection matters.
+*Taylor–Green vortex* (see also M5 §4). In two dimensions, $u = \big(\sin x\cos y,\,-\cos x\sin y\big)\,e^{-2\nu t}$ with the pressure $p = \tfrac{\rho}{4}\big(\cos 2x + \cos 2y\big)\,e^{-4\nu t}$ is an exact solution with periodic data. Its convective term is balanced by the pressure, and so the velocity decays like heat. The decaying vortex in **pn1** and **pn6** is of this kind. A network that is accurate here has not been tested on a flow in which convection matters.
 
 *Kolmogorov flow.* A fluid in a periodic square is driven by a force $\sin(ky)$. The simple layered flow is a solution for all Reynolds numbers, and for $k$ of 2 or more it is unstable above a critical one. Then the same data at the start, with a tiny disturbance, lead to different later flows. Single values cannot be predicted for long times, and comparisons use averages. The lecture **pn2** uses this flow.
 
-In two dimensions, and for a limited time in three, smooth data lead to exactly one smooth solution. Whether this is so for all times in three dimensions is one of the open problems of mathematics. An estimate of the error in the manner of **M1**, section 5, needs here, in addition, a bound on the slopes of one of the two flows.
+In two dimensions, and for a limited time in three, smooth data lead to exactly one smooth solution. Whether this is so for all times in three dimensions is one of the open problems of mathematics. An estimate of the error in the manner of M1 §5 needs here, in addition, a bound on the slopes of one of the two flows.
 
 Advection with little diffusion, and Schrödinger’s equation
 
@@ -1406,7 +1406,7 @@ Statements on what a theorem says rest on lecture notes, and statements on netwo
 - **Inverse problems with networks:** Mishra and Molinaro show what can be proved if the problem is only conditionally stable (Mishra and Molinaro 2020b). Nolte and Bertoglio review the inverse problems of blood flow (Nolte and Bertoglio 2022).
 - **Networks and jumps:** De Ryck and others explain why the usual loss fails and test a weak form (De Ryck et al. 2022b).
 
-The first lecture on analysis, **M1**, explains how a residual becomes an error if the problem is well posed. These lectures of the other series use the present one most:
+The first lecture on analysis, M1, explains how a residual becomes an error if the problem is well posed. These lectures of the other series use the present one most:
 
 - **pn1** uses the constant of the disc, and **pn3** describes what else can fail in training.
 - **pn4** builds boundary values into a network.

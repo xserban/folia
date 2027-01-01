@@ -554,9 +554,8 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .content math { max-width: 100%; overflow-x: auto; }
 </style>
 <style>body{margin:0}</style>
-<style>/* numbers written by js/notenums.js from the notes shown at the current depth; module.css's counter rules are the fallback without script */
+<style id="notenums">/* the number of the cited paper, written into the page by papernumbers.py; module.css's counter rules are the fallback for older pages */
 .sidenote-number[data-n]::after { content: attr(data-n); }
-.sidenote-number.merged[data-n]::after { content: attr(data-n) "a"; }
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
@@ -775,7 +774,7 @@ and for the growth of demand while a new replica starts.</p>
 Copilot from June and July 2026, activity in the daytime reached <span
 class="claim" src="2608.00101v2#S2.SS4.p2">four to five times the
 baseline
-level</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00101v2#S2.SS4.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.p2">Liu et al. 2026l, Section 2.4 Temporal Patterns</a></span></span>.
+level</span><label id="note-1" for="sn-1" class="margin-toggle sidenote-number" data-n="1a"></label><input type="checkbox" id="sn-1" class="margin-toggle"/><span class="sidenote evidence" data-n="1a"> <span class="src"><a href="https://arxiv.org/html/2608.00101v2#S2.SS4.p2" target="_blank" rel="noopener" title="paragraph S2.SS4.p2">Liu et al. 2026l, Section 2.4 Temporal Patterns</a></span></span>.
 The example has the same ratio, a factor of five between the night and
 the busiest hours.</p>
 <h3 id="average-and-peak">Average and peak</h3>
@@ -885,7 +884,7 @@ with 80%. DeepSeek works with the same number in a related rule: <span
 class="claim"
 src="url_github-com-deepseek-ai-deepinfer-blob-main-doc-inference-deployment-qa-md-ad101bf4#p114">it
 removes no replicas while more than 80% of the quota is in
-use</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener" title="paragraph p114">deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Autoscaling &amp; fault tolerance</a></span></span>.
+use</span><label id="note-2" for="sn-2" class="margin-toggle sidenote-number" data-n="2a"></label><input type="checkbox" id="sn-2" class="margin-toggle"/><span class="sidenote evidence" data-n="2a"> <span class="src"><a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener" title="paragraph p114">deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Autoscaling &amp; fault tolerance</a></span></span>.
 The appropriate share depends on the fluctuations of one’s own traffic
 and on the objective.</p>
 <p><strong>Absent replicas.</strong> A replica may be absent because it
@@ -913,7 +912,7 @@ to us.</p>
 at IBM and Red Hat, one deployment changed <span class="claim"
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p2">46 times
 within 30
-days</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" title="paragraph p2">Day 2 with llm-d: Measurements from Production, Day 2 with llm-d: Measurements from Production</a></span></span>
+days</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number" data-n="3a"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence" data-n="3a"> <span class="src"><a href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" title="paragraph p2">Day 2 with llm-d: Measurements from Production, Day 2 with llm-d: Measurements from Production</a></span></span>
 while it was in service.</p>
 <p><strong>Growth during a start.</strong> A new replica does not help
 at the moment at which it is requested. The time until it is ready
@@ -1003,11 +1002,11 @@ day in February 2025. Its inference service <span class="claim"
 src="url_github-com-deepseek-ai-open--deepseekv3r1-inference-system-overview-md-3d20f5e8#p15">ran
 on all nodes in the daytime, and at night nodes were given to research
 and
-training</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md" target="_blank" rel="noopener" title="paragraph p15">DeepSeek 2025, inference system overview, ¶15</a></span></span>.
+training</span><label id="note-4" for="sn-4" class="margin-toggle sidenote-number" data-n="4"></label><input type="checkbox" id="sn-4" class="margin-toggle"/><span class="sidenote evidence" data-n="4"> <span class="src"><a href="https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md" target="_blank" rel="noopener" title="paragraph p15">DeepSeek 2025, inference system overview, ¶15</a></span></span>.
 The service occupied <span class="claim"
 src="url_github-com-deepseek-ai-open--deepseekv3r1-inference-system-overview-md-3d20f5e8#p15">278
 nodes with eight GPUs at the peak and 226.75 on
-average</span><sup class="sn-ref"><a href="#note-4" title="Same paper as note 4">4</a></sup>.
+average</span><sup class="sn-ref"><a href="#note-4" title="DeepSeek 2025, inference system overview, ¶15">4</a></sup>.
 The average was thus 82% of the peak.<span class="calc">Average and peak
 at DeepSeek | 226.75 ÷ 278 = 82%</span></p>
 <div class="take">
@@ -1033,19 +1032,19 @@ pools (see
 src="url_github-com-deepseek-ai-deepinfer-blob-main-doc-inference-deployment-qa-md-ad101bf4#p111">the
 number of prefill machines follows from the tokens that were not found
 in the cache, and the number of decode machines from the running
-requests</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.</p>
+requests</span><sup class="sn-ref"><a href="#note-2" title="deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Autoscaling &amp; fault tolerance">2a</a></sup>.</p>
 <p>More replicas help only if they receive requests. Alibaba reports a
 burst in which the autoscaler <span class="claim"
 src="2612.14428v1#S3.p11">enlarged a cluster to 4.9 times its size, and
 the time to the first token rose
-nevertheless</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2612.14428v1#S3.p11" target="_blank" rel="noopener" title="paragraph S3.p11">Wang et al. 2026o, Diverse and Changing Policies for LLM Scheduling in the Wild</a></span></span>.
+nevertheless</span><label id="note-5" for="sn-7" class="margin-toggle sidenote-number" data-n="5a"></label><input type="checkbox" id="sn-7" class="margin-toggle"/><span class="sidenote evidence" data-n="5a"> <span class="src"><a href="https://arxiv.org/html/2612.14428v1#S3.p11" target="_blank" rel="noopener" title="paragraph S3.p11">Wang et al. 2026o, Diverse and Changing Policies for LLM Scheduling in the Wild</a></span></span>.
 The new replicas had empty caches, and the router <span class="claim"
 src="2612.14428v1#S3.p11">kept sending requests to the old ones, which
 held the caches, even after they had become
-overloaded</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>.
+overloaded</span><sup class="sn-ref"><a href="#note-5" title="Wang et al. 2026o, Diverse and Changing Policies for LLM Scheduling in the Wild">5a</a></sup>.
 The engineers then <span class="claim"
 src="2612.14428v1#S3.p11">excluded overloaded replicas before the
-choice</span><sup class="sn-ref"><a href="#note-5" title="Same paper as note 5">5</a></sup>,
+choice</span><sup class="sn-ref"><a href="#note-5" title="Wang et al. 2026o, Diverse and Changing Policies for LLM Scheduling in the Wild">5a</a></sup>,
 and a later, larger burst was distributed evenly. Scaling and routing
 therefore have to be designed together, and the next section treats the
 second of them.</p>
@@ -1079,7 +1078,7 @@ as on another, because the other already holds a part of it in its cache
 programming send much longer ones. In the traces of GitHub Copilot, a
 median call has <span class="claim" src="2608.00101v2#S4.SS1.p1">61,000
 prompt tokens, of which 49,500 are in the cache, and 179 tokens of
-output</span><label id="note-6" for="sn-10" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2608.00101v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Liu et al. 2026l, Section 4.1 LLM Call Basics</a></span></span>.
+output</span><label id="note-6" for="sn-10" class="margin-toggle sidenote-number" data-n="1b"></label><input type="checkbox" id="sn-10" class="margin-toggle"/><span class="sidenote evidence" data-n="1b"> <span class="src"><a href="https://arxiv.org/html/2608.00101v2#S4.SS1.p1" target="_blank" rel="noopener" title="paragraph S4.SS1.p1">Liu et al. 2026l, Section 4.1 LLM Call Basics</a></span></span>.
 These are separate medians, so the combination is an illustration.</p>
 <div class="runex">
 <p>Such a call can go to replica A, which holds the 49,500 tokens, or to
@@ -1165,7 +1164,7 @@ has just started must first learn the stored beginnings. In the pilot at
 IBM and Red Hat, a new router <span class="claim"
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p39">loads
 the list of stored blocks from every engine, which takes about ten
-seconds</span><label id="note-7" for="sn-11" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" title="paragraph p39">Day 2 with llm-d: Measurements from Production, A new router starts with the cache already indexed</a></span></span>.</p>
+seconds</span><label id="note-7" for="sn-11" class="margin-toggle sidenote-number" data-n="3b"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence" data-n="3b"> <span class="src"><a href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" title="paragraph p39">Day 2 with llm-d: Measurements from Production, A new router starts with the cache already indexed</a></span></span>.</p>
 <div class="take">
 <p>A router first excludes the replicas that cannot serve the request,
 and then compares waiting tokens, memory, and stored beginnings.</p>
@@ -1178,10 +1177,10 @@ replica with the cache until its load exceeds that of the others by a
 set amount, or it adds both values with weights. These numbers have to
 be tuned. At Alibaba, <span class="claim" src="2612.14428v1#S3.p2">454
 clusters used 44 different
-settings</span><label id="note-8" for="sn-12" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Wang et al. 2026o</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.14428v1#S3.p2" target="_blank" rel="noopener" title="Wang et al. 2026o, Diverse and Changing Policies for LLM Scheduling in the Wild">§3, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.14428v1#S1.p4" target="_blank" rel="noopener" title="Wang et al. 2026o, Introduction">§1, ¶4</a></span></span>.
+settings</span><label id="note-8" for="sn-12" class="margin-toggle sidenote-number" data-n="5b"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence" data-n="5"><span class="src"><span class="cite-name">Wang et al. 2026o</span>, <span class="pl">b</span> <a href="https://arxiv.org/html/2612.14428v1#S3.p2" target="_blank" rel="noopener" title="Wang et al. 2026o, Diverse and Changing Policies for LLM Scheduling in the Wild">§3, ¶2</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.14428v1#S1.p4" target="_blank" rel="noopener" title="Wang et al. 2026o, Introduction">§1, ¶4</a></span></span>.
 On 32 replicas, <span class="claim" src="2612.14428v1#S1.p4">weights
 tuned for 32 carried 43% more load than weights tuned for
-4</span><sup class="sn-ref"><a href="#note-8" title="Wang et al. 2026o, Introduction">8b</a></sup>.
+4</span><sup class="sn-ref"><a href="#note-8" title="Wang et al. 2026o, Introduction">5c</a></sup>.
 A rule tested on a small cluster can therefore fail on a large one.</p>
 <p><strong>A product.</strong> The rule LMETRIC, by authors from
 Shanghai Jiao Tong University and Alibaba, multiplies the prompt tokens
@@ -1191,28 +1190,28 @@ there, by the number of its requests, and chooses the smallest result.
 src="url_usenix-org-system-files-osdi26-zhang-dingyan-pdf-cc0fc928#p23">A
 weight would change all products by the same factor, so there is nothing
 to
-tune</span><label id="note-9" for="sn-14" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Simple is Better: Multiplication May Be All You Need for LLM</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-zhang-dingyan.pdf" target="_blank" rel="noopener" title="Simple is Better: Multiplication May Be All You Need for LLM, Section 1 Introduction">Section 1 Introduction</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-zhang-dingyan.pdf" target="_blank" rel="noopener" title="Simple is Better: Multiplication May Be All You Need for LLM, Section 6.3 In-production Evaluation">Section 6.3 In-production Evaluation</a></span></span>.
+tune</span><label id="note-9" for="sn-14" class="margin-toggle sidenote-number" data-n="6a"></label><input type="checkbox" id="sn-14" class="margin-toggle"/><span class="sidenote evidence" data-n="6"><span class="src"><span class="cite-name">Simple is Better: Multiplication May Be All You Need for LLM</span>, <span class="pl">a</span> <a href="https://www.usenix.org/system/files/osdi26-zhang-dingyan.pdf" target="_blank" rel="noopener" title="Simple is Better: Multiplication May Be All You Need for LLM, Section 1 Introduction">Section 1 Introduction</a>; <span class="pl">b</span> <a href="https://www.usenix.org/system/files/osdi26-zhang-dingyan.pdf" target="_blank" rel="noopener" title="Simple is Better: Multiplication May Be All You Need for LLM, Section 6.3 In-production Evaluation">Section 6.3 In-production Evaluation</a></span></span>.
 On one day in May 2026, Alibaba sent <span class="claim"
 src="url_usenix-org-system-files-osdi26-zhang-dingyan-pdf-cc0fc928#p123">a
 third of the traffic of one cluster to this
-rule</span><sup class="sn-ref"><a href="#note-9" title="Simple is Better: Multiplication May Be All You Need for LLM, Section 6.3 In-production Evaluation">9b</a></sup>.
+rule</span><sup class="sn-ref"><a href="#note-9" title="Simple is Better: Multiplication May Be All You Need for LLM, Section 6.3 In-production Evaluation">6b</a></sup>.
 Compared with the previous one, the mean time to the first token was
 <span class="claim"
 src="url_usenix-org-system-files-osdi26-zhang-dingyan-pdf-cc0fc928#p124">39%
 lower, and the mean time per output token 51%
-lower</span><sup class="sn-ref"><a href="#note-9" title="Simple is Better: Multiplication May Be All You Need for LLM, Section 6.3 In-production Evaluation">9b</a></sup>.
+lower</span><sup class="sn-ref"><a href="#note-9" title="Simple is Better: Multiplication May Be All You Need for LLM, Section 6.3 In-production Evaluation">6b</a></sup>.
 This is one day of one model, measured by the operator. The authors also
 name a case in which the product fails, <span class="claim"
 src="url_usenix-org-system-files-osdi26-zhang-dingyan-pdf-cc0fc928#p24">extreme
 concentration on a few stored
-beginnings</span><sup class="sn-ref"><a href="#note-9" title="Simple is Better: Multiplication May Be All You Need for LLM, Section 1 Introduction">9a</a></sup>.
+beginnings</span><sup class="sn-ref"><a href="#note-9" title="Simple is Better: Multiplication May Be All You Need for LLM, Section 1 Introduction">6a</a></sup>.
 Their router detects it and then considers only the load.</p>
 <p><strong>A cache for all.</strong> If every replica can read every
 stored cache, the router needs to consider only the load. DeepSeek keeps
 the caches on a storage cluster, so that <span class="claim"
 src="url_github-com-deepseek-ai-deepinfer-blob-main-doc-inference-deployment-qa-md-ad101bf4#p63">any
 engine can use any beginning, and no request is tied to a
-replica</span><label id="note-10" for="sn-18" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener" title="paragraph p63">deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Data-parallel load balancing</a></span></span>.
+replica</span><label id="note-10" for="sn-18" class="margin-toggle sidenote-number" data-n="2b"></label><input type="checkbox" id="sn-18" class="margin-toggle"/><span class="sidenote evidence" data-n="2b"> <span class="src"><a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener" title="paragraph p63">deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Data-parallel load balancing</a></span></span>.
 The difficulty moves to the storage and its network (see
 <a class="lec" href="../f7-2-kv-cache/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 7.2">Lecture 7.2</a>
 <a class="lec" href="../f7-2-kv-cache/index.html#slower-stores" title="The key-value cache, section 4">§4</a>).
@@ -1221,7 +1220,7 @@ replica with the cache is busy, <span class="claim"
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p16">another
 one receives the request and copies the blocks from it, in a median of
 25
-ms</span><label id="note-11" for="sn-19" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" title="paragraph p16">Day 2 with llm-d: Measurements from Production, The stack starts from five measured features and adds six</a></span></span>.</p>
+ms</span><label id="note-11" for="sn-19" class="margin-toggle sidenote-number" data-n="3c"></label><input type="checkbox" id="sn-19" class="margin-toggle"/><span class="sidenote evidence" data-n="3c"> <span class="src"><a href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" title="paragraph p16">Day 2 with llm-d: Measurements from Production, The stack starts from five measured features and adds six</a></span></span>.</p>
 <div class="take">
 <p>Test a routing rule at the size of the real cluster and with its own
 traffic, and repeat the test when either changes.</p>
@@ -1238,17 +1237,17 @@ code.</p>
 <li><strong>Dynamo (NVIDIA)</strong> sends a request <span class="claim"
 src="url_docs-dynamo-nvidia-com-dynamo-v-0-7-0-design-docs-overall-ar#p9">to
 the replica with the highest hit rate while it keeps the load
-balanced</span><label id="note-12" for="sn-20" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" title="paragraph p9">NVIDIA, Dynamo v0.7 architecture docs, Key benefits</a></span></span>.</li>
+balanced</span><label id="note-12" for="sn-20" class="margin-toggle sidenote-number" data-n="7"></label><input type="checkbox" id="sn-20" class="margin-toggle"/><span class="sidenote evidence" data-n="7"> <span class="src"><a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" target="_blank" rel="noopener" title="paragraph p9">NVIDIA, Dynamo v0.7 architecture docs, Key benefits</a></span></span>.</li>
 <li><strong>llm-d</strong> <span class="claim"
 src="url_llm-d-ai-docs-0-7-architecture#p4">scores the replicas by
 current measurements, stored caches, and configured
-policies</span><label id="note-13" for="sn-21" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://llm-d.ai/docs/0.7/architecture" target="_blank" rel="noopener" title="paragraph p4">llm-d v0.7 architecture docs, Core Components</a></span></span>.</li>
+policies</span><label id="note-13" for="sn-21" class="margin-toggle sidenote-number" data-n="8"></label><input type="checkbox" id="sn-21" class="margin-toggle"/><span class="sidenote evidence" data-n="8"> <span class="src"><a href="https://llm-d.ai/docs/0.7/architecture" target="_blank" rel="noopener" title="paragraph p4">llm-d v0.7 architecture docs, Core Components</a></span></span>.</li>
 <li><strong>SGLang’s router</strong>, in one of its two modes, leaves
 the replica with the cache <span class="claim"
 src="url_alvislu-com-blog-sglang-rust-router-request-placement#p31">only
 if its load is larger than that of the others both by a factor and by an
 absolute
-amount</span><label id="note-14" for="sn-22" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" title="paragraph p31">Lu 2026, SGLang router post, 5. How cached prefixes change the decision</a></span></span>.</li>
+amount</span><label id="note-14" for="sn-22" class="margin-toggle sidenote-number" data-n="9"></label><input type="checkbox" id="sn-22" class="margin-toggle"/><span class="sidenote evidence" data-n="9"> <span class="src"><a href="https://alvislu.com/blog/sglang-rust-router-request-placement" target="_blank" rel="noopener" title="paragraph p31">Lu 2026, SGLang router post, 5. How cached prefixes change the decision</a></span></span>.</li>
 </ul>
 <p>LMETRIC’s authors programmed the rules of vLLM, Dynamo, and llm-d
 again in one framework and found their own ahead in most of their tests.
@@ -1300,7 +1299,7 @@ memory: 140 ÷ 512 GB/s = 0.27 s</span></p>
 <table>
 <caption>Lower bounds for loading the weights into one server with eight
 GPUs. The bandwidths are from the authors of
-ServerlessLLM<label id="note-15" for="sn-23" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2401.14351" target="_blank" rel="noopener" data-title="ServerlessLLM: Low-Latency Serverless Inference for Large Language Models" data-authors="Yao Fu, Leyang Xue, Yeqi Huang, and 4 others">Fu et al. 2024</a>, <em>ServerlessLLM: Low-Latency Serverless Inference for Large Language Models</em></span></span>.</caption>
+ServerlessLLM<label id="note-15" for="sn-23" class="margin-toggle sidenote-number" data-n="10"></label><input type="checkbox" id="sn-23" class="margin-toggle"/><span class="sidenote cite-note" data-n="10"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2401.14351" target="_blank" rel="noopener" data-title="ServerlessLLM: Low-Latency Serverless Inference for Large Language Models" data-authors="Yao Fu, Leyang Xue, Yeqi Huang, and 4 others">Fu et al. 2024</a>, <em>ServerlessLLM: Low-Latency Serverless Inference for Large Language Models</em></span></span>.</caption>
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -1318,7 +1317,7 @@ ServerlessLLM<label id="note-15" for="sn-23" class="margin-toggle sidenote-numbe
 <td style="text-align: left;">Remote storage</td>
 <td style="text-align: right;"><span class="claim"
 src="2401.14351v2#S2.SS3.p3">5
-GB/s</span><label id="note-16" for="sn-24" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Fu et al. 2024, Section 2.3 Challenges with Serverless LLM Inference</a></span></span></td>
+GB/s</span><label id="note-16" for="sn-24" class="margin-toggle sidenote-number" data-n="10a"></label><input type="checkbox" id="sn-24" class="margin-toggle"/><span class="sidenote evidence" data-n="10a"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S2.SS3.p3" target="_blank" rel="noopener" title="paragraph S2.SS3.p3">Fu et al. 2024, Section 2.3 Challenges with Serverless LLM Inference</a></span></span></td>
 <td style="text-align: right;">28 s</td>
 </tr>
 <tr class="even">
@@ -1326,21 +1325,21 @@ GB/s</span><label id="note-16" for="sn-24" class="margin-toggle sidenote-number"
 system</td>
 <td style="text-align: right;"><span class="claim"
 src="2401.14351v2#S7.SS2.p2">12
-GB/s</span><label id="note-17" for="sn-25" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S7.SS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.p2">Fu et al. 2024, Section 7.2 ServerlessLLM Checkpoint Loading</a></span></span></td>
+GB/s</span><label id="note-17" for="sn-25" class="margin-toggle sidenote-number" data-n="10b"></label><input type="checkbox" id="sn-25" class="margin-toggle"/><span class="sidenote evidence" data-n="10b"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S7.SS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.p2">Fu et al. 2024, Section 7.2 ServerlessLLM Checkpoint Loading</a></span></span></td>
 <td style="text-align: right;">12 s</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Disks in a server with PCIe 5.0</td>
 <td style="text-align: right;"><span class="claim"
 src="2401.14351v2#S3.SS1.p2">60
-GB/s</span><label id="note-18" for="sn-26" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Fu et al. 2024, Section 3.1 Design Intuitions</a></span></span></td>
+GB/s</span><label id="note-18" for="sn-26" class="margin-toggle sidenote-number" data-n="10c"></label><input type="checkbox" id="sn-26" class="margin-toggle"/><span class="sidenote evidence" data-n="10c"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S3.SS1.p2" target="_blank" rel="noopener" title="paragraph S3.SS1.p2">Fu et al. 2024, Section 3.1 Design Intuitions</a></span></span></td>
 <td style="text-align: right;">2.3 s</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Memory of the host</td>
 <td style="text-align: right;"><span class="claim"
 src="2401.14351v2#S3.SS1.p2">512
-GB/s</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">18</a></sup></td>
+GB/s</span><sup class="sn-ref"><a href="#note-18" title="Fu et al. 2024, Section 3.1 Design Intuitions">10c</a></sup></td>
 <td style="text-align: right;">0.3 s</td>
 </tr>
 </tbody>
@@ -1349,14 +1348,14 @@ GB/s</span><sup class="sn-ref"><a href="#note-18" title="Same paper as note 18">
 <p>Programs reach these times only if they read large contiguous pieces.
 With PyTorch, the same authors measured <span class="claim"
 src="2401.14351v2#S2.SS3.p4">84 s for a model with 70 billion
-parameters</span><label id="note-19" for="sn-28" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Fu et al. 2024, Section 2.3 Challenges with Serverless LLM Inference</a></span></span>
+parameters</span><label id="note-19" for="sn-28" class="margin-toggle sidenote-number" data-n="10d"></label><input type="checkbox" id="sn-28" class="margin-toggle"/><span class="sidenote evidence" data-n="10d"> <span class="src"><a href="https://arxiv.org/html/2401.14351v2#S2.SS3.p4" target="_blank" rel="noopener" title="paragraph S2.SS3.p4">Fu et al. 2024, Section 2.3 Challenges with Serverless LLM Inference</a></span></span>
 from disks in the server.</p>
 <p>The third part is easily overlooked. A practitioner timed the start
 of a small model of 13 GiB on one H200. <span class="claim"
 src="url_medium-com-shivank1128-8x-faster-llm-cold-starts-on-kubernet#p51">The
 weights took 5 s, the recording of the steps 47 s, and the start of the
 program 27
-s</span><label id="note-20" for="sn-29" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://medium.com/@shivank1128/8x-faster-llm-cold-starts-on-kubernetes-with-nvidia-dynamo-snapshot-your-guide-to-scale-to-0-and-c55ee2b7bff7" target="_blank" rel="noopener" title="paragraph p51">Shivank, Dynamo Snapshot measurement, Results</a></span></span>.</p>
+s</span><label id="note-20" for="sn-29" class="margin-toggle sidenote-number" data-n="11a"></label><input type="checkbox" id="sn-29" class="margin-toggle"/><span class="sidenote evidence" data-n="11a"> <span class="src"><a href="https://medium.com/@shivank1128/8x-faster-llm-cold-starts-on-kubernetes-with-nvidia-dynamo-snapshot-your-guide-to-scale-to-0-and-c55ee2b7bff7" target="_blank" rel="noopener" title="paragraph p51">Shivank, Dynamo Snapshot measurement, Results</a></span></span>.</p>
 <div class="runex">
 <p>We have no such measurement for the example model, and use these 74 s
 as an illustration. The start then takes 102 s with weights from remote
@@ -1384,7 +1383,7 @@ of the time.</p>
 server before they are needed, or <span class="claim"
 src="url_docs-nvidia-com-dynamo-v1-4-2-kubernetes-operations-cold-sta#p1">copied
 from a replica that is already
-running</span><label id="note-21" for="sn-30" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://docs.nvidia.com/dynamo/v1.4.2/kubernetes/operations/cold-start-optimizations/model-express" target="_blank" rel="noopener" title="paragraph p1">NVIDIA, ModelExpress documentation, ModelExpress</a></span></span>.</li>
+running</span><label id="note-21" for="sn-30" class="margin-toggle sidenote-number" data-n="12"></label><input type="checkbox" id="sn-30" class="margin-toggle"/><span class="sidenote evidence" data-n="12"> <span class="src"><a href="https://docs.nvidia.com/dynamo/v1.4.2/kubernetes/operations/cold-start-optimizations/model-express" target="_blank" rel="noopener" title="paragraph p1">NVIDIA, ModelExpress documentation, ModelExpress</a></span></span>.</li>
 <li><strong>Prepare the engine once.</strong> Compiled kernels are
 stored and reused, fewer sizes of steps are recorded, or the state of a
 complete engine is saved and restored.</li>
@@ -1392,7 +1391,7 @@ complete engine is saved and restored.</li>
 measure and the most expensive one. DeepSeek keeps <span class="claim"
 src="url_github-com-deepseek-ai-deepinfer-blob-main-doc-inference-deployment-qa-md-ad101bf4#p114">free
 machines in reserve and more replicas online than
-calculated</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.</li>
+calculated</span><sup class="sn-ref"><a href="#note-2" title="deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Autoscaling &amp; fault tolerance">2a</a></sup>.</li>
 </ul>
 <details class="box">
 <summary>
@@ -1404,37 +1403,37 @@ another server. The practitioner’s small model then answered its first
 request after <span class="claim"
 src="url_medium-com-shivank1128-8x-faster-llm-cold-starts-on-kubernet#p3">13.3
 s and not after 106.1
-s</span><label id="note-22" for="sn-32" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Shivank</span>, <span class="pl">a</span> <a href="https://medium.com/@shivank1128/8x-faster-llm-cold-starts-on-kubernetes-with-nvidia-dynamo-snapshot-your-guide-to-scale-to-0-and-c55ee2b7bff7" target="_blank" rel="noopener" title="Shivank, Dynamo Snapshot measurement, TL;DR">Dynamo Snapshot measurement, TL;DR</a>; <span class="pl">b</span> <a href="https://medium.com/@shivank1128/8x-faster-llm-cold-starts-on-kubernetes-with-nvidia-dynamo-snapshot-your-guide-to-scale-to-0-and-c55ee2b7bff7" target="_blank" rel="noopener" title="Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply">Dynamo Snapshot measurement, Limits / where it doesn’t apply</a></span></span>.
+s</span><label id="note-22" for="sn-32" class="margin-toggle sidenote-number" data-n="11b"></label><input type="checkbox" id="sn-32" class="margin-toggle"/><span class="sidenote evidence" data-n="11"><span class="src"><span class="cite-name">Shivank, Dynamo Snapshot measurement</span>, <span class="pl">b</span> <a href="https://medium.com/@shivank1128/8x-faster-llm-cold-starts-on-kubernetes-with-nvidia-dynamo-snapshot-your-guide-to-scale-to-0-and-c55ee2b7bff7" target="_blank" rel="noopener" title="Shivank, Dynamo Snapshot measurement, TL;DR">TL;DR</a>; <span class="pl">c</span> <a href="https://medium.com/@shivank1128/8x-faster-llm-cold-starts-on-kubernetes-with-nvidia-dynamo-snapshot-your-guide-to-scale-to-0-and-c55ee2b7bff7" target="_blank" rel="noopener" title="Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply">Limits / where it doesn’t apply</a></span></span>.
 The saved state was already on a disk in the server, and <span
 class="claim"
 src="url_medium-com-shivank1128-8x-faster-llm-cold-starts-on-kubernet#p52">repeated
 attempts probably read it from the memory of the
-host</span><sup class="sn-ref"><a href="#note-22" title="Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply">22b</a></sup>,
+host</span><sup class="sn-ref"><a href="#note-22" title="Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply">11c</a></sup>,
 so a first one on another server would take longer.</p>
 <p>The method had three limits in 2026. First, the state contains the
 weights, so its size matters again. For larger models, <span
 class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#p31">restoring
 could take longer than an ordinary
-start</span><label id="note-23" for="sn-34" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">NVIDIA</span>, <span class="pl">a</span> <a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="NVIDIA, Dynamo Snapshot post, Optimization #2: Speeding up CRIU">Dynamo Snapshot post, Optimization #2: Speeding up CRIU</a>; <span class="pl">b</span> <a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="NVIDIA, Dynamo Snapshot post, Results">Dynamo Snapshot post, Results</a></span></span>.
+start</span><label id="note-23" for="sn-34" class="margin-toggle sidenote-number" data-n="13a"></label><input type="checkbox" id="sn-34" class="margin-toggle"/><span class="sidenote evidence" data-n="13"><span class="src"><span class="cite-name">NVIDIA, Dynamo Snapshot post</span>, <span class="pl">a</span> <a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="NVIDIA, Dynamo Snapshot post, Optimization #2: Speeding up CRIU">Optimization #2: Speeding up CRIU</a>; <span class="pl">b</span> <a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" target="_blank" rel="noopener" title="NVIDIA, Dynamo Snapshot post, Results">Results</a></span></span>.
 NVIDIA reported improvements that reduce one such case <span
 class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#t1">from
 119 s to 15
-s</span><sup class="sn-ref"><a href="#note-23" title="NVIDIA, Dynamo Snapshot post, Results">23b</a></sup>,
+s</span><sup class="sn-ref"><a href="#note-23" title="NVIDIA, Dynamo Snapshot post, Results">13b</a></sup>,
 but they <span class="claim"
 src="url_developer-nvidia-com-blog-nvidia-dynamo-snapshot-fast-startu#p33">were
 not yet part of the
-product</span><sup class="sn-ref"><a href="#note-23" title="NVIDIA, Dynamo Snapshot post, Optimization #2: Speeding up CRIU">23a</a></sup>.
+product</span><sup class="sn-ref"><a href="#note-23" title="NVIDIA, Dynamo Snapshot post, Optimization #2: Speeding up CRIU">13a</a></sup>.
 Second, replicas with several GPUs, as in our example, <span
 class="claim"
 src="url_medium-com-shivank1128-8x-faster-llm-cold-starts-on-kubernet#p52">were
 supported only as an
-experiment</span><sup class="sn-ref"><a href="#note-22" title="Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply">22b</a></sup>.
+experiment</span><sup class="sn-ref"><a href="#note-22" title="Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply">11c</a></sup>.
 Third, <span class="claim"
 src="url_medium-com-shivank1128-8x-faster-llm-cold-starts-on-kubernet#p52">connections
 of the fast network cannot be
-saved</span><sup class="sn-ref"><a href="#note-22" title="Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply">22b</a></sup>,
+saved</span><sup class="sn-ref"><a href="#note-22" title="Shivank, Dynamo Snapshot measurement, Limits / where it doesn’t apply">11c</a></sup>,
 which excludes replicas that depend on them.</p>
 <div class="take">
 <p>A saved engine avoids the preparation. Check how large the saved
@@ -1452,12 +1451,12 @@ router stops sending requests to it, and the replica completes what it
 has begun. In the pilot at IBM and Red Hat, this <span class="claim"
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p31">took 98
 s for a group for prefill and 169 s for one for decode, as
-medians</span><label id="note-24" for="sn-39" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" title="paragraph p31">Day 2 with llm-d: Measurements from Production, The deployment changes while it serves</a></span></span>.
+medians</span><label id="note-24" for="sn-39" class="margin-toggle sidenote-number" data-n="3d"></label><input type="checkbox" id="sn-39" class="margin-toggle"/><span class="sidenote evidence" data-n="3d"> <span class="src"><a href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" title="paragraph p31">Day 2 with llm-d: Measurements from Production, The deployment changes while it serves</a></span></span>.
 A single very long answer can delay it much further. DeepSeek therefore
 waits for one minute and then <span class="claim"
 src="url_github-com-deepseek-ai-deepinfer-blob-main-doc-inference-deployment-qa-md-ad101bf4#p112">transfers
 the unfinished requests, with their caches, to other
-engines</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.</p>
+engines</span><sup class="sn-ref"><a href="#note-2" title="deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Autoscaling &amp; fault tolerance">2a</a></sup>.</p>
 <p>The replica takes its stored caches with it. The next messages of its
 conversations have to be computed from the beginning elsewhere, unless
 the caches lie in a common store.</p>
@@ -1473,13 +1472,13 @@ Moving a running request without a pause
 <p>A cache of several gigabytes cannot be copied between two steps.
 Llumnix, a research system of 2024, uses the fact that <span
 class="claim" src="2406.03243v1#S4.SS2.p1">a cache only grows at its
-end</span><label id="note-25" for="sn-41" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sun et al. 2024d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.03243v1#S4.SS2.p1" target="_blank" rel="noopener" title="Sun et al. 2024d, Section 4.2 Live Migration of LLM Requests">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.03243v1#S6.SS2.p2" target="_blank" rel="noopener" title="Sun et al. 2024d, Section 6.2 Migration Efficiency">§6.2, ¶2</a></span></span>.
+end</span><label id="note-25" for="sn-41" class="margin-toggle sidenote-number" data-n="14a"></label><input type="checkbox" id="sn-41" class="margin-toggle"/><span class="sidenote evidence" data-n="14"><span class="src"><span class="cite-name">Sun et al. 2024d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2406.03243v1#S4.SS2.p1" target="_blank" rel="noopener" title="Sun et al. 2024d, Section 4.2 Live Migration of LLM Requests">§4.2, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2406.03243v1#S6.SS2.p2" target="_blank" rel="noopener" title="Sun et al. 2024d, Section 6.2 Migration Efficiency">§6.2, ¶2</a></span></span>.
 It copies the finished part while the answer continues, then the part
 that was written during this copy, and so on, until only the last step
 remains. In a test with models of 7 and 30 billion parameters, the pause
 was <span class="claim" src="2406.03243v1#S6.SS2.p2">about 20 to 30 ms
 and hardly depended on the
-length</span><sup class="sn-ref"><a href="#note-25" title="Sun et al. 2024d, Section 6.2 Migration Efficiency">25b</a></sup>,
+length</span><sup class="sn-ref"><a href="#note-25" title="Sun et al. 2024d, Section 6.2 Migration Efficiency">14b</a></sup>,
 for lengths of up to 8,000 tokens. Such a system can also move requests
 away from a crowded replica. The method does not apply directly to
 models with a recurrent state (see
@@ -1502,7 +1501,7 @@ without the other. DeepSeek states <span class="claim"
 src="url_github-com-deepseek-ai-deepinfer-blob-main-doc-inference-deployment-qa-md-ad101bf4#p42">64
 GPUs for prefill and 64 for decode as the smallest efficient unit for
 V4.1
-Flash</span><label id="note-26" for="sn-43" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener" title="paragraph p42">deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Inference system overview</a></span></span>.
+Flash</span><label id="note-26" for="sn-43" class="margin-toggle sidenote-number" data-n="2c"></label><input type="checkbox" id="sn-43" class="margin-toggle"/><span class="sidenote evidence" data-n="2c"> <span class="src"><a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" target="_blank" rel="noopener" title="paragraph p42">deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Inference system overview</a></span></span>.
 If a scheduler places the parts one after another, two such units can
 each hold half of the free servers and wait for the other half forever.
 <span class="term"
@@ -1573,16 +1572,16 @@ kernel of Punica computes the small products of different adapters in
 one operation. Its authors observed <span class="claim"
 src="2310.18547v1#S1.p5">negligible differences between a batch with one
 adapter and a batch with
-many</span><label id="note-27" for="sn-44" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chen et al. 2023c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2310.18547v1#S1.p5" target="_blank" rel="noopener" title="Chen et al. 2023c, Section 1 Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2310.18547v1#S7.SS2.SSS0.Px2.p2" target="_blank" rel="noopener" title="Chen et al. 2023c, Section 7.2 Text generation, ‘Serving 70B models with tensor parallelism’">§7.2 (paragraph heading 2), ¶2</a></span></span>.
+many</span><label id="note-27" for="sn-44" class="margin-toggle sidenote-number" data-n="15a"></label><input type="checkbox" id="sn-44" class="margin-toggle"/><span class="sidenote evidence" data-n="15"><span class="src"><span class="cite-name">Chen et al. 2023c</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2310.18547v1#S1.p5" target="_blank" rel="noopener" title="Chen et al. 2023c, Section 1 Introduction">§1, ¶5</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2310.18547v1#S7.SS2.SSS0.Px2.p2" target="_blank" rel="noopener" title="Chen et al. 2023c, Section 7.2 Text generation, ‘Serving 70B models with tensor parallelism’">§7.2 (paragraph heading 2), ¶2</a></span></span>.
 Without such a kernel, an engine of that time fell <span class="claim"
 src="2310.18547v1#S7.SS2.SSS0.Px2.p2">from 457 tokens a second for the
 common model to 21 to 25 with several
-adapters</span><sup class="sn-ref"><a href="#note-27" title="Chen et al. 2023c, Section 7.2 Text generation, ‘Serving 70B models with tensor parallelism’">27b</a></sup>
+adapters</span><sup class="sn-ref"><a href="#note-27" title="Chen et al. 2023c, Section 7.2 Text generation, ‘Serving 70B models with tensor parallelism’">15b</a></sup>
 (70 billion parameters on eight A100s).</p>
 <p>S-LoRA keeps all adapters in the memory of the host, and only those
 of the running requests on the GPU. It served <span class="claim"
 src="2311.03285v3#S7.SS2.p2">2,000 adapters at
-once</span><label id="note-28" for="sn-46" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2311.03285v3#S7.SS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.p2">Sheng et al. 2023, Section 7.2 End-to-End Results on Synthetic Workloads</a></span></span>
+once</span><label id="note-28" for="sn-46" class="margin-toggle sidenote-number" data-n="16"></label><input type="checkbox" id="sn-46" class="margin-toggle"/><span class="sidenote evidence" data-n="16"> <span class="src"><a href="https://arxiv.org/html/2311.03285v3#S7.SS2.p2" target="_blank" rel="noopener" title="paragraph S7.SS2.p2">Sheng et al. 2023, Section 7.2 End-to-End Results on Synthetic Workloads</a></span></span>
 with a model of 7 billion parameters on one GPU. An adapter that has to
 be fetched first delays its request, which affects customers with few
 requests most. Their latency should be measured separately.</p>
@@ -1606,13 +1605,13 @@ before a nightly evaluation of documents.</p>
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p19">requests
 wait separately for each tenant within each priority, and those without
 urgency are held back as the capacity
-fills</span><label id="note-29" for="sn-47" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" title="paragraph p19">Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills</a></span></span>.
+fills</span><label id="note-29" for="sn-47" class="margin-toggle sidenote-number" data-n="3e"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence" data-n="3e"> <span class="src"><a href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" title="paragraph p19">Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills</a></span></span>.
 When one tenant with batch work went <span class="claim"
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p23">from 9
 to 950 requests a minute for five hours, the 90th percentile of the time
 to the first token for interactive requests rose from 3.7 s to a median
 of 4.7
-s</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>.</p>
+s</span><sup class="sn-ref"><a href="#note-29" title="Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills">3e</a></sup>.</p>
 <div class="take">
 <p>Queue by tenant and by priority. A burst of one customer then delays
 mainly this customer.</p>
@@ -1625,7 +1624,7 @@ this?</p>
 <table>
 <caption>Places in which requests of different tenants meet, after a
 practitioner’s
-guide<label id="note-30" for="sn-49" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" data-title="Serving Thousands of LoRA Adapters from One Base Model">Ecitis, serving many LoRA adapters</a>, <em>Serving Thousands of LoRA Adapters from One Base Model</em></span></span>
+guide<label id="note-30" for="sn-49" class="margin-toggle sidenote-number" data-n="17"></label><input type="checkbox" id="sn-49" class="margin-toggle"/><span class="sidenote cite-note" data-n="17"><span class="cites"><a class="cite" href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" data-title="Serving Thousands of LoRA Adapters from One Base Model">Ecitis, serving many LoRA adapters</a>, <em>Serving Thousands of LoRA Adapters from One Base Model</em></span></span>
 and the case below.</caption>
 <colgroup>
 <col style="width: 33%" />
@@ -1645,7 +1644,7 @@ and the case below.</caption>
 <td style="text-align: left;"><span class="claim"
 src="url_blog-ecitis-org-serving-many-lora-adapters#p28">A cache looked
 up only by its tokens reaches a tenant with another
-adapter</span><label id="note-31" for="sn-50" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" title="paragraph p28">Ecitis, serving many LoRA adapters, Correctness across tenants</a></span></span></td>
+adapter</span><label id="note-31" for="sn-50" class="margin-toggle sidenote-number" data-n="17"></label><input type="checkbox" id="sn-50" class="margin-toggle"/><span class="sidenote evidence" data-n="17"> <span class="src"><a href="https://blog.ecitis.org/serving-many-lora-adapters/" target="_blank" rel="noopener" title="paragraph p28">Ecitis, serving many LoRA adapters, Correctness across tenants</a></span></span></td>
 <td style="text-align: left;">tenant, adapter, and version belong to the
 key</td>
 </tr>
@@ -1662,7 +1661,7 @@ stored</td>
 <td style="text-align: left;"><span class="claim"
 src="url_blog-ecitis-org-serving-many-lora-adapters#p31">One temperature
 is applied to the whole
-batch</span><sup class="sn-ref"><a href="#note-31" title="Same paper as note 31">31</a></sup></td>
+batch</span><sup class="sn-ref"><a href="#note-31" title="Ecitis, serving many LoRA adapters, Correctness across tenants">17</a></sup></td>
 <td style="text-align: left;">settings stay with the request, tests with
 mixed batches</td>
 </tr>
@@ -1682,24 +1681,24 @@ refers to Cloudflare’s own report, which we have not read.</p>
 <li><strong>When and what.</strong> Between <span class="claim"
 src="url_lmsys-org-blog-2026-10-26-cf-security#p4">27 August and 9
 September
-2026</span><label id="note-32" for="sn-52" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="paragraph p4">LMSYS 2026, SGLang request isolation, Impact and affected deployments</a></span></span>,
+2026</span><label id="note-32" for="sn-52" class="margin-toggle sidenote-number" data-n="18a"></label><input type="checkbox" id="sn-52" class="margin-toggle"/><span class="sidenote evidence" data-n="18a"> <span class="src"><a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="paragraph p4">LMSYS 2026, SGLang request isolation, Impact and affected deployments</a></span></span>,
 requests to one model that were too long for the memory of the prefill
 pool <span class="claim"
 src="url_lmsys-org-blog-2026-10-26-cf-security#p5">could return content
 from the session of another
-user</span><sup class="sn-ref"><a href="#note-32" title="Same paper as note 32">32</a></sup>.</li>
+user</span><sup class="sn-ref"><a href="#note-32" title="LMSYS 2026, SGLang request isolation, Impact and affected deployments">18a</a></sup>.</li>
 <li><strong>Cause.</strong> The permitted context was longer than the
 memory for it. A request that had been marked for rejection <span
 class="claim" src="url_lmsys-org-blog-2026-10-26-cf-security#p8">still
 continued to the decode pool, which could then read memory that had not
 been filled for
-it</span><label id="note-33" for="sn-54" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="paragraph p8">LMSYS 2026, SGLang request isolation, What happened</a></span></span>.</li>
+it</span><label id="note-33" for="sn-54" class="margin-toggle sidenote-number" data-n="18b"></label><input type="checkbox" id="sn-54" class="margin-toggle"/><span class="sidenote evidence" data-n="18b"> <span class="src"><a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="paragraph p8">LMSYS 2026, SGLang request isolation, What happened</a></span></span>.</li>
 <li><strong>Response.</strong> An external researcher reported the
 fault. Cloudflare <span class="claim"
 src="url_lmsys-org-blog-2026-10-26-cf-security#p9">closed public access
 on 9 September, enlarged the memory, changed the engine to return an
 error, and reopened the model that evening after
-tests</span><label id="note-34" for="sn-55" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="paragraph p9">LMSYS 2026, SGLang request isolation, Immediate remediation and upstream fix</a></span></span>.
+tests</span><label id="note-34" for="sn-55" class="margin-toggle sidenote-number" data-n="18c"></label><input type="checkbox" id="sn-55" class="margin-toggle"/><span class="sidenote evidence" data-n="18c"> <span class="src"><a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="paragraph p9">LMSYS 2026, SGLang request isolation, Immediate remediation and upstream fix</a></span></span>.
 The project also corrected the engine, which protects operators who
 install the newer version.</li>
 </ul>
@@ -1709,18 +1708,18 @@ still be on its way. Earlier versions <span class="claim"
 src="url_lmsys-org-blog-2026-10-26-cf-security#p15">returned the memory
 at once, so that the write could arrive in the cache of another request,
 without any error
-message</span><label id="note-35" for="sn-56" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">LMSYS 2026</span>, <span class="pl">a</span> <a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="LMSYS 2026, SGLang request isolation, Background">SGLang request isolation, Background</a>; <span class="pl">b</span> <a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="LMSYS 2026, SGLang request isolation">SGLang request isolation</a>; <span class="pl">c</span> <a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="LMSYS 2026, SGLang request isolation, The Problem: When Is a KVCache Slot Actually Free?">SGLang request isolation, The Problem: When Is a KVCache Slot Actually Free?</a></span></span>.
+message</span><label id="note-35" for="sn-56" class="margin-toggle sidenote-number" data-n="18d"></label><input type="checkbox" id="sn-56" class="margin-toggle"/><span class="sidenote evidence" data-n="18"><span class="src"><span class="cite-name">LMSYS 2026, SGLang request isolation</span>, <span class="pl">d</span> <a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="LMSYS 2026, SGLang request isolation, Background">Background</a>; <span class="pl">e</span> <a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" target="_blank" rel="noopener" title="LMSYS 2026, SGLang request isolation, The Problem: When Is a KVCache Slot Actually Free?">The Problem: When Is a KVCache Slot Actually Free?</a></span></span>.
 According to the project, this was <span class="claim"
 src="url_lmsys-org-blog-2026-10-26-cf-security#p15">rare in typical
 loads and far more likely with long
-contexts</span><sup class="sn-ref"><a href="#note-35" title="LMSYS 2026, SGLang request isolation, Background">35a</a></sup>.
+contexts</span><sup class="sn-ref"><a href="#note-35" title="LMSYS 2026, SGLang request isolation, Background">18d</a></sup>.
 The memory is now held until the sender has confirmed the end or a time
 limit has
-passed<sup class="sn-ref"><a href="#note-35" title="LMSYS 2026, SGLang request isolation">35b</a></sup>.
+passed<sup class="sn-ref"><a href="#note-35" title="LMSYS 2026, SGLang request isolation">18</a></sup>.
 The project adds that <span class="claim"
 src="url_lmsys-org-blog-2026-10-26-cf-security#p19">any engine with such
 transfers has to solve this
-problem</span><sup class="sn-ref"><a href="#note-35" title="LMSYS 2026, SGLang request isolation, The Problem: When Is a KVCache Slot Actually Free?">35c</a></sup>.</p>
+problem</span><sup class="sn-ref"><a href="#note-35" title="LMSYS 2026, SGLang request isolation, The Problem: When Is a KVCache Slot Actually Free?">18e</a></sup>.</p>
 <p>An operator can check three points without knowledge of any
 particular fault. The permitted context must not exceed the memory of
 either pool, and the service should refuse to start otherwise. A
@@ -1811,11 +1810,11 @@ treated in
 DeepSeek’s engines with many experts <span class="claim"
 src="url_github-com-deepseek-ai-deepinfer-blob-main-doc-inference-deployment-qa-md-ad101bf4#p118">stop
 completely when one GPU
-fails</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>,
+fails</span><sup class="sn-ref"><a href="#note-2" title="deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Autoscaling &amp; fault tolerance">2a</a></sup>,
 and the service relies on <span class="claim"
 src="url_github-com-deepseek-ai-deepinfer-blob-main-doc-inference-deployment-qa-md-ad101bf4#p116">spare
 engines and on sending requests elsewhere, and not on a faster
-restart</span><sup class="sn-ref"><a href="#note-2" title="Same paper as note 2">2</a></sup>.</p>
+restart</span><sup class="sn-ref"><a href="#note-2" title="deepseek-ai/DeepInfer: doc/inference_deployment_qa.md, Autoscaling &amp; fault tolerance">2a</a></sup>.</p>
 <details class="box">
 <summary>
 Faster return of a failed replica
@@ -1830,7 +1829,7 @@ and uses the same weights in memory. After an injected failure, the
 replica answered again after <span class="claim"
 src="url_developer-nvidia-com-blog--with-shadow-engine-recovery-in-nvidia-dynamo-04adfe92#t1">7.3
 s and not after 283
-s</span><label id="note-36" for="sn-62" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://developer.nvidia.com/blog/restore-llm-inference-capacity-in-seconds-with-shadow-engine-recovery-in-nvidia-dynamo/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA 2026, shadow engine recovery, Results</a></span></span>.
+s</span><label id="note-36" for="sn-62" class="margin-toggle sidenote-number" data-n="19"></label><input type="checkbox" id="sn-62" class="margin-toggle"/><span class="sidenote evidence" data-n="19"> <span class="src"><a href="https://developer.nvidia.com/blog/restore-llm-inference-capacity-in-seconds-with-shadow-engine-recovery-in-nvidia-dynamo/" target="_blank" rel="noopener" title="paragraph t1">NVIDIA 2026, shadow engine recovery, Results</a></span></span>.
 Failures of the hardware are not covered.</li>
 <li><strong>One GPU of a replica fails.</strong> RaidServe continues on
 the other seven and fetches the lost part of the cache from a copy in
@@ -1839,29 +1838,29 @@ not yet hold. Restoring the state took <span class="claim"
 src="url_proceedings-mlsys-org-paper-files-paper-2026-file-507b4aacef#t6">120
 ms with both measures and 530 ms with the copy alone, against 22 s if
 the cache is computed again and the weights are
-reloaded</span><label id="note-37" for="sn-63" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph t6">RaidServe, MLSys, Section 4.3.2 Memory and Compute Balancing</a></span></span>.</li>
+reloaded</span><label id="note-37" for="sn-63" class="margin-toggle sidenote-number" data-n="20"></label><input type="checkbox" id="sn-63" class="margin-toggle"/><span class="sidenote evidence" data-n="20"> <span class="src"><a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" target="_blank" rel="noopener" title="paragraph t6">RaidServe, MLSys, Section 4.3.2 Memory and Compute Balancing</a></span></span>.</li>
 <li><strong>GPUs of a wide expert group fail.</strong> The prototype EEP
 continues without them after <span class="claim"
 src="2605.10670v1#S6.SS3.SSS0.Px1.p1">6 to 11
-s</span><label id="note-38" for="sn-64" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Sun et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.10670v1#S6.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Sun et al. 2026d, 6.3. Failure Recovery Performance, ‘Recovery is fast and bounded’">§6.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.10670v1#S6.F11" target="_blank" rel="noopener" title="Sun et al. 2026d, Figure 11">Figure 11 (§6)</a></span></span>,
+s</span><label id="note-38" for="sn-64" class="margin-toggle sidenote-number" data-n="21a"></label><input type="checkbox" id="sn-64" class="margin-toggle"/><span class="sidenote evidence" data-n="21"><span class="src"><span class="cite-name">Sun et al. 2026d</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2605.10670v1#S6.SS3.SSS0.Px1.p1" target="_blank" rel="noopener" title="Sun et al. 2026d, 6.3. Failure Recovery Performance, ‘Recovery is fast and bounded’">§6.3 (paragraph heading 1), ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2605.10670v1#S6.F11" target="_blank" rel="noopener" title="Sun et al. 2026d, Figure 11">Figure 11 (§6)</a></span></span>,
 in tests with one to sixteen failed GPUs, where a restart took 348 s.
 When the repaired ones return, the service pauses again, <span
 class="claim" src="2605.10670v1#S6.F11">for 4 to 15
-s</span><sup class="sn-ref"><a href="#note-38" title="Sun et al. 2026d, Figure 11">38b</a></sup>.
+s</span><sup class="sn-ref"><a href="#note-38" title="Sun et al. 2026d, Figure 11">21b</a></sup>.
 For a planned change of size, the developers of vLLM report <span
 class="claim"
 src="url_vllm-ai-blog-2026-10-19-elastic-ep-near-zero-downtime-86ab7f6e#p3">0.82
 s of interruption when 16 GPUs became 20, and 1.96 s on the way
-back</span><label id="note-39" for="sn-66" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2026-10-19-elastic-ep-near-zero-downtime" target="_blank" rel="noopener" title="paragraph p3">Achieving near-zero-downtime scaling in Elastic Expert Paral, Achieving near-zero-downtime scaling in Elastic Expert Parallelism</a></span></span>.</li>
+back</span><label id="note-39" for="sn-66" class="margin-toggle sidenote-number" data-n="22"></label><input type="checkbox" id="sn-66" class="margin-toggle"/><span class="sidenote evidence" data-n="22"> <span class="src"><a href="https://vllm.ai/blog/2026-10-19-elastic-ep-near-zero-downtime" target="_blank" rel="noopener" title="paragraph p3">Achieving near-zero-downtime scaling in Elastic Expert Paral, Achieving near-zero-downtime scaling in Elastic Expert Parallelism</a></span></span>.</li>
 <li><strong>The cloud takes a server back.</strong> Spare capacity is
 cheaper and is withdrawn after a notice, <span class="claim"
 src="2311.15566v1#S1.p2">for example of 30
-seconds</span><label id="note-40" for="sn-67" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Miao et al. 2023b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2311.15566v1#S1.p2" target="_blank" rel="noopener" title="Miao et al. 2023b, 1. Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2311.15566v1#S6.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Miao et al. 2023b, 6.2. Comparison on Stable Workload, ‘Monetary cost comparison’">§6.2 (paragraph heading 2), ¶1</a></span></span>.
+seconds</span><label id="note-40" for="sn-67" class="margin-toggle sidenote-number" data-n="23a"></label><input type="checkbox" id="sn-67" class="margin-toggle"/><span class="sidenote evidence" data-n="23"><span class="src"><span class="cite-name">Miao et al. 2023b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2311.15566v1#S1.p2" target="_blank" rel="noopener" title="Miao et al. 2023b, 1. Introduction">§1, ¶2</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2311.15566v1#S6.SS2.SSS0.Px2.p1" target="_blank" rel="noopener" title="Miao et al. 2023b, 6.2. Comparison on Stable Workload, ‘Monetary cost comparison’">§6.2 (paragraph heading 2), ¶1</a></span></span>.
 SpotServe uses this time to rearrange the model on the remaining
 servers. In a test, costs fell <span class="claim"
 src="2311.15566v1#S6.SS2.SSS0.Px2.p1">by up to 54%, and the 99th
 percentile of latency rose by up to
-90%</span><sup class="sn-ref"><a href="#note-40" title="Miao et al. 2023b, 6.2. Comparison on Stable Workload, ‘Monetary cost comparison’">40b</a></sup>.</li>
+90%</span><sup class="sn-ref"><a href="#note-40" title="Miao et al. 2023b, 6.2. Comparison on Stable Workload, ‘Monetary cost comparison’">23b</a></sup>.</li>
 </ul>
 <div class="take">
 <p>The absence can be reduced from minutes to seconds if weights, a
@@ -2004,41 +2003,41 @@ remains crowded.</p>
 <p>A preprint of December 2026 examined this with traces of real agents,
 in simulation and in <span class="claim" src="2612.38927v1#S6.p7">one
 test on a real
-server</span><label id="note-41" for="sn-69" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chung et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.38927v1#S6.p7" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">§6, ¶7</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.38927v1#S5.SS2.p4" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">§5.2, ¶4</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.38927v1#S5.SS2.p2" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">§5.2, ¶2</a></span></span>.
+server</span><label id="note-41" for="sn-69" class="margin-toggle sidenote-number" data-n="24a"></label><input type="checkbox" id="sn-69" class="margin-toggle"/><span class="sidenote evidence" data-n="24"><span class="src"><span class="cite-name">Chung et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.38927v1#S6.p7" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">§6, ¶7</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.38927v1#S5.SS2.p4" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">§5.2, ¶4</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.38927v1#S5.SS2.p2" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">§5.2, ¶2</a></span></span>.
 After a burst of 20 minutes, the share of tokens found in the cache fell
 <span class="claim" src="2612.38927v1#S5.SS2.p4">from about 90% to
 almost zero and did not
-recover</span><sup class="sn-ref"><a href="#note-41" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">41b</a></sup>,
+recover</span><sup class="sn-ref"><a href="#note-41" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">24b</a></sup>,
 and each call needed <span class="claim"
 src="2612.38927v1#S5.SS2.p4">three to four times the GPU
-time</span><sup class="sn-ref"><a href="#note-41" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">41b</a></sup>.
+time</span><sup class="sn-ref"><a href="#note-41" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">24b</a></sup>.
 The rate of calls answered within the objectives <span class="claim"
 src="2612.38927v1#S5.SS2.p2">dropped to zero and stayed
-there</span><sup class="sn-ref"><a href="#note-41" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">41c</a></sup>.</p>
+there</span><sup class="sn-ref"><a href="#note-41" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">24c</a></sup>.</p>
 <p>These results are medians over several runs. In one of the two
 traces, <span class="claim" src="2612.38927v1#S5.SS2.p3">no burst of 5
 minutes caused a
-collapse</span><label id="note-42" for="sn-73" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chung et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.38927v1#S5.SS2.p3" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">§5.2, ¶3</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.38927v1#S6.p4" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">§6, ¶4</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.38927v1#S5.SS1.p5" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 5.1 What Changes with Agentic Traces">§5.1, ¶5</a></span></span>,
+collapse</span><label id="note-42" for="sn-73" class="margin-toggle sidenote-number" data-n="24d"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence" data-n="24"><span class="src"><span class="cite-name">Chung et al. 2026b</span>, <span class="pl">d</span> <a href="https://arxiv.org/html/2612.38927v1#S5.SS2.p3" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 5.2 Metastability after Bursts">§5.2, ¶3</a>; <span class="pl">e</span> <a href="https://arxiv.org/html/2612.38927v1#S6.p4" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">§6, ¶4</a>; <span class="pl">f</span> <a href="https://arxiv.org/html/2612.38927v1#S5.SS1.p5" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 5.1 What Changes with Agentic Traces">§5.1, ¶5</a></span></span>,
 and after 20 minutes <span class="claim" src="2612.38927v1#S6.p4">6 of
 14 runs
-recovered</span><sup class="sn-ref"><a href="#note-42" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">42b</a></sup>.
+recovered</span><sup class="sn-ref"><a href="#note-42" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">24e</a></sup>.
 Chat requests that shared no caches <span class="claim"
 src="2612.38927v1#S5.SS1.p5">recovered within 13 to 30
-minutes</span><sup class="sn-ref"><a href="#note-42" title="Chung et al. 2026b, Section 5.1 What Changes with Agentic Traces">42c</a></sup>.</p>
+minutes</span><sup class="sn-ref"><a href="#note-42" title="Chung et al. 2026b, Section 5.1 What Changes with Agentic Traces">24f</a></sup>.</p>
 <p>Two results of the preprint matter for the operator. The occupancy of
 the memory gave no warning, since <span class="claim"
 src="2612.38927v1#S5.SS3.p1">stored caches fill it to more than 99% also
 in normal
-operation</span><label id="note-43" for="sn-76" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">Chung et al. 2026b</span>, <span class="pl">a</span> <a href="https://arxiv.org/html/2612.38927v1#S5.SS3.p1" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 5.3 Estimating the Collapse with KV Pressure Model">§5.3, ¶1</a>; <span class="pl">b</span> <a href="https://arxiv.org/html/2612.38927v1#S6.p6" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">§6, ¶6</a>; <span class="pl">c</span> <a href="https://arxiv.org/html/2612.38927v1#S6.p5" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">§6, ¶5</a></span></span>.
+operation</span><label id="note-43" for="sn-76" class="margin-toggle sidenote-number" data-n="24g"></label><input type="checkbox" id="sn-76" class="margin-toggle"/><span class="sidenote evidence" data-n="24"><span class="src"><span class="cite-name">Chung et al. 2026b</span>, <span class="pl">g</span> <a href="https://arxiv.org/html/2612.38927v1#S5.SS3.p1" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 5.3 Estimating the Collapse with KV Pressure Model">§5.3, ¶1</a>; <span class="pl">h</span> <a href="https://arxiv.org/html/2612.38927v1#S6.p6" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">§6, ¶6</a>; <span class="pl">i</span> <a href="https://arxiv.org/html/2612.38927v1#S6.p5" target="_blank" rel="noopener" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">§6, ¶5</a></span></span>.
 And a limit on single requests is not sufficient, because every call of
 an open session that is refused leaves its session open. The authors
 admit whole sessions: a new one begins only if the memory expected for
 all open ones allows it. The collapse then persisted in <span
 class="claim" src="2612.38927v1#S6.p6">only one of 160
-runs</span><sup class="sn-ref"><a href="#note-43" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">43b</a></sup>,
+runs</span><sup class="sn-ref"><a href="#note-43" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">24h</a></sup>,
 but new sessions during the burst <span class="claim"
 src="2612.38927v1#S6.p5">waited for 22 to 35
-minutes</span><sup class="sn-ref"><a href="#note-43" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">43c</a></sup>
+minutes</span><sup class="sn-ref"><a href="#note-43" title="Chung et al. 2026b, Section 6 Preventing Metastability with RampMeter">24i</a></sup>
 at the median. We know of no operator who has reported such a collapse
 from its own service.</p>
 <div class="take">
@@ -2060,22 +2059,22 @@ part to the wait, so that they do not all return together. OpenAI,
 writing about its databases, warns of <span class="claim"
 src="url_openai-com-index-scaling-postgresql#p26">short intervals
 between attempts, which can trigger storms of repeated
-requests</span><label id="note-44" for="sn-79" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://openai.com/index/scaling-postgresql/" target="_blank" rel="noopener" title="paragraph p26">OpenAI, scaling PostgreSQL, Rate limit</a></span></span>.</li>
+requests</span><label id="note-44" for="sn-79" class="margin-toggle sidenote-number" data-n="25"></label><input type="checkbox" id="sn-79" class="margin-toggle"/><span class="sidenote evidence" data-n="25"> <span class="src"><a href="https://openai.com/index/scaling-postgresql/" target="_blank" rel="noopener" title="paragraph p26">OpenAI, scaling PostgreSQL, Rate limit</a></span></span>.</li>
 <li><strong>Decide beforehand who is refused.</strong> Requests without
 urgency wait first. In the pilot at IBM and Red Hat, interactive demand
 rose from 360 to 860 requests a minute within an afternoon. The 90th
 percentile of their time to the first token <span class="claim"
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p20">was 3.8
 s before and 4.0 s in the four busiest
-hours</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>,
+hours</span><sup class="sn-ref"><a href="#note-29" title="Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills">3e</a></sup>,
 while <span class="claim"
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p21">requests
 without urgency were held back for 130 of the 240
-minutes</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>
+minutes</span><sup class="sn-ref"><a href="#note-29" title="Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills">3e</a></sup>
 and <span class="claim"
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p21">51 of
 about 4,400 timed
-out</span><sup class="sn-ref"><a href="#note-29" title="Same paper as note 29">29</a></sup>.</li>
+out</span><sup class="sn-ref"><a href="#note-29" title="Day 2 with llm-d: Measurements from Production, Flow control decides who waits when the pool fills">3e</a></sup>.</li>
 </ol>
 <p>If a service has nevertheless collapsed, we conclude from the time
 line that more replicas may not suffice. The queue has to be emptied,
@@ -2086,7 +2085,7 @@ These measures have to be in place before the overload.</p>
 </div>
 <h3 id="three-published-outages">Three published outages</h3>
 <p>The table compares three outages, each by the operator’s own
-account<label id="note-45" for="sn-83" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="">OpenAI incident report, December 2024</a></span></span><label id="note-46" for="sn-84" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.google.com/appsstatus/dashboard/incidents/CzZUn98mhTcEiCJo27Kv" target="_blank" rel="noopener" data-title="Google Workspace Status Dashboard">Google incident report, June 2026</a>, <em>Google Workspace Status Dashboard</em></span></span><label id="note-47" for="sn-85" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="">OpenAI incident report, September 2026</a></span></span>.
+account<label id="note-45" for="sn-83" class="margin-toggle sidenote-number" data-n="26"></label><input type="checkbox" id="sn-83" class="margin-toggle"/><span class="sidenote cite-note" data-n="26"><span class="cites"><a class="cite" href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="">OpenAI incident report, December 2024</a></span></span><label id="note-46" for="sn-84" class="margin-toggle sidenote-number" data-n="27"></label><input type="checkbox" id="sn-84" class="margin-toggle"/><span class="sidenote cite-note" data-n="27"><span class="cites"><a class="cite" href="https://www.google.com/appsstatus/dashboard/incidents/CzZUn98mhTcEiCJo27Kv" target="_blank" rel="noopener" data-title="Google Workspace Status Dashboard">Google incident report, June 2026</a>, <em>Google Workspace Status Dashboard</em></span></span><label id="note-47" for="sn-85" class="margin-toggle sidenote-number" data-n="28"></label><input type="checkbox" id="sn-85" class="margin-toggle"/><span class="sidenote cite-note" data-n="28"><span class="cites"><a class="cite" href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="">OpenAI incident report, September 2026</a></span></span>.
 We have read no accounts of outages by other operators, which says
 nothing about their reliability.</p>
 <table>
@@ -2111,93 +2110,93 @@ the Pacific coast.</caption>
 <td style="text-align: left;">Affected</td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-ctrsv3lwd797#p9">all
-services</span><label id="note-48" for="sn-86" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="paragraph p9">OpenAI incident report, December 2024, ¶9</a></span></span></td>
+services</span><label id="note-48" for="sn-86" class="margin-toggle sidenote-number" data-n="26a"></label><input type="checkbox" id="sn-86" class="margin-toggle"/><span class="sidenote evidence" data-n="26a"> <span class="src"><a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="paragraph p9">OpenAI incident report, December 2024, ¶9</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_google-com-appsstatus-dashboard-incidents-czzun98mhtceicjo27kv-923e844a#t1">Gemini
 on all
-surfaces</span><label id="note-49" for="sn-87" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.google.com/appsstatus/dashboard/incidents/CzZUn98mhTcEiCJo27Kv" target="_blank" rel="noopener" title="paragraph t1">Google incident report, June 2026, Google Workspace Status Dashboard</a></span></span></td>
+surfaces</span><label id="note-49" for="sn-87" class="margin-toggle sidenote-number" data-n="27"></label><input type="checkbox" id="sn-87" class="margin-toggle"/><span class="sidenote evidence" data-n="27"> <span class="src"><a href="https://www.google.com/appsstatus/dashboard/incidents/CzZUn98mhTcEiCJo27Kv" target="_blank" rel="noopener" title="paragraph t1">Google incident report, June 2026, Google Workspace Status Dashboard</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p4">some
 users of ChatGPT, Codex, and the
-API</span><label id="note-50" for="sn-88" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p4">OpenAI incident report, September 2026, ¶4</a></span></span></td>
+API</span><label id="note-50" for="sn-88" class="margin-toggle sidenote-number" data-n="28a"></label><input type="checkbox" id="sn-88" class="margin-toggle"/><span class="sidenote evidence" data-n="28a"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p4">OpenAI incident report, September 2026, ¶4</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Trigger</td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-ctrsv3lwd797#p7">a new service for
-telemetry</span><label id="note-51" for="sn-89" class="margin-toggle sidenote-number merged"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence"><span class="src"><span class="cite-name">OpenAI incident report</span>, <span class="pl">a</span> <a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="OpenAI incident report, December 2024, ¶7">December 2024, ¶7</a>; <span class="pl">b</span> <a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="OpenAI incident report, December 2024, ¶14">December 2024, ¶14</a></span></span>,
+telemetry</span><label id="note-51" for="sn-89" class="margin-toggle sidenote-number" data-n="26b"></label><input type="checkbox" id="sn-89" class="margin-toggle"/><span class="sidenote evidence" data-n="26"><span class="src"><span class="cite-name">OpenAI incident report, December 2024</span>, <span class="pl">b</span> <a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="OpenAI incident report, December 2024, ¶7">¶7</a>; <span class="pl">c</span> <a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="OpenAI incident report, December 2024, ¶14">¶14</a></span></span>,
 <span class="claim"
 src="url_status-openai-com-incidents-ctrsv3lwd797#p14">which made every
 node send expensive queries to the control
-plane</span><sup class="sn-ref"><a href="#note-51" title="OpenAI incident report, December 2024, ¶14">51b</a></sup></td>
+plane</span><sup class="sn-ref"><a href="#note-51" title="OpenAI incident report, December 2024, ¶14">26c</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_google-com-appsstatus-dashboard-incidents-czzun98mhtceicjo27kv-923e844a#t1">a
 rise in requests near the limit of a
-database</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>,
+database</span><sup class="sn-ref"><a href="#note-49" title="Google incident report, June 2026, Google Workspace Status Dashboard">27</a></sup>,
 <span class="claim"
 src="url_google-com-appsstatus-dashboard-incidents-czzun98mhtceicjo27kv-923e844a#t1">whose
 index concentrated the
-load</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup></td>
+load</span><sup class="sn-ref"><a href="#note-49" title="Google incident report, June 2026, Google Workspace Status Dashboard">27</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p9">the
 introduction of a
-feature</span><label id="note-52" for="sn-93" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p9">OpenAI incident report, September 2026, ¶9</a></span></span></td>
+feature</span><label id="note-52" for="sn-93" class="margin-toggle sidenote-number" data-n="28b"></label><input type="checkbox" id="sn-93" class="margin-toggle"/><span class="sidenote evidence" data-n="28b"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p9">OpenAI incident report, September 2026, ¶9</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">What amplified it</td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-ctrsv3lwd797#p21">expired caches of
 the name service multiplied its load and added to that of the control
-plane</span><label id="note-53" for="sn-94" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="paragraph p21">OpenAI incident report, December 2024, ¶21</a></span></span></td>
+plane</span><label id="note-53" for="sn-94" class="margin-toggle sidenote-number" data-n="26d"></label><input type="checkbox" id="sn-94" class="margin-toggle"/><span class="sidenote evidence" data-n="26d"> <span class="src"><a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="paragraph p21">OpenAI incident report, December 2024, ¶21</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_google-com-appsstatus-dashboard-incidents-czzun98mhtceicjo27kv-923e844a#t1">lost
 caches, with more than ten times as many database
-calls</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup></td>
+calls</span><sup class="sn-ref"><a href="#note-49" title="Google incident report, June 2026, Google Workspace Status Dashboard">27</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p9">failed
 checks caused further
-attempts</span><sup class="sn-ref"><a href="#note-52" title="Same paper as note 52">52</a></sup></td>
+attempts</span><sup class="sn-ref"><a href="#note-52" title="OpenAI incident report, September 2026, ¶9">28b</a></sup></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Duration</td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-ctrsv3lwd797#p9">3:16 to 7:38
-pm</span><sup class="sn-ref"><a href="#note-48" title="Same paper as note 48">48</a></sup></td>
+pm</span><sup class="sn-ref"><a href="#note-48" title="OpenAI incident report, December 2024, ¶9">26a</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_google-com-appsstatus-dashboard-incidents-czzun98mhtceicjo27kv-923e844a#t1">about
 7 hours of increased
-errors</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>,
+errors</span><sup class="sn-ref"><a href="#note-49" title="Google incident report, June 2026, Google Workspace Status Dashboard">27</a></sup>,
 <span class="claim"
 src="url_google-com-appsstatus-dashboard-incidents-czzun98mhtceicjo27kv-923e844a#t1">fully
 restored after 14 hours and 49
-minutes</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup></td>
+minutes</span><sup class="sn-ref"><a href="#note-49" title="Google incident report, June 2026, Google Workspace Status Dashboard">27</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p4">mostly
 30 minutes, remainder until 4:07
-pm</span><sup class="sn-ref"><a href="#note-50" title="Same paper as note 50">50</a></sup></td>
+pm</span><sup class="sn-ref"><a href="#note-50" title="OpenAI incident report, September 2026, ¶4">28a</a></sup></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">What ended it</td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-ctrsv3lwd797#p26">less load on the
 control plane, then removal of the
-service</span><label id="note-54" for="sn-101" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="paragraph p26">OpenAI incident report, December 2024, ¶26</a></span></span></td>
+service</span><label id="note-54" for="sn-101" class="margin-toggle sidenote-number" data-n="26e"></label><input type="checkbox" id="sn-101" class="margin-toggle"/><span class="sidenote evidence" data-n="26e"> <span class="src"><a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="paragraph p26">OpenAI incident report, December 2024, ¶26</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_google-com-appsstatus-dashboard-incidents-czzun98mhtceicjo27kv-923e844a#t1">requests
 to the database
-limited</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>,
+limited</span><sup class="sn-ref"><a href="#note-49" title="Google incident report, June 2026, Google Workspace Status Dashboard">27</a></sup>,
 <span class="claim"
 src="url_google-com-appsstatus-dashboard-incidents-czzun98mhtceicjo27kv-923e844a#t1">load
 spread over its
-parts</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup>,
+parts</span><sup class="sn-ref"><a href="#note-49" title="Google incident report, June 2026, Google Workspace Status Dashboard">27</a></sup>,
 <span class="claim"
 src="url_google-com-appsstatus-dashboard-incidents-czzun98mhtceicjo27kv-923e844a#t1">caches
 kept for
-longer</span><sup class="sn-ref"><a href="#note-49" title="Same paper as note 49">49</a></sup></td>
+longer</span><sup class="sn-ref"><a href="#note-49" title="Google incident report, June 2026, Google Workspace Status Dashboard">27</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-01m3q4rk1sm4emk445ggpg7c0n-write-up-ecd205c5#p11">feature
 switched off, fewer repetitions, larger
-caches</span><label id="note-55" for="sn-105" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p11">OpenAI incident report, September 2026, ¶11</a></span></span></td>
+caches</span><label id="note-55" for="sn-105" class="margin-toggle sidenote-number" data-n="28c"></label><input type="checkbox" id="sn-105" class="margin-toggle"/><span class="sidenote evidence" data-n="28c"> <span class="src"><a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" target="_blank" rel="noopener" title="paragraph p11">OpenAI incident report, September 2026, ¶11</a></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2207,7 +2206,7 @@ first case, the faulty service had to be removed through the same
 control plane that it had overloaded, so the repair was <span
 class="claim" src="url_status-openai-com-incidents-ctrsv3lwd797#p23">not
 possible at
-first</span><label id="note-56" for="sn-106" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="paragraph p23">OpenAI incident report, December 2024, ¶23</a></span></span>.
+first</span><label id="note-56" for="sn-106" class="margin-toggle sidenote-number" data-n="26f"></label><input type="checkbox" id="sn-106" class="margin-toggle"/><span class="sidenote evidence" data-n="26f"> <span class="src"><a href="https://status.openai.com/incidents/ctrsv3lwd797" target="_blank" rel="noopener" title="paragraph p23">OpenAI incident report, December 2024, ¶23</a></span></span>.
 <a class="lec" href="../f9-5-incidents/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 9.5">Lecture 9.5</a>
 treats how a team responds to an incident.</p>
 <div class="take">
@@ -2267,45 +2266,45 @@ comparable with each other.</caption>
 <tr class="odd">
 <td style="text-align: left;">The batch</td>
 <td
-style="text-align: left;">Detent<label id="note-57" for="sn-107" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.10611" target="_blank" rel="noopener" data-title="Detent: Batch-Invariant LLM Serving and RL Rollouts at Near-Stock Speed" data-authors="Peixu Xin, Runchuan Feng, Jiazhen Guo, and 2 others">Xin et al. 2026</a>, <em>Detent: Batch-Invariant LLM Serving and RL Rollouts at Near-Stock Speed</em></span></span></td>
+style="text-align: left;">Detent<label id="note-57" for="sn-107" class="margin-toggle sidenote-number" data-n="29"></label><input type="checkbox" id="sn-107" class="margin-toggle"/><span class="sidenote cite-note" data-n="29"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2611.10611" target="_blank" rel="noopener" data-title="Detent: Batch-Invariant LLM Serving and RL Rollouts at Near-Stock Speed" data-authors="Peixu Xin, Runchuan Feng, Jiazhen Guo, and 2 others">Xin et al. 2026</a>, <em>Detent: Batch-Invariant LLM Serving and RL Rollouts at Near-Stock Speed</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2611.10611v1#abstract">4 to 17% longer time per output
-token</span><label id="note-58" for="sn-108" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.10611v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xin et al. 2026, abstract</a></span></span></td>
+token</span><label id="note-58" for="sn-108" class="margin-toggle sidenote-number" data-n="29a"></label><input type="checkbox" id="sn-108" class="margin-toggle"/><span class="sidenote evidence" data-n="29a"> <span class="src"><a href="https://arxiv.org/html/2611.10611v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Xin et al. 2026, abstract</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2611.10611v1#S10.SS0.SSS0.Px1.p1">one deployment, model, and set of
 fixed
-choices</span><label id="note-59" for="sn-109" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2611.10611v1#S10.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S10.SS0.SSS0.Px1.p1">Xin et al. 2026, Section 10 Conclusion, ‘Limits and next steps’</a></span></span></td>
+choices</span><label id="note-59" for="sn-109" class="margin-toggle sidenote-number" data-n="29b"></label><input type="checkbox" id="sn-109" class="margin-toggle"/><span class="sidenote evidence" data-n="29b"> <span class="src"><a href="https://arxiv.org/html/2611.10611v1#S10.SS0.SSS0.Px1.p1" target="_blank" rel="noopener" title="paragraph S10.SS0.SSS0.Px1.p1">Xin et al. 2026, Section 10 Conclusion, ‘Limits and next steps’</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">The batch, only for requests that ask</td>
 <td
-style="text-align: left;">LLM-42<label id="note-60" for="sn-110" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.17768" target="_blank" rel="noopener" data-title="LLM-42: Enabling Determinism in LLM Inference with Verified Speculation" data-authors="Raja Gond, Aditya K Kamath, Ramachandran Ramjee, Ashish Panwar">Gond et al. 2026</a>, <em>LLM-42: Enabling Determinism in LLM Inference with Verified Speculation</em></span></span></td>
+style="text-align: left;">LLM-42<label id="note-60" for="sn-110" class="margin-toggle sidenote-number" data-n="30"></label><input type="checkbox" id="sn-110" class="margin-toggle"/><span class="sidenote cite-note" data-n="30"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2601.17768" target="_blank" rel="noopener" data-title="LLM-42: Enabling Determinism in LLM Inference with Verified Speculation" data-authors="Raja Gond, Aditya K Kamath, Ramachandran Ramjee, Ashish Panwar">Gond et al. 2026</a>, <em>LLM-42: Enabling Determinism in LLM Inference with Verified Speculation</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2601.17768v2#S5.SS1.p3">1 to 8% of the
-throughput</span><label id="note-61" for="sn-111" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.17768v2#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Gond et al. 2026, Section 5.1 Offline Inference</a></span></span>,
+throughput</span><label id="note-61" for="sn-111" class="margin-toggle sidenote-number" data-n="30a"></label><input type="checkbox" id="sn-111" class="margin-toggle"/><span class="sidenote evidence" data-n="30a"> <span class="src"><a href="https://arxiv.org/html/2601.17768v2#S5.SS1.p3" target="_blank" rel="noopener" title="paragraph S5.SS1.p3">Gond et al. 2026, Section 5.1 Offline Inference</a></span></span>,
 if 5 to 50% of the requests ask</td>
 <td style="text-align: left;"><span class="claim"
 src="2601.17768v2#S5.SSx1.p2">no reuse of caches between
-requests</span><label id="note-62" for="sn-112" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2601.17768v2#S5.SSx1.p2" target="_blank" rel="noopener" title="paragraph S5.SSx1.p2">Gond et al. 2026, Discussion</a></span></span></td>
+requests</span><label id="note-62" for="sn-112" class="margin-toggle sidenote-number" data-n="30b"></label><input type="checkbox" id="sn-112" class="margin-toggle"/><span class="sidenote evidence" data-n="30b"> <span class="src"><a href="https://arxiv.org/html/2601.17768v2#S5.SSx1.p2" target="_blank" rel="noopener" title="paragraph S5.SSx1.p2">Gond et al. 2026, Discussion</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">The number of GPUs (1, 2, 4, 8)</td>
 <td
-style="text-align: left;">TBIK<label id="note-63" for="sn-113" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.17826" target="_blank" rel="noopener" data-title="Deterministic Inference across Tensor Parallel Sizes That Eliminates Training-Inference Mismatch" data-authors="Ziyang Zhang, Xinheng Ding, Jiayi Yuan, and 4 others">Zhang et al. 2025b</a>, <em>Deterministic Inference across Tensor Parallel Sizes That Eliminates Training-Inference Mismatch</em></span></span></td>
+style="text-align: left;">TBIK<label id="note-63" for="sn-113" class="margin-toggle sidenote-number" data-n="31"></label><input type="checkbox" id="sn-113" class="margin-toggle"/><span class="sidenote cite-note" data-n="31"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2511.17826" target="_blank" rel="noopener" data-title="Deterministic Inference across Tensor Parallel Sizes That Eliminates Training-Inference Mismatch" data-authors="Ziyang Zhang, Xinheng Ding, Jiayi Yuan, and 4 others">Zhang et al. 2025b</a>, <em>Deterministic Inference across Tensor Parallel Sizes That Eliminates Training-Inference Mismatch</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="2511.17826v2#S5.SS4.p3">22 to 63% longer for a whole request, batch
 invariance
-included</span><label id="note-64" for="sn-114" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://arxiv.org/html/2511.17826v2#S5.SS4.p3" target="_blank" rel="noopener" title="paragraph S5.SS4.p3">Zhang et al. 2025b, Section 5.4 Performance Evaluation</a></span></span></td>
+included</span><label id="note-64" for="sn-114" class="margin-toggle sidenote-number" data-n="31"></label><input type="checkbox" id="sn-114" class="margin-toggle"/><span class="sidenote evidence" data-n="31"> <span class="src"><a href="https://arxiv.org/html/2511.17826v2#S5.SS4.p3" target="_blank" rel="noopener" title="paragraph S5.SS4.p3">Zhang et al. 2025b, Section 5.4 Performance Evaluation</a></span></span></td>
 <td style="text-align: left;">tested without reuse of caches</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">The hardware</td>
 <td
-style="text-align: left;">DetLLM<label id="note-65" for="sn-115" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://nathan.rs/posts/detllm/" target="_blank" rel="noopener" data-title="Eliminating Nondeterminism in LLM Inference with Integer-Only Arithmetic">Barry 2026, DetLLM post</a>, <em>Eliminating Nondeterminism in LLM Inference with Integer-Only Arithmetic</em></span></span></td>
+style="text-align: left;">DetLLM<label id="note-65" for="sn-115" class="margin-toggle sidenote-number" data-n="32"></label><input type="checkbox" id="sn-115" class="margin-toggle"/><span class="sidenote cite-note" data-n="32"><span class="cites"><a class="cite" href="https://nathan.rs/posts/detllm/" target="_blank" rel="noopener" data-title="Eliminating Nondeterminism in LLM Inference with Integer-Only Arithmetic">Barry 2026, DetLLM post</a>, <em>Eliminating Nondeterminism in LLM Inference with Integer-Only Arithmetic</em></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_nathan-rs-posts-detllm#p34">prefill at about 0.13 of the 16-bit
 speed, neither fully
-optimised</span><label id="note-66" for="sn-116" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://nathan.rs/posts/detllm/" target="_blank" rel="noopener" title="paragraph p34">Barry 2026, DetLLM post, Citation</a></span></span></td>
+optimised</span><label id="note-66" for="sn-116" class="margin-toggle sidenote-number" data-n="32"></label><input type="checkbox" id="sn-116" class="margin-toggle"/><span class="sidenote evidence" data-n="32"> <span class="src"><a href="https://nathan.rs/posts/detllm/" target="_blank" rel="noopener" title="paragraph p34">Barry 2026, DetLLM post, Citation</a></span></span></td>
 <td style="text-align: left;">one small model, integer arithmetic, one
 author</td>
 </tr>
@@ -2316,17 +2315,17 @@ For two generations of NVIDIA GPUs, a post on the vLLM blog reports
 <span class="claim"
 src="url_vllm-ai-blog-2026-12-18-zero-mismatch-gb200-h200-deepseek-v41-e3763aa6#p16">equal
 results at 240
-positions</span><label id="note-67" for="sn-117" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://vllm.ai/blog/2026-12-18-zero-mismatch-gb200-h200-deepseek-v41" target="_blank" rel="noopener" title="paragraph p16">vLLM 2026, zero mismatch across GPUs, Route A: Symmetric Unified Protocol (Full 552B 0 bit diff Achieved)</a></span></span>
+positions</span><label id="note-67" for="sn-117" class="margin-toggle sidenote-number" data-n="33"></label><input type="checkbox" id="sn-117" class="margin-toggle"/><span class="sidenote evidence" data-n="33"> <span class="src"><a href="https://vllm.ai/blog/2026-12-18-zero-mismatch-gb200-h200-deepseek-v41" target="_blank" rel="noopener" title="paragraph p16">vLLM 2026, zero mismatch across GPUs, Route A: Symmetric Unified Protocol (Full 552B 0 bit diff Achieved)</a></span></span>
 with a model of 552 billion parameters, at <span class="claim"
 src="url_vllm-ai-blog-2026-12-18-zero-mismatch-gb200-h200-deepseek-v41-e3763aa6#p18">51
 to 148% more time per output
-token</span><sup class="sn-ref"><a href="#note-67" title="Same paper as note 67">67</a></sup>.
+token</span><sup class="sn-ref"><a href="#note-67" title="vLLM 2026, zero mismatch across GPUs, Route A: Symmetric Unified Protocol (Full 552B 0 bit diff Achieved)">33</a></sup>.
 <a class="lec" href="../f6-6-training-inference-mismatch/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 6.6">Lecture 6.6</a>
 <a class="lec" href="../f6-6-training-inference-mismatch/index.html#removing-the-difference" title="Training-inference mismatch, section 6">§6</a>
 lists the costs in reinforcement learning. DeepSeek’s engine <span
 class="claim" src="github_deepseek-ai_deepinfer#p7">offers a mode for
 equal results in every
-batch</span><label id="note-68" for="sn-119" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://github.com/deepseek-ai/DeepInfer" target="_blank" rel="noopener" title="paragraph p7">deepseek-ai/DeepInfer, DeepInfer</a></span></span>
+batch</span><label id="note-68" for="sn-119" class="margin-toggle sidenote-number" data-n="34"></label><input type="checkbox" id="sn-119" class="margin-toggle"/><span class="sidenote evidence" data-n="34"> <span class="src"><a href="https://github.com/deepseek-ai/DeepInfer" target="_blank" rel="noopener" title="paragraph p7">deepseek-ai/DeepInfer, DeepInfer</a></span></span>
 without stating what it costs.</p>
 <h3 id="what-follows-for-a-fleet">What follows for a fleet</h3>
 <p>An operator should promise users neither equal answers nor a
@@ -2363,7 +2362,7 @@ changed.</p>
 <h3 id="four-published-faults">Four published faults</h3>
 <p>Each case follows the account of the team that found the fault in its
 own service or
-training<label id="note-69" for="sn-120" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://status.openai.com/incidents/ssg8fh7sfyz3" target="_blank" rel="noopener" title="">OpenAI status page, February 2024</a></span></span><label id="note-70" for="sn-121" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" data-title="A postmortem of three recent issues">Anthropic 2025, postmortem</a>, <em>A postmortem of three recent issues</em></span></span><label id="note-71" for="sn-122" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.ai21.com/blog/vllm-cuda-integer-overflow/" target="_blank" rel="noopener" data-title="Stride and Prejudice: How a 32-bit overflow corrupted a CUDA kernel (and stayed hidden for weeks)">AI21, vLLM integer overflow post</a>, <em>Stride and Prejudice: How a 32-bit overflow corrupted a CUDA kernel (and stayed hidden for weeks)</em></span></span><label id="note-72" for="sn-123" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" data-title="One token to corrupt them all: a vLLM debugging tale">AI21, vLLM Mamba debugging post</a>, <em>One token to corrupt them all: a vLLM debugging tale</em></span></span>.</p>
+training<label id="note-69" for="sn-120" class="margin-toggle sidenote-number" data-n="35"></label><input type="checkbox" id="sn-120" class="margin-toggle"/><span class="sidenote cite-note" data-n="35"><span class="cites"><a class="cite" href="https://status.openai.com/incidents/ssg8fh7sfyz3" target="_blank" rel="noopener" title="">OpenAI status page, February 2024</a></span></span><label id="note-70" for="sn-121" class="margin-toggle sidenote-number" data-n="36"></label><input type="checkbox" id="sn-121" class="margin-toggle"/><span class="sidenote cite-note" data-n="36"><span class="cites"><a class="cite" href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" data-title="A postmortem of three recent issues">Anthropic 2025, postmortem</a>, <em>A postmortem of three recent issues</em></span></span><label id="note-71" for="sn-122" class="margin-toggle sidenote-number" data-n="37"></label><input type="checkbox" id="sn-122" class="margin-toggle"/><span class="sidenote cite-note" data-n="37"><span class="cites"><a class="cite" href="https://www.ai21.com/blog/vllm-cuda-integer-overflow/" target="_blank" rel="noopener" data-title="Stride and Prejudice: How a 32-bit overflow corrupted a CUDA kernel (and stayed hidden for weeks)">AI21, vLLM integer overflow post</a>, <em>Stride and Prejudice: How a 32-bit overflow corrupted a CUDA kernel (and stayed hidden for weeks)</em></span></span><label id="note-72" for="sn-123" class="margin-toggle sidenote-number" data-n="38"></label><input type="checkbox" id="sn-123" class="margin-toggle"/><span class="sidenote cite-note" data-n="38"><span class="cites"><a class="cite" href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" data-title="One token to corrupt them all: a vLLM debugging tale">AI21, vLLM Mamba debugging post</a>, <em>One token to corrupt them all: a vLLM debugging tale</em></span></span>.</p>
 <table>
 <caption>Four silent faults, by the operators’ and developers’ own
 accounts. Both faults at AI21 were in the engine vLLM and have been
@@ -2391,45 +2390,45 @@ fault (undated)</th>
 <td style="text-align: left;">Trigger</td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-ssg8fh7sfyz3#p6">an
-optimisation</span><label id="note-73" for="sn-124" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/ssg8fh7sfyz3" target="_blank" rel="noopener" title="paragraph p6">OpenAI status page, February 2024, ¶6</a></span></span></td>
+optimisation</span><label id="note-73" for="sn-124" class="margin-toggle sidenote-number" data-n="35a"></label><input type="checkbox" id="sn-124" class="margin-toggle"/><span class="sidenote evidence" data-n="35a"> <span class="src"><a href="https://status.openai.com/incidents/ssg8fh7sfyz3" target="_blank" rel="noopener" title="paragraph p6">OpenAI status page, February 2024, ¶6</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p11">requests
 sent to servers for a longer
-context</span><label id="note-74" for="sn-125" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p11">Anthropic 2025, postmortem, 1. Context window routing error</a></span></span></td>
+context</span><label id="note-74" for="sn-125" class="margin-toggle sidenote-number" data-n="36a"></label><input type="checkbox" id="sn-125" class="margin-toggle"/><span class="sidenote evidence" data-n="36a"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p11">Anthropic 2025, postmortem, 1. Context window routing error</a></span></span></td>
 <td style="text-align: left;">with many stored states, <span
 class="claim" src="url_ai21-com-blog-vllm-cuda-integer-overflow#p26">a
 number too large for its
-type</span><label id="note-75" for="sn-126" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ai21.com/blog/vllm-cuda-integer-overflow/" target="_blank" rel="noopener" title="paragraph p26">AI21, vLLM integer overflow post, The bug</a></span></span></td>
+type</span><label id="note-75" for="sn-126" class="margin-toggle sidenote-number" data-n="37a"></label><input type="checkbox" id="sn-126" class="margin-toggle"/><span class="sidenote evidence" data-n="37a"> <span class="src"><a href="https://www.ai21.com/blog/vllm-cuda-integer-overflow/" target="_blank" rel="noopener" title="paragraph p26">AI21, vLLM integer overflow post, The bug</a></span></span></td>
 <td style="text-align: left;">with scarce memory, <span class="claim"
 src="url_ai21-com-blog-vllm-debugging-mamba-bug#p58">a new prompt
 treated as a running
-answer</span><label id="note-76" for="sn-127" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="paragraph p58">AI21, vLLM Mamba debugging post, vllm/v1/attention/backends/utils.py</a></span></span></td>
+answer</span><label id="note-76" for="sn-127" class="margin-toggle sidenote-number" data-n="38a"></label><input type="checkbox" id="sn-127" class="margin-toggle"/><span class="sidenote evidence" data-n="38a"> <span class="src"><a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="paragraph p58">AI21, vLLM Mamba debugging post, vllm/v1/attention/backends/utils.py</a></span></span></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Condition or extent</td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-ssg8fh7sfyz3#p8">certain
 configurations of
-GPUs</span><label id="note-77" for="sn-128" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/ssg8fh7sfyz3" target="_blank" rel="noopener" title="paragraph p8">OpenAI status page, February 2024, ¶8</a></span></span></td>
+GPUs</span><label id="note-77" for="sn-128" class="margin-toggle sidenote-number" data-n="35b"></label><input type="checkbox" id="sn-128" class="margin-toggle"/><span class="sidenote evidence" data-n="35b"> <span class="src"><a href="https://status.openai.com/incidents/ssg8fh7sfyz3" target="_blank" rel="noopener" title="paragraph p8">OpenAI status page, February 2024, ¶8</a></span></span></td>
 <td style="text-align: left;">certain replicas</td>
 <td style="text-align: left;"><span class="claim"
 src="url_ai21-com-blog-vllm-cuda-integer-overflow#p26">31% of the places
 for
-states</span><sup class="sn-ref"><a href="#note-75" title="Same paper as note 75">75</a></sup></td>
+states</span><sup class="sn-ref"><a href="#note-75" title="AI21, vLLM integer overflow post, The bug">37a</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_ai21-com-blog-vllm-debugging-mamba-bug#p2">about one prompt in
 a
-thousand</span><label id="note-78" for="sn-130" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="paragraph p2">AI21, vLLM Mamba debugging post, One token to corrupt them all: a vLLM debugging tale</a></span></span></td>
+thousand</span><label id="note-78" for="sn-130" class="margin-toggle sidenote-number" data-n="38b"></label><input type="checkbox" id="sn-130" class="margin-toggle"/><span class="sidenote evidence" data-n="38b"> <span class="src"><a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="paragraph p2">AI21, vLLM Mamba debugging post, One token to corrupt them all: a vLLM debugging tale</a></span></span></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Symptom</td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-ssg8fh7sfyz3#p8">text without
-sense</span><sup class="sn-ref"><a href="#note-77" title="Same paper as note 77">77</a></sup></td>
+sense</span><sup class="sn-ref"><a href="#note-77" title="OpenAI status page, February 2024, ¶8">35b</a></sup></td>
 <td style="text-align: left;"><span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p12">weaker
 answers for a part of the
-users</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup></td>
+users</span><sup class="sn-ref"><a href="#note-74" title="Anthropic 2025, postmortem, 1. Context window routing error">36a</a></sup></td>
 <td style="text-align: left;">probabilities differ from the
 reference</td>
 <td style="text-align: left;">nonsense with high confidence</td>
@@ -2439,17 +2438,17 @@ reference</td>
 <td style="text-align: left;"><span class="claim"
 src="url_status-openai-com-incidents-ssg8fh7sfyz3#p20">reports of
 unexpected
-answers</span><label id="note-79" for="sn-133" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://status.openai.com/incidents/ssg8fh7sfyz3" target="_blank" rel="noopener" title="paragraph p20">OpenAI status page, February 2024, ¶20</a></span></span></td>
+answers</span><label id="note-79" for="sn-133" class="margin-toggle sidenote-number" data-n="35c"></label><input type="checkbox" id="sn-133" class="margin-toggle"/><span class="sidenote evidence" data-n="35c"> <span class="src"><a href="https://status.openai.com/incidents/ssg8fh7sfyz3" target="_blank" rel="noopener" title="paragraph p20">OpenAI status page, February 2024, ¶20</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p37">reports
 of
-users</span><label id="note-80" for="sn-134" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p37">Anthropic 2025, postmortem, What we’re changing</a></span></span></td>
+users</span><label id="note-80" for="sn-134" class="margin-toggle sidenote-number" data-n="36b"></label><input type="checkbox" id="sn-134" class="margin-toggle"/><span class="sidenote evidence" data-n="36b"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p37">Anthropic 2025, postmortem, What we’re changing</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_ai21-com-blog-vllm-cuda-integer-overflow#p3">comparison of
-probabilities</span><label id="note-81" for="sn-135" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ai21.com/blog/vllm-cuda-integer-overflow/" target="_blank" rel="noopener" title="paragraph p3">AI21, vLLM integer overflow post, TL;DR</a></span></span></td>
+probabilities</span><label id="note-81" for="sn-135" class="margin-toggle sidenote-number" data-n="37b"></label><input type="checkbox" id="sn-135" class="margin-toggle"/><span class="sidenote evidence" data-n="37b"> <span class="src"><a href="https://www.ai21.com/blog/vllm-cuda-integer-overflow/" target="_blank" rel="noopener" title="paragraph p3">AI21, vLLM integer overflow post, TL;DR</a></span></span></td>
 <td style="text-align: left;"><span class="claim"
 src="url_ai21-com-blog-vllm-debugging-mamba-bug#p4">monitoring of the
-confidence</span><label id="note-82" for="sn-136" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="paragraph p4">AI21, vLLM Mamba debugging post, The problem: gibberish in the haystack</a></span></span></td>
+confidence</span><label id="note-82" for="sn-136" class="margin-toggle sidenote-number" data-n="38c"></label><input type="checkbox" id="sn-136" class="margin-toggle"/><span class="sidenote evidence" data-n="38c"> <span class="src"><a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" target="_blank" rel="noopener" title="paragraph p4">AI21, vLLM Mamba debugging post, The problem: gibberish in the haystack</a></span></span></td>
 </tr>
 </tbody>
 </table>
@@ -2461,26 +2460,26 @@ idle replica finds none of them.</p>
 lay in the routing. At first <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p11">0.8%
 of the
-requests</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>
+requests</span><sup class="sn-ref"><a href="#note-74" title="Anthropic 2025, postmortem, 1. Context window routing error">36a</a></sup>
 to one model reached replicas that were configured for a longer context.
 A routine change of the load balancing raised this to <span
 class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p11">16%
 in the worst
-hour</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>.
+hour</span><sup class="sn-ref"><a href="#note-74" title="Anthropic 2025, postmortem, 1. Context window routing error">36a</a></sup>.
 Because conversations <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p13">tended
 to stay on the same
-server</span><sup class="sn-ref"><a href="#note-74" title="Same paper as note 74">74</a></sup>,
+server</span><sup class="sn-ref"><a href="#note-74" title="Anthropic 2025, postmortem, 1. Context window routing error">36a</a></sup>,
 some users were affected repeatedly and others never. The usual checks
 existed, including a gradual release, but <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p32">the
 evaluations did not show what users
-reported</span><label id="note-83" for="sn-140" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p32">Anthropic 2025, postmortem, Why detection was difficult</a></span></span>,
+reported</span><label id="note-83" for="sn-140" class="margin-toggle sidenote-number" data-n="36c"></label><input type="checkbox" id="sn-140" class="margin-toggle"/><span class="sidenote evidence" data-n="36c"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p32">Anthropic 2025, postmortem, Why detection was difficult</a></span></span>,
 and Anthropic states that it had <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p34">relied
 too heavily on noisy
-evaluations</span><sup class="sn-ref"><a href="#note-83" title="Same paper as note 83">83</a></sup>.
+evaluations</span><sup class="sn-ref"><a href="#note-83" title="Anthropic 2025, postmortem, Why detection was difficult">36c</a></sup>.
 Two further faults occurred in the same weeks.
 <a class="lec" href="../f1-4-delivered-performance/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 1.4">Lecture 1.4</a>
 <a class="lec" href="../f1-4-delivered-performance/index.html#correct-and-reproducible-results" title="Delivered performance, section 6">§6</a>
@@ -2511,7 +2510,7 @@ repetition, or nonsense to which the engine assigns a high probability.
 Anthropic <span class="claim"
 src="url_anthropic-com-research-a-postmortem-of-three-recent-issues#p17">added
 such a test to its release
-process</span><label id="note-84" for="sn-142" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p17">Anthropic 2025, postmortem, 2. Output corruption</a></span></span>.</li>
+process</span><label id="note-84" for="sn-142" class="margin-toggle sidenote-number" data-n="36d"></label><input type="checkbox" id="sn-142" class="margin-toggle"/><span class="sidenote evidence" data-n="36d"> <span class="src"><a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" target="_blank" rel="noopener" title="paragraph p17">Anthropic 2025, postmortem, 2. Output corruption</a></span></span>.</li>
 <li><strong>Comparison of scores.</strong> Both versions work on the
 same evaluation, and the mean scores are compared (see
 <a class="lec" href="../f8-score-statistics/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.1">Lecture 8.1</a>).
@@ -2631,7 +2630,7 @@ n \;=\; \left(\frac{2.80\; s}{f\, d}\right)^{2}.
 distribution, 1.96 and 0.84. The formula is that of
 <a class="lec" href="../f8-score-statistics/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 8.1">Lecture 8.1</a>
 for paired
-comparisons<label id="note-85" for="sn-143" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener" data-title="Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations" data-authors="Evan Miller">Miller 2024</a>, <em>Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations</em></span></span>.
+comparisons<label id="note-85" for="sn-143" class="margin-toggle sidenote-number" data-n="39"></label><input type="checkbox" id="sn-143" class="margin-toggle"/><span class="sidenote cite-note" data-n="39"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener" data-title="Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations" data-authors="Evan Miller">Miller 2024</a>, <em>Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations</em></span></span>.
 We used
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">p = 0.2</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">d = 0.5</annotation></semantics></math>,
@@ -2681,18 +2680,18 @@ engine should not be continued by another. In the pilot at IBM and Red
 Hat, <span class="claim"
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p33">the
 router therefore chooses the version by
-conversation</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>.
+conversation</span><sup class="sn-ref"><a href="#note-24" title="Day 2 with llm-d: Measurements from Production, The deployment changes while it serves">3d</a></sup>.
 A fault then affects the same users repeatedly, so complaints of a few
 users deserve attention. If the version of a conversation has no room,
 <span class="claim"
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p33">the
 request goes to the other
-one</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>.</li>
+one</span><sup class="sn-ref"><a href="#note-24" title="Day 2 with llm-d: Measurements from Production, The deployment changes while it serves">3d</a></sup>.</li>
 <li><strong>Caches are lost.</strong> In one release of the pilot, the
 share of prompt tokens found in the cache fell <span class="claim"
 src="url_llm-d-ai-blog-running-llm-d-in-production-21ba019a#p36">from
 95.9% to
-90.8%</span><sup class="sn-ref"><a href="#note-24" title="Same paper as note 24">24</a></sup>.
+90.8%</span><sup class="sn-ref"><a href="#note-24" title="Day 2 with llm-d: Measurements from Production, The deployment changes while it serves">3d</a></sup>.
 This seems little, but the tokens that have to be computed more than
 doubled.<span class="calc">Tokens to compute during a replacement | 100%
 − 95.9% = 4.1%, and 100% − 90.8% = 9.2% | 9.2 ÷ 4.1 = 2.2 times as
@@ -2994,26 +2993,26 @@ accounts</td>
 <h2 id="further-reading">Further reading</h2>
 <ul>
 <li>Zhang et al., “Simple is
-Better”<label id="note-86" for="sn-147" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/osdi26-zhang-dingyan.pdf" target="_blank" rel="noopener" data-title="Simple is Better: Multiplication May Be All You Need for LLM Request Scheduling">Simple is Better: Multiplication May Be All You Need for LLM</a></span></span>,
+Better”<label id="note-86" for="sn-147" class="margin-toggle sidenote-number" data-n="6"></label><input type="checkbox" id="sn-147" class="margin-toggle"/><span class="sidenote cite-note" data-n="6"><span class="cites"><a class="cite" href="https://www.usenix.org/system/files/osdi26-zhang-dingyan.pdf" target="_blank" rel="noopener" data-title="Simple is Better: Multiplication May Be All You Need for LLM Request Scheduling">Simple is Better: Multiplication May Be All You Need for LLM</a></span></span>,
 explain the choice between load and cache and compare the rules of
 several routers.</li>
 <li>“Day 2 with
-llm-d”<label id="note-87" for="sn-148" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" data-title="Day 2 with llm-d: Measurements from Production">Day 2 with llm-d: Measurements from Production</a></span></span>
+llm-d”<label id="note-87" for="sn-148" class="margin-toggle sidenote-number" data-n="3"></label><input type="checkbox" id="sn-148" class="margin-toggle"/><span class="sidenote cite-note" data-n="3"><span class="cites"><a class="cite" href="https://llm-d.ai/blog/running-llm-d-in-production" target="_blank" rel="noopener" data-title="Day 2 with llm-d: Measurements from Production">Day 2 with llm-d: Measurements from Production</a></span></span>
 describes priorities, removal of replicas, and releases in a service
 that is in use.</li>
 <li>Chung et
-al.<label id="note-88" for="sn-149" class="margin-toggle sidenote-number"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote cite-note"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.38927" target="_blank" rel="noopener" data-title="Understanding and Preventing KV Capacity Driven Metastability in Agentic LLM Serving" data-authors="Euijun Chung, Jae Hyung Ju, Junhyeok Park, and 2 others">Chung et al. 2026b</a>, <em>Understanding and Preventing KV Capacity Driven Metastability in Agentic LLM Serving</em></span></span>
+al.<label id="note-88" for="sn-149" class="margin-toggle sidenote-number" data-n="24"></label><input type="checkbox" id="sn-149" class="margin-toggle"/><span class="sidenote cite-note" data-n="24"><span class="cites"><a class="cite" href="https://arxiv.org/abs/2612.38927" target="_blank" rel="noopener" data-title="Understanding and Preventing KV Capacity Driven Metastability in Agentic LLM Serving" data-authors="Euijun Chung, Jae Hyung Ju, Junhyeok Park, and 2 others">Chung et al. 2026b</a>, <em>Understanding and Preventing KV Capacity Driven Metastability in Agentic LLM Serving</em></span></span>
 show how a service for agents can remain collapsed after a burst.</li>
 <li>Anthropic’s account of three
-faults<sup class="sn-ref"><a href="#note-70" title="Same paper as note 70">70</a></sup>
+faults<sup class="sn-ref"><a href="#note-70" title="Anthropic 2025, postmortem">36</a></sup>
 is the most detailed public description of silent faults in a large
 service that we know.</li>
 <li>The report of the SGLang
-project<sup class="sn-ref"><a href="#note-35" title="LMSYS 2026, SGLang request isolation">35b</a></sup>
+project<sup class="sn-ref"><a href="#note-35" title="LMSYS 2026, SGLang request isolation">18</a></sup>
 explains when memory may be freed.</li>
 </ul>
 <nav class="lecnav"><span class="prev"><a class="lec" href="../f7-5-inference-quantization/index.html">← Lecture 7.5: Quantisation for inference</a></span><a class="lec-index" href="../../index.html">All lectures</a><span class="next"><a class="lec" href="../f7-7-distillation/index.html">Lecture 7.7: Distillation and small models →</a></span></nav>
-<section id="references" class="core"><h2>References</h2><ol class="reflist"><li><b>Chen et al. 2023c.</b> Punica: Multi-Tenant LoRA Serving. Lequn Chen, Zihao Ye, Yongji Wu, and 3 others. <a href="https://arxiv.org/abs/2310.18547" rel="noopener">arXiv:2310.18547</a></li><li><b>Chung et al. 2026b.</b> Understanding and Preventing KV Capacity Driven Metastability in Agentic LLM Serving. Euijun Chung, Jae Hyung Ju, Junhyeok Park, and 2 others. <a href="https://arxiv.org/abs/2612.38927" rel="noopener">arXiv:2612.38927</a></li><li><b>Fu et al. 2024.</b> ServerlessLLM: Low-Latency Serverless Inference for Large Language Models. Yao Fu, Leyang Xue, Yeqi Huang, and 4 others. <a href="https://arxiv.org/abs/2401.14351" rel="noopener">arXiv:2401.14351</a></li><li><b>Gond et al. 2026.</b> LLM-42: Enabling Determinism in LLM Inference with Verified Speculation. Raja Gond, Aditya K Kamath, Ramachandran Ramjee, Ashish Panwar. <a href="https://arxiv.org/abs/2601.17768" rel="noopener">arXiv:2601.17768</a></li><li><b>Liu et al. 2026l.</b> Agentic Coding in the Wild: Characterizing GitHub Copilot Traces at Production Scale. Banruo Liu, Haoran Qiu, Íñigo Goiri, and 3 others. <a href="https://arxiv.org/abs/2608.00101" rel="noopener">arXiv:2608.00101</a></li><li><b>Miao et al. 2023b.</b> SpotServe: Serving Generative Large Language Models on Preemptible Instances. Xupeng Miao, Chunan Shi, Jiangfei Duan, and 4 others. <a href="https://arxiv.org/abs/2311.15566" rel="noopener">arXiv:2311.15566</a></li><li><b>Miller 2024.</b> Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations. Evan Miller. <a href="https://arxiv.org/abs/2411.00640" rel="noopener">arXiv:2411.00640</a></li><li><b>RaidServe, MLSys.</b> RAIDSERVE: HIGH-PERFORMANCE RESILIENT SERVING. <a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" rel="noopener">proceedings.mlsys.org</a></li><li><b>Sheng et al. 2023.</b> S-LoRA: Serving Thousands of Concurrent LoRA Adapters. Ying Sheng, Shiyi Cao, Dacheng Li, and 9 others. <a href="https://arxiv.org/abs/2311.03285" rel="noopener">arXiv:2311.03285</a></li><li><b>Simple is Better: Multiplication May Be All You Need for LLM.</b> Simple is Better: Multiplication May Be All You Need for LLM Request Scheduling. <a href="https://www.usenix.org/system/files/osdi26-zhang-dingyan.pdf" rel="noopener">usenix.org</a></li><li><b>Sun et al. 2024d.</b> Llumnix: Dynamic Scheduling for Large Language Model Serving. Biao Sun, Ziming Huang, Hanyu Zhao, and 4 others. <a href="https://arxiv.org/abs/2406.03243" rel="noopener">arXiv:2406.03243</a></li><li><b>Sun et al. 2026d.</b> Surviving Partial Rank Failures in Wide Expert-Parallel MoE Inference. Xun Sun, Shaoyuan Chen, Pingchuan Ma, and 18 others. <a href="https://arxiv.org/abs/2605.10670" rel="noopener">arXiv:2605.10670</a></li><li><b>Wang et al. 2026o.</b> ShadowSched: Optimizing LLM Scheduling Continually with In-Production Shadow Simulation. Jiahao Wang, Kaixi Zhang, Shitong Chen, and 6 others. <a href="https://arxiv.org/abs/2612.14428" rel="noopener">arXiv:2612.14428</a></li><li><b>Xin et al. 2026.</b> Detent: Batch-Invariant LLM Serving and RL Rollouts at Near-Stock Speed. Peixu Xin, Runchuan Feng, Jiazhen Guo, and 2 others. <a href="https://arxiv.org/abs/2611.10611" rel="noopener">arXiv:2611.10611</a></li><li><b>Zhang et al. 2025b.</b> Deterministic Inference across Tensor Parallel Sizes That Eliminates Training-Inference Mismatch. Ziyang Zhang, Xinheng Ding, Jiayi Yuan, and 4 others. <a href="https://arxiv.org/abs/2511.17826" rel="noopener">arXiv:2511.17826</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li><b>Achieving near-zero-downtime scaling in Elastic Expert Paral.</b> Achieving near-zero-downtime scaling in Elastic Expert Parallelism. <a href="https://vllm.ai/blog/2026-10-19-elastic-ep-near-zero-downtime" rel="noopener">vllm.ai</a></li><li><b>AI21, vLLM integer overflow post.</b> Stride and Prejudice: How a 32-bit overflow corrupted a CUDA kernel (and stayed hidden for weeks). <a href="https://www.ai21.com/blog/vllm-cuda-integer-overflow/" rel="noopener">ai21.com</a></li><li><b>AI21, vLLM Mamba debugging post.</b> One token to corrupt them all: a vLLM debugging tale. <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" rel="noopener">ai21.com</a></li><li><b>Anthropic 2025, postmortem.</b> A postmortem of three recent issues. <a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" rel="noopener">anthropic.com</a></li><li><b>Barry 2026, DetLLM post.</b> Eliminating Nondeterminism in LLM Inference with Integer-Only Arithmetic. <a href="https://nathan.rs/posts/detllm/" rel="noopener">nathan.rs</a></li><li><b>Day 2 with llm-d: Measurements from Production.</b> <a href="https://llm-d.ai/blog/running-llm-d-in-production" rel="noopener">llm-d.ai</a></li><li><b>deepseek-ai/DeepInfer.</b> <a href="https://github.com/deepseek-ai/DeepInfer" rel="noopener">github.com</a></li><li><b>deepseek-ai/DeepInfer: doc/inference_deployment_qa.md.</b> <a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" rel="noopener">github.com</a></li><li><b>Ecitis, serving many LoRA adapters.</b> Serving Thousands of LoRA Adapters from One Base Model. <a href="https://blog.ecitis.org/serving-many-lora-adapters/" rel="noopener">blog.ecitis.org</a></li><li><b>Google incident report, June 2026.</b> Google Workspace Status Dashboard. <a href="https://www.google.com/appsstatus/dashboard/incidents/CzZUn98mhTcEiCJo27Kv" rel="noopener">google.com</a></li><li><b>llm-d v0.7 architecture docs.</b> Architecture. <a href="https://llm-d.ai/docs/0.7/architecture" rel="noopener">llm-d.ai</a></li><li><b>LMSYS 2026, SGLang request isolation.</b> SGLang security update: improving request isolation. <a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" rel="noopener">lmsys.org</a></li><li><b>Lu 2026, SGLang router post.</b> Tracing Request Placement in SGLang’s Rust Router. <a href="https://alvislu.com/blog/sglang-rust-router-request-placement" rel="noopener">alvislu.com</a></li><li><b>NVIDIA, Dynamo Snapshot post.</b> NVIDIA Dynamo Snapshot: Fast Startup for Inference Workloads on Kubernetes. <a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" rel="noopener">developer.nvidia.com</a></li><li><b>NVIDIA, Dynamo v0.7 architecture docs.</b> High Level Architecture. <a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" rel="noopener">docs.dynamo.nvidia.com</a></li><li><b>NVIDIA, ModelExpress documentation.</b> ModelExpress. <a href="https://docs.nvidia.com/dynamo/v1.4.2/kubernetes/operations/cold-start-optimizations/model-express" rel="noopener">docs.nvidia.com</a></li><li><b>OpenAI incident report, December 2024.</b> <a href="https://status.openai.com/incidents/ctrsv3lwd797" rel="noopener">status.openai.com</a></li><li><b>OpenAI incident report, September 2026.</b> <a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" rel="noopener">status.openai.com</a></li><li><b>OpenAI status page, February 2024.</b> <a href="https://status.openai.com/incidents/ssg8fh7sfyz3" rel="noopener">status.openai.com</a></li><li><b>OpenAI, scaling PostgreSQL.</b> Scaling PostgreSQL to power 800 million ChatGPT users. <a href="https://openai.com/index/scaling-postgresql/" rel="noopener">openai.com</a></li><li><b>Shivank, Dynamo Snapshot measurement.</b> 8x Faster LLM Cold Starts on Kubernetes With NVIDIA Dynamo Snapshot, your guide to scale to 0 and…. <a href="https://medium.com/@shivank1128/8x-faster-llm-cold-starts-on-kubernetes-with-nvidia-dynamo-snapshot-your-guide-to-scale-to-0-and-c55ee2b7bff7" rel="noopener">medium.com</a></li><li><b>vLLM 2026, zero mismatch across GPUs.</b> Toward Zero-Mismatch RL on Any Mix of NVIDIA GPUs. <a href="https://vllm.ai/blog/2026-12-18-zero-mismatch-gb200-h200-deepseek-v41" rel="noopener">vllm.ai</a></li></ol></section></article></main>
+<section id="references" class="core"><h2>References</h2><ol class="reflist"><li id="ref-1" value="1"><b>Liu et al. 2026l.</b> Agentic Coding in the Wild: Characterizing GitHub Copilot Traces at Production Scale. Banruo Liu, Haoran Qiu, Íñigo Goiri, and 3 others. <a href="https://arxiv.org/abs/2608.00101" rel="noopener">arXiv:2608.00101</a></li><li id="ref-5" value="5"><b>Wang et al. 2026o.</b> ShadowSched: Optimizing LLM Scheduling Continually with In-Production Shadow Simulation. Jiahao Wang, Kaixi Zhang, Shitong Chen, and 6 others. <a href="https://arxiv.org/abs/2612.14428" rel="noopener">arXiv:2612.14428</a></li><li id="ref-6" value="6"><b>Simple is Better: Multiplication May Be All You Need for LLM.</b> Simple is Better: Multiplication May Be All You Need for LLM Request Scheduling. <a href="https://www.usenix.org/system/files/osdi26-zhang-dingyan.pdf" rel="noopener">usenix.org</a></li><li id="ref-10" value="10"><b>Fu et al. 2024.</b> ServerlessLLM: Low-Latency Serverless Inference for Large Language Models. Yao Fu, Leyang Xue, Yeqi Huang, and 4 others. <a href="https://arxiv.org/abs/2401.14351" rel="noopener">arXiv:2401.14351</a></li><li id="ref-14" value="14"><b>Sun et al. 2024d.</b> Llumnix: Dynamic Scheduling for Large Language Model Serving. Biao Sun, Ziming Huang, Hanyu Zhao, and 4 others. <a href="https://arxiv.org/abs/2406.03243" rel="noopener">arXiv:2406.03243</a></li><li id="ref-15" value="15"><b>Chen et al. 2023c.</b> Punica: Multi-Tenant LoRA Serving. Lequn Chen, Zihao Ye, Yongji Wu, and 3 others. <a href="https://arxiv.org/abs/2310.18547" rel="noopener">arXiv:2310.18547</a></li><li id="ref-16" value="16"><b>Sheng et al. 2023.</b> S-LoRA: Serving Thousands of Concurrent LoRA Adapters. Ying Sheng, Shiyi Cao, Dacheng Li, and 9 others. <a href="https://arxiv.org/abs/2311.03285" rel="noopener">arXiv:2311.03285</a></li><li id="ref-20" value="20"><b>RaidServe, MLSys.</b> RAIDSERVE: HIGH-PERFORMANCE RESILIENT SERVING. <a href="https://proceedings.mlsys.org/paper_files/paper/2026/file/507b4aacefe5325908e24f042617b741-Paper-Conference.pdf" rel="noopener">proceedings.mlsys.org</a></li><li id="ref-21" value="21"><b>Sun et al. 2026d.</b> Surviving Partial Rank Failures in Wide Expert-Parallel MoE Inference. Xun Sun, Shaoyuan Chen, Pingchuan Ma, and 18 others. <a href="https://arxiv.org/abs/2605.10670" rel="noopener">arXiv:2605.10670</a></li><li id="ref-23" value="23"><b>Miao et al. 2023b.</b> SpotServe: Serving Generative Large Language Models on Preemptible Instances. Xupeng Miao, Chunan Shi, Jiangfei Duan, and 4 others. <a href="https://arxiv.org/abs/2311.15566" rel="noopener">arXiv:2311.15566</a></li><li id="ref-24" value="24"><b>Chung et al. 2026b.</b> Understanding and Preventing KV Capacity Driven Metastability in Agentic LLM Serving. Euijun Chung, Jae Hyung Ju, Junhyeok Park, and 2 others. <a href="https://arxiv.org/abs/2612.38927" rel="noopener">arXiv:2612.38927</a></li><li id="ref-29" value="29"><b>Xin et al. 2026.</b> Detent: Batch-Invariant LLM Serving and RL Rollouts at Near-Stock Speed. Peixu Xin, Runchuan Feng, Jiazhen Guo, and 2 others. <a href="https://arxiv.org/abs/2611.10611" rel="noopener">arXiv:2611.10611</a></li><li id="ref-30" value="30"><b>Gond et al. 2026.</b> LLM-42: Enabling Determinism in LLM Inference with Verified Speculation. Raja Gond, Aditya K Kamath, Ramachandran Ramjee, Ashish Panwar. <a href="https://arxiv.org/abs/2601.17768" rel="noopener">arXiv:2601.17768</a></li><li id="ref-31" value="31"><b>Zhang et al. 2025b.</b> Deterministic Inference across Tensor Parallel Sizes That Eliminates Training-Inference Mismatch. Ziyang Zhang, Xinheng Ding, Jiayi Yuan, and 4 others. <a href="https://arxiv.org/abs/2511.17826" rel="noopener">arXiv:2511.17826</a></li><li id="ref-39" value="39"><b>Miller 2024.</b> Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations. Evan Miller. <a href="https://arxiv.org/abs/2411.00640" rel="noopener">arXiv:2411.00640</a></li></ol><h3>Web pages, documentation and code</h3><ol class="reflist"><li id="ref-2" value="2"><b>deepseek-ai/DeepInfer: doc/inference_deployment_qa.md.</b> <a href="https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md" rel="noopener">github.com</a></li><li id="ref-3" value="3"><b>Day 2 with llm-d: Measurements from Production.</b> <a href="https://llm-d.ai/blog/running-llm-d-in-production" rel="noopener">llm-d.ai</a></li><li id="ref-4" value="4"><b>DeepSeek 2025, inference system overview.</b> deepseek-ai/open-infra-index: 202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md. <a href="https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md" rel="noopener">github.com</a></li><li id="ref-7" value="7"><b>NVIDIA, Dynamo v0.7 architecture docs.</b> High Level Architecture. <a href="https://docs.dynamo.nvidia.com/dynamo/v-0-7-0/design-docs/overall-architecture" rel="noopener">docs.dynamo.nvidia.com</a></li><li id="ref-8" value="8"><b>llm-d v0.7 architecture docs.</b> Architecture. <a href="https://llm-d.ai/docs/0.7/architecture" rel="noopener">llm-d.ai</a></li><li id="ref-9" value="9"><b>Lu 2026, SGLang router post.</b> Tracing Request Placement in SGLang’s Rust Router. <a href="https://alvislu.com/blog/sglang-rust-router-request-placement" rel="noopener">alvislu.com</a></li><li id="ref-11" value="11"><b>Shivank, Dynamo Snapshot measurement.</b> 8x Faster LLM Cold Starts on Kubernetes With NVIDIA Dynamo Snapshot, your guide to scale to 0 and…. <a href="https://medium.com/@shivank1128/8x-faster-llm-cold-starts-on-kubernetes-with-nvidia-dynamo-snapshot-your-guide-to-scale-to-0-and-c55ee2b7bff7" rel="noopener">medium.com</a></li><li id="ref-12" value="12"><b>NVIDIA, ModelExpress documentation.</b> ModelExpress. <a href="https://docs.nvidia.com/dynamo/v1.4.2/kubernetes/operations/cold-start-optimizations/model-express" rel="noopener">docs.nvidia.com</a></li><li id="ref-13" value="13"><b>NVIDIA, Dynamo Snapshot post.</b> NVIDIA Dynamo Snapshot: Fast Startup for Inference Workloads on Kubernetes. <a href="https://developer.nvidia.com/blog/nvidia-dynamo-snapshot-fast-startup-for-inference-workloads-on-kubernetes/" rel="noopener">developer.nvidia.com</a></li><li id="ref-17" value="17"><b>Ecitis, serving many LoRA adapters.</b> Serving Thousands of LoRA Adapters from One Base Model. <a href="https://blog.ecitis.org/serving-many-lora-adapters/" rel="noopener">blog.ecitis.org</a></li><li id="ref-18" value="18"><b>LMSYS 2026, SGLang request isolation.</b> SGLang security update: improving request isolation. <a href="https://www.lmsys.org/blog/2026-10-26-cf-security/" rel="noopener">lmsys.org</a></li><li id="ref-19" value="19"><b>NVIDIA 2026, shadow engine recovery.</b> Restore LLM Inference Capacity in Seconds with Shadow Engine Recovery in NVIDIA Dynamo. <a href="https://developer.nvidia.com/blog/restore-llm-inference-capacity-in-seconds-with-shadow-engine-recovery-in-nvidia-dynamo/" rel="noopener">developer.nvidia.com</a></li><li id="ref-22" value="22"><b>Achieving near-zero-downtime scaling in Elastic Expert Paral.</b> Achieving near-zero-downtime scaling in Elastic Expert Parallelism. <a href="https://vllm.ai/blog/2026-10-19-elastic-ep-near-zero-downtime" rel="noopener">vllm.ai</a></li><li id="ref-25" value="25"><b>OpenAI, scaling PostgreSQL.</b> Scaling PostgreSQL to power 800 million ChatGPT users. <a href="https://openai.com/index/scaling-postgresql/" rel="noopener">openai.com</a></li><li id="ref-26" value="26"><b>OpenAI incident report, December 2024.</b> <a href="https://status.openai.com/incidents/ctrsv3lwd797" rel="noopener">status.openai.com</a></li><li id="ref-27" value="27"><b>Google incident report, June 2026.</b> Google Workspace Status Dashboard. <a href="https://www.google.com/appsstatus/dashboard/incidents/CzZUn98mhTcEiCJo27Kv" rel="noopener">google.com</a></li><li id="ref-28" value="28"><b>OpenAI incident report, September 2026.</b> <a href="https://status.openai.com/incidents/01M3Q4RK1SM4EMK445GGPG7C0N/write-up" rel="noopener">status.openai.com</a></li><li id="ref-32" value="32"><b>Barry 2026, DetLLM post.</b> Eliminating Nondeterminism in LLM Inference with Integer-Only Arithmetic. <a href="https://nathan.rs/posts/detllm/" rel="noopener">nathan.rs</a></li><li id="ref-33" value="33"><b>vLLM 2026, zero mismatch across GPUs.</b> Toward Zero-Mismatch RL on Any Mix of NVIDIA GPUs. <a href="https://vllm.ai/blog/2026-12-18-zero-mismatch-gb200-h200-deepseek-v41" rel="noopener">vllm.ai</a></li><li id="ref-34" value="34"><b>deepseek-ai/DeepInfer.</b> <a href="https://github.com/deepseek-ai/DeepInfer" rel="noopener">github.com</a></li><li id="ref-35" value="35"><b>OpenAI status page, February 2024.</b> <a href="https://status.openai.com/incidents/ssg8fh7sfyz3" rel="noopener">status.openai.com</a></li><li id="ref-36" value="36"><b>Anthropic 2025, postmortem.</b> A postmortem of three recent issues. <a href="https://www.anthropic.com/research/a-postmortem-of-three-recent-issues" rel="noopener">anthropic.com</a></li><li id="ref-37" value="37"><b>AI21, vLLM integer overflow post.</b> Stride and Prejudice: How a 32-bit overflow corrupted a CUDA kernel (and stayed hidden for weeks). <a href="https://www.ai21.com/blog/vllm-cuda-integer-overflow/" rel="noopener">ai21.com</a></li><li id="ref-38" value="38"><b>AI21, vLLM Mamba debugging post.</b> One token to corrupt them all: a vLLM debugging tale. <a href="https://www.ai21.com/blog/vllm-debugging-mamba-bug/" rel="noopener">ai21.com</a></li></ol></section></article></main>
 <nav id="cmp-lectures" hidden><div data-s="3D chest CT vision–language models"><div data-g="Prerequisite: intensities and volumetric preprocessing"><a class="lec" href="../../../ct-vlm/posts/p1-preprocessing/index.html">P1.1 Preprocessing</a></div><div data-g="Phase 1 · Vision encoders"><a class="lec" href="../../../ct-vlm/posts/p1-2-pretraining/index.html">P1.2 Pretraining</a><a class="lec" href="../../../ct-vlm/posts/p1-3-benchmarks/index.html">P1.3 Benchmarks</a></div><div data-g="Phase 2 · Image to language model"><a class="lec" href="../../../ct-vlm/posts/p2-1-projectors/index.html">P2.1 Projectors</a><a class="lec" href="../../../ct-vlm/posts/p2-2-position/index.html">P2.2 3D position</a><a class="lec" href="../../../ct-vlm/posts/p2-3-region-tokens/index.html">P2.3 Region tokens</a><a class="lec" href="../../../ct-vlm/posts/p2-4-inference-cost/index.html">P2.4 Inference cost</a></div><div data-g="Phase 3 · The language model"><a class="lec" href="../../../ct-vlm/posts/p3-1-backbones/index.html">P3.1 Backbones</a><a class="lec" href="../../../ct-vlm/posts/p3-2-adaptation/index.html">P3.2 Adaptation</a><a class="lec" href="../../../ct-vlm/posts/p3-3-failure-modes/index.html">P3.3 Failure modes</a></div><div data-g="Phase 4 · Whole systems"><a class="lec" href="../../../ct-vlm/posts/p4-1-curricula/index.html">P4.1 Curricula</a><a class="lec" href="../../../ct-vlm/posts/p4-2-rl/index.html">P4.2 RL post-training</a><a class="lec" href="../../../ct-vlm/posts/p4-3-agents/index.html">P4.3 Agents</a><a class="lec" href="../../../ct-vlm/posts/p4-4-evaluation/index.html">P4.4 Evaluation</a><a class="lec" href="../../../ct-vlm/posts/p4-5-production/index.html">P4.5 Production</a></div><div data-g="Capstone: fourteen engineering decisions"><a class="lec" href="../../../ct-vlm/posts/p5-1-capstone-data-encoders/index.html">P5.1 Data and encoders (decisions 1–5)</a><a class="lec" href="../../../ct-vlm/posts/p5-2-capstone-interface-llm/index.html">P5.2 Interface and language model (decisions 6–10)</a><a class="lec" href="../../../ct-vlm/posts/p5-3-capstone-training-serving/index.html">P5.3 Training, evaluation and serving (decisions 11–14, blueprints)</a></div></div><div data-s="Linear attention for vision"><div data-g="Module"><a class="lec" href="../../../linear-attention/posts/la-primitives/index.html">Primitives</a></div></div><div data-s="Reinforcement learning for vision models"><div data-g="Policy optimisation for visual generators"><a class="lec" href="../../../rl-vision/posts/r1-diffusion-flow-policies/index.html">Diffusion and flow models as policies</a><a class="lec" href="../../../rl-vision/posts/r2-methods-credit-control/index.html">Repairs and likelihood-free control</a><a class="lec" href="../../../rl-vision/posts/r3-beyond-diffusion/index.html">Beyond diffusion</a><a class="lec" href="../../../rl-vision/posts/r4-what-rl-changes/index.html">What reinforcement learning changes</a></div></div><div data-s="Faster and cheaper self-supervised pretraining of vision models"><div data-g="Compute budget and objectives"><a class="lec" href="../../../efficient-ssl/posts/e1-compute-and-distillation/index.html">Compute and distillation</a><a class="lec" href="../../../efficient-ssl/posts/e2-objectives/index.html">Faster objectives</a></div><div data-g="Inputs, data and model"><a class="lec" href="../../../efficient-ssl/posts/e3-tokens/index.html">Fewer tokens</a><a class="lec" href="../../../efficient-ssl/posts/e4-data/index.html">Data curation and selection</a><a class="lec" href="../../../efficient-ssl/posts/e5-architecture-optimization/index.html">Architecture, optimizers, numerics</a></div><div data-g="Synthesis"><a class="lec" href="../../../efficient-ssl/posts/e6-stacking/index.html">Stacking the levers</a></div></div><div data-s="AI-enhanced multiscale thrombosis modeling"><div data-g="Foundations"><a class="lec" href="../../../thrombosis-ai/posts/t1-five-layers/index.html">Five layers and three shear regimes</a></div><div data-g="Methods"><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html">Surrogates and neural operators</a><a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html">Learning on vessel geometries</a><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html">Using a known law to infer what cannot be measured</a><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html">Material laws for clots and vessel walls</a><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html">Cheap models, and how far to trust them</a><a class="lec" href="../../../thrombosis-ai/posts/t9-coupled-frameworks/index.html">Coupled models</a></div><div data-g="Applications"><a class="lec" href="../../../thrombosis-ai/posts/t6-applications-1/index.html">The risk of a patient</a><a class="lec" href="../../../thrombosis-ai/posts/t7-applications-2/index.html">The design and choice of a device</a><a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html">The dose of a drug</a></div><div data-g="Credibility"><a class="lec" href="../../../thrombosis-ai/posts/t8-credibility-priorities/index.html">Credibility, rules, and open problems</a></div></div><div data-s="Frontier-scale ML and LLM systems engineering" data-cur="1"><div data-g="Part 0: Overview"><a class="lec" href="../f0-1-model-lifecycle/index.html">Lifecycle and scale</a><a class="lec" href="../f0-2-reference-architecture/index.html">Reference architecture</a></div><div data-g="Part 1: Foundations"><a class="lec" href="../f1-performance-accounting/index.html">Performance accounting</a><a class="lec" href="../f1-2-machine-model/index.html">Accelerators and networks</a><a class="lec" href="../f1-3-software-stack/index.html">Software stack</a><a class="lec" href="../f1-4-delivered-performance/index.html">Delivered performance</a><a class="lec" href="../f1-5-testing-debugging/index.html">Testing and debugging</a><a class="lec" href="../f1-6-new-hardware/index.html">Moving to new hardware</a></div><div data-g="Part 2: Pretraining data"><a class="lec" href="../f2-crawl-to-documents/index.html">From web crawl to documents</a><a class="lec" href="../f2-2-matching-text/index.html">Deduplication and decontamination</a><a class="lec" href="../f2-3-token-budget/index.html">Data mixtures and the token budget</a><a class="lec" href="../f2-4-documents-to-batches/index.html">Tokenisation and data loading</a></div><div data-g="Part 3: Architectures, numerics, and kernels"><a class="lec" href="../f3-0-scaling-laws/index.html">Scaling laws</a><a class="lec" href="../f3-decoder-block/index.html">The decoder block</a><a class="lec" href="../f3-2-attention-and-alternatives/index.html">Attention and alternatives</a><a class="lec" href="../f3-3-experts-and-optimizers/index.html">Mixture of experts and optimisers</a><a class="lec" href="../f3-4-low-precision-kernels/index.html">Low-precision training</a><a class="lec" href="../f3-5-multimodal/index.html">Multimodal models</a></div><div data-g="Part 4: Distributed training"><a class="lec" href="../f4-sharded-data-parallelism/index.html">Sharded data parallelism</a><a class="lec" href="../f4-2-tensor-sequence-context/index.html">Tensor, sequence, and context parallelism</a><a class="lec" href="../f4-3-pipeline-schedules/index.html">Pipeline schedules</a><a class="lec" href="../f4-4-experts-and-comm-runtimes/index.html">Expert parallelism and communication</a><a class="lec" href="../f4-5-composing-parallelism/index.html">Combining forms of parallelism</a></div><div data-g="Part 5: Reliability and fault tolerance"><a class="lec" href="../f5-failure-at-scale/index.html">Failures at scale</a><a class="lec" href="../f5-2-checkpointing/index.html">Checkpointing</a><a class="lec" href="../f5-3-detection-recovery/index.html">Failure detection and recovery</a><a class="lec" href="../f5-4-silent-data-corruption/index.html">Silent data corruption</a><a class="lec" href="../f5-5-training-platform/index.html">The training platform</a><a class="lec" href="../f5-6-planning-a-run/index.html">Planning a run</a></div><div data-g="Part 6: Post-training and reasoning RL systems"><a class="lec" href="../f6-0-sft-data/index.html">Fine-tuning: data and loss</a><a class="lec" href="../f6-midtraining-context/index.html">Mid-training and long context</a><a class="lec" href="../f6-2-preference-optimization/index.html">Preference optimisation</a><a class="lec" href="../f6-3-rlvr/index.html">RL with verifiable rewards</a><a class="lec" href="../f6-4-agentic-rl/index.html">RL for agents</a><a class="lec" href="../f6-5-distributed-rl/index.html">Distributed reinforcement learning</a><a class="lec" href="../f6-6-training-inference-mismatch/index.html">Training-inference mismatch</a></div><div data-g="Part 7: Large-scale inference systems"><a class="lec" href="../f7-serving-engine/index.html">The serving engine</a><a class="lec" href="../f7-2-kv-cache/index.html">The key-value cache</a><a class="lec" href="../f7-3-disaggregated-serving/index.html">Disaggregated serving</a><a class="lec" href="../f7-4-speculative-decoding/index.html">Speculative decoding</a><a class="lec" href="../f7-5-inference-quantization/index.html">Quantisation for inference</a><a class="lec" href="../f7-7-distillation/index.html">Distillation and small models</a></div><div data-g="Part 8: Evaluation, observability, cost, and governance"><a class="lec" href="../f8-score-statistics/index.html">Statistics of evaluation scores</a><a class="lec" href="../f8-2-judges-and-leaderboards/index.html">Leaderboards and LLM judges</a><a class="lec" href="../f8-3-benchmarks-harnesses/index.html">Benchmarks and harnesses</a><a class="lec" href="../f8-4-production-monitoring/index.html">Monitoring in production</a><a class="lec" href="../f8-5-guardrails-and-monitors/index.html">Guardrails and monitors</a><a class="lec" href="../f8-6-deployment-accounting/index.html">Cost and energy of a deployment</a><a class="lec" href="../f8-7-interpretability-tooling/index.html">Interpretability tools</a></div><div data-g="Part 9: Infrastructure, governance, and teams"><a class="lec" href="../f9-1-research-infrastructure/index.html">Research infrastructure</a><a class="lec" href="../f9-2-codebase-architecture/index.html">Codebase architecture</a><a class="lec" href="../f9-3-evaluation-infrastructure/index.html">Evaluation infrastructure</a><a class="lec" href="../f9-4-shipping-a-model/index.html">Releasing a model</a><a class="lec" href="../f9-5-incidents/index.html">Incidents and postmortems</a><a class="lec" href="../f9-6-securing-weights/index.html">Security of weights</a><a class="lec" href="../f9-7-data-governance/index.html">Data governance</a><a class="lec" href="../f9-8-teams/index.html">Organisation of teams</a><a class="lec" href="../f9-9-research-agents/index.html">Research agents</a></div><div data-g="Part 10: Capstone"><a class="lec" href="../f10-1-capstone/index.html">Capstone: one model run</a></div></div><div data-s="Physics-informed neural networks and neural operators"><div data-g="Formulations"><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html">Physics-informed networks: residuals, error, and stability</a><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html">Neural operators and amortised solvers</a></div><div data-g="Training and structure"><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html">Optimisation and conditioning</a><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html">Hard constraints, conservation, and symmetry</a></div><div data-g="Evidence"><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html">Uncertainty for physics-informed models</a><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html">Benchmarks, baselines, and speedups</a></div></div><div data-s="Foundation models for partial differential equations"><div data-g="Models"><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html">PDE foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html">Adapting foundation models</a><a class="lec" href="../../../pde-foundation-models/posts/fm3-generative/index.html">Generative physics models</a></div><div data-g="Outlook"><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html">Hybrid solvers, applications, and open problems</a></div></div><div data-s="Physics-informed learning for cardiovascular medicine and engineering"><div data-g="Orientation"><a class="lec" href="../../../pinn-cardio/posts/hc1-clinical-questions/index.html">Clinical questions and the roles of learned models</a></div><div data-g="The heart"><a class="lec" href="../../../pinn-cardio/posts/hc2-activation-arrhythmia/index.html">Electrical activation and arrhythmia</a><a class="lec" href="../../../pinn-cardio/posts/hc3-muscle-valves-pump/index.html">Heart muscle, valves, and the pumping heart</a></div><div data-g="The arteries"><a class="lec" href="../../../pinn-cardio/posts/hc4-coronary/index.html">Coronary arteries: pressure ratio and wall shear</a><a class="lec" href="../../../pinn-cardio/posts/hc5-aorta-arterial-tree/index.html">The aorta and the arterial tree</a><a class="lec" href="../../../pinn-cardio/posts/hc6-neck-brain-arteries/index.html">Neck and brain arteries</a></div><div data-g="Other circulations"><a class="lec" href="../../../pinn-cardio/posts/hc7-lung-congenital-venous/index.html">Lung, congenital, and venous circulations</a></div><div data-g="Measurement and the patient"><a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html">Cardiovascular imaging</a><a class="lec" href="../../../pinn-cardio/posts/hc9-wearables-twins/index.html">Wearables, patient parameters, and digital twins</a></div><div data-g="Evidence and outlook"><a class="lec" href="../../../pinn-cardio/posts/hc10-evidence-outlook/index.html">Clinical evidence, regulation, and outlook</a></div></div><div data-s="Computational cardiovascular modelling"><div data-g="Foundations"><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html">Continuum foundations and dimensionless regimes</a></div><div data-g="Models by dimension"><a class="lec" href="../../../cardio-modelling/posts/cm2-lumped-models/index.html">Zero-dimensional lumped models</a><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html">One-dimensional arterial wave models</a><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html">Idealised flow in tubes and channels</a></div><div data-g="Three dimensions and coupling"><a class="lec" href="../../../cardio-modelling/posts/cm5-flow-and-fsi/index.html">Three-dimensional blood flow and fluid-structure interaction</a><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html">Three-dimensional tissue mechanics, electrophysiology, and electromechanics</a><a class="lec" href="../../../cardio-modelling/posts/cm7-multiscale-coupling/index.html">Multiscale coupling, the whole heart, growth, and remodelling</a></div><div data-g="Methods and credibility"><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html">Numerical methods and software</a><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html">Parameter estimation, uncertainty quantification, and reduced-order models</a><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html">Verification, validation, and the image-to-model workflow</a></div></div><div data-s="Background modules"><div data-g="Analysis and numerics"><a class="lec" href="../../../background/posts/m1-analysis/index.html">M1 Analysis for residual-based learning</a><a class="lec" href="../../../background/posts/m2-numerics/index.html">M2 Numerical analysis for learned solvers</a><a class="lec" href="../../../background/posts/m3-signals-operators-geometry/index.html">M3 Signals, operators, geometry and imaging</a></div><div data-g="Probability and evaluation"><a class="lec" href="../../../background/posts/m4-probability-uq/index.html">M4 Probability, inference and uncertainty</a><a class="lec" href="../../../background/posts/m8-evaluation-statistics/index.html">M8 Evaluation, error budgets and clinical statistics</a></div><div data-g="Continuum physics of blood and tissue"><a class="lec" href="../../../background/posts/m5-blood-flow-transport/index.html">M5 Flow and transport of blood</a><a class="lec" href="../../../background/posts/m6-solid-mechanics/index.html">M6 Solid mechanics and constitutive models</a><a class="lec" href="../../../background/posts/m7-coagulation/index.html">M7 Coagulation and thrombosis</a></div></div><div data-s="2D-to-3D angiographic reconstruction"><div data-g="Foundations"><a class="lec" href="../../../angio-recon/posts/ar1-acquisition-physics/index.html">Acquisition physics and the sparse-view inverse problem</a><a class="lec" href="../../../angio-recon/posts/ar2-classical-registration/index.html">Classical reconstruction and differentiable 2D/3D registration</a></div><div data-g="Learned reconstruction"><a class="lec" href="../../../angio-recon/posts/ar3-supervised-unrolled/index.html">Supervised, unrolled, and parametric networks</a><a class="lec" href="../../../angio-recon/posts/ar4-neural-fields/index.html">Neural attenuation fields</a><a class="lec" href="../../../angio-recon/posts/ar5-gaussian-splatting/index.html">Radiative Gaussian splatting</a><a class="lec" href="../../../angio-recon/posts/ar6-generative-kinetics/index.html">Generative priors, flow matching, and contrast kinetics</a></div><div data-g="Evaluation and translation"><a class="lec" href="../../../angio-recon/posts/ar7-benchmarks-evaluation/index.html">Metrics, topology losses, datasets, and simulators</a><a class="lec" href="../../../angio-recon/posts/ar8-clinical-translation/index.html">Angiography-derived physiology and clinical trials</a></div></div></nav><nav id="cmp-notation" hidden><div data-k="s_seq" data-m="sequence length in tokens (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="p_ranks" data-m="number of ranks (accelerators) taking part in a collective or a data-parallel group; p is the ranks of a collective or group, G is the accelerators of a job (1.4), and degrees are subscripted (p_pp, p_cp, p_ep, p_dp) (1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></div><div data-k="f_tok" data-m="model FLOPs per token: 6N in training, 2N for a forward pass (1.4, from 1.1)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math></div><div data-k="n_step" data-m="optimizer-step index in the lane-based global batch B_n (Zephon&#x27;s t, renamed to avoid 1.1&#x27;s t) (2.4)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></div><div data-k="s_req" data-m="bytes per read request (0.2 section 7)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div><div data-k="n_req" data-m="read requests outstanding at the same time (0.2 section 7)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></div><div data-k="n_true" data-m="true items of the kind sought in a corpus (9.7)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></div><div data-k="s_idle" data-m="value of an idle accelerator-hour to other work, dollars (5.6 section 2 only)"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math></div></nav>
 <script>(()=>{var ie=Object.defineProperty;var X=(e,n)=>{for(var t in n)ie(e,t,{get:n[t],enumerable:!0})};var K={};X(K,{mount:()=>ce});var N=[[0,8,8],[8,10,24],[10,16,40],[16,20,28],[20,24,16]],_=2,se=e=>N.find(([n,t])=>e>=n&&e<t)?.[2]??N.at(-1)[2];function Z(e){let n=0,t=[],r=e*_;for(let a=0;a<3;a++)for(let s=0;s<=240;s++)a===2&&t.push(n),s<240&&(n=Math.max(0,n+(se(s/10)-r)*360));let o=Math.max(...t);return{cap:r,at:t,peak:o,wait:o/r}}function G({repeat:e=2,failed:n=2,limit:t=null,D:r=50,fleet:o=26,back:a=1200,wait:s=30,end:d=2400}={}){let i=0,m=0,v=0,x=[],k=[],g=[],l=[],p=new Set,E=b=>_*(b<a?o-n:o);for(let b=0;b<d;b++){let M=r,A=E(b),z=0;for(let c=1;c<=e;c++)p.has(b-c*s)&&(M+=r);if(t!==null){let c=Math.max(0,t*A+A-i);m+=Math.max(0,M-c),M=Math.min(M,c)}for(l.push([b,M]),i+=M;A>1e-9&&v<l.length;){let c=l[v],u=Math.min(A,c[1]);c[1]-=u,A-=u,i-=u,b-c[0]<=s&&(z+=u),c[1]<=1e-9&&v++}i/E(b)>s&&p.add(b),x.push(z),k.push(i),g.push(M)}return{good:x,queue:k,arrivals:g,refused:m,late:p.size>0,share:x.reduce((b,M)=>b+M,0)/(r*d)}}function D(e){let n=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],t=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],r=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],o=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416],a=.02425;if(e<a){let i=Math.sqrt(-2*Math.log(e));return(((((r[0]*i+r[1])*i+r[2])*i+r[3])*i+r[4])*i+r[5])/((((o[0]*i+o[1])*i+o[2])*i+o[3])*i+1)}if(e>1-a)return-D(1-e);let s=e-.5,d=s*s;return(((((n[0]*d+n[1])*d+n[2])*d+n[3])*d+n[4])*d+n[5])*s/(((((t[0]*d+t[1])*d+t[2])*d+t[3])*d+t[4])*d+1)}var j=(e,n=.2,t=.8)=>Math.ceil(Math.log(1-t)/Math.log(1-e*n)),I=(e,n=.5,t=1/9,r=.8,o=.05)=>{let a=D(1-o/2)+D(r);return Math.ceil(a*a*t/(e*n)**2)};function y(e){return getComputedStyle(document.documentElement).getPropertyValue(e).trim()}function J(e){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",e),new MutationObserver(e).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme"]});let t;window.addEventListener("resize",()=>{clearTimeout(t),t=setTimeout(e,120)})}function $(e,n={},...t){let r=document.createElement(e);for(let[o,a]of Object.entries(n))o==="class"?r.className=a:o.startsWith("on")?r.addEventListener(o.slice(2),a):a!==!1&&a!=null&&r.setAttribute(o,a===!0?"":a);for(let o of t.flat())o!=null&&r.append(o.nodeType?o:document.createTextNode(o));return r}function T(e,n,{min:t,max:r,step:o,value:a,fmt:s=i=>i},d){let i=$("output",{for:e},s(a)),m=$("input",{type:"range",id:e,min:t,max:r,step:o,value:a});return m.addEventListener("input",()=>{i.textContent=s(+m.value),d(+m.value)}),{el:$("label",{class:"ctl",for:e},$("span",{class:"ctl-name"},n),m,i),input:m,value:()=>+m.value}}var ae="http://www.w3.org/2000/svg",P=(e,n={},t)=>{let r=document.createElementNS(ae,e);for(let[o,a]of Object.entries(n))r.setAttribute(o,a);return t!=null&&(r.textContent=t),r},q=e=>Math.round(e).toLocaleString("en-US");function F(e,n){let t=P("svg",{viewBox:`0 0 ${e} ${n}`,width:e,height:n,role:"img"});return{svg:t,text:(a,s,d,i={})=>t.append(P("text",{x:a,y:s,"font-size":13,fill:y("--ink-3"),stroke:y("--bg"),"stroke-width":4,"paint-order":"stroke","stroke-linejoin":"round",...i},d)),line:(a,s,d,i,m={})=>t.append(P("line",{x1:a,y1:s,x2:d,y2:i,stroke:y("--rule"),...m})),add:(...a)=>t.append(P(...a))}}var W=e=>Math.max(300,Math.min(860,Math.round(e.clientWidth||656)));function O(e,n){n(),J(n),document.fonts?.ready.then(n);let t=e.clientWidth;window.ResizeObserver&&new ResizeObserver(()=>{Math.abs(e.clientWidth-t)>1&&(t=e.clientWidth,n())}).observe(e)}var Q=e=>(e>=.0995?q(100*e):e>=.00995?(100*e).toFixed(1):(100*e).toFixed(2))+"%",ee=e=>e>=1e6?(e/1e6).toFixed(1)+" million":q(e);function ce(e){let n=Math.log10(.008),t=$("div",{class:"fig-panel"}),r=$("p",{class:"fig-readout","aria-live":"polite"}),o=T("cn-f","Share of corrupted answers",{min:n-.02*45,max:-.7,step:.02,value:n,fmt:s=>Q(10**s)},s=>{n=+s,a()});o.el.classList.add("pl-ctl"),e.append(t,$("div",{class:"controls"},o.el),r);function a(){let s=W(t),d=s<460,i=d?58:74,m=12,v=34,x=230,k=v+x+46,g=F(s,k),l=10**n,p=j(l),E=I(l),b=y("--ink"),M=y("--write"),A=y("--decay"),z=y("--ink-3"),c=w=>i+(w+3)/2.3*(s-i-m),u=w=>v+x-(Math.log10(w)-1)/6*x;g.text(4,16,"Requests needed",{fill:b,"font-weight":600});for(let[w,S]of[[10,"10"],[100,"100"],[1e3,"1,000"],[1e4,"10,000"],[1e5,"100,000"],[1e6,"1 million"],[1e7,"10 million"]])g.line(i,u(w),s-m,u(w)),g.text(i-6,u(w)+4,S,{"text-anchor":"end","font-size":d?11:12});for(let w of[.001,.003,.01,.03,.1]){let S=c(Math.log10(w));g.line(S,v+x,S,v+x+5,{stroke:z}),g.text(S,v+x+18,100*w<1?(100*w).toFixed(1)+"%":q(100*w)+"%",{"text-anchor":"middle","font-size":12})}g.text(s-m,k-6,"share of corrupted answers",{"text-anchor":"end","font-size":12});let L=(w,S,f)=>g.add("polyline",{points:Array.from({length:93},(R,h)=>{let C=-3+2.3*h/92;return`${c(C).toFixed(1)},${u(w(10**C)).toFixed(1)}`}).join(" "),fill:"none",stroke:S,"stroke-width":3,...f?{"stroke-dasharray":f}:{}});L(I,A,"7 4"),L(j,M),g.text(c(-1.75),u(I(10**-1.75))-12,"mean score",{fill:b}),g.text(c(-2.95),u(j(10**-2.95))+62,"check of single answers",{fill:b}),g.line(c(n),v,c(n),v+x,{stroke:z,"stroke-dasharray":"2 3"});for(let[w,S]of[[p,M],[E,A]])g.add("circle",{cx:c(n),cy:u(w),r:5.5,fill:S,stroke:y("--bg"),"stroke-width":1.5});r.textContent=`If ${Q(l)} of the answers are corrupted, the check of single answers needs ${ee(p)} requests and the mean score ${ee(E)}, or ${q(E/p)} times as many. Both detect the fault with a probability of 80%.`,g.svg.setAttribute("aria-label",`Two falling lines on logarithmic axes. ${r.textContent}`),t.replaceChildren(g.svg)}O(t,a)}var U={};X(U,{mount:()=>de});var le=e=>e<1?"0":e<5400?`${q(e/60)} minutes`:`${(e/3600).toFixed(1)} hours`;function de(e){let n=11,t=$("div",{class:"fig-panel"}),r=$("p",{class:"fig-readout","aria-live":"polite"}),o=T("dy-r","Number of replicas",{min:11,max:28,step:1,value:n,fmt:s=>q(s)},s=>{n=+s,a()});o.el.classList.add("pl-ctl"),e.append(t,$("div",{class:"controls"},o.el),r);function a(){let s=W(t),d=34,i=10,m=44,v=150,x=m+v+52,k=100,g=x+k+44,l=F(s,g),p=Z(n),E=y("--ink"),b=y("--read"),M=y("--decay"),A=y("--erase"),z=y("--ink-3"),c=f=>d+f/24*(s-d-i),u=f=>m+v-f/60*v,L=f=>x+k-f/3600/7*k;l.text(d,16,"Requests a second",{fill:E,"font-weight":600});for(let f of[0,20,40,60])l.line(d,u(f),s-i,u(f)),l.text(d-6,u(f)+4,f,{"text-anchor":"end","font-size":12});for(let[f,R,h]of N)l.add("rect",{x:c(f),y:u(h),width:c(R)-c(f),height:u(0)-u(h),fill:b,"fill-opacity":.3}),l.line(c(f),u(h),c(R),u(h),{stroke:b,"stroke-width":2});l.text(c(13),u(40)+16,"arriving",{"text-anchor":"middle",fill:E}),l.line(d,u(p.cap),s-i,u(p.cap),{stroke:M,"stroke-width":2.5,"stroke-dasharray":"7 4"}),l.text(d+4,u(p.cap)-7,s<460?`capacity ${p.cap}`:`${n} replicas can answer ${p.cap}`,{fill:E}),l.text(d,x-18,"Wait of a request that arrives at this time, in hours",{fill:E,"font-weight":600,"font-size":s<420?12:13});for(let f of[0,3,6])l.line(d,L(f*3600),s-i,L(f*3600)),l.text(d-6,L(f*3600)+4,f,{"text-anchor":"end","font-size":12});let w=p.at.map((f,R)=>`${c(R/10).toFixed(1)},${L(f/p.cap).toFixed(1)}`);l.add("polygon",{points:`${c(0)},${L(0)} ${w.join(" ")} ${c(24)},${L(0)}`,fill:A,"fill-opacity":.2}),l.add("polyline",{points:w.join(" "),fill:"none",stroke:A,"stroke-width":2.5});for(let f=0;f<=24;f+=4)l.line(c(f),x+k,c(f),x+k+5,{stroke:z}),l.text(c(f),x+k+18,f,{"text-anchor":"middle","font-size":12});l.text(s-i,g-6,"hour of the day",{"text-anchor":"end","font-size":12});let S=N.reduce((f,[R,h,C])=>f+(C>p.cap?h-R:0),0);r.textContent=p.peak>0?`With ${n} replicas, demand exceeds the capacity for ${S} hours. The queue reaches ${q(p.peak)} requests, and the longest wait is ${le(p.wait)}. On average the fleet is ${q(100*22/p.cap)}% busy.`:`With ${n} replicas, nobody waits in this calculation. The capacity is ${q(p.cap)} requests a second, compared with 40 in the busiest hours. On average the fleet is ${q(100*22/p.cap)}% busy.`,l.svg.setAttribute("aria-label",`Demand of one day in five periods between 8 and 40 requests a second, and the wait. ${r.textContent}`),t.replaceChildren(l.svg)}O(t,a)}var V={};X(V,{mount:()=>fe});var ue=["never","once","twice"];function fe(e){let n=2,t=20,r=$("div",{class:"fig-panel"}),o=$("p",{class:"fig-readout","aria-live":"polite"}),a=T("ov-rep","Users send again",{min:0,max:2,step:1,value:n,fmt:i=>ue[i]},i=>{n=+i,d()}),s=T("ov-ready","Replacements ready after",{min:5,max:25,step:1,value:t,fmt:i=>`${i} minutes`},i=>{t=+i,d()});for(let i of[a,s])i.el.classList.add("pl-ctl");e.append(r,$("div",{class:"controls"},a.el,s.el),o);function d(){let i=W(r),m=34,v=10,x=76,k=170,g=x+k+44,l=F(i,g),p=G({repeat:n,back:t*60}),E=G({repeat:n,back:t*60,limit:5}),b=y("--ink"),M=y("--erase"),A=y("--decay"),z=y("--ink-3"),c=h=>m+h/2400*(i-m-v),u=h=>x+k-h/60*k;l.text(m,16,"Requests answered in time, each second",{fill:b,"font-weight":600});let L=(h,C,Y,B,H)=>{l.line(h,C-4,h+20,C-4,{stroke:Y,"stroke-width":3,...B?{"stroke-dasharray":B}:{}}),l.text(h+26,C,H,{"font-size":12.5})};L(m,38,A,"","queue limited to 5 s"),L(m,58,M,"6 3","queue without a limit"),l.add("rect",{x:c(0),y:x,width:c(t*60)-c(0),height:k,fill:z,"fill-opacity":.08});for(let h of[0,25,50])l.line(m,u(h),i-v,u(h)),l.text(m-6,u(h)+4,h,{"text-anchor":"end","font-size":12});let w=(h,C,Y={})=>l.add("polyline",{points:Array.from({length:241},(B,H)=>{let re=Math.min(2399,H*10);return`${c(H*10).toFixed(1)},${u(h[re]).toFixed(1)}`}).join(" "),fill:"none",stroke:C,"stroke-width":3,...Y});w(E.good,A),w(p.good,M,{"stroke-dasharray":"6 3"}),l.text(c(t*30),x+16,t<10&&i<460?"2 absent":"2 replicas absent",{"text-anchor":"middle","font-size":12.5}),l.text(c(1200+t*30),x+16,"all replicas back",{"text-anchor":"middle","font-size":12.5}),l.line(c(0),u(0),i-v,u(0),{stroke:z});for(let h=0;h<=40;h+=10)l.line(c(h*60),u(0),c(h*60),u(0)+5,{stroke:z}),l.text(c(h*60),u(0)+18,h,{"text-anchor":"middle","font-size":12});l.text(i-v,g-6,"minutes after the failure",{"text-anchor":"end","font-size":12});let S=p.good.findIndex((h,C)=>C>=t*60&&h>49.9),f=p.good[2399]>49.9,R=p.late?f?`Without a limit, the service recovers ${((S-t*60)/60).toFixed(1)} minutes after the replacements are ready.`:"Without a limit, the service has not recovered after 40 minutes.":"The wait never exceeds 30 s, so nobody sends a request again, and no collapse occurs.";o.textContent=`Replacements after ${t} minutes: of the requests that new users send in 40 minutes, ${q(100*E.share)}% are answered in time with a limited queue and ${q(100*p.share)}% without a limit. ${R}`,l.svg.setAttribute("aria-label",`Requests answered in time over 40 minutes, of 50 that new users send each second. ${o.textContent}`),r.replaceChildren(l.svg)}O(r,d)}var he={canary:K,day:U,overload:V},pe={1:"Intuition",2:"Mechanism",3:"Research"},oe="frontier-level";function te(e,n=!0){document.documentElement.dataset.level=e;for(let t of document.querySelectorAll(".depth button"))t.setAttribute("aria-pressed",String(t.dataset.level===String(e)));for(let t of document.querySelectorAll("details.deep"))t.open=e===3;if(n)try{localStorage.setItem(oe,String(e))}catch{}}function me(){let e=2;try{let n=+localStorage.getItem(oe);pe[n]&&(e=n)}catch{}for(let n of document.querySelectorAll(".depth button"))n.addEventListener("click",()=>te(+n.dataset.level));te(e,!1)}function xe(){for(let e of document.querySelectorAll(".figure[data-widget]")){let n=he[e.dataset.widget];if(!n)continue;let t=document.createElement("div");t.className="widget",e.prepend(t);try{n.mount(t,{variant:e.dataset.variant})}catch(r){t.textContent="This figure could not be drawn.",console.error(r)}}}function ge(){let e=document.createElement("div");e.className="term-pop",e.setAttribute("role","tooltip"),e.id="term-pop",e.hidden=!0,document.body.append(e);let n=null,t=o=>{e.textContent=o.dataset.def,e.hidden=!1;let a=o.getBoundingClientRect(),s=Math.min(320,window.innerWidth-32);e.style.width=s+"px",e.style.left=Math.max(16,Math.min(a.left+window.scrollX,window.scrollX+window.innerWidth-s-16))+"px",e.style.top=a.bottom+window.scrollY+6+"px",o.setAttribute("aria-describedby","term-pop")},r=o=>{n||(e.hidden=!0,o?.removeAttribute("aria-describedby"))};for(let o of document.querySelectorAll(".term"))o.addEventListener("mouseenter",()=>t(o)),o.addEventListener("mouseleave",()=>r(o)),o.addEventListener("focus",()=>t(o)),o.addEventListener("blur",()=>{n=null,r(o)}),o.addEventListener("click",a=>{a.stopPropagation(),n=n===o?null:o,n?t(o):r(o)});document.addEventListener("click",()=>{n=null,e.hidden=!0}),document.addEventListener("keydown",o=>{o.key==="Escape"&&(n=null,e.hidden=!0)})}var ne='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';function we(){for(let e of document.querySelectorAll(".take")){e.setAttribute("role","note"),e.setAttribute("aria-label","To remember"),e.title="To remember";let n=document.createElement("div");n.append(...e.childNodes),e.innerHTML=ne,e.append(n)}for(let e of document.querySelectorAll(".calc")){let n=e.textContent.split(/\s+\|\s+/).map(o=>o.trim()),t=document.createElement("span");t.className="calc-n",t.hidden=!0,n.forEach((o,a)=>{let s=document.createElement(a?"span":"b");s.textContent=o,t.append(s)});let r=document.createElement("button");r.className="calc-b",r.type="button",r.textContent="=",r.title="Our calculation",r.setAttribute("aria-label","Calculation: "+n[0]),r.setAttribute("aria-expanded","false"),r.addEventListener("click",()=>{t.hidden=!t.hidden,r.setAttribute("aria-expanded",String(!t.hidden))}),e.replaceWith(r,t)}for(let e of document.querySelectorAll(".sign-take"))e.innerHTML=ne;for(let e of document.querySelectorAll(".sign-calc"))e.innerHTML='<span class="calc-b" style="display:inline-block;text-align:center;line-height:1.2rem">=</span>'}me();we();ge();xe();document.fonts?.ready.then(()=>window.dispatchEvent(new Event("resize")));})();
 </script>
@@ -3197,38 +3196,6 @@ explains when memory may be freed.</li>
   window.addEventListener("hashchange", function () { open(location.hash); });
   new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["data-level"] });
   label();
-})();
-</script>
-<script id="notenums">/* Note numbers. The CSS counter numbers every margin-note label, but a label hidden at the current depth (or in a closed
-   block) is not counted, while the small repeat markers (sup.sn-ref, "27a") were numbered at export over ALL notes. Below a
-   hidden research block the two disagreed, so a marker named a note the reader could not find. This numbers the notes
-   shown now, writes the same number on the repeat markers, and redoes it when the depth or an open block changes.
-   Without script the CSS counter stays as the fallback. */
-(function () {
-  var root = document.documentElement, busy = false;
-  function shown(el) { return el.getClientRects().length > 0; }
-  function renumber() {
-    busy = true;
-    var n = 0, num = {};
-    document.querySelectorAll("label.sidenote-number").forEach(function (lab) {
-      var note = lab.nextElementSibling && lab.nextElementSibling.nextElementSibling;
-      if (shown(lab)) { n += 1; num[lab.id] = n; lab.setAttribute("data-n", n); if (note && note.classList.contains("sidenote")) note.setAttribute("data-n", n); }
-      else { lab.removeAttribute("data-n"); if (note) note.removeAttribute("data-n"); }
-    });
-    document.querySelectorAll("sup.sn-ref a").forEach(function (a) {
-      if (!a.hasAttribute("data-k")) a.setAttribute("data-k", a.textContent);
-      var m = /^(\d+)([a-z]?)$/.exec(a.getAttribute("data-k")), id = (a.getAttribute("href") || "").slice(1);
-      if (!m) return;
-      a.textContent = num[id] ? num[id] + m[2] : "\u2191" + m[2];  // the note is hidden at this depth: an arrow, and the link reveals it
-    });
-    busy = false;
-  }
-  var t = null;
-  function soon() { if (!busy) { clearTimeout(t); t = setTimeout(renumber, 30); } }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renumber); else renumber();
-  window.addEventListener("load", soon);
-  document.addEventListener("toggle", soon, true);
-  new MutationObserver(soon).observe(root, { attributes: true, subtree: true, attributeFilter: ["data-level", "data-open", "open", "hidden", "class"] });
 })();
 </script>
 <script>(function(){var b=document.getElementById('rd-copy');if(!b)return;b.addEventListener('click',function(){fetch('lecture.md').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){return navigator.clipboard.writeText(t)}).then(function(){b.textContent='Copied'},function(){b.textContent='Unavailable'});setTimeout(function(){b.textContent='Copy'},1800)})})();</script>
@@ -3770,7 +3737,7 @@ explains when memory may be freed.</li>
         sig = now;
         col.replaceChildren(...list.map(x => {
           const c = x.e.cloneNode(true); c.classList.remove('nc-moved'); c.classList.add('sidenote'); c.removeAttribute('id');
-          c.querySelectorAll('[id]').forEach(k => k.removeAttribute('id')); c.dataset.n = num.get(x.l); return c;
+          c.querySelectorAll('[id]').forEach(k => k.removeAttribute('id')); if (!c.dataset.n) c.dataset.n = num.get(x.l); return c;
         }));
       }
       col.style.paddingTop = Math.max(0, y(list[0].l) - TOP) + 'px'; col.style.paddingBottom = '60vh';

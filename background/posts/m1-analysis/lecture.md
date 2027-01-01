@@ -1,6 +1,6 @@
 # Residuals and errors
 
-Source: https://xserban.github.io/folia/background/posts/m1-analysis/ · Version 0.12 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m1-analysis/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Clason 2017, Section 1 Variational form of elliptic PDEs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -377,7 +377,7 @@ A network can therefore be trained by lowering the energy. This is the deep Ritz
 
 #### Research: the conditions behind the weak form (research level)
 
-Kinks, existence, and energies each have precise conditions, and a counterexample shows for each what happens without them. The spaces of functions behind them, and the proof that a solution exists, belong to the second lecture on analysis, **m9**. In the boxes, $a(u, v)$ is the left side of the weak form, which contains the unknown and the test function, for the plain rod $\int u'v'\,dx$. The right side $F(v)$ contains the known source, for the plain rod $\int f\,v\,dx$.
+Kinks, existence, and energies each have precise conditions, and a counterexample shows for each what happens without them. The spaces of functions behind them, and the proof that a solution exists, belong to the second lecture on analysis (M9 §10). In the boxes, $a(u, v)$ is the left side of the weak form, which contains the unknown and the test function, for the plain rod $\int u'v'\,dx$. The right side $F(v)$ contains the known source, for the plain rod $\int f\,v\,dx$.
 
 Derivatives of kinks, and point sources
 
@@ -601,7 +601,7 @@ the largest weak residual of a test function whose slope has the size 1. Books w
 
 Three pairs of measures for the same equation, all with correct values at the ends.
 
-With $\|\mathcal R\|_{-1}$, a point source has a finite size, and the cold rod with the heating wire is recognised as wrong. In the root mean square, its residual is not even defined. In two and three dimensions the boundary needs similar care: to limit the slope of the error inside, the mean square of the boundary error is not enough, and a stricter measure of it is required. The lecture **m9** introduces the spaces behind these measures.
+With $\|\mathcal R\|_{-1}$, a point source has a finite size, and the cold rod with the heating wire is recognised as wrong. In the root mean square, its residual is not even defined. In two and three dimensions the boundary needs similar care: to limit the slope of the error inside, the mean square of the boundary error is not enough, and a stricter measure of it is required. M9 §10 introduces the spaces behind these measures.
 
 Derivation with the weak form, for variable conductivity and side cooling
 
@@ -884,7 +884,7 @@ A measurement that is 100 times better allows one to go back 37 instead of 22 se
 
 > **Calculation.** Seconds backwards until the error of five half-waves reaches 10 °C: Growth rate: 246.7 ÷ 800 s = 0.308 per second; From 0.01 °C: ln(1,000) ÷ 0.308 = 22 s; From 0.0001 °C: ln(100,000) ÷ 0.308 = 37 s
 
-A network does not notice the difficulty. It can be trained on the equation and on the measured temperature at the end, both losses can become small, and the starting temperature can be anything that looks the same after 80 seconds. In the words of a study of PINN losses, the inverse heat equation is one of many equations that are unstable [Wang et al. 2022b, Section 4 Failure Mode of PINN on High-Dimensional Stochastic Optimal Control]. Many questions in medicine have this form: the cause is sought, and only its smoothed effect has been measured. The lecture **m9** treats these ill-posed problems as a class.
+A network does not notice the difficulty. It can be trained on the equation and on the measured temperature at the end, both losses can become small, and the starting temperature can be anything that looks the same after 80 seconds. In the words of a study of PINN losses, the inverse heat equation is one of many equations that are unstable [Wang et al. 2022b, Section 4 Failure Mode of PINN on High-Dimensional Stochastic Optimal Control]. Many questions in medicine have this form: the cause is sought, and only its smoothed effect has been measured. M9 §3 treats these ill-posed problems as a class.
 
 **To remember.** If an equation damps short waves ever more strongly, as the flow of heat does, its reversal amplifies without limit. A small residual and a good fit to the data then say nothing about the fine details of the cause.
 
@@ -1466,7 +1466,7 @@ The mathematics is textbook material. What networks do in practice rests on test
 - **Error bounds for PINNs:** De Ryck and Mishra collect the theory (De Ryck and Mishra 2024). Wang and others show a case in which the usual loss fails (Wang et al. 2022b).
 - **Errors in rollouts:** Koehler and others offer a collection of equations for testing learned steps over many repetitions [Koehler et al. 2024, Abstract].
 
-The second lecture on analysis, **m9**, explains why an equation has a solution, which boundary conditions it needs, and which types of equations exist. These lectures of the other series use the present one most:
+The second lecture on analysis, M9, explains why an equation has a solution, which boundary conditions it needs, and which types of equations exist. These lectures of the other series use the present one most:
 
 - **pn1** connects residual and error in an artery, and **pn3** explains why smooth errors disappear last in training.
 - **fm1** uses the composition of time steps, and **fm4** trains networks inside a solver.

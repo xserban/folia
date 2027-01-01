@@ -1,6 +1,6 @@
 # Solid mechanics and constitutive models
 
-Source: https://xserban.github.io/folia/background/posts/m6-solid-mechanics/ · Version 0.12 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m6-solid-mechanics/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Brown et al. 2025, Section 2 Anatomical model construction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -27,7 +27,7 @@ The force is the weight of 4.3 g.
 
 > **Calculation.** Weight with the same force: 42.2 mN ÷ 9.81 m/s² = 4.3 g
 
-The artery from which it was cut returns as well. It is the common carotid artery of the module on blood flow, with an inner radius of 4 mm under a blood pressure of 100 mmHg. We add a wall of 1 mm. Without blood, our artery shrinks to an inner radius of 2.25 mm and a wall of 1.5 mm.
+The artery from which it was cut returns as well. It is the common carotid artery of M5, with an inner radius of 4 mm under a blood pressure of 100 mmHg. We add a wall of 1 mm. Without blood, our artery shrinks to an inner radius of 2.25 mm and a wall of 1.5 mm.
 
 > **Calculation.** The artery without pressure: The length of the vessel is held, so the cross-section of the wall keeps its area; Under pressure: π × (5² − 4²) = 28.3 mm²; At rest: π × (3.75² − 2.25²) = 28.3 mm²
 
@@ -95,7 +95,7 @@ $$
 J = \det F
 $$
 
-is the present volume of a small piece divided by its volume at rest. For the strip it is 1. A tissue that keeps its volume has $J = 1$ at every point. This is the same statement as the divergence of zero for a fluid (**M5**, section 2), once as a total and once as a rate.
+is the present volume of a small piece divided by its volume at rest. For the strip it is 1. A tissue that keeps its volume has $J = 1$ at every point. This is the same statement as the divergence of zero for a fluid (M5 §2), once as a total and once as a rate.
 
 Every measure of deformation refers to a state at rest, the reference configuration. In a laboratory the state at rest can be seen. In a patient it cannot, because an artery or a heart in an image always carries a pressure. Models then often take the imaged shape as the state at rest. A review of heart modelling notes that imaging in the living body cannot capture the unloaded shape or the residual stresses [Brown et al. 2025, Section 2 Anatomical model construction].
 
@@ -184,7 +184,7 @@ A modulus that was fitted to nominal stress gives wrong forces when it is used a
 
 ### A stress for every direction
 
-The areas above belong to a cut straight across the strip. On a slanted cut the same force acts on a larger area and at an angle. The module on blood flow (**M5**, section 3) introduced the stress as a rule that turns a direction into a force, and the same rule holds here. For a cut with the unit arrow $\mathbf n$ perpendicular to it, the force per area on the cut is
+The areas above belong to a cut straight across the strip. On a slanted cut the same force acts on a larger area and at an angle. M5 §3 introduced the stress as a rule that turns a direction into a force, and the same rule holds here. For a cut with the unit arrow $\mathbf n$ perpendicular to it, the force per area on the cut is
 
 $$
 \mathbf t = \sigma\,\mathbf n .
@@ -284,9 +284,9 @@ $$
 \int_{V} P : \delta F\,dV = \int_{A} \mathbf t_0\cdot\delta\mathbf u\,dA .
 $$
 
-Here $\mathbf t_0$ is the force per area at rest, $\delta F$ the change of $F$ caused by $\delta\mathbf u$, and the sign $:$ multiplies the matrices entry by entry and adds up. This is the principle of virtual work. If it holds for *every* allowed $\delta\mathbf u$, and the stress is smooth, it is equivalent to the balance at every point. It contains no derivative of the stress, so it also makes sense for a shape made of simple pieces with kinks between them. For a heated rod, **M1**, section 3, derives the same form under the name weak form.
+Here $\mathbf t_0$ is the force per area at rest, $\delta F$ the change of $F$ caused by $\delta\mathbf u$, and the sign $:$ multiplies the matrices entry by entry and adds up. This is the principle of virtual work. If it holds for *every* allowed $\delta\mathbf u$, and the stress is smooth, it is equivalent to the balance at every point. It contains no derivative of the stress, so it also makes sense for a shape made of simple pieces with kinks between them. For a heated rod, M1 §3 derives the same form under the name weak form.
 
-The finite element method uses this freedom (**M2**, section 2). The body is divided into small elements. Within each, the displacement is a simple function that is determined by the displacements of the corners, the nodes. The principle is then demanded only for motions of the nodes. For each node and direction this gives one equation: the forces with which the neighbouring elements pull at the node, and the load on it, add up to zero.
+The finite element method uses this freedom (M2 §2). The body is divided into small elements. Within each, the displacement is a simple function that is determined by the displacements of the corners, the nodes. The principle is then demanded only for motions of the nodes. For each node and direction this gives one equation: the forces with which the neighbouring elements pull at the node, and the load on it, add up to zero.
 
 **A program by hand.** Two strips of the same tissue, each 10 mm long at rest, are joined end to end. The first has our cross-section of 4 mm², the second only 2 mm². The ends are held 30 mm apart. Where is the joint?
 
@@ -302,7 +302,7 @@ We start in the middle, $x = 15$ mm. The wide strip pulls with 42.2 mN and the n
 
 A program for a whole heart does the same with many thousands of unknowns. $R$ becomes a long list, and its slope a large matrix, the stiffness matrix, which has to be calculated from the law of the material (**t4**, section 5).
 
-**To remember.** A solver that uses Newton’s method (**M2**, section 8) needs two things from a law: the stress for a given deformation, and the change of the stress for a small change of the deformation. If a law, learned or written, gives a good stress and a bad slope, such a solver can converge slowly or not at all.
+**To remember.** A solver that uses Newton’s method (M2 §8) needs two things from a law: the stress for a given deformation, and the change of the stress for a small change of the deformation. If a law, learned or written, gives a good stress and a bad slope, such a solver can converge slowly or not at all.
 
 Derivation of virtual work, and loads that follow the surface
 
@@ -346,7 +346,7 @@ Apply Hooke’s law to the strip at the stretch of 1.5, where the strain is 0.5.
 
 These three faults come from geometry, and they would occur for rubber as well. Real tissue adds a fourth. Its stiffness rises with the stretch, because wavy fibres become straight and begin to carry load (Section 8). In general, the response of a nonlinear elastic material is described by functions of the deformation and not by constants [Mihai and Goriely 2017, Introduction].
 
-Where the range of small strains ends depends on the accepted error, as for the viscosity of blood (**M5**, section 1). For our strip, Hooke’s law overestimates the nominal stress by about 1% at a strain of 0.01 and by 10% at a strain of 0.1.
+Where the range of small strains ends depends on the accepted error, as for the viscosity of blood (M5 §1). For our strip, Hooke’s law overestimates the nominal stress by about 1% at a strain of 0.01 and by 10% at a strain of 0.1.
 
 > **Calculation.** Hooke’s law at small strains: Strain 0.01: 30 × 0.01 = 0.3 kPa, and the law of Section 5 gives 0.297 kPa, ratio 1.01; Strain 0.1: 3 kPa against 2.74 kPa, ratio 1.10
 
@@ -469,7 +469,7 @@ $$
 \sigma = \frac{\partial W}{\partial F}F^{\mathsf T} - p\,I , \qquad\text{or}\qquad P = \frac{\partial W}{\partial F} - p\,F^{-\mathsf T} .
 $$
 
-The pressure $p$ does no work, because the volume does not change. This is why the energy does not know it. In the equations of blood flow the pressure has the same role (**M5**, section 4).
+The pressure $p$ does no work, because the volume does not change. This is why the energy does not know it. In the equations of blood flow the pressure has the same role (M5 §4).
 
 For the neo-Hookean law, the formula becomes simple in the directions along which the tissue is only lengthened or shortened. The slope of $W$ over the stretch $\lambda_i$ is $G\lambda_i$, and the product with $\lambda_i$ gives
 
@@ -556,7 +556,7 @@ Constant volume is an assumption. For artery walls it is a common one: many soft
 
 In the healthy beating heart the newer evidence speaks against it. A review reports that the studies up to 2008 were summarised as a change of at most 4% during a heartbeat [Brown et al. 2025, Section 4.2 Compressibility]. Later measurements in healthy sheep found that the wall of the left ventricle lost 15% of its volume on average during contraction [Brown et al. 2025, Section 4.2 Compressibility], and in healthy people the volume fell to 87% or 79%, depending on the method of imaging [Brown et al. 2025, Section 4.2 Compressibility]. Diseased hearts differed. In sheep, the region of a heart attack lost much less volume, and in some cases it gained some [Brown et al. 2025, Section 4.2 Compressibility]. In patients with heart failure whose heart ejects too small a share of its blood, magnetic resonance images showed the same volume before and after the contraction [Brown et al. 2025, Section 4.2 Compressibility]. Blood that is pressed out of the wall is one explanation for the loss of volume in healthy hearts, and the review calls the mechanisms incompletely understood [Brown et al. 2025, Section 4.2 Compressibility].
 
-A clot can lose liquid as well. Its platelets pull at the mesh and press some liquid out (**M7**, section 1), and **M5**, section 12, calculates how slowly plasma seeps through a dense clot.
+A clot can lose liquid as well. Its platelets pull at the mesh and press some liquid out (M7 §1), and M5 §12 calculates how slowly plasma seeps through a dense clot.
 
 **To remember.** State whether constant volume was measured or assumed. In a model of the contracting heart, a wrong assumption leads to a wrong thickening of the wall, and no program reports this as an error.
 
@@ -616,7 +616,7 @@ Its slope at $s = 1$ is zero, as it must be at the solution. Its second derivati
 
 > **Calculation.** Curvature for a fixed pressure: Slope: 10 × 3.583 − 3 × 6.67 − 10.56 × 1.5 = 0; Second derivative: 10 × 3.583 − 6 × 6.67 = −4.2 kPa
 
-Two consequences follow. First, descending in both unknowns does not lead to the solution, and descending in $\mathbf u$ while rising in $p$ need not lead to it either. Section 11 returns to this for networks. Second, after discretisation the matrix has a block of zeros, a saddle-point system, and it can be solved reliably only if the pressure has not too many unknowns compared with the displacement. The precise statement is the inf-sup condition (**M1**, section 4). A usual pair that satisfies it takes quadratic functions for the displacement and linear ones for the pressure. In the example of Figure 5, one pressure per cell was enough for the displacement. For the pressure itself this pair is known to allow a false checkerboard pattern on regular meshes, so the field of $p$ has to be looked at separately.
+Two consequences follow. First, descending in both unknowns does not lead to the solution, and descending in $\mathbf u$ while rising in $p$ need not lead to it either. Section 11 returns to this for networks. Second, after discretisation the matrix has a block of zeros, a saddle-point system, and it can be solved reliably only if the pressure has not too many unknowns compared with the displacement. The precise statement is the inf-sup condition (M1 §4). A usual pair that satisfies it takes quadratic functions for the displacement and linear ones for the pressure. In the example of Figure 5, one pressure per cell was enough for the displacement. For the pressure itself this pair is known to allow a false checkerboard pattern on regular meshes, so the field of $p$ has to be looked at separately.
 
 ## 7. Constants from tests
 
@@ -663,7 +663,7 @@ How large the error becomes depends on the later use. In an artery the tissue is
 
 > **Calculation.** Two laws in an artery: Length at rest: 3.8 + 1.5 = 5.3 against 5, 6% more; Stretch of 1.2 along the vessel: 3.8 + 1.5 × 1.44 = 5.96 against 5, 19% more
 
-Within one law, constants can also replace each other. **M4**, section 11, explains in general what data determine. In an exponential law, a larger factor and a smaller exponent give nearly the same curve over a limited range. The lecture on the muscle of the heart has two such pairs that agree in the test and differ by a factor of two a little beyond it (**cm6**, section 2).
+Within one law, constants can also replace each other. M4 §11 explains in general what data determine. In an exponential law, a larger factor and a smaller exponent give nearly the same curve over a limited range. The lecture on the muscle of the heart has two such pairs that agree in the test and differ by a factor of two a little beyond it (**cm6**, section 2).
 
 With fibres the problem becomes larger. For a tissue of constant volume with two families of fibres, a chapter on artery walls counts seven unknown functions, one slope of the energy for each invariant, and notes that at present experiments cannot separate them all [Ogden 2017, Section 4.1 Application to Fiber-Reinforced Materials]. Every usable law is therefore an assumption in addition to the data.
 
@@ -1062,7 +1062,7 @@ The minimum of the energy is not zero, here −2.36 kJ/m³, so the value of the 
 
 In the energy form, the punishment $\tfrac K2(J-1)^2$ keeps the solution a minimum, with an error that falls as $K$ grows. The unknown pressure $p$ of Section 6 cannot simply be added as a second output and the energy be minimised. At a fixed $p$ the solution need not be a minimum in the displacement. The Research part below shows what can be done.
 
-**Concentrated stress.** At a corner, a clamp, or the edge of a hole, the stress changes over a short distance. Networks prefer smooth functions. In one comparison, by the authors of a competing method, the strong form and the energy average out such concentrations [Fuhg and Bouklas 2021, Section 4 Mixed Deep Energy Method (MDEM)] while the displacement looks right. This is the same warning as for the friction at the wall of a vessel (**M5**, section 14): a quantity that contains a derivative is usually worse than the field from which it is taken.
+**Concentrated stress.** At a corner, a clamp, or the edge of a hole, the stress changes over a short distance. Networks prefer smooth functions. In one comparison, by the authors of a competing method, the strong form and the energy average out such concentrations [Fuhg and Bouklas 2021, Section 4 Mixed Deep Energy Method (MDEM)] while the displacement looks right. This is the same warning as for the friction at the wall of a vessel (M5 §14): a quantity that contains a derivative is usually worse than the field from which it is taken.
 
 **Loads that follow the surface** have a simple energy only in special cases, such as a given pressure in a closed vessel (Section 5). Friction and lost work have none for the whole process. Memory can be treated step by step, with an energy for each step in time.
 
