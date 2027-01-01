@@ -1,6 +1,6 @@
 # Hybrid solvers
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm4-hybrid-open-problems/ · Version 0.31 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm4-hybrid-open-problems/ · Version 0.32 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Kochkov et al. 2021, II.2 Learned solvers, ‘II.2.1 Learned interpolation (LI)’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -352,7 +352,7 @@ Li et al. tested this on five equations (Li et al. 2025b). The model writes a pr
 
 ## 6. A pretrained model beside a solver
 
-**In short.** A solver can act as a teacher of a pretrained model. In one preprint with periodic test flows and one channel flow, this lowered the error in long calculations, and most of the gain came from training over several steps. In use the network then works alone, without a check. That a pretrained model starts a solver for vessels, or that a solver checks it and takes over when needed, is our proposal and has not been tested in the papers we hold. Such a solver reveals errors of the network. It does not reveal a wrong inflow or a wrong shape that both share.
+**In short.** A solver can act as a teacher of a pretrained model. In one preprint with periodic test flows and one channel flow, this lowered the error in long calculations. By the authors’ account, most of the gain came from training over several steps. In use the network then works alone, without a check. That a pretrained model starts a solver for vessels, or that a solver checks it and takes over when needed, is our proposal and has not been tested in the papers we hold. Such a solver reveals errors of the network. It does not reveal a wrong inflow or a wrong shape that both share.
 
 ### The solver as teacher
 
@@ -363,6 +363,8 @@ Wei et al. obtain this answer from a solver (Wei et al. 2026). The network calcu
 They tested their method on six pretrained models and seven simulated problems, in 24 combinations. The method has three versions. All train over several steps. One takes its targets from stored simulations, and the other two use the solver as teacher, one of them together with stored simulations [Wei et al. 2026, Section 3 Method: Solver-as-Teacher, ‘Training Objective’]. One of the three had the lowest error in 23 of them [Wei et al. 2026, Section 5.1 In-Distribution Benchmark Results, ‘SaT variants dominate long-rollout accura…], and in 22 it was a version with the solver. In the remaining one, the version with stored targets was the best by a small margin [Wei et al. 2026, Table 22]. Compared with ordinary fine-tuning, the error averaged over the models fell by up to 90%. The larger part of this gain has a simpler cause. Training over several steps, with stored targets, accounts for most of the improvement [Wei et al. 2026, Section 5.1 In-Distribution Benchmark Results, ‘Full dynamic loss stabilizes chaotic roll…]. The targets of the solver reduced the averaged error by a further 2 to 23%, depending on the problem.
 
 > **Calculation.** Lowest error in the 24 combinations, counted in Table 22 of Wei et al: A version with the solver as teacher: 22; The version with stored targets: 1; A larger network as teacher: 1
+
+The averages hide exceptions, and the solver also supplies more data than the stored simulations contain. A further test of the authors examines six combinations of network and problem for this reason. In two of the six, training over several steps with stored targets was worse than ordinary fine-tuning [Wei et al. 2026, Table 18]. Training on a larger set of stored simulations, with as many targets in each pass as the solver supplies, lowered the error of this version in all six [Wei et al. 2026, Appendix I Static Solver Data versus On-Policy Targets]. A version with the solver as teacher still had the lowest error in each [Wei et al. 2026, Appendix I Static Solver Data versus On-Policy Targets], 1.5 to 45% below that with the larger stored set. The gain from the solver is therefore not only a matter of more data, at least in these six.
 
 Four limits have to be stated.
 
@@ -375,7 +377,7 @@ The preprint also compares the time that the solver and the fastest of the netwo
 
 > **Calculation.** Rows of the table of times by Wei et al: Solver faster: 6 (factors 2.8 to 36.4), equal or nearly so: 2, network faster: 2 (2.6 and 3.0), 10 in total
 
-**To remember.** If a solver improves the training of a network, ask for the same training without it. In this study, training over several steps explained most of the gain.
+**To remember.** If a solver improves the training of a network, ask for the same training without it. In this study, the authors attribute most of the gain to training over several steps, and the solver added a further part.
 
 ### Further roles
 
@@ -468,6 +470,12 @@ The most useful study would be modest in its methods. It would take one question
 
 ## 10. Check yourself
 
+**One question.** A network supplies the starting guess of a solver, and the solver continues to its tolerance. Which errors does the solver remove, and which remain?
+
+Answer
+
+It removes the error of the guess, up to the tolerance, if it converges, if it checks the correct equation, and if the problem has a single solution. The errors of the grid, of a wrong inflow, and of a wrong shape remain, because the solver has them as well.
+
 **Explain**
 
 1.  A network proposes the starting pressure for a solver, and its proposal is completely wrong for one patient. Under which conditions is the final result nevertheless correct?
@@ -520,9 +528,9 @@ Answers
 15. One possible answer, fixed in writing and dated before the first wire measurement is compared. Other choices are possible if they are justified beforehand.
     - **Rivals.** The most important one is a 0D model with a standard formula for the narrowing, because it needs no training. The same network from scratch, with the same cases and the same effort of tuning, shows what the pretraining adds. A converged solver with the same shape and flow shows what a perfect copy of the simulation would achieve.
     - **Split.** By patient. All images, vessels, and simulations of one person stay on one side. The 40 patients serve neither for the pretraining nor for the fine-tuning, the choice of settings, or the decision when to stop. If the method is to be used elsewhere, they should come from another hospital. Their results are opened once.
-    - **Threshold.** The network passes if at least 37 of the 40 predictions lie within 4 mmHg of the measurement. If the true share were only 80%, 36 or more would still agree in 8% of such studies, and 37 or more in 3%. [Calculation: How many of 40 patients have to agree: If the true share is 80%, 36 or more of 40 agree in 8% of such studies; If the true share is 80%, 37 or more of 40 agree in 3% of such studies; If the true share is 90%, 37 or more of 40 agree in 42% of such studies; Perfect prediction, measurement with an error of 2 mmHg: within 4 mmHg in 95% of the patients, and 37 or more of 40 in 89% of such studies] The threshold is strict. A network with a true share of 90% would pass in only 42% of such studies, so a failure would not prove that it is useless. Even a perfect prediction would fail in 11%, because of the error of the wire. If this is too uncertain, more patients are needed, and this too has to be decided before the test. In addition, the network has to agree in more patients than the 0D model, by a margin that is also fixed beforehand, because a lead of one or two patients can be chance.
+    - **Threshold.** The network passes if at least 37 of the 40 predictions lie within 4 mmHg of the measurement. If the true share were only 80%, 36 or more would still agree in 8% of such studies, and 37 or more in 3%. [Calculation: How many of 40 patients have to agree: If the true share is 80%, 36 or more of 40 agree in 8% of such studies; If the true share is 80%, 37 or more of 40 agree in 3% of such studies; If the true share is 90%, 37 or more of 40 agree in 42% of such studies; Perfect prediction, independent normal errors of the wire, standard deviation 2 mmHg: within 4 mmHg in 95% of the patients, and 37 or more of 40 in 89% of such studies] The threshold is strict. A network with a true share of 90% would pass in only 42% of such studies, so a failure would not prove that it is useless. Even a perfect prediction would fail in 11%, because of the error of the wire. This number assumes that the errors of the wire are independent between patients and normally distributed around zero. The standard deviation alone does not determine it. [Calculation: Another distribution with the same standard deviation: Error of the wire: +5 mmHg in 8% of the patients, −5 mmHg in 8%, and none in 84%; Standard deviation: √(0.16 × 5²) = 2 mmHg; A perfect prediction agrees within 4 mmHg in 84% of the patients, and in 37 or more of 40 in 10% of such studies] If this is too uncertain, more patients are needed, and this too has to be decided before the test. In addition, the network has to agree in more patients than the 0D model, by a margin that is also fixed beforehand, because a lead of one or two patients can be chance.
     - **Independent measurement.** The pressure drop from the wire, at the same places and in the same state of flow for which the prediction is made. It is used neither as an input nor to adjust the outlets, and the person who evaluates it does not know the predictions.
-    - **Giving up.** If the 0D model agrees in as many patients, the network is given up. The 0D model is used instead only if it reaches the threshold itself. If the converged solver fails too, the inputs or the assumptions are the likely cause, and further training on simulations will not help.
+    - **Giving up.** If the 0D model agrees in as many patients, the network is given up. The 0D model is used instead only if it reaches the threshold itself. If the converged solver fails too, a network that copies it better is not the remedy. Possible causes are the inputs, the assumptions, the grid, and the error of the wire. They are examined first, because further simulations of the same kind would share the first three.
     - **What remains open.** The study tests the physical goal of §7. The technical goal needs its own comparison, the time of the network and of a solver at the same error against a finer grid. The study also does not show that patients benefit from the prediction, or that it holds for other arteries.
 
 ## 11. Limits of the evidence

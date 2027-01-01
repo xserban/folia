@@ -562,7 +562,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.25"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.26"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -715,6 +715,24 @@ pretraining costs, and
 <a class="lec self" href="#embryos-aneurysms-and-coronary-arteries">§7</a>
 turns to studies of living tissue and ends with a sheet for the
 evaluation of any study of this kind.</p>
+<p><strong>Preparation and a first reading.</strong> Besides neural
+networks and their training, two things are assumed. The first is what a
+neural operator is, explained in
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#from-one-solution-to-a-family" title="Neural operators, section 1">§1</a>
+of the series on physics-informed networks. The second is how a
+classical solver obtains a solution on a grid, explained in the
+background module
+<a class="lec" href="../../../background/posts/m2-numerics/index.html" title="Background modules, M2">“Numerical methods”</a>
+<a class="lec" href="../../../background/posts/m2-numerics/index.html#differences-on-a-grid" title="Numerical methods, section 1">§1</a>.
+For a first reading,
+<a class="lec self" href="#the-equation-behind-the-data">§1</a>,
+<a class="lec self" href="#two-profiles-of-a-starting-flow">§2</a>, and
+<a class="lec self" href="#what-pretraining-saved">§4</a> are
+sufficient, together with the evaluation sheet at the end of
+<a class="lec self" href="#embryos-aneurysms-and-coronary-arteries">§7</a>.
+After them you should be able to say what a reported saving was compared
+with, and which comparison is missing.</p>
 <div class="signs">
 <p><span class="sign-take"></span> marks what to remember. <span
 class="sign-calc"></span> opens one of our own calculations. A blue line
@@ -1366,12 +1384,14 @@ to a model, whereas the conditions at its ends are not.</p>
 <p><strong>Figure 4.</strong> The median saving shrinks when the
 comparison is made with the same architecture. Each row is one of the 15
 simulated tasks. The position shows by what factor Poseidon needs fewer
-solved cases, on a logarithmic scale. <em>Try:</em> change the network
-with which Poseidon is compared, then change to the small pretrained
-model, and watch the median of the nine tasks with new equations.
-<em>Simplified:</em> each value is a ratio of two published, rounded
-gains, and all of them are read at one level of error, that of the
-FNO.</p>
+solved cases, on a logarithmic scale. The networks differ in size as
+well: Poseidon-L has 16 times as many weights as the network from
+scratch, and Poseidon-T about half as many. <em>Try:</em> change the
+network with which Poseidon is compared, then change to the small
+pretrained model, and watch the median of the nine tasks with new
+equations. <em>Simplified:</em> each value is a ratio of two published,
+rounded gains, and all of them are read at one level of error, that of
+the FNO.</p>
 </div>
 <h3 id="the-size-of-the-network">The size of the network</h3>
 <p>One difference between the two networks remains. Poseidon-L has <span
@@ -2780,6 +2800,21 @@ patients from another hospital. We hold no such study.</li>
 </section>
 <section id="check-yourself" class="core">
 <h2>10. Check yourself</h2>
+<div class="l1">
+<p><strong>One question.</strong> A pretrained network needs 50 times
+fewer solved cases than another network. Does this show what the
+pretraining saved?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>No. The two networks differ in more than the pretraining, for example
+in their design and size. The fair comparison is the same architecture
+with the same size, trained from scratch on the same cases. Against a
+smaller network of its own architecture, the saving of Poseidon-L fell
+from about 50 to about 11, and for new equations to about 4.</p>
+</details>
+</div>
 <p><strong>Explain</strong></p>
 <ol type="1">
 <li>A model receives one velocity profile of an artery and is asked for
@@ -2814,7 +2849,8 @@ remain of the factor?</li>
 <li>A network was trained on all pairs of times from films of pulsating
 flow in many arteries. Its input is the present profile and the
 interval. Its predictions always look too smooth, and the peak of the
-beat is missing. What is the likely cause?</li>
+beat is missing. Name the most likely cause, and a test that separates
+it from other causes.</li>
 <li>A pretrained model has the smallest error of six networks on
 measured films. The error is 1.05, relative to the variation of the
 field. What do you conclude?</li>
@@ -2873,8 +2909,13 @@ them. Similar profiles are therefore followed by different
 continuations, and the network has learned their average. It needs the
 waveform at the inlet between the two moments as an input. The position
 in the beat is enough only if all films have the same waveform and heart
-rate
-(<a class="lec self" href="#training-on-pairs-of-times">§3</a>).</li>
+rate (<a class="lec self" href="#training-on-pairs-of-times">§3</a>).
+Other causes can smooth a peak as well, for example a network that is
+too small or a prediction that is assembled from many short steps. To
+separate them, train the same network again with the waveform as an
+additional input and change nothing else. If the peak appears, the
+missing input was the cause. If it does not, test a larger network, and
+compare one long interval with many short ones.</li>
 <li>The model is the best of the six, but a constant mean value would
 have an error of about 1. By this measure the prediction is no better
 than the constant, whatever the ranking says. The number alone does not
@@ -2899,8 +2940,12 @@ given to it
 <li>The same architecture from scratch with 21 and with 629 million
 weights, on the same tasks, with the same target cases, the same number
 of attempts at tuning, and several random starts. If the large network
-from scratch comes close to the pretrained one, size was the cause. The
-error should also be read at levels below that of the FNO
+from scratch comes close to the pretrained one of the same size,
+pretraining contributes little at this size, and the size explains most
+of the saving of Poseidon-L. If the pretrained one is better at both
+sizes, pretraining contributes, and the two savings show whether its
+contribution depends on the size. The error should also be read at
+levels below that of the FNO
 (<a class="lec self" href="#what-pretraining-saved">§4</a>).</li>
 </ol>
 </details>
@@ -3775,7 +3820,7 @@ and a substance carried by the flow.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.25 · 2027-01-01 · 111 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.26 · 2027-01-01 · 111 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

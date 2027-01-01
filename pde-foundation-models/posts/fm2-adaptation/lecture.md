@@ -1,6 +1,6 @@
 # Adaptation of a trained model to a new case
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm2-adaptation/ · Version 0.26 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm2-adaptation/ · Version 0.27 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Painter et al. 2006, The rigid tube model], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -185,7 +185,7 @@ The artery shows how a fit to one place can harm the others. Take the model with
 
 One further opening gave a different result. The jet of this valve was directed to one side, which no training case had shown. It was also the only opening with laboratory measurements in several planes. The comparison covers five moments early in the contraction of the heart and the two velocity components in the planes. Before the adaptation the error was above 250% in every plane. Afterwards it was 9% in the plane used, 23% at a distance of 2 mm, and 54% at 6 mm [Hoffmann et al. 2026, Table 3]. The authors explain the difference by the kind of error. Here the network had the wrong direction of the jet in the entire volume [Hoffmann et al. 2026, III.2 Application to Experimental Data, ‘III.2.1 Reconstruction in and around the supervi…], and one plane shows the direction. For the two simulated openings of the table, the width and the outer layers of the jet were wrong, and the plane does not show them.
 
-The artery shows the same distinction. In a straight, rigid vessel, the velocity measured in one plane gives the flow, and the same flow passes through every other plane. One plane then corrects the entire vessel, and with it a wrong assumption on the group of the patient. Suppose now that the vessel narrows from 4 to 3 mm further downstream. The measured plane is unchanged, but by the formula for a straight tube the wall shear stress in the narrowing is 0.99 Pa instead of 0.42 Pa. The formula holds only where the velocity profile has become a parabola again, far behind the change of radius. In a short narrowing the stress is usually higher still, so 0.99 Pa shows the direction of the effect and not its exact size. The plane fixes the flow and says nothing about the shape elsewhere.
+The artery shows the same distinction. In a straight, rigid vessel, the velocity measured in one plane gives the flow, and the same flow passes through every other plane. In this model one plane then corrects the entire vessel, and with it a wrong assumption on the group of the patient. Suppose now that the vessel narrows from 4 to 3 mm further downstream. The measured plane is unchanged, but by the formula for a straight tube the wall shear stress in the narrowing is 0.99 Pa instead of 0.42 Pa. The formula holds only where the velocity profile has become a parabola again, far behind the change of radius. In a short narrowing the stress depends on the place and on the shape of the narrowing, and this formula does not give it. The plane fixes the flow and says nothing about the shape elsewhere.
 
 > **Calculation.** A narrowing that the measured plane does not show: the same 6 mL/s pass through both places; from 4 to 3 mm: 0.418 × (4 ÷ 3)³ = 0.990 Pa, 2.4 times as much
 
@@ -491,7 +491,7 @@ The authors compared ten ways of training. Four of them show the pattern.
 - **Replay.** A store of up to 18 old simulations [Elhadidy et al. 2026b, Section 2.4 Continual Learning (CL) Algorithms, ‘2.4.4 Replay-Based’] was mixed into the training. This is no small share, because each new group supplies only eight. The last group was learned as well as without protection, with a score of 0.860, and the losses were much smaller. The error on group A still rose from about 2.5% to 29%.
 - **An added layer for each group.** The authors’ own method keeps the network of group A frozen and trains one additional layer for each new group [Elhadidy et al. 2026b, Section 2.5 Single-Layer Extension with Fourier Neural Operator (SLE-FNO)], which adds 1.5 to 4.4% to the number of weights [Elhadidy et al. 2026b, Section 2.5 Single-Layer Extension with Fourier Neural Operator (SLE-FNO)]. Nothing is lost by construction (Elhadidy et al. 2026b).
 
-The protection by a frozen network had a price. For group D the score was 0.830, against 0.864 without protection. In terms of the error, this is about 31% against 24%. The average over all groups was 0.876 for the authors’ method, 0.875 for LoRA, and 0.872 for a third method with a frozen network [Elhadidy et al. 2026b, Section 3.4 Stage 4: Fine-Tuning on Task D]. These differences are far smaller than the scatter between runs, so the study does not show that one of the three is better.
+The protection by a frozen network had a price. For group D the score was 0.830, against 0.864 without protection. In terms of the error, this corresponds to about 31% against 24%. Both values are converted from average scores, so they do not prove that the average errors have the same order. The average over all groups was 0.876 for the authors’ method, 0.875 for LoRA, and 0.872 for a third method with a frozen network [Elhadidy et al. 2026b, Section 3.4 Stage 4: Fine-Tuning on Task D]. These differences are far smaller than the scatter between runs, so the study does not show that one of the three is better.
 
 > **Calculation.** Errors after the last group, with protection: one added layer for each group: scores 0.985, 0.898, 0.789, 0.830; errors about 2.5%, 18%, 39%, 31%; replay of 18 stored cases: scores 0.841, 0.854, 0.740, 0.860; errors about 29%, 26%, 50%, 25%
 
@@ -546,6 +546,12 @@ A map of the wall shear stress is, moreover, not yet a statement about risk. Bot
 - **How should an adaptation be tested with a single patient?** The measurement used for the adaptation cannot test it. A second, independent measurement is needed, and its cost is rarely discussed.
 
 ## 10. Check yourself
+
+**One question.** A model uses only the radius of the vessel. In a new hospital, patients with the same radius have another flow, and the model is wrong there. Does retraining on the new patients solve the problem?
+
+Answer
+
+Not for both hospitals with one model. The same radius now has two correct answers, and retraining only moves the error from one group to the other. One model for both needs the flow as an input, and training cases in which vessels of similar radius have clearly different flows.
 
 **Explain**
 

@@ -1,6 +1,6 @@
 # Generative models for flow fields
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm3-generative/ · Version 0.26 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm3-generative/ · Version 0.27 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Guglietta et al. 2026, I Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -108,7 +108,7 @@ The learned velocity is again an average, over all paths that pass through a poi
 
 ## 3. One trained model for many questions
 
-**In short.** A trained generative model can be steered by measurements without further training. During sampling, each step is corrected so that the field agrees better with the measurement. The correction is approximate. Where the measurement says nothing, the training set alone decides. One model of the atmosphere has answered several different questions in this way.
+**In short.** A trained generative model can be steered by measurements without further training. During sampling, each step is corrected so that the field agrees better with the measurement. The correction is approximate. Apart from the error of this approximation, the training set alone decides between cases that fit the measurement equally well. One model of the atmosphere has answered several different questions in this way.
 
 ### A measurement steers the sampling
 
@@ -133,6 +133,8 @@ Add a second pressure sensor in the middle of the vessel. Up to this point an up
 > **Calculation.** Odds for the upstream vessel if the sensor reads the exact 38.5 Pa: Error 5 Pa: exp(28.1² ÷ (2 × 5²)) = exp(15.7), several million to 1; Error 133 Pa: exp(28.1² ÷ (2 × 133²)) = 1.02 to 1, a probability of 50.6%
 
 What the model returns in this second case is decided by the training set. If nine of ten training vessels are narrowed upstream, about nine of ten samples will be, and a reader could take this for knowledge about the patient. A narrowing in the middle, between 4 and 6 cm, also has a pressure drop of 48.9 Pa. It will never be returned, because no training vessel has it. The agreement of the samples then tells something about the simulations and nothing about the patient.
+
+The general rule concerns the relative probability of two cases. A measurement changes it only if the two cases fit the measurement differently. This does not mean that a quantity without a sensor stays unknown. If it is related to the measured quantity in the training set, the measurement informs about it as well, as far as this relation holds for the patient.
 
 **To remember.** Before the agreement of samples is interpreted, ask whether it comes from the measurement or from the training set. Samples drawn without the measurement show the difference.
 
@@ -468,10 +470,24 @@ The samples of this model differed little. The authors suspect the cause in the 
 What would be needed before a spread is shown to a physician? The following steps are our conclusion from the preceding sections.
 
 1.  **New persons in the test.** Training and test must be separated by person, and the number of persons decides the weight of the result.
+
 2.  **Independent measurements.** The generated field is compared with a measurement that did not steer it, for example the velocity in a second plane.
+
 3.  **Realistic errors.** The steering receives measurements with the noise and the systematic errors of the instrument.
-4.  **Coverage by group.** For the quantity that matters, one counts how often the 90% interval contains the independent measurement, separately for common and rare anatomies. This measurement has an error of its own. Even the perfect model of §6 would contain a measured value with an error of 0.4 mm in only 66% of the cases. [Calculation: A perfect model compared with a measured value: Scatter of the difference: √(0.283² + 0.4²) = 0.490 mm; Half width 0.465 ÷ 0.490 = 0.95 standard deviations, probability 66%; Widened half width 1.645 × 0.490 = 0.81 mm, probability 90%; Reference with an error of 0.1 mm, without widening: 88%] The better remedy is a reference that is much more accurate than the interval is wide. If none exists, the interval is widened by the error of the reference before counting, where independent errors add as squares. This gives the posterior predictive interval of §6. This makes the test fair for a good model, but it hides much of the failure of a bad one. For a true radius of 5.2 mm the interval contains the truth in 25% of the cases. With a reference error of 0.4 mm the widened interval passes in 68%, and with an error of 0.1 mm in 32%. [Calculation: A true radius of 5.2 mm, tested with a measured reference: Average estimate 4.6 mm, scatter 0.2 mm, true coverage 25%; Reference error 0.4 mm: scatter of the difference √(0.2² + 0.4²) = 0.447 mm, widened half width 1.645 × √(0.283² + 0.4²) = 0.806 mm, contains the reference value in 68%; Reference error 0.1 mm: scatter of the difference √(0.2² + 0.1²) = 0.224 mm, widened half width 1.645 × √(0.283² + 0.1²) = 0.493 mm, contains the reference value in 32%] The width is reported too, because a very wide interval contains almost everything. The groups must be large: with ten patients, a correct 90% interval contains the value in eight or fewer in a quarter of such tests. [Calculation: Chance of a poor count for a correct interval: Ten patients, 90% each: probability of 8 or fewer = 1 − 0.9¹⁰ − 10 × 0.1 × 0.9⁹ = 26%]
+
+4.  **Coverage by group.** For the quantity that matters, one counts how often the 90% interval contains the independent measurement, separately for common and rare anatomies. This measurement has an error of its own. Even the perfect model of §6 would contain a measured value with an error of 0.4 mm in only 66% of the cases. [Calculation: A perfect model compared with a measured value: Scatter of the difference: √(0.283² + 0.4²) = 0.490 mm; Half width 0.465 ÷ 0.490 = 0.95 standard deviations, probability 66%; Widened half width 1.645 × 0.490 = 0.81 mm, probability 90%; Reference with an error of 0.1 mm, without widening: 88%] Two questions therefore have to be kept apart.
+
+    - *Does the interval contain the true value?* This can be tested only with a reference that is much more accurate than the interval is wide.
+    - *Does the model predict a new reading of the instrument?* For this, a reading with its error is simulated for each sample, and the interval is taken from these simulated readings. It is the posterior predictive interval of §6. If all distributions are normal and the errors independent, the variances simply add.
+
+    The second test is fair for a good model, but it does not answer the first question, and it hides much of the failure of a bad model. For a true radius of 5.2 mm the interval contains the truth in 25% of the cases. With a reference error of 0.4 mm the interval for a new reading contains this reading in 68%, and with an error of 0.1 mm in 32%. The width is reported too, because a very wide interval contains almost everything. The groups must be large: with ten patients, a correct 90% interval contains the value in eight or fewer in a quarter of such tests.
+
+    > **Calculation.** A true radius of 5.2 mm, tested with a measured reference: Average estimate 4.6 mm, scatter 0.2 mm, true coverage 25%; Reference error 0.4 mm: scatter of the difference √(0.2² + 0.4²) = 0.447 mm, widened half width 1.645 × √(0.283² + 0.4²) = 0.806 mm, contains the reference value in 68%; Reference error 0.1 mm: scatter of the difference √(0.2² + 0.1²) = 0.224 mm, widened half width 1.645 × √(0.283² + 0.1²) = 0.493 mm, contains the reference value in 32%
+
+    > **Calculation.** Chance of a poor count for a correct interval: Ten patients, 90% each: probability of 8 or fewer = 1 − 0.9¹⁰ − 10 × 0.1 × 0.9⁹ = 26%
+
 5.  **Simple rivals.** Gaussian process regression, several copies of an ordinary network, and an inversion with a solver receive the same data.
+
 6.  **A rule for refusal.** It is fixed in advance when a measurement lies too far outside the training set for an answer to be given.
 
 These steps concern the spread. The remaining entries of a complete report, from the inputs to the cost, are listed in the evaluation sheet in Lecture 1 §7.
@@ -482,11 +498,11 @@ If the coverage falls short, the intervals can be widened with the help of a cal
 
 ## 8. Summary
 
-**In short.** Samples avoid the average of contradictory cases and show several explanations of a measurement. Where the measurement says nothing, they repeat the training set. Whether their spread contains the truth must be counted, in the group of patients for whom the model will be used.
+**In short.** Samples avoid the average of contradictory cases and show several explanations of a measurement. Between cases that fit the measurement equally well, they repeat the proportions of the training set, apart from the error of the steering. Whether their spread contains the truth must be counted, in the group of patients for whom the model will be used.
 
 - **Average.** With two possible vessels, the best average answer is a third vessel with a pressure drop of 32.9 instead of 48.9 Pa. The wanted quantity should be calculated in every sample and averaged afterwards, unless the values form separate groups (§1).
 - **Sampling.** A diffusion model removes noise in small steps. The starting noise decides which of the possible fields appears (§2).
-- **Steering.** A measurement can steer a finished model without new training. The rule is approximate, and where the measurement is silent the training set decides (§3).
+- **Steering.** A measurement can steer a finished model without new training. The rule is approximate, and between cases that fit the measurement equally well the training set decides (§3).
 - **Accuracy.** With few sensors, generative models were far better than operators trained on complete input. Two groups obtained different numbers for the same model (§4).
 - **Equation.** In one study, a correction of the finished sample enforced the given initial state and, in three of four tests, the conserved total, and left the mean field nearly as wrong as before. One way of correcting during the sampling reduced the error in all tests, whereas a strict projection at every step increased it for one equation. A small equation error is no measure of the field error (§5).
 - **Coverage.** In the calculated example, intervals of the same width contain the truth in 98% of the cases for an average patient and in 25% for a patient 30% away from the training mean. The disagreement between the measurement and the training set gives a better warning than the width, but it misses some of these patients (§6).
@@ -503,6 +519,12 @@ If the coverage falls short, the intervals can be widened with the help of a cal
 - **Do constraints improve the coverage?** The tests of §5 measure means and standard deviations. Whether intervals contain the truth more often after a correction was not counted.
 
 ## 10. Check yourself
+
+**One question.** A generative model receives a measurement, and all its samples show a narrowing at the same place. What do you ask before you believe it?
+
+Answer
+
+Whether the agreement comes from the measurement or from the training set. Draw samples without the measurement. If they already show the narrowing at this place, the agreement says little about the patient.
 
 **Explain**
 
@@ -540,7 +562,7 @@ If the coverage falls short, the intervals can be widened with the help of a cal
 Answers
 
 1.  The input fits an upstream and a downstream narrowing. The smallest squared error is reached by the average of both, and this average has two mild narrowings. Good training leads to it and does not prevent it (§1).
-2.  The law is not linear. The average of the pressure gradients is larger than the gradient that belongs to the average radius, in the example 910 against 510 Pa/m (§1).
+2.  The law is not linear: the pressure gradient rises more and more steeply as the radius falls. The average of the pressure gradients is larger than the gradient that belongs to the average radius, in the example 910 against 510 Pa/m (§1).
 3.  The average is taken over the fields that are compatible with the present noisy field. As the noise falls, fewer candidates remain, and in the end there is one (§2).
 4.  The pressure drop is 83.6 Pa, that of the average vessel 38.9 Pa, less than half. [Calculation: Narrowing to 2.0 mm: Gradient there: 209 × (4 ÷ 2)⁴ = 3,342 Pa/m, drop 0.08 × 209 + 0.02 × 3,342 = 83.6 Pa; Average vessel, 4 cm with 3.0 mm: 209 × (4 ÷ 3)⁴ = 660 Pa/m, drop 0.06 × 209 + 0.04 × 660 = 38.9 Pa; 38.9 ÷ 83.6 = 0.47] A more severe narrowing makes the average worse.
 5.  The weight of the measurement is 0.8, the half width 0.29 mm, and the scatter of the estimate 0.16 mm. The coverage is about 80%, against 63% with the larger error. [Calculation: Coverage for 4.8 mm with a measurement error of 0.2 mm: Weight of the measurement 0.16 ÷ (0.16 + 0.04) = 0.8, standard deviation 0.179 mm, half width 0.294 mm; Average estimate 4 + 0.8 × 0.8 = 4.64 mm, scatter 0.8 × 0.2 = 0.16 mm; The interval reaches 4.8 mm if the estimate is above 4.506 mm, 0.84 standard deviations below its average, probability 80%; The estimate also has to lie below 4.8 + 0.294 = 5.094 mm, which fails in 0.2%] The interval is narrower and yet more often right.
@@ -553,7 +575,7 @@ Answers
 12. Compare it with Bayesian inversion by the solver itself. For three unknowns and 0.1 s for each solution, tens of thousands of trials take about an hour or a few. The prior is written down, and the equation is solved in every trial (§3).
 13. A test with children that were not in the training, with measurements that did not steer the model, and with a count of the coverage for the quantity of interest, which turns out adequate. These measurements should be much more accurate than the stated interval is wide. If they are not, the interval is widened by their error, and the test then overlooks part of the failures. Before that, compare the children’s measurements with samples drawn without them. Adult simulations alone make it likely that the map is too optimistic at the edge (§6, §7).
 14. The place at 5 cm. The three vessels lose 38.5, 24.5, and 10.4 Pa up to there, and the differences of 14 Pa are seven times the error of the sensor. [Calculation: Pressure drop from the inlet to the sensor, narrowing upstream, in the middle, and downstream: Sensor at 3 cm: 6.3, 6.3, 6.3 Pa; Sensor at 5 cm: 38.5, 24.5, 10.4 Pa; Sensor at 6 cm: 40.6, 40.6, 12.5 Pa; Sensor at 8 cm: 44.8, 44.8, 30.7 Pa; At 5 cm neighbours differ by 14.0 Pa. A middle vessel is taken for one of the others if the reading is wrong by more than half of this, 7.0 Pa: 0.05% of the readings with an error of 2 Pa, 16% with 5 Pa; Vessel with two mild narrowings from §5: half of its 48.9 Pa are lost in each half, 24.5 Pa] At 3 cm all three agree, and at 6 and 8 cm the upstream and the middle narrowing agree, because both lie completely before the sensor. The sensor thus removes the ambiguity of the place among these three vessels. With an error of 5 Pa, a middle narrowing would already be taken for one of the others in 16% of the readings. The shape remains ambiguous: the vessel with two mild narrowings from §5, corrected to 48.9 Pa, also loses 24.5 Pa up to 5 cm. An image or another sensor would have to exclude it. A model without the middle vessel can return only 38.5 or 10.4 Pa, and both disagree with the reading by 14 Pa. This disagreement shows that its training set lacks a vessel like that of the patient. The total pressure drop alone gave no such sign (§3, §6).
-15. The rule inserts the average field into the measurement function, $H(\mathbb E[x_0])$. Correct would be the average of the likelihood over the candidates, $\mathbb E[p(y\mid x_0)]$. Since $H$ is not linear, the pressure drop of the average is smaller than that of every candidate (§3).
+15. The rule inserts the average field into the measurement function, $H(\mathbb E[x_0])$. Correct would be the average of the likelihood over the candidates, $\mathbb E[p(y\mid x_0)]$. The rule sees an error because $H$ is not linear: the pressure drop of the average vessel then differs from the average of the pressure drops. In which direction depends on the curvature of $H$. Here the pressure drop rises more and more steeply as the radius falls, so the average vessel has a smaller pressure drop than the two candidates, which both fit the measurement (§3).
 
 ## 11. Limits of the evidence
 

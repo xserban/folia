@@ -1,6 +1,6 @@
 # Pretraining on many physical systems
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm1-foundation-models/ · Version 0.25 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm1-foundation-models/ · Version 0.26 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Garnier et al. 2025, Section 4 Results and Discussion], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -21,6 +21,8 @@ Two statements should be known before the details. In no paper we hold has pretr
 **The series.** The question of the four lectures is what a model that was trained once on many simulated cases can do for a new patient, what has to be changed, and how we notice that it is wrong. This lecture asks what pretraining saves. Lecture 2 adapts a trained model to a new case, Lecture 3 treats models that generate many possible flow fields, and Lecture 4 combines networks with classical solvers. The networks themselves, called neural operators, are explained in pn2 of the series on physics-informed networks.
 
 **Outline.** §1 asks how a model for many systems finds out which equation it faces. §2 shows with a starting flow why one picture is not enough. §3 explains how many training examples are taken from few simulations. §4 contains the main calculation, the saving against another network and against the same one. §5 collects the cases without a gain and puts all comparisons into one table. §6 asks what the pretraining costs, and §7 turns to studies of living tissue and ends with a sheet for the evaluation of any study of this kind.
+
+**Preparation and a first reading.** Besides neural networks and their training, two things are assumed. The first is what a neural operator is, explained in pn2 §1 of the series on physics-informed networks. The second is how a classical solver obtains a solution on a grid, explained in the background module M2 §1. For a first reading, §1, §2, and §4 are sufficient, together with the evaluation sheet at the end of §7. After them you should be able to say what a reported saving was compared with, and which comparison is missing.
 
 **To remember.** When you read that a pretrained model needs fewer examples, ask first: fewer than which network? Only the same network without pretraining shows what the pretraining did. Whether the model is worth using is a second question, and for that it must also beat the best simple rival, for example a small network of another kind.
 
@@ -223,7 +225,7 @@ The nine tasks are not alike either. In three of them a process was added to an 
 
 The equation is not the only thing that changes. In 7 of the 15 tasks [Herde et al. 2024, Section 3 Experiments] the solution is not predicted from an initial state alone, but from another or a further input, for example the shape of the domain or a coefficient of the equation, and many of the tasks [Herde et al. 2024, Section 3 Experiments] have other conditions at the boundary than the pretraining. The published gains do not separate these changes from that of the equation. A vessel with new outlets is of this kind: its equation may be familiar to a model, whereas the conditions at its ends are not.
 
-**Figure 4.** The median saving shrinks when the comparison is made with the same architecture. Each row is one of the 15 simulated tasks. The position shows by what factor Poseidon needs fewer solved cases, on a logarithmic scale. *Try:* change the network with which Poseidon is compared, then change to the small pretrained model, and watch the median of the nine tasks with new equations. *Simplified:* each value is a ratio of two published, rounded gains, and all of them are read at one level of error, that of the FNO.
+**Figure 4.** The median saving shrinks when the comparison is made with the same architecture. Each row is one of the 15 simulated tasks. The position shows by what factor Poseidon needs fewer solved cases, on a logarithmic scale. The networks differ in size as well: Poseidon-L has 16 times as many weights as the network from scratch, and Poseidon-T about half as many. *Try:* change the network with which Poseidon is compared, then change to the small pretrained model, and watch the median of the nine tasks with new equations. *Simplified:* each value is a ratio of two published, rounded gains, and all of them are read at one level of error, that of the FNO.
 
 ### The size of the network
 
@@ -499,6 +501,12 @@ The question to ask of every claim is therefore the same: fewer cases than which
 
 ## 10. Check yourself
 
+**One question.** A pretrained network needs 50 times fewer solved cases than another network. Does this show what the pretraining saved?
+
+Answer
+
+No. The two networks differ in more than the pretraining, for example in their design and size. The fair comparison is the same architecture with the same size, trained from scratch on the same cases. Against a smaller network of its own architecture, the saving of Poseidon-L fell from about 50 to about 11, and for new equations to about 4.
+
 **Explain**
 
 1.  A model receives one velocity profile of an artery and is asked for the profile 0.1 s later. The profile is measured without error. Why can the answer still be wrong for every artery of the family?
@@ -513,7 +521,7 @@ The question to ask of every claim is therefore the same: fewer cases than which
 **Diagnose**
 
 6.  An abstract says: “Our foundation model needs 30 times fewer simulations.” The comparison network is of another kind and was trained from scratch. Which number do you look for in the tables, and what may remain of the factor?
-7.  A network was trained on all pairs of times from films of pulsating flow in many arteries. Its input is the present profile and the interval. Its predictions always look too smooth, and the peak of the beat is missing. What is the likely cause?
+7.  A network was trained on all pairs of times from films of pulsating flow in many arteries. Its input is the present profile and the interval. Its predictions always look too smooth, and the peak of the beat is missing. Name the most likely cause, and a test that separates it from other causes.
 8.  A pretrained model has the smallest error of six networks on measured films. The error is 1.05, relative to the variation of the field. What do you conclude?
 
 **Decide**
@@ -533,11 +541,11 @@ Answers
 4.  1,024 ÷ 40 = 26 cases and 1,024 ÷ 8 = 128 cases. The saving against the same architecture is 5 times. It belongs to pretraining only if size and tuning are equal as well (§4).
 5.  Each task saves 150 simulations, so 30,000 ÷ 150 = 200 tasks, if a simulation for the pretraining costs as much as one of the task. The computing time of the pretraining and the fine-tuning, and the control from scratch, are missing (§6).
 6.  The gain of the same architecture without pretraining. If it is, for example, 6 on the same scale, a factor of 5 remains. For equations that were not in the pretraining it can be close to 1 (§4).
-7.  The waveforms of the films differ, and the input does not contain them. Similar profiles are therefore followed by different continuations, and the network has learned their average. It needs the waveform at the inlet between the two moments as an input. The position in the beat is enough only if all films have the same waveform and heart rate (§3).
+7.  The waveforms of the films differ, and the input does not contain them. Similar profiles are therefore followed by different continuations, and the network has learned their average. It needs the waveform at the inlet between the two moments as an input. The position in the beat is enough only if all films have the same waveform and heart rate (§3). Other causes can smooth a peak as well, for example a network that is too small or a prediction that is assembled from many short steps. To separate them, train the same network again with the waveform as an additional input and change nothing else. If the peak appears, the missing input was the cause. If it does not, test a larger network, and compare one long interval with many short ones.
 8.  The model is the best of the six, but a constant mean value would have an error of about 1. By this measure the prediction is no better than the constant, whatever the ranking says. The number alone does not show whether some feature, such as the direction of the movement, is right (§7).
 9.  A test can be worthwhile because the cases are few and expensive, and the chances are moderate, because curved walls, pulsation, and three dimensions were not in the pretraining. Keep a part, for example 20, for the final test, and use the other 40 for training and for the choice of the settings. Train the same architecture from scratch on the same 40, which shows whether the pretraining helped. Train a small network of another kind as well and compare with a reduced model, which shows whether the pretrained model is worth using (§5, §6).
 10. The new films. More pairs from the same films show no new viscosity. If the model has only one frame as input, the viscosity must also be given to it (§2, §3).
-11. The same architecture from scratch with 21 and with 629 million weights, on the same tasks, with the same target cases, the same number of attempts at tuning, and several random starts. If the large network from scratch comes close to the pretrained one, size was the cause. The error should also be read at levels below that of the FNO (§4).
+11. The same architecture from scratch with 21 and with 629 million weights, on the same tasks, with the same target cases, the same number of attempts at tuning, and several random starts. If the large network from scratch comes close to the pretrained one of the same size, pretraining contributes little at this size, and the size explains most of the saving of Poseidon-L. If the pretrained one is better at both sizes, pretraining contributes, and the two savings show whether its contribution depends on the size. The error should also be read at levels below that of the FNO (§4).
 
 ## 11. Limits of the evidence
 

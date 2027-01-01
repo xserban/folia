@@ -561,7 +561,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.26"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.27"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -989,9 +989,10 @@ Both turn random noise into fields that resemble the training set.</p>
 <p><strong>In short.</strong> A trained generative model can be steered
 by measurements without further training. During sampling, each step is
 corrected so that the field agrees better with the measurement. The
-correction is approximate. Where the measurement says nothing, the
-training set alone decides. One model of the atmosphere has answered
-several different questions in this way.</p>
+correction is approximate. Apart from the error of this approximation,
+the training set alone decides between cases that fit the measurement
+equally well. One model of the atmosphere has answered several different
+questions in this way.</p>
 </div>
 <h3 id="a-measurement-steers-the-sampling">A measurement steers the
 sampling</h3>
@@ -1075,6 +1076,12 @@ the patient. A narrowing in the middle, between 4 and 6 cm, also has a
 pressure drop of 48.9 Pa. It will never be returned, because no training
 vessel has it. The agreement of the samples then tells something about
 the simulations and nothing about the patient.</p>
+<p>The general rule concerns the relative probability of two cases. A
+measurement changes it only if the two cases fit the measurement
+differently. This does not mean that a quantity without a sensor stays
+unknown. If it is related to the measured quantity in the training set,
+the measurement informs about it as well, as far as this relation holds
+for the patient.</p>
 <div class="take">
 <p>Before the agreement of samples is interpreted, ask whether it comes
 from the measurement or from the training set. Samples drawn without the
@@ -2484,17 +2491,17 @@ counted.</p>
 <p>What would be needed before a spread is shown to a physician? The
 following steps are our conclusion from the preceding sections.</p>
 <ol type="1">
-<li><strong>New persons in the test.</strong> Training and test must be
-separated by person, and the number of persons decides the weight of the
-result.</li>
-<li><strong>Independent measurements.</strong> The generated field is
+<li><p><strong>New persons in the test.</strong> Training and test must
+be separated by person, and the number of persons decides the weight of
+the result.</p></li>
+<li><p><strong>Independent measurements.</strong> The generated field is
 compared with a measurement that did not steer it, for example the
-velocity in a second plane.</li>
-<li><strong>Realistic errors.</strong> The steering receives
+velocity in a second plane.</p></li>
+<li><p><strong>Realistic errors.</strong> The steering receives
 measurements with the noise and the systematic errors of the
-instrument.</li>
-<li><strong>Coverage by group.</strong> For the quantity that matters,
-one counts how often the 90% interval contains the independent
+instrument.</p></li>
+<li><p><strong>Coverage by group.</strong> For the quantity that
+matters, one counts how often the 90% interval contains the independent
 measurement, separately for common and rare anatomies. This measurement
 has an error of its own. Even the perfect model of
 <a class="lec self" href="#coverage-of-generated-samples">§6</a> would
@@ -2503,16 +2510,25 @@ cases.<span class="calc">A perfect model compared with a measured value
 | Scatter of the difference: √(0.283² + 0.4²) = 0.490 mm | Half width
 0.465 ÷ 0.490 = 0.95 standard deviations, probability 66% | Widened half
 width 1.645 × 0.490 = 0.81 mm, probability 90% | Reference with an error
-of 0.1 mm, without widening: 88%</span> The better remedy is a reference
-that is much more accurate than the interval is wide. If none exists,
-the interval is widened by the error of the reference before counting,
-where independent errors add as squares. This gives the posterior
+of 0.1 mm, without widening: 88%</span> Two questions therefore have to
+be kept apart.</p>
+<ul>
+<li><em>Does the interval contain the true value?</em> This can be
+tested only with a reference that is much more accurate than the
+interval is wide.</li>
+<li><em>Does the model predict a new reading of the instrument?</em> For
+this, a reading with its error is simulated for each sample, and the
+interval is taken from these simulated readings. It is the posterior
 predictive interval of
-<a class="lec self" href="#coverage-of-generated-samples">§6</a>. This
-makes the test fair for a good model, but it hides much of the failure
-of a bad one. For a true radius of 5.2 mm the interval contains the
-truth in 25% of the cases. With a reference error of 0.4 mm the widened
-interval passes in 68%, and with an error of 0.1 mm in 32%.<span
+<a class="lec self" href="#coverage-of-generated-samples">§6</a>. If all
+distributions are normal and the errors independent, the variances
+simply add.</li>
+</ul>
+<p>The second test is fair for a good model, but it does not answer the
+first question, and it hides much of the failure of a bad model. For a
+true radius of 5.2 mm the interval contains the truth in 25% of the
+cases. With a reference error of 0.4 mm the interval for a new reading
+contains this reading in 68%, and with an error of 0.1 mm in 32%.<span
 class="calc">A true radius of 5.2 mm, tested with a measured reference |
 Average estimate 4.6 mm, scatter 0.2 mm, true coverage 25% | Reference
 error 0.4 mm: scatter of the difference √(0.2² + 0.4²) = 0.447 mm,
@@ -2525,13 +2541,13 @@ everything. The groups must be large: with ten patients, a correct 90%
 interval contains the value in eight or fewer in a quarter of such
 tests.<span class="calc">Chance of a poor count for a correct interval |
 Ten patients, 90% each: probability of 8 or fewer = 1 − 0.9¹⁰ − 10 × 0.1
-× 0.9⁹ = 26%</span></li>
-<li><strong>Simple rivals.</strong> Gaussian process regression, several
-copies of an ordinary network, and an inversion with a solver receive
-the same data.</li>
-<li><strong>A rule for refusal.</strong> It is fixed in advance when a
-measurement lies too far outside the training set for an answer to be
-given.</li>
+× 0.9⁹ = 26%</span></p></li>
+<li><p><strong>Simple rivals.</strong> Gaussian process regression,
+several copies of an ordinary network, and an inversion with a solver
+receive the same data.</p></li>
+<li><p><strong>A rule for refusal.</strong> It is fixed in advance when
+a measurement lies too far outside the training set for an answer to be
+given.</p></li>
 </ol>
 <p>These steps concern the spread. The remaining entries of a complete
 report, from the inputs to the cost, are listed in the evaluation sheet
@@ -2554,10 +2570,11 @@ against an accurate reference, and found adequate.</p>
 <h2>8. Summary</h2>
 <div class="l1">
 <p><strong>In short.</strong> Samples avoid the average of contradictory
-cases and show several explanations of a measurement. Where the
-measurement says nothing, they repeat the training set. Whether their
-spread contains the truth must be counted, in the group of patients for
-whom the model will be used.</p>
+cases and show several explanations of a measurement. Between cases that
+fit the measurement equally well, they repeat the proportions of the
+training set, apart from the error of the steering. Whether their spread
+contains the truth must be counted, in the group of patients for whom
+the model will be used.</p>
 </div>
 <ul>
 <li><strong>Average.</strong> With two possible vessels, the best
@@ -2569,8 +2586,8 @@ averaged afterwards, unless the values form separate groups
 steps. The starting noise decides which of the possible fields appears
 (<a class="lec self" href="#from-noise-to-a-field">§2</a>).</li>
 <li><strong>Steering.</strong> A measurement can steer a finished model
-without new training. The rule is approximate, and where the measurement
-is silent the training set decides
+without new training. The rule is approximate, and between cases that
+fit the measurement equally well the training set decides
 (<a class="lec self" href="#one-trained-model-for-many-questions">§3</a>).</li>
 <li><strong>Accuracy.</strong> With few sensors, generative models were
 far better than operators trained on complete input. Two groups obtained
@@ -2632,6 +2649,20 @@ often after a correction was not counted.</li>
 </section>
 <section id="check-yourself" class="core">
 <h2>10. Check yourself</h2>
+<div class="l1">
+<p><strong>One question.</strong> A generative model receives a
+measurement, and all its samples show a narrowing at the same place.
+What do you ask before you believe it?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>Whether the agreement comes from the measurement or from the training
+set. Draw samples without the measurement. If they already show the
+narrowing at this place, the agreement says little about the
+patient.</p>
+</details>
+</div>
 <p><strong>Explain</strong></p>
 <ol type="1">
 <li>A colleague sees a predicted vessel with two mild narrowings. The
@@ -2708,7 +2739,8 @@ Answers
 squared error is reached by the average of both, and this average has
 two mild narrowings. Good training leads to it and does not prevent it
 (<a class="lec self" href="#the-average-answer">§1</a>).</li>
-<li>The law is not linear. The average of the pressure gradients is
+<li>The law is not linear: the pressure gradient rises more and more
+steeply as the radius falls. The average of the pressure gradients is
 larger than the gradient that belongs to the average radius, in the
 example 910 against 510 Pa/m
 (<a class="lec self" href="#the-average-answer">§1</a>).</li>
@@ -2811,10 +2843,15 @@ that of the patient. The total pressure drop alone gave no such sign
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H(\mathbb E[x_0])</annotation></semantics></math>.
 Correct would be the average of the likelihood over the candidates,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∣</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbb E[p(y\mid x_0)]</annotation></semantics></math>.
-Since
+The rule sees an error because
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
-is not linear, the pressure drop of the average is smaller than that of
-every candidate
+is not linear: the pressure drop of the average vessel then differs from
+the average of the pressure drops. In which direction depends on the
+curvature of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>.
+Here the pressure drop rises more and more steeply as the radius falls,
+so the average vessel has a smaller pressure drop than the two
+candidates, which both fit the measurement
 (<a class="lec self" href="#one-trained-model-for-many-questions">§3</a>).</li>
 </ol>
 </details>
@@ -3677,7 +3714,7 @@ for their calculation.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.26 · 2027-01-01 · 90 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.27 · 2027-01-01 · 90 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

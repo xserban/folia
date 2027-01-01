@@ -561,7 +561,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.26"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.27"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1341,18 +1341,19 @@ plane does not show them.</p>
 <div class="runex">
 <p>The artery shows the same distinction. In a straight, rigid vessel,
 the velocity measured in one plane gives the flow, and the same flow
-passes through every other plane. One plane then corrects the entire
-vessel, and with it a wrong assumption on the group of the patient.
-Suppose now that the vessel narrows from 4 to 3 mm further downstream.
-The measured plane is unchanged, but by the formula for a straight tube
-the wall shear stress in the narrowing is 0.99 Pa instead of 0.42
-Pa.<span class="calc">A narrowing that the measured plane does not show
-| the same 6 mL/s pass through both places | from 4 to 3 mm: 0.418 × (4
-÷ 3)³ = 0.990 Pa, 2.4 times as much</span> The formula holds only where
-the velocity profile has become a parabola again, far behind the change
-of radius. In a short narrowing the stress is usually higher still, so
-0.99 Pa shows the direction of the effect and not its exact size. The
-plane fixes the flow and says nothing about the shape elsewhere.</p>
+passes through every other plane. In this model one plane then corrects
+the entire vessel, and with it a wrong assumption on the group of the
+patient. Suppose now that the vessel narrows from 4 to 3 mm further
+downstream. The measured plane is unchanged, but by the formula for a
+straight tube the wall shear stress in the narrowing is 0.99 Pa instead
+of 0.42 Pa.<span class="calc">A narrowing that the measured plane does
+not show | the same 6 mL/s pass through both places | from 4 to 3 mm:
+0.418 × (4 ÷ 3)³ = 0.990 Pa, 2.4 times as much</span> The formula holds
+only where the velocity profile has become a parabola again, far behind
+the change of radius. In a short narrowing the stress depends on the
+place and on the shape of the narrowing, and this formula does not give
+it. The plane fixes the flow and says nothing about the shape
+elsewhere.</p>
 </div>
 <p>The example can be stated in general. Let
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
@@ -2578,10 +2579,12 @@ construction<sup class="sn-ref"><a href="#note-60" title="Elhadidy et al. 2026b
 </ul>
 <p>The protection by a frozen network had a price. For group D the score
 was 0.830, against 0.864 without protection. In terms of the error, this
-is about 31% against 24%.<span class="calc">Errors after the last group,
-with protection | one added layer for each group: scores 0.985, 0.898,
-0.789, 0.830 | errors about 2.5%, 18%, 39%, 31% | replay of 18 stored
-cases: scores 0.841, 0.854, 0.740, 0.860 | errors about 29%, 26%, 50%,
+corresponds to about 31% against 24%. Both values are converted from
+average scores, so they do not prove that the average errors have the
+same order.<span class="calc">Errors after the last group, with
+protection | one added layer for each group: scores 0.985, 0.898, 0.789,
+0.830 | errors about 2.5%, 18%, 39%, 31% | replay of 18 stored cases:
+scores 0.841, 0.854, 0.740, 0.860 | errors about 29%, 26%, 50%,
 25%</span> The average over all groups was 0.876 for the authors’
 method, <span class="claim" src="2603.20410v2#S3.SS4.p2">0.875 for LoRA,
 and 0.872 for a third method with a frozen
@@ -2777,6 +2780,22 @@ discussed.</li>
 </section>
 <section id="check-yourself" class="core">
 <h2>10. Check yourself</h2>
+<div class="l1">
+<p><strong>One question.</strong> A model uses only the radius of the
+vessel. In a new hospital, patients with the same radius have another
+flow, and the model is wrong there. Does retraining on the new patients
+solve the problem?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>Not for both hospitals with one model. The same radius now has two
+correct answers, and retraining only moves the error from one group to
+the other. One model for both needs the flow as an input, and training
+cases in which vessels of similar radius have clearly different
+flows.</p>
+</details>
+</div>
 <p><strong>Explain</strong></p>
 <ol type="1">
 <li>A hospital has two kinds of data from its new patients: ten vessels
@@ -3849,7 +3868,7 @@ for measures of error and the comparison of models.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.26 · 2027-01-01 · 123 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.27 · 2027-01-01 · 123 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,
