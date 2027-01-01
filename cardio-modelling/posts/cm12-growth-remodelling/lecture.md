@@ -1,6 +1,6 @@
 # Growth and remodelling of heart and vessels
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm12-growth-remodelling/ · Version 0.16 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm12-growth-remodelling/ · Version 0.17 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grossman et al. 1975 (abstract), ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -495,7 +495,7 @@ This table lists the main published results on which the lecture rests, with the
 - Lee et al. (2016): growth models of the heart, with the simple model of §2 and its comparison with experiments (Lee et al. 2016).
 - Niestrawska et al. (2020): what is known about muscle and collagen under too much pressure, and which models use it (Niestrawska et al. 2020).
 - Gebauer et al. (2022): a ventricle in three dimensions, with an open discussion of what its results lack (Gebauer et al. 2022).
-- Background module M6 S2 for the stress in the wall of a tube.
+- Background module M6 §3 for the stress in the wall of a tube.
 - Related lectures: Lecture 7 for the tension of the muscle, Lecture 8 for the loop that supplies the load and for the patient with the new valve, Lecture 10 §6 for the cost of a beat, Lecture 11 for the fit to one patient, Lecture 12 for the test of a prediction, and lecture hc5 of the series on physics-informed learning for the size of aneurysms and for networks trained on growth models.
 
 ## References

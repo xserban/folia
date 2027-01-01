@@ -1,6 +1,6 @@
 # Mechanics of the heart muscle
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm6-tissue-and-electrophysiology/ · Version 0.15 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm6-tissue-and-electrophysiology/ · Version 0.16 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Margara et al. 2021, Experimental data], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -28,11 +28,11 @@ As a sphere, the full ventricle has an inner radius of 32 mm and a wall of 8.5 m
 
 **In short.** Stretch compares a length with the length of the unloaded muscle. Tension is the force of the fibres per area. A pressure of 1 kPa equals 7.5 mmHg. A twitch is one short contraction after a single stimulus, usually measured at a fixed length.
 
-**Stretch.** The *stretch* $\lambda$ in a direction is the present length divided by the length in the unloaded tissue. A value of 1.15 means 15% longer. If the volume stays the same, a strip that becomes longer also becomes thinner. The deformation gradient $\mathbf F$ collects the changes of length and angle in all directions (M6 S1).
+**Stretch.** The *stretch* $\lambda$ in a direction is the present length divided by the length in the unloaded tissue. A value of 1.15 means 15% longer. If the volume stays the same, a strip that becomes longer also becomes thinner. The deformation gradient $\mathbf F$ collects the changes of length and angle in all directions (M6 §1).
 
 **Stress and tension.** *Stress* is force per area. Unless we say otherwise, the area is that of the deformed tissue, which is called the Cauchy stress. For the stress that contracting fibres add along their own direction we use the word *active tension* and the symbol $T_a$. Pressures of the heart are given in mmHg and stresses in kPa, and 1 kPa is 7.5 mmHg. One kPa is also one mN per mm², which is the unit used for muscle strips.
 
-**Energy.** An elastic material gives back the work that was done on it. Its behaviour follows from one function, the strain energy $W$ for each unit of unloaded volume. The stress is the slope of this function (M6 S3).
+**Energy.** An elastic material gives back the work that was done on it. Its behaviour follows from one function, the strain energy $W$ for each unit of unloaded volume. The stress is the slope of this function (M6 §5).
 
 **Parts of the ventricle.** The *base* is the end with the valves, and the *apex* is the opposite tip. The inner surface of the wall is the *endocardium*, and the outer one the *epicardium*. In diastole the muscle is relaxed and the chamber fills. In systole the muscle contracts and ejects.
 
@@ -91,7 +91,7 @@ W ={}& \frac{a}{2b}\big(e^{\,b(I_1-3)}-1\big) && \text{soft tissue between the f
 \end{aligned}
 $$
 
-Here $I_1$ is the sum of the squared stretches in three perpendicular directions. It equals 3 without deformation (M6 S3). $\lambda_f$ is the stretch along the fibre, and $\lambda_s$ the one across the fibre within the sheet. $I_{8fs}$ is zero as long as fibres and sheets stay perpendicular. The constants called $a$ set the stiffness in kPa, and the exponents called $b$ how quickly it grows [Brown et al. 2025, Section 4 Constitutive modeling]. Fibres and sheets count only when they are longer than unloaded [Brown et al. 2025, Section 4 Constitutive modeling], because a fibre that is pushed together carries no load in this model.
+Here $I_1$ is the sum of the squared stretches in three perpendicular directions. It equals 3 without deformation (M6 §1). $\lambda_f$ is the stretch along the fibre, and $\lambda_s$ the one across the fibre within the sheet. $I_{8fs}$ is zero as long as fibres and sheets stay perpendicular. The constants called $a$ set the stiffness in kPa, and the exponents called $b$ how quickly it grows [Brown et al. 2025, Section 4 Constitutive modeling]. Fibres and sheets count only when they are longer than unloaded [Brown et al. 2025, Section 4 Constitutive modeling], because a fibre that is pushed together carries no load in this model.
 
 ### One stretch, two answers
 
@@ -133,7 +133,7 @@ The species is not the only possible cause. In another study, excised human tiss
 
 ### What a set of constants can be used for
 
-A pull along the fibre says nothing about sheets and shear, because the last four constants do not appear in it. Even the first four are not determined. A larger exponent $b_f$ with a smaller constant $a_f$ passes through the same stress at 1.15 and gives twice the stress at 1.25. The authors of the second study expected from their tests that the eight constants cannot be determined unambiguously [Gao et al. 2015, Section 2.3.1 Sensitivity analysis]. The curve of stress against stretch is better determined than its constants. Seven further fits to the same heart, with other starting values or with added noise, gave different constants and similar curves [Gao et al. 2015, Section 3.2 In vivo estimation]. At a stretch of 1.15, all eight fits give 4.2 to 5.1 kPa by our calculation. All of them assume the same filling pressure of 8 mmHg, so this agreement does not include the error of the pressure. How stiffness and pressure are separated in a patient is explained in §1 of the lecture “Heart muscle, valves, and the pumping heart” in the series on physics-informed learning. Lecture 11 treats the general question of which parameters data can determine.
+A pull along the fibre says nothing about sheets and shear, because the last four constants do not appear in it. Even the first four are not determined. A larger exponent $b_f$ with a smaller constant $a_f$ passes through the same stress at 1.15 and gives twice the stress at 1.25. The authors of the second study expected from their tests that the eight constants cannot be determined unambiguously [Gao et al. 2015, Section 2.3.1 Sensitivity analysis]. The curve of stress against stretch is better determined than its constants. Seven further fits to the same heart, with other starting values or with added noise, gave different constants and similar curves [Gao et al. 2015, Section 3.2 In vivo estimation]. At a stretch of 1.15, all eight fits give 4.2 to 5.1 kPa by our calculation. All of them assume the same filling pressure of 8 mmHg, so this agreement does not include the error of the pressure. How stiffness and pressure are separated in a patient is explained in section 1 of the lecture “Heart muscle, valves, and the pumping heart” in the series on physics-informed learning. Lecture 11 treats the general question of which parameters data can determine.
 
 > **Calculation.** Two pairs that one test cannot separate: Exponent 8 in place of 4.74, constant 2.26 in place of 3.18 kPa: both give 4.5 kPa at a stretch of 1.15; At 1.25: 25 and 50 kPa
 
@@ -144,7 +144,7 @@ The law is elastic, keeps the volume of the muscle constant, and starts from an 
 - **Volume.** The muscle contains blood vessels that are squeezed in systole. A study in healthy people found that the volume of the muscle in systole was 87% or 79% of that in diastole, depending on the imaging method [Brown et al. 2025, Section 4.2 Compressibility]. An older measurement with magnetic resonance, for which the review names neither species nor number, had found less than 2% [Brown et al. 2025, Section 4.2 Compressibility] change. In one simulation, which rests on measurements in sheep, a wall of constant volume needed a much higher active stress to reproduce a measured pressure–volume loop [Brown et al. 2025, Section 4.2 Compressibility] than a wall whose volume may change. The size of the effect is not settled [Brown et al. 2025, Section 4.2 Compressibility].
 - **Speed.** Muscle that is deformed quickly is stiffer. How much this matters during a heartbeat is debated [Brown et al. 2025, Section 4.1 Viscosity].
 - **Unloaded shape.** Imaging shows neither the unloaded shape of a living heart nor the stress that remains in it without a load [Brown et al. 2025, Section 2 Anatomical model construction]. Every stretch in a living heart is counted from a shape that somebody chose.
-- **Scar.** Tissue that replaces dead muscle has other constants and does not contract (treated in §3 of the lecture on heart muscle in the series on physics-informed learning).
+- **Scar.** Tissue that replaces dead muscle has other constants and does not contract (treated in section 3 of the lecture on heart muscle in the series on physics-informed learning).
 
 **A digit lost in copying.** One table lists an exponent $b$ of an earlier set as 0.810 [Balaban et al. 2016, Table 4]. A paper that uses what appears to be the same set prints 10.81 [Gao et al. 2015, Section 3.1 Synthetic model]. The first value is probably a misprint. We used 10.81 in the figure.
 
@@ -319,7 +319,7 @@ For their cells the authors themselves name compliance of the glue [Land et al. 
 
 The pressure of the resting sphere
 
-The sphere also gives a rough check of the two sets of constants from §2. If the emptied heart counts as unloaded, the middle layer of the full heart is stretched to 1.15. With the 4.5 kPa of the second set the resting sphere holds a pressure of 8 mmHg, and with the 83 kPa of the first set 149 mmHg. No ventricle fills against such a pressure. The good agreement of the 8 mmHg should not be overrated, because this set was fitted to an assumed pressure of 8 mmHg. In addition, the inner layers are stretched more than the middle one. If each layer has its own stretch, the second set gives 19 mmHg and the first one about 2,900 mmHg. The result also depends on the volume that counts as unloaded: with 75 mL in place of 64, the second set gives 8 mmHg again (see §1 of the lecture on the pumping heart in the series on physics-informed learning).
+The sphere also gives a rough check of the two sets of constants from §2. If the emptied heart counts as unloaded, the middle layer of the full heart is stretched to 1.15. With the 4.5 kPa of the second set the resting sphere holds a pressure of 8 mmHg, and with the 83 kPa of the first set 149 mmHg. No ventricle fills against such a pressure. The good agreement of the 8 mmHg should not be overrated, because this set was fitted to an assumed pressure of 8 mmHg. In addition, the inner layers are stretched more than the middle one. If each layer has its own stretch, the second set gives 19 mmHg and the first one about 2,900 mmHg. The result also depends on the volume that counts as unloaded: with 75 mL in place of 64, the second set gives 8 mmHg again (see section 1 of the lecture on the pumping heart in the series on physics-informed learning).
 
 > **Calculation.** Pressure of the resting, full sphere: Tension of the middle layer at a stretch of 1.15, all fibres alike: 4.5 × 0.238 × 7.5 = 8 mmHg; With the first set: 83.5 × 0.238 × 7.5 = 149 mmHg; Every layer with its own stretch, 1.10 outside to 1.28 inside, second set: 19 mmHg
 
@@ -468,7 +468,7 @@ The table lists the main published results on which the lecture rests, with the 
 - Land et al. (2017): from single human cells to a simulated heart, with an open account of what had to be adjusted (Land et al. 2017).
 - Giantesio et al. (2017): active stress and active strain compared (Giantesio et al. 2017).
 - Land et al. (2015): test problems for programs that calculate the mechanics of the heart (Land et al. 2015).
-- Background module M6: S1 for deformation, S3 for the energy of soft materials, and S4 for laws with fibres.
+- Background module M6 §1, §5, §6, and §8 for deformation, the energy of soft materials, constant volume, and laws with fibres.
 - Related lectures: Lecture 3 §4 for the elastance, Lecture 6 for the electrical activation, Lecture 8 for what surrounds the heart, and Lecture 11 for the estimation of parameters. In the series on physics-informed learning, “Heart muscle, valves, and the pumping heart” treats filling pressure, stiffness, and scar in a patient.
 
 ## References

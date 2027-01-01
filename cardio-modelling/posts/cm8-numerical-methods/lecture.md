@@ -1,10 +1,10 @@
 # Numerical methods for blood flow and heart tissue
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm8-numerical-methods/ · Version 0.16 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm8-numerical-methods/ · Version 0.17 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Niederer et al. 2011, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
-*This lecture explains why the equations of blood flow and of the electrical wave in the heart are hard for a computer, and what a solution costs. It treats four typical faults of a computed solution: a zigzag in the velocity, a chessboard in the pressure, a front at the wrong speed, and a pulse that loses its height. It then calculates by hand how much work one heartbeat needs, shows when half the spacing costs 16 times and when 32 times as much, and compares this rule with published runs. It helps to know the models of Lectures 4 to 6. Readers without a course in numerical analysis should first read the background modules M1 (S2) and M2 (S1 to S3).*
+*This lecture explains why the equations of blood flow and of the electrical wave in the heart are hard for a computer, and what a solution costs. It treats four typical faults of a computed solution: a zigzag in the velocity, a chessboard in the pressure, a front at the wrong speed, and a pulse that loses its height. It then calculates by hand how much work one heartbeat needs, shows when half the spacing costs 16 times and when 32 times as much, and compares this rule with published runs. It helps to know the models of Lectures 4 to 6. Readers without a course in numerical analysis should first read the background modules M1 §3 and M2 §1 to §7.*
 
 ## Introduction
 
@@ -33,7 +33,7 @@ The question for both is the same: how fine must the mesh be, how short the time
 
 ## Background
 
-This part collects the few numerical ideas that the lecture needs. They are standard knowledge, and two background modules treat them in full: M1 the equations in averaged form (S2), and M2 the mesh (S1), the time step (S2), and the systems of linear equations (S3).
+This part collects the few numerical ideas that the lecture needs. They are standard knowledge, and two background modules treat them in full: one the equations in averaged form (M1 §3), and the other the mesh (M2 §1 to §3), the time step (M2 §4 and §5), and the systems of linear equations (M2 §6 and §7).
 
 **Mesh and unknowns.** The finite element method divides the region into cells, called elements, and stores the solution at their corners, the nodes. In between, it is a simple function, for example a straight line. The finite volume method stores an average for each cell and keeps account of what passes through its faces. The stored numbers are the *unknowns*. For flow in three dimensions, the simplest elements have four at each node, three components of the velocity and one pressure.
 
@@ -71,7 +71,7 @@ $$
 \mathrm{Pe}_h = \frac{U h}{2\nu} .
 $$
 
-Here $\nu$ is the viscosity divided by the density. On a line, the Galerkin method can zigzag as soon as this number exceeds 1. Background module M2 (S1) derives the limit. The number tells whether a zigzag is possible, and not whether it appears. It appears where the solution changes sharply within a cell. A smooth wave with 20 cells to a wavelength, free to leave at the outlet, is calculated by the Galerkin method with an error of at most 2%, even at a cell Péclet number of 38 (ours).
+Here $\nu$ is the viscosity divided by the density. On a line, the Galerkin method can zigzag as soon as this number exceeds 1. Background module M2 §3 derives the limit. The number tells whether a zigzag is possible, and not whether it appears. It appears where the solution changes sharply within a cell. A smooth wave with 20 cells to a wavelength, free to leave at the outlet, is calculated by the Galerkin method with an error of at most 2%, even at a cell Péclet number of 38 (ours).
 
 In the carotid artery, a mesh of 1 mm gives a cell Péclet number of 38. To reach 1, the spacing would have to be 0.026 mm. The five centimetres of artery would then need about 136 million points, at each of which four unknowns are calculated in every time step. In the ascending aorta, where the blood is faster, the number is 48 to 108 at 1 mm (ours).
 
@@ -85,7 +85,7 @@ A finer mesh is thus no practical answer for the core of a large artery. At the 
 
 ### Three methods on ten elements
 
-A small example shows what the methods do. A quantity is carried along a line of length 1. It is 0 at the inlet, is held at 1 at the outlet, and also diffuses. The true solution is almost zero everywhere and rises to 1 in a thin boundary layer at the outlet. M2 (S1) works through this example with the same numbers, ten elements and a cell Péclet number of 5. Here a third method is added (Figure 1).
+A small example shows what the methods do. A quantity is carried along a line of length 1. It is 0 at the inlet, is held at 1 at the outlet, and also diffuses. The true solution is almost zero everywhere and rises to 1 in a thin boundary layer at the outlet. M2 §3 works through this example as water in a tube that is held at 80 °C at the outlet, with ten cells and the same cell Péclet number of 5. Divided by 80 °C, its values are those given below. Here a third method is added (Figure 1).
 
 - **Galerkin.** The solution swings down to −0.70, although the quantity can never be negative.
 - **Upwind.** The difference looks only at the neighbour from which the flow comes. The zigzag disappears, and the layer becomes too thick: at the last node before the outlet the value is 0.091 instead of nearly 0.
@@ -195,7 +195,7 @@ $$
 \min_{q}\ \max_{\mathbf v}\ \frac{\int q\,\nabla\cdot\mathbf v}{\lVert\nabla\mathbf v\rVert\,\lVert q\rVert} \ \ge\ b .
 $$
 
-The minimum runs over all pressures of the mesh with mean value zero, the maximum over all velocities. In words, every pattern of the pressure must be felt by some velocity, and not ever more weakly on finer meshes. The condition excludes equal continuous functions [John and Novo 2015, ANALYSIS OF THE PRESSURE STABILIZED PETROV-GALERKIN METHOD FOR THE EVOLUTIONARY STOKES EQ…]. Background module M1 (S5) introduces such a condition for a single unknown field.
+The minimum runs over all pressures of the mesh with mean value zero, the maximum over all velocities. In words, every pattern of the pressure must be felt by some velocity, and not ever more weakly on finer meshes. The condition excludes equal continuous functions [John and Novo 2015, ANALYSIS OF THE PRESSURE STABILIZED PETROV-GALERKIN METHOD FOR THE EVOLUTIONARY STOKES EQ…]. Background module M1 §4 introduces, in its Research part, such a condition for a single unknown field.
 
 | Cells per side | Equal functions: silent patterns, without the constant | Equal functions: weakest pattern that is felt | Finer velocity: weakest pattern |
 |:---------------|:-------------------------------------------------------|:----------------------------------------------|:--------------------------------|
@@ -386,7 +386,7 @@ The remedy uses the exact solution. If the voltage is held fixed during a step, 
 
 Programs usually combine three measures.
 
-1.  They separate the currents at each node from the spreading between the nodes. This is called operator splitting (M2, S2).
+1.  They separate the currents at each node from the spreading between the nodes. This is called operator splitting (M2 §5).
 2.  They move the gates with exponentials and calculate the spreading implicitly. Neither then limits the step.
 3.  They use a finer mesh and shorter steps for the electrical wave than for the movement of the muscle. A review names a few hundred micrometres [Brown et al. 2025, Section 7 Numerical formulations] and steps below a millisecond [Brown et al. 2025, Section 7 Numerical formulations] for the wave, and 1 to 5 mm [Brown et al. 2025, Section 7 Numerical formulations] with steps of about 1 ms [Brown et al. 2025, Section 7 Numerical formulations] for the movement.
 
@@ -465,7 +465,7 @@ Above a Courant number of 1, both explicit methods fail. The implicit method run
 
 **Figure 5.** A pulse after 1 m, which should arrive unchanged (grey). Both simple methods flatten it, and on cells of 1 cm the method of second order keeps its shape up to a Courant number of 1. On cells of 4 cm it distorts the pulse as well. *Try:* raise the Courant number from 0.5 to a value above 1, then return to 0.5 and use cells of 4 cm. *Simplified:* one wave in one direction at 5 m/s, without friction and reflections.
 
-The loss can be calculated in advance. The error of the first-order method acts like an additional diffusion, called numerical diffusion (M2, S1). A bell-shaped pulse of width $s$ has the following height after the distance $L$:
+The loss can be calculated in advance. The error of the first-order method acts like an additional diffusion, called numerical diffusion (M2 §3). A bell-shaped pulse of width $s$ has the following height after the distance $L$:
 
 $$
 \text{height} = \left[1 + \frac{h\,(1-\mathrm{Co})\,L}{s^2}\right]^{-1/2} .
@@ -559,7 +559,7 @@ The step can also be dictated by a process that nobody is interested in. If the 
 
 The rule assumes constant work per unknown. For an implicit method, this is the hard part. Each step ends in a large system of linear equations. In the mechanics of tissue, the authors of one program report that it takes over 90% of the computing time of large implicit problems [Maas et al. 2012, Journal of Biomechanical Engineering].
 
-Such systems are solved round by round. Each round improves the solution, and the number of rounds decides the cost. For flow, the constant volume makes the system awkward, because its equations contain no pressure (M2, S3). In a small example of ours, the rounds rose from 68 to 323 when the unknowns rose from 123 to 843. The work per unknown was then no longer constant, and the rule of the last part would have failed.
+Such systems are solved round by round. Each round improves the solution, and the number of rounds decides the cost. For flow, the constant volume makes the system awkward, because its equations contain no pressure (M2 §7 names the methods for such systems). In a small example of ours, the rounds rose from 68 to 323 when the unknowns rose from 123 to 843. The work per unknown was then no longer constant, and the rule of the last part would have failed.
 
 A preconditioner repairs this. It is a rough and cheap solution of the same problem, applied in every round. For flow it must contain an idea of how the pressure reacts, and this depends on the time step. With short steps, inertia decides. With long steps or in very small cells, viscosity decides. In our example with a short step, the right choice needed 3 rounds on every mesh. The wrong one needed 11 rounds on the smallest mesh and 31 on the largest (ours, box).
 
@@ -625,7 +625,7 @@ $$
 \begin{bmatrix}\mathbf f\\ \mathbf 0\end{bmatrix} ,
 $$
 
-where $\mathbf A$ contains inertia, transport, and viscosity, and $\mathbf B$ the change of volume. It is solved with a method such as GMRES (M2, S3). Eliminating the velocity leaves an equation for the pressure alone, with the matrix $\mathbf S = \mathbf B\mathbf A^{-1}\mathbf B^\top$. Up to the sign, this is the Schur complement. The preconditioner replaces it by something cheap.
+where $\mathbf A$ contains inertia, transport, and viscosity, and $\mathbf B$ the change of volume. It is solved with a method such as GMRES (M2 §7). Eliminating the velocity leaves an equation for the pressure alone, with the matrix $\mathbf S = \mathbf B\mathbf A^{-1}\mathbf B^\top$. Up to the sign, this is the Schur complement. The preconditioner replaces it by something cheap.
 
 - **Viscosity dominates.** $\mathbf A$ acts like $-\mu\nabla^2$. Its inverse cancels the two derivatives in $\mathbf B$ and $\mathbf B^\top$. $\mathbf S$ then acts like a multiplication by $1/\mu$.
 - **Inertia dominates.** $\mathbf A$ acts like $\rho/\Delta t$. The two derivatives remain, and $\mathbf S$ acts like $-(\Delta t/\rho)\nabla^2$. This is the pressure equation of §3, which is why the shortcut of §3 can serve as a preconditioner.

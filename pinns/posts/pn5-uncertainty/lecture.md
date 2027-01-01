@@ -1,6 +1,6 @@
 # Uncertainty of physics-informed estimates
 
-Source: https://xserban.github.io/folia/pinns/posts/pn5-uncertainty/ · Version 0.33 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn5-uncertainty/ · Version 0.34 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [De Florio et al. 2024, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -38,7 +38,7 @@ De Florio et al. describe the sources in a study of the circulation (De Florio e
 - **Few data** (epistemic uncertainty): the uncertainty of the fitted curve, which shrinks when informative data are added. We also count numerical errors here, such as those of an unfinished training, because more work reduces them.
 - **A wrong model** (model-form uncertainty): the equation, or an assumption about the vessel, does not describe the real system [De Florio et al. 2024, Abstract].
 
-In the example, the arteries behave like an elastic reservoir that empties through a resistance, the Windkessel model (see the background module M5, section S6). With the resistance $R_a$ and the compliance $C_a$, the volume that the reservoir takes up per unit of pressure, the excess pressure during diastole is
+In the example, the arteries behave like an elastic reservoir that empties through a resistance, the Windkessel model (see the background module M5 §13). With the resistance $R_a$ and the compliance $C_a$, the volume that the reservoir takes up per unit of pressure, the excess pressure during diastole is
 
 $$
 P_e(t) = P_{e,0}\, e^{-t/\tau_{\mathrm{WK}}}, \qquad \tau_{\mathrm{WK}} = R_a C_a .
@@ -116,7 +116,7 @@ So far we assumed that the level towards which the pressure falls is known. In a
 
 The network does not remove the problem, and it may conceal it. A physics-informed network with three trainable parameters returns three numbers. In the study of De Florio et al., the arterial compliance was estimated in the last of six scenarios, with few pressures available. There the uncertainty of the pressures in both ventricles doubled [De Florio et al. 2024, Section 5.1 Ablation study under combined aleatoric and epistemic uncertainty, ‘5.1.1 Sta…]. The authors attribute this to the fact that the measured pressure can be explained by a change of the ventricular volume or of the compliance [De Florio et al. 2024, Section 5.1 Ablation study under combined aleatoric and epistemic uncertainty, ‘5.1.1 Sta…].
 
-Three checks help before a network is trained. An analysis of the equations shows which parameters or combinations are determined by perfect data, that is, structurally. Daneker et al. place this analysis before the training, and after it an analysis of the practical kind, which uses the estimated values [Daneker et al. 2022, Section 1 Introduction]. A profile likelihood fixes one parameter at a series of values and fits the others again each time. If the fit hardly becomes worse, the data do not determine the parameter. Wieland et al. recommend it over the common approximation from the curvature at the best fit, which they consider severely deficient [Wieland et al. 2021, Abstract]. The background module M4 (section S7) explains both. Finally, a fit can be started from different values. Results that differ with equal quality of fit indicate a parameter that is not determined.
+Three checks help before a network is trained. An analysis of the equations shows which parameters or combinations are determined by perfect data, that is, structurally. Daneker et al. place this analysis before the training, and after it an analysis of the practical kind, which uses the estimated values [Daneker et al. 2022, Section 1 Introduction]. A profile likelihood fixes one parameter at a series of values and fits the others again each time. If the fit hardly becomes worse, the data do not determine the parameter. Wieland et al. recommend it over the common approximation from the curvature at the best fit, which they consider severely deficient [Wieland et al. 2021, Abstract]. The background module M4 §3 explains the curvature, and M4 §11 the profile. Finally, a fit can be started from different values. Results that differ with equal quality of fit indicate a parameter that is not determined.
 
 **To remember.** Fix a doubtful parameter at two very different values and fit the rest again. If the measurements are reproduced equally well, an interval for this parameter describes the assumptions of the method and not the patient.
 
@@ -196,7 +196,7 @@ The same questions arise in the check with withheld data (see Lecture 1 §6). Wh
 
 #### The formula for persistent noise (research level)
 
-Near the solution, the fitted time constant is a weighted sum of the deviations $\varepsilon_i$ of the $n$ samples, $\hat\tau_{\mathrm{WK}} - \tau_{\mathrm{WK}} \approx \sum_i h_i \varepsilon_i$. The weights $h_i$ follow from the derivatives of the curve with respect to the unknowns (see M4, section S1). If the deviations have the standard deviation $\sigma$ and the correlation $\rho_{ij}$, the variance is
+Near the solution, the fitted time constant is a weighted sum of the deviations $\varepsilon_i$ of the $n$ samples, $\hat\tau_{\mathrm{WK}} - \tau_{\mathrm{WK}} \approx \sum_i h_i \varepsilon_i$. The weights $h_i$ follow from the derivatives of the curve with respect to the unknowns (see M4 §3, which writes $w_i$ for them). If the deviations have the standard deviation $\sigma$ and the correlation $\rho_{ij}$, the variance is
 
 $$
 \mathrm{Var}(\hat\tau_{\mathrm{WK}}) \approx \sigma^2 \sum_{i=1}^{n}\sum_{j=1}^{n} h_i h_j \rho_{ij}.
@@ -296,7 +296,7 @@ A fit with two unknowns has a formula for its uncertainty. A network has thousan
 
 ### Three ways to obtain a scatter
 
-- **Bayesian networks.** The weights and the unknown parameters receive a prior distribution, and the data and the equation turn it into a posterior distribution. The most thorough way to draw samples from it is Hamiltonian Monte Carlo, and variational inference is a cheaper approximation (see M4, section S5). For the fit of a function of one variable, with 50 steps of the sampler for each proposal, Psaros et al. give a cost of four to five times that of an ordinary training [Psaros et al. 2022, Section 6.6 Performance versus cost] for the first. The ratio says nothing about the accuracy.
+- **Bayesian networks.** The weights and the unknown parameters receive a prior distribution, and the data and the equation turn it into a posterior distribution. The most thorough way to draw samples from it is Hamiltonian Monte Carlo, and variational inference is a cheaper approximation (see M4 §8 and §9). For the fit of a function of one variable, with 50 steps of the sampler for each proposal, Psaros et al. give a cost of four to five times that of an ordinary training [Psaros et al. 2022, Section 6.6 Performance versus cost] for the first. The ratio says nothing about the accuracy.
 - **Ensembles** (deep ensemble). Several networks are trained with different starting weights and, in some studies, with fresh noise. The cost is that of as many trainings as there are networks [Psaros et al. 2022, Section 6.6 Performance versus cost]. The scatter is usually calculated with equal weights for all members.
 - **Dropout.** A single network is trained while random units are switched off in every step. During prediction, units are again switched off at random, and the prediction is repeated. This can be interpreted as an approximate Bayesian method [Gal and Ghahramani 2015, Abstract]. It costs about as much as one training.
 
@@ -389,7 +389,7 @@ For blood flow, a warning can use what is known about the input: the range of ra
 
 ### An operator in place of the solver
 
-The posterior distribution of a patient’s parameters, such as the stiffness of the vessels, is usually calculated by sampling (see M4, section S5). Every proposed set of parameters requires at least one new solution of the equations, and thousands of proposals are common. With a solver that takes minutes, this is hardly feasible. A trained operator can take its place, because one evaluation is fast (see Lecture 2).
+The posterior distribution of a patient’s parameters, such as the stiffness of the vessels, is usually calculated by sampling (see M4 §8). Every proposed set of parameters requires at least one new solution of the equations, and thousands of proposals are common. With a solver that takes minutes, this is hardly feasible. A trained operator can take its place, because one evaluation is fast (see Lecture 2).
 
 The samples then describe the parameters that suit the operator, not the solver. An error of the operator acts like a wrong model (§1): it shifts the estimate, and more samples do not reduce it. The interval therefore needs a term for this error, determined on solved cases that were not used in the training. The samples also lie only where the operator found a good fit, so parameters that it wrongly rejected do not appear among them.
 
@@ -411,7 +411,7 @@ For an interval of 90% and 19 calibration patients, the 18th smallest of the 19 
 
 > **Calculation.** Interval from 19 calibration patients: Rank: (19 + 1) × 0.9 = 18, the 18th smallest of the 19 errors; Coverage averaged over calibration sets: 18 ÷ 20 = 90%; Standard deviation of the coverage between calibration sets: 6.5%; Probability of a set with less than 80% coverage: 8%; With 199 patients: standard deviation 2.1%
 
-The proof is given in the background module M4 (section S3). It needs one assumption, exchangeability: the new case must be as likely to occur at any place in the order as the calibration cases, which holds for independent patients from one population. The model may be a network, an operator, or a formula, and it may even be a poor one [Angelopoulos and Bates 2021, Section 1.1 Instructions for Conformal Prediction]. The interval of a poor model is correct on average and wide.
+The proof is given in the background module M4 §6. It needs one assumption, exchangeability: the new case must be as likely to occur at any place in the order as the calibration cases, which holds for independent patients from one population. The model may be a network, an operator, or a formula, and it may even be a poor one [Angelopoulos and Bates 2021, Section 1.1 Instructions for Conformal Prediction]. The interval of a poor model is correct on average and wide.
 
 The width can also follow the case. If the error is divided by the uncertainty that the network states, the correction becomes a common factor for all stated uncertainties. In the studies of §5 and §6, corrections of this kind changed the coverage from between 12 and 100% to between 92 [Yu et al. 2025, Table 2] and 97% [Yu et al. 2025, Table 1] for the methods of Yu et al., with a nominal value of 95%.
 
@@ -501,7 +501,7 @@ Three other methods from statistics are available if new true values are scarce.
 
 #### The weights in the first method (research level)
 
-Let $p(x)$ be the distribution of the inputs in the first hospital and $\tilde p(x)$ that in the second, and assume that the distribution of the errors for a given input is the same in both. Each calibration case $i$ receives the weight $w_i = \tilde p(x_i)/p(x_i)$. The rank of §7 is replaced by a weighted one: the errors are sorted, and their weights are added until the sum, divided by the total weight including that of the new case, reaches 90%. The error of the new case is unknown and counts as infinite. If the calibration cases alone do not reach 90%, the interval is therefore infinite. The method also requires that every kind of patient in the second hospital can occur in the first [Tibshirani et al. 2019, Section 2.1 Weighted conformal prediction]. If one case has a much larger weight than all others, the interval depends on this case alone. The effective number of cases, $(\sum_i w_i)^2/\sum_i w_i^2$, shows this. It falls quickly when the populations differ in many properties (see M4, section S6).
+Let $p(x)$ be the distribution of the inputs in the first hospital and $\tilde p(x)$ that in the second, and assume that the distribution of the errors for a given input is the same in both. Each calibration case $i$ receives the weight $w_i = \tilde p(x_i)/p(x_i)$. The rank of §7 is replaced by a weighted one: the errors are sorted, and their weights are added until the sum, divided by the total weight including that of the new case, reaches 90%. The error of the new case is unknown and counts as infinite. If the calibration cases alone do not reach 90%, the interval is therefore infinite. The method also requires that every kind of patient in the second hospital can occur in the first [Tibshirani et al. 2019, Section 2.1 Weighted conformal prediction]. If one case has a much larger weight than all others, the interval depends on this case alone. The effective number of cases, $(\sum_i w_i)^2/\sum_i w_i^2$, shows this. It falls quickly when the populations differ in many properties (see M4 §10).
 
 **To remember.** Report the effective number of calibration cases together with a reweighted interval. If it is small, a few patients determine the interval, and new measurements are the better choice.
 

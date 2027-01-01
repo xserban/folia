@@ -1,6 +1,6 @@
 # Pretraining on many physical systems
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm1-foundation-models/ · Version 0.24 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm1-foundation-models/ · Version 0.25 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Garnier et al. 2025, Section 4 Results and Discussion], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -177,7 +177,7 @@ Within one artery with a regular beat this does not happen. The same flow rate r
 
 The remedy is to provide what changes with time, here the waveform at the inlet from the first to the second moment. The position in the beat is enough only if all cases have the same waveform and the same heart rate. A model that predicts the next frame from a single one needs the same information. The network for aneurysms in §7 receives the state of the flow and statistics of the inflow [Garnier et al. 2025, Section 3 Graph Neural Network].
 
-The same holds for both ends of a vessel, because the flow inside depends on what enters at the inlet and on what is prescribed at the outlets, usually a pressure or a force (see M5 S3). In their pretraining, the three large models are told little about this. All flows in the pretraining of Poseidon are periodic [Herde et al. 2024, Section 3 Experiments], so that what leaves the square on one side enters on the other. Many of its later test tasks are not periodic, and in one of them, the Helmholtz equation, the model receives the value at the boundary as an input [Herde et al. 2024, B.2 Downstream Tasks, ‘B.2.15 Helmholtz’]. This is a single constant number in a steady problem. MPP is expected in most cases to infer the conditions at the boundary from past frames [McCabe et al. 2023, Section 4.2 Architecture]. Walrus is told only whether a boundary is open, closed, or periodic [McCabe et al. 2025, D.2. Boundary Handling], and not which velocity or pressure holds there. Its authors suggest filling added cells at the edge with known conditions, without having tested it [McCabe et al. 2025, D.2. Boundary Handling]. In the three papers we found no test in which a model receives a waveform at an inlet or a pressure at an outlet.
+The same holds for both ends of a vessel, because the flow inside depends on what enters at the inlet and on what is prescribed at the outlets, usually a pressure or a force (see M5 §4). In their pretraining, the three large models are told little about this. All flows in the pretraining of Poseidon are periodic [Herde et al. 2024, Section 3 Experiments], so that what leaves the square on one side enters on the other. Many of its later test tasks are not periodic, and in one of them, the Helmholtz equation, the model receives the value at the boundary as an input [Herde et al. 2024, B.2 Downstream Tasks, ‘B.2.15 Helmholtz’]. This is a single constant number in a steady problem. MPP is expected in most cases to infer the conditions at the boundary from past frames [McCabe et al. 2023, Section 4.2 Architecture]. Walrus is told only whether a boundary is open, closed, or periodic [McCabe et al. 2025, D.2. Boundary Handling], and not which velocity or pressure holds there. Its authors suggest filling added cells at the edge with known conditions, without having tested it [McCabe et al. 2025, D.2. Boundary Handling]. In the three papers we found no test in which a model receives a waveform at an inlet or a pressure at an outlet.
 
 **To remember.** If the number of training examples is quoted, ask how many separate simulations stand behind it, and whether whole simulations were kept back for the test. If all pairs of times are used, check that nothing in the system depends on the clock without being an input.
 
@@ -580,7 +580,7 @@ Table of evidence
 - McCabe et al., *Walrus* (2025), appendix on history and single frames: the experiment of §2 (McCabe et al. 2025).
 - Chu et al. (2026): the benchmark of §5, with conditions inside and outside the training range (Chu et al. 2026).
 - Bhargav et al. (2026): a short and careful study of how the gain depends on target data and on the kind of change (Bhargav et al. 2026).
-- Background modules: M5 S3 for the equations of blood flow, M5 S4 for steady and pulsating flow in a tube, and M5 S5 for a substance carried by the flow.
+- Background module M5 §4, §6, §7, and §10 for the equations of blood flow, steady and pulsating flow in a tube, and a substance carried by the flow.
 
 ## References
 

@@ -1,6 +1,6 @@
 # Electrical activation of the heart
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm11-electrical-activation/ · Version 0.18 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm11-electrical-activation/ · Version 0.19 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu and Cherry 2015, 1. Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -555,7 +555,7 @@ The table lists the main published results on which the lecture rests, with the 
 - Liu and Cherry (2015): from photographs of the conduction network to a model (Liu and Cherry 2015).
 - Nishimura and Tung (2025): fifty years of maps of circling waves in patients (Nishimura and Tung 2025).
 - Alonso et al. (2016): how circling waves arise where many connections between cells are missing (Alonso et al. 2016).
-- Related lectures: Lecture 7 §1 for the directions of the fibres and §5 for the way from the voltage to the pull and back, Lecture 8 §5 for the wave inside a model of the whole heart, and Lecture 10 §4 for the mesh and the time step. In the series on physics-informed learning, “Electrical activation and arrhythmia” treats channels in a scar and learned maps.
+- Related lectures: Lecture 7 §1 for the directions of the fibres and Lecture 7 §5 for the way from the voltage to the pull and back, Lecture 8 §5 for the wave inside a model of the whole heart, and Lecture 10 §4 for the mesh and the time step. In the series on physics-informed learning, “Electrical activation and arrhythmia” treats channels in a scar and learned maps.
 
 ## References
 

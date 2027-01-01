@@ -1,6 +1,6 @@
 # Coronary arteries: the pressure ratio from CT
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc4-coronary/ · Version 0.12 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc4-coronary/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zhu et al. 2026a, Section 2.1 Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -146,7 +146,7 @@ Two results that we know only through other papers also suggest that the resista
 
 **In short.** A network trained on computed ratios returns the solver’s answer in seconds, with the solver’s assumptions. In the second patient, its copying error is about fifteen times smaller than the effect of a resistance 26% below the assumption. Close agreement with the solver alone therefore says nothing about the wire. The solver itself must have been compared with it. Two commercial learned programs gave clearly different answers on the same scans.
 
-A solver has to be run anew for every patient. A network can be trained beforehand on many solved cases and then only has to be evaluated. For a coronary artery this saves minutes of computing (Lecture 1 §6 places them beside the reader’s work). What does the network know about the patient afterwards?
+A solver has to be run anew for every patient. A network can be trained beforehand on many solved cases and then only has to be evaluated. For a coronary artery this saves minutes of computing (see Lecture 1 §6, which places them beside the reader’s work). What does the network know about the patient afterwards?
 
 ### What the network has learned
 
@@ -556,7 +556,7 @@ Table of evidence
 - Bednarek et al. (2025): a review of learned ratios from CT and from angiograms, program by program (Bednarek et al. 2025).
 - Gallinoro et al. (2021): how flow and resistance are measured in a coronary artery (Gallinoro et al. 2021).
 - cm10 in the series on computational cardiovascular modelling: the same narrowing with a solver, from the image to the ratio.
-- Background module M8: S1 for agreement, S2 for sensitivity, specificity, and the area under the curve.
+- Background module M8 §2, §3, and §4 for agreement, sensitivity and specificity, and the area under the curve.
 
 ## References
 

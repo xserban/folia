@@ -1,6 +1,6 @@
 # From a published model to clinical use
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc10-evidence-outlook/ · Version 0.13 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc10-evidence-outlook/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Itu et al. 2016 (abstract), ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -549,7 +549,7 @@ Table of evidence
 - cm10 in the series on computational cardiovascular modelling: how a classical model is verified, validated, and judged for a decision.
 - t8 in the series on thrombosis: the credibility of a model for a stated use, with a checklist applied to one study.
 - fm4 §7 in the series on foundation models: what one pretrained model can do for a new patient, and how a wrong result is noticed.
-- Background module M8: S1 for agreement, S2 for the shares of recognised and cleared patients, S3 for the division of the data.
+- Background module M8 §2, §3, and §5 for agreement, the shares of recognised and cleared patients, and the division of the data.
 
 ## References
 

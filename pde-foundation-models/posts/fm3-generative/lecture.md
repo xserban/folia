@@ -1,10 +1,10 @@
 # Generative models for flow fields
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm3-generative/ · Version 0.25 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm3-generative/ · Version 0.26 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Guglietta et al. 2026, I Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
-*This lecture explains what a generative model can say about a flow that was measured at a few places, and why the agreement of its samples is no proof that they are right for a new patient. The lecture uses the idea of coverage from pn5 of the series on physics-informed networks and explains it again in short. Readers from machine learning find the flow in a straight tube in M5, section S4, of the background modules.*
+*This lecture explains what a generative model can say about a flow that was measured at a few places, and why the agreement of its samples is no proof that they are right for a new patient. The lecture uses the idea of coverage from pn5 of the series on physics-informed networks and explains it again in short. Readers from machine learning find the flow in a straight tube in the background module M5 §6.*
 
 ## Introduction
 
@@ -38,7 +38,7 @@ Here two vessels are compatible, each with probability one half. At every place 
 
 **Figure 1.** Two vessels with the same pressure drop, and their average, which has another. Above, the selected vessel. Below, the pressure that is lost up to each point, for all three. *Try:* switch between the vessels, and compare the pressure drops at the right end. *Simplified:* straight tube, steady flow, viscous loss only.
 
-The reason is that the pressure drop is not proportional to the radius. The pressure gradient of a tube grows as $1/R^4$ (see M5, section S4), so a narrow place costs far more pressure than a wide one saves. For the same reason the averages of two quantities need not fit together. Where one of the two vessels is narrow, the average radius is 3.2 mm, to which the law assigns a pressure gradient of 510 Pa/m. The average of the two pressure gradients is 910 Pa/m. A network that returned both averages would contradict the law, although each of its answers is optimal for itself.
+The reason is that the pressure drop is not proportional to the radius. The pressure gradient of a tube grows as $1/R^4$ (see M5 §6), so a narrow place costs far more pressure than a wide one saves. For the same reason the averages of two quantities need not fit together. Where one of the two vessels is narrow, the average radius is 3.2 mm, to which the law assigns a pressure gradient of 510 Pa/m. The average of the two pressure gradients is 910 Pa/m. A network that returned both averages would contradict the law, although each of its answers is optimal for itself.
 
 > **Calculation.** Average radius and average pressure gradient in a place that is narrow in one of the two vessels: Average gradient: (1,612 + 209) ÷ 2 = 910 Pa/m; Gradient that belongs to the average radius of 3.2 mm: 510 Pa/m
 
@@ -48,7 +48,7 @@ The reason is that the pressure drop is not proportional to the radius. The pres
 
 The effect appears in published tests. The authors of DiffusionPDE trained an operator network (DeepONet) for a simulated flow through a porous material (Darcy flow, §4), on inputs that were known at 500 points only. Its answers were nearly the same for every test input [Huang et al. 2024, Appendix G Training Baselines Methods on Partial Inputs], which they explain by a solution that minimises the average error over all candidates [Huang et al. 2024, Appendix G Training Baselines Methods on Partial Inputs].
 
-A generative model has another aim. It learns the probabilities of the training cases, and it then draws a case at random. In the example it would return the upstream vessel in half of the draws and the downstream one in the other half. In the language of Bayesian statistics, the training set defines a prior, the probabilities before the measurement. The measurement enters through its likelihood, the probability of the measured value for each candidate. Both together give the posterior, the probabilities after the measurement (see M4, section S1). Each draw from the posterior is a sample.
+A generative model has another aim. It learns the probabilities of the training cases, and it then draws a case at random. In the example it would return the upstream vessel in half of the draws and the downstream one in the other half. In the language of Bayesian statistics, the training set defines a prior, the probabilities before the measurement. The measurement enters through its likelihood, the probability of the measured value for each candidate. Both together give the posterior, the probabilities after the measurement (see M4 §2). Each draw from the posterior is a sample.
 
 An average is not wrong in itself. If only the mean of the radius or of the velocity is wanted, the average answer is the right one, and it has the smallest expected squared error. This also holds for a quantity that depends on the radius in a nonlinear way, if a network is trained to return this quantity itself. A network trained on the pressure drop up to the middle of the vessel returns the correct average of it, and no generative model is needed for this one number. Averages also serve well when all possible cases are close together. The error arises when an average field is inserted into a law that is not linear.
 
@@ -158,7 +158,7 @@ Three limits reported by the authors matter for this lecture. The spread of the 
 
 ### A solver as the rival
 
-The question of this section is older than generative models. Classical Bayesian inversion combines a chosen prior, for example on the radii, with a numerical solver that calculates the measurement for each candidate. Many candidates are tried, and those that agree with the measurement are kept with the correct probabilities (see M4, section S5). The equation then holds up to the accuracy of the solver, no training set is needed, and every assumption is written down. The price is one solution of the equations for each candidate, often many thousands.
+The question of this section is older than generative models. Classical Bayesian inversion combines a chosen prior, for example on the radii, with a numerical solver that calculates the measurement for each candidate. Many candidates are tried, and those that agree with the measurement are kept with the correct probabilities (see M4 §8). The equation then holds up to the accuracy of the solver, no training set is needed, and every assumption is written down. The price is one solution of the equations for each candidate, often many thousands.
 
 Between the two stands a mixture: a learned prior with a classical solver as $H$. We hold one comparison. Yao et al. looked for the permeability of a porous material from the pressure in it, with 2D simulations. In one version a finite-difference solver calculated the pressure during sampling, in the other the generative model had learned permeability and pressure together (Yao et al. 2025). Both versions were built by the authors, and the second is their method FunDPS (§4). According to the paper, all experiments ran on one graphics card of the same type [Yao et al. 2025, Appendix F Detailed Experiment Setup, ‘Speed comparison’].
 
@@ -596,7 +596,7 @@ Table of evidence
 - Yao et al. (2025): the repetition of a published result, and the comparison with a solver in the appendix (Yao et al. 2025).
 - Utkarsh et al. (2025): corrections during the sampling, with the control experiment in the appendix (Utkarsh et al. 2025).
 - Price et al. (2024): how the spread of a forecast is tested thoroughly (Price et al. 2024 (Nature)).
-- The lecture pn5 of the series on physics-informed networks for coverage and calibration, and the background module M4 for posteriors and their calculation.
+- The lecture pn5 of the series on physics-informed networks for coverage and calibration, and the background module M4 §2 for posteriors, and M4 §8, §9, and §10 for their calculation.
 
 ## References
 

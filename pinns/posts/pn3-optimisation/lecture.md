@@ -1,6 +1,6 @@
 # Training of physics-informed networks
 
-Source: https://xserban.github.io/folia/pinns/posts/pn3-optimisation/ · Version 0.24 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn3-optimisation/ · Version 0.25 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Krishnapriyan et al. 2021, Section 3.1 Learning convection, ‘Observations’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -26,7 +26,7 @@ We trained small networks on all three forms. These runs are our own, with ten s
 
 **In short.** Gradient descent moves the parameters a small step downhill. The step must be small enough for the direction in which the loss is most strongly curved, and this step is far too small for directions in which the loss is nearly flat. The ratio between the largest and the smallest curvature, the condition number, therefore determines how many steps are needed.
 
-Training moves the parameters $\theta$ of a network against the gradient of the loss $L$. How fast this succeeds depends on the shape of the loss, and near a minimum this shape is described by its curvature. This section explains the two quantities that the rest of the lecture uses. They are treated in detail in M2 S3 of the background modules.
+Training moves the parameters $\theta$ of a network against the gradient of the loss $L$. How fast this succeeds depends on the shape of the loss, and near a minimum this shape is described by its curvature. This section explains the two quantities that the rest of the lecture uses. The background module M2 §6 explains the condition number of a system of linear equations, and M2 §7 the descent in a narrow valley.
 
 ### Curvature in many directions
 
@@ -793,7 +793,7 @@ Three further limits concern our own material. The condition numbers belong to o
 - De Ryck and Mishra, a mathematical review that connects the training speed with the squared operator and the kernel (De Ryck and Mishra 2024).
 - Wen et al., the residual with a preconditioner for neural operators (Wen et al. 2026).
 - Dangel et al. and Guzmán-Cordero et al., two ways to make natural gradients affordable for larger networks (Dangel et al. 2024) (Guzmán-Cordero et al. 2025).
-- M2 S3 of the background modules, on linear systems, condition numbers, and multigrid.
+- The background module M2 §6 and §7, on linear systems, condition numbers, and multigrid.
 
 Papers read and notes
 

@@ -1,6 +1,6 @@
 # Simplifications in models of blood flow
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm1-continuum-foundations/ · Version 0.15 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm1-continuum-foundations/ · Version 0.16 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Colebank et al. 2024, Modeling Languages and Packages], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -34,7 +34,7 @@ At the end of every lecture, the same four questions are put to its models: What
 
 ## Background
 
-Four ideas are used in all sections. The derivations stand in the background module on blood flow (M5 S2 to S4).
+Four ideas are used in all sections. The derivations stand in the background module on blood flow (M5 §1 to §7).
 
 **Shear rate.** Blood sticks to the wall of a vessel and moves fastest near the middle. The speed therefore changes across the vessel. The shear rate is this change per distance. If the speed rises by 100 mm/s over 1 mm, the shear rate is 100 per second. In steady flow through a straight tube it is largest at the wall and zero on the axis.
 
@@ -82,12 +82,12 @@ The laws hold for every fluid, and also for the wall. They say that forces act, 
 
 The equations in symbols
 
-This box writes the two laws as equations for a fluid with constant viscosity $\mu$. They are the Navier–Stokes equations, derived in M5 S3: $$
+This box writes the two laws as equations for a fluid with constant viscosity $\mu$. They are the Navier–Stokes equations, derived in M5 §4: $$
 \nabla\cdot\mathbf u = 0, \qquad
 \rho\left(\frac{\partial\mathbf u}{\partial t} + \mathbf u\cdot\nabla\mathbf u\right) = -\nabla p + \mu\,\nabla^2\mathbf u .
 $$ Here $\mathbf u$ is the velocity and $p$ the pressure, measured without the part that is due to gravity. The first equation is the balance of volume. In the second, the left side is density times acceleration, with the change in time first and the change of place second. The right side is the force of the pressure and the force of friction. These are four equations for four unknowns, the three components of the velocity and the pressure. If the viscosity varies from place to place, the last term changes its form.
 
-In a solid wall the same second law holds. The material law is then written with the stretch and not with the rate of stretching (M6 S2 and S3).
+In a solid wall the same second law holds. The material law is then written with the stretch and not with the rate of stretching (M6 §3 and §5).
 
 **To remember.** Match each term of the equation with one of the simplifications of this lecture. Whoever drops a term should be able to say how small it is against the others.
 
@@ -131,7 +131,7 @@ This holds for the swinging part alone. The mean flow of the beat would keep its
 
 ### The Reynolds number: momentum against friction
 
-The second ratio compares the momentum that the blood carries along with friction. It is the Reynolds number $\mathrm{Re} = UD/\nu$, with the mean speed $U$ and the diameter $D$. At high values, blood that has been set in motion keeps its direction. It overshoots a bend, or it forms a jet behind a narrowing. In a long straight pipe with steady flow, irregular eddies become possible at about 2,000 (M5 S3).
+The second ratio compares the momentum that the blood carries along with friction. It is the Reynolds number $\mathrm{Re} = UD/\nu$, with the mean speed $U$ and the diameter $D$. At high values, blood that has been set in motion keeps its direction. It overshoots a bend, or it forms a jet behind a narrowing. In a long straight pipe with steady flow, irregular eddies become possible at about 2,000 (M5 §5).
 
 In our aorta the number is about 1,000 on average and 4,400 at the peak of the beat. In the carotid artery it is about 290 and 600.
 
@@ -178,7 +178,7 @@ This box lists conventions that change the numbers without a warning.
 
 In slow flow red blood cells stick together and form stacks, like coins. The stacks break up when the shear rate rises, and the viscosity falls [Shibeshi and Collins 2005, Section 1 INTRODUCTION]. A fluid that behaves in this way is called shear thinning. A fluid with constant viscosity is called Newtonian.
 
-A common description of thinning blood is the Carreau model. It has a high viscosity at rest, a low one in fast flow, and a smooth passage between them (M5 S2). With constants that several papers print, the viscosity falls from 56 mPa·s at rest to 3.45 mPa·s in fast flow [Vijayaratnam et al. 2015, Blood Rheology Models, ‘Blood rheological model equations’]. The usual constant of 3.5 mPa·s [Ramazanli et al. 2025, Constitutive Models for Blood] is thus the value for fast flow, applied everywhere.
+A common description of thinning blood is the Carreau model. It has a high viscosity at rest, a low one in fast flow, and a smooth passage between them (M5 §1). With constants that several papers print, the viscosity falls from 56 mPa·s at rest to 3.45 mPa·s in fast flow [Vijayaratnam et al. 2015, Blood Rheology Models, ‘Blood rheological model equations’]. The usual constant of 3.5 mPa·s [Ramazanli et al. 2025, Constitutive Models for Blood] is thus the value for fast flow, applied everywhere.
 
 ### No sharp threshold
 
@@ -247,7 +247,7 @@ Artery walls can be treated as incompressible [Ogden, summer-school chapter, Sec
 
 > **Calculation.** Thickness of the wider ring: Circumference × thickness stays the same: 1.10 × thickness = 1; 1 ÷ 1.10 = 0.91, so the wall is 9% thinner
 
-The load on the wall rises at the same time. In a thin ring, the stress around the vessel is the pressure times the radius divided by the thickness (M6 S2). After the widening the radius is larger and the thickness smaller. The stress is 21% higher, even at the same pressure. A soft material would therefore give way more and more easily, like a balloon that suddenly becomes easy to inflate. A healthy artery does not do this.
+The load on the wall rises at the same time. In a thin ring, the stress around the vessel is the pressure times the radius divided by the thickness (M6 §3). After the widening the radius is larger and the thickness smaller. The stress is 21% higher, even at the same pressure. A soft material would therefore give way more and more easily, like a balloon that suddenly becomes easy to inflate. A healthy artery does not do this.
 
 > **Calculation.** Stress in the wall at the same pressure: Stress around the vessel = pressure × radius ÷ thickness; 1.10 ÷ 0.91 = 1.21
 
@@ -255,7 +255,7 @@ The load on the wall rises at the same time. In a thin ring, the stress around t
 
 The reason is collagen. In the simplest description an artery contains two families of collagen fibres wound around it like opposite screw threads [Ogden, summer-school chapter, Section 1 Introduction]. At small stretch the fibres are wavy, and the soft material between them carries the load [Ogden, summer-school chapter, Section 1 Introduction]. Once they are straight, the wall stiffens rapidly (Ogden, summer-school chapter).
 
-This has a consequence for models. The stiffness of an artery is not a constant. It depends on the pressure at which it is measured, and a value from a person at rest does not hold at high blood pressure. Lecture 4 §2 turns this into a law between pressure and width. The laws with fibres are explained in M6 S4, and Lecture 7 uses them for the muscle of the heart.
+This has a consequence for models. The stiffness of an artery is not a constant. It depends on the pressure at which it is measured, and a value from a person at rest does not hold at high blood pressure. Lecture 4 §2 turns this into a law between pressure and width. The laws with fibres are explained in M6 §8, and Lecture 7 uses them for the muscle of the heart.
 
 ### Rigid or moving
 
@@ -267,10 +267,10 @@ What a simple law of the wall leaves out
 
 This box gives the simplest law for a soft wall and names what it does not contain.
 
-The neo-Hookean law describes rubber with one constant, the shear modulus $G$ (M6 S3). For the ring above, it gives a difference of $0.38\,G$ between the stress around the vessel and the stress through the wall (our calculation). It contains no fibres, so it does not stiffen like an artery. Two further effects are missing:
+The neo-Hookean law describes rubber with one constant, the shear modulus $G$ (M6 §5). For the ring above, it gives a difference of $0.38\,G$ between the stress around the vessel and the stress through the wall (our calculation). It contains no fibres, so it does not stiffen like an artery. Two further effects are missing:
 
 - **Stress without load.** An artery that carries no load, neither a pressure nor a pull along its length, is still not free of stress. The stress that remains is called residual stress [Ogden, summer-school chapter, Section 2.2.1 Residual Stress], and a model that starts from an unloaded ring without it distributes the load differently through the wall.
-- **Loss in every beat.** A real wall gives back slightly less energy than it has stored. A law based on stored energy alone has no such loss (M6 S5).
+- **Loss in every beat.** A real wall gives back slightly less energy than it has stored. A law based on stored energy alone has no such loss (M6 §9).
 
 **To remember.** Before using a stiffness from a paper, note the pressure at which it was measured and the law to which it belongs. A constant taken out of its law has no meaning.
 
@@ -436,7 +436,7 @@ This table lists the published results on which the lecture rests, with the kind
 - Colebank et al. (2024): guidelines for models of the circulation, with advice on the choice of the model and on its testing (Colebank et al. 2024).
 - Williamson et al. (2024): Womersley and Reynolds numbers of 14 arteries, and how to copy them in the laboratory (Williamson et al. 2024).
 - Ogden, book chapter: the mechanics of artery walls with fibres, for readers who like equations (Ogden, summer-school chapter).
-- Background modules: M5 S2 for the viscosity laws, M5 S3 for the equations and the dimensionless numbers, M5 S4 for steady and pulsating flow in a tube, and M6 S1 to S4 for stretch, stress, and fibres.
+- Background modules: M5 §1, §4, §5, §6, and §7 for the viscosity laws, the equations, the dimensionless numbers, and steady and pulsating flow in a tube, and M6 §1, §2, §3, and §8 for stretch, stress, and fibres.
 - Related lectures: Lecture 2 for flow in a straight tube, Lecture 3 for lumped models, Lecture 4 for pressure waves, and Lecture 5 for three dimensions and moving walls.
 
 ## References

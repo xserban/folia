@@ -1,10 +1,10 @@
 # Estimation, uncertainty, and reduced models
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm9-estimation-uq-rom/ · Version 0.16 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm9-estimation-uq-rom/ · Version 0.17 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Nolte and Bertoglio 2022, Catheterization (invasive)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
-*This lecture explains how the parameters of a model are found from measurements, and how far they can be trusted. It calculates the uncertainty of a resistance by hand, separates noise from a wrong flow and a wrong model, and shows which of them a longer recording removes. It then asks when a wrong parameter still predicts correctly, what a sensitivity index depends on, how a filter follows a patient, how a map of stiffness is estimated, and what a reduced model costs before it saves time. The lecture builds on Lecture 3, whose model of the arteries is used throughout. Helpful are the background lecture M4 (S1, S2, and S7) for the statistics and Lecture 10 for the cost of a simulation. Nothing in the lecture is medical advice.*
+*This lecture explains how the parameters of a model are found from measurements, and how far they can be trusted. It calculates the uncertainty of a resistance by hand, separates noise from a wrong flow and a wrong model, and shows which of them a longer recording removes. It then asks when a wrong parameter still predicts correctly, what a sensitivity index depends on, how a filter follows a patient, how a map of stiffness is estimated, and what a reduced model costs before it saves time. The lecture builds on Lecture 3, whose model of the arteries is used throughout. Helpful are the background module M4 §1, §5, and §11 for the statistics and Lecture 10 for the cost of a simulation. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -28,7 +28,7 @@ The answer depends less on the computer than on the measurement. A program that 
 
 **Interval.** An estimate with a standard deviation is often given as a 95% interval, about two standard deviations to each side. If the calculation is right, 95 of 100 such intervals contain the true value. This share is called coverage.
 
-**Where the rest is explained.** The lecture M4 of the background, on probability and inference, derives the fit from the probability of the data (S1), explains intervals (S2), samplers that draw many plausible parameter sets (S5), and parameters that data cannot fix (S7). From it the reader needs two facts. Least squares is the best fit if the errors are zero on average, independent, equally large, and follow a bell curve. Independent errors that are zero on average shrink in the mean of $n$ samples by $\sqrt n$. The lecture M1 (S9) explains the second problem that gives all derivatives at once, which §6 uses.
+**Where the rest is explained.** The background module on probability and uncertainty derives the fit from the probability of the data (M4 §1), and explains intervals (M4 §5), samplers that draw many plausible parameter sets (M4 §8), and parameters that data cannot fix (M4 §11). From it the reader needs two facts. Least squares is the best fit if the errors are zero on average, independent, equally large, and follow a bell curve. Independent errors that are zero on average shrink in the mean of $n$ samples by $\sqrt n$. The second problem that gives all derivatives at once, which §6 uses, is explained in the background module M1 §8 and §9.
 
 **To remember.** A 95% interval is a statement about the errors that somebody assumed. Read the assumption together with the interval, because the number alone does not show it.
 
@@ -158,7 +158,7 @@ The rule does not hold for an error that swings to and fro, such as the regular 
 
 The same size of error with four durations. Exact sums for an exponential fading, which is why 9 stands where the rule gives 8. Our calculation.
 
-The fitted compliance suffers in the same way. With noise that lasts 0.05 s, a fit that takes all 100 samples of a beat as independent claims an uncertainty of 2.1%. The true one is 6.3%. The 95% interval then contains the true compliance in 48 of 100 cases, and averaging many beats does not change this share. The estimate improves, and the interval shrinks just as fast. The lecture pn5 of the series on physics-informed learning finds the same for another set of numbers (§3): its 90% interval contains the true value in 46% of the cases, and faster sampling makes this worse. The remedy described there is to fit every beat separately and to take the scatter between the beats. This works if the errors do not last from one beat to the next.
+The fitted compliance suffers in the same way. With noise that lasts 0.05 s, a fit that takes all 100 samples of a beat as independent claims an uncertainty of 2.1%. The true one is 6.3%. The 95% interval then contains the true compliance in 48 of 100 cases, and averaging many beats does not change this share. The estimate improves, and the interval shrinks just as fast. The lecture pn5 of the series on physics-informed learning finds the same for another set of numbers (section 3): its 90% interval contains the true value in 46% of the cases, and faster sampling makes this worse. The remedy described there is to fit every beat separately and to take the scatter between the beats. This works if the errors do not last from one beat to the next.
 
 How can one find out how long an error lasts? The residual shows only errors that are short compared with the recording, because the fit absorbs the slow ones. If the noise lasts for 5 s, the residual of a single beat suggests less than 0.1 s. A better way is to divide a long recording into blocks and to calculate the error of the mean from the scatter between the blocks, divided by the square root of their number, first with short and then with longer ones. In our test with 300 beats and noise that lasts for 5 s, blocks of 1, 3, 10, and 30 beats give 0.11, 0.18, 0.28, and 0.35 mmHg. The true value is 0.40. As long as the result grows with the length of the blocks, it is too small.
 
@@ -248,7 +248,7 @@ It is not enough to ask which parameter has absorbed an error. With the wrong fl
 
 ### An interval for the prediction
 
-If a parameter is uncertain, the prediction should not be calculated once but for many parameter sets that all fit the data. The spread of the results is the uncertainty of the prediction. The lecture M4 (S5) explains how such sets are drawn. The figure shows the result for the two changes from above.
+If a parameter is uncertain, the prediction should not be calculated once but for many parameter sets that all fit the data. The spread of the results is the uncertainty of the prediction. The background module M4 §8 explains how such sets are drawn. The figure shows the result for the two changes from above.
 
 **Figure 3.** **The same uncertain flow leaves one prediction sharp and blurs the other.** The coloured bands contain 95% of the predicted pressures, and the line shows the true pressure. *Try:* raise the error of the flow from 0 to 20%. The left band stays narrow, the right one grows. *Simplified:* one beat with independent noise, a known pressure of the veins, and no error of the model itself. Our calculation.
 
@@ -461,7 +461,7 @@ $$
 \frac{\partial F}{\partial m_j} = -\,w^\top A^{-1}\,\frac{\partial A}{\partial m_j}\,u, \qquad w_i = \frac{u_i - d_i}{\sigma_u^2}.
 $$
 
-Read from the right, this needs one solution for every $j$. Read from the left, the row $w^\top A^{-1}$ is the same for all $j$. One solution of $A^\top\lambda = -w$ delivers it, and then $\partial F/\partial m_j = \lambda^\top(\partial A/\partial m_j)\,u$. The derivative of the smoothness term is added directly. For the general theory see M1 (S9).
+Read from the right, this needs one solution for every $j$. Read from the left, the row $w^\top A^{-1}$ is the same for all $j$. One solution of $A^\top\lambda = -w$ delivers it, and then $\partial F/\partial m_j = \lambda^\top(\partial A/\partial m_j)\,u$. The derivative of the smoothness term is added directly. For the general theory see M1 §8 and §9.
 
 A wrong derivative often still improves the fit for a while, so it has to be tested.
 
@@ -481,7 +481,7 @@ How well does this work outside an artificial example? A review by Nolte and Ber
 
 The explanation is the authors’ own. The review reports no independent measurement of the stiffness of this aorta, so the size of the error is unknown, and one patient does not show how often it occurs. The mechanism is that of §2. The neighbour hinders the movement, the model has no neighbour, and the stiffness absorbs the difference. The review adds that the movement of the surface alone is not enough to separate the wall from its support [Nolte and Bertoglio 2022, Discussion and perspectives].
 
-Two lectures of the series on physics-informed learning treat similar questions: hc3 the stiffness of heart muscle and the filling pressure (§1) and the estimation of stiffness and contraction, so far on simulated blocks (§3), and hc4 (§1) the resistance of the small vessels behind a narrowed coronary artery.
+Two lectures of the series on physics-informed learning treat similar questions: hc3 the stiffness of heart muscle and the filling pressure (section 1) and the estimation of stiffness and contraction, so far on simulated blocks (section 3), and hc4 (section 1) the resistance of the small vessels behind a narrowed coronary artery.
 
 **To remember.** Before a stiff region in a map is called diseased, look in the images at what lies beside it. If a bone or a vessel touches the wall there, repeat the estimate with this contact in the model.
 
@@ -498,7 +498,7 @@ A reduced-order model uses this in two phases.
 1.  **Preparation.** The full model is solved for a number of training cases. A standard procedure, proper orthogonal decomposition, extracts the shapes that describe these solutions best. They are called *modes*.
 2.  **Use.** For a new case, the solution is written as a mixture of the modes. The equations of the model, restricted to these modes, determine how much of each is needed.
 
-The equations are kept, and only the freedom of the solution is limited. A learned model that goes directly from input to result does without them. The series on physics-informed learning treats such models in pn2, and compares them there with reduced models (§8).
+The equations are kept, and only the freedom of the solution is limited. A learned model that goes directly from input to result does without them. The series on physics-informed learning treats such models in pn2, and compares them there with reduced models (section 8).
 
 The reduced equations
 
@@ -622,7 +622,7 @@ Orders of magnitude for planning. With a run of an hour, only the first four row
 - **How long does the error of a measured pressure last?** The rule of §2 needs this time. The lecture pn5 (§5) found no measured value in the papers read for it. It could be found from a recording of a steady state.
 - **How can the error of the model be described without hiding it in the parameters?** Proposals exist, but the data alone cannot separate the two (§2). Planned changes, such as a change of posture or a drug with a known effect, would show which parameters are real.
 - **When may a reduced model be used for a new patient?** Tests with other shapes of the same artificial family do not answer this. What is missing is a warning that the present case lies outside the training. The check of §7 with the full equations was tried only on our wall.
-- **Does it help the patient?** Whether a treatment chosen with fitted parameters is better than one chosen without them is a question for trials. The lecture hc9 of the series on physics-informed learning (§6) discusses it for models that accompany a patient over time.
+- **Does it help the patient?** Whether a treatment chosen with fitted parameters is better than one chosen without them is a question for trials. The lecture hc9 of the series on physics-informed learning (section 6) discusses it for models that accompany a patient over time.
 
 ## 10. Check yourself
 
@@ -711,7 +711,7 @@ Table of evidence
 - Westerhof et al. (2009): the Windkessel and the ways of estimating its compliance (Westerhof et al. 2009).
 - Balaban et al. (2016): a readable example of the adjoint method for heart muscle, with its tests (Balaban et al. 2016).
 - A review of reduced models for blood flow in vessels, with their limits (MacRaild et al. 2024).
-- The background lecture M4 for the statistics, and M1 (S9) for the adjoint method in general.
+- The background module M4 for the statistics, and M1 §8 and §9 for the adjoint method in general.
 - In the series on physics-informed learning, pn5 on uncertainty, pn6 on fair comparisons of fast and full models, and hc9 (§3) on a flow borrowed from a finger cuff.
 
 ## References

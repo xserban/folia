@@ -1,6 +1,6 @@
 # Physics-informed neural networks
 
-Source: https://xserban.github.io/folia/pinns/posts/pn1-pinn-residuals/ · Version 0.31 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn1-pinn-residuals/ · Version 0.32 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Bertaglia and Cabini 2026, Section 1 Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -44,7 +44,7 @@ $$
 u(r) = \frac{G}{4\mu}\,\big(R^2 - r^2\big) = 2U\Big(1 - \frac{r^2}{R^2}\Big) .
 $$
 
-The profile is a parabola. $U = GR^2/(8\mu)$ is the mean velocity over the cross-section, and the velocity on the axis is twice as high. The friction of the blood on the wall, the wall shear stress, follows from the slope of the profile at the wall and equals $\tau_w = GR/2$. The background module M5 derives these formulas in its section S4.
+The profile is a parabola. $U = GR^2/(8\mu)$ is the mean velocity over the cross-section, and the velocity on the axis is twice as high. The friction of the blood on the wall, the wall shear stress, follows from the slope of the profile at the wall and equals $\tau_w = GR/2$. The background module M5 §6 derives these formulas.
 
 The artery of the series has a radius of 4 mm, a mean flow of 6 mL/s, a viscosity of 3.5 mPa·s, and a density of 1,060 kg/m³. Its mean velocity is then 0.119 m/s, its pressure gradient 209 Pa/m, and its wall shear stress 0.418 Pa. Over a length of 10 cm the pressure falls by only 21 Pa, or 0.16 mmHg. In this lecture velocities are given in per cent of the mean velocity $U$, so that 1% means 1.2 mm/s, and residuals in per cent of the pressure gradient $G$.
 
@@ -115,7 +115,7 @@ $$
 y' = q\,a', \qquad y'' = q\,a'' - 2\,y\,q\,(a')^2 .
 $$
 
-At the input, $x = r$, $x' = 1$, and $x'' = 0$. For the networks of §5 that receive $r^2$, $x = r^2$, $x' = 2r$, and $x'' = 2$. Applied to each layer in turn, the rule gives the velocity and its two derivatives without any step size. Training then differentiates the loss once more, with respect to the weights, by ordinary backpropagation. The background module M2 explains forward and reverse differentiation (section S5).
+At the input, $x = r$, $x' = 1$, and $x'' = 0$. For the networks of §5 that receive $r^2$, $x = r^2$, $x' = 2r$, and $x'' = 2$. Applied to each layer in turn, the rule gives the velocity and its two derivatives without any step size. Training then differentiates the loss once more, with respect to the weights, by ordinary backpropagation. The background module M2 §10 explains forward and reverse differentiation.
 
 **To remember.** The activation function must have as many useful derivatives as the equation needs. The second derivative of a ReLU network is zero almost everywhere, so such a network cannot satisfy this equation in the form used here.
 
@@ -429,7 +429,7 @@ $$
 
 Dividing by $U = GR^2/(8\mu)$ gives the form with $8/j_1^2 = 1.38$. Equality holds for the first wave alone.
 
-The axis requires care. Multiplying the equation for $e_0$ by $r\,e_0$ and integrating by parts leaves the boundary term $r\,e_0\,e_0'$. It vanishes at the wall, and on the axis for every bounded slope, so the inequality holds for every smooth network. Its right side is finite only if $e_0'(0) = 0$. Otherwise $\mathcal R$ contains the part $\mu\,e_0'(0)/r$, and the integral of its square with the weight $r$ diverges like $\int \mathrm dr/r$. A single mean over $n$ points does not show this, because it is finite and grows only slowly. With $a$ for the slope on the axis in mean velocities per radius, the mean square of the residual relative to $G$ increases by about $a^2 \ln(10)/64$ for each tenfold increase of $n$, and the runs show this increase. With the input $q = r^2$ the friction term becomes $4\mu\,(u' + q\,u'')$, with derivatives with respect to $q$. It is bounded on the axis, and the slope $2r\,u'$ is zero there. The inequality is the Poincaré inequality for the disc, applied to the equation. The background module M1 gives the constant of the disc in section S3 and treats bounds of this kind in section S5.
+The axis requires care. Multiplying the equation for $e_0$ by $r\,e_0$ and integrating by parts leaves the boundary term $r\,e_0\,e_0'$. It vanishes at the wall, and on the axis for every bounded slope, so the inequality holds for every smooth network. Its right side is finite only if $e_0'(0) = 0$. Otherwise $\mathcal R$ contains the part $\mu\,e_0'(0)/r$, and the integral of its square with the weight $r$ diverges like $\int \mathrm dr/r$. A single mean over $n$ points does not show this, because it is finite and grows only slowly. With $a$ for the slope on the axis in mean velocities per radius, the mean square of the residual relative to $G$ increases by about $a^2 \ln(10)/64$ for each tenfold increase of $n$, and the runs show this increase. With the input $q = r^2$ the friction term becomes $4\mu\,(u' + q\,u'')$, with derivatives with respect to $q$. It is bounded on the axis, and the slope $2r\,u'$ is zero there. The inequality is the Poincaré inequality for the disc, applied to the equation. The background module M9 §9 explains where the constant of the disc comes from, and M1 §4 treats bounds of this kind.
 
 > **Calculation.** Growth of the residual with the number of points, network with the steepest slope on the axis: Slope: a = 0.0915 mean velocities per radius; Expected for each tenfold increase: a² × ln 10 ÷ 64 = 0.00030; Computed from 100,000 to 1,000,000 points: 2.99%² − 2.45%² = 0.00029
 
@@ -558,7 +558,7 @@ The previous sections used an example made for the purpose. A study from the lit
 
 ### The method and its inputs
 
-The model is one-dimensional. It describes the area of the vessel, the mean velocity, and the pressure as functions of the time and the position along the vessel. Two equations state the conservation of mass and the balance of momentum. Unlike the equation of our artery, this balance contains no friction of the blood. The authors neglect it [Bertaglia and Cabini 2026, Section 2.1 Multiscale viscoelastic blood flow model], because they regard its effect in their cases as negligible beside the damping by the wall. A third equation connects the pressure with the area through the wall, which is elastic and also reacts with a delay. Its behaviour is described by a stiffness $E_0$ for sudden changes, a lower stiffness $E_\infty$ for slow ones, and a relaxation time $\tau_r$ in which the wall passes from one to the other. The background module M5 derives such vessel models (S6), and M6 this kind of wall (S5).
+The model is one-dimensional. It describes the area of the vessel, the mean velocity, and the pressure as functions of the time and the position along the vessel. Two equations state the conservation of mass and the balance of momentum. Unlike the equation of our artery, this balance contains no friction of the blood. The authors neglect it [Bertaglia and Cabini 2026, Section 2.1 Multiscale viscoelastic blood flow model], because they regard its effect in their cases as negligible beside the damping by the wall. A third equation connects the pressure with the area through the wall, which is elastic and also reacts with a delay. Its behaviour is described by a stiffness $E_0$ for sudden changes, a lower stiffness $E_\infty$ for slow ones, and a relaxation time $\tau_r$ in which the wall passes from one to the other. The background module M5 §13 explains such vessel models, and M6 §9 this kind of wall.
 
 The networks receive area and velocity at a single place along the vessel [Bertaglia and Cabini 2026, Section 2.4 APNN implementation and validation datasets, ‘2.4.1 APNN architecture and tra…], and pressure, $E_0$, and $\tau_r$ are to be found. No conditions at the ends of the vessel [Bertaglia and Cabini 2026, Section 2.3 APNN applied to blood flow modeling] are imposed. Several things are, however, given.
 
@@ -712,7 +712,7 @@ Table of evidence
 - Raissi et al., *Physics Informed Deep Learning* (2017), Parts I and II: the papers that introduced the name, short and readable, with a forward and an inverse use (Raissi et al. 2017a) (Raissi et al. 2017b).
 - Hillebrecht and Unger, *Certified machine learning* (2022): bounds that can be computed after training, with four worked examples (Hillebrecht and Unger 2022).
 - Bertaglia and Cabini (2026): the study of §7, with a clear description of its measurements and their calibration (Bertaglia and Cabini 2026).
-- Background modules: M1 S5 for bounds and eigenvalues, M2 S5 for automatic differentiation, M4 S7 for identifiability, M5 S4 for the flow in a tube, with the pulsating case, and M6 S5 for walls that react with a delay.
+- Background modules: M1 §4 for bounds, M9 §9 for eigenvalues, M2 §10 for automatic differentiation, M4 §11 for identifiability, M5 §6 and §7 for the flow in a tube, with the pulsating case, and M6 §9 for walls that react with a delay.
 
 ## References
 

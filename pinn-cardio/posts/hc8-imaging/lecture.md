@@ -1,6 +1,6 @@
 # Cardiovascular imaging: what is recorded and what is inferred
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc8-imaging/ · Version 0.10 (2026-12-29) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc8-imaging/ · Version 0.11 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Bennett et al. 2021, Study selection and description of included studies], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -105,7 +105,7 @@ An MRI scanner does not record an image point by point. Each recorded value belo
 
 Each line takes time. For moving images of the heart, called *cine* images, the lines are collected over several heartbeats while the patient holds his breath. If only every eighth line is recorded, the scan is shorter, but the table has gaps. The *acceleration factor*, here eight, says how many times fewer lines are recorded than for a complete table. The largest study described below does not count the additional lines in the middle of the table [Wang et al. 2025c, Database preparation], and neither do we. In our example, eightfold acceleration therefore means 24 of 128 lines and not 16. The acceleration factor is also not the factor by which the examination becomes shorter. That factor is smaller in the study described below.
 
-The simplest solution is to fill the gaps with zeros. The image then contains blurred edges and false copies of the heart, shifted sideways. The background module M3 explains this in S5.
+The simplest solution is to fill the gaps with zeros. The image then contains blurred edges and false copies of the heart, shifted sideways. The background module M3 §11 explains this.
 
 There are better solutions, and each uses another kind of knowledge.
 
@@ -272,7 +272,7 @@ A true image did not exist for these patients [Vornehm et al. 2024, Section 4 Di
 
 ### Velocities from an MRI scan
 
-A special MRI scan marks moving blood by a shift of the received wave. The shift grows with the velocity along one direction. Three such recordings, one for each direction of space, and their repetition over the heartbeat give the velocity of the blood in a whole volume. The method is called 4D flow MRI, three dimensions of space and one of time. M3 S5 explains the shift and the highest velocity that can be read without ambiguity.
+A special MRI scan marks moving blood by a shift of the received wave. The shift grows with the velocity along one direction. Three such recordings, one for each direction of space, and their repetition over the heartbeat give the velocity of the blood in a whole volume. The method is called 4D flow MRI, three dimensions of space and one of time. M3 §12 explains the shift and the highest velocity that can be read without ambiguity.
 
 The velocity is thus close to a direct measurement. Two weaknesses remain. The image points are coarse, so that a thin jet or the layer near the wall is blurred. The values also contain noise. Quantities that depend on small differences between neighbouring points suffer most. Pressure and the friction at the wall are not measured directly and inherit the errors of the velocity [Shone et al. 2023 (IPMI), Section 1 Introduction]. Lecture 5 §1 calculates what can be said about the pressure, and Lecture 6 §3 treats the friction.
 
@@ -282,7 +282,7 @@ Methods to sharpen and clean such data fall into the same classes as in §2. The
 
 ### What the conservation of mass can remove
 
-Blood is practically incompressible. What flows into a small volume has to flow out of it. Noise does not know this law, so it produces points at which blood seems to appear or vanish. Such parts of the measured field are certainly wrong and can be removed exactly. The calculation is called a projection, and M5 S3 in the background modules explains it.
+Blood is practically incompressible. What flows into a small volume has to flow out of it. Noise does not know this law, so it produces points at which blood seems to appear or vanish. Such parts of the measured field are certainly wrong and can be removed exactly. The calculation is called a projection, and the background module M5 §9 explains it.
 
 How much noise disappears in this way? Any noise can be written as a sum of waves. In each wave, the velocity can point in any direction, in space three independent ones. The law forbids the direction in which the wave runs, because only there does blood pile up. One of three directions is removed, and two remain. The remaining noise obeys the law and cannot be distinguished from real flow by it.
 
@@ -596,7 +596,7 @@ Table of evidence
 - Wang et al. (2025): the largest database and test for heart MRI, with a list of its own limits (Wang et al. 2025c).
 - Ling et al. (2024): a classical method and two kinds of networks on the same data (Ling et al. 2024).
 - Odeback et al. (2026): a network with and without the equations of flow (Odeback et al. 2026).
-- Related lectures: fm2 §3 for the method of CardioMM, M3 S5 for k-space, coils, and velocity from the phase, M8 S1 for agreement, pn4 for exact constraints, pn5 §2 for what data determine, Lecture 3 §3 for stiffness from the motion of the heart, and Lecture 5 §1 for pressure from velocity.
+- Related lectures: fm2 §3 for the method of CardioMM, M3 §11 for k-space and coils, M3 §12 for velocity from the phase, M8 §2 for agreement, pn4 for exact constraints, pn5 §2 for what data determine, Lecture 3 §3 for stiffness from the motion of the heart, and Lecture 5 §1 for pressure from velocity.
 
 ## References
 

@@ -1,6 +1,6 @@
 # From image to a model that one can trust
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm10-verification-image-to-model/ · Version 0.17 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm10-verification-image-to-model/ · Version 0.18 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zhu et al. 2026, Fractional Flow Reserve (FFR)], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -26,9 +26,9 @@ The example needs only a few facts from medicine and statistics. The physics of 
 
 **The calculated ratio.** A model can estimate the same number from a CT scan without a wire. It needs the shape of the artery and the resistance of the small vessels behind it, which no CT scan shows. Pressure in the veins is neglected here.
 
-**Standard deviation and bias.** Repeated estimates scatter around their mean, and the standard deviation (SD) measures this scatter. If they follow a bell curve, about 95% lie within two SDs. A *bias* is a mean that is wrong. Averaging shrinks the scatter and leaves the bias. Background module M8 (S1) shows both in comparisons of two methods.
+**Standard deviation and bias.** Repeated estimates scatter around their mean, and the standard deviation (SD) measures this scatter. If they follow a bell curve, about 95% lie within two SDs. A *bias* is a mean that is wrong. Averaging shrinks the scatter and leaves the bias. Background module M8 §2 shows both in comparisons of two methods.
 
-**Right and wrong classes.** If the wire says “significant” for a group of arteries, the *sensitivity* is the share of them that the model recognises. The *specificity* is the share recognised among the others. This sensitivity has nothing to do with that of Lecture 11, the influence of an input on a result. The *accuracy* is the share of all arteries for which model and wire agree on the class. M8 (S2) treats these measures in full.
+**Right and wrong classes.** If the wire says “significant” for a group of arteries, the *sensitivity* is the share of them that the model recognises. The *specificity* is the share recognised among the others. This sensitivity has nothing to do with that of Lecture 11, the influence of an input on a result. The *accuracy* is the share of all arteries for which model and wire agree on the class. M8 §3 treats these measures in full.
 
 **To remember.** A ratio compares two pressures at the highest flow. A model that calculates it needs a shape, which the image gives with an error, and a resistance, which the image does not show and which has to be estimated.
 
@@ -152,7 +152,7 @@ At the place where the image ends, the model needs a resistance. To measure it, 
 
 In our artery, a resistance 20% lower than assumed lets more blood through the narrowing, and the ratio falls from 0.85 to just below 0.80. With a resistance 25% higher it is 0.89. The shape is the same in all three cases.
 
-How much does this resistance differ between people? The lecture hc4 of the series on physics-informed learning (§1) reports a measurement in 108 patients of one hospital who had no narrowing above 50% in the artery examined. The middle half of them lay between 19% below and 20% above the median. If the values follow a bell curve on a logarithmic scale, this is an SD of about 29%. The median, 22.3 mmHg·s/mL, is close to our assumed 23.6. The measured spread is thus larger than the 20% that we assume in §6. It is, however, the spread between people, and not the error of a program that knows something about the patient. It also contains the error of the measurement.
+How much does this resistance differ between people? The lecture hc4 of the series on physics-informed learning (section 1) reports a measurement in 108 patients of one hospital who had no narrowing above 50% in the artery examined. The middle half of them lay between 19% below and 20% above the median. If the values follow a bell curve on a logarithmic scale, this is an SD of about 29%. The median, 22.3 mmHg·s/mL, is close to our assumed 23.6. The measured spread is thus larger than the 20% that we assume in §6. It is, however, the spread between people, and not the error of a program that knows something about the patient. It also contains the error of the measurement.
 
 > **Calculation.** Standard deviation that belongs to the measured range: Middle half of the patients: 302 to 444 Wood units; On a logarithmic scale: ln(444 ÷ 302) = 0.39; The middle half of a bell curve is 1.35 standard deviations wide: 0.39 ÷ 1.35 = 0.29, about 29%
 
@@ -185,7 +185,7 @@ Three versions of our solver compete. The first is the correct one. In the secon
 
 **Test 1: a straight tube.** The exact answer is known there: a parabolic profile and a constant fall of pressure (see Lecture 2 §1, and §5 for what such a test proves). All three versions reproduce it, with the same errors, which fall to a quarter whenever the spacing is halved. A report on the third version could truthfully state that it was “verified against Poiseuille flow”. The test cannot see the faults, because in a straight tube nothing changes along the way.
 
-**Test 2: an invented answer.** Now we choose the answer first: any smooth pressure, and any smooth velocity that carries the same flow through every cross-section of a tube that narrows. They do not solve the equations. Inserted into them, they leave a remainder. This remainder is given to the program as an additional force. With this force, and with the invented velocity at the entrance, the invented fields are the exact solution, and the error of the program can be measured. This is the method of manufactured solutions (background module M2, S6). The fields need not look like blood flow. They must use every term that is to be tested.
+**Test 2: an invented answer.** Now we choose the answer first: any smooth pressure, and any smooth velocity that carries the same flow through every cross-section of a tube that narrows. They do not solve the equations. Inserted into them, they leave a remainder. This remainder is given to the program as an additional force. With this force, and with the invented velocity at the entrance, the invented fields are the exact solution, and the error of the program can be measured. This is the method of manufactured solutions (background module M2 §11). The fields need not look like blood flow. They must use every term that is to be tested.
 
 The result is judged by the observed order. An order of 2 means that half the spacing leaves a quarter of the error, an order of 1 that it leaves half, and an order of 0 that the error does not shrink.
 
@@ -231,7 +231,7 @@ At a flow of 3.6 mL/s the pressure loss of our artery is 15.125, 15.057, and 15.
 
 > **Calculation.** Error left on the finest mesh: Changes: 15.125 − 15.057 = 0.068 mmHg, and 15.057 − 15.042 = 0.015 mmHg; 0.068 ÷ 0.015 = 4.5, close to 2² = 4 for a second-order method. With unrounded values the ratio is 4.6, an order of 2.2; Left on the finest mesh: 0.015 ÷ (4.6 − 1) = 0.004 mmHg; With the safety factor: 1.25 × 0.004 ÷ 15.04 = 0.03%
 
-The safety factor belongs to the grid convergence index, which turns the last change into an error band (M2, S6). The band rests on experience and is no guarantee. Here a much finer mesh confirms it. In the ratio, the step from 20 to 80 cells changes 0.0006. The position of the pixels in §2 changed 0.08. A finer mesh would be wasted effort.
+The safety factor belongs to the grid convergence index, which turns the last change into an error band (M2 §11). The band rests on experience and is no guarantee. Here a much finer mesh confirms it. In the ratio, the step from 20 to 80 cells changes 0.0006. The position of the pixels in §2 changed 0.08. A finer mesh would be wasted effort.
 
 Each reported quantity needs its own check, as Lecture 10 (§6) demands. In the same runs the strongest backward friction on the wall behind the throat has an error band of 0.3%, ten times that of the pressure loss. For the largest friction on the wall, no band can be calculated: 107.82, 107.83, and 107.95 Pa. The second change is larger than the first, so the values do not yet approach a limit in an orderly way, although they lie within 0.2% of each other.
 
@@ -598,7 +598,7 @@ Table of evidence
 - Zhu et al. (2026): a review of the pressure ratio from CT, with its studies and their weak points (Zhu et al. 2026).
 - US regulator, DEN130045: a public review of one program, good material for the eight questions of §5 (US regulator, review DEN130045).
 - Series on physics-informed learning: hc4 for the pressure ratio and its resistance, hc5 (§2) for a narrowed aorta, hc6 (§2) for the teams that calculated the same aneurysms, and hc10 for regulation and trials.
-- Background modules M2 (S6) for orders and mesh studies, and M8 (S1, S2, S4, and S6) for agreement, classes, and uncertainty.
+- Background modules M2 §1 and §11 for orders and mesh studies, M8 §2 for agreement, M8 §3 for classes, and M8 §6 and §9 for uncertainty.
 
 ## References
 

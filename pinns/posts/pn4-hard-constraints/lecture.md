@@ -1,6 +1,6 @@
 # Built-in constraints, conservation, and symmetry
 
-Source: https://xserban.github.io/folia/pinns/posts/pn4-hard-constraints/ · Version 0.29 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn4-hard-constraints/ · Version 0.30 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Sun et al. 2019, Section 2.3 Boundary Condition Enforcement], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -150,7 +150,7 @@ Another possibility is a small network trained to approximate the distance [Berg
 
 **In short.** A field can satisfy the wall condition perfectly and still lose blood. In a channel narrowed to 60%, a field with a perfect wall, a parabolic profile, and an unchanged velocity on the centre line transports only 60% of the inflow through the narrowest place. A stream function prevents this by its structure, because it carries the same flow through every cross-section if its values at the walls are fixed. It guarantees neither the correct velocity profile nor the correct wall shear stress.
 
-Blood is almost incompressible. In a rigid vessel the same volume therefore passes every cross-section per second, 6 mL in the artery. Locally, this means that the divergence of the velocity is zero (background module M5, S1). The wall condition of §1 says nothing about it.
+Blood is almost incompressible. In a rigid vessel the same volume therefore passes every cross-section per second, 6 mL in the artery. Locally, this means that the divergence of the velocity is zero (background module M5 §2). The wall condition of §1 says nothing about it.
 
 ### The flow at the narrowing
 
@@ -240,7 +240,7 @@ and both terms vanish where $\varphi=0$. With $\varphi$ in place of $\varphi^2$,
 
 For a round vessel without rotation around the axis, one scalar function is sufficient. With $u=\frac1r\frac{\partial\psi}{\partial r}$ and $v=-\frac1r\frac{\partial\psi}{\partial z}$ for the velocities along the vessel and in the radial direction, the stream function of the parabola is $\psi_0=\frac{Q}{2\pi}(2s^2-s^4)$, where $s=r/R(z)$. Because of the division by $r$, the correction needs a further factor that vanishes on the axis: $\psi_\theta=\psi_0+r^2\varphi^2z_\theta$ with $\varphi=R(z)^2-r^2$. Without $r^2$, the stream function would take arbitrary values on the axis, so that the flow would change along the vessel and the velocities could grow without limit towards the axis.
 
-A field that is not free of divergence can also be corrected afterwards by a projection. The background module M5 explains the Leray projection and why it does not by itself keep the blood at rest at the wall (S3).
+A field that is not free of divergence can also be corrected afterwards by a projection. The background module M5 §9 explains the Leray projection and why it does not by itself keep the blood at rest at the wall.
 
 **To remember.** In three dimensions, the effort lies in the potential that carries the inflow and vanishes at the wall. Plan this part before choosing the network.
 
@@ -270,7 +270,7 @@ If the network output is $a_\theta$, the function $w_\theta = 1/(1+e^{-a_\theta}
 
 ### Murray’s rule for the shares
 
-Murray’s law relates the radii at a branching: $R_0^3 = R_1^3 + R_2^3$. It follows if the flow in every vessel is proportional to the cube of its radius, that is, if the wall shear stress is the same everywhere (background module M5, S4). Under this assumption the radii determine the shares, $w = R_1^3/(R_1^3+R_2^3)$.
+Murray’s law relates the radii at a branching: $R_0^3 = R_1^3 + R_2^3$. It follows if the flow in every vessel is proportional to the cube of its radius, that is, if the wall shear stress is the same everywhere (background module M5 §6). Under this assumption the radii determine the shares, $w = R_1^3/(R_1^3+R_2^3)$.
 
 Measured radii support the exponent on average, whereas the reason for it is less certain. Painter et al. derive the law from a constant wall shear stress, for flow with a steady and a pulsating part, and conclude that it holds approximately in all arteries but the largest [Painter et al. 2006, Shear force and Murray's Law]. For the pulsating part, their argument needs two factors to be nearly equal, which they show up to a Womersley number of about 2.5 [Painter et al. 2006, Shear force and Murray's Law]. The artery of this series has a Womersley number of 6 (see the background section of Lecture 2), so for this artery the argument covers only the steady flow considered here. For the pulsating part, the range of radii that the authors cover is in our view smaller than they state (see the notes on the sources at the end). The authors cite measurements in mammals with an exponent close to 3 [Painter et al. 2006, Discussion] and argue against another model, with 2 instead of 3 as the exponent in larger arteries [Painter et al. 2006, Murray's principle of energy minimization]. Why the exponent is close to 3 is not settled according to the authors [Painter et al. 2006, Discussion]. A single vessel can deviate from any such rule, above all if it is diseased: behind a narrowed branch, the flow follows the resistance and not the healthy radius.
 
@@ -292,7 +292,7 @@ Networks for arterial trees have used the rule as part of their structure. Zhang
 
 The balance at a branching is one equation for two unknown flows. The second piece of information lies outside the model, because the flow also depends on the resistance of all vessels downstream. Guo et al. simulated an idealised, two-dimensional branching with two daughters of the same width [Guo et al. 2025, III . A . Generation of Flow Fields], one of them obstructed further downstream. The flow divides unequally, which is not visible in the shape of the region examined [Guo et al. 2025, III . A . Generation of Flow Fields].
 
-A model of a branching artery therefore needs a condition at each outlet (background module M5, S3). It can be a measured share of the flow, with the last share following from the balance, or a resistance that links pressure and flow. A Windkessel model adds the elasticity of the vessels, and is the usual description of the arteries that were cut off [Kissas et al. 2019, Section 2.8 Windkessel model parameter identification as post processing].
+A model of a branching artery therefore needs a condition at each outlet (background module M5 §4). It can be a measured share of the flow, with the last share following from the balance, or a resistance that links pressure and flow. A Windkessel model adds the elasticity of the vessels, and is the usual description of the arteries that were cut off [Kissas et al. 2019, Section 2.8 Windkessel model parameter identification as post processing].
 
 The resistances can also be estimated from measurements inside the vessel. Garay et al., who tested their own method, left the parameters at all five outlets of a simulated aorta [Garay et al. 2023, Section 2.2 Physics-Informed Neural Networks (PINNs)] to the training, given simulated noisy velocities and a mean pressure. In steady flow, with the conservation of mass as a penalty, the resistances were at most about 3% too high. Only for pulsating flow did they build it in with a vector potential (§3). There, the Windkessel model of the authors has two resistances and an elasticity per outlet, and the larger of the two resistances at each outlet [Garay et al. 2023, Table 5] was 22 to 43% too high, averaged over five trainings. The search did not start from nothing: the authors drew the starting values between half and twice the true value [Garay et al. 2023, Section 2.2 Physics-Informed Neural Networks (PINNs)].
 

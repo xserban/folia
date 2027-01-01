@@ -1,6 +1,6 @@
 # The dose of a drug
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t11-drug-dose/ · Version 0.11 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t11-drug-dose/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Hartmann et al. 2020 (QSP model of warfarin and rivaroxaban), Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -42,7 +42,7 @@ with $F$ the bioavailability and $\mathrm{CL}$ the clearance. The dose divided b
 
 ### What is measured
 
-The effect of an anticoagulant is read from a clotting time, measured on a blood sample to which a starter is added. Two tests are routine. The INR, a normalised form of the prothrombin time, reports on the extrinsic arm of the network and on the part the two arms share, that is the factors VII, X, V, II, and fibrinogen [Hartmann et al. 2020 (QSP model of warfarin and rivaroxaban), Introduction]. The same paragraph calls it the first choice for monitoring how well warfarin is working [Hartmann et al. 2020 (QSP model of warfarin and rivaroxaban), Introduction]. The aPTT is started through the other entrance to the cascade and covers the intrinsic and common pathway, the factors VIII, IX, X, XI, XII, V, II, and fibrinogen [Hartmann et al. 2020 (QSP model of warfarin and rivaroxaban), Introduction]. No paper read here states for which drug the aPTT is the routine test. The one source that names heparin beside the two tests places it beside the vitamin K antagonists, and only for the variability of its dose response. The names of the factors and the two entrances are those of the cascade in Lecture 1. A test value above the normal range means slower clotting, that is more anticoagulation.
+The effect of an anticoagulant is read from a clotting time, measured on a blood sample to which a starter is added. Two tests are routine. The INR, a normalised form of the prothrombin time, reports on the extrinsic arm of the network and on the part the two arms share, that is the factors VII, X, V, II, and fibrinogen [Hartmann et al. 2020 (QSP model of warfarin and rivaroxaban), Introduction]. The same paragraph calls it the first choice for monitoring how well warfarin is working [Hartmann et al. 2020 (QSP model of warfarin and rivaroxaban), Introduction]. The aPTT is started through the other entrance to the cascade and covers the intrinsic and common pathway, the factors VIII, IX, X, XI, XII, V, II, and fibrinogen [Hartmann et al. 2020 (QSP model of warfarin and rivaroxaban), Introduction]. No paper read here states for which drug the aPTT is the routine test. The one source that names heparin beside the two tests places it beside the vitamin K antagonists, and only for the variability of its dose response. Lecture 1 introduces the cascade with the entrance through tissue factor. The background module on coagulation and thrombosis (M7) explains the names of the factors in its Background, and M7 §2 explains the second entrance and the action of heparin. A test value above the normal range means slower clotting, that is more anticoagulation.
 
 Both tests are indirect in a sense that matters later: they measure the time to a clot in a tube, under conditions chosen by the laboratory, and not the state of the blood in the patient’s vessels. The source of this lecture’s systems model reproduces the INR by simulating the time to a clot after 300 nM of tissue factor is added [Hartmann et al. 2020 (QSP model of warfarin and rivaroxaban), Model Predictions], which is the step with which the laboratory starts the test, although the source does not claim that the two operations are identical.
 
@@ -467,7 +467,7 @@ The table lists the main results of the lecture with the kind of evidence behind
 - Im et al. (2026): thrombolysis as a transport problem, with the material properties that govern it (Im et al. 2026 (thrombolysis review)).
 - Okafor and Gorog (2015): the dissolving side of the balance, and how it is measured (Endogenous Fibrinolysis).
 - Shankar and colleagues (2025): the donor-specific multiscale model, whose method Lecture 4 treats and whose drug results §6 uses (Shankar, Sinno and Diamond 2025).
-- The background module on coagulation and thrombosis (M7) explains the cascade and the fibrinolytic system in more depth than §1 needs.
+- In more depth than §1 needs, the background module on coagulation and thrombosis explains the cascade (M7 §2), and the fibrinolytic system and the points at which the drugs act (M7 §7).
 
 ## References
 

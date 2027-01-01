@@ -1,10 +1,10 @@
 # The heart joined to the circulation
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm7-multiscale-coupling/ · Version 0.15 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm7-multiscale-coupling/ · Version 0.16 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Shi et al. 2011, Multi-scale modelling], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
-*This lecture joins a model of the heart to a model of the circulation around it. It explains what the two exchange at their border, how short the time steps have to be, how much of the circulation a question needs, and how one sees that a calculation is finished. It then looks at published models of the whole heart, at a prediction in one patient, and at the nerves that regulate the pressure. Lecture 3 gives the lumped models and the smaller closed loop used here, and its §§2 and 4 are enough to follow this lecture. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
+*This lecture joins a model of the heart to a model of the circulation around it. It explains what the two exchange at their border, how short the time steps have to be, how much of the circulation a question needs, and how one sees that a calculation is finished. It then looks at published models of the whole heart, at a prediction in one patient, and at the nerves that regulate the pressure. Lecture 3 gives the lumped models and the smaller closed loop used here, and Lecture 3 §2 and §4 are enough to follow this lecture. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -497,7 +497,7 @@ This table lists the main published results on which the lecture rests, with the
 - Zingaro et al. (2023): a whole heart with blood flow, and an open account of its tuning and its faults (Zingaro et al. 2023b).
 - The patient with the new valve: fit, prediction, and later measurement in one paper (Inverse analysis of a 3D–0D closed-loop model).
 - Heldt et al. (2002): a lumped circulation with nerves, compared with groups of people who were tilted (Heldt et al. 2002).
-- Background modules: M2 S2 for steps in time and their stability, M5 S6 for the Windkessel in short form.
+- Background modules: M2 §4 and §5 for steps in time and their stability, M5 §13 for the Windkessel in short form.
 - Related lectures: Lecture 3 for lumped models and the smaller loop, Lecture 5 for the open ends of a model in three dimensions, Lectures 6 and 7 for activation and muscle, Lecture 9 for growth, Lecture 10 §6 for the cost of a beat, and Lecture 11 for the fit of a model to one patient.
 
 ## References

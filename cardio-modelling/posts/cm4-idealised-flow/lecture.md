@@ -1,10 +1,10 @@
 # Flow in a straight tube
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm4-idealised-flow/ · Version 0.16 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm4-idealised-flow/ · Version 0.18 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Blood flow lecture notes, Warsaw 2005, 2.1.1. Fully Developed Flow], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
-*This lecture treats a flow of blood that can be calculated exactly, steady and pulsating flow in a long, straight, rigid tube. It calculates the friction on the wall of a made-up carotid artery, first by hand and then for a whole beat, and shows why the pulsation raises this friction in one problem and lowers it in another. It then asks when an artery resembles the tube, and what a program has proved that reproduces the solution. Read Lecture 1 first, above all §2 on Reynolds and Womersley numbers. Medical words are explained where they appear. Nothing in the lecture is medical advice.*
+*This lecture treats a flow of blood that can be calculated exactly, steady and pulsating flow in a long, straight, rigid tube. It calculates the friction on the wall of a made-up carotid artery, first by hand and then for a whole beat, and shows why the pulsation raises this friction in one problem and lowers it in another. It then asks when an artery resembles the tube, and what a program has proved that reproduces the solution. Read Lecture 1 first, above all the part on Reynolds and Womersley numbers (see Lecture 1 §2). Medical words are explained where they appear. Nothing in the lecture is medical advice.*
 
 ## Introduction
 
@@ -57,7 +57,7 @@ Neither the viscosity nor the profile was needed. The relation therefore holds f
 
 ### The parabola
 
-For the flow, the viscosity is needed. The same balance holds for every inner cylinder of blood, so the shear stress grows evenly from zero on the axis to $\tau_w$ at the wall. With constant viscosity $\mu$, the shear rate grows evenly too, and the speed is a parabola. This is Poiseuille flow (box below, and M5 S4). On the axis the blood is twice as fast as on average. The flow $Q$ and the wall shear stress are
+For the flow, the viscosity is needed. The same balance holds for every inner cylinder of blood, so the shear stress grows evenly from zero on the axis to $\tau_w$ at the wall. With constant viscosity $\mu$, the shear rate grows evenly too, and the speed is a parabola. This is Poiseuille flow (box below, and M5 §6). On the axis the blood is twice as fast as on average. The flow $Q$ and the wall shear stress are
 
 $$
 Q = \frac{\pi R^4}{8\mu}\,\Gamma , \qquad \tau_w = \frac{8\,\mu\,U}{D} ,
@@ -100,7 +100,7 @@ because the speed is zero at the wall. Adding up the speed over all rings of are
 
 The flat channel, a common stand-in for the tube
 
-Some test problems, also those for learned models, are two-dimensional: blood flows between two parallel plates. This box compares such a channel with a tube of the same width and the same mean speed (our calculation, formulas in M5 S4).
+Some test problems, also those for learned models, are two-dimensional: blood flows between two parallel plates. This box compares such a channel with a tube of the same width and the same mean speed (our calculation, formulas in a box of M5 §6).
 
 |                                                 | Tube    | Flat channel |
 |:------------------------------------------------|:--------|:-------------|
@@ -153,7 +153,7 @@ This ring belongs to the swinging part alone. If the steady parabola is added, t
 
 The exact solution in symbols
 
-This box gives the formula behind the numbers. Its derivation stands in M5 S4, for readers who want to follow it. The pressure gradient swings as $\hat\Gamma\cos\omega t$, with $\omega = 2\pi$ times the heart rate. The balance of the developed flow is
+This box gives the formula behind the numbers. The background module M5 §7 shows how the equations of flow reduce to the balance below, and derives the solution step by step. The pressure gradient swings as $\hat\Gamma\cos\omega t$, with $\omega = 2\pi$ times the heart rate. The balance of the developed flow is
 
 $$
 \rho\,\frac{\partial u}{\partial t} = \hat\Gamma\cos\omega t + \frac{\mu}{r}\,\frac{\partial}{\partial r}\!\left(r\,\frac{\partial u}{\partial r}\right) .
@@ -482,7 +482,7 @@ This table lists the published results on which the lecture rests, with the kind
 - Painter et al. (2006): steady and pulsating flow in a tube, with the solution written out step by step (Painter et al. 2006).
 - Manbachi et al. (2011): how long, how wide, and how bent the carotid artery is, and what this does to the profile (Manbachi et al. 2011).
 - Blood flow lecture notes, Warsaw 2005: entrance flow, curved tubes, and ultrasound measurements of the shear rate in one volume (Blood flow lecture notes, Warsaw 2005).
-- Background modules: M5 S3 for the equations, M5 S4 for the derivation of the exact solutions and the entrance length, and M2 S6 for invented answers as tests.
+- Background modules: M5 §4 for the equations, M5 §6 and §7 for the derivation of the exact solutions, M5 §6 also for the entrance length, and M2 §11 for invented answers as tests.
 - Related lectures: Lecture 1 for Reynolds and Womersley numbers and for thinning blood, Lecture 3 for lumped models, Lecture 4 for models along the vessel, Lecture 5 for wall shear stress in three dimensions, and Lecture 12 for tests of programs.
 
 ## References

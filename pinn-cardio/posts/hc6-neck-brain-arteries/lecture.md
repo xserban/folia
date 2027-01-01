@@ -1,6 +1,6 @@
 # Arteries of the neck and brain
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc6-neck-brain-arteries/ · Version 0.11 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc6-neck-brain-arteries/ · Version 0.12 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Etminan et al. 2022 (ESO guideline), Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -525,8 +525,8 @@ Table of evidence
 - Arend et al. (2026): a review of networks on graphs and points for aneurysms, both for the flow and for the state (Arend et al. 2026).
 - Itani and Aoki (2025): a review of what is known about the biology of growth and rupture (Itani and Aoki 2025).
 - Fujimoto et al. (2026): the meta-analysis of ultrasound for vasospasm (Fujimoto et al. 2026).
-- cm5 in the series on cardiovascular modelling: §1 on the conditions at the ends of a vessel, §2 on the wall shear stress over a heartbeat.
-- Background module M8: S2 for sensitivity, specificity, and the area under the curve, S3 for tests on divided data.
+- cm5 in the series on cardiovascular modelling: section 1 on the conditions at the ends of a vessel, section 2 on the wall shear stress over a heartbeat.
+- Background module M8 §3, §4, and §5 for sensitivity and specificity, the area under the curve, and tests on divided data.
 
 ## References
 

@@ -1,6 +1,6 @@
 # Blood flow in three dimensions and moving walls
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm5-flow-and-fsi/ · Version 0.17 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm5-flow-and-fsi/ · Version 0.19 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Ramazanli et al. 2025, 3. Modeling Boundary Conditions in Fluid Domain], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -20,7 +20,7 @@ The equations of the flow are the same in every artery. What differs from vessel
 
 ## Background
 
-Four ideas are used in what follows. The equations of the flow stand in the background module on blood flow (M5 S3).
+Four ideas are used in what follows. The equations of the flow stand in the background module on blood flow (M5 §4).
 
 **Force on a surface.** Imagine a cut through the vessel. The blood on one side pushes on the blood on the other side. The force per area is called the traction. Most of it is pressure, at right angles to the cut. On the wall there is also a part along the surface, the wall shear stress, in pascals (Pa). It is tiny against the pressure: about 0.4 Pa in our carotid artery, where the pressure is about 13,000 Pa. Where this lecture speaks of the friction on the wall, it means this stress.
 
@@ -28,7 +28,7 @@ Four ideas are used in what follows. The equations of the flow stand in the back
 
 **Steady part and swing.** The flow over a beat is a mean plus sine waves (see Lecture 1). Here we often use the mean and one sine wave per beat. The size of the wave is given as a multiple of the mean flow. At 1.0, the flow falls just to zero once in every beat.
 
-**Errors that grow.** A program divides the space into many small cells, the *mesh*, and advances the flow in small steps of time. A finer mesh has more and smaller cells. Any small error is handed on to the next step. If each step multiplies it by a factor larger than one, it grows without limit and the calculation fails. This is called *unstable* (M2). A failure of this kind is a property of the method of calculation and not of the blood.
+**Errors that grow.** A program divides the space into many small cells, the *mesh*, and advances the flow in small steps of time. A finer mesh has more and smaller cells. Any small error is handed on to the next step. If each step multiplies it by a factor larger than one, it grows without limit and the calculation fails. This is called *unstable* (M2 §4 and §5). A failure of this kind is a property of the method of calculation and not of the blood.
 
 **To remember.** Pressure keeps the vessel open and drives the flow, and wall shear stress is a far smaller force along its surface. A model can get one of them right and the other wrong.
 
@@ -105,7 +105,7 @@ $$
 \text{OSI} = \frac12\left(1 - \frac{|\overline{\boldsymbol\tau}|}{\text{TAWSS}}\right), \qquad \text{RRT} = \frac{1}{(1 - 2\,\text{OSI})\,\text{TAWSS}} = \frac{1}{|\overline{\boldsymbol\tau}|}.
 $$
 
-The oscillatory shear index OSI is 0 if the direction stays the same, and 0.5 if everything cancels. The relative residence time RRT is meant to reflect how long blood stays near the wall [Xiang et al. 2011, Hemodynamic Parameters Calculation, ‘Relative Residence Time (RRT)’]. But if the first formula is put into the second, the average strength cancels. The RRT is one divided by the strength of the average, and it contains no time. Module M5 S4 derives these numbers.
+The oscillatory shear index OSI is 0 if the direction stays the same, and 0.5 if everything cancels. The relative residence time RRT is meant to reflect how long blood stays near the wall [Xiang et al. 2011, Hemodynamic Parameters Calculation, ‘Relative Residence Time (RRT)’]. But if the first formula is put into the second, the average strength cancels. The RRT is one divided by the strength of the average, and it contains no time. The background module M5 §8 lists the definitions of these numbers side by side.
 
 The table shows four movements at a place on a wall (our calculation). Each consists of a steady part along the vessel and one sine wave.
 
@@ -616,7 +616,7 @@ This table lists the published results on which the lecture rests, with the kind
 - Yao (2026): a tutorial on moving meshes and on coupling, with examples that can be calculated by hand (Yao 2026, tutorial report).
 - Dong (2015): the energy balance at an open end (Dong 2015).
 - Zakerzadeh et al. (2017): methods for the aortic valve and its replacements (Zakerzadeh et al. 2017).
-- Background modules: M5 S3 for the equations of the flow, M5 S4 for pulsating flow in a tube and the indices of the wall shear stress, and M2 for stability in time.
+- Background modules: M5 §4 for the equations of the flow, M5 §7 for pulsating flow in a tube, M5 §8 for the indices of the wall shear stress, and M2 §4 and §5 for stability in time.
 - Related lectures: Lecture 1 §5 for the ladder of models, Lecture 2 for the straight tube, Lecture 3 §5 for outlets, Lecture 4 for waves, Lecture 8 §2 for the exchange with a model of the circulation, Lecture 10 for mesh, time step, and splitting, and Lecture 12 for the tests that a model has to pass.
 - Series on physics-informed models: hc5 §2 for a narrowed aorta in patients, hc6 §2 for the test with 26 teams, and hc3 §5 for the valves of the heart.
 

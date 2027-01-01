@@ -1,6 +1,6 @@
 # Material laws for clots and vessel walls
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t4-constitutive-geometric/ · Version 0.30 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t4-constitutive-geometric/ · Version 0.31 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Sarrami-Foroushani et al. 2021 (FD-PASS), Methods], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -24,7 +24,7 @@ The cases of this lecture are therefore other materials. The laws discussed were
 
 **In short.** A soft material is described by how far it is stretched and by the force per area that it carries. For a material that behaves alike in all directions, the deformation is summarised by numbers that do not change when the sample is turned, the invariants, and three standard tests (pulling in one direction, pulling equally in two, and pulling in one while holding the other) produce different combinations of them. For an elastic material the stress follows from a stored energy, so that a law is a single function of the invariants. Fibrin networks and clots stiffen strongly as they are stretched, and clots also depend on time and on their history of loading.
 
-Machine learning describes a model by its inputs and outputs, and the same view helps here. A material law takes a deformation as input and returns a stress. This section defines both for a simple sample, introduces the stored energy that links them, and describes what is known about clots and walls in these terms. The background module on solid mechanics and constitutive models (M6) derives the relations that are only stated here.
+Machine learning describes a model by its inputs and outputs, and the same view helps here. A material law takes a deformation as input and returns a stress. This section defines both for a simple sample, introduces the stored energy that links them, and describes what is known about clots and walls in these terms. The background module on solid mechanics and constitutive models (M6 §1, §2, §5, and §6) derives the relations that are only stated here. It writes $G$ for the shear modulus, which is $\mu$ in this lecture.
 
 ### The strip and its stretch
 
@@ -62,7 +62,7 @@ The first factor comes from how the invariants change with the stretch, and the 
 
 Where the formula for the strip comes from
 
-The formula follows from the energy in three steps, which M6 sets out in full. An incompressible material cannot change its volume however hard it is pressed, so the stress contains a pressure $p$ that the energy does not determine. In three dimensions the stress is $P = \partial W/\partial F - p\,F^{-\top}$. For the strip, the sides are free, so the stress across the strip is zero, and this condition fixes $p$. Inserting $p$ into the stress along the strip and writing $\partial W/\partial F$ through the invariants gives the formula above. The same steps for the equibiaxial test and for pure shear give the formulas that §3 uses. The pressure is the reason why an incompressible law is written through $I_1$ and $I_2$ only: the third invariant is fixed, and its role is taken by $p$.
+The formula follows from the energy in three steps, which M6 §6 sets out in full. An incompressible material cannot change its volume however hard it is pressed, so the stress contains a pressure $p$ that the energy does not determine. In three dimensions the stress is $P = \partial W/\partial F - p\,F^{-\top}$. For the strip, the sides are free, so the stress across the strip is zero, and this condition fixes $p$. Inserting $p$ into the stress along the strip and writing $\partial W/\partial F$ through the invariants gives the formula above. The same steps for the equibiaxial test and for pure shear give the formulas that §3 uses. The pressure is the reason why an incompressible law is written through $I_1$ and $I_2$ only: the third invariant is fixed, and its role is taken by $p$.
 
 **To remember.** Remember that the stress of an incompressible law contains a pressure that only the boundary conditions fix. To predict a test with other boundaries, the pressure has to be found again from those boundaries.
 
@@ -229,7 +229,7 @@ A fixed library can contain only the terms that someone chose. Thakolkaran and c
 
 In a relaxation test the sample is stretched quickly and then held at a fixed stretch while the force is recorded. An elastic material keeps its force. A viscoelastic material loses part of it: inside the material, chains and fibres slide and rearrange, and the work done on them is turned into heat. The study of developing clots of pig blood found three nonlinear features: softening, strain stiffening, and nonlinear viscous dissipation [van Kempen et al. 2016, Nonlinear viscoelastic behavior], which it described with springs and dampers whose constants depend on the deformation.
 
-The simplest model that relaxes is the standard linear solid, here in the form of a spring $E_\infty$ in parallel with a Maxwell branch, a spring $E_1$ in series with a damper of viscosity $\eta$. M6 derives its equations. In one dimension, with the strain $\varepsilon$ held after a fast ramp, the damper lengthens by a viscous strain $\varepsilon_v$ at the rate $\dot\varepsilon_v = (E_1/\eta)(\varepsilon - \varepsilon_v)$, the spring of the branch unloads, and the stress falls from its peak to the value $E_\infty \varepsilon$ of the parallel spring alone. Directly after a fast stretch the damper has not yet moved, so that both springs carry load and the stress is $(E_\infty + E_1)\varepsilon$, and the branch relaxes over a time of about $\eta / E_1$. The energy that the damper turns into heat per unit time and volume is
+The simplest model that relaxes is the standard linear solid, here in the form of a spring $E_\infty$ in parallel with a Maxwell branch, a spring $E_1$ in series with a damper of viscosity $\eta$. M6 §9 derives its equations. In one dimension, with the strain $\varepsilon$ held after a fast ramp, the damper lengthens by a viscous strain $\varepsilon_v$ at the rate $\dot\varepsilon_v = (E_1/\eta)(\varepsilon - \varepsilon_v)$, the spring of the branch unloads, and the stress falls from its peak to the value $E_\infty \varepsilon$ of the parallel spring alone. Directly after a fast stretch the damper has not yet moved, so that both springs carry load and the stress is $(E_\infty + E_1)\varepsilon$, and the branch relaxes over a time of about $\eta / E_1$. The energy that the damper turns into heat per unit time and volume is
 
 $$
 \Phi_{\mathrm{diss}} = \eta\, \dot\varepsilon_v^{\,2} .
@@ -455,7 +455,7 @@ The table lists the main results with the kind of evidence behind each.
 - Bazzi et al. (2026): a law for veins from a network of this family, with a careful account of what the data do not determine (Bazzi et al. 2026).
 - Alheit et al. (2026): laws learned from displacement fields, with the distinction between recovering a law and generalising it (Alheit et al. 2026).
 - van Kempen et al. (2016): a closed-form law for developing clots and the experiments behind it (van Kempen et al. 2016).
-- The background module on solid mechanics and constitutive models (M6) derives stretch, stress, the hyperelastic and viscoelastic laws, and the learned solvers that this lecture only introduces.
+- The background module on solid mechanics and constitutive models (M6 §1, §2, §5 to §9, and §11) treats stretch, stress, the hyperelastic and viscoelastic laws, and learned solvers and laws, which this lecture only introduces.
 
 ## References
 

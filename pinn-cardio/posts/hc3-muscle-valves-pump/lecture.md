@@ -1,6 +1,6 @@
 # Heart muscle, valves, and the pumping heart
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc3-muscle-valves-pump/ · Version 0.13 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc3-muscle-valves-pump/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zakeri and Nabeebaccus 2026, Diagnosis], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -415,7 +415,7 @@ Table of evidence
 - Lazarus et al. (2022): how to find out which constants of the muscle law an image determines (Lazarus et al. 2022).
 - Desai et al. (2026): a clinical review of severe narrowing of the aortic valve without symptoms, with the trials on early treatment (Desai et al. 2026).
 - Gaspardone et al. (2026): a clinical review of the leaking mitral valve, with the measures of its severity (Gaspardone et al. 2026).
-- cm6 and cm7 in the series on computational cardiovascular modelling: the laws of heart muscle, and a ventricle in a closed circulation. Background module M6, S3 and S4: energies, incompressibility, and fibres.
+- cm6 and cm7 in the series on computational cardiovascular modelling: the laws of heart muscle, and a ventricle in a closed circulation. Background module M6 §5, §6, and §8 for energies, constant volume, and fibres.
 - pn6 §7: the cost of the valve operator and a checklist for reported speed. Lecture 2: the electrical activation of the heart.
 
 ## References

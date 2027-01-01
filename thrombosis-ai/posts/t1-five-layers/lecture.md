@@ -1,6 +1,6 @@
 # Five layers and three shear regimes
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t1-five-layers/ · Version 0.30 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t1-five-layers/ · Version 0.31 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Shankar et al. 2022, Author summary], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -60,7 +60,7 @@ At the wall, $\tau$ is called the wall shear stress. Blood does not have a const
 
 The two quantities answer different questions. The shear rate describes the motion: how fast blood passes at a given distance from the wall, and how quickly neighbouring parts of the blood move apart. The shear stress describes the force: how strongly the flow pulls at a cell or a molecule that is attached to the wall. With a constant viscosity they are proportional, and papers often use one as a measure of the other. Outside the body they can be separated, for example by an experiment in a thinner or thicker liquid, and a threshold measured there as a rate need not hold as a rate in blood. §3 contains such a case.
 
-Viscosity also determines whether a flow is smooth. The Reynolds number compares the inertia of the moving fluid with its viscous forces. If it is far below 1, the flow follows a smooth wall closely. If it is in the hundreds, the flow can separate from the wall behind an obstacle and form eddies. The background module on flow and transport of blood (M5) derives these relations.
+Viscosity also determines whether a flow is smooth. The Reynolds number compares the inertia of the moving fluid with its viscous forces. If it is far below 1, the flow follows a smooth wall closely. If it is in the hundreds, the flow can separate from the wall behind an obstacle and form eddies. The background module on flow and transport of blood (M5 §5) explains the Reynolds number and its limits.
 
 **To remember.** Establish for every threshold in a paper whether it is a shear rate or a shear stress, and in which liquid it was measured. The two can be converted only if the viscosity is known.
 

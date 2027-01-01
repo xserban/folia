@@ -1,6 +1,6 @@
 # Pressure waves along the arteries
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm3-arterial-wave-models/ · Version 0.15 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm3-arterial-wave-models/ · Version 0.17 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Epstein et al. 2015, ¶4], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -37,7 +37,7 @@ Doctors measure the speed of this wave to judge how stiff the arteries are. Mode
 
 **Pressure across the wall.** The wall carries the difference between the pressure inside and the pressure of the tissue outside. It is called the *transmural pressure*. For most arteries the pressure outside is small, and the two are nearly the same. For veins the difference matters (§6).
 
-**Slope.** Several statements of this lecture concern a slope: how many mmHg more are needed for a little more area. A curve can be high and flat, or low and steep. The background module M2 explains equations that change in time and space, and M5 S6 gives a short form of the subject of this lecture.
+**Slope.** Several statements of this lecture concern a slope: how many mmHg more are needed for a little more area. A curve can be high and flat, or low and steep. The background module M2 §1 to §5 explains how equations in space and time are solved in steps of space and time, and M5 §13 gives a short form of the subject of this lecture.
 
 **To remember.** Keep three speeds apart: that of the wave, that of the blood, and that at which the wall moves outwards. Only the first is the pulse wave speed.
 
@@ -636,7 +636,7 @@ This table lists the main published results on which the lecture rests, with the
 - Park et al. (2022): how the wave speed is measured in practice, and what is known about its use (Park et al. 2022).
 - Broyd et al. (2017): wave intensity and its use in the coronary arteries (Broyd et al. 2017).
 - Shi et al. (2011): lumped and one-dimensional models side by side, including vessels that collapse (Shi et al. 2011).
-- Background modules: M5 S6 for this subject in short form, and M2 for equations in time and space.
+- Background modules: M5 §13 for this subject in short form, and M2 §1 to §5 for solving equations in steps of space and time.
 - Related lectures: Lecture 1 §5 for the ladder of models, Lecture 2 for the flow across a vessel, Lecture 3 for lumped models and outlets, Lecture 5 for narrowings and moving walls, Lecture 10 §5 for the time step and false damping, and Lecture 11 for the estimation of the stiffness.
 
 ## References

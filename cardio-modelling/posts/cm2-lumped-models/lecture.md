@@ -1,6 +1,6 @@
 # Lumped models of the circulation
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm2-lumped-models/ · Version 0.15 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm2-lumped-models/ · Version 0.16 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Heldt et al. 2002, Parameter Assignments], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -39,7 +39,7 @@ The resistance equals the 1.0 mmHg·s/mL [Heldt et al. 2002, Parameter Assignmen
 
 **Soft and stiff.** The *compliance* of a part says how much more volume it holds when its pressure rises by 1 mmHg. Its inverse is the elastance, the rise of pressure for 1 mL more. A soft balloon has a large compliance and a small elastance. For arteries one usually gives the compliance, and for the heart the elastance.
 
-**A store that empties itself.** Imagine a bucket with a hole near the bottom. The higher the water stands, the faster it runs out, and the faster the level falls. If outflow and level are proportional, the level falls by the same share in equal times. After one *time constant* 37% is left, after two 14%. The arteries behave in this way while the aortic valve is closed. The background module M2 S2 treats such equations and their solution by computer.
+**A store that empties itself.** Imagine a bucket with a hole near the bottom. The higher the water stands, the faster it runs out, and the faster the level falls. If outflow and level are proportional, the level falls by the same share in equal times. After one *time constant* 37% is left, after two 14%. The arteries behave in this way while the aortic valve is closed. Such equations and their solution by computer are treated in the background module M2 §4 and §5.
 
 **To remember.** A time constant is a property of the store and its outlet together. It says nothing about the starting height.
 
@@ -49,7 +49,7 @@ The resistance equals the 1.0 mmHg·s/mL [Heldt et al. 2002, Parameter Assignmen
 
 ### Resisting
 
-Friction uses up pressure along a vessel. The *resistance* $R$ is the fall in pressure per unit of flow. For steady flow in a long, straight tube of radius $r$ and length $\ell$ (M5 S4, and Lecture 2 §1) it is
+Friction uses up pressure along a vessel. The *resistance* $R$ is the fall in pressure per unit of flow. For steady flow in a long, straight tube of radius $r$ and length $\ell$ (M5 §6, and Lecture 2 §1) it is
 
 $$
 R = \frac{8\,\mu\,\ell}{\pi r^4},
@@ -143,7 +143,7 @@ In these 0.53 s the store gives back 44.5 mL. So more than 60% of the 70 mL reac
 
 The result shows at once what changes the lowest pressure. For the same flow from the heart, a shorter pause, a larger resistance, or a larger store keeps it high. Stiff arteries let it fall further, and they also raise the peak, because less of the stroke finds room.
 
-Other parts of this course use other values. The background module M5 S6 and the lecture on uncertainty in the series on physics-informed learning take 1.6 mL/mmHg and one resistance of 1.00 mmHg·s/mL without a share at the entrance, which gives a time constant of 1.60 s. The lecture on uncertainty adds a mean flow of 80 mL/s. They describe another made-up circulation. The model quoted in the introduction aims at 1.9 s, found by experiment [Heldt et al. 2002, Parameter Assignments] in an earlier study. In whom it was found, the passage does not say.
+The background module M5 §13 uses the values of this lecture. The lecture on uncertainty in the series on physics-informed learning uses others: 1.6 mL/mmHg and one resistance of 1.00 mmHg·s/mL without a share at the entrance, which gives a time constant of 1.60 s, and a mean flow of 80 mL/s. It describes another made-up circulation. The model quoted in the introduction aims at 1.9 s, found by experiment [Heldt et al. 2002, Parameter Assignments] in an earlier study. In whom it was found, the passage does not say.
 
 ### A third number at the entrance
 
@@ -518,7 +518,7 @@ This table lists the published results on which the lecture rests, with the kind
 - Walley (2016): the pressure–volume loop explained for clinicians (Walley 2016).
 - Vignon-Clementel et al. (2006): why the outlet decides, with the example of §5 (Vignon-Clementel et al. 2006).
 - Montino Pelagi et al. (2024): flow and pressure in the coronary arteries and in the heart muscle (Montino Pelagi et al. 2024).
-- Background modules: M5 S4 for the resistance of a tube, M5 S6 for the Windkessel in short form, and M2 S2 for equations in time.
+- Background modules: M5 §6 for the resistance of a tube, M5 §13 for the Windkessel in short form, and M2 §4 and §5 for equations in time.
 - Related lectures: Lecture 1 §5 for the ladder of models, Lecture 4 for waves, Lecture 5 for outlets and narrowings, Lecture 8 for the whole circulation, and Lecture 11 for the estimation of parameters.
 
 ## References

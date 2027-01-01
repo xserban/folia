@@ -1,10 +1,10 @@
 # Hybrid solvers
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm4-hybrid-open-problems/ · Version 0.30 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm4-hybrid-open-problems/ · Version 0.31 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Kochkov et al. 2021, II.2 Learned solvers, ‘II.2.1 Learned interpolation (LI)’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
-*This lecture explains how a trained network and a classical solver can share a calculation, what an error of the network then costs, and which simpler methods such a hybrid has to beat. The lecture closes the series on foundation models. It can be read without the three before it, except for the last two sections and the final exercise, which refer to them. Readers from machine learning find the iterative solution of linear systems in M2, section S3, of the background modules, and the pulsating flow in a tube in M5, section S4.*
+*This lecture explains how a trained network and a classical solver can share a calculation, what an error of the network then costs, and which simpler methods such a hybrid has to beat. The lecture closes the series on foundation models. It can be read without the three before it, except for the last two sections and the final exercise, which refer to them. Readers from machine learning find the iterative solution of linear systems in the background module M2 §6 and §7, and the pulsating flow in a tube in M5 §7.*
 
 ## Introduction
 
@@ -113,7 +113,7 @@ $$
 
 Here $\rho$ is the density. The left side is the inertia of the blood. Many models of whole vessel networks contain this equation, for example the one in §4.
 
-In a pulsating flow the profile is no parabola. At the wall itself the fluid is at rest. Close to it, where the friction dominates, the velocity follows a change of the pressure gradient with little delay, whereas the fluid in the centre lags behind because of its inertia. The velocity therefore rises more steeply from the wall, and the friction is larger than the formula says. How strongly this matters depends on the Womersley number, $\mathrm{Wo} = R\sqrt{\omega\rho/\mu}$, where $\omega$ is 2π times the number of beats per second. In a rigid straight tube the pulsating flow has an exact solution, Womersley flow (see M5 S4 of the background modules), so that the simplified model can be tested.
+In a pulsating flow the profile is no parabola. At the wall itself the fluid is at rest. Close to it, where the friction dominates, the velocity follows a change of the pressure gradient with little delay, whereas the fluid in the centre lags behind because of its inertia. The velocity therefore rises more steeply from the wall, and the friction is larger than the formula says. How strongly this matters depends on the Womersley number, $\mathrm{Wo} = R\sqrt{\omega\rho/\mu}$, where $\omega$ is 2π times the number of beats per second. In a rigid straight tube the pulsating flow has an exact solution, Womersley flow (see the background module M5 §7), so that the simplified model can be tested.
 
 In the artery, Wo is 6.0 at 72 beats per minute. The steady part of the flow needs a pressure gradient of 209 Pa/m and has a mean velocity of 11.9 cm/s. In addition, the gradient swings up and down as a sine curve, by 1,000 Pa/m in each direction, a round value chosen by us. This largest deviation from the mean, the amplitude, is called the swing here, for the gradient and for the velocity. For a sine curve, the simplified equation gives the swing of the velocity as the swing of the gradient divided by $\sqrt{(\omega\rho)^2 + (8\mu/R^2)^2}$. The first term under the root stands for the inertia, and the second for the friction. The velocity then swings by 9.9 cm/s according to the exact solution, and by 12.2 cm/s in the simplified model, which is 23% too much. The two curves also differ slightly in their timing. Their largest difference during the beat is 24% of the exact swing.
 
@@ -342,7 +342,7 @@ Simpler physics is not safe either. Vadhavkar et al. adapted several models to m
 
 Solvers written by language models
 
-A large language model can write the program of a classical solver. Nothing in this solver is learned from flow data, and the result can be checked like any other program, by smaller cells and by problems with a known solution (see M2 S6 of the background modules).
+A large language model can write the program of a classical solver. Nothing in this solver is learned from flow data, and the result can be checked like any other program, by smaller cells and by problems with a known solution (see the background module M2 §11).
 
 Li et al. tested this on five equations (Li et al. 2025b). The model writes a program, corrects it with the help of the error messages, and then improves it with a score as feedback. The best programs were more accurate than the authors’ reference solver on four of the five problems [Li et al. 2025b, Section 5.1 How Well Do LLMs Generate PDE Solvers?]. The condition is the way of selection. The score is the error against a reference solution. The five best programs of the first stage [Li et al. 2025b, Section 5.3 Can LLMs Improve Solvers via Self-Refinement?] were improved further, and for each language model the best of twelve improved programs is reported [Li et al. 2025b, Section 5.3 Can LLMs Improve Solvers via Self-Refinement?]. The same kind of error thus guided the improvement, selected the program, and measured the result. For a new vessel no reference solution exists, and this selection would not be possible. The fifth problem was solved well only after a human hint. In a test with one language model, the hint reduced the error from 0.144 to 0.0017 [Li et al. 2025b, Appendix D Case Study on Reaction-Diffusion Equation], each time for the best of 32 programs [Li et al. 2025b, Table 10].
 
@@ -565,7 +565,7 @@ Table of evidence
 - Gueyffier (2026): a problem in which the learned part can be compared with an exact solution, and both roles of §1 occur (Gueyffier 2026).
 - Zhao et al. (2026): a learned operator inside a classical iteration for networks of arteries, with tests on unusual cases (Zhao et al. 2026).
 - Wei et al., *Solver-as-Teacher* (2026): a solver in the fine-tuning of pretrained models (Wei et al. 2026).
-- Background modules: M2 S3 for iterative solvers, M5 S4 for the pulsating flow in a tube, and M5 S6 for 0D models.
+- Background modules: M2 §6 and §7 for iterative solvers, M5 §7 for the pulsating flow in a tube, and M5 §13 for 0D models.
 
 ## References
 

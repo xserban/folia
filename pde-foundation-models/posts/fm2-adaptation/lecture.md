@@ -1,6 +1,6 @@
 # Adaptation of a trained model to a new case
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm2-adaptation/ · Version 0.25 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm2-adaptation/ · Version 0.26 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Painter et al. 2006, The rigid tube model], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -50,7 +50,7 @@ $$
 \tau_w = \frac{4\mu Q}{\pi R^3}.
 $$
 
-It follows from two results of Painter et al.: the flow is $\pi G R^4/(8\mu)$ [Painter et al. 2006, The rigid tube model] and the force on the wall is $GR/2$ for each unit of area [Painter et al. 2006, The rigid tube model], where $G$ is the drop of pressure for each unit of length. Eliminating $G$ gives the formula. The derivation is in M5 S4 of the background modules.
+It follows from two results of Painter et al.: the flow is $\pi G R^4/(8\mu)$ [Painter et al. 2006, The rigid tube model] and the force on the wall is $GR/2$ for each unit of area [Painter et al. 2006, The rigid tube model], where $G$ is the drop of pressure for each unit of length. Eliminating $G$ gives the formula. The derivation is in the background module M5 §6.
 
 An artery of the first group with a radius of 4 mm and a flow of 6 mL/s has a wall shear stress of 0.42 Pa. At the same flow, a radius of 3 mm gives 0.99 Pa and a radius of 5 mm gives 0.21 Pa.
 
@@ -637,7 +637,7 @@ Table of evidence
 - Hu et al., *LoRA* (2021): short, and the source of the low-rank correction (Hu et al. 2021a).
 - Bhargav et al. (2026): what pretraining, frozen weights, and added parts each contribute, with the control on random frozen weights (Bhargav et al. 2026).
 - Rautela et al. (2026): simulation and experiment, together or one after the other (Rautela et al. 2026a).
-- Background modules: M5 S4 for the flow in a tube and the wall shear stress, M8 for measures of error and the comparison of models.
+- Background modules: M5 §6 and §7 for the flow in a tube and the wall shear stress, M8 §1 and §10 for measures of error and the comparison of models.
 
 ## References
 

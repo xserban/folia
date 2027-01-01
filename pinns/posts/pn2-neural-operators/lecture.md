@@ -1,6 +1,6 @@
 # Neural operators
 
-Source: https://xserban.github.io/folia/pinns/posts/pn2-neural-operators/ · Version 0.24 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn2-neural-operators/ · Version 0.25 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Kovachki et al. 2021, Section 1.1 Our Approach, ‘Discretization-Invariant Models’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -24,7 +24,7 @@ The artery shows causes that can be calculated. A recent preprint shows errors o
 
 **In short.** A periodic waveform is a sum of harmonics, waves with whole numbers of cycles in one beat. In a straight, rigid artery each harmonic of the pressure gradient produces the same harmonic of the flow, made smaller and delayed. The faster the harmonic, the smaller the part of it that reaches the flow.
 
-The examples of this lecture rest on one property of pulsating flow, which makes the exact map from pressure to flow simple enough to write down. The full theory is given in M5 S4 of the background modules, and Fourier series and sampling in M3 S1.
+The examples of this lecture rest on one property of pulsating flow, which makes the exact map from pressure to flow simple enough to write down. The full theory is given in the background module M5 §7, and Fourier series and sampling in M3 §2 and §3.
 
 A periodic waveform can be written as a Fourier series: a mean value and a sum of *harmonics*. Harmonic 1 completes one cycle in each beat, harmonic 2 two cycles, and so on. Each harmonic has an amplitude and a phase, that is, a size and a position in the beat. Slow changes of the waveform are contained in the low harmonics, and rapid ones, such as the closing of the heart valve, in the high ones.
 
@@ -239,7 +239,7 @@ Two different faults produce a similar mean error. Either the network lacks the 
 
 A change between grids can also have other causes, such as the transfer of the input to the new grid or the treatment of the edges. Aliasing is the probable cause only if these are excluded. The statements concern a network with fixed weights. A network trained and tested on the same coarse grid may partly compensate for aliasing during training. Its test error is then small, and the fault appears only on another grid.
 
-Designs that reduce the problem evaluate the nonlinear function on a finer grid. The convolutional neural operator of Raonić et al. raises the resolution, applies the function, and lowers the resolution again [Raonić et al. 2023, Section 2 Convolutional Neural Operators, ‘Activation Layer’]. This reduces aliasing at the price of more computation. The mathematical conditions under which a network and its grid agree are discussed in M3 S3 of the background modules.
+Designs that reduce the problem evaluate the nonlinear function on a finer grid. The convolutional neural operator of Raonić et al. raises the resolution, applies the function, and lowers the resolution again [Raonić et al. 2023, Section 2 Convolutional Neural Operators, ‘Activation Layer’]. This reduces aliasing at the price of more computation. The mathematical conditions under which a network and its grid agree are discussed in the background module M3 §9.
 
 **To remember.** Evaluate a trained operator on at least two grids. If the output changes, the grid contributes to the error, whatever the test error on the training grid is.
 
@@ -318,7 +318,7 @@ A second kind of gap is less visible. If none of the training waveforms contains
 
 ### A test on arterial networks
 
-Among the studies of blood flow read for this lecture, few report such a test. Zhao et al. do so for networks of arteries (Zhao et al. 2026). They divide the arterial tree into bifurcations, train one operator for a single bifurcation, and apply it to all of them repeatedly, until the waveforms at the joints agree [Zhao et al. 2026, Section 4.2 Multi-Level Schwarz Waveform Relaxation by BU with Parameter Lumping]. The operator is the transformer mentioned in §2. The training cases come from a one-dimensional solver with elastic walls (see M5 S6), which computed 1,783 virtual subjects for a tree of 55 arteries [Zhao et al. 2026, Section 6.1 Experimental Setup, ‘Datasets’]. All comparisons are with this solver and not with measurements.
+Among the studies of blood flow read for this lecture, few report such a test. Zhao et al. do so for networks of arteries (Zhao et al. 2026). They divide the arterial tree into bifurcations, train one operator for a single bifurcation, and apply it to all of them repeatedly, until the waveforms at the joints agree [Zhao et al. 2026, Section 4.2 Multi-Level Schwarz Waveform Relaxation by BU with Parameter Lumping]. The operator is the transformer mentioned in §2. The training cases come from a one-dimensional solver with elastic walls (see M5 §13), which computed 1,783 virtual subjects for a tree of 55 arteries [Zhao et al. 2026, Section 6.1 Experimental Setup, ‘Datasets’]. All comparisons are with this solver and not with measurements.
 
 | Test                                                         |                    Pressure error | Velocity error |
 |:-------------------------------------------------------------|----------------------------------:|---------------:|

@@ -1,6 +1,6 @@
 # Comparison of learned and classical solvers
 
-Source: https://xserban.github.io/folia/pinns/posts/pn6-benchmarks-baselines/ · Version 0.28 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn6-benchmarks-baselines/ · Version 0.29 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Takamoto et al. 2022, Appendix B Detailed metrics description], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -60,7 +60,7 @@ Two further choices affect every comparison in this lecture.
 
 The first is the quantity. An average over the whole field can be small although the few values near the wall, on which the wall shear stress depends, are wrong. Lecture 4 §3 contains an extreme example, a velocity field with the correct flow and no wall shear stress at all. If a decision depends on the highest wall shear stress in the narrowing, the error of this one number has to be reported beside the average.
 
-The second is the reference. In most studies the reference is the solver that produced the training data. An error of 1% then means that this solver was reproduced within 1%. Its own error, caused by the mesh or by an assumed wall, is not included. For the mesh it can be estimated by a refinement study. The calculation is repeated on several meshes, and the change of the result indicates the remaining error (see M2 S6 of the background modules).
+The second is the reference. In most studies the reference is the solver that produced the training data. An error of 1% then means that this solver was reproduced within 1%. Its own error, caused by the mesh or by an assumed wall, is not included. For the mesh it can be estimated by a refinement study. The calculation is repeated on several meshes, and the change of the result indicates the remaining error (see the background module M2 §11).
 
 **To remember.** Choose the quantity on which the decision depends, and compare all methods by its error. State whether the reference is a measurement, an exact solution, or another computation.
 
@@ -158,7 +158,7 @@ The search for good settings is also a cost. It appears again in §5, where it i
 
 **In short.** For pressure and flow in vessels, simplified models without a network exist that run in a minute or a few minutes on one processor. In one study of 72 vessel models, their pressures differed from those of a three-dimensional simulation by about 2% on average, and by more at the peak of the heartbeat. If only pressure and flow are needed, such a model is the rival that a network has to beat. For local quantities such as the wall shear stress it is no substitute.
 
-The solver of §2 calculated the flow in three dimensions. Physics allows a simplification that involves no training. A *one-dimensional* (1D) model describes a vessel by its cross-sectional area, its mean velocity, and its pressure along the centre line. A *zero-dimensional* (0D) model goes further and treats each piece of vessel like a component of an electric circuit, with a resistance, an inertia, and a capacity to store blood (see M5 S6 of the background modules).
+The solver of §2 calculated the flow in three dimensions. Physics allows a simplification that involves no training. A *one-dimensional* (1D) model describes a vessel by its cross-sectional area, its mean velocity, and its pressure along the centre line. A *zero-dimensional* (0D) model goes further and treats each piece of vessel like a component of an electric circuit, with a resistance, an inertia, and a capacity to store blood (see the background module M5 §13).
 
 ### Accuracy and time
 
@@ -600,7 +600,7 @@ Table of evidence
 - Jekic et al. (2025): PINNs against a solver with an optimiser, with failures reported on both sides (Jekic et al. 2025).
 - Westermann et al. (2026): an example of a comparison in which three kinds of cost are measured separately (Westermann et al. 2026).
 - Grossmann et al., *Can Physics-Informed Neural Networks beat the Finite Element Method?* (2023): the forward problem in several dimensions (Grossmann et al. 2023).
-- Background modules: M2 S1 and S6 for the order of a solver and refinement studies, M5 S6 for 0D and 1D models, and M8 for measures of error and baselines.
+- Background modules: M2 §1 and §11 for the order of a solver and refinement studies, M5 §13 for 0D and 1D models, and M8 §1 and §10 for measures of error and baselines.
 
 ## References
 
