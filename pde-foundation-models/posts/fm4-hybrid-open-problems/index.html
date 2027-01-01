@@ -561,7 +561,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.32"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.33"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -582,6 +582,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 #notes-col .sidenote{display:block!important;float:none!important;width:auto!important;margin:0 0 .8rem!important;cursor:pointer}
 #notes-col .sidenote::before{content:attr(data-n) " "!important}
 #notes-col:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label.margin-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .nc-flash{outline:2px solid var(--accent);outline-offset:3px}
 .notes-col .nc-wide{display:block;max-width:var(--col)!important;overflow-x:auto}
 }
@@ -2611,10 +2612,29 @@ does the solver remove, and which remain?</p>
 <summary>
 Answer
 </summary>
-<p>It removes the error of the guess, up to the tolerance, if it
-converges, if it checks the correct equation, and if the problem has a
-single solution. The errors of the grid, of a wrong inflow, and of a
-wrong shape remain, because the solver has them as well.</p>
+<p>It removes the error of the guess if it converges, if it checks the
+correct equation, if the problem has a single solution, and if the
+tolerance is strict enough. The last condition is easily missed, because
+the solver checks how well the equations are satisfied and not how far
+the solution is off. Take the two equations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x = 1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.000001</mn><mspace width="0.167em"></mspace><mi>y</mi><mo>=</mo><mn>0.000001</mn></mrow><annotation encoding="application/x-tex">0.000001\,y = 0.000001</annotation></semantics></math>,
+whose solution is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>y</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x = y = 1</annotation></semantics></math>.
+The guess
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x = 1</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y = 0</annotation></semantics></math>
+leaves an error of only 0.000001 in the equations and passes a tolerance
+of 0.00001, although
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+is completely wrong (see
+<a class="lec" href="../../../background/posts/m2-numerics/index.html" title="Background modules, M2">“Numerical methods”</a>
+<a class="lec" href="../../../background/posts/m2-numerics/index.html#systems-of-linear-equations" title="Numerical methods, section 6">§6</a>).
+Compare the wanted quantity from this start with that from an ordinary
+one, and repeat both with a stricter tolerance. Agreement is a good sign
+and no proof. The errors of the grid, of a wrong inflow, and of a wrong
+shape remain, because the solver has them as well.</p>
 </details>
 </div>
 <p><strong>Explain</strong></p>
@@ -2850,19 +2870,39 @@ patients, and in 37 or more of 40 in 10% of such studies</span> If this
 is too uncertain, more patients are needed, and this too has to be
 decided before the test. In addition, the network has to agree in more
 patients than the 0D model, by a margin that is also fixed beforehand,
-because a lead of one or two patients can be chance.</li>
+because a lead of one or two patients can be chance. The totals alone do
+not show how uncertain this lead is. Count the patients in whom only the
+network agrees with the wire and those in whom only the 0D model does. A
+result of 37 against 35 can come from 2 and 0 such patients, or from 5
+and 3.<span class="calc">A lead of two patients, if each patient in whom
+only one method agrees fell to either method with equal chance | 2 and
+0: at least this good for the network in ¼ = 25% of such studies | 5 and
+3: in 93 ÷ 256 = 36% | 5 and 0: in 1 ÷ 32 = 3%</span> Neither shows that
+the network is better.</li>
 <li><strong>Independent measurement.</strong> The pressure drop from the
 wire, at the same places and in the same state of flow for which the
 prediction is made. It is used neither as an input nor to adjust the
 outlets, and the person who evaluates it does not know the
 predictions.</li>
-<li><strong>Giving up.</strong> If the 0D model agrees in as many
-patients, the network is given up. The 0D model is used instead only if
-it reaches the threshold itself. If the converged solver fails too, a
-network that copies it better is not the remedy. Possible causes are the
-inputs, the assumptions, the grid, and the error of the wire. They are
-examined first, because further simulations of the same kind would share
-the first three.</li>
+<li><strong>Three results.</strong> The network passes if it reaches the
+threshold and if its lead over the 0D model, judged by the two counts
+above, meets the rule fixed beforehand. If it reaches the threshold
+without such a lead, it agrees with the wire, but the study has shown no
+gain over the 0D model. If it misses the threshold, it has not passed.
+With 33 to 36 patients it remains open whether the network is good
+enough, and a new and larger study would be needed to decide this. With
+32 or fewer, a true share of 90% is unlikely.<span class="calc">A clear
+failure | If the true share is 90%, 32 or fewer of 40 agree in 4% of
+such studies</span></li>
+<li><strong>Giving up.</strong> The network is given up if 32
+predictions or fewer agree, or if the 0D model agrees in at least as
+many patients, also when the question of the threshold has remained
+open. The 0D model is used instead only if it reaches the threshold
+itself. If the converged solver fails too, a network that copies it
+better is not the remedy. Possible causes are the inputs, the
+assumptions, the grid, and the error of the wire. They are examined
+first, because further simulations of the same kind would share the
+first three.</li>
 <li><strong>What remains open.</strong> The study tests the physical
 goal of <a class="lec self" href="#what-the-series-has-shown">§7</a>.
 The technical goal needs its own comparison, the time of the network and
@@ -3758,10 +3798,11 @@ for 0D models.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.32 · 2027-01-01 · 102 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.33 · 2027-01-01 · 102 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
-   and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,
+   and by the staging site, so both show the same. Where the notes stay in the text (narrow screens, beside a second lecture), the
+   numbers can be reached and opened with the keyboard. Pairs with css/notescol.css. Also: arrows to the previous and next section,
    beside the lecture arrows of the bar (.bar-nav), if the page has them. */
 (() => {
   const root = document.documentElement, body = document.querySelector('.content'), bar = document.querySelector('header.bar');
@@ -3784,6 +3825,16 @@ for 0D models.</li>
 
   if (!document.querySelector('.sidenote')) return;
   const col = document.createElement('aside'); col.id = 'notes-col'; col.tabIndex = 0; col.setAttribute('aria-label', 'References'); document.body.append(col);
+  const box = l => document.getElementById(l.htmlFor), marks = [...body.querySelectorAll('label.margin-toggle')].filter(box);
+  const state = l => l.setAttribute('aria-expanded', box(l).checked);
+  const keys = inText => marks.forEach(l => {      // a number is a button as long as its note is folded into the text
+    if (!inText) { ['tabindex', 'role', 'aria-label', 'aria-expanded'].forEach(a => l.removeAttribute(a)); return; }
+    l.tabIndex = 0; l.setAttribute('role', 'button'); l.setAttribute('aria-label', l.dataset.n ? 'Source note ' + l.dataset.n : 'Note'); state(l);
+  });
+  marks.forEach(l => {
+    box(l).addEventListener('change', () => { if (l.hasAttribute('role')) state(l); });
+    l.addEventListener('keydown', e => { if (e.target === l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); l.click(); } });
+  });
   let map = [], frame = 0, busy = false, timer = 0, sig = '', on = false, TOP = 0;
   const flash = el => { el.classList.add('nc-flash'); setTimeout(() => el.classList.remove('nc-flash'), 1200); };
   const target = () => {      // the note beside the reading line, a third down the window
@@ -3796,6 +3847,7 @@ for 0D models.</li>
   const follow = () => {
     cancelAnimationFrame(frame); if (!on || !map.length) return;
     const go = () => {
+      if (!on || !map.length) return;      // the column can go while it still scrolls
       const t = target(), gap = t - col.scrollTop;
       if (Math.abs(gap) < 2 || calm.matches) { col.scrollTop = t; return; }
       col.scrollTop += gap > 0 ? Math.max(1, gap * .3) : Math.min(-1, gap * .3); frame = requestAnimationFrame(go);
@@ -3811,7 +3863,7 @@ for 0D models.</li>
       if (e.matches('.marginnote')) { l = e.parentElement; num.set(l, ''); }   // a remark without a number stands beside its paragraph
       return {e, l}; })
       .filter(x => x.l && num.has(x.l) && shown(x.e) && getComputedStyle(x.e).float === 'right');
-    on = list.length > 0;
+    on = list.length > 0; keys(!on);
     if (!on) { sig = ''; map = []; } else {
       const box = list[0].e.getBoundingClientRect(); TOP = top();
       col.style.top = TOP + 'px'; col.style.left = box.left + 'px'; col.style.width = box.width + 14 + 'px';

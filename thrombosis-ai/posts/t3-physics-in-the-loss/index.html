@@ -584,6 +584,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 #notes-col .sidenote{display:block!important;float:none!important;width:auto!important;margin:0 0 .8rem!important;cursor:pointer}
 #notes-col .sidenote::before{content:attr(data-n) " "!important}
 #notes-col:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label.margin-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .nc-flash{outline:2px solid var(--accent);outline-offset:3px}
 .notes-col .nc-wide{display:block;max-width:var(--col)!important;overflow-x:auto}
 }
@@ -5295,7 +5296,8 @@ for the factors of the cascade and their rates.</li>
 <footer class="pubfoot">Version 0.30 · 2027-01-01 · 262 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
-   and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,
+   and by the staging site, so both show the same. Where the notes stay in the text (narrow screens, beside a second lecture), the
+   numbers can be reached and opened with the keyboard. Pairs with css/notescol.css. Also: arrows to the previous and next section,
    beside the lecture arrows of the bar (.bar-nav), if the page has them. */
 (() => {
   const root = document.documentElement, body = document.querySelector('.content'), bar = document.querySelector('header.bar');
@@ -5318,6 +5320,16 @@ for the factors of the cascade and their rates.</li>
 
   if (!document.querySelector('.sidenote')) return;
   const col = document.createElement('aside'); col.id = 'notes-col'; col.tabIndex = 0; col.setAttribute('aria-label', 'References'); document.body.append(col);
+  const box = l => document.getElementById(l.htmlFor), marks = [...body.querySelectorAll('label.margin-toggle')].filter(box);
+  const state = l => l.setAttribute('aria-expanded', box(l).checked);
+  const keys = inText => marks.forEach(l => {      // a number is a button as long as its note is folded into the text
+    if (!inText) { ['tabindex', 'role', 'aria-label', 'aria-expanded'].forEach(a => l.removeAttribute(a)); return; }
+    l.tabIndex = 0; l.setAttribute('role', 'button'); l.setAttribute('aria-label', l.dataset.n ? 'Source note ' + l.dataset.n : 'Note'); state(l);
+  });
+  marks.forEach(l => {
+    box(l).addEventListener('change', () => { if (l.hasAttribute('role')) state(l); });
+    l.addEventListener('keydown', e => { if (e.target === l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); l.click(); } });
+  });
   let map = [], frame = 0, busy = false, timer = 0, sig = '', on = false, TOP = 0;
   const flash = el => { el.classList.add('nc-flash'); setTimeout(() => el.classList.remove('nc-flash'), 1200); };
   const target = () => {      // the note beside the reading line, a third down the window
@@ -5330,6 +5342,7 @@ for the factors of the cascade and their rates.</li>
   const follow = () => {
     cancelAnimationFrame(frame); if (!on || !map.length) return;
     const go = () => {
+      if (!on || !map.length) return;      // the column can go while it still scrolls
       const t = target(), gap = t - col.scrollTop;
       if (Math.abs(gap) < 2 || calm.matches) { col.scrollTop = t; return; }
       col.scrollTop += gap > 0 ? Math.max(1, gap * .3) : Math.min(-1, gap * .3); frame = requestAnimationFrame(go);
@@ -5345,7 +5358,7 @@ for the factors of the cascade and their rates.</li>
       if (e.matches('.marginnote')) { l = e.parentElement; num.set(l, ''); }   // a remark without a number stands beside its paragraph
       return {e, l}; })
       .filter(x => x.l && num.has(x.l) && shown(x.e) && getComputedStyle(x.e).float === 'right');
-    on = list.length > 0;
+    on = list.length > 0; keys(!on);
     if (!on) { sig = ''; map = []; } else {
       const box = list[0].e.getBoundingClientRect(); TOP = top();
       col.style.top = TOP + 'px'; col.style.left = box.left + 'px'; col.style.width = box.width + 14 + 'px';

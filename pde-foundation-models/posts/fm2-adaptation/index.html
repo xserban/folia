@@ -561,7 +561,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.27"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.28"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -582,6 +582,7 @@ background:var(--ink,#1d1d1b);color:var(--bg,#fdfcf8);font:400 14px/1.35 var(--s
 #notes-col .sidenote{display:block!important;float:none!important;width:auto!important;margin:0 0 .8rem!important;cursor:pointer}
 #notes-col .sidenote::before{content:attr(data-n) " "!important}
 #notes-col:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label.margin-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .nc-flash{outline:2px solid var(--accent);outline-offset:3px}
 .notes-col .nc-wide{display:block;max-width:var(--col)!important;overflow-x:auto}
 }
@@ -2342,8 +2343,11 @@ the findings carry
 over</span><sup class="sn-ref"><a href="#note-47" title="Mian et al. 2026, Appendix A Limitations">21b</a></sup>.</p>
 <div class="take">
 <p>Keep a fixed set of test cases for every earlier setting and repeat
-it after each training. Report absolute errors, because ratios can
-mislead when the old error was very small.</p>
+it after each training. If these cases are also used to choose settings
+of the training, such as the moment to stop, they are no longer an
+independent test, and the final test needs others. Report absolute
+errors, because ratios can mislead when the old error was very
+small.</p>
 </div>
 <p>If it is always known to which setting a case belongs, the simplest
 protection of the old skill is a copy. The old network stays as it is,
@@ -2781,19 +2785,19 @@ discussed.</li>
 <section id="check-yourself" class="core">
 <h2>10. Check yourself</h2>
 <div class="l1">
-<p><strong>One question.</strong> A model uses only the radius of the
-vessel. In a new hospital, patients with the same radius have another
-flow, and the model is wrong there. Does retraining on the new patients
-solve the problem?</p>
+<p><strong>One question.</strong> A model predicts the wall shear stress
+from the radius of the vessel alone. In a new hospital, patients with
+the same radius have another flow, and the model is wrong there. One
+model is to serve both hospitals. Is it enough to retrain it on the new
+patients?</p>
 <details>
 <summary>
 Answer
 </summary>
-<p>Not for both hospitals with one model. The same radius now has two
-correct answers, and retraining only moves the error from one group to
-the other. One model for both needs the flow as an input, and training
-cases in which vessels of similar radius have clearly different
-flows.</p>
+<p>No. The same radius now belongs to two values of the stress, one for
+each flow, and retraining only moves the error from one group to the
+other. One model for both needs the flow as an input, and training cases
+in which vessels of similar radius have clearly different flows.</p>
 </details>
 </div>
 <p><strong>Explain</strong></p>
@@ -3868,10 +3872,11 @@ for measures of error and the comparison of models.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.27 · 2027-01-01 · 123 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.28 · 2027-01-01 · 123 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
-   and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,
+   and by the staging site, so both show the same. Where the notes stay in the text (narrow screens, beside a second lecture), the
+   numbers can be reached and opened with the keyboard. Pairs with css/notescol.css. Also: arrows to the previous and next section,
    beside the lecture arrows of the bar (.bar-nav), if the page has them. */
 (() => {
   const root = document.documentElement, body = document.querySelector('.content'), bar = document.querySelector('header.bar');
@@ -3894,6 +3899,16 @@ for measures of error and the comparison of models.</li>
 
   if (!document.querySelector('.sidenote')) return;
   const col = document.createElement('aside'); col.id = 'notes-col'; col.tabIndex = 0; col.setAttribute('aria-label', 'References'); document.body.append(col);
+  const box = l => document.getElementById(l.htmlFor), marks = [...body.querySelectorAll('label.margin-toggle')].filter(box);
+  const state = l => l.setAttribute('aria-expanded', box(l).checked);
+  const keys = inText => marks.forEach(l => {      // a number is a button as long as its note is folded into the text
+    if (!inText) { ['tabindex', 'role', 'aria-label', 'aria-expanded'].forEach(a => l.removeAttribute(a)); return; }
+    l.tabIndex = 0; l.setAttribute('role', 'button'); l.setAttribute('aria-label', l.dataset.n ? 'Source note ' + l.dataset.n : 'Note'); state(l);
+  });
+  marks.forEach(l => {
+    box(l).addEventListener('change', () => { if (l.hasAttribute('role')) state(l); });
+    l.addEventListener('keydown', e => { if (e.target === l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); l.click(); } });
+  });
   let map = [], frame = 0, busy = false, timer = 0, sig = '', on = false, TOP = 0;
   const flash = el => { el.classList.add('nc-flash'); setTimeout(() => el.classList.remove('nc-flash'), 1200); };
   const target = () => {      // the note beside the reading line, a third down the window
@@ -3906,6 +3921,7 @@ for measures of error and the comparison of models.</li>
   const follow = () => {
     cancelAnimationFrame(frame); if (!on || !map.length) return;
     const go = () => {
+      if (!on || !map.length) return;      // the column can go while it still scrolls
       const t = target(), gap = t - col.scrollTop;
       if (Math.abs(gap) < 2 || calm.matches) { col.scrollTop = t; return; }
       col.scrollTop += gap > 0 ? Math.max(1, gap * .3) : Math.min(-1, gap * .3); frame = requestAnimationFrame(go);
@@ -3921,7 +3937,7 @@ for measures of error and the comparison of models.</li>
       if (e.matches('.marginnote')) { l = e.parentElement; num.set(l, ''); }   // a remark without a number stands beside its paragraph
       return {e, l}; })
       .filter(x => x.l && num.has(x.l) && shown(x.e) && getComputedStyle(x.e).float === 'right');
-    on = list.length > 0;
+    on = list.length > 0; keys(!on);
     if (!on) { sig = ''; map = []; } else {
       const box = list[0].e.getBoundingClientRect(); TOP = top();
       col.style.top = TOP + 'px'; col.style.left = box.left + 'px'; col.style.width = box.width + 14 + 'px';

@@ -1,6 +1,6 @@
 # Adaptation of a trained model to a new case
 
-Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm2-adaptation/ · Version 0.27 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pde-foundation-models/posts/fm2-adaptation/ · Version 0.28 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Painter et al. 2006, The rigid tube model], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -421,7 +421,7 @@ In §2 the retrained model was perfect in the second group and 31% wrong in the 
 
 Mian et al. measured it for Walrus, a foundation model with 1.3 billion weights (see Lecture 1 §7), pretrained on simulations of many kinds of physics. They fine-tuned it on the simulated flow around a cylinder and then tested it on the old tasks. The error for a wave problem was 35 times as large as before, whereas for a magnetised fluid it had hardly changed. The first number needs a comment. The large ratios arose because the errors had been close to zero before [Mian et al. 2026, Section 3 Catastrophic Forgetting & Replay, ‘Catastrophic forgetting is rapid and dataset…]. In absolute terms another task lost most, sound waves in a maze [Mian et al. 2026, Section 3 Catastrophic Forgetting & Replay, ‘Catastrophic forgetting is rapid and dataset…]. The same study adapted the network to *measured* velocities of the same flow and examined how old cases protect it. The authors describe one network, one kind of flow, and one run for each setting, and they cannot say how far the findings carry over [Mian et al. 2026, Appendix A Limitations].
 
-**To remember.** Keep a fixed set of test cases for every earlier setting and repeat it after each training. Report absolute errors, because ratios can mislead when the old error was very small.
+**To remember.** Keep a fixed set of test cases for every earlier setting and repeat it after each training. If these cases are also used to choose settings of the training, such as the moment to stop, they are no longer an independent test, and the final test needs others. Report absolute errors, because ratios can mislead when the old error was very small.
 
 If it is always known to which setting a case belongs, the simplest protection of the old skill is a copy. The old network stays as it is, and the fine-tuned copy serves the new setting. Three steps come before it: test the old network unchanged on cases of the new setting, look for a missing input (§2), and train a network from scratch on the new cases for comparison (§5). The price of a copy is storage, and one more model that has to be maintained. An added part for each setting (§5) does the same with less storage.
 
@@ -547,11 +547,11 @@ A map of the wall shear stress is, moreover, not yet a statement about risk. Bot
 
 ## 10. Check yourself
 
-**One question.** A model uses only the radius of the vessel. In a new hospital, patients with the same radius have another flow, and the model is wrong there. Does retraining on the new patients solve the problem?
+**One question.** A model predicts the wall shear stress from the radius of the vessel alone. In a new hospital, patients with the same radius have another flow, and the model is wrong there. One model is to serve both hospitals. Is it enough to retrain it on the new patients?
 
 Answer
 
-Not for both hospitals with one model. The same radius now has two correct answers, and retraining only moves the error from one group to the other. One model for both needs the flow as an input, and training cases in which vessels of similar radius have clearly different flows.
+No. The same radius now belongs to two values of the stress, one for each flow, and retraining only moves the error from one group to the other. One model for both needs the flow as an input, and training cases in which vessels of similar radius have clearly different flows.
 
 **Explain**
 
