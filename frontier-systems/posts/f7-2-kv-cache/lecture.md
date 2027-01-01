@@ -1,6 +1,6 @@
 # The key-value cache
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-2-kv-cache/ · Version 0.21 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-2-kv-cache/ · Version 0.22 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liu et al. 2026l, Section 4.1 LLM Call Basics], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -431,7 +431,7 @@ Memory is paid for by capacity. Disks wear out, so they are paid for by capacity
 - \$76,000 for 1.8 TB in host memory, which keeps a cache for 31 minutes [vLLM and AMD 2026, KV cache on NVMe, What it costs: DRAM per TB held, NVMe per TB written]
 - \$59,000 for disks that keep a cache for a day [vLLM and AMD 2026, KV cache on NVMe, What it costs: DRAM per TB held, NVMe per TB written]
 
-Below about 24 minutes, host memory was the cheaper store [vLLM and AMD 2026, KV cache on NVMe, What it costs: DRAM per TB held, NVMe per TB written]. This is a calculation for one load. It omits power, space, and the servers that hold the disks [vLLM and AMD 2026, KV cache on NVMe, What it costs: DRAM per TB held, NVMe per TB written], and a store that keeps a day was not tested.
+Below about 24 minutes, host memory was the cheaper store [vLLM and AMD 2026, KV cache on NVMe, What it costs: DRAM per TB held, NVMe per TB written]. This is a calculation for one load. It omits power, space, and the servers that hold the disks [vLLM and AMD 2026, KV cache on NVMe, What it costs: DRAM per TB held, NVMe per TB written], and a store that keeps a day was not tested. Host memory can hold weights as well as caches, and Lecture 7.3 §7 uses the same price for the weights of a large model.
 
 **To remember.** Choose disks by the data that they have to accept, and not only by capacity. A small number of disks under a high rate of writing is worn out within months.
 

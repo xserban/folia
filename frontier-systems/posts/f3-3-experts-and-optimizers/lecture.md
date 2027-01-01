@@ -1,6 +1,6 @@
 # Mixture of experts
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f3-3-experts-and-optimizers/ · Version 0.27 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f3-3-experts-and-optimizers/ · Version 0.28 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Kimi Team 2025 (Kimi K2), Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -48,7 +48,7 @@ An expert layer replaces the feed-forward network of a layer by $E$ networks of 
 
 In DeepSeek-V3, all feed-forward networks except those of the first three layers are expert layers of 1 shared and 256 routed experts with intermediate dimension 2048, 8 routed experts active per token [DeepSeek-AI et al. 2024b, Section 4.2 Hyper-Parameters, ‘Model Hyper-Parameters’]. Each token therefore passes through 9 of the 257 experts of a layer.
 
-**To remember.** The stored parameters grow with the number of experts, and the operations for a token only with the number selected. Experts can therefore be added at an almost constant cost for each token, but not at a constant cost in memory.
+**To remember.** The stored parameters grow with the number of experts, and the operations for a token only with the number selected. Experts can therefore be added at an almost constant cost for each token, but not at a constant cost in memory. When a server answers only a few requests at a time, experts can also be kept in the memory of the host instead of the GPU (see Lecture 7.3 §7).
 
 ### How the router learns
 

@@ -562,7 +562,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.25"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.26"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1195,7 +1195,10 @@ domain</span><label id="note-11" for="sn-19" class="margin-toggle sidenote-numbe
 together with tensor parallelism, if it is used. In a server with eight
 GPUs, this is possible only for models whose experts fit into eight
 memories. In a rack with 72 connected GPUs, the 64 members of the
-running example fit.</p>
+running example fit. For answering only a few requests at a time, one
+server can also keep experts in the memory of the host (see
+<a class="lec" href="../f7-3-disaggregated-serving/index.html" title="Frontier-scale ML and LLM systems engineering, Lecture 7.3">Lecture 7.3</a>
+<a class="lec" href="../f7-3-disaggregated-serving/index.html#experts-outside-the-gpu-memory" title="Disaggregated serving, section 7">§7</a>).</p>
 <p>The effect has been measured for a layer of the same width with 4,096
 tokens and 256 experts. In a group of 64 GPUs on eight H100 servers,
 dispatch and combine took 9.0 ms with NVIDIA’s own library, and in a
@@ -4116,7 +4119,7 @@ follow<sup class="sn-ref"><a href="#note-25" title="Marin 2026, Upgrading the En
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.25 · 2027-01-01 · 186 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.26 · 2027-01-01 · 186 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Where the notes stay in the text (narrow screens, beside a second lecture), the

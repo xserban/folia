@@ -1,6 +1,6 @@
 # Accelerators and networks
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-2-machine-model/ · Version 0.30 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-2-machine-model/ · Version 0.31 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zhao et al. 2025a, Table 5], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -406,7 +406,7 @@ Other systems have domains of other sizes. Amazon connects up to 144 Trainium3 c
 
 ### Host and storage
 
-The host memory is larger than that of a GPU, so it can hold what does not fit there. The limit is the bandwidth of the path between the two, a connection called PCIe. The interface of the H100 allows 64 GB/s in each direction [NVIDIA 2022, Hopper architecture post, PCIe Gen 5], a fiftieth of the bandwidth of its main memory. A server can provide less. In the one of Figure 3, the data first cross a slower link between the CPU and a switch, with 15.75 GB/s [Hugging Face, Smol Training Playbook, Outside a GPU: How GPUs Talk to the World, ‘CPU-to-GPU Communication’]. This link, and not the interface of the GPU, is the bottleneck.
+The host memory is larger than that of a GPU, so it can hold what does not fit there. The limit is the bandwidth of the path between the two, a connection called PCIe. The interface of the H100 allows 64 GB/s in each direction [NVIDIA 2022, Hopper architecture post, PCIe Gen 5], a fiftieth of the bandwidth of its main memory. A server can provide less. In the one of Figure 3, the data first cross a slower link between the CPU and a switch, with 15.75 GB/s [Hugging Face, Smol Training Playbook, Outside a GPU: How GPUs Talk to the World, ‘CPU-to-GPU Communication’]. This link, and not the interface of the GPU, is the bottleneck. Lecture 7.3 §7 calculates what such a path means for a model whose weights lie partly in the host memory.
 
 Storage is slower again. In the same server, eight fast disks together reached a throughput of about 29 GB/s [Hugging Face, Smol Training Playbook, We can see 4 such EFA devices per each PCIe switch, ‘GPU-to-Storage Communication’] to or from the host memory. The source does not state whether data were read or written. Divided evenly over eight GPUs, this is 3.6 GB/s for each (Hugging Face, Smol Training Playbook).
 

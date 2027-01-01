@@ -1,6 +1,6 @@
 # Blood pressure from wearables, and digital twins
 
-Source: https://xserban.github.io/folia/pinn-cardio/posts/hc9-wearables-twins/ · Version 0.11 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinn-cardio/posts/hc9-wearables-twins/ · Version 0.12 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Hove et al. 2026, Introduction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -170,9 +170,9 @@ $$
 C\,\frac{dP}{dt} + \frac{P}{R} = Q(t)
 $$
 
-It is explained in cm2 §2 of the series on cardiovascular modelling. In the network of Osman and colleagues, from the same laboratory in Texas, this equation is part of the training (Osman et al. 2026 (PMC copy)). The signal is again bioimpedance. Its change with time serves as a stand-in for the flow [Osman et al. 2026 (PMC copy), Study design].
+It is explained in cm2 §2 of the series on cardiovascular modelling. In the network of Osman and colleagues, from the same laboratory in Texas, this equation is part of the training (Osman et al. 2026). The signal is again bioimpedance. Its change with time serves as a stand-in for the flow [Osman et al. 2026, ¶16].
 
-The study has 6 presumably healthy people with a ring and 23 patients with high blood pressure with a wristband [Osman et al. 2026 (PMC copy), Introduction]. Each has an own network [Osman et al. 2026 (PMC copy), Cuffless blood pressure validation], trained on the 5 or 10% of the heartbeats with the lowest and the highest pressure and tested on those between. When a network was used for another person of the ring group, the errors rose significantly [Osman et al. 2026 (PMC copy), Interpretation of physiological parameters]. A test on new people is therefore not part of the result.
+The study has 6 presumably healthy people with a ring and 23 patients with high blood pressure with a wristband [Osman et al. 2026, ¶9]. Each has an own network [Osman et al. 2026, ¶21], trained on the 5 or 10% of the heartbeats with the lowest and the highest pressure and tested on those between. When a network was used for another person of the ring group, the errors rose significantly [Osman et al. 2026, ¶56]. A test on new people is therefore not part of the result.
 
 | Average reduction of the error through the artery model | Ring, 6 people | Wristband, 23 patients |
 |:--------------------------------------------------------|:---------------|:-----------------------|
@@ -181,17 +181,17 @@ The study has 6 presumably healthy people with a ring and 23 patients with high 
 
 Our averages over both training sizes from table 1 of the paper, for the variant that the authors name as the best. [Calculation: Reduction of the error by the artery model, averages over two training sizes: Systolic and diastolic: ring 25%, wristband 12%; Whole curve: ring 8%, wristband 0.5%]
 
-In absolute terms, the systolic error of the wristband fell from 8.4 to 7.0 mmHg [Osman et al. 2026 (PMC copy), Cuffless blood pressure validation] with 10% of the heartbeats.
+In absolute terms, the systolic error of the wristband fell from 8.4 to 7.0 mmHg [Osman et al. 2026, ¶30] with 10% of the heartbeats.
 
 Other variants of the artery model
 
-With a resistance and compliance calculated anew for each heartbeat, some networks were worse than the one without the model. A variant with a third element lowered the wristband error of the whole curve more clearly, from 7.2 to 6.7 mmHg [Osman et al. 2026 (PMC copy), Cuffless blood pressure validation] with 10% of the heartbeats. The best variant was chosen by these same results, so that its gain may be smaller in new recordings.
+With a resistance and compliance calculated anew for each heartbeat, some networks were worse than the one without the model. A variant with a third element lowered the wristband error of the whole curve more clearly, from 7.2 to 6.7 mmHg [Osman et al. 2026, ¶30] with 10% of the heartbeats. The best variant was chosen by these same results, so that its gain may be smaller in new recordings.
 
 **To remember.** The artery model lowers the error at the highest and the lowest point of the pulse by up to about 2 mmHg. It was tested on people whom the network already knew.
 
 ### The borrowed flow
 
-The signal of the wristband has no unit of flow. To obtain millilitres, it was scaled with the volume that the heart ejects in each beat, the stroke volume. This volume came from the software of the finger cuff [Osman et al. 2026 (PMC copy), Discussions], which itself calculates it from the shape of the pressure curve. Nobody measured a flow.
+The signal of the wristband has no unit of flow. To obtain millilitres, it was scaled with the volume that the heart ejects in each beat, the stroke volume. This volume came from the software of the finger cuff [Osman et al. 2026, ¶70], which itself calculates it from the shape of the pressure curve. Nobody measured a flow.
 
 What happens if the borrowed volume is wrong? Take the pressure of our patient by day, 140 over 85 mmHg, with 70 beats per minute.
 
@@ -207,13 +207,13 @@ The same pressure with two flows. The two values of 1.27 agree by chance. [Calcu
 
 If the flow is multiplied by a number, the equation keeps the same solution $P$ as soon as the compliance is multiplied and the resistance divided by this number. The pressure cannot reveal such an error. The resistance is too low by 9% and the compliance too high by 10%, and both look like properties of the patient. Only an error in the shape of the flow would change the pressure curve. That a pressure alone fixes only the product of the two is the subject of pn5 §2.
 
-This also explains a result that sounds like a proof. The resistance and compliance of the networks deviated by 3.7 and 8.6% from the reference [Osman et al. 2026 (PMC copy), Interpretation of physiological parameters]. The reference was calculated from the pressure of the finger cuff and the same scaled flow [Osman et al. 2026 (PMC copy), Interpretation of physiological parameters]. An error of the flow stands on both sides and cancels. For the resistance, the 3.7% mainly say how well the network met the mean pressure.
+This also explains a result that sounds like a proof. The resistance and compliance of the networks deviated by 3.7 and 8.6% from the reference [Osman et al. 2026, ¶58]. The reference was calculated from the pressure of the finger cuff and the same scaled flow [Osman et al. 2026, ¶58]. An error of the flow stands on both sides and cancels. For the resistance, the 3.7% mainly say how well the network met the mean pressure.
 
-In 50 simulated people [Osman et al. 2026 (PMC copy), Synthetic dataset generation] with a known flow, the errors were small as well. But their pressure had been calculated with the same equation [Osman et al. 2026 (PMC copy), Synthetic dataset generation] that the network contains. This shows that the training finds the parameters if the model is true, and not that they are right in real arteries. With strong noise in the flow, that of the resistance grew to about 20% [Osman et al. 2026 (PMC copy), Validation of arterial parameters using the AorticFlowWave dataset].
+In 50 simulated people [Osman et al. 2026, ¶112] with a known flow, the errors were small as well. But their pressure had been calculated with the same equation [Osman et al. 2026, ¶112] that the network contains. This shows that the training finds the parameters if the model is true, and not that they are right in real arteries. With strong noise in the flow, that of the resistance grew to about 20% [Osman et al. 2026, ¶43].
 
-The authors name the borrowed volume as a limitation [Osman et al. 2026 (PMC copy), Discussions]. They add that part of the agreement may come from shared assumptions [Osman et al. 2026 (PMC copy), Discussions], and propose an independent measurement of the volume. Ultrasound or MRI would supply one.
+The authors name the borrowed volume as a limitation [Osman et al. 2026, ¶70]. They add that part of the agreement may come from shared assumptions [Osman et al. 2026, ¶70], and propose an independent measurement of the volume. Ultrasound or MRI would supply one.
 
-When the equation was solved directly, with the parameters found by the network, the pressure was wrong by 21 to 24 mmHg [Osman et al. 2026 (PMC copy), Cuffless blood pressure validation]. With this flow and these parameters, the equation thus does not reproduce the pressure of these people. In the network it acts as a guide for the training, beside the signal and the given heartbeats.
+When the equation was solved directly, with the parameters found by the network, the pressure was wrong by 21 to 24 mmHg [Osman et al. 2026, ¶33]. With this flow and these parameters, the equation thus does not reproduce the pressure of these people. In the network it acts as a guide for the training, beside the signal and the given heartbeats.
 
 **To remember.** For every parameter of a patient, ask which quantity fixed its size. If that quantity was borrowed from another device, the parameter is at least as uncertain as the loan, even if the pressure fits perfectly.
 
@@ -334,7 +334,7 @@ The American statement describes the promise, an incredible potential [Cohen et 
 
 **The promise.** The word digital twin promises more than a model of a patient. A review of 2026 distinguishes three steps. A model stands alone. A shadow receives data from the patient. In a twin, the results also flow back into the decisions [Lwele and Chikweto 2026, Section 1.2 Digital twins in cardiovascular healthcare]. For our patient, a twin would take in the pressures from his watch, adjust the resistance and compliance of his arteries, and tell his doctor by how many mmHg a certain drug will lower his pressure at night.
 
-**What was shown.** The network with the artery model of §3 carries the word “digital twins” in its title. The step towards a twin was tested in one participant [Osman et al. 2026 (PMC copy), WPINN update analysis]. A network trained at rest followed the pressure poorly when it was raised. It was then trained again with heartbeats from the raised phase, and followed better. These heartbeats came with the pressure of the finger cuff, which nobody wears at home. No future change was predicted. Two larger models are described in other lectures. A copy of the whole pumping heart was compared with simulations of the same heart (see Lecture 3 §4), and a circulation of six compartments was fitted to simulated pressures (pn5 §1).
+**What was shown.** The network with the artery model of §3 carries the word “digital twins” in its title. The step towards a twin was tested in one participant [Osman et al. 2026, ¶62]. A network trained at rest followed the pressure poorly when it was raised. It was then trained again with heartbeats from the raised phase, and followed better. These heartbeats came with the pressure of the finger cuff, which nobody wears at home. No future change was predicted. Two larger models are described in other lectures. A copy of the whole pumping heart was compared with simulations of the same heart (see Lecture 3 §4), and a circulation of six compartments was fitted to simulated pressures (pn5 §1).
 
 **A fit and a prediction.** Two free values, a resistance and a compliance, can reproduce almost any two numbers, the mean pressure and the pulse height of a patient. If the flow is not known, different pairs do so equally well (§3). The good fit therefore says little about the next month. The review states it in the same sense: an adjustment to measurements of the same patient does not constitute independent validation [Lwele and Chikweto 2026, Section 8 Verification, Validation, and Uncertainty Quantification], and studies that compare predictions with what happened later are comparatively rare [Lwele and Chikweto 2026, Section 8 Verification, Validation, and Uncertainty Quantification]. They exist in a neighbouring field. In ablation, targets from simulated hearts of single patients have been used in studies, one of them randomised and so far reported only in a press release (see Lecture 2 §7). For blood pressure, we hold no such study.
 
@@ -448,7 +448,7 @@ Table of evidence
 - Stergiou et al. (2022): the European statement that explains the difference between measuring and following (Stergiou et al. 2022 (ESH statement)).
 - Hongyo et al. (2026): an open account of a passed test and of the patients who were classified wrongly (Hongyo et al. 2026).
 - Sel et al. (2023): the network with a rule between heartbeats (Sel et al. 2023).
-- Osman et al. (2026): the network with the artery model, with a frank passage on the borrowed volume (Osman et al. 2026 (PMC copy)).
+- Osman et al. (2026): the network with the artery model, with a frank passage on the borrowed volume (Osman et al. 2026).
 - Related lectures: Lecture 5 §1 for the level of a pressure, Lecture 10 for the way from a paper to clinical use, cm2 for models of the arteries, and pn5 §7 for intervals that count patients.
 
 ## References
@@ -461,7 +461,6 @@ Table of evidence
 - Lwele and Chikweto 2026. Cardiovascular Digital Twins from Physics Based to Data Driven Approaches. https://arxiv.org/abs/2608.02135
 - Mukkamala et al. 2025. Cuffless Blood Pressure Measurement: Where Do We Actually Stand?. https://pmc.ncbi.nlm.nih.gov/articles/PMC12331212/
 - Osman et al. 2026. Cardiovascular digital twins using a Windkessel physics informed neural network. https://www.nature.com/articles/s41746-026-02610-9_reference.pdf
-- Osman et al. 2026 (PMC copy). Cardiovascular digital twins using a Windkessel physics informed neural network. https://pubmed.ncbi.nlm.nih.gov/41965786/
 - Qiu et al. 2026. Clinical Validation of Photoplethysmography‐Based Finger Cuffless Blood Pressure Monitoring Following European Society of Hypertension Recommendations. https://pmc.ncbi.nlm.nih.gov/articles/PMC13889062/
 - Sel et al. 2023. Physics-informed neural networks for modeling physiological time series for cuffless blood pressure estimation. https://www.nature.com/articles/s41746-023-00853-4.pdf
 - Stergiou et al. 2022 (ESH statement). Cuffless blood pressure measuring devices: review and statement by the European Society of Hypertension Working Group on Blood Pressure Monitoring and Cardiovascular Variability. https://ora.ox.ac.uk/objects/uuid:f4fbfdca-7536-443f-9b0c-495369041ebf/files/sj098zc05h

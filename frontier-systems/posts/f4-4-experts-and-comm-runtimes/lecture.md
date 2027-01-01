@@ -1,6 +1,6 @@
 # Expert parallelism and communication
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-4-experts-and-comm-runtimes/ · Version 0.25 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-4-experts-and-comm-runtimes/ · Version 0.26 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Yan et al. 2026a, 4.2. Breaking the Communication Wall], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -182,7 +182,7 @@ A trained router does not choose at random, so the average of a real model can d
 
 ### Experts inside one fast domain
 
-If all members of the group are connected by fast links, no copy has to cross the network. For this reason NVIDIA recommends to choose the group so that it fits into the fast domain [Yan et al. 2026a, 9.1. A Systematic Optimization Workflow, ‘Guideline 2: Keep EP and TP Communication Withi…], together with tensor parallelism, if it is used. In a server with eight GPUs, this is possible only for models whose experts fit into eight memories. In a rack with 72 connected GPUs, the 64 members of the running example fit.
+If all members of the group are connected by fast links, no copy has to cross the network. For this reason NVIDIA recommends to choose the group so that it fits into the fast domain [Yan et al. 2026a, 9.1. A Systematic Optimization Workflow, ‘Guideline 2: Keep EP and TP Communication Withi…], together with tensor parallelism, if it is used. In a server with eight GPUs, this is possible only for models whose experts fit into eight memories. In a rack with 72 connected GPUs, the 64 members of the running example fit. For answering only a few requests at a time, one server can also keep experts in the memory of the host (see Lecture 7.3 §7).
 
 The effect has been measured for a layer of the same width with 4,096 tokens and 256 experts. In a group of 64 GPUs on eight H100 servers, dispatch and combine took 9.0 ms with NVIDIA’s own library, and in a GB200 rack 1.4 ms, a factor of 6.4. §3 shows the table. In the rack, the exchange requires no overlap with computation [Yan et al. 2026a, 9.2. Case Study: Tuning DeepSeek-V3 on GB200 and H100, ‘Communication Wall’], according to the same paper. Its general advice is more careful: for very large models such as DeepSeek-V3, the volume may exceed what the fast links can hide [Yan et al. 2026a, 9.1. A Systematic Optimization Workflow, ‘Guideline 2: Keep EP and TP Communication Withi…], and overlap is then needed there as well.
 
