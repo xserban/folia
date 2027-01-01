@@ -1,6 +1,6 @@
 # Measuring delivered performance and correctness
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-4-delivered-performance/ · Version 0.32 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-4-delivered-performance/ · Version 0.33 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Harvard CS2680 2026, lecture 10 slides, Launch is asynchronously], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

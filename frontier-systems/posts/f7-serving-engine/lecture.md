@@ -1,6 +1,6 @@
 # The serving engine
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/ · Version 0.24 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f7-serving-engine/ · Version 0.25 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Patel et al. 2023, III Characterization], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

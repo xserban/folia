@@ -1,6 +1,6 @@
 # Solid mechanics and constitutive models
 
-Source: https://xserban.github.io/folia/background/posts/m6-solid-mechanics/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m6-solid-mechanics/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Brown et al. 2025, Section 2 Anatomical model construction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -238,7 +238,7 @@ The artery under 100 mmHg has an inner radius of 4 mm and a wall of 1 mm. The me
 
 **Figure 3.** The mean stress in the wall follows from three numbers. The arrows of the blood push the half ring upwards, and the two cut ends hold it with the same force. *Try:* double the radius at the same thickness, or halve the thickness: both double the stress. *Simplified:* the pressure outside is zero, and the blood does not move.
 
-A cut straight across the vessel gives the stress along it. If the vessel is closed at its end, the pressure pushes on the circle $\pi r^2$, and for a thin wall the ring $2\pi r h$ holds it. The mean stress along the vessel from the pressure is then $p_\mathrm{in}r/(2h)$, half as large. In the body an artery is in addition held stretched along its length by its surroundings, which adds to this. For a thin sphere every cut gives the same half value, a formula that lectures on the heart use (**cm12**, section 2). A textbook derivation for thin vessels notes that such a stress is a result of the balance alone, without dependence on the material [Roylance 2001a, PRESSURE VESSELS].
+A cut straight across the vessel gives the stress along it. If the vessel is closed at its end, the pressure pushes on the circle $\pi r^2$, and for a thin wall the ring $2\pi r h$ holds it. The mean stress along the vessel from the pressure is then $p_\mathrm{in}r/(2h)$, half as large. In the body an artery is in addition held stretched along its length by its surroundings, which adds to this. For a thin sphere every cut gives the same half value, a formula that lectures on the heart use (cm12 §2). A textbook derivation for thin vessels notes that such a stress is a result of the balance alone, without dependence on the material [Roylance 2001a, PRESSURE VESSELS].
 
 A modeller has to insert the *present* radius and thickness. At rest our artery has a radius of 2.25 mm and a wall of 1.5 mm. With these numbers the formula gives 20 kPa, 2.7 times too little. Pressure makes a soft vessel wider and its wall thinner, and both raise the stress.
 
@@ -300,7 +300,7 @@ We start in the middle, $x = 15$ mm. The wide strip pulls with 42.2 mN and the n
 
 > **Calculation.** Place of the joint by Newton’s method: At 15 mm: 4 × 10.56 − 2 × 10.56 = 21.1 mN, slope 9.56 mN per mm, step 2.21 mm; At 12.79 mm: −0.95 mN, slope 10.6 mN per mm; At 12.88 mm: below 0.01 mN; Stretches 1.29 and 1.71, force 27.4 mN in both
 
-A program for a whole heart does the same with many thousands of unknowns. $R$ becomes a long list, and its slope a large matrix, the stiffness matrix, which has to be calculated from the law of the material (**t4**, section 5).
+A program for a whole heart does the same with many thousands of unknowns. $R$ becomes a long list, and its slope a large matrix, the stiffness matrix, which has to be calculated from the law of the material (t10 §2).
 
 **To remember.** A solver that uses Newton’s method (M2 §8) needs two things from a law: the stress for a given deformation, and the change of the stress for a small change of the deformation. If a law, learned or written, gives a good stress and a bad slope, such a solver can converge slowly or not at all.
 
@@ -352,7 +352,7 @@ Where the range of small strains ends depends on the accepted error, as for the 
 
 ### What a modulus of soft tissue means
 
-Papers still give Young’s moduli of arteries, and models of pulse waves use them (**cm3**, section 2). Such a number is useful if it is read as a slope: how much the stress rises for a little more stretch, *around a given state*. The slope of our strip is 30 kPa at rest and 15.9 kPa at the stretch 1.5, if nominal stress is plotted over the stretch. With true stress over stretch it is 34.4 kPa there. Three laboratories with the same strip can therefore report 30, 16, and 34 kPa without any error.
+Papers still give Young’s moduli of arteries, and models of pulse waves use them (cm3 §2). Such a number is useful if it is read as a slope: how much the stress rises for a little more stretch, *around a given state*. The slope of our strip is 30 kPa at rest and 15.9 kPa at the stretch 1.5, if nominal stress is plotted over the stretch. With true stress over stretch it is 34.4 kPa there. Three laboratories with the same strip can therefore report 30, 16, and 34 kPa without any error.
 
 > **Calculation.** Slopes of the law of Section 5: Nominal stress: 10 × (1 + 2 ÷ λ³), which is 30 at the stretch 1 and 15.9 at 1.5; True stress: 10 × (2λ + 1 ÷ λ²), which is 34.4 at 1.5
 
@@ -437,7 +437,7 @@ Common laws for materials without preferred direction and with constant volume. 
 
 The exponential in the last law is typical of tissue. Its slope $W_1 = \frac a2 e^{b(I_1-3)}$ grows by a fixed factor for each step of $I_1$, so a small error in the stretch becomes a large error in the stress.
 
-A law is a statement about a class of tissues. Its constants belong to one tissue. And the class can be wrong although the fit is good, as Section 7 shows. Which conditions a law should satisfy beyond those named here is the subject of another lecture (**t4**, section 2). One of them, convexity in a generalised sense, guarantees together with a condition on the growth of the energy that a shape of least energy exists.
+A law is a statement about a class of tissues. Its constants belong to one tissue. And the class can be wrong although the fit is good, as Section 7 shows. Which conditions a law should satisfy beyond those named here is the subject of another lecture (t4 §3). One of them, convexity in a generalised sense, guarantees together with a condition on the growth of the energy that a shape of least energy exists.
 
 **To remember.** Prefer a law that is the slope of an energy over a curve that was fitted to stress directly. The energy gives the stresses in every direction, for constant volume up to the unknown pressure. No cycle of stretching can yield work for nothing, and if the energy depends on $F$ only through $C$, the true stress is symmetric. A stress fitted alone can violate all three.
 
@@ -663,7 +663,7 @@ How large the error becomes depends on the later use. In an artery the tissue is
 
 > **Calculation.** Two laws in an artery: Length at rest: 3.8 + 1.5 = 5.3 against 5, 6% more; Stretch of 1.2 along the vessel: 3.8 + 1.5 × 1.44 = 5.96 against 5, 19% more
 
-Within one law, constants can also replace each other. M4 §11 explains in general what data determine. In an exponential law, a larger factor and a smaller exponent give nearly the same curve over a limited range. The lecture on the muscle of the heart has two such pairs that agree in the test and differ by a factor of two a little beyond it (**cm6**, section 2).
+Within one law, constants can also replace each other. M4 §11 explains in general what data determine. In an exponential law, a larger factor and a smaller exponent give nearly the same curve over a limited range. The lecture on the muscle of the heart has two such pairs that agree in the test and differ by a factor of two a little beyond it (cm6 §2).
 
 With fibres the problem becomes larger. For a tissue of constant volume with two families of fibres, a chapter on artery walls counts seven unknown functions, one slope of the energy for each invariant, and notes that at present experiments cannot separate them all [Ogden 2017, Section 4.1 Application to Fiber-Reinforced Materials]. Every usable law is therefore an assumption in addition to the data.
 
@@ -671,7 +671,7 @@ With fibres the problem becomes larger. For a tissue of constant volume with two
 
 ### Constants from images
 
-In a patient no strip can be cut. The movement is taken from images, and the constants are changed until the model moves in the same way. This meets the unknown level of the forces. In slow movements, mass and weight hardly matter. If all stresses in the tissue and the blood pressure are then multiplied by two, the balance still holds, and every movement is the same. Without a measured force or pressure, images of slow movements can give ratios of stiffness at most. Fast movements are an exception: a shear wave runs faster in stiffer tissue, and its speed together with the known density gives the shear modulus itself. The lectures on physics-informed networks for the heart show the limit to ratios with a whole heart (**hc3**, section 1).
+In a patient no strip can be cut. The movement is taken from images, and the constants are changed until the model moves in the same way. This meets the unknown level of the forces. In slow movements, mass and weight hardly matter. If all stresses in the tissue and the blood pressure are then multiplied by two, the balance still holds, and every movement is the same. Without a measured force or pressure, images of slow movements can give ratios of stiffness at most. Fast movements are an exception: a shear wave runs faster in stiffer tissue, and its speed together with the known density gives the shear modulus itself. The lectures on physics-informed networks for the heart show the limit to ratios with a whole heart (hc3 §1).
 
 Inside one body, other ways are open. If a sheet with a hole is pulled, its parts are stretched in many different ways at once. The displacement of all points and the total force then contain much more than one curve. A recent study identifies laws from the displacement of all points and the force, recorded in one test that creates many kinds of deformation [Alheit et al. 2026, Abstract], on constructed data with known laws.
 
@@ -786,7 +786,7 @@ Two families, scattered fibres, and heart muscle
 
 **Scatter.** Real fibres are spread around a mean direction. The common law replaces $I_4$ by a mixture of $I_1$ and $I_4$ with a number $\kappa$ for the dispersion: $I_4^* = \kappa I_1 + (1-3\kappa)I_4$. For $\kappa = 0$ all fibres are aligned, and for $\kappa = 1/3$ they point in all directions equally. The price is that the switch “only if stretched” then acts on the mean and not on each fibre.
 
-**Heart muscle** has fibres in layers, so that three directions differ. The usual law adds an exponential term for the fibres, one for the layers, and one for the shear between them (**cm6**, section 2).
+**Heart muscle** has fibres in layers, so that three directions differ. The usual law adds an exponential term for the fibres, one for the layers, and one for the shear between them (cm6 §2).
 
 **Clots.** Fibrin, the network of a clot, stiffens with stretch as well. In shear tests of clots the stiffness increased with the strain [van Kempen et al. 2016, Strain stiffening]. Its fibres have no common direction at rest and turn into the direction of the pull, so laws without a preferred direction at rest are the usual start.
 
@@ -801,7 +801,7 @@ So far the force depended only on the present length. Now pull the strip quickly
 The simplest description uses two elements. A *spring* has a stress proportional to its strain, $\sigma = E\varepsilon$, and returns all work. A dashpot has a stress proportional to the *rate* of its strain, $\sigma = \eta\,\dot\varepsilon$, with a viscosity $\eta$ in Pa·s. It returns nothing, and all work becomes heat. In this section the strains are small, so that the laws are linear.
 
 - In the Maxwell model the two stand in series. Held at a fixed length, its force falls to zero. It is a slow fluid.
-- In the Kelvin-Voigt model they stand side by side. It describes a delayed lengthening. A sudden stretch would need an infinite force in the dashpot, and after it there is no relaxation. It is often used for artery walls in models of pulse waves, where no sudden steps occur (**cm3**, section 2).
+- In the Kelvin-Voigt model they stand side by side. It describes a delayed lengthening. A sudden stretch would need an infinite force in the dashpot, and after it there is no relaxation. It is often used for artery walls in models of pulse waves, where no sudden steps occur (cm3 §2).
 - In the standard linear solid a spring $E_\infty$ stands beside a Maxwell element with the spring $E_1$ and the dashpot $\eta$. It is the simplest model that relaxes to a lasting force.
 
 Held at the strain $\varepsilon_0$ from the time zero on, the third model has the stress
@@ -886,7 +886,7 @@ The test does not show whether they flow under a load that lasts for hours. A Ma
 
 > **Calculation.** A slow fluid in a fast test: In a Maxwell model storage ÷ loss = ωτ; 0.63 × 100 = 63
 
-How much the memory matters for a beating heart is disputed (**cm1**, section 4, treats the artery). For a clot that is held under load, a law with memory is the usual choice (**t4**, section 4).
+How much the memory matters for a beating heart is disputed (cm1 §4 treats the artery). For a clot that is held under load, a law with memory is the usual choice (t3 §4).
 
 **To remember.** A stiffness from ultrasound or a fast oscillation need not be the stiffness of a slow test. In our strip they differ by a factor of three without any change of the tissue. State the rate together with the modulus.
 
@@ -894,7 +894,7 @@ The equation of the model, any history, and steps in time
 
 **Equation.** The stress is the sum of the two arms, $\sigma = E_\infty\varepsilon + \sigma_1$, and the Maxwell arm obeys $\tau\dot\sigma_1 + \sigma_1 = \eta\,\dot\varepsilon$. With $\sigma_1 = \sigma - E_\infty\varepsilon$ this becomes $\sigma + \tau\dot\sigma = E_\infty\left(\varepsilon + \tau_c\,\dot\varepsilon\right)$, where $\tau_c = \tau(E_\infty+E_1)/E_\infty$. For a fixed strain it gives the relaxation with $\tau$, and for a fixed stress the creep with $\tau_c$. For swings, both moduli are often written as one complex number, $E^* = E' + iE''$.
 
-**Another arrangement.** Some lectures put a spring in series with a Kelvin-Voigt element. It is the same model with other constants. Its sudden modulus is $E_0 = E_\infty + E_1$. The first lecture on physics-informed networks writes $E_0$, $E_\infty$, and a relaxation time for the same three quantities (**pn1**, section 7). For $E_1\to\infty$ at fixed $\eta$, the relaxation time goes to zero and the Kelvin-Voigt model remains.
+**Another arrangement.** Some lectures put a spring in series with a Kelvin-Voigt element. It is the same model with other constants. Its sudden modulus is $E_0 = E_\infty + E_1$. The first lecture on physics-informed networks writes $E_0$, $E_\infty$, and a relaxation time for the same three quantities (pn1 §7). For $E_1\to\infty$ at fixed $\eta$, the relaxation time goes to zero and the Kelvin-Voigt model remains.
 
 **Any history.** In a linear model the effects of small steps of strain add up, each with its own age:
 
@@ -930,7 +930,7 @@ $$
 \sigma = \sigma_\mathrm{passive} + T_a\,\mathbf a\otimes\mathbf a ,
 $$
 
-where $\mathbf a$ is the present unit direction of the fibres, $\mathbf a\otimes\mathbf a$ the matrix with the entries $a_ia_j$, and $T_a$ the active tension. Here it is a force per present area. Some papers use the area at rest or the third stress of Section 2, and the values then differ by a factor of the stretch or its square (**cm6**, section 3).
+where $\mathbf a$ is the present unit direction of the fibres, $\mathbf a\otimes\mathbf a$ the matrix with the entries $a_ia_j$, and $T_a$ the active tension. Here it is a force per present area. Some papers use the area at rest or the third stress of Section 2, and the values then differ by a factor of the stretch or its square (cm6 §3).
 
 Suppose that our strip contained muscle with $T_a = 10$ kPa. If its ends are held at the length at rest, they feel 10 kPa. If they are released, the strip shortens until the pushing matrix balances the muscle, $G(\lambda^2 - 1/\lambda) + T_a = 0$. This gives $\lambda = 0.68$, so the strip is 6.8 mm long.
 
@@ -940,7 +940,7 @@ A second way describes the same muscle by a shortening in place of a force. The 
 
 > **Calculation.** The same strip with active strain, held at 10 mm: Length without load: 6.82 mm, so the elastic stretch is 1.466; 10 × (1.466² − 1 ÷ 1.466) = 14.7 kPa
 
-A comparison along the strip alone cannot decide between them, because a tension that rises suitably with the stretch would make both agree in every such pull. A comparison of both for materials with fibres found that agreement in a pull along the fibres is not enough to decide which one is better [Giantesio et al. 2017, 1. Introduction]. The lecture on the muscle of the heart compares them in shear (**cm6**, section 3).
+A comparison along the strip alone cannot decide between them, because a tension that rises suitably with the stretch would make both agree in every such pull. A comparison of both for materials with fibres found that agreement in a pull along the fibres is not enough to decide which one is better [Giantesio et al. 2017, 1. Introduction]. The lecture on the muscle of the heart compares them in shear (cm6 §3).
 
 > **Calculation.** Active stress that imitates the active strain: Needed tension at the stretches 0.7, 1, and 1.2: 10.2, 14.7, and 19.2 kPa
 
@@ -986,7 +986,7 @@ $F_g$ is the change of size and shape that each small piece would undergo if it 
 
 If neighbouring pieces grow differently, they no longer fit together without force. Growth then produces residual stress, and the description of growth seems to have come largely from the wish to understand residual stresses [Cyron and Humphrey 2017, Section 3.1 Kinematic growth models].
 
-The split says nothing about *why* and how fast $F_g$ changes. A common rule lets the wall thicken until its stress has returned to a preferred value. By Laplace’s law, a wall under 20% more pressure at the same radius has to become 20% thicker for this. A second family of models follows the renewal instead. Each constituent of the wall is removed and replaced at its own rate, and new fibres are laid down already stretched. A review sees the limit of the first approach in the fact that it does not consider these processes, and $F_g$ is typically chosen by rule of thumb [Cyron and Humphrey 2017, Section 3.1 Kinematic growth models]. Both approaches are treated with examples in the lecture on growth and ageing (**cm12**, section 3).
+The split says nothing about *why* and how fast $F_g$ changes. A common rule lets the wall thicken until its stress has returned to a preferred value. By Laplace’s law, a wall under 20% more pressure at the same radius has to become 20% thicker for this. A second family of models follows the renewal instead. Each constituent of the wall is removed and replaced at its own rate, and new fibres are laid down already stretched. A review sees the limit of the first approach in the fact that it does not consider these processes, and $F_g$ is typically chosen by rule of thumb [Cyron and Humphrey 2017, Section 3.1 Kinematic growth models]. Both approaches are treated with examples in the lecture on growth and ageing (cm12 §3).
 
 The three additions have a common form. Active strain and growth take out of $F$ a factor that changes the length at rest, and residual stress can be described in the same way, by the sector of the cut ring. In each case the energy acts on $F_e$ and not on the visible $F$. An image shows $F$ at best.
 
@@ -1010,7 +1010,7 @@ $$
 p_\mathrm{in} = T_a\ln\frac{r_o}{r_i} .
 $$
 
-The pressure that a given tension can produce depends only on the ratio of the radii. The lecture on the muscle of the heart calculates the tension of a heartbeat with it (**cm6**, section 4).
+The pressure that a given tension can produce depends only on the ratio of the radii. The lecture on the muscle of the heart calculates the tension of a heartbeat with it (cm6 §4).
 
 ## 11. Learned solvers and learned laws
 
@@ -1095,7 +1095,7 @@ The other use of networks replaces the formula for $W$. A network that maps the 
 - **The energy is convex in a suitable sense**, by layers that cannot bend the wrong way.
 - **For a memory**, a second potential gives the rate of the inner state, and its shape makes the dissipation non-negative.
 
-Such networks exist for elastic tissue with all these conditions built in and the common laws as special cases [Linka and Kuhl 2022, Section 5 Constitutive Artificial Neural Networks], and for viscoelastic tissue with objectivity and the second law satisfied from the start [Tac et al. 2023, Abstract]. The lectures on thrombosis treat them in detail (**t4**, sections 2 to 4).
+Such networks exist for elastic tissue with all these conditions built in and the common laws as special cases [Linka and Kuhl 2022, Section 5 Constitutive Artificial Neural Networks], and for viscoelastic tissue with objectivity and the second law satisfied from the start [Tac et al. 2023, Abstract]. The lectures on thrombosis treat them in detail (t4 §2 to §4).
 
 The rules remove impossible laws. They do not choose the right one among the possible. A flexible network that was trained on pulls in one direction is as free in two directions as laws A and B of Section 7, and usually freer. A learned law needs *more* kinds of tests than a formula with two constants.
 

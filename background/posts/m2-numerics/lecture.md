@@ -1,6 +1,6 @@
 # From equation to numbers
 
-Source: https://xserban.github.io/folia/background/posts/m2-numerics/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m2-numerics/ · Version 0.15 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Oberkampf and Trucano 2002, Section 3.3.2 A priori Error Information], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -286,7 +286,7 @@ The price is visible in the formula. The upwind difference equals the central on
 
 **Figure 3.** In this tube, central differences oscillate as soon as the cells are too long for the flow, and upwind differences smear the layer instead. There are ten cells, and the outlet is held at 80 °C. The dashed line is the exact temperature. *Try:* raise the cell Péclet number from 0.5 to 5 and watch the last points before the outlet when it passes 1. *Simplified:* the speed is constant, and the flow is steady and runs along a line.
 
-The same numbers, divided by 80 °C, are −0.70 and 0.091. They return in **cm8**, section 1, which carries the same example over to the transport of blood. That lecture also shows how modern methods add diffusion only along the flow and only as much as needed.
+The same numbers, divided by 80 °C, are −0.70 and 0.091. They return in cm8 §1, which carries the same example over to the transport of blood. That lecture also shows how modern methods add diffusion only along the flow and only as much as needed.
 
 An oscillation is unpleasant, but it is honest. It shows that a layer is not resolved, which upwind differences hide. The opposite conclusion is not allowed: a smooth result of central differences can be wrong as well. With a cell Péclet number of 0.9 nothing oscillates, and the last point has 4.2 °C instead of 13.2 °C. The test is to halve the cells. A smooth picture that then changes was not accurate before.
 
@@ -446,7 +446,7 @@ Largest error along the rod with the fan, in °C. [Calculation: Splitting for a 
 
 In turn, the error is roughly halved with each doubling of the steps. The symmetric version consists of half a step of cooling, a step of conduction, and another half step of cooling, and its error falls to about a quarter. It is called Strang splitting and costs hardly more, because two neighbouring half steps can be combined. For linear processes in general, the result is exact if the two can be exchanged [Blanes et al. 2024, Section 1.1 Lie–Trotter and Strang methods]. The splitting error measures how much their order matters.
 
-The heart is the best-known example in this field. The spread of the voltage is calculated implicitly, and the channels of each cell separately, often with an exact formula for a step. **cm8**, section 4, shows what happens if an explicit step is used for the channels: with a step of 0.05 ms and a time constant of 0.02 ms the factor is $1 - 2.5 = -1.5$, and the calculation explodes.
+The heart is the best-known example in this field. The spread of the voltage is calculated implicitly, and the channels of each cell separately, often with an exact formula for a step. cm8 §4 shows what happens if an explicit step is used for the channels: with a step of 0.05 ms and a time constant of 0.02 ms the factor is $1 - 2.5 = -1.5$, and the calculation explodes.
 
 > **Calculation.** An explicit step for a channel: 1 − 0.05 ms ÷ 0.02 ms = 1 − 2.5 = −1.5
 
@@ -591,7 +591,7 @@ A U-shaped network has a similar structure. This makes the architecture plausibl
 
 The properties of the matrix decide on the method. On fine grids, all three rows usually need a preconditioner. A short implicit step of heat conduction is an exception.
 
-Conjugate gradients rely on symmetry and positivity. Applied to the matrix of a flow problem they can fail. The error may fall during the first rounds and then grow again, so the residual has to be followed over many rounds. For matrices that are far from symmetric, the condition number and even the eigenvalues no longer predict the number of rounds of GMRES. For systems with velocity and pressure, **cm8**, section 6, shows the blocks and their preconditioners.
+Conjugate gradients rely on symmetry and positivity. Applied to the matrix of a flow problem they can fail. The error may fall during the first rounds and then grow again, so the residual has to be followed over many rounds. For matrices that are far from symmetric, the condition number and even the eigenvalues no longer predict the number of rounds of GMRES. For systems with velocity and pressure, cm8 §6 shows the blocks and their preconditioners.
 
 **The square of the residual.** Every invertible matrix can be turned into a symmetric, positive definite one by a trick: instead of $A\mathbf u = \mathbf b$ one minimises $\|A\mathbf u - \mathbf b\|^2$. This leads to the normal equations $A^\top A\mathbf u = A^\top\mathbf b$. The price is high, because the condition number is squared [Shewchuk 1994, 13. Conjugate Gradients on the Normal Equations]. For the rod on 20 cells it grows from 85 to 7,200.
 
@@ -922,7 +922,7 @@ Two grids give a difference. Only a third one shows whether the error follows th
 
 ### Good practice
 
-Refine the whole grid by the same factor. The policy of the Journal of Fluids Engineering recommends a factor above 1.3 in the cell length, from experience [Celik et al., JFE policy statement, Recommended Procedure for estimation of discretization error]. Evaluate the quantity you need, and not only an average. Solve the systems more precisely than the differences you want to interpret. Refine space and time separately. Remember that the observed order is a property of the quantity: in Section 1 the same calculation showed second order for the temperature and first order for a simple estimate of the heat. The lecture **cm10**, section 4, applies this to the flow in an artery.
+Refine the whole grid by the same factor. The policy of the Journal of Fluids Engineering recommends a factor above 1.3 in the cell length, from experience [Celik et al., JFE policy statement, Recommended Procedure for estimation of discretization error]. Evaluate the quantity you need, and not only an average. Solve the systems more precisely than the differences you want to interpret. Refine space and time separately. Remember that the observed order is a property of the quantity: in Section 1 the same calculation showed second order for the temperature and first order for a simple estimate of the heat. The lecture cm10 §4 applies this to the flow in an artery.
 
 **To remember.** For a second-order method, the error that remains after halving the cells is about a third of the last change, once the observed order is close to two. At least three grids are needed to see this order, and they have to resolve every detail that matters. They do not show whether the equation is the right one.
 
@@ -975,7 +975,7 @@ If the cooling number is now adjusted until the middle agrees, the same measurem
 
 > **Calculation.** Two versions that agree in the middle: Even cooling with the cooling number 10.26, and stronger cooling with 7.69, both 15.5 °C in the middle, 40 cells; Middle after two minutes: 4.1 and 4.2 °C, 0.10 °C apart; At one eighth of the length, steady: 53.5 and 51.9 °C; Largest difference in the right half, steady: 0.3 °C
 
-The numerical error belongs into such a comparison, and it is not the whole uncertainty. The editorial policy quoted in Section 11 says of its own index that it does not include errors of the model [Celik et al., JFE policy statement, Recommended Procedure for estimation of discretization error]. M4 §3 explains how the spread of an input is carried through a formula, **t5**, section 4, carries uncertain inputs through a clotting model, and **cm10** what a validation of heart and vessel models requires.
+The numerical error belongs into such a comparison, and it is not the whole uncertainty. The editorial policy quoted in Section 11 says of its own index that it does not include errors of the model [Celik et al., JFE policy statement, Recommended Procedure for estimation of discretization error]. M4 §3 explains how the spread of an input is carried through a formula, t5 §4 carries uncertain inputs through a clotting model, and **cm10** what a validation of heart and vessel models requires.
 
 **To remember.** Write all errors in the unit of the quantity you need, side by side. Work on the largest. Further digits add little if a coefficient that matters as much as the cooling of this rod is known only to 20%. A comparison of two variants can be an exception, because this uncertainty then largely cancels.
 
@@ -991,7 +991,7 @@ The numerical error belongs into such a comparison, and it is not the whole unce
 
 Two distances therefore have to be reported: from the network to the solver, and from the solver to the exact solution. The second comes from a refinement study (Section 11). Wen et al. describe it for neural operators, whose labels take over the limits of the mesh and its error [Wen et al. 2026, Appendix A Details on Interpolated Neural Operators]. If the first distance is much smaller than the second, further training only copies the error of the solver more faithfully.
 
-A comparison of speed needs the same care. The training data often come from a grid that is much finer than the network’s accuracy requires. Since the error of a second-order solver falls with $h^2$, a somewhat coarser grid can be several times faster, above all in three dimensions. The lecture **pn6**, section 2, works this out, and it also reports comparisons whose verdict was reversed by a stronger classical method.
+A comparison of speed needs the same care. The training data often come from a grid that is much finer than the network’s accuracy requires. Since the error of a second-order solver falls with $h^2$, a somewhat coarser grid can be several times faster, above all in three dimensions. The lecture pn6 §2 works this out, and it also reports comparisons whose verdict was reversed by a stronger classical method.
 
 ### The same errors under other names
 
@@ -1018,7 +1018,7 @@ Three rows deserve a remark.
 
 > **Calculation.** A wave that grows by 1% per step: 1.01⁵⁰⁰ = 145
 
-**Precision.** How many digits are needed depends on the task. For networks that predict the Kuramoto–Sivashinsky equation, a chaotic equation in one space dimension, step by step, Lippe et al. found that training in double instead of single precision brought no gain [Lippe et al. 2023, Figure 9]. The authors of a large model for flows and similar motions of continuous media report, without numbers, a clear loss of accuracy with bfloat16 [McCabe et al. 2025, C.1. Pretraining] and unstable training with half precision [McCabe et al. 2025, C.1. Pretraining]. They therefore trained in single precision. Both are observations on their own models. Networks that are trained on a residual to small errors are a different case, and **pn3**, section 7, recommends double precision when they are trained with optimisers that use curvature.
+**Precision.** How many digits are needed depends on the task. For networks that predict the Kuramoto–Sivashinsky equation, a chaotic equation in one space dimension, step by step, Lippe et al. found that training in double instead of single precision brought no gain [Lippe et al. 2023, Figure 9]. The authors of a large model for flows and similar motions of continuous media report, without numbers, a clear loss of accuracy with bfloat16 [McCabe et al. 2025, C.1. Pretraining] and unstable training with half precision [McCabe et al. 2025, C.1. Pretraining]. They therefore trained in single precision. Both are observations on their own models. Networks that are trained on a residual to small errors are a different case, and pn3 §9 recommends double precision when they are trained with optimisers that use curvature.
 
 **To remember.** The test error of a learned solver is its distance to the solver that made the data. Its error against the exact solution can be as large as the sum of this distance and the error of that solver.
 

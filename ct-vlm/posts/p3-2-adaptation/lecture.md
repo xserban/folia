@@ -1,6 +1,6 @@
 # Fine-Tuning of the Language Model
 
-Source: https://xserban.github.io/folia/ct-vlm/posts/p3-2-adaptation/ · Version 0.30 (2026-12-28) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/ct-vlm/posts/p3-2-adaptation/ · Version 0.31 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Liang et al. 2026c, Table 8], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

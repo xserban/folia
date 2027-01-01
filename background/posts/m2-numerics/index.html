@@ -556,7 +556,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.14"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.15"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1469,10 +1469,11 @@ speed is constant, and the flow is steady and runs along a line.</p>
 </div>
 <p>The same numbers, divided by 80 °C, are −0.70 and 0.091. They return
 in
-<strong><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 10">“Numerical methods for blood flow and heart tissue”</a></strong>,
-section 1, which carries the same example over to the transport of
-blood. That lecture also shows how modern methods add diffusion only
-along the flow and only as much as needed.</p>
+<a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 10">“Numerical methods for blood flow and heart tissue”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html#transport-and-artificial-zigzags" title="Numerical methods for blood flow and heart tissue, section 1">§1</a>,
+which carries the same example over to the transport of blood. That
+lecture also shows how modern methods add diffusion only along the flow
+and only as much as needed.</p>
 <p>An oscillation is unpleasant, but it is honest. It shows that a layer
 is not resolved, which upwind differences hide. The opposite conclusion
 is not allowed: a smooth result of central differences can be wrong as
@@ -1981,10 +1982,10 @@ The splitting error measures how much their order matters.</p>
 <p>The heart is the best-known example in this field. The spread of the
 voltage is calculated implicitly, and the channels of each cell
 separately, often with an exact formula for a step.
-<strong><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 10">“Numerical methods for blood flow and heart tissue”</a></strong>,
-section 4, shows what happens if an explicit step is used for the
-channels: with a step of 0.05 ms and a time constant of 0.02 ms the
-factor is
+<a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 10">“Numerical methods for blood flow and heart tissue”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html#mesh-and-time-step-for-the-electrical-front" title="Numerical methods for blood flow and heart tissue, section 4">§4</a>
+shows what happens if an explicit step is used for the channels: with a
+step of 0.05 ms and a time constant of 0.02 ms the factor is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>2.5</mn><mo>=</mo><mi>−</mi><mn>1.5</mn></mrow><annotation encoding="application/x-tex">1 - 2.5 = -1.5</annotation></semantics></math>,
 and the calculation explodes.<span class="calc">An explicit step for a
 channel | 1 − 0.05 ms ÷ 0.02 ms = 1 − 2.5 = −1.5</span></p>
@@ -2494,8 +2495,9 @@ first rounds and then grow again, so the residual has to be followed
 over many rounds. For matrices that are far from symmetric, the
 condition number and even the eigenvalues no longer predict the number
 of rounds of GMRES. For systems with velocity and pressure,
-<strong><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 10">“Numerical methods for blood flow and heart tissue”</a></strong>,
-section 6, shows the blocks and their preconditioners.</p>
+<a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 10">“Numerical methods for blood flow and heart tissue”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html#the-cost-of-a-heartbeat" title="Numerical methods for blood flow and heart tissue, section 6">§6</a>
+shows the blocks and their preconditioners.</p>
 <p><strong>The square of the residual.</strong> Every invertible matrix
 can be turned into a symmetric, positive definite one by a trick:
 instead of
@@ -3762,8 +3764,9 @@ Refine space and time separately. Remember that the observed order is a
 property of the quantity: in Section 1 the same calculation showed
 second order for the temperature and first order for a simple estimate
 of the heat. The lecture
-<strong><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html" title="Computational cardiovascular modelling, Lecture 12">“From image to a model that one can trust”</a></strong>,
-section 4, applies this to the flow in an artery.</p>
+<a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html" title="Computational cardiovascular modelling, Lecture 12">“From image to a model that one can trust”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html#is-the-mesh-fine-enough" title="From image to a model that one can trust, section 4">§4</a>
+applies this to the flow in an artery.</p>
 <div class="take">
 <p>For a second-order method, the error that remains after halving the
 cells is about a third of the last change, once the observed order is
@@ -3976,8 +3979,9 @@ model</span><sup class="sn-ref"><a href="#note-25" title="Celik et al., JFE poli
 <a class="lec" href="../m4-probability-uq/index.html" title="Background modules, M4">M4</a>
 <a class="lec" href="../m4-probability-uq/index.html#the-spread-of-an-estimate" title="Probability and uncertainty, section 3">§3</a>
 explains how the spread of an input is carried through a formula,
-<strong><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">“Cheap models, and how far to trust them”</a></strong>,
-section 4, carries uncertain inputs through a clotting model, and
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">“Cheap models, and how far to trust them”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#uncertain-inputs" title="Cheap models, and how far to trust them, section 4">§4</a>
+carries uncertain inputs through a clotting model, and
 <strong><a class="lec" href="../../../cardio-modelling/posts/cm10-verification-image-to-model/index.html" title="Computational cardiovascular modelling, Lecture 12">“From image to a model that one can trust”</a></strong>
 what a validation of heart and vessel models requires.</p>
 <div class="take">
@@ -4029,9 +4033,10 @@ requires. Since the error of a second-order solver falls with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>h</mi><mn>2</mn></msup><annotation encoding="application/x-tex">h^2</annotation></semantics></math>,
 a somewhat coarser grid can be several times faster, above all in three
 dimensions. The lecture
-<strong><a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a></strong>,
-section 2, works this out, and it also reports comparisons whose verdict
-was reversed by a stronger classical method.</p>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html" title="Physics-informed neural networks and neural operators, Lecture 6">“Comparison of learned and classical solvers”</a>
+<a class="lec" href="../../../pinns/posts/pn6-benchmarks-baselines/index.html#equal-accuracy-and-a-strong-baseline" title="Comparison of learned and classical solvers, section 2">§2</a>
+works this out, and it also reports comparisons whose verdict was
+reversed by a stronger classical method.</p>
 <h3 id="the-same-errors-under-other-names">The same errors under other
 names</h3>
 <table>
@@ -4138,9 +4143,10 @@ precision</span><sup class="sn-ref"><a href="#note-28" title="McCabe et al. 202
 They therefore trained in single precision. Both are observations on
 their own models. Networks that are trained on a residual to small
 errors are a different case, and
-<strong><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a></strong>,
-section 7, recommends double precision when they are trained with
-optimisers that use curvature.</p>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#optimisers" title="Training of physics-informed networks, section 7">§7</a>
+recommends double precision when they are trained with optimisers that
+use curvature.</p>
 <div class="take">
 <p>The test error of a learned solver is its distance to the solver that
 made the data. Its error against the exact solution can be as large as
@@ -5250,7 +5256,7 @@ learned parts inside solvers.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.14 · 2027-01-01 · 38 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.15 · 2027-01-01 · 38 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

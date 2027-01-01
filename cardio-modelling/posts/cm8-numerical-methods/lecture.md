@@ -1,6 +1,6 @@
 # Numerical methods for blood flow and heart tissue
 
-Source: https://xserban.github.io/folia/cardio-modelling/posts/cm8-numerical-methods/ · Version 0.17 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/cardio-modelling/posts/cm8-numerical-methods/ · Version 0.18 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Niederer et al. 2011, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

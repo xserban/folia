@@ -1,6 +1,6 @@
 # Benchmarks and evaluation harnesses
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-3-benchmarks-harnesses/ · Version 0.21 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-3-benchmarks-harnesses/ · Version 0.22 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Gu et al. 2024b, Section 2.1 Multiple-choice QA and LLM evaluation, ‘CF (Completion/cloze formulation)’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

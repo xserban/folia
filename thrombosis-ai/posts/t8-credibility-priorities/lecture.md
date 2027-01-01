@@ -1,6 +1,6 @@
 # Credibility, rules, and open problems
 
-Source: https://xserban.github.io/folia/thrombosis-ai/posts/t8-credibility-priorities/ · Version 0.29 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/thrombosis-ai/posts/t8-credibility-priorities/ · Version 0.30 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Sarrami-Foroushani et al. 2021 (FD-PASS), In-silico trial of intracranial flow diverters replicates and expands insights from conve…], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

@@ -1,6 +1,6 @@
 # Interpretability tools
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f8-7-interpretability-tooling/ · Version 0.13 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f8-7-interpretability-tooling/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Section 3.2 Model Architecture], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

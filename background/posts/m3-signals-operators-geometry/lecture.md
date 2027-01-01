@@ -1,6 +1,6 @@
 # Signals, operators, symmetry, and imaging
 
-Source: https://xserban.github.io/folia/background/posts/m3-signals-operators-geometry/ · Version 0.12 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m3-signals-operators-geometry/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Trefethen, FD and spectral methods ch. 2, PROPERTIES OF THE DISCRETE FOURIER TRANSFORM], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -74,9 +74,9 @@ The number $C$ does not turn. It holds the size and the delay of the wave, and n
 
 ### Devices that scale and delay
 
-The gain comes when something acts on the wave. Many things act on a wave only by changing its size and by delaying it. In the lecture on flow in tubes (**cm4**, section 2), the pressure difference along the vessel swings once per heartbeat, and the flow in the carotid artery, the artery of the neck, follows with a delay of 75°, about a fifth of a period. In a beat of 0.83 s, this is about 0.17 s. To describe the action, one complex number is enough, and “act on the wave” means “multiply by this number”.
+The gain comes when something acts on the wave. Many things act on a wave only by changing its size and by delaying it. In the lecture on flow in tubes (cm4 §2), the pressure difference along the vessel swings once per heartbeat, and the flow in the carotid artery, the artery of the neck, follows with a delay of 75°, about a fifth of a period. In a beat of 0.83 s, this is about 0.17 s. To describe the action, one complex number is enough, and “act on the wave” means “multiply by this number”.
 
-> **Calculation.** Delay of the flow in time: 75° ÷ 360° = 0.208 of a beat; 0.208 × 0.833 s = 0.17 s (amounts from cm4, section 2)
+> **Calculation.** Delay of the flow in time: 75° ÷ 360° = 0.208 of a beat; 0.208 × 0.833 s = 0.17 s (amounts from cm4 §2)
 
 The same holds for the slope of a wave. The slope of $\cos k\theta$ is $-k\sin k\theta$: it is $k$ times larger, and its peak comes a quarter of a period earlier. In complex numbers, this is a multiplication by $\mathrm{i}k$. Calculus becomes algebra, as long as one wave is considered at a time.
 
@@ -226,7 +226,7 @@ Data of a simulation need the same care. Keeping every tenth point of a fine sol
 
 > **Calculation.** Average over ten points, then every tenth of 80 points: Share that is left of the wave k: sin(πk/8) ÷ (10 sin(πk/80)); k = 5, read as −3: 0.47; k = 7, read as −1: 0.14
 
-Folding differs from a simple loss. If a layer keeps only the lowest waves, the result is smoother than the truth, and the coarse waves are right. In folding, the coarse waves themselves are wrong (**pn2**, section 3, shows both faults).
+Folding differs from a simple loss. If a layer keeps only the lowest waves, the result is smoother than the truth, and the coarse waves are right. In folding, the coarse waves themselves are wrong (pn2 §3 shows both faults).
 
 ### Records that are too short
 
@@ -347,7 +347,7 @@ Weights that change with the place
 
 If the weights depend on the place, a wave does not stay a single wave. This can be seen from the simplest case, a multiplication by a fixed function $a(\theta)$. If $a$ is itself a wave with the wavenumber 1, it turns a wave $k$ into waves $k+1$ and $k-1$.
 
-A conductivity that varies around the ring, or an obstacle in a flow, therefore mixes waves. The equation no longer splits into separate equations. A Fourier layer alone cannot describe this, because its factors are the same everywhere. The second path of such networks, which multiplies the values at each place by one learned matrix, cannot do it either: the matrix is the same at every place, so this path keeps the waves that the Fourier layer drops and mixes none. A mixing that depends on the place comes from the nonlinear steps, if the network also receives something that marks the place, such as the conductivity as a second input. Without it, every step treats all places alike, and so does the whole network. A layer that is cut to a complicated domain loses the simple picture as well (**t2**, section 5).
+A conductivity that varies around the ring, or an obstacle in a flow, therefore mixes waves. The equation no longer splits into separate equations. A Fourier layer alone cannot describe this, because its factors are the same everywhere. The second path of such networks, which multiplies the values at each place by one learned matrix, cannot do it either: the matrix is the same at every place, so this path keeps the waves that the Fourier layer drops and mixes none. A mixing that depends on the place comes from the nonlinear steps, if the network also receives something that marks the place, such as the conductivity as a second input. Without it, every step treats all places alike, and so does the whole network. A layer that is cut to a complicated domain loses the simple picture as well (t2 §5).
 
 ## 5. Signals that need many waves
 
@@ -447,7 +447,7 @@ where $\lambda$ is the wavelength. The circumference of the ring is 0.31 m, so t
 
 ### The heartbeat along an artery
 
-The pressure in an artery repeats with each beat, 1.2 times per second in the lectures on the heart and the vessels. Its waves therefore have the frequencies 1.2, 2.4, 3.6 per second, and so on, and are called harmonics. About six to ten of them describe the main features of the pressure wave (**cm1**). The pulse travels along the wall much faster than the blood. For the aorta of a young adult, the lectures on the vessels use the round value of 5 m/s (**cm3**, section 3). The first harmonic then has a wavelength of 4.2 m, more than the length of the body. The tenth has 0.42 m.
+The pressure in an artery repeats with each beat, 1.2 times per second in the lectures on the heart and the vessels. Its waves therefore have the frequencies 1.2, 2.4, 3.6 per second, and so on, and are called harmonics. About six to ten of them describe the main features of the pressure wave (**cm1**). The pulse travels along the wall much faster than the blood. For the aorta of a young adult, the lectures on the vessels use the round value of 5 m/s (cm3 §3). The first harmonic then has a wavelength of 4.2 m, more than the length of the body. The tenth has 0.42 m.
 
 > **Calculation.** Wavelengths of the pulse: First harmonic: 5 m/s ÷ 1.2 per second = 4.2 m; Tenth harmonic: 5 ÷ 12 = 0.42 m; A piece of 5 cm: 0.05 ÷ 0.42 = 0.12, an eighth of the wavelength
 
@@ -487,7 +487,7 @@ A pulse consists of many waves, and it keeps its shape only if all of them trave
 
 In an equation where the speed depends on the wavelength, the waves of a pulse separate on the way, and the pulse spreads. This is called dispersion. Waves on deep water behave in this way, and so does, to some degree, the pulse in an artery, where friction at the wall delays the low harmonics more than the high ones. The relation between the frequency and the wavenumber of an equation is called its dispersion relation. For transport with the speed $c$ it is $\nu = ck_x$. For conduction the frequency is imaginary, which stands for a wave that fades.
 
-A grid can create false dispersion. The central difference of Section 4 makes fine waves too slow, because it underestimates their slope. A transported edge then leaves ripples behind it that the equation does not contain. Central differences have a second fault, a zigzag that appears also in a steady flow (M2 §3, and **cm8**, section 1).
+A grid can create false dispersion. The central difference of Section 4 makes fine waves too slow, because it underestimates their slope. A transported edge then leaves ripples behind it that the equation does not contain. Central differences have a second fault, a zigzag that appears also in a steady flow (M2 §3, and cm8 §1).
 
 ## 7. Networks of points
 
@@ -543,7 +543,7 @@ On the ring with $\alpha = ¼$, this is exactly the average of Section 4, and fo
 
 > **Calculation.** The average as a step of conduction: Distance: 0.314 m ÷ 8 = 3.93 cm; Step: 0.25 × (0.0393 m)² ÷ 1.25 × 10⁻⁵ m²/s = 31 s; True factor of k = 1 after this time: exp(−31 ÷ 200) = 0.857, and the average gives 0.854
 
-Look at a single connection. The point $i$ receives $\alpha w_{ij}(u_j - u_i)$, and the point $j$ receives the same amount with the opposite sign. What leaves one point arrives at the other. The sum over all points therefore does not change, whatever the graph looks like, whatever the strengths are, and also if the exchanged amount is calculated by a neural network. What counts is only that it is *equal and opposite*. In the lecture on hard constraints, a network for the heart is built in this way (**pn4**, section 7).
+Look at a single connection. The point $i$ receives $\alpha w_{ij}(u_j - u_i)$, and the point $j$ receives the same amount with the opposite sign. What leaves one point arrives at the other. The sum over all points therefore does not change, whatever the graph looks like, whatever the strengths are, and also if the exchanged amount is calculated by a neural network. What counts is only that it is *equal and opposite*. In the lecture on hard constraints, a network for the heart is built in this way (pn4 §7).
 
 On a mesh, the cells usually have different sizes. The exchanged heat is then divided by the size of each cell. What is conserved is the heat, the sum of temperature times size, and not the sum of the temperatures.
 
@@ -603,7 +603,7 @@ Errors do not grow without limit if $\alpha$ times the largest eigenvalue of $L$
 
 ### Learned exchange between points
 
-In a graph neural network, each point collects messages from its neighbours and calculates a new value from them (**t10**, section 2). The messages are arbitrary functions of both points. This gives freedom and takes both guarantees away. The message from $i$ to $j$ is in general not the opposite of the message from $j$ to $i$, so nothing is conserved. The new value is not a mean, so new extremes are possible.
+In a graph neural network, each point collects messages from its neighbours and calculates a new value from them (t10 §2). The messages are arbitrary functions of both points. This gives freedom and takes both guarantees away. The message from $i$ to $j$ is in general not the opposite of the message from $j$ to $i$, so nothing is conserved. The new value is not a mean, so new extremes are possible.
 
 Each guarantee can be built in. For the total, calculate one message per connection and use it with both signs. For the range, let the network choose weights that are not negative and add up to 1 at each receiving point. For points of equal size, both together follow from a symmetric strength $w_{ij}$ that is not negative, learned or not, with a step that obeys the condition above. Neither guarantee says that the exchanged amounts are right. A network whose strengths are all zero satisfies both.
 
@@ -878,7 +878,7 @@ Before a symmetry is built in, write down what is turned: the shape, the boundar
 
 ### Three ways to a symmetric network
 
-How can a network obtain the property? Three ways are common. The lectures **pn4** (section 6) and **t10** (section 4) compare their results. Here is what each one guarantees.
+How can a network obtain the property? Three ways are common. The lectures pn4 §6 and t10 §4 compare their results. Here is what each one guarantees.
 
 | Way                           | Idea                                                                           | How far the symmetry holds                                                                                                | Price                      |
 |:------------------------------|:-------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------------------------------------|:---------------------------|
@@ -992,7 +992,7 @@ There are two ways to record fewer lines [Zbontar et al. 2018, Section 2 Introdu
 
 The coils have to see differently. If the second sensitivity is 0.9 instead of 0.5, the two equations are almost the same. An error of 0.1 in the measurements then causes an error of about 0.7 in the result, and it was 0.15 before. This limits how many lines can be skipped. The method, which needs the sensitivities of the coils [Zbontar et al. 2018, Section 6.2 Multi-coil Classical Baselines] from a separate or the same recording, is called parallel imaging.
 
-**Knowledge about images.** Images are not arbitrary. Large parts are smooth, and edges are few. The method called compressed sensing looks for the image that fits the recorded data and can be described with few large numbers. It benefits from random gaps [Çukur et al. 2025, III Classical Reconstruction Methods], whose errors are not simple in this sense. A trained network replaces this rule by what it has learned from many images. What a network adds in the gaps is an assumption and not a measurement, and **hc8** (section 2) shows how this can hide or invent a small finding.
+**Knowledge about images.** Images are not arbitrary. Large parts are smooth, and edges are few. The method called compressed sensing looks for the image that fits the recorded data and can be described with few large numbers. It benefits from random gaps [Çukur et al. 2025, III Classical Reconstruction Methods], whose errors are not simple in this sense. A trained network replaces this rule by what it has learned from many images. What a network adds in the gaps is an assumption and not a measurement, and hc8 §2 shows how this can hide or invent a small finding.
 
 ### Keeping the data
 
@@ -1171,7 +1171,7 @@ One signal, eight temperatures on a steel ring, has been split into waves, avera
 
 - **How should a learned operator deal with the fine waves that its activations create?** Filtering after each step removes them and also removes detail. Many networks accept the folding, and its share in their errors is not known in general.
 - **What replaces waves on complicated shapes?** The waves of a network of points depend on the mesh, and those of two arteries do not correspond to each other. Maps to a standard shape, graph layers, and attention are all in use, and no clear winner is known to us.
-- **When is built-in symmetry worth its restrictions?** It helps if vessels occur in many orientations. If all cases share one orientation, its advantage can vanish (**t10**, section 4).
+- **When is built-in symmetry worth its restrictions?** It helps if vessels occur in many orientations. If all cases share one orientation, its advantage can vanish (t10 §4).
 - **How can one tell what a reconstruction has added?** Agreement with the recorded waves does not test what the recording leaves open. Methods that report an uncertainty for each image point exist, and it is hard to check them without a complete recording.
 
 ## Check yourself
@@ -1257,7 +1257,7 @@ These lectures build on the present one:
 
 - **pn2** and **t2** treat neural operators for flow, **pn4** treats symmetry and exchange in networks, and **hc2** uses them for the electrical waves of the heart.
 - **t10** works on meshes of arteries, where messages, turns, and density of points matter together.
-- **hc8** treats learned images of the heart, and **fm2** (section 3) uses the recorded waves of a scan to correct the estimate of a network.
+- **hc8** treats learned images of the heart, and fm2 §3 uses the recorded waves of a scan to correct the estimate of a network.
 - **cm1**, **cm3**, and **cm4** use waves in time for the pressure and the flow in arteries.
 - M2 §4 uses the waves of a grid to explain the limits of time steps, and M9 §9 explains the standing waves of a rod.
 

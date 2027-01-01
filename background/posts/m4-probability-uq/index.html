@@ -556,7 +556,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.13"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.14"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1427,11 +1427,12 @@ the linear approximation, only 15% of the intervals would then contain
 the truth.<span class="calc">1,000 samples a second, same persistence |
 reported standard error 0.019 s, true one 0.16 s | 2 Φ(1.645 × 0.0187 /
 0.1604) − 1 = 15%</span> The lecture
-<strong><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a></strong>
-(section 3) states 16% for this case, from a count in 4,000 simulated
-records, whose standard error is 0.6 percentage points.<span
-class="calc">Standard error of a count in 4,000 records | √(0.16 × 0.84
-/ 4,000) = 0.6 percentage points</span></p>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html#coverage-of-an-interval" title="Uncertainty of physics-informed estimates, section 3">§3</a>
+states 16% for this case, from a count in 4,000 simulated records, whose
+standard error is 0.6 percentage points.<span class="calc">Standard
+error of a count in 4,000 records | √(0.16 × 0.84 / 4,000) = 0.6
+percentage points</span></p>
 </div>
 <p>The mechanism holds for other instruments and for images.
 Neighbouring pixels, grid points of a simulation, or several beats of
@@ -1461,10 +1462,11 @@ persists, or a curve of the wrong form. Residuals alone do not tell
 which. For noise that persists for 0.05 s the hint is clear: in
 simulated records the correlation mostly lies between 0.50 and 0.84,
 against −0.25 and 0.18 for independent errors
-(<strong><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a></strong>,
-section 3). It is weaker if only a part of the noise persists. And if
-the noise changes very slowly, the curve follows it, and this part is
-missing in the residuals.</p>
+(<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html#coverage-of-an-interval" title="Uncertainty of physics-informed estimates, section 3">§3</a>).
+It is weaker if only a part of the noise persists. And if the noise
+changes very slowly, the curve follows it, and this part is missing in
+the residuals.</p>
 <p>What helps depends on the case:</p>
 <ul>
 <li><strong>More independent records.</strong> The noise of another beat
@@ -1717,8 +1719,8 @@ inside at all times in 91%</span></p>
 and it is therefore slightly more than needed for one curve. A report
 has to say which of the two statements it makes. The lecture on
 uncertain clotting models treats the same question for predicted curves
-(<strong><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">“Cheap models, and how far to trust them”</a></strong>,
-section 5).</p>
+(<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">“Cheap models, and how far to trust them”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#intervals-that-hold" title="Cheap models, and how far to trust them, section 5">§5</a>).</p>
 <p>An average over cases hides even more. A method may cover 99% of the
 easy patients and 60% of the difficult ones, and report 90%. A method
 that gives everybody the same, very wide interval covers 90% and says
@@ -1929,8 +1931,8 @@ guarantee then holds only as well as the estimate. Measuring new
 calibration cases in the new hospital avoids all three difficulties. The
 lecture on uncertainty in physics-informed learning also treats patients
 from a new hospital
-(<strong><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a></strong>,
-section 8).</p>
+(<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html#patients-from-a-new-hospital" title="Uncertainty of physics-informed estimates, section 8">§8</a>).</p>
 <div class="take">
 <p>Conformal coverage is an average over calibration sets and patients.
 It can be too low in a group, and it falls when the share of difficult
@@ -2757,11 +2759,12 @@ measurement. They redraw candidates in proportion to their weights and
 move them a little. This spreads the surviving candidates again, and it
 does not recover what was lost. The lecture on drug dose describes the
 use of such a filter
-(<strong><a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 10">“The dose of a drug”</a></strong>,
-section 3). Another lecture on clotting weights one fixed set of
-candidates and does not redraw them
-(<strong><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Using a known law to infer what cannot be measured”</a></strong>,
-section 6).</p>
+(<a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 10">“The dose of a drug”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t11-drug-dose/index.html#a-cohort-and-a-patient" title="The dose of a drug, section 3">§3</a>).
+Another lecture on clotting weights one fixed set of candidates and does
+not redraw them
+(<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Using a known law to infer what cannot be measured”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#a-forecast-without-identification" title="Using a known law to infer what cannot be measured, section 6">§6</a>).</p>
 <div class="take">
 <p>Report the effective number of weighted draws, not the number of
 draws. Redrawing makes the weights equal and adds no information.</p>
@@ -3045,8 +3048,8 @@ slower fall toward a lower level looks almost the same as a faster one
 toward a higher level. An error of 1.27 s is too large for the linear
 approximation. The number only says that this record hardly limits the
 decay time once the level is unknown (see also
-<strong><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a></strong>,
-section 2).</p>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html#what-the-data-determine" title="Uncertainty of physics-informed estimates, section 2">§2</a>).</p>
 </div>
 <p>This is a typical choice. The smaller model gives a precise answer
 that depends on an assumption. The larger one gives an honest answer
@@ -3091,11 +3094,16 @@ takes, and this can be calculated before the measurement.</p>
 </div>
 <p>Two lectures ask the same questions of other models.
 <strong><a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 4">“Using a known law to infer what cannot be measured”</a></strong>
-treats measurements near a vessel wall (section 1) and the choice of the
-next clotting test (section 7), and
+treats measurements near a vessel wall
+(<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#what-the-data-can-tell" title="Using a known law to infer what cannot be measured, section 1">§1</a>)
+and the choice of the next clotting test
+(<a class="lec" href="../../../thrombosis-ai/posts/t3-physics-in-the-loss/index.html#which-test-to-run-next" title="Using a known law to infer what cannot be measured, section 7">§7</a>),
+and
 <strong><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html" title="Computational cardiovascular modelling, Lecture 11">“Estimation, uncertainty, and reduced models”</a></strong>
-treats resistance and compliance (section 1) and sensitivity (section
-4).
+treats resistance and compliance
+(<a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html#a-resistance-and-the-flow-behind-it" title="Estimation, uncertainty, and reduced models, section 1">§1</a>)
+and sensitivity
+(<a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html#sensitivity-and-the-assumed-ranges" title="Estimation, uncertainty, and reduced models, section 4">§4</a>).
 <a class="lec" href="../m9-theory-of-equations/index.html" title="Background modules, M9">M9</a>
 <a class="lec" href="../m9-theory-of-equations/index.html#from-effects-to-causes" title="Theory of the equations, section 3">§3</a>
 treats unknowns that are whole functions, where noise is amplified
@@ -3284,11 +3292,13 @@ stretched by a factor, and conformal prediction chooses this factor with
 the guarantee of Section 6, which is an average and needs exchangeable
 cases. The lecture on uncertainty in physics-informed learning compares
 the methods on equations and operators
-(<strong><a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a></strong>,
-sections 5 to 7). A neighbouring lecture carries uncertain inputs
-through a clotting model
-(<strong><a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">“Cheap models, and how far to trust them”</a></strong>,
-section 4).</p>
+(<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html" title="Physics-informed neural networks and neural operators, Lecture 5">“Uncertainty of physics-informed estimates”</a>
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html#bayesian-networks-ensembles-and-dropout" title="Uncertainty of physics-informed estimates, section 5">§5</a>
+to
+<a class="lec" href="../../../pinns/posts/pn5-uncertainty/index.html#conformal-prediction" title="Uncertainty of physics-informed estimates, section 7">§7</a>).
+A neighbouring lecture carries uncertain inputs through a clotting model
+(<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 6">“Cheap models, and how far to trust them”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t5-fidelity-uncertainty/index.html#uncertain-inputs" title="Cheap models, and how far to trust them, section 4">§4</a>).</p>
 <div class="take">
 <p>The spread of an ensemble or of a Bayesian network measures
 disagreement among the versions tried. Whether it covers the real error
@@ -4391,7 +4401,7 @@ treats problems whose solution reacts too strongly to noise.</p>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.13 · 2027-01-01 · 31 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.14 · 2027-01-01 · 31 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

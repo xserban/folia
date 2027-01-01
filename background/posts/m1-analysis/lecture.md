@@ -1,6 +1,6 @@
 # Residuals and errors
 
-Source: https://xserban.github.io/folia/background/posts/m1-analysis/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m1-analysis/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Clason 2017, Section 1 Variational form of elliptic PDEs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -579,7 +579,7 @@ Here the constant depends on what is measured. For the temperature it is harmles
 
 ### Published bounds
 
-For PINNs, several groups have turned such estimates into theorems. The general form is the same as here: the distance between two functions is at most a constant times the distance of what the equation makes of them [De Ryck and Mishra 2024, Section 5.1 Stability for forward problems]. The authors of this review also state the limit, that stability does not hold for all equations and all losses [De Ryck and Mishra 2024, Section 5.1 Stability for forward problems]. In many theorems the constant is shown to exist, and its value is not given. Such a theorem justifies the method, but it does not turn a reported loss into an error. For this, the constant has to be calculated for the case at hand, as we did for the rod, and as the lecture **pn1**, section 5, does for an artery. There the relative error of the velocity is at most 1.38 times the relative residual plus the relative error at the wall, if error and residual are root mean squares over the cross-section. A residual of 1% thus allows an error of 1.4% of the mean velocity in the root mean square, if the wall is correct.
+For PINNs, several groups have turned such estimates into theorems. The general form is the same as here: the distance between two functions is at most a constant times the distance of what the equation makes of them [De Ryck and Mishra 2024, Section 5.1 Stability for forward problems]. The authors of this review also state the limit, that stability does not hold for all equations and all losses [De Ryck and Mishra 2024, Section 5.1 Stability for forward problems]. In many theorems the constant is shown to exist, and its value is not given. Such a theorem justifies the method, but it does not turn a reported loss into an error. For this, the constant has to be calculated for the case at hand, as we did for the rod, and as the lecture pn1 §5 does for an artery. There the relative error of the velocity is at most 1.38 times the relative residual plus the relative error at the wall, if error and residual are root mean squares over the cross-section. A residual of 1% thus allows an error of 1.4% of the mean velocity in the root mean square, if the wall is correct.
 
 > **Calculation.** A residual of 1% in the artery of pn1: 1.38 × 1% = 1.4% of the mean velocity
 
@@ -742,7 +742,7 @@ The bound uses only quantities that can be calculated from the network, and the 
 
 ### The order of time in training
 
-An ordinary loss averages the residual over all times and treats them alike. The formula shows that they are not alike. If an equation amplifies, an error in the early times can spoil everything later, even if the later residual is zero, because the network then follows the equation exactly from a wrong state. Wang and others found in their study of PINNs a tendency to reduce the residual at later times first, before the start has been fitted [Wang et al. 2022a, Section 6 Discussion]. Their remedy gives a later time a large weight only after the earlier residuals have become small. The lecture **pn3**, section 6, treats these causal weights. They change the order of the training and not the equation: once the residual has the same size at all times, the bound above holds as before.
+An ordinary loss averages the residual over all times and treats them alike. The formula shows that they are not alike. If an equation amplifies, an error in the early times can spoil everything later, even if the later residual is zero, because the network then follows the equation exactly from a wrong state. Wang and others found in their study of PINNs a tendency to reduce the residual at later times first, before the start has been fitted [Wang et al. 2022a, Section 6 Discussion]. Their remedy gives a later time a large weight only after the earlier residuals have become small. The lecture pn3 §8 treats these causal weights. They change the order of the training and not the equation: once the residual has the same size at all times, the bound above holds as before.
 
 ### Repeated learned steps
 
@@ -754,7 +754,7 @@ Many networks do not solve an equation over the whole interval. They have learne
 
 The numbers agree with the table above, because an error of 0.008 °C per step of 0.01 corresponds to a residual of 0.8 °C. The error of a single step says little without the length of the step. Half the step length with the same error per step means twice the residual.
 
-Two further effects are typical of learned steps. First, a network meets its own errors as input. They are states that it has not seen in training, and its error per step can then grow. Second, a network that is trained on the mean square concentrates on the large structures. An analysis of several learned solvers found that they neglect the waves with a small amplitude, which matter little at once and still affect the course over a long time [Lippe et al. 2023, Section 1 Introduction]. An error that is always of the same sign, such as a loss of 1% in every step, also adds up. The lecture **t2**, section 4, follows such a case for the concentration of a substance.
+Two further effects are typical of learned steps. First, a network meets its own errors as input. They are states that it has not seen in training, and its error per step can then grow. Second, a network that is trained on the mean square concentrates on the large structures. An analysis of several learned solvers found that they neglect the waves with a small amplitude, which matter little at once and still affect the course over a long time [Lippe et al. 2023, Section 1 Introduction]. An error that is always of the same sign, such as a loss of 1% in every step, also adds up. The lecture t2 §4 follows such a case for the concentration of a substance.
 
 **To remember.** Judge a learned step by its error over the full number of steps that will be used. The error of one step, multiplied by the number of steps, is a fair estimate only if the equation neither damps nor amplifies and the errors keep their sign.
 
@@ -818,7 +818,7 @@ $$
 e(T) = S(T)\,e(0) + \int_0^T S(T-s)\,\mathcal R(s)\,ds .
 $$
 
-For an error that is not smooth enough to be inserted into the equation, this formula serves as the definition of a solution, called a *mild solution*. The rule of composition needs an equation whose coefficients and sources do not change with time. For $a' = -t\,a$, steps of 0.5 and 1.0 that both start their clock at zero multiply $a$ by 0.54, and the true factor for 1.5 is 0.32. The semigroup property is also no sign of correctness. A rod with a wrong conductivity has it as well. The lecture **fm1**, section 3, uses it to form training pairs.
+For an error that is not smooth enough to be inserted into the equation, this formula serves as the definition of a solution, called a *mild solution*. The rule of composition needs an equation whose coefficients and sources do not change with time. For $a' = -t\,a$, steps of 0.5 and 1.0 that both start their clock at zero multiply $a$ by 0.54, and the true factor for 1.5 is 0.32. The semigroup property is also no sign of correctness. A rod with a wrong conductivity has it as well. The lecture fm1 §3 uses it to form training pairs.
 
 > **Calculation.** Steps that start their clock at zero, for the equation with the rate −t: Factor for a step of length h: exp(−h²/2); 0.5 and 1.0: 0.882 × 0.607 = 0.54; 1.5 at once: 0.32
 
@@ -1124,7 +1124,7 @@ A uniform residual of 0.8 °C changes the mean by 0.067 °C, the middle by 0.1 �
 
 **Figure 9.** The same residual matters or not, depending on its place and on the quantity. Above, the influence function of the chosen quantity and a zone in which the network has a residual of 80 °C. Below, the temperature error that this zone causes. *Try:* move the zone to the left end, and compare the three quantities. *Simplified:* one zone with a constant residual, one tenth of the rod wide.
 
-In an artery the two most common quantities differ in the same way. The flow rate has an influence function that is largest on the axis and zero at the wall. For the friction at the wall, the wall shear stress, every ring of the cross-section counts in proportion to its area, and the wall has the same weight as the axis. This follows from the balance of forces: the friction carries the whole pressure gradient, and a residual is an additional one. A residual close to the wall therefore hardly changes the flow rate, but it has its full weight in the wall shear stress. The table in the lecture **pn1**, section 5, shows this for single waves.
+In an artery the two most common quantities differ in the same way. The flow rate has an influence function that is largest on the axis and zero at the wall. For the friction at the wall, the wall shear stress, every ring of the cross-section counts in proportion to its area, and the wall has the same weight as the axis. This follows from the balance of forces: the friction carries the whole pressure gradient, and a residual is an additional one. A residual close to the wall therefore hardly changes the flow rate, but it has its full weight in the wall shear stress. The table in the lecture pn1 §5 shows this for single waves.
 
 The influence function is useful for a network in two ways. It turns a residual into the error of the wanted quantity, and it shows where collocation points and a small residual are needed most. It does not replace the sum over the whole domain. Let the residual be zero in the middle half of the rod, where the influence on the mean is largest, and 80 °C in the two outer quarters. The mean is then still too high by 2.1 °C, or 31%.
 
@@ -1268,9 +1268,9 @@ Choose the discrete adjoint for exact gradients of an existing program, and the 
 
 ### Fitting parameters and training in a solver
 
-In an inverse problem, the parameters are wanted and some measurements are known. The quantity $J$ is then the misfit, half the sum of the squared differences between calculation and measurement. Its derivative with respect to the solution is the difference itself, at the places of the measurements. The adjoint equation is thus driven by the errors at the sensors, and it carries them back to the parameters. Each step of the fit costs one solution forward and one backward. In the lecture **cm9**, section 6, 81 stiffness values of a heart wall are found in this way, with 2 solutions per step instead of 82.
+In an inverse problem, the parameters are wanted and some measurements are known. The quantity $J$ is then the misfit, half the sum of the squared differences between calculation and measurement. Its derivative with respect to the solution is the difference itself, at the places of the measurements. The adjoint equation is thus driven by the errors at the sensors, and it carries them back to the parameters. Each step of the fit costs one solution forward and one backward. In the lecture cm9 §6, §81 stiffness values of a heart wall are found in this way, with 2 solutions per step instead of 82.
 
-A network can take the place of the parameters, for example as an unknown law of friction inside a flow solver. The adjoint method gives the gradient up to the point where the network enters, and backpropagation continues from there to the weights. The lecture **fm4**, section 3, describes this training.
+A network can take the place of the parameters, for example as an unknown law of friction inside a flow solver. The adjoint method gives the gradient up to the point where the network enters, and backpropagation continues from there to the weights. The lecture fm4 §3 describes this training.
 
 A PINN does without an adjoint solver. The unknown parameters are trained together with the weights, and the equation is only a part of the loss. This is simpler to program. In exchange, the solution satisfies the equation only approximately during the fit, and all questions of the earlier sections return: an error of the parameter can hide in the residual. The lecture **t3** compares the two ways.
 
@@ -1329,7 +1329,7 @@ Test a gradient against the program for which it was made. An agreement to many 
 
 Kinds of loss. The descriptions assume a linear equation with a known constant unless the text says otherwise.
 
-The last row is a part of every loss and not an alternative. The relative weight of the terms is a question of training and is treated in the lecture **pn3**, section 5. The constant of this lecture gives one orientation: for the plain rod, a boundary error enters the bound with the factor 1, and a residual with the factor $C$. If the equation amplifies, the factor of the boundary error can be much larger than 1 (Section 4).
+The last row is a part of every loss and not an alternative. The relative weight of the terms is a question of training and is treated in the lecture pn3 §7. The constant of this lecture gives one orientation: for the plain rod, a boundary error enters the bound with the factor 1, and a residual with the factor $C$. If the equation amplifies, the factor of the boundary error can be much larger than 1 (Section 4).
 
 The fifth row deserves a remark. Adding the derivative of the residual to the loss demands that the residual is not only small but also flat. This makes sense if the true solution is smooth. It raises the number of derivatives that the training has to calculate by one, and it gives even more weight to short waves.
 

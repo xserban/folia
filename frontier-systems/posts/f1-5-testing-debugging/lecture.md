@@ -1,6 +1,6 @@
 # Testing and debugging machine-learning systems code
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f1-5-testing-debugging/ · Version 0.14 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f1-5-testing-debugging/ · Version 0.15 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [CaMFuzz paper, Section 3.1 Symptoms of DTBs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -529,7 +529,7 @@ No number of tests proves that a program is correct. A team should therefore spe
 - **Save and resume** restores every stored value.
 - **Injected faults** have shown that each of these four tests can fail.
 
-All five can be run on one or two servers. They do not cover the data, or faults that depend on scale, for which the table above gives further tests. How much checking is worth its cost in a long run is calculated in Lecture 0.1 §4. Tests of reinforcement learning, serving, and evaluation follow in Lectures 6.6 §7, 7.6 §7, and 9.3.
+All five can be run on one or two servers. They do not cover the data, or faults that depend on scale, for which the table above gives further tests. How much checking is worth its cost in a long run is calculated in Lecture 0.1 §4. Tests of reinforcement learning, serving, and evaluation follow in Lecture 6.6 §7, Lecture 7.6 §7, and Lecture 9.3.
 
 **To remember.** Specify in advance which tests a new layout has to pass, because no number of tests proves that it is correct.
 

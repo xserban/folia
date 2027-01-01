@@ -556,7 +556,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.12"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.13"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -820,16 +820,17 @@ of the same wavenumber add like arrows.</p>
 <p>The gain comes when something acts on the wave. Many things act on a
 wave only by changing its size and by delaying it. In the lecture on
 flow in tubes
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html" title="Computational cardiovascular modelling, Lecture 2">“Flow in a straight tube”</a></strong>,
-section 2), the pressure difference along the vessel swings once per
-heartbeat, and the flow in the carotid artery, the artery of the neck,
-follows with a delay of 75°, about a fifth of a period. In a beat of
-0.83 s, this is about 0.17 s.<span class="calc">Delay of the flow in
-time | 75° ÷ 360° = 0.208 of a beat | 0.208 × 0.833 s = 0.17 s (amounts
-from
-<a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html" title="Computational cardiovascular modelling, Lecture 2">“Flow in a straight tube”</a>,
-section 2)</span> To describe the action, one complex number is enough,
-and “act on the wave” means “multiply by this number”.</p>
+(<a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html" title="Computational cardiovascular modelling, Lecture 2">“Flow in a straight tube”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html#pulsating-flow" title="Flow in a straight tube, section 2">§2</a>),
+the pressure difference along the vessel swings once per heartbeat, and
+the flow in the carotid artery, the artery of the neck, follows with a
+delay of 75°, about a fifth of a period. In a beat of 0.83 s, this is
+about 0.17 s.<span class="calc">Delay of the flow in time | 75° ÷ 360° =
+0.208 of a beat | 0.208 × 0.833 s = 0.17 s (amounts from
+<a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html" title="Computational cardiovascular modelling, Lecture 2">“Flow in a straight tube”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm4-idealised-flow/index.html#pulsating-flow" title="Flow in a straight tube, section 2">§2</a>)</span>
+To describe the action, one complex number is enough, and “act on the
+wave” means “multiply by this number”.</p>
 <p>The same holds for the slope of a wave. The slope of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cos</mo><mi>k</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">\cos k\theta</annotation></semantics></math>
 is
@@ -1398,8 +1399,9 @@ network learns a filtered field, and a report should say so.</p>
 <p>Folding differs from a simple loss. If a layer keeps only the lowest
 waves, the result is smoother than the truth, and the coarse waves are
 right. In folding, the coarse waves themselves are wrong
-(<strong><a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a></strong>,
-section 3, shows both faults).</p>
+(<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html" title="Physics-informed neural networks and neural operators, Lecture 2">“Neural operators”</a>
+<a class="lec" href="../../../pinns/posts/pn2-neural-operators/index.html#grids-and-aliasing" title="Neural operators, section 3">§3</a>
+shows both faults).</p>
 <h3 id="records-that-are-too-short">Records that are too short</h3>
 <p>The transform assumes that the record is one full period. A ring
 guarantees this. A recording over time does not. Take a wave with
@@ -1794,8 +1796,8 @@ receives something that marks the place, such as the conductivity as a
 second input. Without it, every step treats all places alike, and so
 does the whole network. A layer that is cut to a complicated domain
 loses the simple picture as well
-(<strong><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a></strong>,
-section 5).</p>
+(<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html#operators" title="Surrogates and neural operators, section 5">§5</a>).</p>
 </details>
 </section>
 <section id="signals-that-need-many-waves" class="core">
@@ -2124,12 +2126,13 @@ main features of the pressure wave
 The pulse travels along the wall much faster than the blood. For the
 aorta of a young adult, the lectures on the vessels use the round value
 of 5 m/s
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html" title="Computational cardiovascular modelling, Lecture 4">“Pressure waves along the arteries”</a></strong>,
-section 3). The first harmonic then has a wavelength of 4.2 m, more than
-the length of the body. The tenth has 0.42 m.<span
-class="calc">Wavelengths of the pulse | First harmonic: 5 m/s ÷ 1.2 per
-second = 4.2 m | Tenth harmonic: 5 ÷ 12 = 0.42 m | A piece of 5 cm: 0.05
-÷ 0.42 = 0.12, an eighth of the wavelength</span></p>
+(<a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html" title="Computational cardiovascular modelling, Lecture 4">“Pressure waves along the arteries”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html#the-speed-of-the-pulse" title="Pressure waves along the arteries, section 3">§3</a>).
+The first harmonic then has a wavelength of 4.2 m, more than the length
+of the body. The tenth has 0.42 m.<span class="calc">Wavelengths of the
+pulse | First harmonic: 5 m/s ÷ 1.2 per second = 4.2 m | Tenth harmonic:
+5 ÷ 12 = 0.42 m | A piece of 5 cm: 0.05 ÷ 0.42 = 0.12, an eighth of the
+wavelength</span></p>
 <p>These two numbers help to decide how the artery may be modelled. In a
 piece of 5 cm, the pressure of the first harmonic is almost in step
 everywhere, and for the tenth harmonic the piece is an eighth of a
@@ -2231,8 +2234,8 @@ appears also in a steady flow
 (<a class="lec" href="../m2-numerics/index.html" title="Background modules, M2">M2</a>
 <a class="lec" href="../m2-numerics/index.html#when-the-medium-flows" title="Numerical methods, section 3">§3</a>,
 and
-<strong><a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 10">“Numerical methods for blood flow and heart tissue”</a></strong>,
-section 1).</p>
+<a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html" title="Computational cardiovascular modelling, Lecture 10">“Numerical methods for blood flow and heart tissue”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm8-numerical-methods/index.html#transport-and-artificial-zigzags" title="Numerical methods for blood flow and heart tissue, section 1">§1</a>).</p>
 </details>
 </section>
 <section id="networks-of-points" class="core">
@@ -2380,8 +2383,8 @@ whatever the graph looks like, whatever the strengths are, and also if
 the exchanged amount is calculated by a neural network. What counts is
 only that it is <em>equal and opposite</em>. In the lecture on hard
 constraints, a network for the heart is built in this way
-(<strong><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a></strong>,
-section 7).</p>
+(<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#plausible-against-accurate" title="Built-in constraints, conservation, and symmetry, section 7">§7</a>).</p>
 <p>On a mesh, the cells usually have different sizes. The exchanged heat
 is then divided by the size of each cell. What is conserved is the heat,
 the sum of temperature times size, and not the sum of the
@@ -2543,9 +2546,10 @@ points</h3>
 data-def="A network that operates on a graph: each node holds a feature vector that is updated from the features of its neighbours along the edges through learned functions."
 tabindex="0">graph neural network</span>, each point collects messages
 from its neighbours and calculates a new value from them
-(<strong><a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Learning on vessel geometries”</a></strong>,
-section 2). The messages are arbitrary functions of both points. This
-gives freedom and takes both guarantees away. The message from
+(<a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Learning on vessel geometries”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html#a-mesh-as-a-graph" title="Learning on vessel geometries, section 2">§2</a>).
+The messages are arbitrary functions of both points. This gives freedom
+and takes both guarantees away. The message from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
 to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
@@ -3432,10 +3436,12 @@ inlet is.</p>
 network</h3>
 <p>How can a network obtain the property? Three ways are common. The
 lectures
-<strong><a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a></strong>
-(section 6) and
-<strong><a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Learning on vessel geometries”</a></strong>
-(section 4) compare their results. Here is what each one guarantees.</p>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">“Built-in constraints, conservation, and symmetry”</a>
+<a class="lec" href="../../../pinns/posts/pn4-hard-constraints/index.html#symmetry" title="Built-in constraints, conservation, and symmetry, section 6">§6</a>
+and
+<a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Learning on vessel geometries”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html#three-remedies" title="Learning on vessel geometries, section 4">§4</a>
+compare their results. Here is what each one guarantees.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -3840,8 +3846,9 @@ gaps</span><label id="note-38" for="sn-41" class="margin-toggle sidenote-number"
 whose errors are not simple in this sense. A trained network replaces
 this rule by what it has learned from many images. What a network adds
 in the gaps is an assumption and not a measurement, and
-<strong><a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html" title="Physics-informed learning for cardiovascular medicine and engineering, Lecture 8">“Cardiovascular imaging: what is recorded and what is inferred”</a></strong>
-(section 2) shows how this can hide or invent a small finding.</p>
+<a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html" title="Physics-informed learning for cardiovascular medicine and engineering, Lecture 8">“Cardiovascular imaging: what is recorded and what is inferred”</a>
+<a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html#faster-heart-mri" title="Cardiovascular imaging: what is recorded and what is inferred, section 2">§2</a>
+shows how this can hide or invent a small finding.</p>
 <h3 id="keeping-the-data">Keeping the data</h3>
 <p>Whatever a network proposes, some waves were measured, and the result
 should respect them. A step of <span class="term"
@@ -4394,8 +4401,8 @@ to us.</li>
 <li><strong>When is built-in symmetry worth its restrictions?</strong>
 It helps if vessels occur in many orientations. If all cases share one
 orientation, its advantage can vanish
-(<strong><a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Learning on vessel geometries”</a></strong>,
-section 4).</li>
+(<a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 3">“Learning on vessel geometries”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t10-vessel-geometries/index.html#three-remedies" title="Learning on vessel geometries, section 4">§4</a>).</li>
 <li><strong>How can one tell what a reconstruction has added?</strong>
 Agreement with the recorded waves does not test what the recording
 leaves open. Methods that report an uncertainty for each image point
@@ -4787,9 +4794,10 @@ works on meshes of arteries, where messages, turns, and density of
 points matter together.</li>
 <li><strong><a class="lec" href="../../../pinn-cardio/posts/hc8-imaging/index.html" title="Physics-informed learning for cardiovascular medicine and engineering, Lecture 8">“Cardiovascular imaging: what is recorded and what is inferred”</a></strong>
 treats learned images of the heart, and
-<strong><a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">“Adaptation of a trained model to a new case”</a></strong>
-(section 3) uses the recorded waves of a scan to correct the estimate of
-a network.</li>
+<a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html" title="Foundation models for partial differential equations, Lecture 2">“Adaptation of a trained model to a new case”</a>
+<a class="lec" href="../../../pde-foundation-models/posts/fm2-adaptation/index.html#measurements-of-the-case" title="Adaptation of a trained model to a new case, section 3">§3</a>
+uses the recorded waves of a scan to correct the estimate of a
+network.</li>
 <li><strong><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html" title="Computational cardiovascular modelling, Lecture 1">“Simplifications in models of blood flow”</a></strong>,
 <strong><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html" title="Computational cardiovascular modelling, Lecture 4">“Pressure waves along the arteries”</a></strong>,
 and
@@ -5465,7 +5473,7 @@ explains the standing waves of a rod.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.12 · 2027-01-01 · 56 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.13 · 2027-01-01 · 56 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

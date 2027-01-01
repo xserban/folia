@@ -1,6 +1,6 @@
 # Low-precision training
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f3-4-low-precision-kernels/ · Version 0.30 (2026-12-30) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f3-4-low-precision-kernels/ · Version 0.31 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [NVIDIA et al. 2025b, Section 2 NVFP4 Format], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

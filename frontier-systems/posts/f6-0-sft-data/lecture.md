@@ -1,6 +1,6 @@
 # Supervised fine-tuning: data and loss
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-0-sft-data/ · Version 0.15 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-0-sft-data/ · Version 0.16 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Lambert et al. 2024a, Table 7], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

@@ -556,7 +556,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.13"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.14"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -2210,13 +2210,14 @@ In many theorems the constant is shown to exist, and its value is not
 given. Such a theorem justifies the method, but it does not turn a
 reported loss into an error. For this, the constant has to be calculated
 for the case at hand, as we did for the rod, and as the lecture
-<strong><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a></strong>,
-section 5, does for an artery. There the relative error of the velocity
-is at most 1.38 times the relative residual plus the relative error at
-the wall, if error and residual are root mean squares over the
-cross-section. A residual of 1% thus allows an error of 1.4% of the mean
-velocity in the root mean square, if the wall is correct.<span
-class="calc">A residual of 1% in the artery of
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html#residual-and-error" title="Physics-informed neural networks, section 5">§5</a>
+does for an artery. There the relative error of the velocity is at most
+1.38 times the relative residual plus the relative error at the wall, if
+error and residual are root mean squares over the cross-section. A
+residual of 1% thus allows an error of 1.4% of the mean velocity in the
+root mean square, if the wall is correct.<span class="calc">A residual
+of 1% in the artery of
 <a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>
 | 1.38 × 1% = 1.4% of the mean velocity</span></p>
 <details class="deep" id="research-pairs-of-measures-and-weaker-conditions"><summary>Research: pairs of measures and weaker conditions <span class="lvl-tag">Research level</span></summary>
@@ -2679,10 +2680,11 @@ to reduce the residual at later times first, before the start has been
 fitted</span><label id="note-8" for="sn-11" class="margin-toggle sidenote-number" data-n="6"></label><input type="checkbox" id="sn-11" class="margin-toggle"/><span class="sidenote evidence" data-n="6"> <span class="src"><a href="https://arxiv.org/html/2203.07404v1#S6.p1" target="_blank" rel="noopener" title="paragraph S6.p1">Wang et al. 2022a, Section 6 Discussion</a></span></span>.
 Their remedy gives a later time a large weight only after the earlier
 residuals have become small. The lecture
-<strong><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a></strong>,
-section 6, treats these causal weights. They change the order of the
-training and not the equation: once the residual has the same size at
-all times, the bound above holds as before.</p>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#order-of-time" title="Training of physics-informed networks, section 6">§6</a>
+treats these causal weights. They change the order of the training and
+not the equation: once the residual has the same size at all times, the
+bound above holds as before.</p>
 <h3 id="repeated-learned-steps">Repeated learned steps</h3>
 <p>Many networks do not solve an equation over the whole interval. They
 have learned one step, from the state now to the state a little later,
@@ -2728,8 +2730,9 @@ matter little at once and still affect the course over a long
 time</span><label id="note-9" for="sn-12" class="margin-toggle sidenote-number" data-n="7"></label><input type="checkbox" id="sn-12" class="margin-toggle"/><span class="sidenote evidence" data-n="7"> <span class="src"><a href="https://arxiv.org/html/2308.05732v2#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Lippe et al. 2023, Section 1 Introduction</a></span></span>.
 An error that is always of the same sign, such as a loss of 1% in every
 step, also adds up. The lecture
-<strong><a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a></strong>,
-section 4, follows such a case for the concentration of a substance.</p>
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 2">“Surrogates and neural operators”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t2-surrogates-operators/index.html#repeated-application" title="Surrogates and neural operators, section 4">§4</a>
+follows such a case for the concentration of a substance.</p>
 <div class="take">
 <p>Judge a learned step by its error over the full number of steps that
 will be used. The error of one step, multiplied by the number of steps,
@@ -2903,8 +2906,9 @@ Factor for a step of length h: exp(−h²/2) | 0.5 and 1.0: 0.882 × 0.607 =
 data-def="For an autonomous evolution, with coefficients and forcing held fixed, advancing a state u by t and then by s gives the same state as advancing it by t + s at once: S(s, S(t, u)) = S(t + s, u), with S(0, u) = u. The family of operators S(t), t ≥ 0, is a semigroup; for a linear equation u′ = Au the operator A is its generator."
 tabindex="0">semigroup property</span> is also no sign of correctness. A
 rod with a wrong conductivity has it as well. The lecture
-<strong><a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">“Pretraining on many physical systems”</a></strong>,
-section 3, uses it to form training pairs.</p>
+<a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html" title="Foundation models for partial differential equations, Lecture 1">“Pretraining on many physical systems”</a>
+<a class="lec" href="../../../pde-foundation-models/posts/fm1-foundation-models/index.html#training-on-pairs-of-times" title="Pretraining on many physical systems, section 3">§3</a>
+uses it to form training pairs.</p>
 <p>The operator that gives the rate of change at the time zero is called
 the <em>generator</em>, here the second derivative together with the
 conditions at the ends. A semigroup that never increases the size of a
@@ -3777,8 +3781,9 @@ of forces: the friction carries the whole pressure gradient, and a
 residual is an additional one. A residual close to the wall therefore
 hardly changes the flow rate, but it has its full weight in the wall
 shear stress. The table in the lecture
-<strong><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a></strong>,
-section 5, shows this for single waves.</p>
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html#residual-and-error" title="Physics-informed neural networks, section 5">§5</a>
+shows this for single waves.</p>
 <p>The influence function is useful for a network in two ways. It turns
 a residual into the error of the wanted quantity, and it shows where
 collocation points and a small residual are needed most. It does not
@@ -4152,15 +4157,17 @@ is the difference itself, at the places of the measurements. The adjoint
 equation is thus driven by the errors at the sensors, and it carries
 them back to the parameters. Each step of the fit costs one solution
 forward and one backward. In the lecture
-<strong><a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html" title="Computational cardiovascular modelling, Lecture 11">“Estimation, uncertainty, and reduced models”</a></strong>,
-section 6, 81 stiffness values of a heart wall are found in this way,
-with 2 solutions per step instead of 82.</p>
+<a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html" title="Computational cardiovascular modelling, Lecture 11">“Estimation, uncertainty, and reduced models”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm9-estimation-uq-rom/index.html#a-stiffness-that-differs-from-place-to-place" title="Estimation, uncertainty, and reduced models, section 6">§6</a>,
+§81 stiffness values of a heart wall are found in this way, with 2
+solutions per step instead of 82.</p>
 <p>A network can take the place of the parameters, for example as an
 unknown law of friction inside a flow solver. The adjoint method gives
 the gradient up to the point where the network enters, and
 backpropagation continues from there to the weights. The lecture
-<strong><a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html" title="Foundation models for partial differential equations, Lecture 4">“Hybrid solvers”</a></strong>,
-section 3, describes this training.</p>
+<a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html" title="Foundation models for partial differential equations, Lecture 4">“Hybrid solvers”</a>
+<a class="lec" href="../../../pde-foundation-models/posts/fm4-hybrid-open-problems/index.html#training-inside-the-solver" title="Hybrid solvers, section 3">§3</a>
+describes this training.</p>
 <p>A PINN does without an adjoint solver. The unknown parameters are
 trained together with the weights, and the equation is only a part of
 the loss. This is simpler to program. In exchange, the solution
@@ -4338,10 +4345,11 @@ solutions</td>
 <p>The last row is a part of every loss and not an alternative. The
 relative weight of the terms is a question of training and is treated in
 the lecture
-<strong><a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a></strong>,
-section 5. The constant of this lecture gives one orientation: for the
-plain rod, a boundary error enters the bound with the factor 1, and a
-residual with the factor
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html" title="Physics-informed neural networks and neural operators, Lecture 3">“Training of physics-informed networks”</a>
+<a class="lec" href="../../../pinns/posts/pn3-optimisation/index.html#weights-of-the-loss-terms" title="Training of physics-informed networks, section 5">§5</a>.
+The constant of this lecture gives one orientation: for the plain rod, a
+boundary error enters the bound with the factor 1, and a residual with
+the factor
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>.
 If the equation amplifies, the factor of the boundary error can be much
 larger than 1 (Section 4).</p>
@@ -5533,7 +5541,7 @@ fits parameters with the adjoint method.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.13 · 2027-01-01 · 33 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.14 · 2027-01-01 · 33 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

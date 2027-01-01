@@ -1,6 +1,6 @@
 # Evaluation and clinical statistics
 
-Source: https://xserban.github.io/folia/background/posts/m8-evaluation-statistics/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m8-evaluation-statistics/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Giavarina 2015, Correlation and linear regression], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -151,7 +151,7 @@ In our study the network gives on average 0.12 s less than the solver, and the l
 
 One pair of limits for all patients hides such a slope. Limits for groups of patients, or a line through the differences, describe it better. The box below gives a common cause.
 
-Limits of agreement do not decide by themselves whether the agreement is sufficient. Whether the range is narrow enough follows only from the biological or clinical purpose [Giavarina 2015, Bias and agreement limits]. The largest acceptable difference should therefore be fixed before the data are seen. For the residence time, half a second may be harmless in one use and decisive in another. Section 9 shows how such a limit follows from a decision, and **hc1** (section 5) calculates what published limits mean for a single patient.
+Limits of agreement do not decide by themselves whether the agreement is sufficient. Whether the range is narrow enough follows only from the biological or clinical purpose [Giavarina 2015, Bias and agreement limits]. The largest acceptable difference should therefore be fixed before the data are seen. For the residence time, half a second may be harmless in one use and decisive in another. Section 9 shows how such a limit follows from a decision, and hc1 §5 calculates what published limits mean for a single patient.
 
 Why the differences slope, and what the reference adds
 
@@ -499,7 +499,7 @@ $$
 
 $Q_1$ is the probability that two random patients with the event both rank above one without it, and $Q_2$ the probability that one patient with the event ranks above two without. They depend on the shape of the two groups. For our numbers we calculated them for two normal curves of equal width.
 
-Hanley and McNeil proposed the shortcut $Q_1 = A/(2-A)$ and $Q_2 = 2A^2/(1+A)$, which needs only the AUC. For our study it gives 0.050 in place of 0.043. It is useful for a quick estimate from a paper that gives no interval (**t6**, section 3, uses it in this way). With the data at hand, the bootstrap or the estimate of DeLong is preferable, because both use the observed scores.
+Hanley and McNeil proposed the shortcut $Q_1 = A/(2-A)$ and $Q_2 = 2A^2/(1+A)$, which needs only the AUC. For our study it gives 0.050 in place of 0.043. It is useful for a quick estimate from a paper that gives no interval (t6 §4 uses it in this way). With the data at hand, the bootstrap or the estimate of DeLong is preferable, because both use the observed scores.
 
 > **Calculation.** The formula of Hanley and McNeil for the constructed group: Q₁ = 0.80 ÷ 1.20 = 0.667, Q₂ = 2 × 0.64 ÷ 1.80 = 0.711; Standard error 0.050, against 0.043 for two normal curves of equal width
 

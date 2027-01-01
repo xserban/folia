@@ -1,6 +1,6 @@
 # Training-inference mismatch
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f6-6-training-inference-mismatch/ · Version 0.22 (2026-12-26) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f6-6-training-inference-mismatch/ · Version 0.23 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Zheng et al. 2025 (GSPO), Section 5.3 Benefit of GSPO for MoE Training, ‘Background’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

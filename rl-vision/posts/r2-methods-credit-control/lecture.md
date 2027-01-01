@@ -1,6 +1,6 @@
 # Learning from steps and from finished images
 
-Source: https://xserban.github.io/folia/rl-vision/posts/r2-methods-credit-control/ · Version 0.21 (2026-12-31) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/rl-vision/posts/r2-methods-credit-control/ · Version 0.22 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Xue et al. 2025b, Table 2], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

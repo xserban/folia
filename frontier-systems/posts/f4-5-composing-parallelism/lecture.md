@@ -1,6 +1,6 @@
 # Combining forms of parallelism
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f4-5-composing-parallelism/ · Version 0.26 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f4-5-composing-parallelism/ · Version 0.27 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Grattafiori et al. 2024, Table 3], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

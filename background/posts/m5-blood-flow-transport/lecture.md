@@ -1,6 +1,6 @@
 # Flow and transport of blood
 
-Source: https://xserban.github.io/folia/background/posts/m5-blood-flow-transport/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m5-blood-flow-transport/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Nader et al. 2019, Blood is Not a Simple Fluid], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -107,7 +107,7 @@ In our artery, with steady flow at the mean of 6 mL/s, the shear rate is 119 per
 
 > **Calculation.** Thinning blood in our artery, at the same flow: Carreau law, steady flow, solved with a program for the wall shear stress that gives 6 mL/s; 0.57 Pa instead of 0.42 Pa, 37% more
 
-Most of this fault lies in the value of the constant and not in its being constant: 4.8 mPa·s would give the same 0.57 Pa. But this value is known only after the calculation with the law, and it belongs to this width and this flow. A difference of 37% matters if the size of the wall shear stress is the result. It matters little if only the pressure in a large artery is wanted, because friction uses up very little pressure there (Section 6). The question is treated with published comparisons in the lecture on the foundations of blood and tissue (**cm1**, section 3), which comes to the same advice.
+Most of this fault lies in the value of the constant and not in its being constant: 4.8 mPa·s would give the same 0.57 Pa. But this value is known only after the calculation with the law, and it belongs to this width and this flow. A difference of 37% matters if the size of the wall shear stress is the result. It matters little if only the pressure in a large artery is wanted, because friction uses up very little pressure there (Section 6). The question is treated with published comparisons in the lecture on the foundations of blood and tissue (cm1 §3), which comes to the same advice.
 
 Three laws for the viscosity of blood
 
@@ -354,7 +354,7 @@ The equations hold in every vessel. What distinguishes one flow from another is 
 - **At an outlet** neither velocity nor pressure is known, because both depend on the vessels behind it. Common choices are zero traction, a given pressure, or a short model of the vessels that were cut off (Section 13).
 - **At the start** a velocity field without divergence is needed. For a periodic beat, several beats are calculated until the start is forgotten.
 
-The outlets deserve the most attention. In a branching vessel they decide how the flow is divided, and no refinement of the mesh repairs a wrong choice. The lecture on three-dimensional flow treats this in detail (**cm5**, section 1).
+The outlets deserve the most attention. In a branching vessel they decide how the flow is divided, and no refinement of the mesh repairs a wrong choice. The lecture on three-dimensional flow treats this in detail (cm5 §1).
 
 **To remember.** Read the conditions at the inlets and outlets before the results. Together with the shape of the vessel they carry the information about the person, whereas the equations are the same for everybody.
 
@@ -563,7 +563,7 @@ In our artery this is 16 widths, or 13 cm. Carotid arteries are shorter. A set o
 
 > **Calculation.** Entrance length: 0.056 × 289 = 16 widths; 16.2 × 0.8 cm = 13 cm
 
-The wall shear stress reaches its final value earlier than the profile does. The lecture on idealised flow calculates it along the entrance (**cm4**, section 4). In small vessels the entrance is short, but it does not vanish. The formula holds for Reynolds numbers well above 10. At smaller ones the profile still needs about half a width to become a parabola, which is 30 µm in the laboratory tube of 60 µm.
+The wall shear stress reaches its final value earlier than the profile does. The lecture on idealised flow calculates it along the entrance (cm4 §4). In small vessels the entrance is short, but it does not vanish. The formula holds for Reynolds numbers well above 10. At smaller ones the profile still needs about half a width to become a parabola, which is 30 µm in the laboratory tube of 60 µm.
 
 **To remember.** Before applying the parabola, compare 0.056 Re D with the length of the straight piece. In large arteries the piece is usually shorter, and the formulas give only the size. In vessels below about 1 mm the entrance hardly matters, but there the viscosity depends on the width (Section 1).
 
@@ -575,7 +575,7 @@ Our artery is narrowed from 8 to 4 mm. At the mean flow the speed rises fourfold
 
 > **Calculation.** The narrow place at the mean flow: Half the width: a quarter of the area, so 4 × 0.12 = 0.48 m/s; Fall of the pressure by the rise in speed: ½ × 1,060 × (0.477² − 0.119²) = 113 Pa = 0.8 mmHg; Lost for good: ½ × 1,060 × (0.477 − 0.119)² = 68 Pa = 0.5 mmHg; Friction of a finished parabola over 1 cm of the narrow place: 16 × 209 × 0.01 = 33 Pa
 
-The two estimates use the balance of energy up to the throat and the balance of momentum behind it. The lecture on three-dimensional flow derives them and compares them with simulations, in which the losses were clearly larger (**cm5**, section 3).
+The two estimates use the balance of energy up to the throat and the balance of momentum behind it. The lecture on three-dimensional flow derives them and compares them with simulations, in which the losses were clearly larger (cm5 §3).
 
 It is tempting to insert the 4 mm into the formulas of the parabola. The wall shear stress would be eight times 0.42, or 3.3 Pa. This is too low in a short throat. The Reynolds number there is 578, and a parabola would need another 13 cm to form. The blood enters with a flat profile, so the slope at the wall is much steeper than that of the parabola.
 
@@ -807,7 +807,7 @@ Everything else about the movement is lost. A friction that stays at 1 Pa and on
 
 The link to disease needs care as well. In a study of 119 brain aneurysms (bulges of arteries), a low wall shear stress and a high OSI went together with rupture [Xiang et al. 2011, Hemodynamic Measures]. The authors list the limits themselves: all patients came from one centre, and the rupture itself may have changed the images [Xiang et al. 2011, Limitations of This Study]. The flow was simulated, and the aneurysms were examined after some had ruptured. This shows an association and neither a cause nor a limit value for a patient.
 
-The size of the indices depends on the model. The viscosity law, the width, the shape of the beat, and the distance from the wall at which the slope is taken all enter. The lecture on three-dimensional flow follows these influences for a branching artery (**cm5**, section 2).
+The size of the indices depends on the model. The viscosity law, the width, the shape of the beat, and the distance from the wall at which the slope is taken all enter. The lecture on three-dimensional flow follows these influences for a branching artery (cm5 §2).
 
 **To remember.** Read an index together with the curve from which it was made, at least for one point of the wall. RRT and ECAP repeat the information of TAWSS and OSI, and none of the four tells the peak or the moment. Do not compare values from two studies with a common limit unless width and flow were measured, and viscosity and definition chosen, in the same way.
 
@@ -833,7 +833,7 @@ $$
 
 and subtraction gives the flow, $\mathbf u = \mathbf v - \nabla\varphi$. The operation that takes $\mathbf v$ to $\mathbf u$ is called a projection. Applied a second time, it changes nothing. Among all fields without divergence that fit the condition at the boundary, $\mathbf u$ is the closest to $\mathbf v$ in the sum of squares.
 
-The pressure of Section 4 does the same work. At every moment, friction and motion alone would create divergence, and the pressure gradient removes it. Many simulation programs are built this way: they first calculate a velocity without regard to the volume and then project it. These projection methods go back to Chorin [Bhatia et al. 2013, Section 4.1 Projection Methods in Solving NSE for Incompressible Fluids] (**cm8**, section 3).
+The pressure of Section 4 does the same work. At every moment, friction and motion alone would create divergence, and the pressure gradient removes it. Many simulation programs are built this way: they first calculate a velocity without regard to the volume and then project it. These projection methods go back to Chorin [Bhatia et al. 2013, Section 4.1 Projection Methods in Solving NSE for Incompressible Fluids] (cm8 §3).
 
 A “pressure step” or a “Poisson solve” in a paper is this operation, with the same limits. A “divergence-free layer” may be a projection or the curl of another field (Section 14).
 
@@ -931,7 +931,7 @@ This field is called the residence time. Diffusion mixes old and young blood. In
 
 Studies of clots use this equation where blood stands still for long. One study of the left atrium of the heart computed the residence time in this way [Maidu et al. 2026 (preprint), Section 2.2 Computational fluid dynamics analysis], and then asked how well a network recovers it from a contrast agent [Maidu et al. 2026 (preprint), Abstract]. The study is a preprint with simulated data.
 
-Three quantities are easily confused. The age $a$ belongs to a point. The *exposure time* belongs to one path and counts the time inside a region, with every return. The RRT of Section 8 is an index of the wall in 1/Pa and no time at all. The lecture on cheap models of clotting explains how the age is used there (**t5**, section 2).
+Three quantities are easily confused. The age $a$ belongs to a point. The *exposure time* belongs to one path and counts the time inside a region, with every return. The RRT of Section 8 is an index of the wall in 1/Pa and no time at all. The lecture on cheap models of clotting explains how the age is used there (t5 §2).
 
 **To remember.** When a paper reports a “residence time”, find out which equation or path it comes from, where the clock starts, and whether the calculation ran long enough. In a slow eddy the age still rises after many beats.
 
@@ -1129,7 +1129,7 @@ The store acts as a filter. The swing of the flow goes almost completely into th
 
 **Figure 9.** For a given flow, the resistance sets the mean pressure, and the store sets its swing. The curve is the pressure of a Windkessel over three beats, the shaded parts are the times when the valve is open. *Try:* halve the compliance. The pressure swings about twice as far, and its mean stays where it was. Then raise the resistance. The mean rises. *Simplified:* one store and one resistance, an ejection in the form of half a sine wave, and no waves.
 
-A third element is often added at the entrance, a small resistance $Z_c$ that stands for the first stretch of the elastic artery. It improves the shape of the pressure while the valve is open. It amounts to about 5 to 7% of the resistance of the small vessels in mammals [Westerhof et al. 2009, Section 2 Improvement of Frank's Windkessel: the three-element Windkessel]. The lecture on lumped models uses it and explains how the values are found (**cm2**, section 2).
+A third element is often added at the entrance, a small resistance $Z_c$ that stands for the first stretch of the elastic artery. It improves the shape of the pressure while the valve is open. It amounts to about 5 to 7% of the resistance of the small vessels in mammals [Westerhof et al. 2009, Section 2 Improvement of Frank's Windkessel: the three-element Windkessel]. The lecture on lumped models uses it and explains how the values are found (cm2 §2).
 
 **To remember.** The two numbers of a Windkessel have different effects: the mean pressure for a given flow belongs to the resistance, the swing almost only to the compliance, and the time of the decay to both. Before copying a pair of values, check whether the resistance includes the entrance.
 
@@ -1187,7 +1187,7 @@ In steady flow, 10 cm of it use up 0.2% of the 95 mmHg that lie between the arte
 
 > **Calculation.** Pressure used up by 10 cm of the carotid artery: Between the arteries and the veins: 100 − 5 = 95 mmHg; 0.157 ÷ 95 = 0.2%
 
-The lecture on models along the vessel derives the equations and treats branches and reflections (**cm3**, sections 1 to 3).
+The lecture on models along the vessel derives the equations and treats branches and reflections (cm3 §1 to §3).
 
 **To remember.** A one-dimensional model returns a wall shear stress because it has assumed a profile, and a Windkessel has no place at all. What was averaged away cannot be asked of the model afterwards. Use the first for pressure, flow, and waves in long vessels, and the second for the pressure over time.
 
@@ -1299,7 +1299,7 @@ A substance is carried along a line and diffuses a little. Its concentration is 
 6.  **Substances:** thickness of the layer, against the distance of the points.
 7.  **Rival:** the formula or the short model that answers the same question.
 
-The lectures on physics-informed networks continue here. They treat the exact conditions at walls (**pn4**, section 1) and conservation (**pn4**, section 3), and the flow from magnetic resonance images (**hc8**, section 3).
+The lectures on physics-informed networks continue here. They treat the exact conditions at walls (pn4 §1) and conservation (pn4 §3), and the flow from magnetic resonance images (hc8 §3).
 
 ## Summary
 

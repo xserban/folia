@@ -1,6 +1,6 @@
 # From web crawl to documents
 
-Source: https://xserban.github.io/folia/frontier-systems/posts/f2-crawl-to-documents/ · Version 0.23 (2026-12-27) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/frontier-systems/posts/f2-crawl-to-documents/ · Version 0.24 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Penedo et al. 2024, Section 3.2 Text extraction], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 

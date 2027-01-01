@@ -556,7 +556,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.13"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.14"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1280,9 +1280,10 @@ half as large. In the body an artery is in addition held stretched along
 its length by its surroundings, which adds to this. For a thin sphere
 every cut gives the same half value, a formula that lectures on the
 heart use
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm12-growth-remodelling/index.html" title="Computational cardiovascular modelling, Lecture 9">“Growth and remodelling of heart and vessels”</a></strong>,
-section 2). A textbook derivation for thin vessels notes that such a
-stress is <span class="claim"
+(<a class="lec" href="../../../cardio-modelling/posts/cm12-growth-remodelling/index.html" title="Computational cardiovascular modelling, Lecture 9">“Growth and remodelling of heart and vessels”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm12-growth-remodelling/index.html#a-wall-under-more-pressure" title="Growth and remodelling of heart and vessels, section 2">§2</a>).
+A textbook derivation for thin vessels notes that such a stress is <span
+class="claim"
 src="url_ocw-mit-edu-courses-3-11-mechanics-of-materials-fall-1999-08#p17">a
 result of the balance alone, without dependence on the
 material</span><label id="note-3" for="sn-3" class="margin-toggle sidenote-number" data-n="3a"></label><input type="checkbox" id="sn-3" class="margin-toggle"/><span class="sidenote evidence" data-n="3a"> <span class="src"><a href="https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/082fcd712adffa589a670f9f8dfdd49a_MIT3_11F99_pv.pdf" target="_blank" rel="noopener" title="paragraph p17">Roylance 2001a, PRESSURE VESSELS</a></span></span>.</p>
@@ -1450,8 +1451,8 @@ class="term"
 data-def="In the finite element method, the matrix of the bilinear form on the basis functions, with entries a(φ_j, φ_i), which for −u″ = f is ∫ φ_i′φ_j′. With the load vector, of entries ∫ f φ_i, it gives the linear system for the coefficients of the Galerkin solution. For linear elements on a uniform grid it is h times the three-point difference matrix. It has nothing to do with the numerical stiffness of a system of differential equations."
 tabindex="0">stiffness matrix</span>, which has to be calculated from
 the law of the material
-(<strong><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and vessel walls”</a></strong>,
-section 5).</p>
+(<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and vessel walls”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#a-learned-law-inside-a-solver" title="Material laws for clots and vessel walls, section 5">§5</a>).</p>
 <div class="take">
 <p>A solver that uses Newton’s method
 (<a class="lec" href="../m2-numerics/index.html" title="Background modules, M2">M2</a>
@@ -1631,16 +1632,17 @@ kPa, and the law of Section 5 gives 0.297 kPa, ratio 1.01 | Strain 0.1:
 tissue means</h3>
 <p>Papers still give Young’s moduli of arteries, and models of pulse
 waves use them
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html" title="Computational cardiovascular modelling, Lecture 4">“Pressure waves along the arteries”</a></strong>,
-section 2). Such a number is useful if it is read as a slope: how much
-the stress rises for a little more stretch, <em>around a given
-state</em>. The slope of our strip is 30 kPa at rest and 15.9 kPa at the
-stretch 1.5, if nominal stress is plotted over the stretch. With true
-stress over stretch it is 34.4 kPa there.<span class="calc">Slopes of
-the law of Section 5 | Nominal stress: 10 × (1 + 2 ÷ λ³), which is 30 at
-the stretch 1 and 15.9 at 1.5 | True stress: 10 × (2λ + 1 ÷ λ²), which
-is 34.4 at 1.5</span> Three laboratories with the same strip can
-therefore report 30, 16, and 34 kPa without any error.</p>
+(<a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html" title="Computational cardiovascular modelling, Lecture 4">“Pressure waves along the arteries”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html#the-law-of-the-wall" title="Pressure waves along the arteries, section 2">§2</a>).
+Such a number is useful if it is read as a slope: how much the stress
+rises for a little more stretch, <em>around a given state</em>. The
+slope of our strip is 30 kPa at rest and 15.9 kPa at the stretch 1.5, if
+nominal stress is plotted over the stretch. With true stress over
+stretch it is 34.4 kPa there.<span class="calc">Slopes of the law of
+Section 5 | Nominal stress: 10 × (1 + 2 ÷ λ³), which is 30 at the
+stretch 1 and 15.9 at 1.5 | True stress: 10 × (2λ + 1 ÷ λ²), which is
+34.4 at 1.5</span> Three laboratories with the same strip can therefore
+report 30, 16, and 34 kPa without any error.</p>
 <div class="take">
 <p>A modulus of soft tissue needs three additions: the state at which it
 was taken, the kind of stress, and the direction. Without them it cannot
@@ -1893,8 +1895,9 @@ so a small error in the stretch becomes a large error in the stress.</p>
 to one tissue. And the class can be wrong although the fit is good, as
 Section 7 shows. Which conditions a law should satisfy beyond those
 named here is the subject of another lecture
-(<strong><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and vessel walls”</a></strong>,
-section 2). One of them, <span class="term"
+(<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and vessel walls”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#six-conditions-on-a-material-law" title="Material laws for clots and vessel walls, section 2">§2</a>).
+One of them, <span class="term"
 data-def="A condition on a strain energy, convexity in the deformation gradient, its cofactor, and its determinant. Together with growth conditions it guarantees that a shape of least energy exists."
 tabindex="0">convexity in a generalised sense</span>, guarantees
 together with a condition on the growth of the energy that a shape of
@@ -2621,8 +2624,8 @@ explains in general what data determine. In an exponential law, a larger
 factor and a smaller exponent give nearly the same curve over a limited
 range. The lecture on the muscle of the heart has two such pairs that
 agree in the test and differ by a factor of two a little beyond it
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 7">“Mechanics of the heart muscle”</a></strong>,
-section 2).</p>
+(<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 7">“Mechanics of the heart muscle”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html#the-resting-muscle" title="Mechanics of the heart muscle, section 2">§2</a>).</p>
 <p>With fibres the problem becomes larger. For a tissue of constant
 volume with two families of fibres, a chapter on artery walls counts
 seven unknown functions, one slope of the energy for each invariant, and
@@ -2650,8 +2653,8 @@ an exception: a shear wave runs faster in stiffer tissue, and its speed
 together with the known density gives the shear modulus itself. The
 lectures on physics-informed networks for the heart show the limit to
 ratios with a whole heart
-(<strong><a class="lec" href="../../../pinn-cardio/posts/hc3-muscle-valves-pump/index.html" title="Physics-informed learning for cardiovascular medicine and engineering, Lecture 3">“Heart muscle, valves, and the pumping heart”</a></strong>,
-section 1).</p>
+(<a class="lec" href="../../../pinn-cardio/posts/hc3-muscle-valves-pump/index.html" title="Physics-informed learning for cardiovascular medicine and engineering, Lecture 3">“Heart muscle, valves, and the pumping heart”</a>
+<a class="lec" href="../../../pinn-cardio/posts/hc3-muscle-valves-pump/index.html#stiffness-and-pressure" title="Heart muscle, valves, and the pumping heart, section 1">§1</a>).</p>
 <p>Inside one body, other ways are open. If a sheet with a hole is
 pulled, its parts are stretched in many different ways at once. The
 displacement of all points and the total force then contain much more
@@ -2972,8 +2975,8 @@ if stretched” then acts on the mean and not on each fibre.</p>
 <p><strong>Heart muscle</strong> has fibres in layers, so that three
 directions differ. The usual law adds an exponential term for the
 fibres, one for the layers, and one for the shear between them
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 7">“Mechanics of the heart muscle”</a></strong>,
-section 2).</p>
+(<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 7">“Mechanics of the heart muscle”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html#the-resting-muscle" title="Mechanics of the heart muscle, section 2">§2</a>).</p>
 <p><strong>Clots.</strong> Fibrin, the network of a clot, stiffens with
 stretch as well. In shear tests of clots <span class="claim"
 src="pmc_PMC4792371#p78">the stiffness increased with the
@@ -3026,8 +3029,8 @@ describes a delayed lengthening. A sudden stretch would need an infinite
 force in the dashpot, and after it there is no relaxation. It is often
 used for artery walls in models of pulse waves, where no sudden steps
 occur
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html" title="Computational cardiovascular modelling, Lecture 4">“Pressure waves along the arteries”</a></strong>,
-section 2).</li>
+(<a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html" title="Computational cardiovascular modelling, Lecture 4">“Pressure waves along the arteries”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm3-arterial-wave-models/index.html#the-law-of-the-wall" title="Pressure waves along the arteries, section 2">§2</a>).</li>
 <li>In the <span class="term"
 data-def="A viscoelastic model made of a spring in series with a Kelvin–Voigt unit (a spring and damper in parallel), or equivalently a spring in parallel with a spring and damper in series, with a one-to-one mapping between the parameters of the two versions. Its relaxation time sets how fast stress relaxes after a step in strain. Its relaxation modulus is E∞ + E1 e^(−t/τ_r), and its creep time τ_r E0/E∞ is longer than its relaxation time."
 tabindex="0">standard linear solid</span> a spring
@@ -3268,11 +3271,12 @@ that last much longer than the longest swing of 10 s. Whether a clot
 flows under a long load has to be tested with a load that lasts as
 long.</p>
 <p>How much the memory matters for a beating heart is disputed
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html" title="Computational cardiovascular modelling, Lecture 1">“Simplifications in models of blood flow”</a></strong>,
-section 4, treats the artery). For a clot that is held under load, a law
-with memory is the usual choice
-(<strong><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and vessel walls”</a></strong>,
-section 4).</p>
+(<a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html" title="Computational cardiovascular modelling, Lecture 1">“Simplifications in models of blood flow”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm1-continuum-foundations/index.html#the-wall" title="Simplifications in models of blood flow, section 4">§4</a>
+treats the artery). For a clot that is held under load, a law with
+memory is the usual choice
+(<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and vessel walls”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#time-and-dissipation" title="Material laws for clots and vessel walls, section 4">§4</a>).</p>
 <div class="take">
 <p>A stiffness from ultrasound or a fast oscillation need not be the
 stiffness of a slow test. In our strip they differ by a factor of three
@@ -3307,8 +3311,9 @@ The first lecture on physics-informed networks writes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>0</mn></msub><annotation encoding="application/x-tex">E_0</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>∞</mi></msub><annotation encoding="application/x-tex">E_\infty</annotation></semantics></math>,
 and a relaxation time for the same three quantities
-(<strong><a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a></strong>,
-section 7). For
+(<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">“Physics-informed neural networks”</a>
+<a class="lec" href="../../../pinns/posts/pn1-pinn-residuals/index.html#pressure-from-ultrasound-of-an-artery" title="Physics-informed neural networks, section 7">§7</a>).
+For
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">E_1\to\infty</annotation></semantics></math>
 at fixed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>,
@@ -3403,8 +3408,8 @@ and
 the active tension. Here it is a force per present area. Some papers use
 the area at rest or the third stress of Section 2, and the values then
 differ by a factor of the stretch or its square
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 7">“Mechanics of the heart muscle”</a></strong>,
-section 3).</p>
+(<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 7">“Mechanics of the heart muscle”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html#the-contracting-muscle" title="Mechanics of the heart muscle, section 3">§3</a>).</p>
 <div class="runex">
 <p>Suppose that our strip contained muscle with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>a</mi></msub><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">T_a = 10</annotation></semantics></math>
@@ -3445,8 +3450,8 @@ fibres found that <span class="claim" src="1709.04977v3#S1.p3">agreement
 in a pull along the fibres is not enough to decide which one is
 better</span><label id="note-23" for="sn-33" class="margin-toggle sidenote-number" data-n="10b"></label><input type="checkbox" id="sn-33" class="margin-toggle"/><span class="sidenote evidence" data-n="10b"> <span class="src"><a href="https://arxiv.org/html/1709.04977v3#S1.p3" target="_blank" rel="noopener" title="paragraph S1.p3">Giantesio et al. 2017, 1. Introduction</a></span></span>.
 The lecture on the muscle of the heart compares them in shear
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 7">“Mechanics of the heart muscle”</a></strong>,
-section 3).</p>
+(<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 7">“Mechanics of the heart muscle”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html#the-contracting-muscle" title="Mechanics of the heart muscle, section 3">§3</a>).</p>
 <h3 id="stress-without-load">Stress without load</h3>
 <p>Cut a ring of artery, free of blood, and cut it once through its
 wall. <span class="claim"
@@ -3564,8 +3569,8 @@ is typically chosen by rule of
 thumb</span><sup class="sn-ref"><a href="#note-24" title="Cyron and Humphrey 2017, Section 3.1 Kinematic growth models">11</a></sup>.
 Both approaches are treated with examples in the lecture on growth and
 ageing
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm12-growth-remodelling/index.html" title="Computational cardiovascular modelling, Lecture 9">“Growth and remodelling of heart and vessels”</a></strong>,
-section 3).</p>
+(<a class="lec" href="../../../cardio-modelling/posts/cm12-growth-remodelling/index.html" title="Computational cardiovascular modelling, Lecture 9">“Growth and remodelling of heart and vessels”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm12-growth-remodelling/index.html#growth-and-renewal" title="Growth and remodelling of heart and vessels, section 3">§3</a>).</p>
 <p>The three additions have a common form. Active strain and growth take
 out of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
@@ -3620,8 +3625,8 @@ p_\mathrm{in} = T_a\ln\frac{r_o}{r_i} .
 <p>The pressure that a given tension can produce depends only on the
 ratio of the radii. The lecture on the muscle of the heart calculates
 the tension of a heartbeat with it
-(<strong><a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 7">“Mechanics of the heart muscle”</a></strong>,
-section 4).</p>
+(<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html" title="Computational cardiovascular modelling, Lecture 7">“Mechanics of the heart muscle”</a>
+<a class="lec" href="../../../cardio-modelling/posts/cm6-tissue-and-electrophysiology/index.html#the-tension-that-a-heartbeat-needs" title="Mechanics of the heart muscle, section 4">§4</a>).</p>
 </details>
 </section>
 <section id="learned-solvers-and-learned-laws" class="core">
@@ -3965,8 +3970,10 @@ src="2302.03598v1#abstract">with objectivity and the second law
 satisfied from the
 start</span><label id="note-32" for="sn-47" class="margin-toggle sidenote-number" data-n="17"></label><input type="checkbox" id="sn-47" class="margin-toggle"/><span class="sidenote evidence" data-n="17"> <span class="src"><a href="https://arxiv.org/html/2302.03598v1#abstract" target="_blank" rel="noopener" title="paragraph abstract">Tac et al. 2023, abstract</a></span></span>.
 The lectures on thrombosis treat them in detail
-(<strong><a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and vessel walls”</a></strong>,
-sections 2 to 4).</p>
+(<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html" title="AI-enhanced multiscale thrombosis modeling, Lecture 5">“Material laws for clots and vessel walls”</a>
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#six-conditions-on-a-material-law" title="Material laws for clots and vessel walls, section 2">§2</a>
+to
+<a class="lec" href="../../../thrombosis-ai/posts/t4-constitutive-geometric/index.html#time-and-dissipation" title="Material laws for clots and vessel walls, section 4">§4</a>).</p>
 <p>The rules remove impossible laws. They do not choose the right one
 among the possible. A flexible network that was trained on pulls in one
 direction is as free in two directions as laws A and B of Section 7, and
@@ -5042,7 +5049,7 @@ treats networks for a wall with memory.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.13 · 2027-01-01 · 48 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.14 · 2027-01-01 · 48 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

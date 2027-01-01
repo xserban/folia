@@ -1,6 +1,6 @@
 # Probability and uncertainty
 
-Source: https://xserban.github.io/folia/background/posts/m4-probability-uq/ · Version 0.13 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m4-probability-uq/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Daxberger et al. 2021, Section 2 The Laplace Approximation in Deep Learning], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -297,7 +297,7 @@ An error of sample $i$ shifts the fitted decay time by about $w_i$ times its siz
 
 > **Calculation.** Persistent noise and the decay time: standard error with the correlations: 0.157 s (linear), 0.164 s in 20,000 simulated records; 0.157 / 0.058 = 2.7; share of 90% intervals with the truth: 46% in the simulation, 45% by the linear approximation
 
-Faster sampling makes this worse. At 1,000 samples a second, the same formula reports 0.019 s, and the true standard error stays at 0.16 s. By the linear approximation, only 15% of the intervals would then contain the truth. The lecture **pn5** (section 3) states 16% for this case, from a count in 4,000 simulated records, whose standard error is 0.6 percentage points.
+Faster sampling makes this worse. At 1,000 samples a second, the same formula reports 0.019 s, and the true standard error stays at 0.16 s. By the linear approximation, only 15% of the intervals would then contain the truth. The lecture pn5 §5 states 16% for this case, from a count in 4,000 simulated records, whose standard error is 0.6 percentage points.
 
 > **Calculation.** 1,000 samples a second, same persistence: reported standard error 0.019 s, true one 0.16 s; 2 Φ(1.645 × 0.0187 / 0.1604) − 1 = 15%
 
@@ -311,7 +311,7 @@ The mechanism holds for other instruments and for images. Neighbouring pixels, g
 
 ### Signs and remedies
 
-Fit residuals give a hint. For independent errors, neighbouring residuals have a correlation near zero, in our record 0.01. Long runs on one side of the curve suggest noise that persists, or a curve of the wrong form. Residuals alone do not tell which. For noise that persists for 0.05 s the hint is clear: in simulated records the correlation mostly lies between 0.50 and 0.84, against −0.25 and 0.18 for independent errors (**pn5**, section 3). It is weaker if only a part of the noise persists. And if the noise changes very slowly, the curve follows it, and this part is missing in the residuals.
+Fit residuals give a hint. For independent errors, neighbouring residuals have a correlation near zero, in our record 0.01. Long runs on one side of the curve suggest noise that persists, or a curve of the wrong form. Residuals alone do not tell which. For noise that persists for 0.05 s the hint is clear: in simulated records the correlation mostly lies between 0.50 and 0.84, against −0.25 and 0.18 for independent errors (pn5 §5). It is weaker if only a part of the noise persists. And if the noise changes very slowly, the curve follows it, and this part is missing in the residuals.
 
 > **Calculation.** Correlation of neighbouring fit residuals in our record: 0.01
 
@@ -406,7 +406,7 @@ A band around the fitted curve that holds 90% at each single time does not hold 
 
 > **Calculation.** Band at single times and for the whole curve, 20,000 records, 56 times: true curve inside at 0.28 s: 90%; inside at all 56 times: 75%; band wider by √4.605 / 1.645 = 1.30: inside at all times in 91%
 
-The factor 2.146 protects every combination of two unknowns at once, and it is therefore slightly more than needed for one curve. A report has to say which of the two statements it makes. The lecture on uncertain clotting models treats the same question for predicted curves (**t5**, section 5).
+The factor 2.146 protects every combination of two unknowns at once, and it is therefore slightly more than needed for one curve. A report has to say which of the two statements it makes. The lecture on uncertain clotting models treats the same question for predicted curves (t5 §5).
 
 An average over cases hides even more. A method may cover 99% of the easy patients and 60% of the difficult ones, and report 90%. A method that gives everybody the same, very wide interval covers 90% and says nothing about the single person. Coverage therefore needs a second number, the *width*, and a look at groups.
 
@@ -494,7 +494,7 @@ If one knows *how* the mixture has changed, the calibration scores can be weight
 
 Tibshirani and colleagues prove that such weights restore the average guarantee for a shift in the inputs (covariate shift) with a known ratio of the two densities, and they assume that the relation between input and outcome stays the same [Tibshirani et al. 2019, Section 2 Covariate shift]. The price is precision: with unequal weights, the 200 people are worth only about 70 to 100 equally weighted ones (Section 10).
 
-The conditions are strict. A kind of patient that does not occur in the calibration set has no score to be weighted. If the relation itself has changed, for instance because another sensor is used, weights on the inputs do not repair it. In practice the ratio is estimated, and the guarantee then holds only as well as the estimate. Measuring new calibration cases in the new hospital avoids all three difficulties. The lecture on uncertainty in physics-informed learning also treats patients from a new hospital (**pn5**, section 8).
+The conditions are strict. A kind of patient that does not occur in the calibration set has no score to be weighted. If the relation itself has changed, for instance because another sensor is used, weights on the inputs do not repair it. In practice the ratio is estimated, and the guarantee then holds only as well as the estimate. Measuring new calibration cases in the new hospital avoids all three difficulties. The lecture on uncertainty in physics-informed learning also treats patients from a new hospital (pn5 §8).
 
 **To remember.** Conformal coverage is an average over calibration sets and patients. It can be too low in a group, and it falls when the share of difficult patients grows, without any sign in the output.
 
@@ -766,7 +766,7 @@ We draw 2,048 pairs evenly from a box: starting pressures from 80 to 100 mmHg, d
 
 For this case, the number can be estimated beforehand: the effective share is about the size of the valley divided by the size of the box. With each further unknown that the data determine well, another such factor is multiplied. Weight collapse is therefore most pronounced in high dimensions [Sanz-Alonso and Al-Ghattas 2024, Section 4 Ten Ideas, ‘Idea 3: Weighting Samples’]. Unknowns that the data do not touch do no harm. What counts is how far prior and posterior differ.
 
-Filters that follow a patient in time meet the problem at every new measurement. They redraw candidates in proportion to their weights and move them a little. This spreads the surviving candidates again, and it does not recover what was lost. The lecture on drug dose describes the use of such a filter (**t11**, section 3). Another lecture on clotting weights one fixed set of candidates and does not redraw them (**t3**, section 6).
+Filters that follow a patient in time meet the problem at every new measurement. They redraw candidates in proportion to their weights and move them a little. This spreads the surviving candidates again, and it does not recover what was lost. The lecture on drug dose describes the use of such a filter (t11 §3). Another lecture on clotting weights one fixed set of candidates and does not redraw them (t3 §6).
 
 **To remember.** Report the effective number of weighted draws, not the number of draws. Redrawing makes the weights equal and adds no information.
 
@@ -870,7 +870,7 @@ The promise of 90% holds for all records together and not for the open ones alon
 
 ### One unknown more
 
-In Section 5, a wrong final level of the pressure spoiled the decay time without leaving a trace. The obvious remedy is to fit the level as well. With three unknowns, however, the standard error of the decay time rises from 0.058 to 1.27 s. Within the 0.55 s of the record the pressure falls to 71% of its start, and over this stretch a slower fall toward a lower level looks almost the same as a faster one toward a higher level. An error of 1.27 s is too large for the linear approximation. The number only says that this record hardly limits the decay time once the level is unknown (see also **pn5**, section 2).
+In Section 5, a wrong final level of the pressure spoiled the decay time without leaving a trace. The obvious remedy is to fit the level as well. With three unknowns, however, the standard error of the decay time rises from 0.058 to 1.27 s. Within the 0.55 s of the record the pressure falls to 71% of its start, and over this stretch a slower fall toward a lower level looks almost the same as a faster one toward a higher level. An error of 1.27 s is too large for the linear approximation. The number only says that this record hardly limits the decay time once the level is unknown (see also pn5 §2).
 
 > **Calculation.** Third unknown: the final level: standard error of the decay time from the 3 × 3 matrix: 1.27 s, against 0.058 s with a known level
 
@@ -892,7 +892,7 @@ The calculation assumes independent noise and the right curve. If the noise pers
 
 **To remember.** Where and what one measures can matter more than how many samples one takes, and this can be calculated before the measurement.
 
-Two lectures ask the same questions of other models. **t3** treats measurements near a vessel wall (section 1) and the choice of the next clotting test (section 7), and **cm9** treats resistance and compliance (section 1) and sensitivity (section 4). M9 §3 treats unknowns that are whole functions, where noise is amplified without limit if nothing else is known.
+Two lectures ask the same questions of other models. **t3** treats measurements near a vessel wall (§1) and the choice of the next clotting test (§7), and **cm9** treats resistance and compliance (§1) and sensitivity (§4). M9 §3 treats unknowns that are whole functions, where noise is amplified without limit if nothing else is known.
 
 #### Rank, null directions, and the limit 2.7 (research level)
 
@@ -937,7 +937,7 @@ The shared part can be large far from the data, where all members continue the c
 
 Nor does a perfect calculation help if the model is wrong. Lakshminarayanan and colleagues point this out for Bayesian averaging: even the exact version need not be robust when the model does not fit the new domain [Lakshminarayanan et al. 2016, Section 1 Introduction].
 
-Therefore the same test applies to every row of the table: new cases with known answers, in the region of use, a count of the hits with its interval, and the width. If the intervals are too narrow, they can be stretched by a factor, and conformal prediction chooses this factor with the guarantee of Section 6, which is an average and needs exchangeable cases. The lecture on uncertainty in physics-informed learning compares the methods on equations and operators (**pn5**, sections 5 to 7). A neighbouring lecture carries uncertain inputs through a clotting model (**t5**, section 4).
+Therefore the same test applies to every row of the table: new cases with known answers, in the region of use, a count of the hits with its interval, and the width. If the intervals are too narrow, they can be stretched by a factor, and conformal prediction chooses this factor with the guarantee of Section 6, which is an average and needs exchangeable cases. The lecture on uncertainty in physics-informed learning compares the methods on equations and operators (pn5 §6 to §7). A neighbouring lecture carries uncertain inputs through a clotting model (t5 §4).
 
 **To remember.** The spread of an ensemble or of a Bayesian network measures disagreement among the versions tried. Whether it covers the real error has to be measured on new cases.
 
