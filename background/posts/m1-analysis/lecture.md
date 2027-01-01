@@ -1,6 +1,6 @@
 # Residuals and errors
 
-Source: https://xserban.github.io/folia/background/posts/m1-analysis/ · Version 0.14 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/background/posts/m1-analysis/ · Version 0.15 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Clason 2017, Section 1 Variational form of elliptic PDEs], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -579,9 +579,9 @@ Here the constant depends on what is measured. For the temperature it is harmles
 
 ### Published bounds
 
-For PINNs, several groups have turned such estimates into theorems. The general form is the same as here: the distance between two functions is at most a constant times the distance of what the equation makes of them [De Ryck and Mishra 2024, Section 5.1 Stability for forward problems]. The authors of this review also state the limit, that stability does not hold for all equations and all losses [De Ryck and Mishra 2024, Section 5.1 Stability for forward problems]. In many theorems the constant is shown to exist, and its value is not given. Such a theorem justifies the method, but it does not turn a reported loss into an error. For this, the constant has to be calculated for the case at hand, as we did for the rod, and as the lecture pn1 §5 does for an artery. There the relative error of the velocity is at most 1.38 times the relative residual plus the relative error at the wall, if error and residual are root mean squares over the cross-section. A residual of 1% thus allows an error of 1.4% of the mean velocity in the root mean square, if the wall is correct.
+For PINNs, several groups have turned such estimates into theorems. The general form is the same as here: the distance between two functions is at most a constant times the distance of what the equation makes of them [De Ryck and Mishra 2024, Section 5.1 Stability for forward problems]. The authors of this review also state the limit, that stability does not hold for all equations and all losses [De Ryck and Mishra 2024, Section 5.1 Stability for forward problems]. In many theorems the constant is shown to exist, and its value is not given. Such a theorem justifies the method, but it does not turn a reported loss into an error. For this, the constant has to be calculated for the case at hand, as we did for the rod, and as the lecture pn1 §5 does for an artery. There the relative error of the velocity is at most 1.39 times the relative residual plus the relative error at the wall, if error and residual are root mean squares over the cross-section. A residual of 1% thus allows an error of 1.4% of the mean velocity in the root mean square, if the wall is correct.
 
-> **Calculation.** A residual of 1% in the artery of pn1: 1.38 × 1% = 1.4% of the mean velocity
+> **Calculation.** A residual of 1% in the artery of pn1: 1.39 × 1% = 1.4% of the mean velocity
 
 #### Research: pairs of measures and weaker conditions (research level)
 

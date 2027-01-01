@@ -562,7 +562,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.30"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.31"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -2141,21 +2141,20 @@ simulations, and the charge from single steps of the exchange.</caption>
 <p>The voltage error rose by 10% and 13%.<span class="calc">Change of
 the voltage error in the ablation | 4.97 to 5.46 mV: 10% higher | 4.97
 to 5.60 mV: 13% higher</span> The exchange, which should only
-redistribute the charge, now added 2.8 times as much as it removed in
-the version with the free function, and 2.5 times as much without the
-constraints, if the published percentages are read as shares of the
-total charge.<span class="calc">Added and removed charge for a net
-charge of 47.6% and 42.5% | Net charge = (added − removed) ÷ (added +
-removed), taken as if calculated from the total charge | 0.476: added ÷
-removed = 1.476 ÷ 0.524 = 2.8 | 0.425: added ÷ removed = 1.425 ÷ 0.575 =
-2.5</span> The table uses the authors’ measure, <span class="claim"
+redistribute the charge, was far from balanced in both freer versions.
+The table uses the authors’ measure, <span class="claim"
 src="2611.39819v1#S4.T4">the difference between added and removed charge
 divided by their
 sum</span><label id="note-29" for="sn-73" class="margin-toggle sidenote-number" data-n="19e"></label><input type="checkbox" id="sn-73" class="margin-toggle"/><span class="sidenote evidence" data-n="19e"> <span class="src"><a href="https://arxiv.org/html/2611.39819v1#S4.T4" target="_blank" rel="noopener" title="paragraph S4.T4">Tran et al. 2026, Table 4</a></span></span>.
-The authors suggest compensation as the explanation: free versions <span
-class="claim" src="2611.39819v1#S4.SS5.p2">may reach a competitive
-accuracy by adding artificial charge that offsets errors elsewhere in
-the
+For a single step, a value of 50% would mean that three times as much
+charge is added as removed.<span class="calc">Added and removed charge
+for a net charge of 50% | Net charge = (added − removed) ÷ (added +
+removed) | 0.5: added ÷ removed = 1.5 ÷ 0.5 = 3</span> The published
+percentages summarise many states. If they are averages over these
+states, they cannot be converted into such a ratio. The authors suggest
+compensation as the explanation: free versions <span class="claim"
+src="2611.39819v1#S4.SS5.p2">may reach a competitive accuracy by adding
+artificial charge that offsets errors elsewhere in the
 model</span><sup class="sn-ref"><a href="#note-28" title="Tran et al. 2026, Section 4.5 Ablation Study">19d</a></sup>.
 A model of this kind may fail in a new situation in which the errors no
 longer cancel. The ablation does not test this.</p>
@@ -2657,6 +2656,19 @@ wall from an error of the instrument.</li>
 </section>
 <section id="check-yourself" class="core">
 <h2>11. Check yourself</h2>
+<div class="l1">
+<p><strong>One question.</strong> A network returns zero velocity at the
+wall by its construction. Does its flow conserve mass?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>Not necessarily. The construction determines the velocity at the wall
+only. The flow through the cross-section can still change along the
+vessel, and conservation of mass needs its own constraint or its own
+check.</p>
+</details>
+</div>
 <p><strong>Explain</strong></p>
 <ol type="1">
 <li>A network with a wall factor has just been created and not yet
@@ -3660,7 +3672,7 @@ model<label id="note-39" for="sn-95" class="margin-toggle sidenote-number" data-
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.30 · 2027-01-01 · 91 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.31 · 2027-01-01 · 91 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

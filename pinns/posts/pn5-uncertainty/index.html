@@ -562,7 +562,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.34"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.35"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1620,12 +1620,16 @@ at one place and outwards at another partly cancel. A small systematic
 error remains, because a place drawn too narrow raises the pressure
 gradient more than a place drawn too wide by the same amount lowers it:
 if the local deviations have a standard deviation of 5%, the calculated
-fall in pressure along the vessel is on average 2.6% too large.<span
-class="calc">Mean effect of local deviations of the radius, flow given |
-Each short piece treated as a straight tube, deviations normally
-distributed with a standard deviation of 5% | A piece 5% narrower: 1 ÷
-0.95⁴ = 1.23, a piece 5% wider: 1 ÷ 1.05⁴ = 0.82 | Average over all
-deviations: 1 + 10 × 0.05² + 105 × 0.05⁴ = 1.026</span>
+fall in pressure along the vessel is on average about 2.6% too large.
+This is an approximation for small deviations.<span class="calc">Mean
+effect of local deviations of the radius, flow given | Each short piece
+treated as a straight tube, deviations with a standard deviation of 5% |
+A piece 5% narrower: 1 ÷ 0.95⁴ = 1.23, a piece 5% wider: 1 ÷ 1.05⁴ =
+0.82 | Average, first terms of the expansion for small deviations: 1 +
+10 × 0.05² + 105 × 0.05⁴ = 1.026 | A normal distribution taken literally
+would include radii close to zero, and its average would be infinite |
+Lognormal radius, never zero, same mean and standard deviation: (1 +
+0.05²)¹⁰ = 1.025</span>
 <a class="lec" href="../pn4-hard-constraints/index.html" title="Physics-informed neural networks and neural operators, Lecture 4">Lecture 4</a>
 <a class="lec" href="../pn4-hard-constraints/index.html#a-wrong-wall" title="Built-in constraints, conservation, and symmetry, section 5">§5</a>
 compares three studies of uncertain walls. One of them, by Colebank et
@@ -2155,7 +2159,34 @@ data-def="Held-out labelled data used to set a quantity such as the width of a c
 tabindex="0">calibration set</span>, cases with known answers that were
 not used in the training. For each of these cases the size of the error
 is recorded. The errors are sorted, and the interval for a new case
-receives the width of an error close to the upper end of the list.</p>
+receives the width of an error close to the upper end of the list. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+calibration patients, the steps are:</p>
+<ol type="1">
+<li>Calculate one error for each patient. If a whole curve is to be
+covered, take the largest absolute error of the curve.</li>
+<li>Sort the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+errors from the smallest to the largest.</li>
+<li>Multiply
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n + 1</annotation></semantics></math>
+by the desired level and round up. The result is the rank
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>.</li>
+<li>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+is at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-th
+smallest error is the half-width of the interval. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+is larger than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
+no finite width can be justified. With seven patients and a level of
+90%, for example, the rank is 8.<span class="calc">Rank for seven
+calibration patients | (7 + 1) × 0.9 = 7.2, rounded up to 8 | 8 is
+larger than 7, so the interval is unbounded</span></li>
+</ol>
 <div class="runex">
 <p>For an interval of 90% and 19 calibration patients, the 18th smallest
 of the 19 errors is taken. If it is 6 mmHg, every prediction is given as
@@ -2636,6 +2667,19 @@ of reach.</li>
 </section>
 <section id="check-yourself" class="core">
 <h2>11. Check yourself</h2>
+<div class="l1">
+<p><strong>One question.</strong> An interval was calibrated with 50
+heartbeats from each of 19 patients. How many cases count if it is to be
+used for a new patient?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>Nineteen. The beats of one patient resemble one another, so 950 beats
+are not 950 independent cases. The new case is a patient, and the number
+of calibration patients decides how reliable the stated coverage is.</p>
+</details>
+</div>
 <p><strong>Explain</strong></p>
 <ol type="1">
 <li>A pressure curve is recorded with ten times as many samples, and the
@@ -2728,10 +2772,15 @@ the test does not exclude it
 <li>The 95% is an average over points. The missed points are
 concentrated in a few patients, because the errors within a patient are
 related. Four patients out of 60 are about 7%, but only a part of their
-points is missed, so the share by points can remain at 95%. Counted by
-patients, the coverage is lower. The patients concerned should be
-examined for a common property
-(<a class="lec self" href="#conformal-prediction">§7</a>).</li>
+points is missed, so the share by points can remain at 95%. If a patient
+counts as covered only when the whole curve lies inside the interval, at
+most 56 of the 60 patients, or 93%, are covered. Both numbers can be
+right: if the four patients each miss 75% of their points and all others
+none, the share by points is exactly 95%.<span class="calc">Coverage by
+points and by patients, curves of equal length | Missed points: 4 × 75%
+÷ 60 = 5%, so 95% are covered | Curves covered completely: 56 ÷ 60 =
+93%</span> The patients concerned should be examined for a common
+property (<a class="lec self" href="#conformal-prediction">§7</a>).</li>
 <li>The uncertainty does not react to an input far outside the training
 range. The stated value for 180 is not supported by the training. The
 heart rate itself should trigger the warning
@@ -2756,9 +2805,10 @@ their mean is uncertain by 4% ÷ √2 = 2.8%, and the pressure gradient by
 <li>First count how many of the 15 lie outside the interval. Then
 calibrate again: with 15 patients the rank for 90% is 15, because 16 ×
 0.9 = 14.4 is rounded up, so that the largest error determines the
-width. This interval is valid on average but uncertain, and it should be
-updated when more patients are available. Adding the 200 patients
-without weights would hide the difference between the hospitals
+width. The new width cannot be tested on the same 15 patients, only on
+later ones. The interval is valid on average but uncertain, and it
+should be updated when more patients are available. Adding the 200
+patients without weights would hide the difference between the hospitals
 (<a class="lec self" href="#conformal-prediction">§7</a>,
 <a class="lec self" href="#patients-from-a-new-hospital">§8</a>).</li>
 <li>A deviation that lasts longer than the recording shifts all samples
@@ -3647,7 +3697,7 @@ networks<label id="note-46" for="sn-99" class="margin-toggle sidenote-number" da
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.34 · 2027-01-01 · 92 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.35 · 2027-01-01 · 92 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

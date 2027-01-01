@@ -564,7 +564,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.25"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.26"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1709,16 +1709,22 @@ multiples of the heart rate. They need not be drawn at random.</p>
 network the sine and cosine of the first six harmonics of the heartbeat
 as additional inputs, also of the fifth, which does not occur in this
 flow. Apart from the wider first layer that these inputs require,
-nothing else was changed. All ten networks now learned the flow, with
-errors between 3.6% and 6.5% instead of 36% to 41%, in the same 10,000
-steps with a falling step size.<span class="calc">Six beats with the
-harmonics 1 to 6 of the heartbeat as inputs | Ten networks: 3.6% to 6.5%
-| Without them: 36.2% to 40.8%</span> The same holds without the
-equation. Shown the exact velocity, the networks with harmonics had
-errors of 0.8% to 1.6% instead of 42% to 46%. The plain network can
-represent the six beats too, and it learned them in a training six times
-as long (<a class="lec self" href="#failures-in-networks">§2</a>). In
-this example the harmonics thus save training steps.</p>
+nothing else was changed. The network therefore has 1,585 parameters in
+place of 1,297, and we did not train a plain network of this size for
+comparison.<span class="calc">Parameters of the two networks, three
+hidden layers of 24 neurons | Two inputs: 2 × 24 + 24 = 72 | Two inputs
+and twelve for the harmonics: 14 × 24 + 24 = 360 | Second and third
+layer: 2 × (24 × 24 + 24) = 1,200, output: 24 + 1 = 25 | Together 1,297
+and 1,585</span> All ten networks now learned the flow, with errors
+between 3.6% and 6.5% instead of 36% to 41%, in the same 10,000 steps
+with a falling step size.<span class="calc">Six beats with the harmonics
+1 to 6 of the heartbeat as inputs | Ten networks: 3.6% to 6.5% | Without
+them: 36.2% to 40.8%</span> The same holds without the equation. Shown
+the exact velocity, the networks with harmonics had errors of 0.8% to
+1.6% instead of 42% to 46%. The plain network can represent the six
+beats too, and it learned them in a training six times as long
+(<a class="lec self" href="#failures-in-networks">§2</a>). In this
+example the harmonics thus save training steps.</p>
 <p>Two limits remain. The wall is fitted poorly even in the successful
 networks: there the velocity was wrong by 8% to 18% of the mean
 velocity, against 7% to 12% for a single beat and 12% to 27% for the
@@ -2975,13 +2981,32 @@ precision (<a class="lec self" href="#optimisers">§7</a>)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Residual small at the points, large
-between them</td>
+between them in many places</td>
 <td style="text-align: left;">too few points</td>
 <td style="text-align: left;">new random points during training
 (<a class="lec self" href="#placement-of-points">§9</a>)</td>
 <td style="text-align: left;">one study with ten methods</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">Residual large only close to one
+place</td>
+<td style="text-align: left;">on the axis: the network has a slope there
+that the solution does not have. At a steep front: too few points
+there</td>
+<td style="text-align: left;">on the axis:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>r</mi><mn>2</mn></msup><annotation encoding="application/x-tex">r^2</annotation></semantics></math>
+as input in place of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+(see
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>
+<a class="lec" href="../pn1-pinn-residuals/index.html#residual-and-error" title="Physics-informed neural networks, section 5">§5</a>).
+At a front: more points there
+(<a class="lec self" href="#placement-of-points">§9</a>)</td>
+<td style="text-align: left;">own run of
+<a class="lec" href="../pn1-pinn-residuals/index.html" title="Physics-informed neural networks and neural operators, Lecture 1">Lecture 1</a>,
+one study with ten methods</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">Results differ strongly between starting
 values</td>
 <td style="text-align: left;">any of the above</td>
@@ -3145,6 +3170,21 @@ measurements, has hardly been examined.</p>
 </section>
 <section id="check-yourself" class="core">
 <h2>13. Check yourself</h2>
+<div class="l1">
+<p><strong>One question.</strong> The loss of a PINN has stopped
+falling, and the error is large. Which training shows whether the
+equation is needed to explain this?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>Train the same network for the same number of steps on a known
+solution of a similar problem, without the equation. If it fails there
+too, the equation is not needed to explain the failure, and the network
+or its training has to be changed. If it succeeds, the equation or its
+loss is involved.</p>
+</details>
+</div>
 <p><strong>Explain</strong></p>
 <ol type="1">
 <li>The losses
@@ -4185,7 +4225,7 @@ for residual-based attention, and its supplement 4.6%.</p>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.25 · 2027-01-01 · 111 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.26 · 2027-01-01 · 111 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Pairs with css/notescol.css. Also: arrows to the previous and next section,

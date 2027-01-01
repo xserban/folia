@@ -1,6 +1,6 @@
 # Uncertainty of physics-informed estimates
 
-Source: https://xserban.github.io/folia/pinns/posts/pn5-uncertainty/ · Version 0.34 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn5-uncertainty/ · Version 0.35 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [De Florio et al. 2024, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -278,9 +278,9 @@ If flow and radius are both uncertain by 5%, the radius contributes about 94% of
 
 > **Calculation.** The same coverage for other uncertainties of the flow, flow given: Radius uncertain by 2.5%, flow by 2%, 5%, and 10%: 25%, 54%, and 76%; Radius uncertain by 5%: 13%, 31%, and 54%
 
-The calculation assumes that the drawn radius deviates by the same proportion along the whole vessel. Random deviations that point inwards at one place and outwards at another partly cancel. A small systematic error remains, because a place drawn too narrow raises the pressure gradient more than a place drawn too wide by the same amount lowers it: if the local deviations have a standard deviation of 5%, the calculated fall in pressure along the vessel is on average 2.6% too large. Lecture 4 §5 compares three studies of uncertain walls. One of them, by Colebank et al., segmented one image of an excised mouse lung 25 times, each time with other settings of the program. The standard deviation of the radius reached 21% of the mean in the most variable of 32 vessels [Colebank et al. 2019, 3.2. Inverse uncertainty quantification]. Such repeated segmentations show the scatter and not the common error. If every segmentation of an image is too narrow because the image is blurred, their agreement is as misleading as that of the ten networks in Lecture 1.
+The calculation assumes that the drawn radius deviates by the same proportion along the whole vessel. Random deviations that point inwards at one place and outwards at another partly cancel. A small systematic error remains, because a place drawn too narrow raises the pressure gradient more than a place drawn too wide by the same amount lowers it: if the local deviations have a standard deviation of 5%, the calculated fall in pressure along the vessel is on average about 2.6% too large. This is an approximation for small deviations. Lecture 4 §5 compares three studies of uncertain walls. One of them, by Colebank et al., segmented one image of an excised mouse lung 25 times, each time with other settings of the program. The standard deviation of the radius reached 21% of the mean in the most variable of 32 vessels [Colebank et al. 2019, 3.2. Inverse uncertainty quantification]. Such repeated segmentations show the scatter and not the common error. If every segmentation of an image is too narrow because the image is blurred, their agreement is as misleading as that of the ten networks in Lecture 1.
 
-> **Calculation.** Mean effect of local deviations of the radius, flow given: Each short piece treated as a straight tube, deviations normally distributed with a standard deviation of 5%; A piece 5% narrower: 1 ÷ 0.95⁴ = 1.23, a piece 5% wider: 1 ÷ 1.05⁴ = 0.82; Average over all deviations: 1 + 10 × 0.05² + 105 × 0.05⁴ = 1.026
+> **Calculation.** Mean effect of local deviations of the radius, flow given: Each short piece treated as a straight tube, deviations with a standard deviation of 5%; A piece 5% narrower: 1 ÷ 0.95⁴ = 1.23, a piece 5% wider: 1 ÷ 1.05⁴ = 0.82; Average, first terms of the expansion for small deviations: 1 + 10 × 0.05² + 105 × 0.05⁴ = 1.026; A normal distribution taken literally would include radii close to zero, and its average would be infinite; Lognormal radius, never zero, same mean and standard deviation: (1 + 0.05²)¹⁰ = 1.025
 
 The strong dependence can also be used in the opposite direction. If flow and pressure gradient are both measured, each to 5%, the formula yields the radius to about 2%. In a network with such measurements it can therefore be sensible to treat the radius as an unknown instead of fixing it.
 
@@ -405,7 +405,12 @@ The previous sections found intervals that were too narrow for reasons that diff
 
 ### The method
 
-Conformal prediction requires a finished model and a calibration set, cases with known answers that were not used in the training. For each of these cases the size of the error is recorded. The errors are sorted, and the interval for a new case receives the width of an error close to the upper end of the list.
+Conformal prediction requires a finished model and a calibration set, cases with known answers that were not used in the training. For each of these cases the size of the error is recorded. The errors are sorted, and the interval for a new case receives the width of an error close to the upper end of the list. For $n$ calibration patients, the steps are:
+
+1.  Calculate one error for each patient. If a whole curve is to be covered, take the largest absolute error of the curve.
+2.  Sort the $n$ errors from the smallest to the largest.
+3.  Multiply $n + 1$ by the desired level and round up. The result is the rank $k$.
+4.  If $k$ is at most $n$, the $k$-th smallest error is the half-width of the interval. If $k$ is larger than $n$, no finite width can be justified. With seven patients and a level of 90%, for example, the rank is 8. [Calculation: Rank for seven calibration patients: (7 + 1) × 0.9 = 7.2, rounded up to 8; 8 is larger than 7, so the interval is unbounded]
 
 For an interval of 90% and 19 calibration patients, the 18th smallest of the 19 errors is taken. If it is 6 mmHg, every prediction is given as ± 6 mmHg. For a new patient from the same population, the error is then equally likely to take any of the 20 places in the list, and in 18 of 20 cases it does not exceed this value.
 
@@ -546,6 +551,12 @@ The order is our recommendation. Each step can invalidate the following ones: a 
 
 ## 11. Check yourself
 
+**One question.** An interval was calibrated with 50 heartbeats from each of 19 patients. How many cases count if it is to be used for a new patient?
+
+Answer
+
+Nineteen. The beats of one patient resemble one another, so 950 beats are not 950 independent cases. The new case is a patient, and the number of calibration patients decides how reliable the stated coverage is.
+
 **Explain**
 
 1.  A pressure curve is recorded with ten times as many samples, and the band round the fitted curve becomes three times narrower. Which of the three sources of uncertainty has become smaller, and which has not?
@@ -583,11 +594,11 @@ Answers
 5.  The wide end gives (2.0 ÷ 2.2)⁴ = 0.68, the narrow end (2.0 ÷ 1.8)⁴ = 1.52. The interval extends from 32% below to 52% above the central value (§4).
 6.  The rank is (39 + 1) × 0.9 = 36, so the 36th smallest error (§7).
 7.  The noise may persist, for example because of breathing or smoothing in the monitor, or the model may be wrong, for example with a constant compliance. In repeated beats a wrong model produces the same pattern every time, whereas random persistent deviations differ from beat to beat. A disturbance that is tied to the heartbeat would also repeat, so the test does not exclude it (§3).
-8.  The 95% is an average over points. The missed points are concentrated in a few patients, because the errors within a patient are related. Four patients out of 60 are about 7%, but only a part of their points is missed, so the share by points can remain at 95%. Counted by patients, the coverage is lower. The patients concerned should be examined for a common property (§7).
+8.  The 95% is an average over points. The missed points are concentrated in a few patients, because the errors within a patient are related. Four patients out of 60 are about 7%, but only a part of their points is missed, so the share by points can remain at 95%. If a patient counts as covered only when the whole curve lies inside the interval, at most 56 of the 60 patients, or 93%, are covered. Both numbers can be right: if the four patients each miss 75% of their points and all others none, the share by points is exactly 95%. [Calculation: Coverage by points and by patients, curves of equal length: Missed points: 4 × 75% ÷ 60 = 5%, so 95% are covered; Curves covered completely: 56 ÷ 60 = 93%] The patients concerned should be examined for a common property (§7).
 9.  The uncertainty does not react to an input far outside the training range. The stated value for 180 is not supported by the training. The heart rate itself should trigger the warning (§5, §6).
 10. Possible questions are: From how many patients do the 20,000 beats come? Against which reference for the compliance was the interval checked, a measurement or a simulation? What was the coverage in the group of patients for whom the device is intended? A fourth concerns identifiability: from which additional information does the method separate compliance from resistance (§2, §7, §8)?
 11. The radius contributes 4 × 4% = 16%, the flow 4%. Together this is 16.5%. A better flow sensor lowers it to 16.1%, a better radius to 8.9%. The better scanner is the better choice. Repeating the present scan once would achieve less. If the errors of the two scans are independent, their mean is uncertain by 4% ÷ √2 = 2.8%, and the pressure gradient by 12%. An error that both scans share would remain (§4).
-12. First count how many of the 15 lie outside the interval. Then calibrate again: with 15 patients the rank for 90% is 15, because 16 × 0.9 = 14.4 is rounded up, so that the largest error determines the width. This interval is valid on average but uncertain, and it should be updated when more patients are available. Adding the 200 patients without weights would hide the difference between the hospitals (§7, §8).
+12. First count how many of the 15 lie outside the interval. Then calibrate again: with 15 patients the rank for 90% is 15, because 16 × 0.9 = 14.4 is rounded up, so that the largest error determines the width. The new width cannot be tested on the same 15 patients, only on later ones. The interval is valid on average but uncertain, and it should be updated when more patients are available. Adding the 200 patients without weights would hide the difference between the hospitals (§7, §8).
 13. A deviation that lasts longer than the recording shifts all samples by nearly the same amount. The fit assigns most of this shift to the starting pressure. The interval for independent noise is narrow for the starting pressure, because it treats the shift as if it averaged out, and the shift exceeds it several times. The time constant is determined by the relative fall during the recording, which a common shift changes less in comparison with its wider interval. At a duration of 2 s, the estimates of the starting pressure scatter 3.6 times as much as calculated, and those of the time constant 1.8 times. [Calculation: Deviations that persist for 2 s, 20,000 repetitions: Starting pressure: standard deviation 2.12 mmHg, claimed 0.59 mmHg, 35% covered; Time constant: standard deviation 0.106 s, claimed 0.058 s, 64% covered] The table of §3 shows how the coverage for the time constant recovers at a duration of 2 s.
 
 ## 12. Limits of the evidence

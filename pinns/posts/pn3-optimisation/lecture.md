@@ -1,6 +1,6 @@
 # Training of physics-informed networks
 
-Source: https://xserban.github.io/folia/pinns/posts/pn3-optimisation/ · Version 0.25 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn3-optimisation/ · Version 0.26 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Krishnapriyan et al. 2021, Section 3.1 Learning convection, ‘Observations’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -334,7 +334,9 @@ The spread has to be chosen with care. If it is too small, the detail is still m
 
 In pulsating flow the frequencies are known, because they are multiples of the heart rate. They need not be drawn at random.
 
-**Our run.** We repeated the six beats of §2 and gave the network the sine and cosine of the first six harmonics of the heartbeat as additional inputs, also of the fifth, which does not occur in this flow. Apart from the wider first layer that these inputs require, nothing else was changed. All ten networks now learned the flow, with errors between 3.6% and 6.5% instead of 36% to 41%, in the same 10,000 steps with a falling step size. The same holds without the equation. Shown the exact velocity, the networks with harmonics had errors of 0.8% to 1.6% instead of 42% to 46%. The plain network can represent the six beats too, and it learned them in a training six times as long (§2). In this example the harmonics thus save training steps.
+**Our run.** We repeated the six beats of §2 and gave the network the sine and cosine of the first six harmonics of the heartbeat as additional inputs, also of the fifth, which does not occur in this flow. Apart from the wider first layer that these inputs require, nothing else was changed. The network therefore has 1,585 parameters in place of 1,297, and we did not train a plain network of this size for comparison. All ten networks now learned the flow, with errors between 3.6% and 6.5% instead of 36% to 41%, in the same 10,000 steps with a falling step size. The same holds without the equation. Shown the exact velocity, the networks with harmonics had errors of 0.8% to 1.6% instead of 42% to 46%. The plain network can represent the six beats too, and it learned them in a training six times as long (§2). In this example the harmonics thus save training steps.
+
+> **Calculation.** Parameters of the two networks, three hidden layers of 24 neurons: Two inputs: 2 × 24 + 24 = 72; Two inputs and twelve for the harmonics: 14 × 24 + 24 = 360; Second and third layer: 2 × (24 × 24 + 24) = 1,200, output: 24 + 1 = 25; Together 1,297 and 1,585
 
 > **Calculation.** Six beats with the harmonics 1 to 6 of the heartbeat as inputs: Ten networks: 3.6% to 6.5%; Without them: 36.2% to 40.8%
 
@@ -652,19 +654,20 @@ With a reference solution the error can be recorded as well. It is worth constru
 
 The checks are listed in the order in which we would make them. The last column separates what was measured from what is common practice, because not every row rests on a published comparison.
 
-| Symptom                                                              | Likely cause                                      | First change                                                                       | Basis                            |
-|:---------------------------------------------------------------------|:--------------------------------------------------|:-----------------------------------------------------------------------------------|:---------------------------------|
-| Residual does not vanish for a known solution inserted into the code | error in the code                                 | correct the code                                                                   | practice, own check              |
-| Loss terms differ by many orders of magnitude at the start           | units                                             | dimensionless form (§3)                                                            | one study, own run               |
-| Loss flat after the step size has become small                       | training too short                                | several times as many steps, step size large for longer (§2)                       | own run                          |
-| The network fails also on a known answer without the equation        | the network or its training, and not the equation | more steps or an encoding (§2, §4)                                                 | own run                          |
-| Residual small, wall or start wrong                                  | weights of the terms                              | raise the weight of the wall, or impose the wall condition exactly (§5, Lecture 4) | several studies, both directions |
-| Output too smooth, fast changes missing                              | spectral bias                                     | known frequencies as inputs, or a shorter interval (§4)                            | several studies, own run         |
-| Late times finished, early ones not                                  | order of time                                     | short intervals or causal weights (§6)                                             | several studies                  |
-| All terms fall slowly together, error some per cent, plain network   | conditioning                                      | L-BFGS after Adam, fixed points, double precision (§7)                             | two studies that disagree        |
-| The same on a grid, steady problem                                   | conditioning                                      | preconditioned loss (§8)                                                           | one study                        |
-| Residual small at the points, large between them                     | too few points                                    | new random points during training (§9)                                             | one study with ten methods       |
-| Results differ strongly between starting values                      | any of the above                                  | more repetitions, then the rows above                                              | practice                         |
+| Symptom                                                              | Likely cause                                                                                                       | First change                                                                                               | Basis                                            |
+|:---------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------|:-------------------------------------------------|
+| Residual does not vanish for a known solution inserted into the code | error in the code                                                                                                  | correct the code                                                                                           | practice, own check                              |
+| Loss terms differ by many orders of magnitude at the start           | units                                                                                                              | dimensionless form (§3)                                                                                    | one study, own run                               |
+| Loss flat after the step size has become small                       | training too short                                                                                                 | several times as many steps, step size large for longer (§2)                                               | own run                                          |
+| The network fails also on a known answer without the equation        | the network or its training, and not the equation                                                                  | more steps or an encoding (§2, §4)                                                                         | own run                                          |
+| Residual small, wall or start wrong                                  | weights of the terms                                                                                               | raise the weight of the wall, or impose the wall condition exactly (§5, Lecture 4)                         | several studies, both directions                 |
+| Output too smooth, fast changes missing                              | spectral bias                                                                                                      | known frequencies as inputs, or a shorter interval (§4)                                                    | several studies, own run                         |
+| Late times finished, early ones not                                  | order of time                                                                                                      | short intervals or causal weights (§6)                                                                     | several studies                                  |
+| All terms fall slowly together, error some per cent, plain network   | conditioning                                                                                                       | L-BFGS after Adam, fixed points, double precision (§7)                                                     | two studies that disagree                        |
+| The same on a grid, steady problem                                   | conditioning                                                                                                       | preconditioned loss (§8)                                                                                   | one study                                        |
+| Residual small at the points, large between them in many places      | too few points                                                                                                     | new random points during training (§9)                                                                     | one study with ten methods                       |
+| Residual large only close to one place                               | on the axis: the network has a slope there that the solution does not have. At a steep front: too few points there | on the axis: $r^2$ as input in place of $r$ (see Lecture 1 §5). At a front: more points there (§9) | own run of Lecture 1, one study with ten methods |
+| Results differ strongly between starting values                      | any of the above                                                                                                   | more repetitions, then the rows above                                                                      | practice                                         |
 
 From symptom to first change. “Own run” refers to the small trainings of this lecture, which show only what can happen.
 
@@ -715,6 +718,12 @@ The published remedies act on different causes, and their success depends on wha
 **To remember.** Treat results on standard equations as candidates for your own problem and not as recommendations. The question that matters for a vessel, which remedy helps on a three-dimensional shape with noisy measurements, has hardly been examined.
 
 ## 13. Check yourself
+
+**One question.** The loss of a PINN has stopped falling, and the error is large. Which training shows whether the equation is needed to explain this?
+
+Answer
+
+Train the same network for the same number of steps on a known solution of a similar problem, without the equation. If it fails there too, the equation is not needed to explain the failure, and the network or its training has to be changed. If it succeeds, the equation or its loss is involved.
 
 **Explain**
 

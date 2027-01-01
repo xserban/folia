@@ -1,6 +1,6 @@
 # Built-in constraints, conservation, and symmetry
 
-Source: https://xserban.github.io/folia/pinns/posts/pn4-hard-constraints/ · Version 0.30 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn4-hard-constraints/ · Version 0.31 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Sun et al. 2019, Section 2.3 Boundary Condition Enforcement], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -434,11 +434,11 @@ The authors replaced the constrained exchange by two freer versions and trained 
 
 Voltage errors [Tran et al. 2026, Section 4.5 Ablation Study] and charge balance [Tran et al. 2026, Section 4.5 Ablation Study] in the ablation of Tran et al. The voltage errors come from complete simulations, and the charge from single steps of the exchange.
 
-The voltage error rose by 10% and 13%. The exchange, which should only redistribute the charge, now added 2.8 times as much as it removed in the version with the free function, and 2.5 times as much without the constraints, if the published percentages are read as shares of the total charge. The table uses the authors’ measure, the difference between added and removed charge divided by their sum [Tran et al. 2026, Table 4]. The authors suggest compensation as the explanation: free versions may reach a competitive accuracy by adding artificial charge that offsets errors elsewhere in the model [Tran et al. 2026, Section 4.5 Ablation Study]. A model of this kind may fail in a new situation in which the errors no longer cancel. The ablation does not test this.
+The voltage error rose by 10% and 13%. The exchange, which should only redistribute the charge, was far from balanced in both freer versions. The table uses the authors’ measure, the difference between added and removed charge divided by their sum [Tran et al. 2026, Table 4]. For a single step, a value of 50% would mean that three times as much charge is added as removed. The published percentages summarise many states. If they are averages over these states, they cannot be converted into such a ratio. The authors suggest compensation as the explanation: free versions may reach a competitive accuracy by adding artificial charge that offsets errors elsewhere in the model [Tran et al. 2026, Section 4.5 Ablation Study]. A model of this kind may fail in a new situation in which the errors no longer cancel. The ablation does not test this.
 
 > **Calculation.** Change of the voltage error in the ablation: 4.97 to 5.46 mV: 10% higher; 4.97 to 5.60 mV: 13% higher
 
-> **Calculation.** Added and removed charge for a net charge of 47.6% and 42.5%: Net charge = (added − removed) ÷ (added + removed), taken as if calculated from the total charge; 0.476: added ÷ removed = 1.476 ÷ 0.524 = 2.8; 0.425: added ÷ removed = 1.425 ÷ 0.575 = 2.5
+> **Calculation.** Added and removed charge for a net charge of 50%: Net charge = (added − removed) ÷ (added + removed); 0.5: added ÷ removed = 1.5 ÷ 0.5 = 3
 
 The value of −7.5% is not zero although the exchange is balanced exactly between each pair of points. It decreased from −11.8% to −1.9% on finer meshes [Tran et al. 2026, Section 4.5 Ablation Study]. The balance that is built in belongs to the points of the mesh, and the evaluated one weights each point by its volume. The two can differ whenever neighbouring points have different volumes. In this study the difference was smaller on finer meshes.
 
@@ -559,6 +559,12 @@ For an unknown share or radius, the most complete form is a prior distribution, 
 - **How can a wrong wall be detected if it is built in?** A trend in the differences across the radius is a possible sign (§5). It was tested for networks with a penalty, one artery, and one wrong wall (see Lecture 1 §6). Tests with a built-in wall, with an irregular vessel, and with real measurements are missing here, and a trend does not distinguish a wrong wall from an error of the instrument.
 
 ## 11. Check yourself
+
+**One question.** A network returns zero velocity at the wall by its construction. Does its flow conserve mass?
+
+Answer
+
+Not necessarily. The construction determines the velocity at the wall only. The flow through the cross-section can still change along the vessel, and conservation of mass needs its own constraint or its own check.
 
 **Explain**
 

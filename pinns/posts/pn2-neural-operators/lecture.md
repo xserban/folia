@@ -1,6 +1,6 @@
 # Neural operators
 
-Source: https://xserban.github.io/folia/pinns/posts/pn2-neural-operators/ · Version 0.26 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn2-neural-operators/ · Version 0.27 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Kovachki et al. 2021, Section 1.1 Our Approach, ‘Discretization-Invariant Models’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -512,6 +512,12 @@ Two further questions apply to every row. How many cases will be computed in tot
 - **Do the comparisons with reduced models hold for blood flow?** The two comparisons of §8 used simple problems on a line or a square. Moving walls and branching vessels of varying shape are harder for both kinds of method.
 
 ## 11. Check yourself
+
+**One question.** An operator was trained on heart rates from 60 to 90 beats per minute, and its mean error on held-out cases is 1%. What does this say about a patient with 130 beats per minute?
+
+Answer
+
+Very little. The held-out cases have the same range of heart rates as the training cases, and nothing in the training determined the output at 130. Compare each input with the training range before using the result.
 
 **Explain**
 
