@@ -1,6 +1,6 @@
 # Neural operators
 
-Source: https://xserban.github.io/folia/pinns/posts/pn2-neural-operators/ · Version 0.27 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn2-neural-operators/ · Version 0.28 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Kovachki et al. 2021, Section 1.1 Our Approach, ‘Discretization-Invariant Models’], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -261,9 +261,13 @@ where $b_j$ are the coefficients from the branch, $\phi_j$ the functions from th
 
 For the artery the exact version can be written down. The waveform consists of a mean and the harmonics up to 6. Harmonic 5 is absent in our example but may occur in others of the family. Each harmonic has two unknowns, a cosine and a sine part, so there are 1 + 2 × 6 = 13 unknowns. The trunk needs 13 functions of radius and time, the velocity patterns that belong to these parts. The branch needs at least 13 readings in one beat to determine the 13 coefficients.
 
+Their places matter as much as their number. If the 13 readings are spread evenly over the beat, a relative error of the readings does not grow in the unknowns. If all 13 are taken within its first half, one every 1/26 of a beat, they still determine the unknowns in theory, but the relative error can grow by a factor of up to about 276,000. In practice such readings are useless. The mean and the slow harmonics suffer most, because they hardly differ from one another within half a beat.
+
+> **Calculation.** Largest growth of a relative error from 13 readings to the 13 unknowns: Condition number of the matrix that turns the unknowns (mean, and cosine and sine parts of six harmonics, scaled to equal size) into the readings; Readings every 1/13 of a beat: 1; Readings every 1/26 of a beat: about 276,000
+
 For nonlinear problems no such list exists, and both networks are trained from solved cases. The number of sensors is then found by experiment. In simulated tests of a pendulum over a short time, Lu et al., the authors of DeepONet, observed that the error decreased quickly up to about 10 sensors and hardly beyond [Lu et al. 2019, Section 4.2 Gravity pendulum with an external force, ‘4.2.1 Number of sensors’]. A prediction over five times that time required about 25 sensors [Lu et al. 2019, Section 4.2 Gravity pendulum with an external force, ‘4.2.1 Number of sensors’], and less smooth inputs also required more [Lu et al. 2019, Section 4.2 Gravity pendulum with an external force, ‘4.2.1 Number of sensors’]. This agrees with the count for the artery, where every additional harmonic requires two further readings.
 
-**To remember.** Estimate the number of sensors from the fastest change that the input can contain. A waveform with harmonics up to $n$ requires at least $2n + 1$ readings in one beat.
+**To remember.** Estimate the number of sensors from the fastest change that the input can contain. A waveform with harmonics up to $n$ requires at least $2n + 1$ readings in one beat. Spread them as evenly as possible, because crowded readings amplify the noise.
 
 ### Sensors as part of the model
 

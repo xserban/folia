@@ -1,6 +1,6 @@
 # Comparison of learned and classical solvers
 
-Source: https://xserban.github.io/folia/pinns/posts/pn6-benchmarks-baselines/ · Version 0.30 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn6-benchmarks-baselines/ · Version 0.31 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Takamoto et al. 2022, Appendix B Detailed metrics description], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -524,7 +524,7 @@ The papers were chosen for the lectures and not by a systematic search. Such stu
 
 Answer
 
-The cost of the training data and of the training, the number of queries that are expected, and the time of the solver at the accuracy of the operator. For few queries, or against a solver on a coarser mesh, the operator can be the more expensive choice.
+The cost of the training data and of the training, the number of queries that are expected, and the time of the solver at the accuracy of the operator. For few queries, or against a solver on a coarser mesh, the operator can be the more expensive choice. If a suitable operator already exists, its training is paid for. Then the cost of a query counts, with the checks, the validation for the new use, and the cases that are sent back to the solver.
 
 **Explain**
 

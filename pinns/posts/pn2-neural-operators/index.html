@@ -560,7 +560,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.27"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.28"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1566,6 +1566,18 @@ unknowns, a cosine and a sine part, so there are 1 + 2 × 6 = 13
 unknowns. The trunk needs 13 functions of radius and time, the velocity
 patterns that belong to these parts. The branch needs at least 13
 readings in one beat to determine the 13 coefficients.</p>
+<p>Their places matter as much as their number. If the 13 readings are
+spread evenly over the beat, a relative error of the readings does not
+grow in the unknowns. If all 13 are taken within its first half, one
+every 1/26 of a beat, they still determine the unknowns in theory, but
+the relative error can grow by a factor of up to about 276,000.<span
+class="calc">Largest growth of a relative error from 13 readings to the
+13 unknowns | Condition number of the matrix that turns the unknowns
+(mean, and cosine and sine parts of six harmonics, scaled to equal size)
+into the readings | Readings every 1/13 of a beat: 1 | Readings every
+1/26 of a beat: about 276,000</span> In practice such readings are
+useless. The mean and the slow harmonics suffer most, because they
+hardly differ from one another within half a beat.</p>
 </div>
 <p>For nonlinear problems no such list exists, and both networks are
 trained from solved cases. The number of sensors is then found by
@@ -1588,7 +1600,8 @@ can contain. A waveform with harmonics up to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 requires at least
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2n + 1</annotation></semantics></math>
-readings in one beat.</p>
+readings in one beat. Spread them as evenly as possible, because crowded
+readings amplify the noise.</p>
 </div>
 <h3 id="sensors-as-part-of-the-model">Sensors as part of the model</h3>
 <p>The branch receives a list of numbers and no positions. Its first
@@ -3694,7 +3707,7 @@ effort<sup class="sn-ref"><a href="#note-47" title="Westermann et al. 2026">21<
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.27 · 2027-01-01 · 114 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.28 · 2027-01-01 · 114 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Where the notes stay in the text (narrow screens, beside a second lecture), the

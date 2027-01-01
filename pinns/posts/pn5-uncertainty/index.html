@@ -562,7 +562,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.35"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.36"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1606,14 +1606,18 @@ Radius 5%: 31% | If the mean velocity is measured instead of the flow,
 about 94% of the variance.<span class="calc">Contribution of radius and
 flow, each with a standard deviation of 5% | Radius: 4 × 5% = 20%,
 squared 400. Flow: 5%, squared 25 | Share of the radius in the variance:
-400 ÷ 425 = 94%</span> A more precise flow measurement would hardly
-improve the result. It would even lower the coverage in the table,
-because the stated interval would become narrower while the error of the
-radius remained. With a flow known to 2%, the 54% and 31% become 25% and
-13%, and with a flow known only to 10% they become 76% and 54%.<span
-class="calc">The same coverage for other uncertainties of the flow, flow
-given | Radius uncertain by 2.5%, flow by 2%, 5%, and 10%: 25%, 54%, and
-76% | Radius uncertain by 5%: 13%, 31%, and 54%</span></p>
+400 ÷ 425 = 94%</span> This holds approximately, for small errors that
+are independent of each other. If the flow was itself calculated from
+the radius and a velocity, the two errors are linked, and the
+calculation has to start from radius and velocity. A more precise flow
+measurement would hardly improve the result. It would even lower the
+coverage in the table, because the stated interval, which leaves out the
+radius, would become narrower while the error of the radius remained.
+With a flow known to 2%, the 54% and 31% become 25% and 13%, and with a
+flow known only to 10% they become 76% and 54%.<span class="calc">The
+same coverage for other uncertainties of the flow, flow given | Radius
+uncertain by 2.5%, flow by 2%, 5%, and 10%: 25%, 54%, and 76% | Radius
+uncertain by 5%: 13%, 31%, and 54%</span></p>
 </div>
 <p>The calculation assumes that the drawn radius deviates by the same
 proportion along the whole vessel. Random deviations that point inwards
@@ -2183,10 +2187,11 @@ smallest error is the half-width of the interval. If
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 is larger than
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>,
-no finite width can be justified. With seven patients and a level of
-90%, for example, the rank is 8.<span class="calc">Rank for seven
-calibration patients | (7 + 1) × 0.9 = 7.2, rounded up to 8 | 8 is
-larger than 7, so the interval is unbounded</span></li>
+this recipe gives no finite interval at the desired level. With seven
+patients and a level of 90%, for example, the rank is 8.<span
+class="calc">Rank for seven calibration patients | (7 + 1) × 0.9 = 7.2,
+rounded up to 8 | 8 is larger than 7, so the interval is
+unbounded</span></li>
 </ol>
 <div class="runex">
 <p>For an interval of 90% and 19 calibration patients, the 18th smallest
@@ -2669,16 +2674,20 @@ of reach.</li>
 <section id="check-yourself" class="core">
 <h2>11. Check yourself</h2>
 <div class="l1">
-<p><strong>One question.</strong> An interval was calibrated with 50
-heartbeats from each of 19 patients. How many cases count if it is to be
-used for a new patient?</p>
+<p><strong>One question.</strong> An interval is to contain all 50
+recorded heartbeats of a new patient. For its calibration there are 50
+beats from each of 19 patients. How many cases count, and which error
+does each of them contribute?</p>
 <details>
 <summary>
 Answer
 </summary>
 <p>Nineteen. The beats of one patient resemble one another, so 950 beats
-are not 950 independent cases. The new case is a patient, and the number
-of calibration patients decides how reliable the stated coverage is.</p>
+are not 950 independent cases. The new case is a patient, so each
+calibration patient contributes one error, here the largest of the 50.
+If the interval is computed from all 950 errors, it does not become an
+interval for patients by being called one. The number of patients also
+decides how reliable the stated coverage is.</p>
 </details>
 </div>
 <p><strong>Explain</strong></p>
@@ -3698,7 +3707,7 @@ networks<label id="note-46" for="sn-99" class="margin-toggle sidenote-number" da
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.35 · 2027-01-01 · 92 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.36 · 2027-01-01 · 92 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Where the notes stay in the text (narrow screens, beside a second lecture), the

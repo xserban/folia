@@ -562,7 +562,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.33"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.34"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -725,13 +725,15 @@ shows why a differential equation needs a condition at the wall, and
 how a program computes the derivatives of a network. For a first
 reading,
 <a class="lec self" href="#flow-in-an-artery-as-an-equation-with-data">§1</a>
-to <a class="lec self" href="#unknown-parameters">§3</a> and the part of
+to <a class="lec self" href="#unknown-parameters">§3</a> and <a
+href="#a-wall-in-the-wrong-place">the part of
 <a class="lec self" href="#residual-and-error">§5</a> on a wall in the
-wrong place are sufficient. After them you should be able to say what
-each term of the loss tests, and why a small loss can belong to a wrong
-velocity. Question 5 in
-<a class="lec self" href="#check-yourself">§10</a> tests this. The bound
-in <a class="lec self" href="#residual-and-error">§5</a>, the checks in
+wrong place</a> are sufficient. After them you should be able to say
+what each term of the loss tests, and why a small loss can belong to a
+wrong velocity. The one question at the start of
+<a class="lec self" href="#check-yourself">§10</a> is the shortest test
+of this, and Question 5 there a longer one. The bound in
+<a class="lec self" href="#residual-and-error">§5</a>, the checks in
 <a class="lec self" href="#error-without-a-reference">§6</a>, and the
 study in
 <a class="lec self" href="#pressure-from-ultrasound-of-an-artery">§7</a>
@@ -1264,7 +1266,16 @@ noisy velocities, each with its own random weights and its own starting
 values, between 1 and 10 mPa·s for the viscosity and between 50 and
 1,000 Pa/m for the pressure gradient. Each had two hidden layers of 20
 units and 64 collocation points, and was trained for 20,000 steps with
-all weights of the loss terms equal to one. All ten are reported.</p>
+all weights of the loss terms equal to one. Such weights mean little
+without the scales. Here velocities were divided by the mean velocity,
+and the residual by 100 Pa/m, a round number chosen without knowledge of
+the answer. Divided by the true pressure gradient of 209 Pa/m, the
+equation term of the loss would be 4.4 times smaller.<span
+class="calc">Scale of the residual in the loss | (208.9 ÷ 100)² =
+4.36</span> The same scales hold for our runs in
+<a class="lec self" href="#residual-and-error">§5</a>, whose residuals
+are reported as fractions of the pressure gradient. All ten networks are
+reported.</p>
 <p>All ten succeeded by the usual standards. The residual at 1,000 new
 points was at most 2.7% of the pressure gradient that the network had
 found, and the velocity was wrong by 1.7% of the mean velocity.<span
@@ -1643,15 +1654,16 @@ large an error a given residual can hide. A smooth error of 5% of the
 mean velocity leaves a residual of 3.6% in the artery, a fine wave of
 the same height leaves almost 600%, and a uniform offset leaves nothing.
 For the artery, the error is at most 1.4 times the relative residual
-plus the error at the wall, both measured as root mean squares over the
-cross-section. This statement holds for one stated problem, and it
-requires the average of the residual over the whole cross-section, up to
-the axis. In our runs this average was finite only for networks that
-receive the square of the radius, and their errors stayed below the
-bound. In the runs without measurements, a wall drawn 0.1 mm too far
-inside gave the same small loss as the correct wall, with a velocity
-that was wrong by 10%. With measurements the data loss rose by about a
-third, and the velocity was still wrong by more than 4%.</p>
+plus the error of the velocity at the true wall. Error and residual are
+measured here as root mean squares over the cross-section. This
+statement holds for one stated problem, and it requires the average of
+the residual over the whole cross-section, up to the axis. In our runs
+this average was finite only for networks that receive the square of the
+radius, and their errors stayed below the bound. In the runs without
+measurements, a wall drawn 0.1 mm too far inside gave the same small
+loss as the correct wall, with a velocity that was wrong by 10%. With
+measurements the data loss rose by about a third, and the velocity was
+still wrong by more than 4%.</p>
 </div>
 <p>The loss measures residuals, and the user needs the velocity. This
 section connects the two for the artery, where the connection can be
@@ -1889,7 +1901,7 @@ networks.</p>
 <p>A network that receives
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>r</mi><mn>2</mn></msup><annotation encoding="application/x-tex">r^2</annotation></semantics></math>
 has the slope zero on the axis, whatever its weights are. Its residual
-is the same at 64, 1,000, and 100,000 points, so we take it as an
+is nearly the same at 64, 1,000, and 100,000 points, so we take it as an
 estimate of the average that the bound requires. Such agreement is
 strong evidence but no proof, because every set of points is finite.
 With this estimate the bound allows errors of at most about 0.08%, and
@@ -3146,8 +3158,9 @@ The constant is the reciprocal for
 (<a class="lec self" href="#residual-and-error">§5</a>).</li>
 <li>The network is zero at 4.2 mm, so the profile is too high by the
 constant 2 × (1.05² − 1) = 0.205, or 20.5% of the mean velocity. The
-residual and the wall loss are both zero. Only a measured velocity would
-show the error
+residual and the wall loss are both zero. Independent information is
+needed to show the error, for example a measured velocity, a measured
+flow, or a second measurement of the radius
 (<a class="lec self" href="#residual-and-error">§5</a>).</li>
 <li>The steady velocity determines only the ratio of the two constants.
 The loss has a valley, and each run stops at a place that depends on its
@@ -3200,8 +3213,10 @@ constants, 0.63 s. The constant relative to
 remains 1.39, because the radius cancels. Both results follow from the
 friction, which damps every error in a linear equation with known
 velocity at the wall. For the Hamilton–Jacobi–Bellman equation there are
-examples with a small residual and a large error, so there is no such
-constant for the usual mean square from eight dimensions on
+examples with a small residual and a large error, with the usual mean
+square and from eight dimensions on. A constant of this kind therefore
+cannot be promised for that class of equations as a whole, although
+single cases may behave well
 (<a class="lec self" href="#residual-and-error">§5</a>, Research).</li>
 </ol>
 </details>
@@ -4093,7 +4108,7 @@ for walls that react with a delay.</li>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.33 · 2027-01-01 · 52 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.34 · 2027-01-01 · 52 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Where the notes stay in the text (narrow screens, beside a second lecture), the

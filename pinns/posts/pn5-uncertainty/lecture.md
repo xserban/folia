@@ -1,6 +1,6 @@
 # Uncertainty of physics-informed estimates
 
-Source: https://xserban.github.io/folia/pinns/posts/pn5-uncertainty/ · Version 0.35 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn5-uncertainty/ · Version 0.36 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [De Florio et al. 2024, Abstract], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -272,7 +272,7 @@ In practice the wall is often drawn once and then treated as known. Let the flow
 
 > **Calculation.** Coverage of an interval for the pressure gradient that contains only the error of the flow: Flow with a standard deviation of 5%, radius with an independent error, both normally distributed; Radius 0%: 90%; Radius 1%: 80%; Radius 2.5%: 54%; Radius 5%: 31%; If the mean velocity is measured instead of the flow, 1%, 2.5%, and 5%: 87%, 76%, and 54%
 
-If flow and radius are both uncertain by 5%, the radius contributes about 94% of the variance. A more precise flow measurement would hardly improve the result. It would even lower the coverage in the table, because the stated interval would become narrower while the error of the radius remained. With a flow known to 2%, the 54% and 31% become 25% and 13%, and with a flow known only to 10% they become 76% and 54%.
+If flow and radius are both uncertain by 5%, the radius contributes about 94% of the variance. This holds approximately, for small errors that are independent of each other. If the flow was itself calculated from the radius and a velocity, the two errors are linked, and the calculation has to start from radius and velocity. A more precise flow measurement would hardly improve the result. It would even lower the coverage in the table, because the stated interval, which leaves out the radius, would become narrower while the error of the radius remained. With a flow known to 2%, the 54% and 31% become 25% and 13%, and with a flow known only to 10% they become 76% and 54%.
 
 > **Calculation.** Contribution of radius and flow, each with a standard deviation of 5%: Radius: 4 × 5% = 20%, squared 400. Flow: 5%, squared 25; Share of the radius in the variance: 400 ÷ 425 = 94%
 
@@ -410,7 +410,7 @@ Conformal prediction requires a finished model and a calibration set, cases with
 1.  Calculate one error for each patient. If a whole curve is to be covered, take the largest absolute error of the curve.
 2.  Sort the $n$ errors from the smallest to the largest.
 3.  Multiply $n + 1$ by the desired level and round up. The result is the rank $k$.
-4.  If $k$ is at most $n$, the $k$-th smallest error is the half-width of the interval. If $k$ is larger than $n$, no finite width can be justified. With seven patients and a level of 90%, for example, the rank is 8. [Calculation: Rank for seven calibration patients: (7 + 1) × 0.9 = 7.2, rounded up to 8; 8 is larger than 7, so the interval is unbounded]
+4.  If $k$ is at most $n$, the $k$-th smallest error is the half-width of the interval. If $k$ is larger than $n$, this recipe gives no finite interval at the desired level. With seven patients and a level of 90%, for example, the rank is 8. [Calculation: Rank for seven calibration patients: (7 + 1) × 0.9 = 7.2, rounded up to 8; 8 is larger than 7, so the interval is unbounded]
 
 For an interval of 90% and 19 calibration patients, the 18th smallest of the 19 errors is taken. If it is 6 mmHg, every prediction is given as ± 6 mmHg. For a new patient from the same population, the error is then equally likely to take any of the 20 places in the list, and in 18 of 20 cases it does not exceed this value.
 
@@ -551,11 +551,11 @@ The order is our recommendation. Each step can invalidate the following ones: a 
 
 ## 11. Check yourself
 
-**One question.** An interval was calibrated with 50 heartbeats from each of 19 patients. How many cases count if it is to be used for a new patient?
+**One question.** An interval is to contain all 50 recorded heartbeats of a new patient. For its calibration there are 50 beats from each of 19 patients. How many cases count, and which error does each of them contribute?
 
 Answer
 
-Nineteen. The beats of one patient resemble one another, so 950 beats are not 950 independent cases. The new case is a patient, and the number of calibration patients decides how reliable the stated coverage is.
+Nineteen. The beats of one patient resemble one another, so 950 beats are not 950 independent cases. The new case is a patient, so each calibration patient contributes one error, here the largest of the 50. If the interval is computed from all 950 errors, it does not become an interval for patients by being called one. The number of patients also decides how reliable the stated coverage is.
 
 **Explain**
 

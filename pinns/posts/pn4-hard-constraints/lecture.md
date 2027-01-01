@@ -1,6 +1,6 @@
 # Built-in constraints, conservation, and symmetry
 
-Source: https://xserban.github.io/folia/pinns/posts/pn4-hard-constraints/ · Version 0.31 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
+Source: https://xserban.github.io/folia/pinns/posts/pn4-hard-constraints/ · Version 0.32 (2027-01-01) · Text and figures CC BY-SA 4.0; code MIT
 
 Text in square brackets, such as [Sun et al. 2019, Section 2.3 Boundary Condition Enforcement], names the paper and the location (section and paragraph, or table) that the sentence before it rests on. Equations are LaTeX. Interactive figures appear as their captions. Paragraphs that begin with “Calculation” are calculations of the authors.
 
@@ -238,7 +238,7 @@ $$
 
 and both terms vanish where $\varphi=0$. With $\varphi$ in place of $\varphi^2$, the term $\nabla\varphi\times\mathbf w_\theta$ would remain at the wall. It is parallel to the wall, because $\nabla\varphi$ is perpendicular to it, so the wall would be impermeable but the blood would slip. The remaining difficulty is $\mathbf A_0$, a potential that carries the prescribed flow and is at rest at the wall. For a real vessel there is no formula for it, and it has to be computed or approximated separately.
 
-For a round vessel without rotation around the axis, one scalar function is sufficient. With $u=\frac1r\frac{\partial\psi}{\partial r}$ and $v=-\frac1r\frac{\partial\psi}{\partial z}$ for the velocities along the vessel and in the radial direction, the stream function of the parabola is $\psi_0=\frac{Q}{2\pi}(2s^2-s^4)$, where $s=r/R(z)$. Because of the division by $r$, the correction needs a further factor that vanishes on the axis: $\psi_\theta=\psi_0+r^2\varphi^2z_\theta$ with $\varphi=R(z)^2-r^2$. Without $r^2$, the stream function would take arbitrary values on the axis, so that the flow would change along the vessel and the velocities could grow without limit towards the axis.
+For a round vessel without rotation around the axis, one scalar function is sufficient. With $u=\frac1r\frac{\partial\psi}{\partial r}$ and $v=-\frac1r\frac{\partial\psi}{\partial z}$ for the velocities along the vessel and in the radial direction, the stream function of the parabola is $\psi_0=\frac{Q}{2\pi}(2s^2-s^4)$, where $s=r/R(z)$. Because of the division by $r$, the correction needs a further factor that vanishes on the axis: $\psi_\theta=\psi_0+r^2\varphi^2z_\theta$ with $\varphi=R(z)^2-r^2$. Without $r^2$, the stream function would take arbitrary values on the axis, so that the flow would change along the vessel and the velocities could grow without limit towards the axis. The network $z_\theta$ should also receive $r^2$ and not $r$. A part of $z_\theta$ that grows in proportion to $r$ would give the velocity along the vessel such a part as well, and thus a kink on the axis, where the profile should be smooth.
 
 A field that is not free of divergence can also be corrected afterwards by a projection. The background module M5 §9 explains the Leray projection and why it does not by itself keep the blood at rest at the wall.
 
@@ -408,7 +408,7 @@ The rule fails for shapes without a preferred direction. In the same study, the 
 
 A symmetry belongs to the complete problem. The flow equations have no preferred direction, but the conditions can introduce one. If the vessel is turned while the velocity at the inlet is still prescribed in the old direction, the problem is a different one. The same holds for a scanner whose resolution differs between directions, because the measurements then depend on the orientation of the vessel.
 
-Gravity is less important than it seems. In a rigid vessel filled with blood of constant density, it changes the pressure by the weight of the column of blood, and the velocity remains the same. In an elastic vessel the pressure also changes the radius, and the symmetry is lost.
+Gravity is less important than it seems. In a rigid vessel filled with blood of constant density, it changes the pressure by the weight of the column of blood. The velocity remains the same if the flow is prescribed, or if the pressures prescribed at the two ends contain this weight. If a horizontal and an upright vessel are given the same pressures at their ends, their flows differ, because gravity then drives or brakes the blood. In an elastic vessel the pressure also changes the radius, and the symmetry is lost.
 
 A broken symmetry can be treated by giving the direction to the network as an additional input, for example the direction of gravity. If vessel and direction are turned together, the solution turns with them, and the symmetric layers remain valid.
 
@@ -416,7 +416,7 @@ A broken symmetry can be treated by giving the direction to the network as an ad
 
 ## 7. Plausible against accurate
 
-**In short.** Built-in constraints often improve accuracy, but not always, and accuracy does not show whether a physical law is respected. In one ablation on the electrical activity of the heart, described in a preprint, removing the constraints raised the voltage error by only about a tenth, while the balance of charge was lost. In another study, networks with a built-in wall that learned from the equations alone were less accurate than the same networks trained on simulated flows.
+**In short.** Built-in constraints often improve accuracy, but not always, and accuracy does not show whether a physical law is respected. In one ablation on the electrical activity of the heart, described in a preprint, removing the constraints raised the voltage error by only about a tenth, while the net charge, which should be near zero, rose from about 8% to more than 40% of all charge added and removed, signs ignored. In another study, networks with a built-in wall that learned from the equations alone were less accurate than the same networks trained on simulated flows.
 
 Two properties have to be distinguished. A result is *accurate* if it is close to a reference, and it is *plausible* in the sense of this lecture if it satisfies a physical law. §3 gave a field that is plausible and not accurate. This section adds the opposite case.
 
@@ -444,7 +444,7 @@ The value of −7.5% is not zero although the exchange is balanced exactly betwe
 
 > **Calculation.** Two neighbouring points with unequal volumes, an example of ours: Volumes 1 and 2, changes of the voltage by the exchange +1 and −1 mV; Sum over the points: 1 − 1 = 0, so the exchange is balanced; Sum weighted by volume: 1 × 1 − 2 × 1 = −1, so charge seems to be lost
 
-**Figure 7.** Without the constraints the voltage error rises by about a tenth, but the charge is no longer conserved. Each row is one version of the network in the ablation of Tran et al. The first group of bars shows the voltage error, and the second the net charge, which is 0% for a balanced exchange. *Simplified:* only two of the measures in the study are shown, for the three versions that differ in the exchange of charge.
+**Figure 7.** Without the constraints the voltage error rises by about a tenth, but the balance of charge becomes far worse. Each row is one version of the network in the ablation of Tran et al. The first group of bars shows the voltage error, and the second the net charge weighted by volume, which would be 0% for a perfect balance. With the constraints it is −7.5% and not zero, because they balance the exchange between points and not between volumes. *Simplified:* only two of the measures in the study are shown, for the three versions that differ in the exchange of charge.
 
 **To remember.** Measure the constrained quantity separately from the error, in the versions with and without the constraint, and with the definition that the application requires.
 

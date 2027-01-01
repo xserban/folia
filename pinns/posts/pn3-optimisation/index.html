@@ -564,7 +564,7 @@ details.box { border: 1px solid var(--rule); border-radius: 5px; padding: 0.5rem
 .sidenote[data-n]::before { content: attr(data-n) " "; }
 </style>
 <style>.rd-md{font:500 .72rem var(--sans);letter-spacing:.02em;text-decoration:none;padding:.3rem .5rem;display:inline-flex;align-items:center}a.rd-md{color:var(--ink-2)}a.rd-md:hover{color:var(--ink)}</style>
-<meta name="version" content="0.26"><meta name="date" content="2027-01-01"><style>
+<meta name="version" content="0.27"><meta name="date" content="2027-01-01"><style>
 a.cite{position:relative}
 .reflist li{overflow-wrap:anywhere}
 .bar-home{display:flex;align-items:baseline;gap:.9rem}.bar .logo{font:700 1.2rem var(--sans);letter-spacing:-.04em;color:var(--ink);text-decoration:none}
@@ -1251,7 +1251,14 @@ They were trained on the scaled equation, the wall condition, and the
 exact velocity at the start, without any measurements. Two settings
 differed only in the length of the interval, one beat or six. Both had
 ten starting values, 10,000 steps of Adam, and 512 collocation points
-that were drawn again in every step.</p>
+that were drawn again in every step. In the loss, the residual was
+divided by the mean pressure gradient, 209 Pa/m, and the velocities by
+the mean velocity, with all weights equal to one. Where a residual is
+reported, it is divided by the root mean square of the pulsating
+gradient, 982 Pa/m, which is 4.7 times as large.<span class="calc">Two
+scales for the residual of the pulsating flow | Mean gradient: 209 Pa/m
+| Root mean square over the beat: √(208.9² + (800² + 800² + 600² + 400²
++ 200²) ÷ 2) = 982 Pa/m | Ratio: 4.7</span></p>
 <p>On one beat, all ten networks learned the flow, with errors between
 2.5% and 4.4%. On six beats, none did. Their errors fell to about 50%
 within the first 1,000 steps and hardly at all after 5,000. At the end
@@ -1711,19 +1718,25 @@ network the sine and cosine of the first six harmonics of the heartbeat
 as additional inputs, also of the fifth, which does not occur in this
 flow. Apart from the wider first layer that these inputs require,
 nothing else was changed. The network therefore has 1,585 parameters in
-place of 1,297, and we did not train a plain network of this size for
-comparison.<span class="calc">Parameters of the two networks, three
-hidden layers of 24 neurons | Two inputs: 2 × 24 + 24 = 72 | Two inputs
-and twelve for the harmonics: 14 × 24 + 24 = 360 | Second and third
-layer: 2 × (24 × 24 + 24) = 1,200, output: 24 + 1 = 25 | Together 1,297
-and 1,585</span> All ten networks now learned the flow, with errors
-between 3.6% and 6.5% instead of 36% to 41%, in the same 10,000 steps
-with a falling step size.<span class="calc">Six beats with the harmonics
-1 to 6 of the heartbeat as inputs | Ten networks: 3.6% to 6.5% | Without
-them: 36.2% to 40.8%</span> The same holds without the equation. Shown
-the exact velocity, the networks with harmonics had errors of 0.8% to
-1.6% instead of 42% to 46%. The plain network can represent the six
-beats too, and it learned them in a training six times as long
+place of 1,297, so the size was tested separately (see below).<span
+class="calc">Parameters of the two networks, three hidden layers of 24
+neurons | Two inputs: 2 × 24 + 24 = 72 | Two inputs and twelve for the
+harmonics: 14 × 24 + 24 = 360 | Second and third layer: 2 × (24 × 24 +
+24) = 1,200, output: 24 + 1 = 25 | Together 1,297 and 1,585</span> All
+ten networks now learned the flow, with errors between 3.6% and 6.5%
+instead of 36% to 41%, in the same 10,000 steps with a falling step
+size.<span class="calc">Six beats with the harmonics 1 to 6 of the
+heartbeat as inputs | Ten networks: 3.6% to 6.5% | Without them: 36.2%
+to 40.8%</span> The additional parameters do not explain this. A plain
+network with 27 neurons in each layer and 1,621 parameters had errors of
+32% to 41%.<span class="calc">Six beats, plain network with 27 neurons
+in each of the three layers | Parameters: 2 × 27 + 27 + 2 × (27 × 27 +
+27) + 27 + 1 = 1,621 | Ten networks: 32.4% to 41.4%, median 37.1% |
+Median with 24 neurons: 37.9%, with the harmonics: 4.6%</span> The
+harmonics also help without the equation. Shown the exact velocity, the
+networks with harmonics had errors of 0.8% to 1.6% instead of 42% to
+46%. The plain network can represent the six beats too, and it learned
+them in a training six times as long
 (<a class="lec self" href="#failures-in-networks">§2</a>). In this
 example the harmonics thus save training steps.</p>
 <p>Two limits remain. The wall is fitted poorly even in the successful
@@ -3035,23 +3048,26 @@ quarter, as expected if only the numerical derivatives are inexact |
 Density 10% too high, step of 0.001: 9.5%</span> The code of the
 equation was therefore not the cause. The second row did not apply
 either, because the equations were scaled. The residual as a whole
-stayed at 70% to 80% of the pressure gradient, so the late times did not
-look finished while they were wrong. The output was far too smooth, with
-the pulse missing for whole beats. Three further rows of the table
-apply. The network also failed on the exact velocity without the
-equation (<a class="lec self" href="#failures-in-networks">§2</a>). The
-step size had become small, and with six times as many steps the plain
-network learned the flow. The output lacked the fast changes, and with
-the known harmonics as inputs ten networks learned it in the original
-number of steps. The wall was not fitted well either, with errors of
-about 30% to 40% of the mean velocity. A search that began there would
-have tried higher weights first. In a further run of ours, with ten
-starting values and weights of 100 for the wall and the start, the
-velocity at the wall was wrong by only 1% to 3% of the mean velocity,
-but the error of the whole velocity rose to between 44% and 54%.<span
-class="calc">Six beats, weights of the wall and the start 100 instead of
-1 | Velocity at the wall: 1% to 3% of the mean velocity | Error of the
-velocity: 44.1% to 53.9%</span></p>
+stayed at about 70% to 80% of the pressure gradient, both as root mean
+squares, or about 680 to 790 Pa/m. This is more than three times the
+mean gradient (<a class="lec self" href="#failures-in-networks">§2</a>).
+So the late times did not look finished while they were wrong. The
+output was far too smooth, with the pulse missing for whole beats. Three
+further rows of the table apply. The network also failed on the exact
+velocity without the equation
+(<a class="lec self" href="#failures-in-networks">§2</a>). The step size
+had become small, and with six times as many steps the plain network
+learned the flow. The output lacked the fast changes, and with the known
+harmonics as inputs ten networks learned it in the original number of
+steps. The wall was not fitted well either, with errors of about 30% to
+40% of the mean velocity. A search that began there would have tried
+higher weights first. In a further run of ours, with ten starting values
+and weights of 100 for the wall and the start, the velocity at the wall
+was wrong by only 1% to 3% of the mean velocity, but the error of the
+whole velocity rose to between 44% and 54%.<span class="calc">Six beats,
+weights of the wall and the start 100 instead of 1 | Velocity at the
+wall: 1% to 3% of the mean velocity | Error of the velocity: 44.1% to
+53.9%</span></p>
 </div>
 <div class="take">
 <p>Change one thing at a time, in the order of the table, and compare
@@ -3179,11 +3195,13 @@ equation is needed to explain this?</p>
 <summary>
 Answer
 </summary>
-<p>Train the same network for the same number of steps on a known
-solution of a similar problem, without the equation. If it fails there
-too, the equation is not needed to explain the failure, and the network
-or its training has to be changed. If it succeeds, the equation or its
-loss is involved.</p>
+<p>Train the same network for the same number of steps directly on the
+solution of the same problem, without the equation. A classical solver
+can supply this solution if no formula exists. A merely similar problem
+can be easier or harder to fit and is a weaker test. If the network also
+fails when it is trained on the solution itself, the equation is not
+needed to explain the failure, and the network or its training has to be
+changed. If it succeeds, the equation or its loss is involved.</p>
 </details>
 </div>
 <p><strong>Explain</strong></p>
@@ -3482,8 +3500,11 @@ discretisation gives other numbers with the same growth. The main runs
 used one size of network and one course of the step size. The failure on
 six beats holds only for that training: a longer one, whose step size
 fell more slowly, reduced the errors to between 6% and 10%
-(<a class="lec self" href="#failures-in-networks">§2</a>). How a larger
-network would do was not tested. The explanation of the disagreement in
+(<a class="lec self" href="#failures-in-networks">§2</a>). A slightly
+larger plain network, with 27 instead of 24 neurons in each layer,
+failed in the same way
+(<a class="lec self" href="#spectral-bias">§4</a>). Much larger networks
+were not tested. The explanation of the disagreement in
 <a class="lec self" href="#optimisers">§7</a> is our reading and has not
 been tested.</p>
 <div class="take">
@@ -4226,7 +4247,7 @@ for residual-based attention, and its supplement 4.6%.</p>
   addEventListener("load", resolve);
 })();
 </script>
-<footer class="pubfoot">Version 0.26 · 2027-01-01 · 111 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
+<footer class="pubfoot">Version 0.27 · 2027-01-01 · 111 sourced claims · Text and figures CC BY-SA 4.0; code MIT</footer>
 <script id="notescol">/* References in the margin: a column that scrolls alone under the pointer and follows the text when the page scrolls. A click on
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Where the notes stay in the text (narrow screens, beside a second lecture), the
