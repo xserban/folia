@@ -3158,7 +3158,7 @@ for networks trained on growth models.</li>
    a number in the text shows its note, a click on a note shows its place in the text. Added at export (reader.add_notes_column)
    and by the staging site, so both show the same. Where the notes stay in the text (narrow screens, beside a second lecture), the
    numbers can be reached and opened with the keyboard. Pairs with css/notescol.css. Also: arrows to the previous and next section,
-   beside the lecture arrows of the bar (.bar-nav), if the page has them. */
+   beside the lecture arrows of the bar (.bar-nav), if the page has them. The second part remembers the place where the reader stopped. */
 (() => {
   const root = document.documentElement, body = document.querySelector('.content'), bar = document.querySelector('header.bar');
   if (!body || document.getElementById('notes-col')) return;
@@ -3259,6 +3259,46 @@ for networks trained on growth models.</li>
     const x = l && map.find(k => k.l === l); if (x) { e.preventDefault(); show(x); }
   });
   build();
+})();
+
+/* The place where the reader stopped: the paragraph near the top of the window, kept in this browser for each page. A refresh goes
+   back to it. Opening the page later does too, and offers the top. An address with #section wins, except on a refresh. Nothing is sent. */
+(() => {
+  if (self !== top && !(window.frameElement && frameElement.id === 'page')) return;   // not in the second lecture beside the text; staging shows lectures in #page
+  const nav = (self === top ? self : parent).performance.getEntriesByType('navigation')[0], quiet = !!nav && nav.type !== 'navigate';
+  const key = 'folia-place:' + location.pathname, TOP = 128, root = document.querySelector('.content') || document.body;
+  const blocks = () => [...root.querySelectorAll('p,li,h2,h3,h4,figure,.figure,table,pre')].filter(b => !b.closest('.sidenote,#notes-col,.rd-tools,#rv-pop,#st-drawer'));
+  const seen = b => b.getClientRects().length > 0 && !(b.parentElement.closest('details:not([open])') && !b.closest('summary'));
+  const words = b => { const c = b.cloneNode(true); c.querySelectorAll('.sidenote,.sidenote-number,label,input,button,script,style').forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim().slice(0, 90); };
+  let ready = false, timer;
+  const keep = () => { try {
+    if (scrollY < 200) return localStorage.removeItem(key);
+    const all = blocks(), i = all.findIndex(b => seen(b) && b.getBoundingClientRect().bottom > TOP); if (i < 0) return;
+    localStorage.setItem(key, JSON.stringify({i, t: words(all[i]), y: Math.round(all[i].getBoundingClientRect().top), h: Math.round(all[i].offsetHeight), end: scrollY + innerHeight > document.documentElement.scrollHeight - 300}));
+  } catch (_) {} };
+  addEventListener('scroll', () => { if (ready) { clearTimeout(timer); timer = setTimeout(keep, 250); } }, {passive: true});
+  addEventListener('pagehide', () => { if (ready) keep(); });
+  const back = () => {
+    let was = null; try { was = JSON.parse(localStorage.getItem(key)); } catch (_) {}
+    if (!was || (!quiet && (location.hash || was.end))) { ready = true; return; }      // read to the end: begin again at the top
+    const all = blocks(), same = all.map((b, i) => i).filter(i => words(all[i]) === was.t);      // by its words first: the text may have changed
+    let exact = same.length > 0, i = exact ? same.reduce((a, b) => Math.abs(b - was.i) < Math.abs(a - was.i) ? b : a) : Math.min(was.i, all.length - 1);
+    if (!(i >= 0)) { ready = true; return; }
+    for (let x = all[i].parentElement; x && x !== root; x = x.parentElement) if (x.tagName === 'DETAILS') x.open = true;
+    while (i > 0 && !seen(all[i])) { i--; exact = false; }      // hidden at this depth: the nearest block before it
+    const at = () => { const h = all[i].offsetHeight; return !exact ? TOP : was.y < TOP && was.h > 0 && Math.abs(h - was.h) > 1 ? TOP - (TOP - was.y) * h / was.h : was.y; };      // the same line, also in a window of another width
+    const go = () => scrollTo({top: scrollY + all[i].getBoundingClientRect().top - at(), behavior: 'instant'});
+    const ro = new ResizeObserver(go), moves = ['wheel', 'touchstart', 'mousedown', 'keydown'];      // fonts, figures, and the margin column arrive late and move the text
+    const done = () => { ro.disconnect(); clearTimeout(stop); moves.forEach(e => removeEventListener(e, done, true)); ready = true; };
+    const stop = setTimeout(done, 2500); moves.forEach(e => addEventListener(e, done, true)); go(); ro.observe(document.body);
+    if (quiet) return;
+    const n = document.createElement('div'), b = document.createElement('button'); n.id = 'place'; n.className = 'rd-tools'; n.setAttribute('role', 'status');
+    n.style.cssText = 'position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:60;box-sizing:border-box;width:max-content;max-width:calc(100vw - 2rem);display:block;padding:.55rem .9rem;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);font:.9rem/1.4 var(--sans);box-shadow:0 2px 12px #0003';
+    b.type = 'button'; b.textContent = 'Go to the top'; b.style.cssText = 'font:inherit;border:0;background:none;padding:0;margin-left:.5rem;color:var(--accent);text-decoration:underline;cursor:pointer';
+    b.onclick = () => { done(); scrollTo({top: 0, behavior: 'instant'}); n.remove(); };
+    n.append('You are back where you stopped.', b); document.body.append(n); setTimeout(() => n.remove(), 8000);
+  };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', back); else back();
 })();
 </script>
 </body>
